@@ -44,16 +44,17 @@ function snap(){const S=g("S");if(!S)return{st:"idle"};
   return o}
 
 /* ---------- connection: the TV hosts gnwc-CODE, this phone connects ---------- */
-async function connect(c){c=String(c||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,4);if(c.length!==4){status="Type the 4-letter code on the TV.";draw();return}
+let altTried=false;
+async function connect(c,fresh){if(fresh)altTried=false;c=String(c||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,4);if(c.length!==4){status="Type the 4-letter code on the TV.";draw();return}
   code=c;status="Connecting...";draw();stop(true);
-  try{await load(PEERJS)}catch(e){status="Couldn't load the connection. Check the internet.";draw();return}
+  try{if(!window.GNT)await new Promise((res,rej)=>{const s=document.createElement("script");s.src="../remote/transport.js";s.onload=res;s.onerror=rej;document.head.appendChild(s)});await GNT.load(PEERJS)}catch(e){status="Couldn't load the connection. Check the internet.";draw();return}
   peer=new Peer(undefined,PEER_OPTS);
   peer.on("open",()=>{const k=peer.connect("gnwc-"+code.toLowerCase(),{reliable:true});conn=k;
     const fail=setTimeout(()=>{if(conn===k&&!k.open){status="Couldn't find that TV. Check the code on the TV.";draw()}},9000);
     k.on("open",()=>{clearTimeout(fail);status="";last="";push();draw();try{localStorage.setItem("uw-cast-code",code)}catch(e){}});
     k.on("close",()=>{if(conn===k){conn=null;status="The TV disconnected.";draw()}});k.on("error",()=>{});
     k.on("data",()=>{}) /* the TV never controls anything */});
-  peer.on("error",e=>{status=e&&e.type==="peer-unavailable"?"Couldn't find that TV. Check the code on the TV.":"Connection problem. Try again.";draw()});
+  peer.on("error",e=>{if(e&&e.type==="peer-unavailable"&&!altTried&&window.GNT){altTried=true;GNT.flip();connect(code);return}status=e&&e.type==="peer-unavailable"?"Couldn't find that TV. Check the code on the TV.":"Connection problem. Try again.";draw()});
   if(!timer)timer=setInterval(push,600)}
 function push(){if(!conn||!conn.open)return;let s;try{s=snap()}catch(e){return}const j=JSON.stringify(s);if(j===last)return;last=j;try{conn.send(s)}catch(e){}}
 function stop(keepUi){try{conn&&conn.close()}catch(e){}try{peer&&peer.destroy()}catch(e){}conn=null;peer=null;if(!keepUi){status="";clearInterval(timer);timer=null}draw()}
@@ -82,9 +83,9 @@ function draw(){
   <input id="gnw-code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${code}" placeholder="CODE">
   ${status?`<p class="bad">${status}</p>`:""}<button class="go" data-gnw="go">Cast</button>`}
   <button class="gh" data-gnw="close">Close</button></div>`;
-  const i=document.getElementById("gnw-code");if(i){i.addEventListener("keydown",e=>{if(e.key==="Enter")connect(i.value)})}}
+  const i=document.getElementById("gnw-code");if(i){i.addEventListener("keydown",e=>{if(e.key==="Enter")connect(i.value,true)})}}
 sheet.addEventListener("click",e=>{const b=e.target.closest("[data-gnw]");if(e.target===sheet){open=false;draw();return}if(!b)return;const a=b.dataset.gnw;
-  if(a==="go")connect((document.getElementById("gnw-code")||{}).value);else if(a==="stop")stop();else if(a==="close"){open=false;draw()}});
+  if(a==="go")connect((document.getElementById("gnw-code")||{}).value,true);else if(a==="stop")stop();else if(a==="close"){open=false;draw()}});
 function addBtn(){const top=document.querySelector("header.top .top-in");if(!top||top.querySelector(".gnw-btn"))return;
   const b=document.createElement("button");b.className="iconbtn gnw-btn"+(live()?" gnw-on":"");b.type="button";b.title="Cast to TV";b.setAttribute("aria-label","Cast to TV");b.textContent="📺";
   b.addEventListener("click",e=>{e.stopPropagation();open=true;draw();const i=document.getElementById("gnw-code");if(i&&!live())setTimeout(()=>i.focus(),50)});

@@ -348,7 +348,7 @@ function priv(i){if(!G||real()||i<0||i>=N())return null;const p=G.players[i];
   if(G.phase==="show"&&G.exam.t===i)o.act="show";
   if(G.phase==="examine"&&G.exam.i===i){o.act="examine";o.seen={who:nm(G.exam.t),k:G.players[G.exam.t].hand[G.exam.h].k}}
   return o}
-function pendingP(){if(!G)return[];if(G.phase==="lose")return[G.loseQ[0].i];if(G.phase==="exchange")return[G.ex.i];if(G.phase==="show")return[G.exam.t];if(G.phase==="examine")return[G.exam.i];return[]}
+function pendingP(){if(!G)return[];let r=[];if(G.phase==="lose"&&G.loseQ.length)r=[G.loseQ[0].i];else if(G.phase==="exchange"&&G.ex)r=[G.ex.i];else if(G.phase==="show"&&G.exam)r=[G.exam.t];else if(G.phase==="examine"&&G.exam)r=[G.exam.i];return r.filter(i=>i!=null&&G.players[i])}
 const phoneOf=name=>{try{const L=window.GNR&&window.GNR.lobby;if(!L||window.GNR.mode!=="lobby"||!window.GNR.started)return false;const p=L.get(norm(name));return!!(p&&p.peer&&!p.off)}catch(e){return false}};
 
 /* ================= VIEWS ================= */
@@ -473,7 +473,7 @@ function remoteSnap(){if(!G||screen!=="game")return{screen:"menu",who:"Waiting f
     players:G.players.map((q,i)=>({name:q.name,coins:q.coins,alive:alive(i),fac:G.reform?q.fac:null,up:real()?[]:q.hand.filter(c=>c.up).map(c=>c.k),n:real()?q.inf:q.hand.filter(c=>!c.up).length})),
     pend:p?{by:nm(p.by),act:p.act,actN:ACTS[p.act].n,tgt:p.tgt!=null?nm(p.tgt):null,claim:p.claim,anti:p.anti,stage:p.stage,block:p.block?{by:nm(p.block.by),claim:p.block.claim}:null,resp:responders().map(nm),passes:Object.keys(p.passes).map(k=>nm(+k)),bl:blockable(p.act),wEnd:p.wEnd}:null,
     log:G.log.slice(-6).map(l=>l.t),wait:pendingP().map(nm),
-    who:ph==="over"?(G.winner>=0?`👑 ${nm(G.winner)} wins!`:"Game over"):ph==="lose"?`🃏 ${nm(G.loseQ[0].i)} is losing a card`:p&&p.stage?(p.stage==="chal"?"⚔️ Challenge?":p.stage==="block"?"🛡️ Block?":"⚔️ Challenge the block?"):`▶ ${nm(G.cur)}'s turn`};
+    who:ph==="over"?(G.winner>=0?`👑 ${nm(G.winner)} wins!`:"Game over"):ph==="lose"&&G.loseQ.length?`🃏 ${nm(G.loseQ[0].i)} is losing a card`:p&&p.stage?(p.stage==="chal"?"⚔️ Challenge?":p.stage==="block"?"🛡️ Block?":"⚔️ Challenge the block?"):`▶ ${nm(G.cur)}'s turn`};
   if(ph==="turn"&&!p){o.acts={};Object.keys(ACTS).forEach(a=>{if((a==="examine"&&!G.inq)||(["convert","embezzle"].includes(a)&&!G.reform))return;const X=ACTS[a];o.acts[a]={n:X.n,d:X.d,cl:X.cl||null,tgt:!!X.tgt||a==="convert",ok:X.tgt||a==="convert"?G.players.map((q,i)=>i!==G.cur&&alive(i)&&!legal(G.cur,a,i)?q.name:null).filter(Boolean):(legal(G.cur,a)===""?[]:null),self:a==="convert"&&!legal(G.cur,a,G.cur)}})}
   if(ph==="over"&&!real())o.reveal=G.players.map(q=>({name:q.name,hand:q.hand.map(c=>({k:c.k,up:c.up}))}));
   if(!real()){o.priv={};G.players.forEach((q,i)=>{o.priv[norm(q.name)]=priv(i)})}

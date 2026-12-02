@@ -73,10 +73,10 @@ let peer=null,conn=null,D=null,status="Starting...",tries=0,lastPhase="",qrSvg="
 const app=document.getElementById("app");
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const load=src=>new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
-const castURL=()=>location.origin+"/werewolf/?cast="+code+(PH?"&peerhost="+encodeURIComponent(PH):"");
+const castURL=()=>location.origin+"/werewolf/?cast="+code+(PH?"&peerhost="+encodeURIComponent(PH):"")+(window.GNT?GNT.qs():"");
 const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
 let tEnd=null;
-async function start(){try{await load(PEERJS)}catch(e){status="Couldn't load the connection. Check the TV's internet.";render();return}
+async function start(){try{if(!window.GNT)await load("../../remote/transport.js");await GNT.load(PEERJS)}catch(e){status="Couldn't load the connection. Check the TV's internet.";render();return}
   peer=new Peer("gnwc-"+code.toLowerCase(),PEER_OPTS);
   peer.on("open",()=>{status="";render()});
   peer.on("error",e=>{if(e&&e.type==="unavailable-id"&&tries<12){tries++;try{peer.destroy()}catch(_){}setTimeout(start,1500);return}status="Connection problem. Reload the page.";render()});

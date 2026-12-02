@@ -297,7 +297,7 @@ function handle(x,d){if(!d||typeof d!=="object")return;x.seen=Date.now();{const 
    else if(d.op==="role"&&q&&Rl)q.role=Rl[(Rl.indexOf(q.role)+1)%Rl.length];
    else if(d.op==="relobby"){started=false;lobby.forEach(z=>z.ready=false)}
    ui()}
-  if(d.t==="tvhome"){for(const z of conns.values()){try{z.c.send({going:"tv"})}catch(_){}}const hp=hostKey&&lobby.get(hostKey);setTimeout(()=>{try{peer.destroy()}catch(_){}},250);location.href="../tv/?c="+code+(hp?"&rh="+encodeURIComponent(hp.name):"")+(PH?"&peerhost="+encodeURIComponent(PH):"");return}
+  if(d.t==="tvhome"){for(const z of conns.values()){try{z.c.send({going:"tv"})}catch(_){}}const hp=hostKey&&lobby.get(hostKey);setTimeout(()=>{try{peer.destroy()}catch(_){}},250);location.href="../tv/?c="+code+(hp?"&rh="+encodeURIComponent(hp.name):"")+(PH?"&peerhost="+encodeURIComponent(PH):"")+(qs.get("fbmock")?"&fbmock="+encodeURIComponent(qs.get("fbmock")):"");return}
   if(d.t==="lobby"){const p=lobby.get(x.key);if(p){if("team" in d)p.team=d.team||null;if("role" in d)p.role=d.role||null;if("ready" in d)p.ready=!!d.ready}ui()}
   else if(d.t==="click"){const mine=forPhone(baseSnap(),x.key),b=(mine.buttons||[]).find(z=>z.i===+d.i&&z.t===d.txt);
    if(b){const el=A.btnEls()[b.i];if(el&&!el.disabled)el.click()}}
@@ -315,7 +315,7 @@ function uniqueName(n){n=(n||"Phone").trim().slice(0,20)||"Phone";const p=lobby.
  let i=2;while(lobby.get(norm(n+" "+i))&&lobby.get(norm(n+" "+i)).peer)i++;return n+" "+i}
 async function start(){
  if(peer)return;status="Starting...";ui();
- try{await load(PEERJS)}catch(e){status="Couldn't load the remote. Check the TV's internet.";ui();return}
+ try{await load("../remote/transport.js");await GNT.load(PEERJS)}catch(e){status="Couldn't load the remote. Check the TV's internet.";ui();return}
  code=RC.length===4?RC:newCode();peer=new Peer("gnr-"+code.toLowerCase(),PEER_OPTS);
  peer.on("open",()=>{status="";tries=0;ui();makeQR()});
  peer.on("error",e=>{if(e&&e.type==="unavailable-id"&&tries<(RC?12:4)){tries++;try{peer.destroy()}catch(_){}peer=null;setTimeout(start,RC?1500:0);return}
@@ -346,7 +346,7 @@ let WL=null;async function wake(){try{if("wakeLock" in navigator&&!WL){WL=await 
 function chime(){try{const a=new(window.AudioContext||window.webkitAudioContext)();[660,880].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+i*.12;o.frequency.value=f;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+.25);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.3)})}catch(e){}}
 
 /* ---------------- TV button + panel ---------------- */
-const joinURL=()=>location.origin+"/remote/?c="+code+(PH?"&peerhost="+encodeURIComponent(PH):"");
+const joinURL=()=>location.origin+"/remote/?c="+code+(PH?"&peerhost="+encodeURIComponent(PH):"")+(window.GNT?GNT.qs()+(new URLSearchParams(location.search).get("fbmock")?"&fbmock="+encodeURIComponent(new URLSearchParams(location.search).get("fbmock")):""):"");
 let qrSVG="";
 async function makeQR(){try{await load(QRJS);const q=qrcode(0,"M");q.addData(joinURL());q.make();qrSVG=q.createSvgTag({cellSize:5,margin:2,scalable:true});ui()}catch(e){}}
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));

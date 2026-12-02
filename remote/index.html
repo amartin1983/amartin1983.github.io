@@ -155,11 +155,12 @@ setInterval(()=>{if(state!=="join"&&state!=="lost")send({t:"hb"})},3000);
 
 let target="game",switchUntil=0,TVH=null,failTimer=null,pickMode=store.get("gnr_mode","open");
 function fail(msg){if(state==="live"||state==="tvhome")return;clearTimeout(failTimer);err=msg;state="join";render()}
-async function join(){
+let altTried=false;
+async function join(auto){if(!auto)altTried=false;
   const c=(document.getElementById("code").value||"").toUpperCase().replace(/[^A-Z]/g,""),n=(document.getElementById("name").value||"").trim().slice(0,20);
   if(c.length!==4){err="The code on the TV is 4 letters.";render();return}
   code=c;name=n||"Phone";store.set("gnr_code",code);store.set("gnr_name",name);err="";state="connecting";switchUntil=0;render();
-  try{await load(PEERJS)}catch(e){err="Couldn't load the remote. Check your internet.";state="join";render();return}
+  try{if(!window.GNT)await new Promise((res,rej)=>{const s=document.createElement("script");s.src="transport.js";s.onload=res;s.onerror=rej;document.head.appendChild(s)});await GNT.load(PEERJS)}catch(e){if(!auto&&window.GNT){altTried=true;GNT.flip();return join(true)}err="Couldn't load the remote. Check your internet.";state="join";render();return}
   try{if(peer)peer.destroy()}catch(e){}
   peer=new Peer(PEER_OPTS);
   failTimer=setTimeout(()=>fail("Couldn't reach the TV. Check the code on the TV. Being on the same Wi-Fi helps."),15000);
@@ -167,6 +168,7 @@ async function join(){
     if(e&&e.type==="peer-unavailable"){
       if(switchUntil>Date.now()){setTimeout(()=>dial(target),1500);return}
       if(target==="game"&&state==="connecting"){dial("tv");return}
+      if(!altTried&&window.GNT){altTried=true;GNT.flip();clearTimeout(failTimer);return join(true)}
       return fail("No TV found with that code. Check the code on the TV.")}
     if(switchUntil>Date.now())return;
     fail("Connection problem ("+(e&&e.type||"unknown")+"). Try again.")});

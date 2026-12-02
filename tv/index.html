@@ -73,8 +73,11 @@ if(code.length!==4)code=Array.from({length:4},()=>ALPHA[Math.floor(Math.random()
 const GAMES={coup:{name:"Coup",path:"coup"},deception:{name:"Deception: Murder in HK",path:"deception"},avalon:{name:"Avalon",path:"avalon"},pe:{name:"Poorly Explained",path:"poorlyexplained"},flip7:{name:"Flip 7",path:"flip7"},wits:{name:"Wits & Wagers",path:"witsandwagers"},wavelength:{name:"Wavelength",path:"wavelength"},hues:{name:"Hues and Cues",path:"huesandcues"},codenames:{name:"Codenames",path:"codenames"},
   popcorn:{name:"Pass the Popcorn",path:"popcorn"},werewolf:{name:"Werewolf",path:"werewolf/tv",cast:true}};
 const $=id=>document.getElementById(id);
+function netUI(){let b=$("netsw");if(!b){b=document.createElement("button");b.id="netsw";b.style.cssText="position:fixed;right:14px;bottom:14px;z-index:9;border:2px solid rgba(255,255,255,.25);background:rgba(0,0,0,.45);color:#fff;border-radius:12px;padding:8px 12px;font:800 14px Nunito,sans-serif;cursor:pointer";
+  b.onclick=()=>{if(!window.GNT)return;GNT.flip();const u=new URL(location.href);u.searchParams.delete("net");u.searchParams.set("c",code);location.href=u.toString()};document.body.appendChild(b)}
+  b.textContent=window.GNT&&GNT.mode==="fb"?"🔥 Connection: Firebase (beta) · tap for Classic":"🔌 Connection: Classic · tap to try Firebase"}
 const load=src=>new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
-const joinURL=()=>location.origin+"/remote/?c="+code+(PH?"&peerhost="+encodeURIComponent(PH):"");
+const joinURL=()=>location.origin+"/remote/?c="+code+(PH?"&peerhost="+encodeURIComponent(PH):"")+(window.GNT?GNT.qs()+(qs.get("fbmock")?"&fbmock="+encodeURIComponent(qs.get("fbmock")):""):"");
 let peer=null,tries=0,host=qs.get("rh")||null;const conns=new Set();
 const hostOn=()=>[...conns].some(c=>c.gnName&&host&&c.gnName.toLowerCase()===host.toLowerCase());
 const info=c=>({tvhome:true,code,host,you:c.gnName,games:Object.entries(GAMES).map(([k,v])=>({k,name:v.name,noRemote:!!v.noRemote,cast:!!v.cast}))});
@@ -82,8 +85,9 @@ function sendAll(){for(const c of conns){try{c.send(info(c))}catch(e){}}}
 function status(t){$("status").textContent=t}
 async function start(){
   $("code").textContent=code;
+  try{if(!window.GNT)await load("../remote/transport.js")}catch(e){}netUI();
   try{await load(QRJS);const q=qrcode(0,"M");q.addData(joinURL());q.make();$("qr").innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){}
-  try{await load(PEERJS)}catch(e){status("Can't reach the internet. Check the TV's Wi-Fi.");return}
+  try{await GNT.load(PEERJS)}catch(e){status("Can't reach the internet. Check the TV's Wi-Fi.");return}
   peer=new Peer("gntv-"+code.toLowerCase(),OPTS);
   peer.on("open",()=>{tries=0;status("Waiting for a phone...")});
   peer.on("error",e=>{if(e&&e.type==="unavailable-id"&&tries<10){tries++;status("Getting ready...");try{peer.destroy()}catch(_){}setTimeout(start,1500);return}
@@ -101,7 +105,7 @@ async function start(){
 }
 function go(g,m){const G=GAMES[g];$("going").textContent="Opening "+G.name+"...";$("going").classList.add("on");
   for(const c of conns){try{c.send({going:G.cast?"cast":G.noRemote?"none":"game",name:G.name,code})}catch(e){}}
-  const url="../"+G.path+"/"+(G.cast?"?rc="+code+(PH?"&peerhost="+encodeURIComponent(PH):""):G.noRemote?"":"?rc="+code+"&rm="+(m==="lobby"?"lobby":"open")+(host?"&rh="+encodeURIComponent(host):"")+(PH?"&peerhost="+encodeURIComponent(PH):""));
+  const url="../"+G.path+"/"+(G.cast?"?rc="+code+(PH?"&peerhost="+encodeURIComponent(PH):""):G.noRemote?"?x=1":"?rc="+code+"&rm="+(m==="lobby"?"lobby":"open")+(host?"&rh="+encodeURIComponent(host):"")+(PH?"&peerhost="+encodeURIComponent(PH):""))+(qs.get("fbmock")?"&fbmock="+encodeURIComponent(qs.get("fbmock")):"");
   setTimeout(()=>{try{peer&&peer.destroy()}catch(e){}location.href=url},400)}
 function chime(){try{const a=new(window.AudioContext||window.webkitAudioContext)();[660,880,1320].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+i*.12;o.frequency.value=f;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+.3);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.35)})}catch(e){}}
 let WL=null;(async()=>{try{if("wakeLock" in navigator)WL=await navigator.wakeLock.request("screen")}catch(e){}})();
