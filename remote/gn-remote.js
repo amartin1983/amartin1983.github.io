@@ -12,9 +12,9 @@ const qs=new URLSearchParams(location.search);
 const PH=qs.get("peerhost"); // testing only: use a local PeerServer
 const PEER_OPTS=PH?{host:PH.split(":")[0],port:+PH.split(":")[1],path:"/",secure:false,debug:0}:{debug:0};
 const path=location.pathname;
-const GAME=/\/deception\//.test(path)?"deception":/\/avalon\//.test(path)?"avalon":/\/poorlyexplained\//.test(path)?"pe":/\/flip7\//.test(path)?"flip7":/\/witsandwagers\//.test(path)?"wits":/\/wavelength\//.test(path)?"wavelength":/\/huesandcues\//.test(path)?"hues":/\/codenames\//.test(path)?"codenames":/\/popcorn\//.test(path)?"popcorn":null;
+const GAME=/\/coup\//.test(path)?"coup":/\/deception\//.test(path)?"deception":/\/avalon\//.test(path)?"avalon":/\/poorlyexplained\//.test(path)?"pe":/\/flip7\//.test(path)?"flip7":/\/witsandwagers\//.test(path)?"wits":/\/wavelength\//.test(path)?"wavelength":/\/huesandcues\//.test(path)?"hues":/\/codenames\//.test(path)?"codenames":/\/popcorn\//.test(path)?"popcorn":null;
 if(!GAME)return;
-const NAMES={deception:"Deception: Murder in HK",avalon:"Avalon",pe:"Poorly Explained",flip7:"Flip 7",wits:"Wits & Wagers",wavelength:"Wavelength",hues:"Hues and Cues",codenames:"Codenames",popcorn:"Pass the Popcorn"};
+const NAMES={coup:"Coup",deception:"Deception: Murder in HK",avalon:"Avalon",pe:"Poorly Explained",flip7:"Flip 7",wits:"Wits & Wagers",wavelength:"Wavelength",hues:"Hues and Cues",codenames:"Codenames",popcorn:"Pass the Popcorn"};
 const loaded={};
 function load(src){return loaded[src]||(loaded[src]=new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.async=true;s.onload=res;s.onerror=()=>{delete loaded[src];rej(new Error("load"))};document.head.appendChild(s)}))}
 const vis=e=>!!(e&&e.offsetParent!==null&&getComputedStyle(e).visibility!=="hidden");
@@ -26,6 +26,19 @@ const inList=(arr,n)=>!!arr&&arr.some(x=>norm(x)===norm(n));
 
 /* ---------------- per-game adapters ---------------- */
 const AD={
+ coup:{
+  min:2,
+  snap(){const W=window.__co;return W?W.remoteSnap():{screen:"menu"}},
+  btnEls(){const W=window.__co,on=W&&W.G&&W.screen==="game";return[...document.querySelectorAll("#app [data-act]")].filter(vis).filter(e=>on?["allpass","again"].includes(e.dataset.act):e.dataset.act==="start")},
+  on(d,who){const W=window.__co;if(!W||!d||d.t!=="co")return;let actor=d.as;
+   if(who&&who.lobby){actor=who.name;if(d.as&&who.host&&norm(d.as)!==norm(who.name)){const q=lobby.get(norm(d.as));if(q&&(!q.peer||q.off))actor=d.as}}
+   W.remoteAct(d.op,d.v,actor)},
+  teams(){return null},
+  start(list){const W=window.__co;if(list.length>(W.S.reform?10:6))return W.S.reform?"Coup is for up to 10 players.":"Coup is for 2 to 6 players (turn on Reformation on the TV for more).";W.S.names=list.map(p=>p.name).join(", ");W.S.cards="app";W.ACT.start();return W.G&&W.screen==="game"?null:($t(".err")||"Couldn't start the game.")},
+  filter(o,me,live){const pv=o.priv||{},k=norm(me.name);delete o.priv;o.mine=pv[k]||null;o.myName=me.name;
+   if(o.isHost)o.proxy=Object.keys(pv).filter(n=>n!==k&&!live.has(n)&&pv[n]&&pv[n].act).map(n=>pv[n]);
+   return o}
+ },
  deception:{
   min:4,
   snap(){const W=window.__dc;return W?W.remoteSnap():{screen:"menu"}},

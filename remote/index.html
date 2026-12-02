@@ -307,6 +307,41 @@ function wwWidgets(){const ph=S.phase,E=S.ents||[],me=wwMe(),mine=E[me];let h=""
     ${mine&&S.deltas?`<div class="who">${S.deltas[me]>0?"+":""}${S.deltas[me]} for ${esc(mine.name)} · 💰 ${mine.score}</div>`:""}${S.fact?`<p class="small">💡 ${esc(S.fact)}</p>`:""}</div>`;
   if(ph==="over"&&S.standings)h+=`<div class="box">${S.standings.map((x,i)=>`<div class="lrow"><span>${["🥇","🥈","🥉"][i]||(i+1)+"."}</span><b>${esc(x.name)}</b><span>${x.score}</span></div>`).join("")}</div>`;
   return h}
+// Coup
+let coAs=store.get("gnr_co_as",""),coProxy="",coPick=null,coKeep=[];
+const coJ=o=>esc(JSON.stringify(o));
+function coCard(k,st){const C=(S.CH||{})[k]||{n:k,i:"?",c:"#444",a:""};return`<div style="display:inline-block;width:46%;margin:2%;vertical-align:top;border-radius:12px;padding:8px;background:${C.c};color:#fff;text-align:center;border:3px solid rgba(0,0,0,.35);${st||""}"><div style="font-size:34px;line-height:1">${C.i}</div><b style="font:700 18px var(--display)">${esc(C.n)}</b><div style="font-size:11px;font-weight:700;opacity:.9">${esc(C.a)}</div></div>`}
+function coPriv(o,as){let h="";const a=as?` data-as="${esc(as)}"`:"";
+  if(o.act==="lose")h+=`<div class="box"><h3>🃏 ${esc(o.name)}: pick a card to lose</h3>${o.hand.map((c,k)=>c.up?"":`<button style="all:unset;display:contents" data-co="lose" data-j="${coJ({h:k})}"${a}>${coCard(c.k)}</button>`).join("")}</div>`;
+  if(o.act==="exchange")h+=`<div class="box"><h3>🔄 Keep ${o.keepN} (${coKeep.length}/${o.keepN})</h3>${o.pool.map((k,n)=>`<button style="all:unset;display:contents" data-cokeep="${n}">${coCard(k,coKeep.includes(n)?"outline:4px solid #f4c24a;outline-offset:2px":"")}</button>`).join("")}<button class="btn" data-co="xch" data-j="${coJ({keep:coKeep})}"${a} ${coKeep.length===o.keepN?"":"disabled"}>Keep these</button></div>`;
+  if(o.act==="show")h+=`<div class="box"><h3>🔍 Show one card (only they see it)</h3>${o.hand.map((c,k)=>c.up?"":`<button style="all:unset;display:contents" data-co="show" data-j="${coJ({h:k})}"${a}>${coCard(c.k)}</button>`).join("")}</div>`;
+  if(o.act==="examine")h+=`<div class="box"><h3>🔍 ${esc(o.seen.who)} showed you</h3>${coCard(o.seen.k)}<div class="row2"><button class="btn ghost" data-co="exam" data-j="${coJ({force:false})}"${a}>Let them keep it</button><button class="btn" data-co="exam" data-j="${coJ({force:true})}"${a}>Make them swap</button></div></div>`;
+  return h}
+function coWidgets(){const P=S.players||[],lob=S.mode==="lobby",CH=S.CH||{},pd=S.pend;let h="";
+  if(S.reform)h+=`<p class="hint">🏦 Treasury: ${S.treas}</p>`;
+  h+=`<div class="box">${P.map(p=>`<div class="lrow" style="${p.alive?"":"opacity:.4"}"><span>${p.name===S.cur&&S.phase!=="over"?"▶":p.alive?"":"☠️"}</span><b>${esc(p.name)}${p.fac?` <small style="color:${p.fac==="L"?"#8fb4ff":"#ff9c8a"}">${p.fac==="L"?"Loyalist":"Reformist"}</small>`:""}</b><span>🪙${p.coins} ${p.up.map(k=>(CH[k]||{}).i).join("")}${"🂠".repeat(p.n)}</span></div>`).join("")}</div>`;
+  if(pd)h+=`<div class="box" style="border-color:${pd.claim?CH[pd.claim].c:"#e9b949"}"><b>${esc(pd.by)}: ${esc(pd.actN)}${pd.tgt?` → ${esc(pd.tgt)}`:""}</b>${pd.claim?`<div class="small">claims ${CH[pd.claim].i} ${CH[pd.claim].n}</div>`:pd.anti?`<div class="small">claims they're NOT the Duke</div>`:""}${pd.block?`<div style="margin-top:6px"><b>🛡️ ${esc(pd.block.by)} blocks</b> <span class="small">as ${CH[pd.block.claim].i} ${CH[pd.block.claim].n}</span></div>`:""}</div>`;
+  if(S.real){h+=`<p class="hint">Real cards: the TV keeps track.</p>`;return h}
+  if(coProxy){const o=(S.proxy||[]).find(x=>x.name===coProxy);if(!o){coProxy=""}else{h+=`<div class="wait" style="color:var(--gold)">🤫 Only ${esc(o.name)} looks now</div>`+coPriv(o,o.name)+`<button class="btn ghost" data-coproxy="">Done, back to ${esc(S.myName||"me")}</button>`;return h}}
+  let me=lob?S.mine:null;
+  if(!lob){const pv=S.priv||{};me=coAs?pv[coAs.toLowerCase()]:null;if(S.phase!=="over")h+=`<div class="box"><h3>${me?"Playing as":"Who are you? Tap your name"}</h3>${P.map(p=>`<button class="cb ${me&&p.name===me.name?"on":""}" data-coas="${esc(p.name)}">${esc(p.name)}</button>`).join("")}</div>`}
+  if(me&&S.phase!=="over"){const as=lob?"":me.name,a=as?` data-as="${esc(as)}"`:"";
+    h+=coPriv(me,as);
+    if(S.phase==="turn"&&!pd&&S.cur===me.name&&S.acts){h+=`<div class="box"><h3>Your move (🪙 ${me.coins})</h3>`;
+      if(coPick){const X=S.acts[coPick];h+=`<p class="small">${esc(X.n)}: pick ${coPick==="convert"?"who switches":"a target"}</p>${X.self?`<button class="cb" data-co="act" data-j="${coJ({a:coPick,t:me.name})}"${a}>Myself (1 coin)</button>`:""}${X.ok.map(n=>`<button class="cb" data-co="act" data-j="${coJ({a:coPick,t:n})}"${a}>${esc(n)}</button>`).join("")}<button class="btn ghost" data-copick="">Back</button>`}
+      else h+=Object.keys(S.acts).map(k=>{const X=S.acts[k],C=X.cl?CH[X.cl]:null,dis=X.tgt?!(X.ok.length||X.self):X.ok===null;
+        return X.tgt?`<button class="cb" style="${C?`border-color:${C.c}`:""}" data-copick="${k}" ${dis?"disabled":""}>${C?C.i+" ":""}${esc(X.n)}</button>`:`<button class="cb" style="${C?`border-color:${C.c}`:""}" data-co="act" data-j="${coJ({a:k})}"${a} ${dis?"disabled":""}>${C?C.i+" ":""}${esc(X.n)}</button>`}).join("");
+      h+=`</div>`}
+    if(pd&&pd.stage&&pd.resp.includes(me.name)&&!pd.passes.includes(me.name)){h+=`<div class="box"><h3>${pd.stage==="block"?"Block it?":"Challenge?"}</h3>`;
+      if(pd.stage==="block")h+=pd.bl.map(k=>`<button class="btn" style="background:${CH[k].c};color:#fff;box-shadow:none" data-co="block" data-j="${coJ({k})}"${a}>🛡️ Block as ${CH[k].i} ${CH[k].n}</button>`).join("");
+      else h+=`<button class="btn" style="background:#d6453a;color:#fff;box-shadow:none" data-co="chal"${a}>⚔️ Challenge ${esc(pd.stage==="bchal"?pd.block.by:pd.by)}!</button>`;
+      h+=`<button class="btn ghost" data-co="pass"${a}>Let it go</button></div>`}
+    h+=holdBox(`${esc(me.name)}'s cards`,`<div>${me.hand.map(c=>coCard(c.k,c.up?"filter:grayscale(1);opacity:.5":"")).join("")}</div>`,"👀 Hold to see your cards")}
+  else if(lob&&S.phase!=="over")h+=`<div class="wait">👀 You're watching</div>`;
+  if(lob&&S.proxy&&S.proxy.length)h+=`<div class="box host"><h3>🙋 No phone? Hand them yours</h3>${S.proxy.map(o=>`<button class="cb" data-coproxy="${esc(o.name)}">🤝 ${esc(o.name)} (${o.act==="lose"?"lose a card":o.act==="exchange"?"exchange":o.act==="show"?"show a card":"examine"})</button>`).join("")}</div>`;
+  if(S.log&&S.log.length)h+=`<div class="box"><h3>Lately</h3>${S.log.slice().reverse().map(l=>`<div class="small" style="padding:3px 0">${esc(l)}</div>`).join("")}</div>`;
+  if(S.phase==="over"&&S.reveal)h+=`<div class="box">${S.reveal.map(r=>`<div class="lrow"><b>${esc(r.name)}</b><span>${r.hand.map(c=>(CH[c.k]||{}).i+(c.up?"✖":"")).join(" ")}</span></div>`).join("")}</div>`;
+  return h}
 // Deception
 let dcAs=store.get("gnr_dc_as",""),dcProxy="",dcSel={},dcSv=null;
 const dcJ=o=>esc(JSON.stringify(o));
@@ -445,7 +480,7 @@ function render(){
   if(s.who)h+=`<div class="who">${esc(s.who)}</div>`;
   if(s.hint&&s.canAct!==false)h+=`<p class="hint">${esc(s.hint)}</p>`;
   if(s.wait&&(s.canAct===false||(s.canTap===false&&s.canClue===false)))h+=`<div class="wait">⏳ ${esc(s.wait)}</div>`;
-  if(s.screen==="game"||s.screen==="reader"){try{h+=s.g==="deception"?dcWidgets():s.g==="avalon"?avWidgets():s.g==="pe"?peWidgets():s.g==="flip7"?f7Widgets():s.g==="wits"?wwWidgets():s.g==="wavelength"?wlWidgets():s.g==="hues"?hcWidgets():s.g==="codenames"?cnWidgets():s.g==="popcorn"?ppWidgets():""}catch(e){h+=`<p class="err">Couldn't show this screen.</p>`}}
+  if(s.screen==="game"||s.screen==="reader"){try{h+=s.g==="coup"?coWidgets():s.g==="deception"?dcWidgets():s.g==="avalon"?avWidgets():s.g==="pe"?peWidgets():s.g==="flip7"?f7Widgets():s.g==="wits"?wwWidgets():s.g==="wavelength"?wlWidgets():s.g==="hues"?hcWidgets():s.g==="codenames"?cnWidgets():s.g==="popcorn"?ppWidgets():""}catch(e){h+=`<p class="err">Couldn't show this screen.</p>`}}
   else if(!s.buttons||!s.buttons.length)h+=`<p class="hint">Waiting for the TV...</p>`;
   const setupPhase=s.screen==="menu"||(s.g==="popcorn"&&!["reader","pass","result","solo"].includes(s.screen));
   if(setupPhase&&!s.isHost&&s.hostName)h+=`<div class="wait">⏳ 👑 ${esc(s.hostName)} is setting up the game</div>`;
@@ -498,6 +533,11 @@ app.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return
   if(t.dataset.cell){const[r,c]=t.dataset.cell.split(",").map(Number);localSel={r,c};send({t:"cell",r,c});buzz();render();return}
   if(t.dataset.tap!=null){send({t:"tap",i:+t.dataset.tap});buzz();return}
   if(t.dataset.side){side=t.dataset.side;render();return}
+  if(t.dataset.coas!=null){coAs=t.dataset.coas;store.set("gnr_co_as",coAs);coPick=null;buzz();render();return}
+  if(t.dataset.coproxy!=null){coProxy=t.dataset.coproxy;coKeep=[];buzz();window.scrollTo(0,0);render();return}
+  if(t.dataset.copick!=null){coPick=t.dataset.copick||null;buzz();render();return}
+  if(t.dataset.cokeep!=null){const n=+t.dataset.cokeep,j=coKeep.indexOf(n);if(j>=0)coKeep.splice(j,1);else coKeep.push(n);buzz();render();return}
+  if(t.dataset.co){let v=null;try{v=t.dataset.j?JSON.parse(t.dataset.j):null}catch(e){}const m={t:"co",op:t.dataset.co,v};if(t.dataset.as)m.as=t.dataset.as;else if(S&&S.mode!=="lobby")m.as=coAs;coPick=null;if(m.op==="xch")coKeep=[];send(m);buzz();render();return}
   if(t.dataset.dcas!=null){dcAs=t.dataset.dcas;store.set("gnr_dc_as",dcAs);dcSv=null;buzz();render();return}
   if(t.dataset.dcproxy!=null){dcProxy=t.dataset.dcproxy;dcSel={};buzz();window.scrollTo(0,0);render();return}
   if(t.dataset.dcsel){dcSel[t.dataset.dcsel]=t.dataset.v;buzz();render();return}

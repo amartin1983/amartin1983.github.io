@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Coup">
+<meta name="theme-color" content="#0d0b08">
+<title>Coup</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg1:#221a10;--bg2:#070605;--gold:#e9b949;--gold-dk:#8a6413;--red:#d6453a;--green:#45c27a;--blue:#4a90e2;--muted:#b9ad97;--cream:#f6efe1;
+ --display:"Oswald","Arial Narrow","Impact",sans-serif;--body:"Nunito",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg2)}
+body{margin:0;min-height:100vh;color:var(--cream);font:16px/1.45 var(--body);overflow-x:hidden;background:repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 2px,transparent 2px 9px),radial-gradient(circle at 50% -10%,rgba(233,185,73,.22),transparent 50%),linear-gradient(180deg,var(--bg1),var(--bg2));background-attachment:fixed;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#app{max-width:640px;margin:0 auto;padding:12px 14px 48px}
+h1.logo{font:700 clamp(64px,22vw,120px)/.9 var(--display);text-align:center;margin:20px 0 0;color:var(--gold);letter-spacing:.12em;text-shadow:0 3px 0 #000,0 0 30px rgba(233,185,73,.35)}
+.tagl{text-align:center;color:var(--muted);font:500 15px var(--display);letter-spacing:.3em;text-transform:uppercase;margin:4px 0 14px}
+.panel{background:rgba(0,0,0,.35);border:1px solid rgba(233,185,73,.2);border-radius:16px;padding:14px;margin:0 0 14px}
+.panel h3{margin:0 0 10px;font:700 18px/1 var(--display);color:var(--gold);letter-spacing:.1em;text-transform:uppercase}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.opt{border:2px solid rgba(255,255,255,.14);background:rgba(0,0,0,.3);color:var(--cream);border-radius:12px;padding:10px 6px;font:800 15px/1.2 var(--body);text-align:center;cursor:pointer}
+.opt small{display:block;font-weight:600;font-size:12px;color:var(--muted);margin-top:3px}
+.opt.on{border-color:var(--gold);background:rgba(233,185,73,.15)}
+.swtch{display:flex;align-items:center;justify-content:space-between;font-weight:800;gap:10px;padding:9px 0;border-top:1px solid rgba(255,255,255,.08)}
+.swtch:first-of-type{border-top:0}.swtch small{display:block;color:var(--muted);font-weight:600;font-size:12px}
+.sw{width:52px;height:30px;border-radius:99px;border:0;background:rgba(255,255,255,.18);position:relative;cursor:pointer;flex:none}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.sw.on{background:var(--green)}.sw.on:after{left:25px}
+select{padding:8px 10px;border-radius:10px;border:2px solid rgba(255,255,255,.16);background:#15110b;color:var(--cream);font:700 15px var(--body)}
+textarea{width:100%;min-height:74px;padding:11px 12px;border-radius:12px;border:2px solid rgba(255,255,255,.16);background:rgba(0,0,0,.35);color:var(--cream);font:700 16px/1.4 var(--body);outline:none;resize:vertical}
+textarea:focus{border-color:var(--gold)}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px 16px;font:700 21px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;color:#1a1206;background:var(--gold);box-shadow:0 5px 0 var(--gold-dk);cursor:pointer;margin:12px 0;touch-action:manipulation}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--gold-dk)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.ghost{background:rgba(0,0,0,.25);color:var(--cream);box-shadow:none;border:2px solid rgba(255,255,255,.22);font-size:17px}
+.btn.rd{background:var(--red);color:#fff;box-shadow:0 5px 0 #84221b}.btn.gr{background:var(--green);color:#06210f;box-shadow:0 5px 0 #1f7a47}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row2 .btn{margin:6px 0}
+.small{font-size:13px;color:var(--muted);font-weight:600}
+.err{color:#ffb3ab;font-weight:800;text-align:center}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.top .t{font:700 20px var(--display);letter-spacing:.1em;color:var(--gold);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
+.ib{border:2px solid rgba(255,255,255,.2);background:rgba(0,0,0,.3);color:var(--cream);border-radius:12px;padding:7px 10px;font:800 14px var(--body);cursor:pointer;flex:none}
+.ib.arm{background:var(--red);border-color:var(--red)}
+.who{font:700 26px/1.1 var(--display);letter-spacing:.04em;text-align:center;margin:8px 0 4px}
+.hint{text-align:center;color:var(--muted);font-weight:700;margin:4px 0 10px}
+.tip{background:rgba(233,185,73,.08);border:1px dashed rgba(233,185,73,.45);border-radius:12px;padding:8px 11px;font-size:14px;font-weight:700;margin:8px 0}
+.tip:before{content:"💡 "}
+/* seats */
+.seats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:6px 0 10px}
+.seat{position:relative;border:2px solid rgba(255,255,255,.12);background:rgba(0,0,0,.35);border-radius:14px;padding:8px}
+.seat.turn{border-color:var(--gold);box-shadow:0 0 18px rgba(233,185,73,.45)}
+.seat.dead{opacity:.45;filter:grayscale(.7)}
+.seat .nm{font:700 19px/1.1 var(--display);letter-spacing:.04em;display:flex;align-items:center;gap:6px}
+.seat .nm .fac{margin-left:auto;font:800 11px var(--body);border-radius:99px;padding:2px 7px}
+.fac.L{background:#2b5aa8;color:#fff}.fac.R{background:#a8402b;color:#fff}
+.coins{font:700 22px var(--display);color:var(--gold);margin:2px 0}
+.inf{display:flex;gap:5px}
+.cb{width:44px;height:60px;border-radius:7px;display:grid;place-items:center;font-size:22px;border:2px solid rgba(233,185,73,.5);background:repeating-linear-gradient(45deg,#2a2114 0 6px,#1b150c 6px 12px)}
+.cb.up{background:var(--c);border-color:#000;filter:grayscale(.45) brightness(.8);position:relative}
+.cb.up:after{content:"✖";position:absolute;font-size:30px;color:rgba(0,0,0,.55)}
+.fly{position:absolute;right:10px;top:36px;font:700 18px var(--display);color:var(--gold);animation:fly 1.4s ease-out forwards;pointer-events:none;text-shadow:0 2px 0 #000}
+.fly.neg{color:#ff8a80}@keyframes fly{0%{opacity:0;transform:translateY(10px) scale(.6)}20%{opacity:1;transform:translateY(0) scale(1.2)}100%{opacity:0;transform:translateY(-26px)}}
+.seen .fly{display:none}
+.bank{display:flex;justify-content:center;gap:16px;font:700 15px var(--display);letter-spacing:.06em;color:var(--muted);margin:2px 0 6px;text-transform:uppercase}
+.bank b{color:var(--gold)}
+/* action buttons */
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ab{border:2px solid rgba(255,255,255,.16);background:rgba(0,0,0,.35);color:var(--cream);border-radius:12px;padding:10px 8px;text-align:left;cursor:pointer;font:800 15px/1.15 var(--body)}
+.ab b{display:block;font:700 17px var(--display);letter-spacing:.05em;text-transform:uppercase}
+.ab small{display:block;color:var(--muted);font-weight:700;font-size:12px;margin-top:2px}
+.ab.claim{border-color:var(--c);box-shadow:inset 4px 0 0 var(--c)}
+.ab:disabled{opacity:.35;cursor:default}
+.pl{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.pc{border:2px solid rgba(255,255,255,.16);background:rgba(0,0,0,.3);color:var(--cream);border-radius:12px;padding:10px 8px;font:800 15px/1.2 var(--body);text-align:center;cursor:pointer;min-height:46px}
+.pc small{display:block;font-size:12px;color:var(--muted)}.pc:disabled{opacity:.3}
+.pc.ch{border-color:var(--red);background:rgba(214,69,58,.18)}.pc.bl{border-color:var(--blue);background:rgba(74,144,226,.18)}
+.claimbox{border:3px solid var(--c,var(--gold));border-radius:16px;background:rgba(0,0,0,.45);padding:12px;text-align:center;animation:rise .5s backwards;margin:6px 0}
+.claimbox .ci{font-size:44px;line-height:1}.claimbox b{display:block;font:700 26px/1.1 var(--display);letter-spacing:.04em}
+.seen .claimbox,.seen .rise{animation:none}.rise{animation:rise .5s backwards}
+@keyframes rise{from{opacity:0;transform:translateY(12px) scale(.92)}}
+.timer{height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin:8px 0}.timer i{display:block;height:100%;background:var(--gold);transform-origin:left}
+.log{list-style:none;padding:0;margin:0;max-height:260px;overflow:auto;font-size:14px;font-weight:700}
+.log li{padding:5px 0;border-top:1px solid rgba(255,255,255,.07)}
+/* character cards */
+.card{border-radius:14px;padding:10px;color:#fff;background:var(--c);text-align:center;border:3px solid rgba(0,0,0,.35);box-shadow:0 8px 20px rgba(0,0,0,.5);position:relative}
+.card .ci{font-size:40px;line-height:1}.card b{display:block;font:700 22px/1.1 var(--display);letter-spacing:.06em;text-transform:uppercase}
+.card small{display:block;font-weight:700;font-size:12px;opacity:.9;margin-top:4px}
+.card.pick{cursor:pointer}.card.on{outline:4px solid var(--gold);outline-offset:2px}
+.card.gone{filter:grayscale(1);opacity:.45}
+.hand{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:8px 0}
+#priv{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% -10%,rgba(233,185,73,.22),transparent 50%),linear-gradient(180deg,var(--bg1),var(--bg2));overflow:auto;padding:calc(18px + env(safe-area-inset-top)) 16px 30px}
+#priv .in{max-width:540px;margin:0 auto}
+.cover{text-align:center;padding-top:8vh}.cover .big{font:700 34px/1.1 var(--display);color:var(--gold);margin:10px 0;letter-spacing:.04em}.cover .ic{font-size:70px}
+.reveal{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.reveal div{border-radius:12px;padding:8px;font-weight:800;background:rgba(0,0,0,.3);border:2px solid rgba(233,185,73,.35)}.reveal small{display:block;color:var(--muted);font-weight:700}
+.aw{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid rgba(255,255,255,.08);font-weight:800}.aw .e{font-size:26px}.aw small{display:block;color:var(--muted);font-weight:600}
+.win{font:700 clamp(36px,10vw,56px)/1 var(--display);letter-spacing:.06em;text-align:center;margin:12px 0 4px;color:var(--gold);text-transform:uppercase}
+.rules h3{margin-top:16px}.rules p,.rules li{font-weight:600}
+.ref{display:grid;grid-template-columns:1fr;gap:6px}.ref div{border-left:5px solid var(--c);padding:4px 8px;background:rgba(0,0,0,.25);border-radius:6px;font-weight:700;font-size:14px}
+footer{text-align:center;margin-top:22px}footer a{color:var(--muted);font-weight:800}
+.confetti,.flash{position:fixed;inset:0;pointer-events:none;z-index:80}
+.flash{animation:fl .8s forwards}@keyframes fl{to{opacity:0}}
+#toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;background:#15110b;color:var(--cream);border:2px solid var(--gold);border-radius:14px;padding:10px 14px;font-weight:700;max-width:min(92vw,520px);box-shadow:0 10px 30px rgba(0,0,0,.5);transition:opacity .3s}
+#toast.hide{opacity:0;pointer-events:none}
+@media (min-width:900px){#app{max-width:1240px}.gwrap{display:grid;grid-template-columns:1.15fr 1fr;gap:24px;align-items:start}.seats{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}.cb{width:54px;height:74px;font-size:28px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="privRoot"></div>
+<script>
+"use strict";
+{
+const app=document.getElementById("app"),privRoot=document.getElementById("privRoot");
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const DEF={names:"",cards:"app",inq:false,reform:false,win:true,winSecs:8,voice:true,sound:true,tips:true};
+let S=Object.assign({},DEF,store.get("co_settings",{}));
+const save=()=>store.set("co_settings",S);
+let FAST=/[?&]fast=1/.test(location.search);
+/* ================= SOUND & VOICE ================= */
+let AC=null,unmuteEl=null;
+try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+function silentWav(){const n=4000,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  w(0,"RIFF");v.setUint32(4,36+n,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,"data");v.setUint32(40,n,true);
+  for(let i=0;i<n;i++)v.setUint8(44+i,128);return URL.createObjectURL(new Blob([b],{type:"audio/wav"}))}
+function unmute(){if(!S.sound){if(unmuteEl)unmuteEl.pause();return}
+  try{if(!unmuteEl){unmuteEl=document.createElement("audio");unmuteEl.src=silentWav();unmuteEl.loop=true;unmuteEl.setAttribute("playsinline","")}
+    if(unmuteEl.paused){const pr=unmuteEl.play();if(pr&&pr.catch)pr.catch(()=>{})}}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&unmuteEl)unmuteEl.pause()});
+function ac(){unmute();try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
+function tone(f,t0,d,type,g){if(FAST)return;const c=ac();if(!c||!S.sound)return;const o=c.createOscillator(),v=c.createGain();o.type=type||"sine";o.frequency.value=f;
+  const t=c.currentTime+t0;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(g||.15,t+.01);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.05)}
+function noise(t0,d,g,ff,sweep){if(FAST)return;const c=ac();if(!c||!S.sound)return;const n=Math.max(1,Math.floor(c.sampleRate*d)),buf=c.createBuffer(1,n,c.sampleRate),a=buf.getChannelData(0);
+  for(let i=0;i<n;i++)a[i]=Math.random()*2-1;const s=c.createBufferSource();s.buffer=buf;const f=c.createBiquadFilter();f.type="bandpass";const t=c.currentTime+t0;f.frequency.setValueAtTime(ff,t);if(sweep)f.frequency.exponentialRampToValueAtTime(sweep,t+d);
+  const v=c.createGain();v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(g,t+.015);v.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f).connect(v).connect(c.destination);s.start(t);s.stop(t+d+.05)}
+const SFX={
+  tap(){tone(620,0,.06,"triangle",.07)},
+  pick(){tone(880,0,.08,"triangle",.09)},
+  shot(){noise(0,.18,.4,1800,200);tone(90,0,.25,"square",.08)},
+  tile(){noise(0,.14,.15,2400,700);tone(520,.04,.08,"triangle",.06)},
+  siren(){for(let i=0;i<4;i++){tone(660,i*.5,.25,"sawtooth",.04);tone(880,i*.5+.25,.25,"sawtooth",.04)}},
+  drum(n){for(let i=0;i<(n||14);i++)noise(i*.06,.07,.12+i*.01,180,90)},
+  tick(){tone(1200,0,.04,"square",.04)},
+  ding(){tone(1046,0,.4,"triangle",.14);tone(1568,.08,.5,"triangle",.08)},
+  no(){tone(196,0,.5,"sawtooth",.1);tone(147,.2,.6,"sawtooth",.1)},
+  yes(){[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,i*.11,.45,"triangle",.16))},
+  sting(){tone(110,0,1.2,"sawtooth",.08);tone(116.5,0,1.2,"sawtooth",.06);noise(0,.8,.12,500,90)},
+  win(){[523.25,659.25,783.99,1046.5,783.99,1046.5].forEach((f,i)=>tone(f,i*.13,.45,"triangle",.18))},
+  lose(){[392,349.2,311.1,261.6].forEach((f,i)=>tone(f,i*.2,.5,"sawtooth",.08))}
+};
+function say(t,q){if(FAST||!S.voice||!S.sound||!window.speechSynthesis)return Promise.resolve();return new Promise(res=>{try{const u=new SpeechSynthesisUtterance(t);u.rate=.95;u.pitch=.9;u.onend=res;u.onerror=res;if(!q)speechSynthesis.cancel();speechSynthesis.speak(u);setTimeout(res,9000)}catch(e){res()}})}
+
+/* ================= EFFECTS ================= */
+const calm=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function confetti(cols){if(calm()||FAST)return;const c=document.createElement("canvas");c.className="confetti";document.body.appendChild(c);
+  const d=Math.min(2,window.devicePixelRatio||1),W=innerWidth,H=innerHeight;c.width=W*d;c.height=H*d;const x=c.getContext("2d");x.scale(d,d);const P=[];
+  for(let i=0;i<180;i++)P.push({x:W/2,y:H*.4,vx:(Math.random()-.5)*16,vy:-Math.random()*15-4,s:Math.random()*7+4,c:cols[Math.random()*cols.length|0],a:Math.random()*6,va:(Math.random()-.5)*.4});
+  const t0=performance.now(),TT=3200;(function f(now){const t=now-t0;x.clearRect(0,0,W,H);x.globalAlpha=Math.max(0,1-t/TT);
+    for(const p of P){p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}
+    if(t<TT)requestAnimationFrame(f);else c.remove()})(t0)}
+function flash(col){if(calm()||FAST)return;const f=document.createElement("div");f.className="flash";f.style.background=col;document.body.appendChild(f);setTimeout(()=>f.remove(),800)}
+function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+let toastT=null;function toast(h,ms){if(FAST)return;let t=document.getElementById("toast");if(!t){t=document.createElement("div");t.id="toast";document.body.appendChild(t)}t.innerHTML=h;t.classList.remove("hide");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add("hide"),ms||3500)}
+let wakeLock=null;async function wake(){try{if("wakeLock" in navigator&&!wakeLock){wakeLock=await navigator.wakeLock.request("screen");wakeLock.addEventListener("release",()=>{wakeLock=null})}}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&screen==="game")wake()});
+function fs(){try{const d=document;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{const e=d.documentElement;(e.requestFullscreen||e.webkitRequestFullscreen).call(e)}}catch(e){}}
+
+/* ================= HELPERS ================= */
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const parseNames=s=>String(s||"").split(/[,\n]/).map(x=>x.trim().slice(0,16)).filter(Boolean);
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const norm=s=>String(s||"").trim().toLowerCase();
+const list=a=>a.length<=1?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
+const clean=s=>String(s).replace(/^\*/,"");
+
+
+Object.assign(SFX,{
+  coin(n){for(let i=0;i<Math.min(n||1,5);i++){tone(1568,i*.07,.08,"triangle",.07);tone(2093,i*.07+.03,.1,"triangle",.05)}},
+  claim(){tone(392,0,.18,"triangle",.1);tone(523.25,.12,.25,"triangle",.1)},
+  chal(){noise(0,.25,.25,1200,300);tone(220,0,.3,"sawtooth",.08)},
+  block(){tone(300,0,.12,"square",.07);tone(300,.14,.12,"square",.07)},
+  reveal(){noise(0,.14,.18,2600,900);tone(700,.05,.1,"triangle",.06)},
+  lose(){tone(196,0,.5,"sawtooth",.1);tone(147,.2,.6,"sawtooth",.1);noise(0,.4,.12,500,90)},
+  coup(){noise(0,.6,.4,300,60);tone(98,0,.8,"sawtooth",.12)},
+  stab(){noise(0,.35,.3,3000,300);tone(110,.05,.6,"sawtooth",.1)}
+});
+
+/* ================= DATA ================= */
+const CH={duke:{n:"Duke",i:"👑",c:"#6a3aa6",a:"Tax: take 3 coins. Blocks Foreign Aid."},
+ assassin:{n:"Assassin",i:"🗡️",c:"#3b3b3b",a:"Pay 3 coins: someone loses a card. Blocked by the Contessa."},
+ captain:{n:"Captain",i:"⚓",c:"#1f5fbf",a:"Steal 2 coins. Blocks stealing."},
+ ambassador:{n:"Ambassador",i:"🕊️",c:"#2a8a52",a:"Exchange: draw 2, keep the ones you want. Blocks stealing."},
+ inquisitor:{n:"Inquisitor",i:"🔍",c:"#16807f",a:"Exchange 1 card, or examine another player's card. Blocks stealing."},
+ contessa:{n:"Contessa",i:"🌹",c:"#b5332b",a:"Blocks assassination."}};
+const ACTS={income:{n:"Income",d:"Take 1 coin"},aid:{n:"Foreign Aid",d:"Take 2 coins (a Duke can block)"},coup:{n:"Coup",d:"Pay 7: someone loses a card",cost:7,tgt:true},
+ tax:{n:"Tax",d:"Take 3 coins",cl:"duke"},assassinate:{n:"Assassinate",d:"Pay 3: someone loses a card",cl:"assassin",cost:3,tgt:true},steal:{n:"Steal",d:"Take 2 coins from someone",cl:"captain",tgt:true},
+ exchange:{n:"Exchange",d:"Swap cards with the deck",cl:"ambassador"},examine:{n:"Examine",d:"Look at someone's card",cl:"inquisitor",tgt:true},
+ convert:{n:"Conversion",d:"Pay 1 to switch your side, 2 for someone else's"},embezzle:{n:"Embezzle",d:"Take the Treasury (claim you're NOT the Duke)",anti:"duke"}};
+const roster=()=>["duke","assassin","captain",G&&G.inq||!G&&S.inq?"inquisitor":"ambassador","contessa"];
+
+/* ================= STATE ================= */
+let screen="menu",G=null,err="",homeArmed=0,P=null,seenK="",wIv=null;
+const saveGame=()=>{if(G&&G.phase!=="over")store.set("co_game",G);else store.del("co_game")};
+const N=()=>G.players.length;
+const nm=i=>G.players[i].name;
+const real=()=>G&&G.cards==="real";
+const alive=i=>{const p=G.players[i];return real()?p.inf>0:p.hand.some(c=>!c.up)};
+const live=()=>G.players.map((p,i)=>i).filter(alive);
+const handOf=i=>G.players[i].hand.filter(c=>!c.up).map(c=>c.k);
+const has=(i,k)=>handOf(i).includes(k);
+function canTarget(a,b){if(!G.reform)return true;const L=live();if(L.every(i=>G.players[i].fac===G.players[L[0]].fac))return true;return G.players[a].fac!==G.players[b].fac}
+function log(t){G.log.push({t,r:G.turnNo});if(G.log.length>200)G.log.shift()}
+function setupErr(){const n=parseNames(S.names);const c=n.length,max=S.reform?10:6;
+  if(c<2)return"Coup needs at least 2 players. Type their names, separated by commas, in seating order.";
+  if(c>max)return S.reform?"Coup with Reformation is for up to 10 players.":"Coup is for 2 to 6 players. Turn on Reformation for 7 to 10.";
+  const d=n.map(norm);if(new Set(d).size!==d.length)return"Two players have the same name. Add a last initial.";return""}
+function newGame(){err=setupErr();if(err){render();return false}
+  const names=parseNames(S.names),n=names.length,copies=n<=6?3:n<=8?4:5;
+  G={cards:S.cards,inq:S.inq,reform:S.reform,deck:[],treas:0,players:[],cur:Math.floor(Math.random()*n),turnNo:1,phase:"turn",pend:null,loseQ:[],next:null,log:[],ex:null,exam:null,stats:{},fly:{},winner:null,t0:Date.now()};
+  const R=roster();for(const k of R)for(let i=0;i<copies;i++)G.deck.push(k);shuffle(G.deck);
+  names.forEach((x,i)=>G.players.push({name:x,coins:2,hand:real()?[]:[{k:G.deck.pop(),up:false},{k:G.deck.pop(),up:false}],inf:2,fac:i%2?"R":"L"}));
+  if(n===2)G.players[G.cur].coins=1;
+  G.players.forEach((p,i)=>G.stats[i]={claims:0,lies:0,caught:0,catches:0,wrong:0,blocks:0,coinsMax:2,elimBy:null,outAt:null});
+  if(G.reform){const st=G.cur;G.players.forEach((p,i)=>p.fac=((i-st+n)%n)%2?"R":"L")}
+  screen="game";P=null;log(`🎲 ${nm(G.cur)} goes first.`);saveGame();wake();SFX.claim();render();
+  say(`Coup. ${nm(G.cur)}, you go first.`);return true}
+
+/* ---- coins ---- */
+function coins(i,d){const p=G.players[i];p.coins=Math.max(0,p.coins+d);G.fly[i]={d,t:Date.now()};G.stats[i].coinsMax=Math.max(G.stats[i].coinsMax,p.coins);if(d>0)SFX.coin(d)}
+
+/* ---- declare ---- */
+function legal(i,act,tgt){if(!G||G.phase!=="turn"||G.cur!==i||G.pend)return"";const p=G.players[i],A=ACTS[act];if(!A)return"no";
+  if(p.coins>=10&&act!=="coup")return"With 10 or more coins you must Coup.";
+  if(act==="examine"&&!G.inq)return"no";if(act==="exchange"&&false)return"no";if((act==="convert"||act==="embezzle")&&!G.reform)return"no";
+  if(act==="embezzle"&&G.treas<1)return"The Treasury is empty.";
+  if(A.cost&&p.coins<A.cost)return`You need ${A.cost} coins.`;
+  if(A.tgt){if(tgt==null||tgt===i||!G.players[tgt]||!alive(tgt))return"Pick a player.";if(!canTarget(i,tgt))return"You can't target your own side.";if(act==="steal"&&G.players[tgt].coins<1)return"They have no coins."}
+  if(act==="convert"){const c=tgt==null||tgt===i?1:2;if(p.coins<c)return`You need ${c} coin${c>1?"s":""}.`;if(tgt!=null&&tgt!==i&&!alive(tgt))return"Pick a player."}
+  return""}
+function declare(i,act,tgt){const e=legal(i,act,tgt);if(e!==""||!G||G.phase!=="turn")return false;const A=ACTS[act],p=G.players[i];
+  if(A.cost){coins(i,-A.cost)}
+  const pend={by:i,act,tgt:tgt==null?null:tgt,claim:A.cl||null,anti:A.anti||null,stage:null,block:null,passes:{},paid:A.cost||0};
+  G.pend=pend;const tn=pend.tgt!=null?nm(pend.tgt):"";
+  if(act==="income"){coins(i,1);log(`💰 ${nm(i)} takes Income.`);return finishTurn()}
+  if(act==="coup"){SFX.coup();flash("rgba(214,69,58,.35)");log(`💥 ${nm(i)} launches a Coup on ${tn}!`);say(`${nm(i)} launches a coup on ${tn}.`);loseInf(pend.tgt,"coup");return afterLoss("end")}
+  if(act==="convert"){const other=pend.tgt!=null&&pend.tgt!==i,who=other?pend.tgt:i,c=other?2:1;coins(i,-c);G.treas+=c;G.players[who].fac=G.players[who].fac==="L"?"R":"L";log(`🔄 ${nm(i)} converts ${other?nm(who):"themselves"} to ${G.players[who].fac==="L"?"Loyalist":"Reformist"}.`);return finishTurn()}
+  if(pend.claim){G.stats[i].claims++;if(!has(i,pend.claim)&&!real())G.stats[i].lies++}
+  if(act==="aid"){log(`🤝 ${nm(i)} asks for Foreign Aid.`);say(`${nm(i)} takes foreign aid. Any Duke to block?`);openWindow("block");return true}
+  if(act==="embezzle"){log(`🏦 ${nm(i)} embezzles the Treasury, claiming they're not the Duke.`);say(`${nm(i)} embezzles the treasury. Anyone think they're the Duke?`);openWindow("chal");return true}
+  const C=CH[pend.claim];log(`${C.i} ${nm(i)} claims ${C.n}: ${A.n}${tn?` on ${tn}`:""}.`);SFX.claim();
+  say(`${nm(i)} claims ${C.n}${tn?`, ${A.n.toLowerCase()} on ${tn}`:""}. Any challenges?`);openWindow("chal");return true}
+function blockable(act){return act==="aid"?["duke"]:act==="assassinate"?["contessa"]:act==="steal"?(G.inq?["captain","inquisitor"]:["captain","ambassador"]):null}
+function responders(){const p=G.pend;if(!p)return[];const L=live();
+  if(p.stage==="chal")return L.filter(i=>i!==p.by);
+  if(p.stage==="block"){if(p.act==="aid")return L.filter(i=>i!==p.by&&canTarget(i,p.by));return p.tgt!=null&&alive(p.tgt)&&canTarget(p.tgt,p.by)?[p.tgt]:[]}
+  if(p.stage==="bchal")return L.filter(i=>i!==p.block.by);return[]}
+function openWindow(stage){const p=G.pend;p.stage=stage;p.passes={};
+  if(!responders().length){return windowClosed()}
+  p.wEnd=S.win&&!real()?Date.now()+S.winSecs*1000:null;startWin();saveGame();render();return true}
+function startWin(){stopWin();if(!G||!G.pend||!G.pend.wEnd)return;wIv=setInterval(()=>{if(!G||!G.pend||!G.pend.wEnd){stopWin();return}const left=G.pend.wEnd-Date.now(),el=document.getElementById("wbar");
+  if(el)el.style.transform=`scaleX(${Math.max(0,left/(S.winSecs*1000))})`;if(left<=0){stopWin();allPass()}},120)}
+function stopWin(){clearInterval(wIv);wIv=null}
+function pass(i){const p=G&&G.pend;if(!p||G.phase!=="turn"||!responders().includes(i)||p.passes[i])return false;p.passes[i]=1;if(responders().every(j=>p.passes[j]))return windowClosed();saveGame();render();return true}
+function allPass(){if(!G||!G.pend||G.phase!=="turn"||!G.pend.stage)return false;return windowClosed()}
+function windowClosed(){const p=G.pend;stopWin();p.wEnd=null;const st=p.stage;p.stage=null;
+  if(st==="chal"){const bl=blockable(p.act);if(bl&&!(p.act==="assassinate"&&!alive(p.tgt)))return openWindow("block");return resolve()}
+  if(st==="block")return resolve();
+  if(st==="bchal"){log(`🛡️ The block stands.`);if(p.act==="assassinate")log(`🪙 ${nm(p.by)}'s 3 coins are spent.`);return finishTurn()}
+  return true}
+/* challenge the current claim */
+function challenge(c){const p=G&&G.pend;if(!p||G.phase!=="turn"||!(p.stage==="chal"||p.stage==="bchal")||!responders().includes(c))return false;stopWin();
+  const bst=p.stage==="bchal",who=bst?p.block.by:p.by,claim=bst?p.block.claim:(p.claim||p.anti);p.stage=null;p.wEnd=null;SFX.chal();buzz([60,40,60]);
+  log(`⚔️ ${nm(c)} challenges ${nm(who)}!`);say(`${nm(c)} challenges!`);
+  if(real()){G.rchal={c,who,bst};G.phase="rchal";saveGame();render();return true}
+  let truth=has(who,claim);if(!bst&&p.anti)truth=!has(who,"duke");
+  if(truth){if(!(p.anti&&!bst)){const k=claim,hc=G.players[who].hand.find(x=>!x.up&&x.k===k);G.deck.push(k);shuffle(G.deck);hc.k=G.deck.pop();log(`✅ ${nm(who)} shows the ${CH[k].n} and swaps it for a new card.`)}else log(`✅ ${nm(who)} really isn't the Duke.`);
+    SFX.reveal();G.stats[c].wrong++;loseInf(c,"chal");return afterLoss(bst?"blockStands":"actGo")}
+  else{G.stats[c].catches++;G.stats[who].caught++;log(`❌ ${nm(who)} was bluffing!`);say(`${nm(who)} was bluffing!`);flash("rgba(214,69,58,.3)");
+    if(!bst&&p.paid&&p.act==="assassinate"){coins(p.by,p.paid);log(`🪙 ${nm(p.by)} gets the 3 coins back.`)}
+    loseInf(who,"bluff");return afterLoss(bst?"actGoNoBlock":"end")}}
+function realChal(truth){if(!G||G.phase!=="rchal")return false;const{c,who,bst}=G.rchal,p=G.pend;G.rchal=null;G.phase="turn";
+  if(truth){G.stats[c].wrong++;realLose(c);log(`✅ ${nm(who)} had it. ${nm(who)} swaps the card for a new one; ${nm(c)} loses a card.`);return cont(bst?"blockStands":"actGo")}
+  G.stats[c].catches++;G.stats[who].caught++;if(!bst&&p.paid&&p.act==="assassinate")coins(p.by,p.paid);realLose(who);log(`❌ ${nm(who)} was bluffing and loses a card.`);return cont(bst?"actGoNoBlock":"end")}
+function block(b,claim){const p=G&&G.pend;if(!p||G.phase!=="turn"||p.stage!=="block"||!responders().includes(b)||!blockable(p.act).includes(claim))return false;stopWin();
+  p.block={by:b,claim};G.stats[b].claims++;G.stats[b].blocks++;if(!real()&&!has(b,claim))G.stats[b].lies++;SFX.block();
+  log(`🛡️ ${nm(b)} blocks, claiming ${CH[claim].n}.`);say(`${nm(b)} blocks with the ${CH[claim].n}. Any challenges?`);return openWindow("bchal")}
+/* lose influence */
+function loseInf(i,why){if(!alive(i))return;if(real()){realLose(i);return}G.loseQ.push({i,why})}
+function realLose(i){const p=G.players[i];if(p.inf>0)p.inf--;SFX.lose();if(p.inf===0){G.stats[i].outAt=G.turnNo;log(`☠️ ${nm(i)} is out!`)}}
+function afterLoss(next){G.next=next;return pumpLoss()}
+function pumpLoss(){while(G.loseQ.length){const L=G.loseQ[0];if(!alive(L.i)){G.loseQ.shift();continue}const up=G.players[L.i].hand.filter(c=>!c.up);
+    if(up.length===1){reveal(L.i,G.players[L.i].hand.indexOf(up[0]));G.loseQ.shift();continue}
+    G.phase="lose";saveGame();render();say(`${nm(L.i)}, choose a card to lose.`);return true}
+  G.phase="turn";return cont(G.next)}
+function reveal(i,h){const c=G.players[i].hand[h];c.up=true;SFX.lose();buzz([100,50,100]);log(`🃏 ${nm(i)} loses the ${CH[c.k].n}.`);
+  if(!alive(i)){G.stats[i].outAt=G.turnNo;const p=G.pend;if(p&&(p.act==="coup"||p.act==="assassinate")&&p.tgt===i)G.stats[i].elimBy=p.by;log(`☠️ ${nm(i)} is out!`);say(`${nm(i)} is out!`)}}
+function chooseLoss(i,h){if(!G||G.phase!=="lose"||!G.loseQ.length||G.loseQ[0].i!==i)return false;const c=G.players[i].hand[h];if(!c||c.up)return false;reveal(i,h);G.loseQ.shift();return pumpLoss()}
+function cont(next){G.next=null;if(checkWin())return true;const p=G.pend;
+  if(next==="end")return finishTurn();
+  if(next==="actGo"){if(p.act==="assassinate"&&!alive(p.tgt))return finishTurn();const bl=blockable(p.act);if(bl&&!(p.act==="steal"&&!alive(p.tgt)))return openWindow("block");return resolve()}
+  if(next==="actGoNoBlock")return resolve();
+  if(next==="blockStands"){log(`🛡️ The block stands.`);return finishTurn()}
+  if(next==="resolved")return finishTurn();
+  return finishTurn()}
+function resolve(){const p=G.pend,i=p.by,t=p.tgt;if(!alive(i)&&p.act!=="assassinate")return finishTurn();
+  if(p.act==="aid"){coins(i,2);log(`💰 ${nm(i)} takes 2 coins.`)}
+  else if(p.act==="tax"){coins(i,3);log(`💰 ${nm(i)} collects 3 coins in tax.`)}
+  else if(p.act==="embezzle"){const v=G.treas;G.treas=0;coins(i,v);log(`🏦 ${nm(i)} takes ${v} coin${v===1?"":"s"} from the Treasury.`)}
+  else if(p.act==="steal"){const v=Math.min(2,G.players[t].coins);coins(t,-v);coins(i,v);log(`⚓ ${nm(i)} steals ${v} from ${nm(t)}.`)}
+  else if(p.act==="assassinate"){if(alive(t)){SFX.stab();log(`🗡️ The assassination on ${nm(t)} succeeds.`);loseInf(t,"assassin");return afterLoss("resolved")}}
+  else if(p.act==="exchange"){if(real()){log(`🕊️ ${nm(i)} exchanges cards.`);return finishTurn()}const k=G.inq?1:2;const d=[];for(let n=0;n<k&&G.deck.length;n++)d.push(G.deck.pop());G.ex={i,drawn:d};G.phase="exchange";saveGame();render();return true}
+  else if(p.act==="examine"){if(real()){log(`🔍 ${nm(i)} examines ${nm(t)}.`);return finishTurn()}if(!alive(t))return finishTurn();G.exam={i,t,h:null};G.phase="show";saveGame();render();say(`${nm(t)}, pick a card to show ${nm(i)}.`);return true}
+  return finishTurn()}
+function doExchange(i,keep){if(!G||G.phase!=="exchange"||G.ex.i!==i)return false;const p=G.players[i],live1=p.hand.filter(c=>!c.up),pool=live1.map(c=>c.k).concat(G.ex.drawn);
+  keep=(keep||[]).map(Number);if(keep.length!==live1.length||new Set(keep).size!==keep.length||keep.some(k=>!(k>=0&&k<pool.length)))return false;
+  const kept=keep.map(k=>pool[k]),back=pool.filter((x,k)=>!keep.includes(k));live1.forEach((c,n)=>c.k=kept[n]);G.deck.push(...back);shuffle(G.deck);G.ex=null;
+  log(`${G.inq?"🔍":"🕊️"} ${nm(i)} exchanges cards.`);SFX.reveal();G.phase="turn";return finishTurn()}
+function showCard(t,h){if(!G||G.phase!=="show"||G.exam.t!==t)return false;const c=G.players[t].hand[h];if(!c||c.up)return false;G.exam.h=h;G.phase="examine";SFX.reveal();saveGame();render();return true}
+function examDecide(i,force){if(!G||G.phase!=="examine"||G.exam.i!==i)return false;const{t,h}=G.exam,c=G.players[t].hand[h];
+  if(force){G.deck.push(c.k);shuffle(G.deck);c.k=G.deck.pop();log(`🔍 ${nm(i)} examines one of ${nm(t)}'s cards and makes them swap it.`)}else log(`🔍 ${nm(i)} examines one of ${nm(t)}'s cards and lets them keep it.`);
+  G.exam=null;G.phase="turn";return finishTurn()}
+function checkWin(){const L=live();if(L.length<=1){endGame(L[0]);return true}return false}
+function finishTurn(){G.pend=null;stopWin();if(checkWin())return true;G.phase="turn";
+  let n=G.cur;for(let k=0;k<N();k++){n=(n+1)%N();if(alive(n))break}G.cur=n;G.turnNo++;saveGame();render();
+  const p=G.players[n];say(p.coins>=10?`${p.name}, you have ${p.coins} coins. You must coup.`:`${p.name}'s turn.`);return true}
+function endGame(w){G.phase="over";G.winner=w==null?-1:w;G.pend=null;stopWin();store.del("co_game");P=null;render();
+  if(w!=null){log(`🏆 ${nm(w)} rules the city!`);SFX.coup();setTimeout(()=>SFX.win(),FAST?0:500);confetti(["#e9b949","#f6efe1","#d6453a","#6a3aa6"]);say(`${nm(w)} wins. The city is theirs.`)}}
+
+/* real-cards: manual tracker helpers */
+function realLoseBtn(i){if(!G||!real()||G.phase==="over")return false;realLose(i);if(!checkWin()){saveGame();render()}return true}
+
+/* ================= PRIVATE ================= */
+function priv(i){if(!G||real()||i<0||i>=N())return null;const p=G.players[i];
+  const o={i,name:p.name,hand:p.hand.map(c=>({k:c.k,up:c.up})),coins:p.coins,fac:G.reform?p.fac:null,act:null};
+  if(G.phase==="lose"&&G.loseQ[0]&&G.loseQ[0].i===i)o.act="lose";
+  if(G.phase==="exchange"&&G.ex.i===i){o.act="exchange";o.pool=p.hand.filter(c=>!c.up).map(c=>c.k).concat(G.ex.drawn);o.keepN=p.hand.filter(c=>!c.up).length}
+  if(G.phase==="show"&&G.exam.t===i)o.act="show";
+  if(G.phase==="examine"&&G.exam.i===i){o.act="examine";o.seen={who:nm(G.exam.t),k:G.players[G.exam.t].hand[G.exam.h].k}}
+  return o}
+function pendingP(){if(!G)return[];if(G.phase==="lose")return[G.loseQ[0].i];if(G.phase==="exchange")return[G.ex.i];if(G.phase==="show")return[G.exam.t];if(G.phase==="examine")return[G.exam.i];return[]}
+const phoneOf=name=>{try{const L=window.GNR&&window.GNR.lobby;if(!L||window.GNR.mode!=="lobby"||!window.GNR.started)return false;const p=L.get(norm(name));return!!(p&&p.peer&&!p.off)}catch(e){return false}};
+
+/* ================= VIEWS ================= */
+const sw=(k,on)=>`<button class="sw ${on?"on":""}" data-act="tog" data-k="${k}" aria-label="${k}" aria-pressed="${on}"></button>`;
+function vMenu(){const n=parseNames(S.names).length,saved=store.get("co_game",null);
+  return`<h1 class="logo">COUP</h1><div class="tagl">Bluff · Steal · Survive</div>
+  ${saved&&saved.players?`<button class="btn" data-act="resume">▶ Resume game (turn ${saved.turnNo})</button>`:""}
+  <div class="panel"><h3>Players (${S.reform?"2–10":"2–6"})</h3><label class="small" for="names">Names in seating order, going around the table to the left</label>
+   <textarea id="names" data-set="names" placeholder="Angel, Maria, Leo, Sofia">${esc(S.names)}</textarea>
+   <p class="small" style="margin:6px 0 0">${n} player${n===1?"":"s"}${n===2?" · the first player starts with 1 coin":""}${n>6?` · ${n<=8?4:5} of each character`:""}</p></div>
+  <div class="panel"><h3>Rules</h3>
+   <div class="swtch"><span>🔍 Inquisitor<small>Official variant: replaces the Ambassador</small></span>${sw("inq",S.inq)}</div>
+   <div class="swtch"><span>⚖️ Reformation<small>Loyalists vs Reformists, Treasury, Conversion, Embezzle. Up to 10 players</small></span>${sw("reform",S.reform)}</div></div>
+  <div class="panel"><h3>How you play</h3><div class="seg"><button class="opt ${S.cards==="app"?"on":""}" data-act="set" data-k="cards" data-v="app">📱 App deals<small>Hidden cards on phones or pass the screen</small></button><button class="opt ${S.cards==="real"?"on":""}" data-act="set" data-k="cards" data-v="real">🃏 Our real cards<small>App tracks coins, turns and who's out</small></button></div></div>
+  <div class="panel"><h3>Extras</h3>
+   <div class="swtch"><span>⏳ Challenge timer<small>Counts down while players decide to challenge or block</small></span>${sw("win",S.win)}</div>
+   ${S.win?`<div class="swtch">Seconds to respond <select data-sel="winSecs">${[5,8,12,20].map(v=>`<option value="${v}" ${+S.winSecs===v?"selected":""}>${v} sec</option>`).join("")}</select></div>`:""}
+   <div class="swtch">🗣️ Narrator call-outs ${sw("voice",S.voice)}</div>
+   <div class="swtch">🔊 Sound effects ${sw("sound",S.sound)}</div>
+   <div class="swtch">💡 Helper tips ${sw("tips",S.tips)}</div></div>
+  ${err?`<p class="err">${esc(err)}</p>`:""}
+  <button class="btn" data-act="start">👑 Seize power</button>
+  <button class="btn ghost" data-act="rules">📜 How to play</button>
+  <p class="small" style="text-align:center">Playing on a TV? Tap <b>📱 Remote</b> and use 👥 Lobby: your cards stay on your phone.</p>
+  <footer><a href="../">‹ Back to Game Night</a></footer>`}
+function vRules(){const R=roster();return`<div class="top"><button class="ib" data-act="home">‹ Back</button><span class="t">How to play</span></div><div class="panel rules">
+  <h3>The idea</h3><p>Everyone has 2 face-down character cards (influence) and 2 coins. Lose both cards and you're out. Last player standing wins.</p>
+  <h3>On your turn, take one action</h3><ul><li><b>Income:</b> take 1 coin.</li><li><b>Foreign Aid:</b> take 2 coins. Any Duke can block it.</li><li><b>Coup:</b> pay 7 coins; someone loses a card. Can't be stopped. With 10+ coins you must Coup.</li><li><b>Character actions:</b> claim a character, whether or not you have it.</li></ul>
+  <div class="ref">${R.map(k=>`<div style="--c:${CH[k].c}">${CH[k].i} <b>${CH[k].n}</b>: ${esc(CH[k].a)}</div>`).join("")}</div>
+  <h3>Challenges</h3><p>Anyone can challenge a claim (an action or a block). If the claimer has the card, they show it, swap it for a new one, and the challenger loses a card. If they were bluffing, they lose a card and their action fails.</p>
+  <h3>Losing a card</h3><p>You choose which of your cards to flip face up. It stays up for everyone to see.</p>
+  ${S.reform?`<h3>Reformation</h3><ul><li>Players alternate Loyalist and Reformist. While both sides are in the game, you can't Coup, Assassinate, Steal from, or block someone on your own side.</li><li><b>Conversion:</b> pay 1 to the Treasury to switch your side, or 2 to switch someone else's.</li><li><b>Embezzle:</b> take all Treasury coins by claiming you're <i>not</i> the Duke. A challenger wins if you do have a Duke.</li></ul>`:""}</div>
+  <button class="btn" data-act="home">Got it</button>`}
+function tipH(s){return S.tips?`<div class="tip">${s}</div>`:""}
+function topBar(){return`<div class="top"><button class="ib ${homeArmed>Date.now()?"arm":""}" data-act="quit">${homeArmed>Date.now()?"Tap again to quit":"✕"}</button><span class="t">👑 Coup${G.phase!=="over"?` · Turn ${G.turnNo}`:""}</span><button class="ib" data-act="snd">${S.sound?"🔊":"🔇"}</button><button class="ib" data-act="fs" aria-label="Fullscreen">⛶</button></div>`}
+function seats(over){return`<div class="seats">${G.players.map((p,i)=>{const f=G.fly[i],fl=f&&Date.now()-f.t<1500?`<span class="fly ${f.d<0?"neg":""}">${f.d>0?"+":""}${f.d}🪙</span>`:"";
+  const cards=real()?Array.from({length:2},(_,k)=>`<span class="cb ${k>=p.inf?"up":""}" style="--c:#555">${k>=p.inf?"":""}</span>`).join(""):p.hand.map(c=>c.up||over?`<span class="cb up" style="--c:${CH[c.k].c};${over&&!c.up?"filter:none":""}" title="${CH[c.k].n}">${CH[c.k].i}</span>`:`<span class="cb"></span>`).join("");
+  return`<div class="seat ${G.cur===i&&G.phase!=="over"?"turn":""} ${alive(i)?"":"dead"}">${fl}<div class="nm">${G.cur===i&&G.phase!=="over"?"▶ ":""}${esc(p.name)}${G.reform?`<span class="fac ${p.fac}">${p.fac==="L"?"Loyalist":"Reformist"}</span>`:""}</div><div class="coins">🪙 ${p.coins}</div><div class="inf">${cards}</div>
+   ${real()&&alive(i)&&G.phase!=="over"?`<button class="pc" style="min-height:0;padding:4px;margin-top:6px;width:100%;font-size:12px" data-act="rlose" data-i="${i}">− lose a card</button>`:""}</div>`}).join("")}</div>`}
+function claimBox(){const p=G.pend;if(!p)return"";const A=ACTS[p.act],C=p.claim?CH[p.claim]:null;let h=`<div class="claimbox" style="--c:${C?C.c:"#e9b949"}"><div class="ci">${C?C.i:p.act==="aid"?"🤝":p.anti?"🏦":"💰"}</div><b>${esc(nm(p.by))}: ${esc(A.n)}${p.tgt!=null?` → ${esc(nm(p.tgt))}`:""}</b><span class="small">${C?`claims the ${C.n}`:p.anti?"claims they're NOT the Duke":""}</span></div>`;
+  if(p.block)h+=`<div class="claimbox" style="--c:${CH[p.block.claim].c}"><div class="ci">${CH[p.block.claim].i}</div><b>🛡️ ${esc(nm(p.block.by))} blocks</b><span class="small">claims the ${CH[p.block.claim].n}</span></div>`;return h}
+function vGame(){const ph=G.phase,cur=G.cur,cp=G.players[cur];let A="";
+  if(ph==="turn"&&!G.pend){const must=cp.coins>=10,acts=Object.keys(ACTS).filter(a=>(a!=="examine"||G.inq)&&(a!=="exchange"||true)&&(!["convert","embezzle"].includes(a)||G.reform));
+    A=`<div class="who">${esc(cp.name)}, your move</div><p class="hint">${must?"10+ coins: you must Coup!":`🪙 ${cp.coins} coins${phoneOf(cp.name)?" · you can also act from your phone":""}`}</p>
+    ${!real()?`<button class="btn ghost" data-act="priv" data-i="${cur}">🤫 ${esc(cp.name)}: peek at your cards</button>`:""}
+    <div class="acts">${acts.map(a=>{const X=ACTS[a],C=X.cl?CH[X.cl]:null,needT=X.tgt||a==="convert";const e=needT?"":legal(cur,a);
+      return`<button class="ab ${C?"claim":""}" style="${C?`--c:${C.c}`:""}" data-act="${needT?"pickT":"do"}" data-a="${a}" ${must&&a!=="coup"||(!needT&&e)?"disabled":""}><b>${C?C.i+" ":""}${X.n}</b><small>${esc(X.d)}${C?` · ${C.n}`:""}</small></button>`}).join("")}</div>
+    ${G.pickA?`<div class="panel" style="margin-top:10px"><h3>${esc(ACTS[G.pickA].n)}: pick ${G.pickA==="convert"?"who switches":"a target"}</h3><div class="pl">${G.pickA==="convert"?`<button class="pc" data-act="tgt" data-i="${cur}">Myself<small>1 coin</small></button>`:""}${G.players.map((p,i)=>i!==cur&&alive(i)?`<button class="pc" data-act="tgt" data-i="${i}" ${legal(cur,G.pickA,i)?"disabled":""}>${esc(p.name)}<small>🪙 ${p.coins}${G.pickA==="convert"?" · 2 coins":""}</small></button>`:"").join("")}</div></div>`:""}
+    ${tipH(G.turnNo<=3?"You can claim any character, even one you don't have. That's the game. But if someone challenges and you're bluffing, you lose a card.":"Watch the face-up cards: if two Dukes are already out, a third Duke claim is suspicious.")}`}
+  else if(ph==="turn"&&G.pend&&G.pend.stage){const p=G.pend,R=responders(),st=p.stage,bl=blockable(p.act);
+    A=claimBox()+`${G.pend.wEnd?`<div class="timer"><i id="wbar"></i></div>`:""}
+     <p class="hint">${st==="chal"?"Anyone want to challenge?":st==="block"?(p.act==="aid"?"Any Duke want to block?":`${esc(nm(p.tgt))}, block?`):`Anyone want to challenge ${esc(nm(p.block.by))}'s block?`}</p>
+     ${st!=="block"?`<div class="pl">${R.map(i=>`<button class="pc ch" data-act="chal" data-i="${i}" ${p.passes[i]?"disabled":""}>⚔️ ${esc(nm(i))}<small>${p.passes[i]?"passed":"challenges"}</small></button>`).join("")}</div>`
+       :`<div class="pl">${R.map(i=>bl.map(k=>`<button class="pc bl" data-act="blk" data-i="${i}" data-k="${k}" ${p.passes[i]?"disabled":""}>🛡️ ${esc(nm(i))}<small>as ${CH[k].n}</small></button>`).join("")).join("")}</div>`}
+     <button class="btn ghost" data-act="allpass">${st==="block"?"No block ›":"No challenges ›"}</button>`}
+  else if(ph==="rchal"){const{c,who}=G.rchal;A=claimBox()+`<div class="who">⚔️ ${esc(nm(c))} challenges ${esc(nm(who))}</div><p class="hint">${esc(nm(who))}: show the card, or admit the bluff.</p><div class="row2"><button class="btn gr" data-act="rtruth" data-v="1">✔ They had it</button><button class="btn rd" data-act="rtruth" data-v="0">✖ Bluff!</button></div>`}
+  else if(["lose","exchange","show","examine"].includes(ph)){const w=pendingP()[0],msg={lose:"must choose a card to lose",exchange:"is choosing which cards to keep",show:`is choosing a card to show ${esc(G.exam?nm(G.exam.i):"")}`,examine:"is looking at the card"}[ph];
+    A=(G.pend?claimBox():"")+`<div class="who">${ph==="lose"?"🃏":ph==="exchange"?"🔄":"🔍"} ${esc(nm(w))} ${msg}</div><p class="hint">${phoneOf(nm(w))?"On their phone.":"Pass them the screen."}</p>${phoneOf(nm(w))?"":`<button class="btn" data-act="priv" data-i="${w}">I'm ${esc(nm(w))}. Show me</button>`}`}
+  else if(ph==="over")return vOver();
+  return`${topBar()}${G.reform?`<div class="bank">🏦 Treasury <b>${G.treas}</b></div>`:""}<div class="gwrap"><div>${A}</div><div>${seats()}<div class="panel"><h3>What happened</h3><ul class="log">${G.log.slice(-12).reverse().map(l=>`<li>${esc(l.t)}</li>`).join("")}</ul></div></div></div>`}
+function vOver(){const w=G.winner;let h=`${topBar()}<div class="win">👑 ${w>=0?esc(nm(w))+" wins!":"Game over"}</div><p class="hint">The last one standing rules the city.</p>${seats(true)}`;
+  if(!real())h+=`<div class="panel"><h3>Final cards</h3><div class="reveal">${G.players.map((p,i)=>`<div>${esc(p.name)}<small>${p.hand.map(c=>`${CH[c.k].i} ${CH[c.k].n}${c.up?" (lost)":""}`).join(" · ")}</small></div>`).join("")}</div></div>`;
+  const aw=awards();if(aw.length)h+=`<div class="panel"><h3>Bluff stats</h3>${aw.map(a=>`<div class="aw"><span class="e">${a.e}</span><span>${esc(a.t)}: ${esc(a.w)}<small>${esc(a.d)}</small></span></div>`).join("")}</div>`;
+  h+=`<div class="panel"><h3>Every move</h3><ul class="log" style="max-height:none">${G.log.map(l=>`<li>${esc(l.t)}</li>`).join("")}</ul></div>
+  <button class="btn" data-act="again">👑 Rematch</button><button class="btn ghost" data-act="home">Change players or rules</button>`;return h}
+function awards(){const A=[],st=G.stats,ids=G.players.map((p,i)=>i);const best=(f,min)=>{const v=ids.map(f),m=Math.max(...v);if(m<(min||1))return null;return{w:ids.filter(i=>v[i]===m).map(nm),v:m}};let b;
+  if(!real()&&(b=best(i=>st[i].lies,1)))A.push({e:"🤥",t:"Biggest liar",w:list(b.w),d:`${b.v} bluff${b.v>1?"s":""}`});
+  if(!real()&&(b=best(i=>st[i].lies-st[i].caught,1)))A.push({e:"😎",t:"Poker face",w:list(b.w),d:`${b.v} bluff${b.v>1?"s":""} nobody caught`});
+  if((b=best(i=>st[i].catches,1)))A.push({e:"🎯",t:"Lie detector",w:list(b.w),d:`Caught ${b.v} bluff${b.v>1?"s":""}`});
+  if((b=best(i=>st[i].wrong,1)))A.push({e:"🙈",t:"Trust issues",w:list(b.w),d:`Challenged an honest player ${b.v} time${b.v>1?"s":""}`});
+  if((b=best(i=>st[i].blocks,2)))A.push({e:"🛡️",t:"The wall",w:list(b.w),d:`Blocked ${b.v} times`});
+  if((b=best(i=>st[i].coinsMax,7)))A.push({e:"💰",t:"Richest moment",w:list(b.w),d:`${b.v} coins at once`});
+  return A}
+
+/* ---- private overlay ---- */
+function vPriv(){if(!P||!G)return"";const o=priv(P.i);if(!o)return"";
+  if(P.step==="cover")return`<div id="priv"><div class="in cover"><div class="ic">🤫</div><div class="big">Pass to ${esc(o.name)}</div><p class="hint">Only ${esc(o.name)} looks at the next screen.</p><button class="btn" data-pa="open">I'm ${esc(o.name)}. Show me</button><button class="btn ghost" data-pa="close">Cancel</button></div></div>`;
+  return`<div id="priv"><div class="in">${privBody(o,P)}<button class="btn ghost" data-pa="close">Hide</button></div></div>`}
+function cardH(k,extra,attrs){const C=CH[k];return`<div class="card ${extra||""}" style="--c:${C.c}" ${attrs||""}><div class="ci">${C.i}</div><b>${C.n}</b><small>${esc(C.a)}</small></div>`}
+function privBody(o,st){let h=`<div class="who">${esc(o.name)}${o.fac?` · ${o.fac==="L"?"Loyalist":"Reformist"}`:""}</div>`;
+  if(o.act==="lose")h+=`<p class="hint">Tap the card you'll give up. It's revealed to everyone.</p><div class="hand">${o.hand.map((c,k)=>c.up?"":cardH(c.k,"pick",`data-pa="lose" data-v="${k}"`)).join("")}</div>`;
+  else if(o.act==="exchange"){st.keep=st.keep||[];h+=`<p class="hint">Keep ${o.keepN}. The rest go back into the deck.</p><div class="hand">${o.pool.map((k,n)=>cardH(k,"pick "+(st.keep.includes(n)?"on":""),`data-pa="xk" data-v="${n}"`)).join("")}</div><button class="btn" data-pa="xdone" ${st.keep.length===o.keepN?"":"disabled"}>Keep these</button>`}
+  else if(o.act==="show")h+=`<p class="hint">Pick the card to show. Only they see it.</p><div class="hand">${o.hand.map((c,k)=>c.up?"":cardH(c.k,"pick",`data-pa="show" data-v="${k}"`)).join("")}</div>`;
+  else if(o.act==="examine")h+=`<p class="hint">${esc(o.seen.who)} showed you:</p><div class="hand">${cardH(o.seen.k)}</div><div class="row2"><button class="btn ghost" data-pa="exam" data-v="0">Let them keep it</button><button class="btn rd" data-pa="exam" data-v="1">Make them swap it</button></div>`;
+  else h+=`<p class="hint">🪙 ${o.coins} coins · your cards:</p><div class="hand">${o.hand.map(c=>cardH(c.k,c.up?"gone":"")).join("")}</div>`;
+  return h}
+function openPriv(i){if(!G||real())return;P={i,step:"cover"};SFX.tap();renderPriv()}
+function renderPriv(){privRoot.innerHTML=vPriv();document.body.style.overflow=P?"hidden":""}
+function privAct(k,v){if(!P)return;const i=P.i;
+  if(k==="open")P.step="open";else if(k==="close")P=null;
+  else if(k==="lose"){if(chooseLoss(i,+v))P=null}
+  else if(k==="xk"){P.keep=P.keep||[];const n=+v,j=P.keep.indexOf(n);if(j>=0)P.keep.splice(j,1);else{const o=priv(i);if(P.keep.length<o.keepN)P.keep.push(n)}}
+  else if(k==="xdone"){if(doExchange(i,P.keep))P=null}
+  else if(k==="show"){if(showCard(i,+v))P=null}
+  else if(k==="exam"){if(examDecide(i,v==="1"))P=null}
+  renderPriv()}
+
+/* ================= RENDER / ACTIONS ================= */
+function render(){let h;if(screen==="rules")h=vRules();else if(screen==="game"&&G)h=vGame();else{screen="menu";h=vMenu()}
+  const k=G&&screen==="game"?G.phase+G.turnNo+(G.pend?G.pend.stage+(G.pend.block?"b":""):"")+G.log.length:"";app.classList.toggle("seen",k===seenK);seenK=k;
+  const y=window.scrollY;app.innerHTML=h;window.scrollTo(0,y);if(P)renderPriv()}
+const ACT={
+  set(b){S[b.dataset.k]=b.dataset.v;save();render()},tog(b){S[b.dataset.k]=!S[b.dataset.k];save();if(b.dataset.k==="sound")unmute();render()},
+  start(){ac();newGame()},again(){ac();newGame()},
+  resume(){const g=store.get("co_game",null);if(!g||!g.players){render();return}G=g;screen="game";wake();if(G.pend&&G.pend.wEnd){G.pend.wEnd=Date.now()+S.winSecs*1000;startWin()}render()},
+  rules(){screen="rules";window.scrollTo(0,0);render()},home(){screen="menu";stopWin();if(G&&G.phase==="over")G=null;window.scrollTo(0,0);render()},
+  quit(){if(homeArmed>Date.now()){homeArmed=0;stopWin();screen="menu";P=null;renderPriv();G=null;store.del("co_game");render();return}homeArmed=Date.now()+2500;render();setTimeout(render,2600)},
+  fs(){fs()},snd(){S.sound=!S.sound;save();if(!S.sound){try{speechSynthesis.cancel()}catch(e){}}render()},
+  priv(b){openPriv(+b.dataset.i)},
+  do(b){G.pickA=null;declare(G.cur,b.dataset.a)},pickT(b){G.pickA=G.pickA===b.dataset.a?null:b.dataset.a;render()},tgt(b){const a=G.pickA;G.pickA=null;if(!declare(G.cur,a,+b.dataset.i))render()},
+  chal(b){challenge(+b.dataset.i)},blk(b){block(+b.dataset.i,b.dataset.k)},allpass(){allPass()},
+  rtruth(b){realChal(b.dataset.v==="1")},rlose(b){realLoseBtn(+b.dataset.i)}
+};
+app.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;const k=b.dataset.act;if(k!=="priv")SFX.tap();if(ACT[k])ACT[k](b)});
+app.addEventListener("input",e=>{const t=e.target;if(t.dataset.set){S[t.dataset.set]=t.value;save();clearTimeout(window.__coT);window.__coT=setTimeout(()=>{const a=document.activeElement,pos=a&&a.selectionStart;render();const n=document.getElementById("names");if(n&&a&&a.id==="names"){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}},500)}});
+app.addEventListener("change",e=>{const t=e.target;if(t.dataset.sel){S[t.dataset.sel]=+t.value;save();render()}});
+privRoot.addEventListener("click",e=>{const b=e.target.closest("[data-pa]");if(!b||b.disabled)return;SFX.tap();privAct(b.dataset.pa,b.dataset.v)});
+
+/* ================= REMOTE ================= */
+function remoteSnap(){if(!G||screen!=="game")return{screen:"menu",who:"Waiting for a game to start on the TV"};const ph=G.phase,p=G.pend;
+  const o={screen:"game",phase:ph,real:real(),cur:nm(G.cur),turnNo:G.turnNo,treas:G.reform?G.treas:null,reform:G.reform,inq:G.inq,
+    players:G.players.map((q,i)=>({name:q.name,coins:q.coins,alive:alive(i),fac:G.reform?q.fac:null,up:real()?[]:q.hand.filter(c=>c.up).map(c=>c.k),n:real()?q.inf:q.hand.filter(c=>!c.up).length})),
+    pend:p?{by:nm(p.by),act:p.act,actN:ACTS[p.act].n,tgt:p.tgt!=null?nm(p.tgt):null,claim:p.claim,anti:p.anti,stage:p.stage,block:p.block?{by:nm(p.block.by),claim:p.block.claim}:null,resp:responders().map(nm),passes:Object.keys(p.passes).map(k=>nm(+k)),bl:blockable(p.act),wEnd:p.wEnd}:null,
+    log:G.log.slice(-6).map(l=>l.t),wait:pendingP().map(nm),
+    who:ph==="over"?(G.winner>=0?`👑 ${nm(G.winner)} wins!`:"Game over"):ph==="lose"?`🃏 ${nm(G.loseQ[0].i)} is losing a card`:p&&p.stage?(p.stage==="chal"?"⚔️ Challenge?":p.stage==="block"?"🛡️ Block?":"⚔️ Challenge the block?"):`▶ ${nm(G.cur)}'s turn`};
+  if(ph==="turn"&&!p){o.acts={};Object.keys(ACTS).forEach(a=>{if((a==="examine"&&!G.inq)||(["convert","embezzle"].includes(a)&&!G.reform))return;const X=ACTS[a];o.acts[a]={n:X.n,d:X.d,cl:X.cl||null,tgt:!!X.tgt||a==="convert",ok:X.tgt||a==="convert"?G.players.map((q,i)=>i!==G.cur&&alive(i)&&!legal(G.cur,a,i)?q.name:null).filter(Boolean):(legal(G.cur,a)===""?[]:null),self:a==="convert"&&!legal(G.cur,a,G.cur)}})}
+  if(ph==="over"&&!real())o.reveal=G.players.map(q=>({name:q.name,hand:q.hand.map(c=>({k:c.k,up:c.up}))}));
+  if(!real()){o.priv={};G.players.forEach((q,i)=>{o.priv[norm(q.name)]=priv(i)})}
+  o.CH=CH;return o}
+function remoteAct(op,v,actor){if(!G)return false;const i=G.players.findIndex(q=>norm(q.name)===norm(actor));if(i<0)return false;v=v||{};
+  const ti=v.t!=null?G.players.findIndex(q=>norm(q.name)===norm(v.t)):null;
+  if(op==="act"&&G.cur===i)return declare(i,v.a,ti==null||ti<0?null:ti);
+  if(op==="chal")return challenge(i);if(op==="pass")return pass(i);if(op==="block")return block(i,v.k);
+  if(op==="lose")return chooseLoss(i,+v.h);if(op==="xch")return doExchange(i,v.keep);if(op==="show")return showCard(i,+v.h);if(op==="exam")return examDecide(i,!!v.force);
+  return false}
+
+window.__co={get G(){return G},get S(){return S},get screen(){return screen},ACT,newGame,legal,declare,pass,allPass,challenge,block,chooseLoss,doExchange,showCard,examDecide,responders,priv,pendingP,alive,remoteSnap,remoteAct,render,realChal,realLoseBtn,set fast(v){FAST=v}};
+render();
+}
+</script>
+<script>(function(){if(/github\.io$/.test(location.hostname)||/[?&]peerhost=/.test(location.search)){var s=document.createElement("script");s.src="../remote/gn-remote.js";document.head.appendChild(s)}})()</script>
+</body>
+</html>
