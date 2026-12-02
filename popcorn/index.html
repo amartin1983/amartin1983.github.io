@@ -88,6 +88,24 @@ h1,h2,h3{margin:0;letter-spacing:-.02em}
 .result-title{font-size:clamp(34px,6vw,56px);font-weight:800;letter-spacing:-.03em;line-height:1.05}
 .movie{font-size:clamp(26px,4.5vw,40px);font-weight:800;color:var(--teal-d)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* v7: recap + big-screen layout */
+.recap{width:100%;max-width:520px;padding:14px 18px;text-align:left}
+.rc-h{font-weight:800;font-size:18px;margin-bottom:6px}
+.aw{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);animation:cin .45s cubic-bezier(.2,.9,.3,1.2) both}
+.aw-i{font-size:30px;line-height:1}
+.aw b{color:var(--pink);font-size:17px}
+.rc-row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-weight:600}
+.rc-row .muted{text-align:right;font-weight:500}
+@media (min-width:1200px) and (orientation:landscape){
+ #app{max-width:1560px}
+ .clue{min-height:320px;padding:34px 38px}
+ .clue .txt{font-size:clamp(38px,3.1vw,62px)}
+ .grid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px}
+ .tile{font-size:17px}
+ .result-title{font-size:clamp(56px,5vw,88px)}
+ .movie{font-size:clamp(40px,3.4vw,60px)}
+}
 </style>
 </head>
 <body>
@@ -282,17 +300,26 @@ function cardMenuHTML(a,scope){if(!UI.cardMenu)return'';const f=scope==='solo'?'
 function isGH(){return /github\.io$/.test(location.hostname)}
 function isStandalone(){try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}}
 let MUTED=ls.get('ptp_muted',false),AC=null;
-function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+// v7: play through the iPhone silent switch, keep the screen awake, confetti
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+let UNMUTE=null;
+function silentWav(){const n=4000,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);for(let i=0;i<n;i++)v.setUint8(44+i,128);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+function unmute(){if(MUTED){if(UNMUTE)UNMUTE.pause();return}try{if(!UNMUTE){UNMUTE=document.createElement('audio');UNMUTE.src=silentWav();UNMUTE.loop=true;UNMUTE.setAttribute('playsinline','')}if(UNMUTE.paused){const p=UNMUTE.play();if(p&&p.catch)p.catch(()=>{})}}catch(e){}}
+let WAKE=null;async function wake(){try{if('wakeLock' in navigator&&!WAKE){WAKE=await navigator.wakeLock.request('screen');WAKE.addEventListener('release',()=>{WAKE=null})}}catch(e){}}
+document.addEventListener('pointerdown',()=>{unmute();if(!WAKE)wake()},{passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake();else if(UNMUTE)UNMUTE.pause()});
+function confetti(n,delay){if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;setTimeout(()=>{const c=document.createElement('canvas');c.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:99';document.body.appendChild(c);const d=Math.min(2,window.devicePixelRatio||1),W=innerWidth,H=innerHeight;c.width=W*d;c.height=H*d;const x=c.getContext('2d');x.scale(d,d);const cols=['#FF4F9A','#FFB443','#00B3A4','#ffffff','#FFE27A'];const P=Array.from({length:n},()=>({x:W/2+(Math.random()-.5)*W*.35,y:H*.38,vx:(Math.random()-.5)*15,vy:-Math.random()*15-5,s:Math.random()*8+5,c:cols[Math.random()*cols.length|0],a:Math.random()*6,va:(Math.random()-.5)*.4,k:Math.random()<.3}));const t0=performance.now();(function f(now){const t=now-t0;x.clearRect(0,0,W,H);x.globalAlpha=Math.max(0,1-t/2800);for(const p of P){p.vy+=.38;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;if(p.k){x.beginPath();x.arc(0,0,p.s*.55,0,6.3);x.fill()}else x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}if(t<2800)requestAnimationFrame(f);else c.remove()})(t0)},delay||0)}
+function ac(){unmute();if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
 function tone(f,d,type,v,when,slide){const a=ac();if(!a)return;const t=a.currentTime+(when||0);const o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v||.12,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.03)}
 function pop(when){const a=ac();if(!a)return;const t=a.currentTime+(when||0),len=.06,b=a.createBuffer(1,Math.floor(a.sampleRate*len),a.sampleRate),dt=b.getChannelData(0);for(let i=0;i<dt.length;i++)dt[i]=(Math.random()*2-1)*Math.pow(1-i/dt.length,3);const s=a.createBufferSource();s.buffer=b;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=900+Math.random()*1400;f.Q.value=1.5;const g=a.createGain();g.gain.value=.55;s.connect(f).connect(g).connect(a.destination);s.start(t)}
 function sfx(n){if(MUTED)return;try{switch(n){
 case 'tap':tone(520,.07,'sine',.06);break;
 case 'flip':tone(300,.18,'triangle',.08,0,900);break;
-case 'right':for(let i=0;i<7;i++)pop(i*.07+Math.random()*.03);[523,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',.12,.1+i*.08));break;
+case 'right':confetti(110);for(let i=0;i<7;i++)pop(i*.07+Math.random()*.03);[523,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',.12,.1+i*.08));break;
 case 'wrong':tone(180,.3,'sawtooth',.06,0,110);break;
 case 'penalty':tone(240,.15,'square',.05);tone(160,.32,'square',.05,.15);break;
-case 'round':[523,659,784,659,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.13,i*.12));for(let i=0;i<10;i++)pop(.2+i*.06);break;
-case 'win':[392,523,659,784,1047,1319].forEach((f,i)=>tone(f,.38,'triangle',.14,i*.13));for(let i=0;i<18;i++)pop(.3+i*.05);break;
+case 'round':confetti(180);[523,659,784,659,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.13,i*.12));for(let i=0;i<10;i++)pop(.2+i*.06);break;
+case 'win':for(let i=0;i<22;i++)pop(i*.05,.5);tone(82,.45,'sine',.3,1.12);[392,523,659,784,1047,1319].forEach((f,i)=>tone(f,.38,'triangle',.14,1.2+i*.13));for(let i=0;i<18;i++)pop(1.5+i*.05);confetti(260,1150);setTimeout(()=>confetti(160),2300);break;
 case 'none':tone(400,.22,'sine',.08,0,250);break;
 }}catch(e){}}
 function toggleMute(){MUTED=!MUTED;ls.set('ptp_muted',MUTED);if(!MUTED)sfx('tap');render()}
@@ -373,6 +400,7 @@ function guess(pi,right){
 function endMovie(r){
  const m=DECK[S.card];if(!seen.includes(m.a))seen.push(m.a);
  S.result=r;S.roundWon=false;
+ if(!S.hist)S.hist=[];S.hist.push({a:m.a,kind:r.kind,p:r.p,type:r.type,clues:(S.read||[]).length||1,round:S.round});
  if(r.kind==='got'){const p=S.players[r.p];tal(p).right++;if(p.tiles.every(t=>t.down)){tal(p).rounds++;if(p.count>=S.target){S.over=true;S.winner=r.p}else{p.count++;S.roundWon=true}}}
  if(r.kind==='blocked')tal(S.players[r.p]).blocks++;
  if(r.kind==='got')sfx(S.over?'win':S.roundWon?'round':'right');else if(r.kind==='blocked')sfx('penalty');
@@ -411,7 +439,7 @@ function actionHTML(){
  <div class="row2">${left.length?`<button class="btn btn-teal btn-sm" onclick="act('nextClue')">No one yet · next clue</button>`:`<button class="btn btn-teal btn-sm" onclick="act('nobody')">No one got it</button>`}<button class="btn btn-ghost btn-sm" style="flex:0 0 auto" onclick="act('tie')">Tie</button></div>`}
 function screenReader(){const m=DECK[S.card],cur=S.current;
  const trail=S.read.filter(x=>x!==cur).map(x=>`<div class="row"><span class="pill t-${x}">${LABEL[x]}</span><span>${esc(m[KEY[x]])}</span></div>`).join('');
- return `<div class="top"><div style="display:flex;align-items:center;gap:8px">${logo(34)}<span class="brand">Pass the Popcorn</span></div><div style="display:flex;align-items:center;gap:10px"><span class="muted" style="font-size:14px">Round ${S.round} · ${esc(S.players[S.reader].name)} reads</span>${UNDO.length?`<button class="btn btn-ghost btn-sm" onclick="act('undo')">↶ Undo</button>`:''}${muteBtn()}<button class="btn btn-ghost btn-sm" onclick="act('quit')">Menu</button></div></div>
+ return `<div class="top"><div style="display:flex;align-items:center;gap:8px">${logo(34)}<span class="brand">Pass the Popcorn</span></div><div style="display:flex;align-items:center;gap:10px"><span class="muted" style="font-size:14px">Round ${S.round} · ${esc(S.players[S.reader].name)} reads</span>${UNDO.length?`<button class="btn btn-ghost btn-sm" onclick="act('undo')">↶ Undo</button>`:''}${muteBtn()}${document.fullscreenEnabled?`<button class="btn btn-ghost btn-sm" aria-label="Fullscreen" onclick="try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}">⛶</button>`:''}<button class="btn btn-ghost btn-sm" onclick="act('quit')">Menu</button></div></div>
  <div class="grid"><div><div class="answer"><span>Answer · <b>${UI.hideAns?'••••••••':esc(m.a)}</b> <span class="muted" style="font-size:12px">${RATING[m.a]||''}</span></span><span><button class="link" onclick="act('cardMenu')">Flag / retire</button><button class="link" onclick="act('hideAns')">${UI.hideAns?'Show':'Hide'}</button></span></div>${cardMenuHTML(m.a,'group')}
  <div class="clue" key="${cur}"><span class="pill">${LABEL[cur]}${cur==='genre'?'':' clue'}</span><div class="txt">${esc(m[KEY[cur]])}</div></div>
  ${trail?`<div class="trail">${trail}</div>`:''}
@@ -425,7 +453,14 @@ function screenResult(){const m=DECK[S.card],r=S.result,P=S.players;let head,sub
  if(S.over){const w=P[S.winner];head=`${esc(w.name)} wins the game!`;sub=`Won a round holding ${w.count} tiles. All hail the popcorn champion.`;btn=`<button class="btn btn-pink" onclick="act('again')">Play again, same players</button><button class="btn btn-ghost" onclick="act('endGame')">Back to home</button>`}
  else if(S.roundWon){const w=P[r.p];extra=`<div class="card" style="padding:16px 20px;width:100%;max-width:440px"><div style="font-size:22px;font-weight:800;color:var(--pink)">${esc(w.name)} wins round ${S.round}!</div><div class="muted">Next round ${esc(w.name)} plays with ${w.count} tiles. Everyone else stays the same.</div></div>`;btn=`<button class="btn btn-pink" onclick="act('next')">Deal round ${S.round+1}</button>`}
  const burst=r.kind==='got'?`<div class="burst" style="position:relative;width:0;height:0">${Array.from({length:18},(_,i)=>{const a=i/18*6.283,d=120+Math.random()*80;return `<span style="background:${['#FF4F9A','#FFB443','#00B3A4','#fff'][i%4]};--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px"></span>`}).join('')}</div>`:'';
- return `<div class="center">${burst}${logo(80)}<div class="result-title" style="color:${r.kind==='none'?'var(--navy)':'var(--pink)'}">${head}</div><p class="muted" style="margin:0;font-size:18px">${sub}</p><div class="card" style="padding:18px 22px;width:100%;max-width:440px"><div class="muted" style="font-size:14px">The movie was</div><div class="movie">${esc(m.a)}</div><div class="muted" style="font-size:14px">${esc(m.g)}</div></div>${extra}<div class="stack">${btn}</div>${UNDO.length?`<button class="link" onclick="act('undo')">↶ Undo, that was a mis-tap</button>`:''}</div>`}
+ return `<div class="center">${burst}${logo(80)}<div class="result-title" style="color:${r.kind==='none'?'var(--navy)':'var(--pink)'}">${head}</div><p class="muted" style="margin:0;font-size:18px">${sub}</p><div class="card" style="padding:18px 22px;width:100%;max-width:440px"><div class="muted" style="font-size:14px">The movie was</div><div class="movie">${esc(m.a)}</div><div class="muted" style="font-size:14px">${esc(m.g)}</div></div>${extra}${S.over?recapHTML():''}<div class="stack">${btn}</div>${UNDO.length?`<button class="link" onclick="act('undo')">↶ Undo, that was a mis-tap</button>`:''}</div>`}
+function recapHTML(){const H=S.hist||[],P=S.players;if(!H.length)return'';
+ const by=k=>P.map((p,i)=>({p,i,v:H.filter(h=>h.p===i&&h.kind===k).length}));
+ const top=arr=>{const m=Math.max(...arr.map(x=>x.v));return m>0?{names:arr.filter(x=>x.v===m).map(x=>esc(x.p.name)).join(' & '),v:m}:null};
+ const buff=top(by('got')),brk=top(by('blocked')),gots=H.filter(h=>h.kind==='got'),quick=gots.length?gots.reduce((a,b)=>b.clues<a.clues?b:a):null,stump=H.filter(h=>h.kind==='none').length;
+ const aw=[buff&&['🍿','Movie Buff',`${buff.names}`,`${buff.v} movie${buff.v>1?'s':''} guessed`],quick&&['⚡','Quick Draw',esc(P[quick.p].name),`got ${esc(quick.a)} after ${quick.clues} clue${quick.clues>1?'s':''}`],brk&&['🚫','Rule Breaker',brk.names,`${brk.v} blocked guess${brk.v>1?'es':''}`],stump?['🤷','Stumpers',`${stump} movie${stump>1?'s':''}`,'nobody guessed']:null].filter(Boolean);
+ return `<div class="card recap"><div class="rc-h">🏆 Awards</div>${aw.map((a,i)=>`<div class="aw" style="animation-delay:${.2+i*.15}s"><span class="aw-i">${a[0]}</span><div><b>${a[1]}</b><div>${a[2]} <span class="muted">· ${a[3]}</span></div></div></div>`).join('')}
+ <div class="rc-h" style="margin-top:12px">🎬 Highlight reel</div>${H.map(h=>`<div class="rc-row"><span>${esc(h.a)}</span><span class="muted">${h.kind==='got'?`${esc(P[h.p].name)} · ${h.clues} clue${h.clues>1?'s':''}`:h.kind==='blocked'?`${esc(P[h.p].name)} blocked`:'nobody'}</span></div>`).join('')}</div>`}
 function screenQuit(){return `<div class="center"><h2 style="font-size:30px">Game menu</h2><div class="stack"><button class="btn btn-teal" onclick="act('resume')">Back to the game</button><button class="btn btn-ghost" onclick="act('endGame')">End this game</button></div></div>`}
 
 /* solo */

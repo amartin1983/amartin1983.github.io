@@ -1,5 +1,9 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Fresh Codenames Grids</title>
+<meta name="theme-color" content="#1f2433">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -512,6 +516,23 @@ html.ed-movie body{background-image:radial-gradient(ellipse at 50% -10%,rgba(255
 .ed-movie .cn-label{background:transparent;box-shadow:none;border-top:1.5px dashed var(--card-line);border-radius:0}
 .ed-movie .cn-ico{color:var(--card-line)}
 .ed-movie .cn.cov{background:linear-gradient(160deg,color-mix(in srgb,var(--cc) 82%,#fff 18%),var(--cc))}.ed-movie .cn.cov .cn-ico{color:currentColor}.ed-movie .cn.cov.c-tan{color:#fff}
+
+/* TV mode (v9) */
+html.tv main,html.tv .top-in,html.tv .tabs-in{max-width:min(1500px,96vw)}
+html.tv .tabs-in{grid-template-columns:repeat(3,minmax(0,1fr))}
+html.tv .board{gap:clamp(8px,1vw,16px)}
+@media (orientation:landscape) and (min-width:900px){
+  html.tv main:has(> .board){display:grid;grid-template-columns:minmax(290px,1fr) minmax(0,2.5fr);column-gap:24px;row-gap:14px;align-content:start;align-items:start}
+  html.tv main:has(> .board)>*{grid-column:1}
+  html.tv main:has(> .board)>.board{grid-column:2;grid-row:1 / span 20;width:min(100%,calc((100vh - 150px)*1.45));justify-self:center}
+}
+.iconbtn.on{border-color:var(--brass);color:var(--brass);background:var(--brass-soft)}
+.tvbanner{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;border:2px dashed var(--brass);border-radius:12px;padding:10px 14px;background:var(--brass-soft);font-size:14px;text-align:center}
+.tvbanner .tvcode{font:700 30px var(--f-type);letter-spacing:.22em;color:var(--brass);line-height:1}
+.tvjoin{display:flex;flex-direction:column;gap:8px}
+.tvrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tvrow input{width:118px;font:700 22px var(--f-type);letter-spacing:.2em;text-transform:uppercase;text-align:center;border:1px solid var(--line);background:var(--panel);color:inherit;border-radius:10px;padding:8px}
+.tvwarn{color:var(--red);font-weight:700;margin:0}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-agent" viewBox="0 0 48 48"><path d="M8 46c1-10 7-16 16-16s15 6 16 16z"/><path class="cut" d="M20.5 30.5L24 39l3.5-8.5z"/><circle cx="24" cy="21" r="7"/><path d="M14.5 15.5c.8-6.5 3.6-10 9.5-10s8.7 3.5 9.5 10z"/><ellipse cx="24" cy="16" rx="14" ry="3.2"/></symbol>
@@ -954,11 +975,13 @@ function header(){
     <div class="brand">${esc(ED().title)}<small>${G.mode==="classic"?"Classic":"Duet"} · ${G.code} · Match <span class="matchtag">${fingerprint(G)}</span></small></div>
     <span class="sp"></span>
     ${room&&syncOn?`<span class="sync ${n?"on":""}" title="Live sync">${n?`<i></i>${n+1} linked`:`<i></i>Solo`}</span>`:""}
+    ${tvMode&&document.fullscreenEnabled?`<button class="iconbtn" data-act="fs" aria-label="Fullscreen" title="Fullscreen">${FS_ICO}</button>`:""}
+    <button class="iconbtn ${tvMode?"on":""}" data-act="tvmode" aria-label="TV mode" title="TV mode" aria-pressed="${tvMode}">${TV_ICO}${tvMode?"TV":""}</button>
     <button class="iconbtn" data-act="settings" aria-label="Settings">${ico("i-gear")}</button>
   </div></header>`;
 }
 function tabsBar(){
-  const T=[["board","Board","i-board"],["key","Key","i-key"],["words","Words","i-words"],["rules","Rules","i-rules"]];
+  const T=[["board","Board","i-board"],["key","Key","i-key"],["words","Words","i-words"],["rules","Rules","i-rules"]].filter(x=>!(tvMode&&x[0]==="key"));
   return `<nav class="tabs"><div class="tabs-in">${T.map(([id,l,i])=>`<button class="tab" data-tab="${id}" ${tab===id?'aria-current="page"':""}>${ico(i)}${l}</button>`).join("")}</div></nav>`;
 }
 function scoreboard(){
@@ -1020,6 +1043,7 @@ function boardTab(){
   </div>
   ${mismatch?`<div class="warnbox">Another linked device has different words for code ${esc(G.code)}. Tap <b>Use theirs</b> so everyone plays the same grid. <button class="btn" data-act="usetheirs" style="margin-left:6px;padding:6px 10px">Use theirs</button></div>`:""}
   ${G.over&&dismissed?`<div class="banner">Game over: ${esc(G.over.why)} Tap Deal new grid to play again.</div>`:""}
+  ${tvMode?tvBanner():""}
   ${scoreboard()}
   ${clueBlock()}
   <div class="board ${tint?"tint":""} ${picking?"picking":""}" id="board">${cards}</div>
@@ -1034,12 +1058,13 @@ function boardTab(){
   ${noticeText?`<p class="notice">${esc(noticeText)}</p>`:""}`;
 }
 function keyTab(){
+  if(spyTV) return spyKeyTab();
   const duet = G.mode==="duet";
   const keyArr = !duet||side==="A" ? G.keyA : G.keyB;
   const kcol = {red:"var(--red)",blue:"var(--blue)",green:"var(--green)",tan:"var(--tan)",black:"var(--ink)"};
   const show = reveal||keepShow;
   const cells = G.grid.map((w,i)=>`<div class="kc ${keyArr[i]==="tan"?"tan":""} ${G.covers[i]?"done":""}" style="--kcol:${kcol[keyArr[i]]}">${ico(ROLE_ICO[keyArr[i]])}<span>${esc(w)}</span></div>`).join("");
-  return `<div class="sec">
+  return `<div class="sec">${tvJoinBox()}
     <div><div class="eyebrow">For the spymaster only · Match ${fingerprint(G)}</div><h2>${duet?`Key card · Side ${side}`:"Spymaster key"}</h2></div>
     ${duet?`<div class="seg" role="group" aria-label="Key side"><button data-act="side" data-v="A" aria-pressed="${side==="A"}">Side A</button><button data-act="side" data-v="B" aria-pressed="${side==="B"}">Side B</button></div>
       <p class="hint">Each player holds their own side. Side ${side} shows 9 agents and 3 assassins.</p>`
@@ -1165,8 +1190,42 @@ function overlays(){
   }
   return h + `<div class="toast" id="toast" hidden></div>`;
 }
+/* ---------- TV mode (v9): board on a TV, spymasters follow it from their phones ---------- */
+let tvMode = ls.get("cn-tv", false)===true;
+let spyTV = null, spyModePick = "classic", spyErr = "";
+const TV_ICO='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="12.5" rx="2"/><path d="M8 21h8M12 17.5V21"/></svg>', FS_ICO='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+let wakeLock=null;
+async function wake(){ try{ if("wakeLock" in navigator && !wakeLock){ wakeLock=await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release",()=>{wakeLock=null;}); } }catch(e){} }
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") wake(); });
+document.addEventListener("pointerdown",()=>{ if(!wakeLock) wake(); },{passive:true});
+function tvBanner(){
+  return `<div class="tvbanner"><b>📺 TV mode</b><span>Spymasters: on your phone open <b>amartin1983.github.io/codenames</b>, tap <b>Key</b>, pick <b>${G.mode==="classic"?"Classic":"Duet"}</b> and enter</span><span class="tvcode">${esc(G.code)}</span></div>`;
+}
+function tvJoinBox(){
+  return `<div class="card tvjoin"><b>📺 Is the board on a TV?</b><span class="small muted">Type the 4-letter code shown on the TV to see its key here. Your own game on this phone isn't changed.</span>
+  <div class="tvrow"><input id="spycode" maxlength="4" placeholder="CODE" autocomplete="off" spellcheck="false" autocapitalize="characters">
+  <div class="seg" role="group" aria-label="TV game mode"><button data-act="spymode" data-v="classic" aria-pressed="${spyModePick==="classic"}">Classic</button><button data-act="spymode" data-v="duet" aria-pressed="${spyModePick==="duet"}">Duet</button></div>
+  <button class="btn primary" data-act="spyjoin">Show key</button></div>${spyErr?`<p class="tvwarn">${esc(spyErr)}</p>`:""}</div>`;
+}
+function spyKeyTab(){
+  const k=makeKey(spyTV.mode, spyTV.code), duet=spyTV.mode==="duet";
+  const keyArr = !duet||side==="A" ? k.keyA : k.keyB;
+  const kcol = {red:"var(--red)",blue:"var(--blue)",green:"var(--green)",tan:"var(--tan)",black:"var(--ink)"};
+  const show = reveal||keepShow;
+  const cells = keyArr.map(c=>`<div class="kc ${c==="tan"?"tan":""}" style="--kcol:${kcol[c]}">${ico(ROLE_ICO[c])}</div>`).join("");
+  return `<div class="sec">
+    <div><div class="eyebrow">For the spymaster only · TV code ${esc(spyTV.code)}</div><h2>${duet?`TV key · Side ${side}`:"TV key card"}</h2></div>
+    ${duet?`<div class="seg" role="group" aria-label="Key side"><button data-act="side" data-v="A" aria-pressed="${side==="A"}">Side A</button><button data-act="side" data-v="B" aria-pressed="${side==="B"}">Side B</button></div>`
+      :`<p class="small" style="margin:0"><b style="color:var(--${k.first})">${esc(TEAM[k.first])} goes first</b> with 9. Each square matches the word in the same spot on the TV.</p>`}
+    <div class="keycard ${duet?"duet":k.first} ${show?"":"hide"}" id="keycard"><div class="kgrid">${cells}</div></div>
+    <button class="btn primary holdbtn" id="hold">${ico("i-eye")}${show&&!reveal?"Key is showing":"Press and hold to see the key"}</button>
+    <div class="card"><button class="togrow" data-act="keep" aria-pressed="${keepShow}"><span class="sw"></span><span class="grow"><b>Keep the key showing</b><br><span class="small muted">For the phone that stays with the spymaster.</span></span></button></div>
+    <button class="btn ghost" data-act="spyleave">Back to my own game</button>
+  </div>`;
+}
 function render(){
   const hc=document.documentElement.classList;
+  hc.toggle("tv", tvMode); if(tvMode&&tab==="key") tab="board";
   hc.toggle("file", look==="file" && edition==="classic");
   Object.keys(EDS).forEach(k=>hc.toggle("ed-"+k, k===edition && k!=="classic"));
   const body = tab==="board"?boardTab():tab==="key"?keyTab():tab==="words"?wordsTab():rulesTab();
@@ -1181,7 +1240,7 @@ function render(){
 function fit(){
   document.querySelectorAll(".cn:not(.cov) .cn-w").forEach(el=>{
     const box=el.parentElement, maxW=box.clientWidth-6;
-    let size=Math.min(17, Math.max(8, box.clientWidth*.2));
+    let size=Math.min(tvMode?46:17, Math.max(8, box.clientWidth*.2));
     el.style.fontSize=size+"px";
     while(el.scrollWidth>maxW && size>6.5){ size-=.5; el.style.fontSize=size+"px"; }
     const up=el.closest(".cn").querySelector(".cn-up"); if(up) up.style.fontSize=Math.max(7,size*.6)+"px";
@@ -1344,6 +1403,11 @@ document.addEventListener("click",e=>{
   }
   if(t.dataset.w && t.closest("#pool")){ const w=t.dataset.w; banned.has(w)?banned.delete(w):banned.add(w); ls.set("banned",[...banned]); render(); return; }
   const a=t.dataset.act, v=t.dataset.v;
+  if(a==="tvmode"){ tvMode=!tvMode; ls.set("cn-tv",tvMode); if(tvMode){ tab="board"; ls.set("cn-tab",tab); wake(); } render(); window.scrollTo(0,0); return; }
+  if(a==="fs"){ try{ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(()=>{}); }catch(e){} return; }
+  if(a==="spymode"){ spyModePick=v; const c=$("#spycode"); const keep=c?c.value:""; render(); const n=$("#spycode"); if(n) n.value=keep; return; }
+  if(a==="spyjoin"){ const c=(($("#spycode")||{}).value||"").toUpperCase().replace(/[^A-Z]/g,""); if(c.length!==4||[...c].some(ch=>!ALPH.includes(ch))){ spyErr="Codes are 4 letters. Check the TV."; render(); return; } spyErr=""; spyTV={mode:spyModePick, code:c}; side="A"; reveal=false; wake(); render(); window.scrollTo(0,0); return; }
+  if(a==="spyleave"){ spyTV=null; render(); return; }
   if(a==="mode"){ if(G.mode!==v) newGame(v, G.code); }
   else if(a==="deal"){ newGame(G.mode); }
   else if(a==="dealpacks"){ tab="board"; ls.set("cn-tab",tab); newGame(G.mode); window.scrollTo(0,0); }
