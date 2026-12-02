@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hive">
+<meta name="theme-color" content="#2a1a08">
+<title>Hive</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Hive: warm honeycomb at night. Amber gold, dark wax, ivory and ebony tiles. */
+:root{--bg1:#3a2408;--bg2:#140b03;--panel:rgba(255,220,150,.07);--line:rgba(255,200,110,.22);--gold:#f5b324;--gold-dk:#a46d06;--cream:#fff4df;--muted:#e4cda6;--faint:#a88d66;
+ --display:"Baloo 2","Arial Rounded MT Bold",sans-serif;--body:"Nunito",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg2)}
+body{margin:0;min-height:100vh;color:var(--cream);font:16px/1.45 var(--body);overflow-x:hidden;
+ background:radial-gradient(ellipse at 50% -10%,rgba(245,179,36,.25),transparent 55%),
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 66L0 50V17L28 1l28 16v33L28 66zm0 31V66m0-65' fill='none' stroke='%23f5b324' stroke-opacity='.06' stroke-width='2'/%3E%3C/svg%3E"),
+ linear-gradient(180deg,var(--bg1),var(--bg2) 75%);background-attachment:fixed}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.4}
+#app{max-width:900px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+h1{font:800 52px/1 var(--display);margin:10px 0 0;text-align:center;color:var(--gold);text-shadow:0 3px 0 #5a3500,0 0 24px rgba(245,179,36,.35)}
+.sub{text-align:center;color:var(--muted);font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:12px;margin-bottom:16px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin:0 0 14px}
+.box h3{margin:0 0 8px;font:800 21px/1.1 var(--display);color:var(--gold)}
+.lbl{font-size:13px;font-weight:800;color:var(--muted);margin:10px 0 6px}
+input[type=text]{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--cream);font:700 17px var(--body)}
+.seg{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:8px}
+.seg button{border:1.5px solid var(--line);background:rgba(0,0,0,.22);border-radius:14px;padding:10px 6px;font-weight:800;font-size:14px;line-height:1.2}
+.seg button small{display:block;font-weight:700;font-size:11.5px;color:var(--muted);margin-top:3px}
+.seg button[aria-pressed=true]{border-color:var(--gold);background:rgba(245,179,36,.16);color:var(--gold)}
+.btn{border-radius:14px;padding:12px 16px;font-weight:900;font-size:16px;background:rgba(255,255,255,.08);border:1px solid var(--line)}
+.btn.go{background:linear-gradient(180deg,#ffcf55,var(--gold));color:#3a2000;border:0;box-shadow:0 4px 0 var(--gold-dk)}
+.btn.go:active{transform:translateY(2px);box-shadow:0 2px 0 var(--gold-dk)}
+.btn.wide{width:100%;margin-top:10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hint{color:var(--muted);font-size:13.5px;margin:6px 0 0}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;font-weight:700}
+.chk input{width:20px;height:20px;accent-color:var(--gold);flex:none;margin-top:2px}
+.chk small{display:block;color:var(--muted);font-weight:600}
+/* top bar */
+.bar{display:flex;align-items:center;gap:8px;margin:2px 0 8px}
+.bar .t{font:800 26px/1 var(--display);color:var(--gold);flex:1}
+.ib{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.25);display:grid;place-items:center;font-size:18px}
+/* player strips */
+.ps{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:16px;border:1.5px solid var(--line);background:rgba(0,0,0,.22);margin:0 0 8px;transition:border-color .2s,box-shadow .2s}
+.ps.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(245,179,36,.18)}
+.ps .nm{display:flex;flex-direction:column;min-width:72px;max-width:110px}
+.ps .nm b{font-weight:900;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ps .nm small{color:var(--muted);font-weight:700;font-size:11.5px}
+.tray{display:flex;gap:4px;flex-wrap:wrap;flex:1;justify-content:flex-end}
+.tp{position:relative;width:38px;height:42px;border:0;background:none;padding:0}
+.tp svg{width:38px;height:42px;display:block}
+.tp i{position:absolute;right:-2px;bottom:-2px;font-style:normal;font-weight:900;font-size:11px;background:#1b1005;border:1px solid var(--line);border-radius:8px;padding:0 4px;line-height:15px}
+.tp.sel svg{filter:drop-shadow(0 0 5px var(--gold)) drop-shadow(0 0 2px var(--gold))}
+.tp:disabled{opacity:.35}
+.tray .none{color:var(--faint);font-size:12px;font-weight:700}
+/* board */
+.bw{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(ellipse at 50% 40%,rgba(255,210,120,.08),rgba(0,0,0,.25));margin:0 0 8px;touch-action:none}
+#bd{display:block;width:100%;height:calc(100vh - 385px);min-height:300px;max-height:760px;user-select:none;-webkit-user-select:none}
+.zm{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px}
+.zm button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:rgba(20,11,3,.75);font-weight:900;font-size:17px}
+.st{min-height:44px;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:14px;background:rgba(0,0,0,.28);border:1px solid var(--line);font-weight:800;margin:0 0 8px}
+.st .tx{flex:1}
+.st .tx small{display:block;color:var(--muted);font-weight:700;font-size:12.5px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts .btn{flex:1;padding:10px 8px;font-size:14px}
+.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);background:#2a1a08;border:1px solid var(--gold);color:var(--cream);padding:10px 16px;border-radius:14px;font-weight:800;z-index:50;max-width:92vw;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:tin .2s}
+@keyframes tin{from{opacity:0;transform:translate(-50%,-8px)}}
+/* overlays */
+.ov{position:fixed;inset:0;background:rgba(10,5,0,.78);backdrop-filter:blur(3px);z-index:40;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:max(16px,env(safe-area-inset-top)) 14px 30px}
+.sheet{max-width:640px;width:100%;background:linear-gradient(180deg,#3a2408,#1d1104);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.sheet h2{font:800 30px/1.05 var(--display);color:var(--gold);margin:0 0 8px}
+.sheet h4{margin:14px 0 4px;font-weight:900;color:var(--gold)}
+.sheet p,.sheet li{color:var(--cream);font-size:15px}
+.sheet ul{padding-left:20px;margin:6px 0}
+.bug{display:flex;gap:10px;align-items:flex-start;margin:10px 0}
+.bug svg{width:44px;height:48px;flex:none}
+.bug b{color:var(--gold)}
+.win{text-align:center}
+.win .big{font-size:64px;line-height:1;margin:6px 0}
+.score{display:flex;justify-content:center;gap:18px;font-weight:900;font-size:18px;margin:10px 0}
+.score span{background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:12px;padding:6px 12px}
+.log{max-height:180px;overflow:auto;font-size:13px;color:var(--muted);margin-top:8px}
+@media (min-width:900px){#bd{height:calc(100vh - 300px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+{
+"use strict";
+/* ===================== ENGINE ===================== */
+const DIRS=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
+const NBC=new Map();
+function NB(k){let n=NBC.get(k);if(n)return n;const i=k.indexOf(","),q=+k.slice(0,i),r=+k.slice(i+1);n=DIRS.map(d=>(q+d[0])+","+(r+d[1]));NBC.set(k,n);return n}
+const T={Q:{n:"Queen Bee",e:"🐝",c:"#f2b705",cnt:1},B:{n:"Beetle",e:"🪲",c:"#9b6bea",cnt:2},S:{n:"Spider",e:"🕷️",c:"#c0703a",cnt:2},G:{n:"Grasshopper",e:"🦗",c:"#45b84f",cnt:3},A:{n:"Soldier Ant",e:"🐜",c:"#3a8cf0",cnt:3},
+ M:{n:"Mosquito",e:"🦟",c:"#9aa3ad",cnt:1,x:1},L:{n:"Ladybug",e:"🐞",c:"#e8463e",cnt:1,x:1},P:{n:"Pillbug",e:"",c:"#7fb6c4",cnt:1,x:1}};
+const ORDER="QABGSMLP".split("");
+const hgt=(b,k)=>b[k]?b[k].length:0;
+const topOf=(b,k)=>{const s=b[k];return s?s[s.length-1]:null};
+function lift(b,k){const s=b[k],p=s.pop();if(!s.length)delete b[k];return p}
+function drop(b,k,p){(b[k]||(b[k]=[])).push(p)}
+function artic(b){const idx={},low={},art=new Set();let t=0;const keys=Object.keys(b);if(!keys.length)return art;
+ (function dfs(u,par){idx[u]=low[u]=++t;let kids=0;for(const v of NB(u)){if(!b[v])continue;if(idx[v]===undefined){kids++;dfs(v,u);if(low[v]<low[u])low[u]=low[v];if(par!==null&&low[v]>=idx[u])art.add(u)}else if(v!==par&&idx[v]<low[u])low[u]=idx[v]}if(par===null&&kids>1)art.add(u)})(keys[0],null);
+ return art}
+function slides(b,a){const out=[],n=NB(a);for(let d=0;d<6;d++){const t=n[d];if(b[t])continue;if(!!b[n[(d+5)%6]]!==!!b[n[(d+1)%6]])out.push(t)}return out}
+function gateOK(b,a,d,ha,ht){const n=NB(a);return Math.min(hgt(b,n[(d+5)%6]),hgt(b,n[(d+1)%6]))<=Math.max(ha,ht)}
+function climbs(b,a){const out=[],n=NB(a),ha=hgt(b,a);for(let d=0;d<6;d++){const t=n[d],ht=hgt(b,t);
+ if(ha===0&&ht===0){if(!!b[n[(d+5)%6]]!==!!b[n[(d+1)%6]])out.push(t);continue}
+ if(gateOK(b,a,d,ha,ht))out.push(t)}return out}
+function ants(b,a){const seen=new Set([a]),q=[a];while(q.length){const k=q.shift();for(const t of slides(b,k))if(!seen.has(t)){seen.add(t);q.push(t)}}seen.delete(a);return[...seen]}
+function spider(b,a){const res=new Set(),seen=new Set([a]);(function go(k,d){if(d===3){res.add(k);return}for(const t of slides(b,k))if(!seen.has(t)){seen.add(t);go(t,d+1);seen.delete(t)}})(a,0);res.delete(a);return[...res]}
+function hopper(b,a){const out=[];for(let d=0;d<6;d++){let t=NB(a)[d];if(!b[t])continue;while(b[t])t=NB(t)[d];out.push(t)}return out}
+function lady(b,a){const res=new Set(),n0=NB(a),ha=hgt(b,a);
+ for(let d=0;d<6;d++){const s1=n0[d];if(!b[s1]||!gateOK(b,a,d,ha,hgt(b,s1)))continue;const n1=NB(s1);
+  for(let e=0;e<6;e++){const s2=n1[e];if(s2===a||!b[s2]||!gateOK(b,s1,e,hgt(b,s1),hgt(b,s2)))continue;const n2=NB(s2);
+   for(let f=0;f<6;f++){const t=n2[f];if(t===a||b[t]||!gateOK(b,s2,f,hgt(b,s2),0))continue;res.add(t)}}}
+ return[...res]}
+function byType(b,a,t){return t==="Q"||t==="P"?slides(b,a):t==="B"?climbs(b,a):t==="A"?ants(b,a):t==="S"?spider(b,a):t==="G"?hopper(b,a):t==="L"?lady(b,a):[]}
+function movesFor(b,a,t){const h0=hgt(b,a),nTypes=t==="M"&&h0===1?[...new Set(NB(a).map(k=>topOf(b,k)).filter(p=>p&&p.t!=="M").map(p=>p.t))]:null;
+ const p=lift(b,a);let out;
+ if(t==="M"){if(h0>1)out=climbs(b,a);else{const s=new Set();for(const x of nTypes)for(const k of byType(b,a,x))s.add(k);out=[...s]}}
+ else out=byType(b,a,t);
+ drop(b,a,p);return out.filter(k=>k!==a)}
+function placeSpots(b,c){const keys=Object.keys(b);if(!keys.length)return["0,0"];
+ if(keys.length===1&&hgt(b,keys[0])===1&&topOf(b,keys[0]).c!==c)return NB(keys[0]).slice();
+ const cand=new Set();for(const k of keys)if(topOf(b,k).c===c)for(const t of NB(k))if(!b[t])cand.add(t);
+ return[...cand].filter(t=>NB(t).every(n=>!b[n]||topOf(b,n).c===c))}
+function throws(G,c,art,res){const b=G.b;
+ for(const k in b){const st=b[k];if(st.length!==1)continue;const p=st[0];if(p.c!==c||p.id===G.frozen)continue;
+  if(!(p.t==="P"||(p.t==="M"&&NB(k).some(n=>{const q=topOf(b,n);return q&&q.t==="P"}))))continue;
+  const nk=NB(k);
+  for(let d=0;d<6;d++){const n=nk[d];if(hgt(b,n)!==1)continue;const pc=b[n][0];if(pc.id===G.last||pc.id===G.frozen||art.has(n))continue;
+   if(!gateOK(b,k,d,1,0))continue;
+   const moved=lift(b,n);
+   for(let e=0;e<6;e++){const t=nk[e];if(t===n||b[t])continue;if(gateOK(b,k,e,1,0))res.push({k:"T",p:k,f:n,to:t})}
+   drop(b,n,moved)}}}
+function queenIn(G,c){return G.hand[c].Q===0}
+function legal(G){const b=G.b,c=G.cur,res=[],hand=G.hand[c],tc=G.turns[c],qOn=queenIn(G,c);
+ let types=ORDER.filter(t=>hand[t]>0);
+ if(!qOn&&tc===3)types=types.filter(t=>t==="Q");
+ if(G.opts.tq&&tc===0)types=types.filter(t=>t!=="Q");
+ if(types.length){const sp=placeSpots(b,c);for(const t of types)for(const s of sp)res.push({k:"P",t,to:s})}
+ if(qOn){const art=artic(b);
+  for(const k in b){const st=b[k],p=st[st.length-1];if(p.c!==c||p.id===G.frozen)continue;if(st.length===1&&art.has(k))continue;
+   for(const to of movesFor(b,k,p.t))res.push({k:"M",f:k,to})}
+  throws(G,c,art,res)}
+ return res}
+function legalOrPass(G){const m=legal(G);return m.length?m:[{k:"X"}]}
+function doMove(G,m){const u={m,cur:G.cur,last:G.last,frozen:G.frozen,id:null},c=G.cur,b=G.b;
+ if(m.k==="P"){const t=m.t,n=T[t].cnt-G.hand[c][t]+1;G.hand[c][t]--;const p={c,t,id:"wb"[c]+t+n};drop(b,m.to,p);u.id=p.id;G.last=null;G.frozen=null}
+ else if(m.k==="M"||m.k==="T"){const p=lift(b,m.f);drop(b,m.to,p);u.id=p.id;G.last=p.id;G.frozen=m.k==="T"?p.id:null}
+ else{G.last=null;G.frozen=null}
+ G.turns[c]++;G.cur=1-c;return u}
+function undoMove(G,u){const m=u.m;G.cur=u.cur;G.turns[u.cur]--;G.last=u.last;G.frozen=u.frozen;
+ if(m.k==="P"){lift(G.b,m.to);G.hand[u.cur][m.t]++}else if(m.k!=="X"){const p=lift(G.b,m.to);drop(G.b,m.f,p)}}
+function queenKey(b,c){for(const k in b)for(const p of b[k])if(p.c===c&&p.t==="Q")return k;return null}
+function ring(b,c){const k=queenKey(b,c);return k?NB(k).filter(x=>b[x]).length:0}
+function outcome(G){const a=ring(G.b,0)===6,z=ring(G.b,1)===6;return a&&z?-1:a?1:z?0:null}
+/* AI */
+const VAL={Q:3,B:5,S:2,G:3,A:6,M:5,L:4,P:3};
+function evalPos(G,me){const b=G.b,art=artic(b);const qk=[queenKey(b,0),queenKey(b,1)],qn=qk.map(k=>k?NB(k).filter(x=>b[x]).length:0);
+ if(qn[0]===6||qn[1]===6){if(qn[0]===6&&qn[1]===6)return-50;return qn[1-me]===6?1e5:-1e5}
+ let s=Math.pow(qn[1-me],1.7)*12-Math.pow(qn[me],1.7)*13;
+ for(const k in b){const st=b[k],p=st[st.length-1],sg=p.c===me?1:-1;
+  for(let i=0;i<st.length-1;i++){const q=st[i];if(q.c!==p.c)s+=(q.c===me?-1:1)*(q.t==="Q"?22:VAL[q.t])}
+  if(st.length===1&&art.has(k))s-=sg*VAL[p.t]*.7;else s+=sg*VAL[p.t]*.35}
+ for(let c=0;c<2;c++)if(!qk[c]&&G.turns[c]>=2)s+=c===me?-7:7;
+ return s}
+function aiPick(G,level,budget){const me=G.cur,ms=legalOrPass(G);if(ms.length===1)return ms[0];
+ const sc=ms.map(m=>{const u=doMove(G,m),v=evalPos(G,me);undoMove(G,u);return[v+(level==="easy"?Math.random()*28:Math.random()*.6),m]}).sort((a,b)=>b[0]-a[0]);
+ if(sc[0][0]>5e4||level==="easy")return sc[0][1];
+ const t0=Date.now(),lim=budget||900;let best=sc[0][1],bv=-Infinity;
+ for(const[,m]of sc.slice(0,28)){if(Date.now()-t0>lim)break;const u=doMove(G,m);let worst=Infinity;
+  if(outcome(G)===me)worst=1e5;else for(const r of legalOrPass(G)){const u2=doMove(G,r),v=evalPos(G,me);undoMove(G,u2);if(v<worst)worst=v;if(worst<=bv)break}
+  undoMove(G,u);if(worst>bv){bv=worst;best=m}}
+ return best}
+function newGame(opts){const hand=()=>{const h={};for(const t of ORDER)h[t]=T[t].x&&!opts.x[t]?0:T[t].cnt;return h};
+ return{b:{},hand:[hand(),hand()],cur:0,turns:[0,0],last:null,frozen:null,opts,lastMv:null,over:null,log:[],n:0}}
+
+/* ===================== APP ===================== */
+const KEY="hive_v1";
+let S={mode:"pp",n1:"Player 1",n2:"Player 2",me:"Player",color:"w",level:"sharp",x:{M:false,L:false,P:false},tq:false,score:{},snd:true};
+let G=null,P=[],hist=[],screen="setup",sel=null,ov=null,thinking=false,FAST=false,view={z:1,x:0,y:0},toastT=0,fitBox=null,lastNames=null;
+try{const sv=JSON.parse(localStorage.getItem(KEY)||"null");if(sv){Object.assign(S,sv.S||{});if(sv.G&&!sv.G.over){G=sv.G;P=sv.P;hist=sv.hist||[]}}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({S,G:G&&!G.over?G:null,P,hist:hist.slice(-40)}))}catch(e){}}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const app=$("app");
+/* sound */
+let AC=null;function snd(kind){if(!S.snd||FAST)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;
+ const tone=(f,d,type,v,at)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t+at);g.gain.setValueAtTime(v||.12,t+at);g.gain.exponentialRampToValueAtTime(.001,t+at+d);o.connect(g).connect(AC.destination);o.start(t+at);o.stop(t+at+d)};
+ if(kind==="tap")tone(880,.06,"triangle",.07,0);
+ else if(kind==="place"){tone(180,.12,"sine",.22,0);tone(360,.08,"triangle",.08,.02)}
+ else if(kind==="move"){tone(300,.08,"triangle",.1,0);tone(220,.1,"sine",.14,.06)}
+ else if(kind==="win")[523,659,784,1047].forEach((f,i)=>tone(f,.25,"triangle",.13,i*.12));
+ else if(kind==="lose")[392,330,262].forEach((f,i)=>tone(f,.3,"sine",.12,i*.15));
+ else if(kind==="err")tone(140,.15,"square",.05,0);
+ else if(kind==="buzz"){const o=AC.createOscillator(),g=AC.createGain();o.type="sawtooth";o.frequency.setValueAtTime(210,t);o.frequency.linearRampToValueAtTime(250,t+.25);g.gain.setValueAtTime(.04,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.3)}}catch(e){}}
+function toast(m){clearTimeout(toastT);let e=$("toast");if(!e){e=document.createElement("div");e.id="toast";e.className="toast";document.body.appendChild(e)}e.textContent=m;toastT=setTimeout(()=>e.remove(),2600)}
+/* drawing */
+const SQ=Math.sqrt(3);
+const xy=k=>{const i=k.indexOf(","),q=+k.slice(0,i),r=+k.slice(i+1);return[SQ*(q+r/2),1.5*r]};
+const hexPts=s=>Array.from({length:6},(_,i)=>{const a=Math.PI/180*(60*i-30);return(s*Math.cos(a)).toFixed(3)+","+(s*Math.sin(a)).toFixed(3)}).join(" ");
+const H92=hexPts(.93),H78=hexPts(.76),H100=hexPts(1);
+function bugIcon(t){return t==="P"?`<g><ellipse rx=".44" ry=".3" fill="#7f8c99" stroke="#3e4a55" stroke-width=".05"/><path d="M-.22-.27v.54M0-.3v.6M.22-.27v.54" stroke="#3e4a55" stroke-width=".05"/><circle cx=".42" cy="0" r=".1" fill="#3e4a55"/></g>`
+ :`<text y=".3" text-anchor="middle" font-size=".82">${T[t].e}</text>`}
+function tile(p,extra){const w=p.c===0;return`<polygon points="${H92}" fill="${w?"#f6eedb":"#2a2420"}" stroke="${w?"#b8a37c":"#000"}" stroke-width=".06"/><polygon points="${H78}" fill="none" stroke="${T[p.t].c}" stroke-width=".09"/>${bugIcon(p.t)}${extra||""}`}
+function trayIcon(c,t){return`<svg viewBox="-1.05 -1.1 2.1 2.2" aria-hidden="true">${tile({c,t})}</svg>`}
+/* turn info */
+const nameOf=c=>P[c]?P[c].name:["White","Black"][c];
+const colorName=c=>["White","Black"][c];
+function isAI(c){return!!(P[c]&&P[c].ai)}
+let MOVES=[];
+function refreshMoves(){MOVES=G&&!G.over?legal(G):[]}
+function sources(){const s=new Set();for(const m of MOVES)if(m.k!=="P")s.add(m.f);return s}
+function targetsFor(sl){const out=new Map();if(!sl)return out;
+ for(const m of MOVES){if(sl.t&&m.k==="P"&&m.t===sl.t)out.set(m.to,m);else if(sl.f&&m.k!=="P"&&m.f===sl.f){const o=out.get(m.to);if(!o||(o.k==="T"&&m.k==="M"))out.set(m.to,m)}}
+ return out}
+function describe(m,c){if(m.k==="X")return`${nameOf(c)} had no legal move and passed`;
+ const p=topOf(G.b,m.to);const nm=p?T[p.t].n:"";
+ if(m.k==="P")return`${nameOf(c)} placed a ${nm}`;
+ if(m.k==="T"){const own=p.c===c;return`${nameOf(c)}'s Pillbug moved ${own?"their":"the other"} ${nm}`}
+ return`${nameOf(c)} moved a ${nm}${hgt(G.b,m.to)>1?" on top of the hive":""}`}
+function play(m,from){if(!G||G.over)return"Game over";const c=G.cur;
+ const ok=MOVES.find(x=>x.k===m.k&&x.to===m.to&&(x.k!=="P"||x.t===m.t)&&(x.k==="P"||x.k==="X"||x.f===m.f)&&(x.k!=="T"||!m.p||x.p===m.p));
+ if(!ok&&!(m.k==="X"&&MOVES.length===0))return"That move isn't allowed";
+ hist.push(JSON.stringify({G,sel:null}));if(hist.length>60)hist.shift();
+ doMove(G,ok||m);G.n++;G.lastMv=ok&&ok.k!=="X"?{f:ok.f||null,to:ok.to,c}:null;G.log.push(describe(ok||m,c));if(G.log.length>80)G.log.shift();
+ sel=null;const o=outcome(G);
+ if(o!==null){G.over={w:o};const key=o<0?"Draws":nameOf(o);S.score[key]=(S.score[key]||0)+1;ov="over";
+  snd(o<0?"lose":(P[o]&&P[o].ai&&!P[1-o].ai?"lose":"win"))}
+ else snd(ok&&ok.k==="P"?"place":"move");
+ refreshMoves();
+ if(!G.over&&MOVES.length===0){const n=nameOf(G.cur);G.log.push(`${n} has no legal move and must pass`);doMove(G,{k:"X"});G.n++;refreshMoves();toast(`${n} can't move or place, so they pass.`)}
+ save();render();queueAI();return true}
+function queueAI(){if(!G||G.over||!isAI(G.cur)||thinking)return;thinking=true;render();
+ setTimeout(()=>{const m=aiPick(G,P[G.cur].level||"sharp",FAST?120:900);thinking=false;play(m,"ai")},FAST?0:450)}
+function undo(){if(!hist.length||thinking)return;let h;do{h=JSON.parse(hist.pop());G=h.G}while(isAI(G.cur)&&hist.length);
+ if(isAI(G.cur)){/* nothing left to undo past the computer's first move */}
+ sel=null;ov=null;refreshMoves();save();render();queueAI();snd("tap")}
+function newMatch(swap){const o={x:Object.assign({},S.x),tq:!!S.tq};
+ if(S.mode==="ai"){const meW=S.color==="w"||(S.color==="r"&&Math.random()<.5);const me={name:S.me||"You"},bot={name:"Computer",ai:true,level:S.level};P=meW?[me,bot]:[bot,me]}
+ else{P=[{name:S.n1||"Player 1"},{name:S.n2||"Player 2"}]}
+ if(swap&&lastNames)P=[lastNames[1],lastNames[0]];
+ lastNames=P.slice();G=newGame(o);hist=[];sel=null;ov=null;view={z:1,x:0,y:0};screen="game";refreshMoves();save();render();queueAI()}
+/* view math */
+function computeFit(tg){const ks=Object.keys(G.b).concat([...tg.keys()]);if(!ks.length)ks.push("0,0");let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ for(const k of ks){const[x,y]=xy(k);x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
+ const pad=1.7;let w=Math.max(x1-x0+pad*2,9),h=Math.max(y1-y0+pad*2,7);const cx=(x0+x1)/2,cy=(y0+y1)/2;
+ const el=$("bd"),ar=el?el.clientWidth/Math.max(1,el.clientHeight):1;if(w/h<ar)w=h*ar;else h=w/ar;return{cx,cy,w,h}}
+function vbox(){const f=fitBox,w=f.w/view.z,h=f.h/view.z;return[f.cx-w/2+view.x,f.cy-h/2+view.y,w,h]}
+function boardSVG(){const b=G.b,tg=targetsFor(sel),src=(!G.over&&!isAI(G.cur)&&!thinking)?sources():new Set();
+ if(!fitBox||view.z===1&&view.x===0&&view.y===0)fitBox=computeFit(tg);
+ const vb=vbox();let h="";const lm=G.lastMv;
+ const keys=Object.keys(b).sort((a,c)=>xy(a)[1]-xy(c)[1]);
+ for(const k of keys){const st=b[k],p=st[st.length-1],[x,y]=xy(k);
+  const isSel=sel&&sel.f===k,isSrc=src.has(k);
+  let extra="";if(st.length>1)extra+=`<g transform="translate(.52,-.56)"><circle r=".26" fill="#f5b324" stroke="#3a2000" stroke-width=".05"/><text y=".1" text-anchor="middle" font-size=".3" font-weight="900" fill="#3a2000" font-family="Nunito,sans-serif">${st.length}</text></g>`;
+  if(st.length>1){const u=st[st.length-2];extra+=`<polygon points="${hexPts(.93)}" fill="none" stroke="${u.c===0?"#f6eedb":"#2a2420"}" stroke-width=".08" transform="translate(.07,.09)" opacity=".9"/>`}
+  h+=`<g data-k="${k}" transform="translate(${x.toFixed(3)},${y.toFixed(3)})" class="pc">${st.length>1?`<polygon points="${H92}" transform="translate(.09,.11)" fill="${st[st.length-2].c===0?"#d9cdb2":"#151210"}"/>`:""}${tile(p,extra)}
+   ${lm&&(lm.to===k)?`<polygon points="${hexPts(.98)}" fill="none" stroke="#ffde7a" stroke-width=".07" stroke-dasharray=".18 .1"/>`:""}
+   ${isSrc&&!isSel?`<polygon points="${hexPts(.99)}" fill="none" stroke="#f5b324" stroke-width=".07" opacity=".55"/>`:""}
+   ${isSel?`<polygon points="${hexPts(1.02)}" fill="none" stroke="#ffd24a" stroke-width=".14"/>`:""}</g>`}
+ if(lm&&lm.f&&!b[lm.f]){const[x,y]=xy(lm.f);h=`<polygon points="${hexPts(.9)}" transform="translate(${x},${y})" fill="none" stroke="#ffde7a" stroke-opacity=".5" stroke-width=".05" stroke-dasharray=".12 .12"/>`+h}
+ for(const[k,m]of tg){const[x,y]=xy(k),top=!!b[k];
+  h+=`<g data-k="${k}" data-tgt="1" transform="translate(${x.toFixed(3)},${y.toFixed(3)})"><polygon points="${H92}" fill="${top?"rgba(255,210,74,.22)":"rgba(245,179,36,.16)"}" stroke="#ffd24a" stroke-width=".07" stroke-dasharray="${top?"0":".2 .12"}"/><circle r=".16" fill="${m.k==="T"?"#7fb6c4":"#ffd24a"}"/></g>`}
+ if(!keys.length&&!tg.size)h+=`<text x="0" y=".2" text-anchor="middle" font-size=".5" fill="#e4cda6" font-family="Nunito,sans-serif" font-weight="800">Tap a bug below to start the hive</text>`;
+ return`<svg id="bd" viewBox="${vb.map(v=>v.toFixed(3)).join(" ")}" xmlns="http://www.w3.org/2000/svg" font-family="Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif">${h}</svg>`}
+function strip(c){const hd=G.hand[c],on=!G.over&&G.cur===c,mine=on&&!isAI(c)&&!thinking;
+ const can=new Set(MOVES.filter(m=>m.k==="P").map(m=>m.t));
+ const items=ORDER.filter(t=>hd[t]>0).map(t=>`<button class="tp ${sel&&sel.t===t&&on?"sel":""}" data-tray="${t}" ${mine&&can.has(t)?"":"disabled"} title="${T[t].n}">${trayIcon(c,t)}<i>${hd[t]}</i></button>`).join("");
+ const q=!queenIn(G,c)?(G.turns[c]===3&&on?" · Queen now!":" · Queen in hand"):"";
+ return`<div class="ps ${on?"on":""}"><div class="nm"><b>${c===0?"⚪":"⚫"} ${esc(nameOf(c))}${isAI(c)?" 🤖":""}</b><small>${colorName(c)}${q}</small></div><div class="tray">${items||`<span class="none">All bugs on the board</span>`}</div></div>`}
+function statusLine(){if(G.over){const w=G.over.w;return w<0?"🤝 Both queens surrounded: it's a draw":`🏆 ${esc(nameOf(w))} wins!`}
+ const c=G.cur;if(thinking||isAI(c))return`🤖 Computer is thinking…`;
+ let sm="";if(sel&&sel.t)sm=`Placing a ${T[sel.t].n}. Tap a glowing space.`;else if(sel&&sel.f){const p=topOf(G.b,sel.f);const tg=targetsFor(sel);sm=p?`${T[p.t].n}: ${tg.size} place${tg.size===1?"":"s"} to go. Tap one.`:""}
+ else if(!queenIn(G,c)&&G.turns[c]===3)sm="This is your 4th turn: the Queen Bee must go in now.";
+ else if(!queenIn(G,c))sm="Place a bug from your tray. You can move bugs once your Queen is down.";
+ else sm="Tap a bug in your tray to place it, or a glowing bug on the board to move it.";
+ return`${c===0?"⚪":"⚫"} ${esc(nameOf(c))}'s turn<small>${sm}</small>`}
+/* screens */
+function setupHTML(){const ai=S.mode==="ai",pb=(k,v,l,s)=>`<button data-set="${k}" data-v="${v}" aria-pressed="${S[k]===v}">${l}${s?`<small>${s}</small>`:""}</button>`;
+ const can=G&&!G.over;
+ return`<h1>Hive</h1><div class="sub">Surround the Queen Bee</div>
+ ${can?`<div class="box"><h3>Game in progress</h3><p class="hint">${esc(nameOf(0))} vs ${esc(nameOf(1))} · turn ${G.n+1}</p><button class="btn go wide" data-act="resume">▶ Resume game</button></div>`:""}
+ <div class="box"><h3>How do you want to play?</h3><div class="seg" style="--n:2">${pb("mode","pp","👥 Two players","One phone, tablet or TV")}${pb("mode","ai","🤖 Vs computer","Play alone")}</div>
+ ${ai?`<div class="lbl">Your name</div><input type="text" id="me" value="${esc(S.me)}" maxlength="16">
+  <div class="lbl">Your color (White goes first)</div><div class="seg">${pb("color","w","⚪ White")}${pb("color","b","⚫ Black")}${pb("color","r","🎲 Random")}</div>
+  <div class="lbl">Computer</div><div class="seg" style="--n:2">${pb("level","easy","🐣 Easy","Relaxed, makes mistakes")}${pb("level","sharp","🧠 Sharp","Looks a move ahead")}</div>`
+ :`<div class="lbl">⚪ White (goes first)</div><input type="text" id="n1" value="${esc(S.n1)}" maxlength="16"><div class="lbl">⚫ Black</div><input type="text" id="n2" value="${esc(S.n2)}" maxlength="16">
+  <p class="hint">Everything in Hive is out in the open, so just play on one screen. Playing on the TV? Open the 📱 Remote and each phone can move its own bugs.</p>`}</div>
+ <div class="box"><h3>Bonus bugs</h3><p class="hint" style="margin-top:0">The three official expansion pieces. Add any of them for a sneakier game.</p>
+  ${["M","L","P"].map(t=>`<label class="chk"><input type="checkbox" data-x="${t}" ${S.x[t]?"checked":""}><span>${T[t].n}<small>${t==="M"?"Copies the moves of any bug it touches":t==="L"?"Walks 2 steps over the hive, then 1 down":"Moves 1 step, or lifts a touching bug over itself"}</small></span></label>`).join("")}
+  <label class="chk"><input type="checkbox" data-tq ${S.tq?"checked":""}><span>Tournament opening<small>No Queen Bee on your first turn</small></span></label></div>
+ <button class="btn go wide" data-act="start" style="font-size:19px;padding:15px">🐝 Start game</button>
+ <div class="row" style="margin-top:10px"><button class="btn" data-act="rules" style="flex:1">📖 How to play</button><a class="btn" href="../" style="flex:1;text-align:center;text-decoration:none;color:inherit">🏠 Game Night</a></div>
+ ${Object.keys(S.score).length?`<div class="box" style="margin-top:14px"><h3>Score this session</h3>${Object.entries(S.score).map(([n,w])=>`<div class="row" style="justify-content:space-between"><b>${esc(n)}</b><span>${w}</span></div>`).join("")}<button class="btn" data-act="clrscore" style="margin-top:8px;font-size:13px;padding:8px 12px">Reset score</button></div>`:""}`}
+function gameHTML(){const bottom=P[1]&&!P[1].ai&&P[0]&&P[0].ai?1:0,topc=1-bottom;
+ return`<div class="bar"><button class="ib" data-act="menu" title="Menu">☰</button><div class="t">Hive</div><button class="ib" data-act="snd" title="Sound">${S.snd?"🔊":"🔇"}</button><button class="ib" data-act="rules" title="Rules">?</button></div>
+ ${strip(topc)}
+ <div class="bw" id="bw">${boardSVG()}<div class="zm"><button data-z="in" aria-label="Zoom in">+</button><button data-z="fit" aria-label="Fit">⤢</button><button data-z="out" aria-label="Zoom out">−</button></div></div>
+ ${strip(bottom)}
+ <div class="st"><div class="tx">${statusLine()}</div></div>
+ <div class="acts"><button class="btn" data-act="undo" ${hist.length&&!thinking?"":"disabled"}>↶ Undo</button>${sel?`<button class="btn" data-act="cancel">✕ Cancel</button>`:""}<button class="btn" data-act="log">📜 Moves</button>${G.over?`<button class="btn go" data-act="again">🔁 Rematch</button>`:`<button class="btn" data-act="draw">🤝 Draw</button>`}</div>`}
+function rulesHTML(){const ic=t=>`<svg viewBox="-1.05 -1.1 2.1 2.2">${tile({c:0,t})}</svg>`;
+ const bugs=[["Q","Moves 1 space by sliding. Must be placed by your 4th turn. You can't move any bug until your Queen is down.","Keep a gap or two around her. If she gets boxed in on 5 sides she's in big trouble."],
+ ["B","Moves 1 space, but can climb on top of the hive. A bug under a Beetle is pinned and the stack counts as the Beetle's color for placing.","Sit a Beetle on the enemy Queen: she can't move and it counts as one of her six sides."],
+ ["G","Jumps in a straight line over 1 or more bugs to the first empty space. Ignores gaps it can't slide through.","Great for filling the last hole next to a Queen."],
+ ["S","Moves exactly 3 spaces, sliding around the hive, never backtracking.","Hard to stop and good at wedging into tight spots."],
+ ["A","Slides any number of spaces around the outside of the hive.","The strongest mover. Use Ants to pin enemy bugs and block placements."],
+ ["M","Moves like any bug it touches. On top of the hive it moves like a Beetle. Touching only a Mosquito, it can't move.","Next to a Beetle it can climb, next to an Ant it can run around the hive."],
+ ["L","Moves 2 steps over the top of the hive, then 1 step down into an empty space.","Can hop right into gaps that sliding bugs can't reach."],
+ ["P","Moves 1 space like the Queen. Or, instead of moving, it lifts a touching bug (either color) over itself and sets it down on another empty space next to it.","Throw an attacker away from your Queen, or drop an enemy bug against theirs. It can't lift the bug that was just moved, a bug in a stack, or one that would split the hive."]];
+ return`<div class="ov" data-ov><div class="sheet"><div class="row" style="justify-content:space-between"><h2>How to play Hive</h2><button class="ib" data-act="close">✕</button></div>
+ <p><b>Goal:</b> completely surround your opponent's Queen Bee on all 6 sides (with bugs of either color). If both Queens are surrounded at once, it's a draw.</p>
+ <h4>Your turn: do one thing</h4><ul><li><b>Place</b> a bug from your tray. After the very first two, a new bug must touch your own color and can't touch the other color.</li><li><b>Move</b> one of your bugs on the board (only after your Queen is placed).</li><li>If you can't do either, you pass.</li></ul>
+ <h4>Two big rules</h4><ul><li><b>One hive:</b> the bugs must always stay connected, even while one is moving. A bug that would split the hive in two can't move.</li><li><b>Freedom to move:</b> bugs slide, so they can't squeeze through a gap between two bugs. (Grasshoppers jump and Beetles climb over this.)</li></ul>
+ <h4>The bugs</h4>${(ORDER).filter(t=>!T[t].x||S.x[t]||1).map(t=>`<div class="bug">${ic(t)}<div><b>${T[t].n}</b> ×${T[t].cnt}${T[t].x?" <small>(bonus bug)</small>":""}<br>${bugs.find(x=>x[0]===t)[1]}<br><span class="hint">💡 ${bugs.find(x=>x[0]===t)[2]}</span></div></div>`).join("")}
+ <h4>Tips</h4><ul><li>The bugs you can move glow. Tap one to see where it can go, then tap a glowing space.</li><li>A number on a bug means a stack. The bug on top controls it.</li><li>Pinning matters more than speed: a bug that can't move is out of the game.</li></ul>
+ <button class="btn go wide" data-act="close">Got it</button></div></div>`}
+function overHTML(){const w=G.over.w;const sc=Object.entries(S.score).map(([n,v])=>`<span>${esc(n)} ${v}</span>`).join("");
+ return`<div class="ov" data-ov><div class="sheet win"><div class="big">${w<0?"🤝":"🏆"}</div><h2>${w<0?"It's a draw!":esc(nameOf(w))+" wins!"}</h2>
+ <p>${w<0?"Both Queens were surrounded on the same move.":`${esc(nameOf(1-w))}'s Queen Bee is completely surrounded.`} ${G.n} turns.</p>
+ <div class="score">${sc}</div>
+ <button class="btn go wide" data-act="again">🔁 Rematch (swap colors)</button><button class="btn wide" data-act="look">👀 Look at the board</button><button class="btn wide" data-act="menu">⚙️ New setup</button></div></div>`}
+function logHTML(){return`<div class="ov" data-ov><div class="sheet"><div class="row" style="justify-content:space-between"><h2>Moves</h2><button class="ib" data-act="close">✕</button></div>
+ <div class="log" style="max-height:60vh">${G.log.length?G.log.map((l,i)=>`<div>${i+1}. ${esc(l)}</div>`).join(""):"No moves yet."}</div></div></div>`}
+function render(){if(screen==="game"&&G){app.innerHTML=gameHTML();bindBoard()}else{screen="setup";app.innerHTML=setupHTML()}
+ if(ov==="rules")app.insertAdjacentHTML("beforeend",rulesHTML());else if(ov==="over"&&G&&G.over)app.insertAdjacentHTML("beforeend",overHTML());else if(ov==="log"&&G)app.insertAdjacentHTML("beforeend",logHTML());
+ if(window.__hvHook)try{window.__hvHook()}catch(e){}}
+/* board input: tap, drag to pan, pinch/wheel to zoom */
+function bindBoard(){const svg=$("bd");if(!svg)return;const pts=new Map();let start=null,moved=false,pinch=null;
+ const toUser=(cx,cy)=>{const r=svg.getBoundingClientRect(),vb=vbox(),s=Math.max(vb[2]/r.width,vb[3]/r.height);return[(cx-r.left)*s,(cy-r.top)*s,s]};
+ svg.addEventListener("pointerdown",e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);try{svg.setPointerCapture(e.pointerId)}catch(_){}
+  if(pts.size===1){start={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y};moved=false}
+  else if(pts.size===2){const[a,b]=[...pts.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:view.z};moved=true}});
+ svg.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pinch&&pts.size===2){const[a,b]=[...pts.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);view.z=Math.min(4,Math.max(.5,pinch.z*d/pinch.d));redrawBoard();return}
+  if(start&&pts.size===1){const dx=e.clientX-start.x,dy=e.clientY-start.y;if(!moved&&Math.hypot(dx,dy)<8)return;moved=true;const[, ,s]=toUser(0,0);view.x=start.vx-dx*s;view.y=start.vy-dy*s;redrawBoard()}});
+ const up=e=>{const was=pts.has(e.pointerId);pts.delete(e.pointerId);if(pts.size<2)pinch=null;
+  if(was&&!moved&&pts.size===0&&e.type==="pointerup"){const g=e.target.closest&&e.target.closest("[data-k]");if(g)tapCell(g.dataset.k)}
+  if(pts.size===0)start=null};
+ svg.addEventListener("pointerup",up);svg.addEventListener("pointercancel",up);
+ svg.addEventListener("wheel",e=>{e.preventDefault();view.z=Math.min(4,Math.max(.5,view.z*(e.deltaY<0?1.15:1/1.15)));redrawBoard()},{passive:false})}
+function redrawBoard(){const svg=$("bd");if(!svg)return;svg.setAttribute("viewBox",vbox().map(v=>v.toFixed(3)).join(" "))}
+function tapCell(k){if(!G||G.over||isAI(G.cur)||thinking)return;const tg=targetsFor(sel);
+ if(tg.has(k)){const m=tg.get(k);play(m,"tap");return}
+ if(sources().has(k)){sel=sel&&sel.f===k?null:{f:k};snd("tap");render();return}
+ const st=G.b[k];if(st){const d=st.slice().reverse().map((p,i)=>`${colorName(p.c)} ${T[p.t].n}${i===0&&st.length>1?" (on top)":""}`).join(", under it: ");
+  const p=st[st.length-1];let why="";if(p.c===G.cur){if(!queenIn(G,G.cur))why=" Place your Queen before moving.";else if(p.id===G.frozen)why=" It was just moved by a Pillbug, so it rests this turn.";else if(st.length===1&&artic(G.b).has(k))why=" It holds the hive together, so it can't move.";else why=" It has nowhere to go right now."}
+  toast(d+"."+why);sel=null;render();return}
+ if(sel){sel=null;render()}}
+app.addEventListener("click",e=>{const t=e.target.closest("button,[data-ov]");if(!t)return;
+ if(t.matches("[data-ov]")){if(e.target===t&&ov!=="over"){ov=null;render()}return}
+ if(t.dataset.set){S[t.dataset.set]=t.dataset.v;readNames();save();render();return}
+ if(t.dataset.tray){const ty=t.dataset.tray;sel=sel&&sel.t===ty?null:{t:ty};snd("tap");render();return}
+ if(t.dataset.z){const z=t.dataset.z;if(z==="fit")view={z:1,x:0,y:0};else view.z=Math.min(4,Math.max(.5,view.z*(z==="in"?1.3:1/1.3)));fitBox=null;render();return}
+ const a=t.dataset.act;if(!a)return;
+ if(a==="start"){readNames();newMatch(false)}
+ else if(a==="resume"){screen="game";refreshMoves();render();queueAI()}
+ else if(a==="rules"){ov="rules";render()}
+ else if(a==="close"){ov=null;render()}
+ else if(a==="menu"){ov=null;screen="setup";save();render()}
+ else if(a==="snd"){S.snd=!S.snd;save();render()}
+ else if(a==="undo")undo();
+ else if(a==="cancel"){sel=null;render()}
+ else if(a==="log"){ov="log";render()}
+ else if(a==="look"){ov=null;render()}
+ else if(a==="again"){newMatch(true)}
+ else if(a==="clrscore"){S.score={};save();render()}
+ else if(a==="draw"){if(confirmDraw()){G.over={w:-1};S.score.Draws=(S.score.Draws||0)+1;G.log.push("Players agreed to a draw");ov="over";save();render()}}});
+let drawAsk=0;function confirmDraw(){if(Date.now()-drawAsk<4000){drawAsk=0;return true}drawAsk=Date.now();toast("Tap 🤝 Draw again to agree to a draw.");return false}
+app.addEventListener("change",e=>{const t=e.target;if(t.dataset.x){S.x[t.dataset.x]=t.checked;save()}else if(t.hasAttribute("data-tq")){S.tq=t.checked;save()}});
+function readNames(){const g=id=>{const e=$(id);return e?e.value.trim():null};const a=g("n1"),b=g("n2"),m=g("me");if(a!==null)S.n1=a||"Player 1";if(b!==null)S.n2=b||"Player 2";if(m!==null)S.me=m||"Player"}
+window.addEventListener("resize",()=>{if(screen==="game"){fitBox=null;render()}});
+
+/* ===================== TV + PHONES ===================== */
+function remoteSnap(){if(!G||screen!=="game")return{screen:"menu",who:"Waiting for a game to start on the TV"};
+ const cells=Object.keys(G.b).map(k=>({k,s:G.b[k].map(p=>p.c+p.t)}));
+ const o={screen:"game",cells,cur:G.over?null:nameOf(G.cur),curC:G.cur,over:G.over?G.over.w:null,thinking:thinking||isAI(G.cur),
+  hands:G.hand.map(h=>ORDER.filter(t=>h[t]>0).map(t=>[t,h[t]])),last:G.lastMv,log:G.log.slice(-3),
+  players:P.map((p,c)=>({name:p.name,ai:!!p.ai,c,turn:!G.over&&G.cur===c,queen:queenIn(G,c)})),
+  who:G.over?(G.over.w<0?"🤝 Draw":`🏆 ${nameOf(G.over.w)} wins!`):`▶ ${nameOf(G.cur)}'s turn (${colorName(G.cur)})`};
+ o.priv={};P.forEach((p,c)=>{const act=!G.over&&G.cur===c&&!p.ai&&!thinking;o.priv[p.name.toLowerCase()]={name:p.name,c,turn:act,act,moves:act?MOVES.map(m=>m.k==="P"?["P",m.t,m.to]:m.k==="X"?["X"]:[m.k,m.f,m.to,m.p||""]):[]}});
+ return o}
+function remoteAct(op,v,actor){if(!G||G.over)return op==="again"?(newMatch(true),true):false;
+ const c=P.findIndex(p=>p.name.toLowerCase()===String(actor||"").toLowerCase());if(c<0||c!==G.cur||P[c].ai||thinking)return false;v=v||{};
+ if(op==="undo"){undo();return true}
+ if(op!=="move")return false;const m={k:v.k,t:v.t,f:v.f,to:v.to,p:v.p};const r=play(m,"remote");return r===true?true:r}
+function remoteStart(names){if(names.length>2)return"Hive is for 2 players (or 1 vs the computer).";
+ if(names.length===1){S.mode="ai";S.me=names[0];S.color="w"}else{S.mode="pp";S.n1=names[0];S.n2=names[1]}newMatch(false);return null}
+
+window.__hv={get G(){return G},get P(){return P},get S(){return S},get screen(){return screen},get MOVES(){return MOVES},T,legal,legalOrPass,doMove,undoMove,outcome,artic,aiPick,evalPos,newGame,newMatch,play,remoteSnap,remoteAct,remoteStart,render,tapCell,set fast(v){FAST=v}};
+if(G){screen="setup"}
+refreshMoves();render();
+}
+</script>
+<script>(function(){if(/github\.io$/.test(location.hostname)||/[?&]peerhost=/.test(location.search)){var s=document.createElement("script");s.src="../remote/gn-remote.js";document.head.appendChild(s)}})()</script>
+</body>
+</html>

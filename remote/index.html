@@ -286,6 +286,45 @@ function f7Widgets(){let h="";const P=S.players||[],meN=S.me&&S.me.name?S.me.nam
     <div class="f7c">${p.nums.map(v=>`<i>${v}</i>`).join("")}${p.mods.map(v=>`<i class="m">+${v}</i>`).join("")}${p.x2?`<i class="x">×2</i>`:""}${p.sc?`<i class="s">🛡</i>`:""}${p.nums.length||p.mods.length?`<span class="rp">${p.st==="bust"?"0":"= "+p.pts}</span>`:""}</div></div>`}).join("")}</div>`;
   return h}
 
+// Hive
+let hvAs=store.get("gnr_hv_as",""),hvSel=null,hvProxy="";
+const HVT={Q:["🐝","#f2b705"],B:["🪲","#9b6bea"],S:["🕷️","#c0703a"],G:["🦗","#45b84f"],A:["🐜","#3a8cf0"],M:["🦟","#9aa3ad"],L:["🐞","#e8463e"],P:["","#7fb6c4"]};
+const hvXY=k=>{const i=k.indexOf(","),q=+k.slice(0,i),r=+k.slice(i+1);return[1.7320508*(q+r/2),1.5*r]};
+const hvHex=z=>Array.from({length:6},(_,i)=>{const a=Math.PI/180*(60*i-30);return(z*Math.cos(a)).toFixed(3)+","+(z*Math.sin(a)).toFixed(3)}).join(" ");
+function hvTile(c,t){const w=c===0||c==="0";return`<polygon points="${hvHex(.93)}" fill="${w?"#f6eedb":"#2a2420"}" stroke="${w?"#b8a37c":"#000"}" stroke-width=".06"/><polygon points="${hvHex(.76)}" fill="none" stroke="${HVT[t][1]}" stroke-width=".09"/>`+
+ (t==="P"?`<ellipse rx=".44" ry=".3" fill="#7f8c99" stroke="#3e4a55" stroke-width=".05"/><path d="M-.22-.27v.54M0-.3v.6M.22-.27v.54" stroke="#3e4a55" stroke-width=".05"/>`:`<text y=".3" text-anchor="middle" font-size=".82">${HVT[t][0]}</text>`)}
+function hvMe(){if(hvProxy){return(S.proxy||[]).find(x=>x.name===hvProxy)||null}if(S.mode==="lobby")return S.mine;const pv=S.priv||{};return hvAs?pv[hvAs.toLowerCase()]:null}
+function hvTargets(me){const out=new Map();if(!me||!me.turn||!hvSel)return out;
+ for(const m of me.moves){if(hvSel.t&&m[0]==="P"&&m[1]===hvSel.t)out.set(m[2],{k:"P",t:m[1],to:m[2]});
+  else if(hvSel.f&&(m[0]==="M"||m[0]==="T")&&m[1]===hvSel.f){const o=out.get(m[2]);if(!o||(o.k==="T"&&m[0]==="M"))out.set(m[2],{k:m[0],f:m[1],to:m[2],p:m[3]||undefined})}}return out}
+function hvBoard(me){const cells=S.cells||[],tg=hvTargets(me),src=new Set(me&&me.turn?me.moves.filter(m=>m[0]==="M"||m[0]==="T").map(m=>m[1]):[]);
+ const ks=cells.map(c=>c.k).concat([...tg.keys()]);if(!ks.length)ks.push("0,0");let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const k of ks){const[x,y]=hvXY(k);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+ const w=Math.max(x1-x0+3,7),hh=Math.max(y1-y0+3,6);let h="";const lm=S.last;
+ for(const c of cells.slice().sort((a,b)=>hvXY(a.k)[1]-hvXY(b.k)[1])){const[x,y]=hvXY(c.k),tp=c.s[c.s.length-1];
+  h+=`<g data-hk="${c.k}" transform="translate(${x.toFixed(2)},${y.toFixed(2)})">${hvTile(+tp[0],tp[1])}${c.s.length>1?`<g transform="translate(.52,-.56)"><circle r=".26" fill="#f5b324"/><text y=".1" text-anchor="middle" font-size=".3" font-weight="900" fill="#3a2000">${c.s.length}</text></g>`:""}
+  ${lm&&lm.to===c.k?`<polygon points="${hvHex(.98)}" fill="none" stroke="#ffde7a" stroke-width=".07" stroke-dasharray=".18 .1"/>`:""}${src.has(c.k)?`<polygon points="${hvHex(1.02)}" fill="none" stroke="#ffd24a" stroke-width="${hvSel&&hvSel.f===c.k?".15":".06"}"/>`:""}</g>`}
+ for(const[k,m]of tg){const[x,y]=hvXY(k);h+=`<g data-hk="${k}" transform="translate(${x.toFixed(2)},${y.toFixed(2)})"><polygon points="${hvHex(.93)}" fill="rgba(245,179,36,.2)" stroke="#ffd24a" stroke-width=".07" stroke-dasharray=".2 .12"/><circle r=".16" fill="${m.k==="T"?"#7fb6c4":"#ffd24a"}"/></g>`}
+ return`<div class="box" style="padding:6px;background:#1d1206"><svg id="hvbd" viewBox="${((x0+x1)/2-w/2).toFixed(2)} ${((y0+y1)/2-hh/2).toFixed(2)} ${w.toFixed(2)} ${hh.toFixed(2)}" style="width:100%;height:52vh;display:block" font-family="Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif">${h}</svg></div>`}
+function hvWidgets(){const P=S.players||[],lob=S.mode==="lobby";let h="";
+ h+=`<div class="box">${P.map(p=>`<div class="lrow"><span>${p.turn?"▶":""}</span><b>${p.c===0?"⚪":"⚫"} ${esc(p.name)}${p.ai?" 🤖":""}</b><span class="small">${p.queen?"":"🐝 in hand"}</span></div>`).join("")}${(S.log||[]).length?`<p class="hint">${esc(S.log[S.log.length-1])}</p>`:""}</div>`;
+ if(!lob){const me0=hvMe();h+=`<div class="box"><h3>${me0?"Playing as":"Who are you? Tap your name"}</h3>${P.filter(p=>!p.ai).map(p=>`<button class="cb ${me0&&p.name===me0.name?"on":""}" data-hvas="${esc(p.name)}">${esc(p.name)}</button>`).join("")}</div>`}
+ if(hvProxy&&!(S.proxy||[]).some(x=>x.name===hvProxy))hvProxy="";
+ const me=hvMe();if(!me||!me.turn)hvSel=null;
+ if(hvProxy)h+=`<div class="wait" style="color:var(--gold)">🤝 Playing for ${esc(hvProxy)}</div>`;
+ h+=hvBoard(me);
+ if(S.over!=null){h+=`<button class="btn" data-hv="again">🔁 Rematch</button>`;return h}
+ if(me){if(!me.turn)h+=`<div class="wait">⏳ ${esc(S.thinking?"Computer is thinking":(S.cur||"")+"'s turn")}</div>`;
+  const hand=(S.hands||[])[me.c]||[],can=new Set(me.moves.filter(m=>m[0]==="P").map(m=>m[1]));
+  h+=`<div class="box"><h3>${esc(me.name)}'s bugs</h3><div style="display:flex;flex-wrap:wrap;gap:6px">${hand.map(([t,n])=>`<button class="cb ${hvSel&&hvSel.t===t?"on":""}" data-hvt="${t}" ${me.turn&&can.has(t)?"":"disabled"} style="padding:2px 8px"><svg viewBox="-1.05 -1.1 2.1 2.2" width="32" height="34" style="vertical-align:middle" font-family="Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif">${hvTile(me.c,t)}</svg> ×${n}</button>`).join("")||`<span class="hint">All your bugs are on the board.</span>`}</div>
+   ${me.turn?`<p class="hint">${hvSel?"Tap a glowing space on the board.":"Tap a bug here to place it, or a glowing bug on the board to move it."}</p>`:""}</div>`;
+  if(me.turn)h+=`<div style="display:flex;gap:8px">${hvSel?`<button class="btn ghost" data-hvclr>Cancel</button>`:""}<button class="btn ghost" data-hv="undo"${lob&&!hvProxy?"":` data-as="${esc(me.name)}"`}>↶ Undo</button></div>`}
+ if(lob&&S.isHost&&(S.proxy||[]).length&&!hvProxy)h+=`<div class="box"><h3>No-phone players</h3>${S.proxy.map(o=>`<button class="cb" data-hvproxy="${esc(o.name)}">🤝 Make ${esc(o.name)}'s move</button>`).join("")}</div>`;
+ if(hvProxy)h+=`<button class="btn ghost" data-hvproxy="">Done, back to ${esc(S.myName||"me")}</button>`;
+ return h}
+function hvTap(k){const me=hvMe();if(!me||!me.turn)return;const tg=hvTargets(me);
+ if(tg.has(k)){const m={t:"hv",op:"move",v:tg.get(k)};if(hvProxy||S.mode!=="lobby")m.as=me.name;hvSel=null;send(m);buzz();render();return}
+ const isSrc=me.moves.some(m=>(m[0]==="M"||m[0]==="T")&&m[1]===k);hvSel=isSrc&&!(hvSel&&hvSel.f===k)?{f:k}:null;buzz();render()}
+
 // Jaipur
 let jpAs=store.get("gnr_jp_as",""),jpProxy="",jpSel={m:[],h:[],c:0};
 const jpJ=o=>esc(JSON.stringify(o));
@@ -592,7 +631,7 @@ function render(){
   if(s.who)h+=`<div class="who">${esc(s.who)}</div>`;
   if(s.hint&&s.canAct!==false)h+=`<p class="hint">${esc(s.hint)}</p>`;
   if(s.wait&&(s.canAct===false||(s.canTap===false&&s.canClue===false)))h+=`<div class="wait">⏳ ${esc(s.wait)}</div>`;
-  if(s.screen==="game"||s.screen==="reader"){try{h+=s.g==="patchwork"?pwWidgets():s.g==="als"?alWidgets():s.g==="wise"?woWidgets():s.g==="jaipur"?jpWidgets():s.g==="coup"?coWidgets():s.g==="deception"?dcWidgets():s.g==="avalon"?avWidgets():s.g==="pe"?peWidgets():s.g==="flip7"?f7Widgets():s.g==="wits"?wwWidgets():s.g==="wavelength"?wlWidgets():s.g==="hues"?hcWidgets():s.g==="codenames"?cnWidgets():s.g==="popcorn"?ppWidgets():""}catch(e){h+=`<p class="err">Couldn't show this screen.</p>`}}
+  if(s.screen==="game"||s.screen==="reader"){try{h+=s.g==="hive"?hvWidgets():s.g==="patchwork"?pwWidgets():s.g==="als"?alWidgets():s.g==="wise"?woWidgets():s.g==="jaipur"?jpWidgets():s.g==="coup"?coWidgets():s.g==="deception"?dcWidgets():s.g==="avalon"?avWidgets():s.g==="pe"?peWidgets():s.g==="flip7"?f7Widgets():s.g==="wits"?wwWidgets():s.g==="wavelength"?wlWidgets():s.g==="hues"?hcWidgets():s.g==="codenames"?cnWidgets():s.g==="popcorn"?ppWidgets():""}catch(e){h+=`<p class="err">Couldn't show this screen.</p>`}}
   else if(!s.buttons||!s.buttons.length)h+=`<p class="hint">Waiting for the TV...</p>`;
   const setupPhase=s.screen==="menu"||(s.g==="popcorn"&&!["reader","pass","result","solo"].includes(s.screen));
   if(setupPhase&&!s.isHost&&s.hostName)h+=`<div class="wait">⏳ 👑 ${esc(s.hostName)} is setting up the game</div>`;
@@ -616,6 +655,7 @@ function bind(){
     dial.addEventListener("pointermove",e=>{if(dragging){set(val(e));e.preventDefault()}});
     const end=()=>{if(dragging){dragging=false;send({t:"needle",v:+S.needle.toFixed(2)})}};dial.addEventListener("pointerup",end);dial.addEventListener("pointercancel",end);
   }
+  const hvb=document.getElementById("hvbd");if(hvb)hvb.addEventListener("click",e=>{const g=e.target.closest("[data-hk]");if(g)hvTap(g.dataset.hk)});
   const hg=document.getElementById("hgrid");
   if(hg&&S&&S.phase==="place")hg.addEventListener("click",e=>{const cols=S.kids?15:30,rows=S.kids?8:16,r=hg.getBoundingClientRect();
     const c=Math.floor((e.clientX-r.left)/r.width*cols),rr=Math.floor((e.clientY-r.top)/r.height*rows);if(c<0||rr<0||c>=cols||rr>=rows)return;
@@ -657,6 +697,11 @@ app.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return
   if(t.dataset.woproxy!=null){woProxy=t.dataset.woproxy;woDraft="";buzz();window.scrollTo(0,0);render();return}
   if(t.dataset.wosend!=null){const el=document.getElementById("woText"),txt=el?el.value.trim():"";if(!txt)return;const m={t:"wo",op:"write",v:{text:txt,slot:+t.dataset.wosend}};if(t.dataset.as)m.as=t.dataset.as;else if(S&&S.mode!=="lobby")m.as=woAs;woDraft="";send(m);buzz();render();return}
   if(t.dataset.wo){let v=null;try{v=t.dataset.j?JSON.parse(t.dataset.j):null}catch(e){}const m={t:"wo",op:t.dataset.wo,v};if(t.dataset.as)m.as=t.dataset.as;else if(S&&S.mode!=="lobby")m.as=woAs;send(m);buzz();render();return}
+  if(t.dataset.hvas!=null){hvAs=t.dataset.hvas;store.set("gnr_hv_as",hvAs);hvSel=null;buzz();render();return}
+  if(t.dataset.hvproxy!=null){hvProxy=t.dataset.hvproxy;hvSel=null;buzz();window.scrollTo(0,0);render();return}
+  if(t.dataset.hvt!=null){const k=t.dataset.hvt;hvSel=hvSel&&hvSel.t===k?null:{t:k};buzz();render();return}
+  if(t.hasAttribute("data-hvclr")){hvSel=null;render();return}
+  if(t.dataset.hv){const m={t:"hv",op:t.dataset.hv,v:null};if(t.dataset.as)m.as=t.dataset.as;else if(S&&S.mode!=="lobby")m.as=hvAs;hvSel=null;send(m);buzz();render();return}
   if(t.dataset.jpas!=null){jpAs=t.dataset.jpas;store.set("gnr_jp_as",jpAs);jpSel={m:[],h:[],c:0};buzz();render();return}
   if(t.dataset.jpproxy!=null){jpProxy=t.dataset.jpproxy;jpSel={m:[],h:[],c:0};buzz();window.scrollTo(0,0);render();return}
   if(t.dataset.jpm!=null){const k=+t.dataset.jpm,mk=S.market||[];if(mk[k]==="K")jpSel={m:jpSel.m.length===1&&mk[jpSel.m[0]]==="K"?[]:[k],h:[],c:0};else{if(jpSel.m.length&&mk[jpSel.m[0]]==="K")jpSel.m=[];jpSel.m=jpSel.m.includes(k)?jpSel.m.filter(x=>x!==k):jpSel.m.concat(k);if(!jpSel.m.length)jpSel.c=0}buzz();render();return}
