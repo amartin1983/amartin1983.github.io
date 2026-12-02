@@ -92,6 +92,25 @@ details.host summary::-webkit-details-marker{display:none}
 .tagb{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:var(--cream);border-radius:999px;padding:5px 10px;font:800 12px var(--body);cursor:pointer}
 .xb{background:none;border:0;color:#ffb3ab;font:800 16px var(--body);cursor:pointer}
 footer{text-align:center;color:var(--muted);font-size:13px;margin-top:22px}footer a{color:var(--gold)}
+/* Wits & Wagers */
+.qc{background:var(--cream);color:var(--ink);border-radius:16px;padding:12px 14px;font:400 21px/1.15 var(--display);text-align:center;margin:6px 0 10px}
+.qc small{display:block;font:800 11px var(--body);letter-spacing:.06em;text-transform:uppercase;color:#6b5a3a;margin-bottom:4px}
+.wwd{background:rgba(0,0,0,.4);border:3px solid var(--gold);border-radius:14px;padding:10px;text-align:center;font:400 40px/1 var(--display);margin:6px 0 10px;word-break:break-all}
+.wwd.e{color:rgba(255,255,255,.3)}.wwd small{display:block;font:800 12px var(--body);color:var(--muted);margin-top:3px}
+.wwpad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.wwpad button{height:56px;border-radius:12px;border:0;background:rgba(255,255,255,.12);color:var(--cream);font:400 26px var(--display);cursor:pointer;touch-action:manipulation}
+.wwpad button:active{background:rgba(244,194,74,.35)}
+.wslot{display:grid;grid-template-columns:52px 1fr;align-items:center;gap:8px;width:100%;border:2px solid rgba(255,255,255,.16);background:rgba(0,0,0,.25);color:var(--cream);border-radius:14px;padding:8px;margin:6px 0;text-align:left;cursor:pointer}
+.wslot.sel{border-color:var(--gold);background:rgba(244,194,74,.14)}
+.wslot.win{border-color:#fff36b;box-shadow:0 0 18px rgba(255,243,107,.5)}.wslot.lose{opacity:.4}
+.wod{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:var(--ink);font:400 17px var(--display)}
+.wv{font:400 21px/1.1 var(--display)}.wv small{display:block;font:800 12px var(--body);color:var(--muted)}
+.wtks{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px}.wtks:empty{display:none}
+.wtk{position:relative;width:28px;height:28px;border-radius:50%;border:3px dashed rgba(255,255,255,.75);display:grid;place-items:center;font:400 13px var(--display);color:#111}
+.wtk i{position:absolute;right:-8px;top:-7px;font:800 10px/1 var(--body);font-style:normal;background:#111;color:var(--gold);border-radius:999px;padding:2px 4px}
+.wmk{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0}
+.wst{display:flex;align-items:center;gap:4px}.wst button{width:38px;height:38px;border-radius:10px;border:0;background:rgba(255,255,255,.14);color:var(--cream);font:800 17px var(--body);cursor:pointer}
+.wst b{min-width:28px;text-align:center;font:400 20px var(--display);color:var(--gold)}
 </style>
 </head>
 <body>
@@ -208,6 +227,36 @@ function cnWidgets(){let h="";
   h+=`<div class="box"><h3>${!tap?"The board":S.sheet?`Cover “${esc(S.sheet)}”? Confirm below`:"Tap a word to guess it"}</h3><div class="words">${S.words.map((w,i)=>{const c=S.covers[i];return`<button data-tap="${i}" class="${c?"cov":""}" style="${c?`background:${KC[c]}`:""}" ${c||!tap?"disabled":""}>${esc(w)}</button>`}).join("")}</div></div>`;
   if(!S.over&&S.canClue!==false)h+=`<div class="box"><h3>Spymaster: send a clue</h3><div class="cform"><input id="cword" maxlength="24" placeholder="Clue word"><select id="cn">${["1","2","3","4","5","6","7","8","9","0","∞"].map(n=>`<option>${n}</option>`).join("")}</select></div><button class="btn" data-sendclue>Send clue</button></div>`;
   return h}
+// Wits & Wagers
+let wwPad="",wwAs=store.get("gnr_ww_as",""),wwMk=0,wwEdit=false,wwQ="",wwSent=null;
+const wwOk=v=>/^-?\d*\.?\d+$|^-?\d+\.?$/.test(String(v||""));
+function wwMe(){const E=S.ents||[];if(S.mode==="lobby")return S.myEnt==null?-1:S.myEnt;return E.findIndex(e=>e.name===wwAs)}
+function wwWidgets(){const ph=S.phase,E=S.ents||[],me=wwMe(),mine=E[me];let h="";
+  const qk=S.round+"|"+S.q;if(qk!==wwQ){wwQ=qk;wwPad="";wwEdit=false;wwMk=0;wwSent=null}
+  if(S.q&&ph!=="over"&&ph!=="finalintro")h+=`<div class="qc"><small>${esc(S.cat)} · Q${S.round} of ${S.total}${S.final?" · 🔥 All-in":""}</small>${esc(S.q)}</div>`;
+  if(ph==="guess"&&S.timeLeft!=null)h+=`<p class="hint">⏱ ${S.timeLeft}s left</p>`;
+  if(S.mode!=="lobby"&&(ph==="guess"||ph==="bet"))h+=`<div class="box"><h3>${mine?"Playing as":"Who are you? Tap your name"}</h3>${E.map(e=>`<button class="cb ${mine&&e.name===mine.name?"on":""}" data-wwas="${esc(e.name)}">${esc(e.name)}${ph==="guess"&&e.in?" ✓":""}</button>`).join("")}</div>`;
+  else if(S.mode==="lobby"&&!mine&&ph!=="over")h+=`<div class="wait">👀 You're watching this game</div>`;
+  if(ph==="guess"&&mine){
+    if(S.timeUp)h+=`<div class="wait">⏰ Time's up!</div>`;
+    else if(mine.in&&!wwEdit)h+=`<div class="box" style="text-align:center"><h3>✅ ${esc(mine.name)}'s guess is locked in</h3>${wwSent!=null?`<div class="wwd">${esc(wwSent)}</div>`:""}<button class="btn ghost" data-wwedit>Change my guess</button></div>`;
+    else h+=`<div class="box"><h3>${esc(mine.name)}: your secret guess</h3><div class="wwd ${wwPad?"":"e"}">${wwPad?esc(wwPad):"?"}<small>${esc(S.yr?"year":S.unit||"")}</small></div>
+      <div class="wwpad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-wwk="${n}">${n}</button>`).join("")}<button data-wwk="${S.yr?"-":"."}">${S.yr?"−":"."}</button><button data-wwk="0">0</button><button data-wwk="del">⌫</button></div>
+      ${S.yr?"":`<button class="lnk" style="display:block;margin:8px auto 0" data-wwk="-">± make it negative</button>`}<button class="btn" data-wwlock ${wwOk(wwPad)?"":"disabled"}>Lock it in 🔒</button></div>`}
+  if(ph==="guess")h+=`<p class="hint">${E.filter(e=>e.in).length} of ${E.length} guesses in</p>`;
+  if((ph==="bet"||ph==="reveal")&&S.slots){const B=S.bets||[],myB=mine?B[me]:null,canBet=ph==="bet"&&!!mine;
+    if(canBet){const mk=[0,1].map(m=>{const b=myB[m],sl=S.slots.find(x=>x.k===b.s);
+        return`<div class="wmk"><button class="cb ${wwMk===m?"on":""}" data-wwmk="${m}">Chip ${m+1}: ${b.s==null?"not placed":esc(sl?sl.label:"?")}</button>${b.s!=null&&mine.score>0?`<span class="wst"><button data-wwc="${m}" data-d="-1">−</button><b>${b.c}</b><button data-wwc="${m}" data-d="1">+</button><button data-wwc="${m}" data-d="all" style="width:auto;padding:0 8px;font-size:13px">All</button></span>`:""}</div>`}).join("");
+      h+=`<div class="box"><h3>${esc(mine.name)}'s bets · 💰 ${mine.score} chips</h3>${mk}<p class="small" style="margin:4px 0 0">${S.final?"🔥 Payouts are doubled this time! ":""}${mine.score?"Use − + to stack your chips on a bet.":"Your 2 free chips can still win."}</p></div>`}
+    h+=`<div class="box"><h3>${canBet?`Tap a guess for chip ${wwMk+1}`:"The board"}</h3>${S.slots.map(s=>{
+      const toks=E.map((e,i)=>(B[i]||[]).map(b=>b.s===s.k?`<span class="wtk" style="background:${e.color}">${esc(e.name.trim()[0].toUpperCase())}${b.c?`<i>+${b.c}</i>`:""}</span>`:"").join("")).join("");
+      const res=ph==="reveal"&&S.answer?(S.win===s.k?"win":"lose"):"";
+      return`<button class="wslot ${res} ${canBet&&myB[wwMk].s===s.k?"sel":""}" ${canBet?`data-wwslot="${s.k}"`:"disabled"}><span class="wod">${s.odds}:1</span><span class="wv">${esc(s.label)}${s.who?`<small>${esc(s.who)}</small>`:s.k===-1?`<small>Answer is lower than every guess</small>`:""}</span><span class="wtks">${toks}</span></button>`}).join("")}</div>`;
+    if(canBet)h+=`<button class="btn" data-wwdone ${mine.done?"disabled":""}>${mine.done?"✅ Done betting":"✅ I'm done betting"}</button>`}
+  if(ph==="reveal"&&S.answer)h+=`<div class="box" style="text-align:center"><h3>The answer</h3><div class="wwd">${esc(S.answer)}</div>${S.result?`<p style="font-weight:800;margin:4px 0">${esc(S.result)}</p>`:""}
+    ${mine&&S.deltas?`<div class="who">${S.deltas[me]>0?"+":""}${S.deltas[me]} for ${esc(mine.name)} · 💰 ${mine.score}</div>`:""}${S.fact?`<p class="small">💡 ${esc(S.fact)}</p>`:""}</div>`;
+  if(ph==="over"&&S.standings)h+=`<div class="box">${S.standings.map((x,i)=>`<div class="lrow"><span>${["🥇","🥈","🥉"][i]||(i+1)+"."}</span><b>${esc(x.name)}</b><span>${x.score}</span></div>`).join("")}</div>`;
+  return h}
 // Pass the Popcorn
 function ppWidgets(){let h="";
   if(S.screen==="reader"){
@@ -270,7 +319,7 @@ function render(){
   if(s.who)h+=`<div class="who">${esc(s.who)}</div>`;
   if(s.hint&&s.canAct!==false)h+=`<p class="hint">${esc(s.hint)}</p>`;
   if(s.wait&&(s.canAct===false||(s.canTap===false&&s.canClue===false)))h+=`<div class="wait">⏳ ${esc(s.wait)}</div>`;
-  if(s.screen==="game"||s.screen==="reader"){try{h+=s.g==="wavelength"?wlWidgets():s.g==="hues"?hcWidgets():s.g==="codenames"?cnWidgets():s.g==="popcorn"?ppWidgets():""}catch(e){h+=`<p class="err">Couldn't show this screen.</p>`}}
+  if(s.screen==="game"||s.screen==="reader"){try{h+=s.g==="wits"?wwWidgets():s.g==="wavelength"?wlWidgets():s.g==="hues"?hcWidgets():s.g==="codenames"?cnWidgets():s.g==="popcorn"?ppWidgets():""}catch(e){h+=`<p class="err">Couldn't show this screen.</p>`}}
   else if(!s.buttons||!s.buttons.length)h+=`<p class="hint">Waiting for the TV...</p>`;
   const setupPhase=s.screen==="menu"||(s.g==="popcorn"&&!["reader","pass","result","solo"].includes(s.screen));
   if(setupPhase&&!s.isHost&&s.hostName)h+=`<div class="wait">⏳ 👑 ${esc(s.hostName)} is setting up the game</div>`;
@@ -323,6 +372,15 @@ app.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return
   if(t.dataset.cell){const[r,c]=t.dataset.cell.split(",").map(Number);localSel={r,c};send({t:"cell",r,c});buzz();render();return}
   if(t.dataset.tap!=null){send({t:"tap",i:+t.dataset.tap});buzz();return}
   if(t.dataset.side){side=t.dataset.side;render();return}
+  if(t.dataset.wwas!=null){wwAs=t.dataset.wwas;store.set("gnr_ww_as",wwAs);wwEdit=false;wwPad="";buzz();render();return}
+  if(t.dataset.wwk!=null){const k=t.dataset.wwk;let v=wwPad;if(k==="del")v=v.slice(0,-1);else if(k==="-")v=v.startsWith("-")?v.slice(1):"-"+v;else if(k==="."){if(!v.includes("."))v=(v===""||v==="-"?v+"0":v)+"."}else if(v.replace(/[-.]/g,"").length<12)v=v==="0"?k:v==="-0"?"-"+k:v+k;wwPad=v;render();return}
+  if(t.hasAttribute("data-wwlock")){const me=wwMe();if(me<0||!wwOk(wwPad))return;send({t:"wg",e:me,v:wwPad});wwSent=wwPad;wwEdit=false;buzz();render();return}
+  if(t.hasAttribute("data-wwedit")){wwEdit=true;wwPad=wwSent||"";render();return}
+  if(t.dataset.wwmk!=null){wwMk=+t.dataset.wwmk;render();return}
+  if(t.dataset.wwslot!=null){const me=wwMe(),B=(S.bets||[])[me];if(!B)return;const k=+t.dataset.wwslot,cur=B[wwMk];
+    send({t:"wb",e:me,m:wwMk,s:cur.s===k?null:k});if(cur.s!==k&&B[1-wwMk].s==null)wwMk=1-wwMk;buzz();render();return}
+  if(t.dataset.wwc!=null){const me=wwMe(),B=(S.bets||[])[me];if(!B)return;const m=+t.dataset.wwc,d=t.dataset.d;send({t:"wb",e:me,m,c:d==="all"?99999:B[m].c+(+d)});buzz();return}
+  if(t.hasAttribute("data-wwdone")){const me=wwMe();if(me>=0)send({t:"wd",e:me});buzz();return}
   if(t.dataset.ctl!=null){send({t:"ctl",op:"click",i:+t.dataset.ctl,sig:t.dataset.sig});buzz();return}
   if(t.dataset.lob){const op=t.dataset.lob;if(op==="add"){const v=(document.getElementById("hadd")||{}).value||"";if(!v.trim())return;send({t:"lob",op,name:v.trim()});document.getElementById("hadd").value="";typing=false}else send({t:"lob",op,name:t.dataset.name||"",v:t.dataset.v||""});buzz();return}
   if(t.dataset.give){send({t:"givehost",to:t.dataset.give});buzz();return}

@@ -12,9 +12,9 @@ const qs=new URLSearchParams(location.search);
 const PH=qs.get("peerhost"); // testing only: use a local PeerServer
 const PEER_OPTS=PH?{host:PH.split(":")[0],port:+PH.split(":")[1],path:"/",secure:false,debug:0}:{debug:0};
 const path=location.pathname;
-const GAME=/\/wavelength\//.test(path)?"wavelength":/\/huesandcues\//.test(path)?"hues":/\/codenames\//.test(path)?"codenames":/\/popcorn\//.test(path)?"popcorn":null;
+const GAME=/\/witsandwagers\//.test(path)?"wits":/\/wavelength\//.test(path)?"wavelength":/\/huesandcues\//.test(path)?"hues":/\/codenames\//.test(path)?"codenames":/\/popcorn\//.test(path)?"popcorn":null;
 if(!GAME)return;
-const NAMES={wavelength:"Wavelength",hues:"Hues and Cues",codenames:"Codenames",popcorn:"Pass the Popcorn"};
+const NAMES={wits:"Wits & Wagers",wavelength:"Wavelength",hues:"Hues and Cues",codenames:"Codenames",popcorn:"Pass the Popcorn"};
 const loaded={};
 function load(src){return loaded[src]||(loaded[src]=new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.async=true;s.onload=res;s.onerror=()=>{delete loaded[src];rej(new Error("load"))};document.head.appendChild(s)}))}
 const vis=e=>!!(e&&e.offsetParent!==null&&getComputedStyle(e).visibility!=="hidden");
@@ -26,6 +26,35 @@ const inList=(arr,n)=>!!arr&&arr.some(x=>norm(x)===norm(n));
 
 /* ---------------- per-game adapters ---------------- */
 const AD={
+ wits:{
+  min:2,
+  snap(){const W=window.__ww,G=W&&W.G;if(!G||W.screen!=="game")return{screen:"menu",who:"Waiting for a game to start on the TV"};
+   const q=G.q,E=G.ents,ph=G.phase,o={screen:"game",phase:ph,round:G.round,total:G.total,final:!!G.final,party:!!G.party,q:q.q,unit:q.u==="yr"?"":q.u,yr:q.u==="yr",
+    cat:(W.CATS[q.c]||{name:"My questions"}).name,ents:E.map((e,i)=>({name:e.name,members:e.members||[],score:e.score,color:e.color,in:G.guesses[i]!=null,done:!!G.done[i]})),
+    timeLeft:G.tEnd?Math.max(0,Math.ceil((G.tEnd-Date.now())/1000)):null,timeUp:!!G.timeUp};
+   if(ph==="finalintro")o.who="🔥 All-in final question! Payouts are doubled.";
+   if(ph==="guess")o.who="Type your guess";
+   if(ph==="bet"||ph==="reveal"){o.slots=[{k:-1,label:"All guesses too high",odds:6,who:""}].concat(G.slots.map((s,k)=>({k,label:W.fmt(s.v,q.u),odds:s.odds,who:s.owners.map(i=>E[i].name).join(", ")})));
+    o.bets=G.bets;o.who=ph==="bet"?"Place your bets":"🥁 Drumroll..."}
+   if(ph==="reveal"&&G.party)o.who="🥁 Drumroll...";
+   if(ph==="reveal"&&!G.anim&&G.res){o.who="The answer";o.answer=W.fmt(q.a,q.u);o.win=G.res.w;o.deltas=G.res.deltas;o.fact=q.f||"";o.result=$t(".stage.rev .who")}
+   if(ph==="over"){o.who=$t(".final .big")+" wins!";o.standings=E.map(e=>({name:e.name,score:e.score})).sort((a,b)=>b.score-a.score)}
+   return o},
+  btnEls(){const W=window.__ww,on=W&&W.G&&W.screen==="game";return[...document.querySelectorAll("#app [data-act]")].filter(vis).filter(e=>on?["go","tobets","reveal","next","again"].includes(e.dataset.act):e.dataset.act==="start")},
+  on(d,who){const W=window.__ww,G=W&&W.G;if(!G||W.screen!=="game")return;const e=+d.e,en=G.ents[e];if(!en)return;
+   if(who&&who.lobby){const n=norm(who.name);if(norm(en.name)!==n&&!(en.members||[]).some(m=>norm(m)===n))return} // lobby: only your own guess and bets
+   if(d.t==="wg")W.guess(e,d.v);
+   if(d.t==="wb")W.bet(e,+d.m,"s" in d?(d.s===null?null:+d.s):undefined,d.c==null?undefined:+d.c);
+   if(d.t==="wd")W.doneBet(e)},
+  teams(){const W=window.__ww;if(!W||W.S.mode!=="teams")return null;const t=String(W.S.teams||"").split("\n").map(l=>(l.split(":")[0]||"").trim()).filter(Boolean);return t.length>=2?t:["Team 1","Team 2"]},
+  start(list){const W=window.__ww,S=W.S;
+   if(S.mode==="teams"){const t=this.teams(),lines=t.map(n=>({n,m:list.filter(p=>p.team===n).map(p=>p.name)})).filter(x=>x.m.length);
+    if(lines.length<2)return"Put players on at least two teams.";S.teams=lines.map(x=>`${x.n}: ${x.m.join(", ")}`).join("\n")}
+   else S.names=list.map(p=>p.name).join(", ");
+   S.device="tv";W.ACT.start();return W.G&&W.screen==="game"?null:($t(".err")||"Couldn't start the game.")},
+  filter(o,me){const n=norm(me.name);o.myEnt=(o.ents||[]).findIndex(e=>norm(e.name)===n||(e.members||[]).some(m=>norm(m)===n));
+   if(o.myEnt<0&&o.phase!=="over")o.wait="You're watching this game";return o}
+ },
  wavelength:{
   min:2,
   snap(){const W=window.__wl,G=W&&W.G;if(!G)return{screen:"menu",who:"Waiting for a game to start on the TV"};
@@ -195,7 +224,7 @@ function handle(x,d){if(!d||typeof d!=="object")return;x.seen=Date.now();{const 
    if(b){const el=A.btnEls()[b.i];if(el&&!el.disabled)el.click()}}
   else{const mine=forPhone(baseSnap(),x.key);if(mine.canAct===false)return;
    if(GAME==="codenames"&&mode==="lobby"&&started){if(d.t==="tap"&&!mine.canTap)return;if(d.t==="clue"&&!mine.canClue)return}
-   A.on(d)}
+   A.on(d,{name:(lobby.get(x.key)||{}).name,lobby:mode==="lobby"&&started})}
  }catch(e){}
  setTimeout(()=>broadcast(true),60)}
 function sweep(){const now=Date.now(); // phones ping every 3 s; drop silent ones before the game, mark them offline during it
