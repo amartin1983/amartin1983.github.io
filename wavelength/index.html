@@ -144,6 +144,10 @@ details summary{cursor:pointer;font-weight:800;color:var(--cream);margin-top:12p
 .swtch{display:flex;align-items:center;justify-content:space-between;font-weight:800}
 footer{text-align:center;color:var(--muted);font-size:13px;margin-top:24px}
 footer a{color:var(--gold)}
+.alert{position:fixed;inset:0;z-index:60;display:grid;place-items:center;pointer-events:none;animation:alertflash .38s steps(1) 5,fadeout 2.1s ease forwards}
+.alert b{font:400 clamp(34px,10vw,80px)/1 var(--display);color:#fff;text-shadow:0 4px 0 #6b0000,0 0 30px #ff2a2a;text-align:center;padding:0 16px;animation:pop .4s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes alertflash{0%{background:rgba(255,30,30,.75)}50%{background:rgba(255,30,30,.15)}}
+@keyframes fadeout{0%,80%{opacity:1}100%{opacity:0}}
 .confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
 .stage{display:grid;grid-template-areas:"hd" "dl" "bt"}
 .hd{grid-area:hd}.dl{grid-area:dl}.bt{grid-area:bt}
@@ -184,7 +188,18 @@ const save=()=>store.set("wl_settings",S);
 
 /* ================= SOUND ================= */
 let AC=null;
-function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
+// Play through the iPhone silent/vibrate switch: ask for "playback" audio, and keep a silent media track running
+try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+let unmuteEl=null;
+function silentWav(){const n=4000,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  w(0,"RIFF");v.setUint32(4,36+n,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,"data");v.setUint32(40,n,true);
+  for(let i=0;i<n;i++)v.setUint8(44+i,128);return URL.createObjectURL(new Blob([b],{type:"audio/wav"}))}
+function unmute(){if(!S.sound){if(unmuteEl)unmuteEl.pause();return}
+  try{if(!unmuteEl){unmuteEl=document.createElement("audio");unmuteEl.src=silentWav();unmuteEl.loop=true;unmuteEl.setAttribute("playsinline","");unmuteEl.setAttribute("x-webkit-airplay","deny")}
+    if(unmuteEl.paused){const pr=unmuteEl.play();if(pr&&pr.catch)pr.catch(()=>{})}}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&unmuteEl)unmuteEl.pause()});
+function ac(){unmute();try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
 function tone(f,t0,d,type,g){const c=ac();if(!c||!S.sound)return;const o=c.createOscillator(),v=c.createGain();o.type=type||"sine";o.frequency.value=f;
   const t=c.currentTime+t0;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(g||.15,t+.01);v.gain.exponentialRampToValueAtTime(.0001,t+d);
   o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.05)}
@@ -201,6 +216,7 @@ const SFX={
   whoosh(){noise(0,.5,.18,350,3200)},
   chime(n){const N=[523.25,659.25,783.99,1046.5];for(let i=0;i<n;i++)tone(N[i],i*.12,.5,"triangle",.18);if(n===4){tone(1318.5,.5,.9,"sine",.13);tone(1568,.62,.9,"sine",.1)}},
   buzz(){tone(140,0,.35,"sawtooth",.07);tone(104,.14,.4,"sawtooth",.07)},
+  alarm(){for(let i=0;i<8;i++){const f=i%2?660:990;tone(f,i*.19,.19,"square",.2);tone(f/2,i*.19,.19,"sawtooth",.12)}tone(1320,1.55,.12,"square",.18);tone(1320,1.72,.12,"square",.18)},
   win(){[523.25,659.25,783.99,1046.5,783.99,1046.5].forEach((f,i)=>tone(f,i*.13,.45,"triangle",.18))}
 };
 
@@ -215,6 +231,8 @@ function confetti(n){if(calm())return;const c=document.createElement("canvas");c
   (function f(now){const t=now-t0;x.clearRect(0,0,W,H);x.globalAlpha=Math.max(0,1-t/2800);
     for(const p of P){p.vy+=.38;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}
     if(t<2800)requestAnimationFrame(f);else c.remove()})(t0)}
+function cheatAlert(){SFX.alarm();try{navigator.vibrate&&navigator.vibrate([200,80,200,80,400])}catch(e){}
+  const f=document.createElement("div");f.className="alert";f.innerHTML="<b>🚨 TARGET MOVED 🚨</b>";document.body.appendChild(f);setTimeout(()=>f.remove(),2100)}
 let wakeLock=null;
 async function wake(){try{if("wakeLock" in navigator&&!wakeLock){wakeLock=await navigator.wakeLock.request("screen");wakeLock.addEventListener("release",()=>{wakeLock=null})}}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&(screen==="game"||screen==="psy"))wake()});
@@ -366,7 +384,7 @@ function vHome(){
       <div class="addrow"><input type="text" id="cl" placeholder="Left end" maxlength="28"><input type="text" id="cr" placeholder="Right end" maxlength="28"><button data-act="addcard">Add</button></div>
       ${CUSTOM.length?`<ul class="clist">${list}</ul>`:`<p class="small">Saved on this device. Example: Cold ↔ Hot</p>`}
     </details></div>
-  <div class="panel swtch"><span>🔊 Sound effects</span><button class="tg ${S.sound?"on":""}" data-act="sound">${S.sound?"On":"Off"}</button></div>
+  <div class="panel swtch"><span>🔊 Sound effects<br><span class="small">Plays even on silent/vibrate. Turn your volume up.</span></span><button class="tg ${S.sound?"on":""}" data-act="sound">${S.sound?"On":"Off"}</button></div>
   <div class="err">${esc(err)}</div>
   <button class="btn" data-act="start">Start game</button>
   <button class="btn ghost" data-act="psychic">📱 I'm the psychic (enter TV code)</button>
@@ -492,7 +510,7 @@ const ACT={
   device:b=>{S.device=b.dataset.v;save();keepOpen();render()},
   cards:b=>{S.coopCards=+b.dataset.v;save();keepOpen();render()},
   deck:b=>{const k=b.dataset.k;S.decks[k]=!S.decks[k];save();keepOpen();render()},
-  sound:()=>{S.sound=!S.sound;save();keepOpen();render();SFX.tap()},
+  sound:()=>{S.sound=!S.sound;save();keepOpen();render();unmute();SFX.tap()},
   addcard:()=>{const l=document.getElementById("cl").value.trim(),r=document.getElementById("cr").value.trim();if(!l||!r)return;
     CUSTOM.push([l,r]);store.set("wl_custom",CUSTOM);S.decks.custom=true;save();customOpen=true;render();const i=document.getElementById("cl");if(i)i.focus()},
   delcard:b=>{CUSTOM.splice(+b.dataset.i,1);store.set("wl_custom",CUSTOM);customOpen=true;render()},
@@ -508,8 +526,8 @@ const ACT={
   quit:()=>{if(G.quit){G=null;go("home")}else{G.quit=true;const b=document.querySelector("[data-act=quit]");if(b){b.classList.add("armed");b.textContent="Tap again to quit"}
     setTimeout(()=>{if(G&&G.quit){G.quit=false;const q=document.querySelector("[data-act=quit]");if(q){q.classList.remove("armed");q.textContent="⌂"}}},3000)}},
   swap:()=>{drawCard();G.peeked=false;render()},
-  newcode:()=>{newSlot();G.moved=true;SFX.whoosh();render()},
-  move:()=>{newSlot();G.peeked=false;G.clue="";G.needle=50;G.moved=true;SFX.whoosh();setPhase("card")},
+  newcode:()=>{newSlot();G.moved=true;cheatAlert();render()},
+  move:()=>{newSlot();G.peeked=false;G.clue="";G.needle=50;G.moved=true;cheatAlert();setPhase("card")},
   hide:()=>{G.moved=false;setPhase("clue")},
   toguess:()=>{G.moved=false;setPhase("guess")},
   nudge:b=>{setNeedle(G.needle+(+b.dataset.d),true);SFX.tick()},
