@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Patchwork">
+<meta name="theme-color" content="#23324a">
+<title>Patchwork</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sniglet:wght@400;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Patchwork: a quilting table. Denim-blue felt, cream cotton, stitched seams, bright calico patches.
+   Player 1 lime, player 2 yellow like the box's time tokens. Dark denim so the patches pop. */
+:root{--bg1:#2c3d5a;--bg2:#141d2c;--panel:rgba(255,250,235,.07);--line:rgba(255,240,210,.22);--cream:#fbf3e2;--muted:#c7cfdc;--faint:#8592a6;
+ --lime:#9bd34a;--yel:#f6c945;--btn:#3f8ee8;--red:#ff7a6b;
+ --display:"Sniglet","Nunito",system-ui,sans-serif;--body:"Nunito",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+html{background:var(--bg2)}
+body{margin:0;min-height:100vh;color:var(--cream);font:16px/1.45 var(--body);overflow-x:hidden;
+ background:repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 2px,transparent 2px 6px),repeating-linear-gradient(-45deg,rgba(0,0,0,.08) 0 2px,transparent 2px 6px),linear-gradient(180deg,var(--bg1),var(--bg2));background-attachment:fixed}
+button{font:inherit;color:inherit;cursor:pointer}button:disabled{cursor:not-allowed;opacity:.45}
+#app{max-width:900px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+h1{font:800 50px/1 var(--display);margin:10px 0 2px;text-align:center;color:var(--cream);text-shadow:0 3px 0 #0b1220}
+h1 span{color:var(--yel)}
+.sub{text-align:center;color:var(--muted);font-weight:800;margin-bottom:14px}
+.box{background:var(--panel);border:1.5px dashed var(--line);border-radius:16px;padding:14px;margin:0 0 12px}
+.box h3{margin:0 0 8px;font:800 20px/1.1 var(--display)}
+.lbl{font-size:13px;font-weight:800;color:var(--muted);margin:10px 0 6px}
+input[type=text]{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:12px;padding:11px;color:var(--cream);font:700 17px var(--body)}
+.seg{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:8px}
+.seg button{border:1.5px solid var(--line);background:rgba(0,0,0,.22);border-radius:14px;padding:10px 6px;font-weight:800;font-size:14px;line-height:1.2}
+.seg button small{display:block;font-weight:700;font-size:11.5px;color:var(--muted);margin-top:3px}
+.seg button[aria-pressed=true]{border-color:var(--yel);background:rgba(246,201,69,.14);color:var(--yel)}
+.btn{border:1.5px solid var(--line);border-radius:14px;padding:12px 16px;font-weight:900;font-size:16px;background:rgba(255,255,255,.08)}
+.btn.go{background:linear-gradient(180deg,#ffd862,var(--yel));color:#3a2a03;border:0;box-shadow:0 4px 0 #a9831c}
+.btn.go:active{transform:translateY(3px);box-shadow:0 1px 0 #a9831c}
+.btn.block{display:block;width:100%}.btn.sm{padding:8px 11px;font-size:14px;border-radius:11px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+.hint{color:var(--muted);font-size:14px;margin:6px 0 0}.err{color:#ff9d8a;font-weight:800;margin:8px 0 0}
+.top{display:flex;align-items:center;gap:8px;margin:0 0 10px}.top .t{font:800 24px/1 var(--display)}
+.ib{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.25);display:grid;place-items:center;font-size:18px;padding:0}
+
+/* players + time track */
+.pls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
+.pl{--c:var(--yel);border:2px solid rgba(255,255,255,.12);border-radius:14px;padding:8px 10px;background:rgba(0,0,0,.22)}
+.pl.p1{--c:var(--lime)}.pl.turn{border-color:var(--c);box-shadow:0 0 18px -6px var(--c)}
+.pl .nm{font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pl .nm i{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--c);margin-right:6px;font-style:normal}
+.pl .st{display:flex;gap:10px;font-size:13px;font-weight:800;color:var(--muted);flex-wrap:wrap}.pl .st b{color:var(--cream);font-size:16px}
+.track{position:relative;height:30px;margin:4px 0 12px;border-radius:15px;background:rgba(0,0,0,.3);border:1px solid var(--line)}
+.track .m{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--btn);box-shadow:0 0 0 2px rgba(255,255,255,.4)}
+.track .lt{position:absolute;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;background:#a0683a;border:1.5px dashed #f0d3a8;border-radius:2px}
+.track .tok{position:absolute;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:var(--c);border:2px solid #0b1220;box-shadow:0 2px 6px rgba(0,0,0,.5);transition:left .4s}
+.track .tok.b{margin-top:-2px}.track .tok.a{margin-top:-18px}
+.track .end{position:absolute;right:4px;top:50%;transform:translateY(-50%);font-size:13px}
+
+/* patches */
+.mk{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 10px;scroll-snap-type:x proximity}
+.pt{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;border-radius:12px;border:1.5px solid transparent;background:rgba(0,0,0,.18);scroll-snap-align:start}
+.pt.buy{border-color:var(--line);background:rgba(255,250,235,.1)}.pt.buy.no{opacity:.5}.pt.sel{border-color:var(--yel);box-shadow:0 0 0 2px var(--yel)}
+.pt.far{opacity:.45;transform:scale(.85)}
+.tag{display:flex;gap:6px;font-size:12px;font-weight:900;white-space:nowrap}
+.tag .b{color:#9cc9ff}.tag .tm{color:#ffd48a}.tag .inc{color:#7fd0ff}
+.spool{flex:none;align-self:center;font-size:24px}
+svg.sh{display:block}
+.qw{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px;align-items:start}
+@media (max-width:640px){.qw{grid-template-columns:1fr}}
+.quilt{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;padding:6px;border-radius:12px;background:#e9dcc0;box-shadow:inset 0 0 0 3px #d2bf98,0 6px 16px rgba(0,0,0,.4);aspect-ratio:1;touch-action:manipulation}
+.quilt .c{border:0;padding:0;border-radius:3px;background:#f6ecd6;position:relative;box-shadow:inset 0 0 0 1px rgba(160,130,80,.25)}
+.quilt .c.f{background:var(--pc);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18),inset 0 0 0 3px rgba(255,255,255,.15)}
+.quilt .c.f::before{content:"";position:absolute;inset:3px;border:1px dashed rgba(255,255,255,.45);border-radius:2px}
+.quilt .c.btn1::after{content:"";position:absolute;left:50%;top:50%;width:42%;height:42%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#bfe0ff,var(--btn) 70%)}
+.quilt .c.leather{background:repeating-linear-gradient(45deg,#8a5530 0 3px,#a0683a 3px 6px)}
+.quilt .c.gh{background:color-mix(in srgb,var(--pc) 75%,#fff 25%);outline:2px solid #fff;z-index:2}
+.quilt .c.bad{background:#ff7a6b;outline:2px solid #fff;z-index:2}
+.quilt.small{gap:1px;padding:4px;border-radius:9px}.quilt.small .c{border-radius:1px}.quilt.small .c.f::before{display:none}
+.place{position:sticky;bottom:0;z-index:5;margin:10px -4px 0;padding:10px 4px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,var(--bg2) 24%)}
+.place .what{text-align:center;font-weight:800;font-size:14px;color:var(--muted);margin:0 0 8px}
+.cover{position:fixed;inset:0;z-index:50;background:rgba(10,15,25,.86);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
+.modal-bg{position:fixed;inset:0;z-index:60;background:rgba(5,8,14,.72)}
+.modal{position:fixed;z-index:61;left:50%;top:5vh;transform:translateX(-50%);width:min(calc(100% - 24px),580px);max-height:90vh;overflow:auto;background:#1f2b40;border:1.5px dashed var(--line);border-radius:18px;padding:18px}
+.modal h2{font:800 28px/1.1 var(--display);margin:0 0 8px}.modal h4{margin:14px 0 4px;color:var(--yel);font-size:15px}
+.modal p,.modal li{color:var(--muted);font-size:14.5px;margin:4px 0}.modal ul{padding-left:20px;margin:4px 0}
+.res{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0}.res td,.res th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right}
+.res td:first-child,.res th:first-child{text-align:left;color:var(--muted);font-weight:700}.res tr.tot td{font-weight:900;font-size:18px;color:var(--cream)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(120px + env(safe-area-inset-bottom));z-index:70;background:var(--cream);color:#1f2b40;font-weight:900;padding:9px 16px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.4);max-width:calc(100% - 32px);text-align:center;font-size:14px}
+.log{text-align:center;font-weight:700;color:var(--muted);font-size:14px;margin:0 0 8px}.log b{color:var(--cream)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast" hidden></div>
+<script>
+"use strict";
+{
+/* ---------- official data: 33 patches [buttons, time, income, rows] ---------- */
+const PD=[[2,1,0,["##"]],[2,2,0,["###"]],[3,3,1,["####"]],[7,1,1,["#####"]],[6,5,2,["##","##"]],[2,2,0,["## ","###"]],[10,5,3,["##  ","####"]],[7,4,2,[" ## ","####"]],[4,2,0,["### "," ###"]],
+ [8,6,3,[" ##"," ##","## "]],[1,2,0,["# #","###"]],[1,5,1,["#  #","####"]],[3,6,2,["# #","###"," # "]],[2,2,0,["###"," # "]],[5,5,2,["###"," # "," # "]],[7,2,2,["###"," # "," # "," # "]],
+ [0,3,1,[" # ","###"," # "," # "]],[4,2,1,["# ","# ","##"]],[4,6,2,["# ","# ","##"]],[10,3,2,["# ","# ","# ","##"]],[3,4,1,["# ","# ","##","# "]],[5,4,2,[" # ","###"," # "]],[1,4,1,[" # "," # ","###"," # "," # "]],
+ [5,3,1,[" ## ","####"," ## "]],[2,3,0,["# #","###","# #"]],[3,1,0,[" #","##"]],[1,3,0,[" #","##"]],[3,2,1,[" #","##","# "]],[7,6,3,[" #","##","# "]],[2,3,1,[" #"," #","##","# "]],[1,2,0,["   #","####","#   "]],[2,1,0,["  # ","####"," #  "]],[10,4,3,["  #"," ##","## "]]];
+const CELLS=PD.map(p=>{const c=[];p[3].forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch==="#")c.push([x,y])}));return c});
+const COL=["#e06c75","#e5a04b","#d4c34a","#7cc36e","#4fb3a9","#4a90d9","#8a6fd6","#c56cc0","#e0708f","#6bbfe0","#b88b4a","#5aa37a"];
+const END=53,INC=[5,11,17,23,29,35,41,47,53],LEA=[20,26,32,44,50],N=9;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function orient(cells,rot,flip){let c=cells.map(([x,y])=>[flip?-x:x,y]);for(let r=0;r<rot;r++)c=c.map(([x,y])=>[-y,x]);const mx=Math.min(...c.map(p=>p[0])),my=Math.min(...c.map(p=>p[1]));return c.map(([x,y])=>[x-mx,y-my]).sort((a,b)=>a[1]-b[1]||a[0]-b[0])}
+function orients(pid){const seen=new Set(),out=[];for(let f=0;f<2;f++)for(let r=0;r<4;r++){const o=orient(CELLS[pid],r,f),k=JSON.stringify(o);if(!seen.has(k)){seen.add(k);out.push({r,f,c:o})}}return out}
+const OR=PD.map((_,i)=>orients(i));
+
+/* ---------- state ---------- */
+const S=Object.assign({n1:"",n2:"",mode:"pass",level:"normal",sound:true},ls.get("pw-set",{}));
+let G=ls.get("pw-save",null),screen=G&&G.players?"game":"setup",modal=null,FAST=false,aiT=null,PL={sel:null,rot:0,flip:0,x:null,y:null},peek=false;
+const saveSet=()=>ls.set("pw-set",{n1:S.n1,n2:S.n2,mode:S.mode,level:S.level,sound:S.sound});const save=()=>ls.set("pw-save",G);
+let AC=null;function tone(f,d,t,v,w){if(!S.sound||FAST)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const s=AC.currentTime+(w||0),o=AC.createOscillator(),g=AC.createGain();o.type=t||"sine";o.frequency.setValueAtTime(f,s);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v||.1,s+.01);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d+.05)}catch(e){}}
+const SFX={tap(){tone(700,.05,"triangle",.05)},place(){tone(330,.08,"triangle",.1);tone(495,.1,"triangle",.08,.06)},coin(n){for(let k=0;k<Math.min(n||1,6);k++)tone(1200+k*80,.07,"square",.035,k*.05)},bad(){tone(180,.15,"square",.05)},win(){[523,659,784,1046].forEach((f,k)=>tone(f,.25,"triangle",.1,k*.12))},stitch(){tone(900,.03,"sawtooth",.03);tone(1100,.03,"sawtooth",.03,.06)}};
+
+function newGame(){const a=(S.n1||"").trim()||"Player 1",b=S.mode==="ai"?"Computer":((S.n2||"").trim()||"Player 2");if(S.mode!=="ai"&&a.toLowerCase()===b.toLowerCase())return"Pick two different names.";
+  const ring=shuffle([...Array(33).keys()].slice(1));ring.push(0); // the neutral token starts just clockwise of the small 2x1 patch
+  G={mode:S.mode,level:S.level,players:[mkP(a,false),mkP(b,S.mode==="ai")],ring,next:0,leaN:0,bonus:-1,last:1,cur:0,need:null,log:[],over:false,col:{}};
+  ring.forEach((p,i)=>G.col[p]=COL[i%COL.length]);save();return null}
+function mkP(name,ai){return{name,ai,pos:0,buttons:5,income:0,board:Array(81).fill(null),inc:Array(81).fill(0)}}
+const P=()=>G.players;
+function active(){const[a,b]=P();return a.pos<b.pos?0:b.pos<a.pos?1:G.last} // furthest back moves; on a tie, whoever arrived last
+function choices(){return[0,1,2].map(k=>G.ring[(G.next+k)%G.ring.length]).filter((v,i,a)=>a.indexOf(v)===i).slice(0,Math.min(3,G.ring.length))}
+function empty(i){return P()[i].board.filter(v=>v==null).length}
+function fits(i,pid,o,x,y){const b=P()[i].board;return o.c.every(([cx,cy])=>{const X=x+cx,Y=y+cy;return X>=0&&Y>=0&&X<N&&Y<N&&b[Y*N+X]==null})}
+function anyFit(i,pid){for(const o of OR[pid])for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(fits(i,pid,o,x,y))return true;return false}
+function moveTo(i,target){const p=P()[i],from=p.pos;target=Math.min(END,target);if(target<=from)return;p.pos=target;if(target>=END&&G.firstEnd==null)G.firstEnd=i;
+  const passed=INC.filter(m=>m>from&&m<=target).length;if(passed&&p.income){p.buttons+=p.income*passed;G.log.unshift(`${p.name} got ${p.income*passed} buttons of income`);SFX.coin(p.income)}
+  if(G.leaN<LEA.length&&target>=LEA[G.leaN]){G.leaN++;if(empty(i)>0){G.need={kind:"leather",p:i};G.log.unshift(`${p.name} grabbed a leather patch`)}}
+  G.last=i;if(P()[0].pos>=END&&P()[1].pos>=END&&!G.need)finish()}
+function check7(i){if(G.bonus>=0)return;const b=P()[i].board;for(let y=0;y<=2;y++)for(let x=0;x<=2;x++){let ok=true;for(let yy=0;yy<7&&ok;yy++)for(let xx=0;xx<7;xx++)if(b[(y+yy)*N+x+xx]==null){ok=false;break}if(ok){G.bonus=i;G.log.unshift(`${P()[i].name} filled a 7×7 square: +7 bonus tile!`);SFX.win();return}}}
+/* actions */
+function advance(i){if(G.over||G.need||i!==active())return"Not your turn.";const o=P()[1-i],p=P()[i],t=Math.min(END,o.pos+1),gain=t-p.pos;p.buttons+=gain;G.log.unshift(`${p.name} moved ahead and took ${gain} button${gain>1?"s":""}`);SFX.coin(gain);moveTo(i,t);save();return""}
+function place(i,pid,rot,flip,x,y){if(G.over||G.need&&G.need.kind!=="leather"||i!==active()&&!(G.need&&G.need.p===i))return"Not your turn.";
+  if(G.need&&G.need.kind==="leather"){if(G.need.p!==i)return"Not your patch.";const p=P()[i];if(p.board[y*N+x]!=null)return"That square is taken.";p.board[y*N+x]="L";G.need=null;check7(i);SFX.stitch();if(P()[0].pos>=END&&P()[1].pos>=END)finish();save();return""}
+  const ch=choices();if(!ch.includes(pid))return"You can only buy one of the next three patches.";const p=P()[i],d=PD[pid];if(p.buttons<d[0])return`That patch costs ${d[0]} buttons.`;
+  const o=OR[pid].find(q=>q.r===rot&&q.f===flip)||{c:orient(CELLS[pid],rot,flip)};if(!fits(i,pid,o,x,y))return"It doesn't fit there.";
+  const idx=G.ring.indexOf(pid);G.ring.splice(idx,1);G.next=G.ring.length?idx%G.ring.length:0;p.buttons-=d[0];
+  const firstCell=o.c[0];o.c.forEach(([cx,cy],k)=>{const j=(y+cy)*N+x+cx;p.board[j]=pid;p.inc[j]=0});
+  for(let k=0;k<d[2];k++){const [cx,cy]=o.c[Math.floor((k+.5)*o.c.length/Math.max(1,d[2]))%o.c.length];p.inc[(y+cy)*N+x+cx]=1}
+  p.income+=d[2];G.log.unshift(`${p.name} sewed on a patch (${d[0]} 🔘, ${d[1]} ⏳${d[2]?`, +${d[2]} income`:""})`);SFX.place();check7(i);moveTo(i,p.pos+d[1]);save();return""}
+function score(i){const p=P()[i];return p.buttons-2*empty(i)+(G.bonus===i?7:0)}
+function finish(){if(G.over)return;G.over=true;const s=[score(0),score(1)];G.winner=s[0]>s[1]?0:s[1]>s[0]?1:(G.firstEnd!=null?G.firstEnd:G.last===0?1:0);SFX.win();save()}
+/* computer */
+function evalPlace(i,o,x,y){const b=P()[i].board;let s=0;o.c.forEach(([cx,cy])=>{const X=x+cx,Y=y+cy;[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{const a=X+dx,c=Y+dy;if(a<0||c<0||a>=N||c>=N)s+=1;else if(b[c*N+a]!=null)s+=1.2})});return s}
+function bestSpot(i,pid){let best=null;for(const o of OR[pid])for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(fits(i,pid,o,x,y)){const s=evalPlace(i,o,x,y)+Math.random()*.3;if(!best||s>best.s)best={s,r:o.r,f:o.f,x,y}}return best}
+function aiMove(i){if(G.need&&G.need.kind==="leather"){const b=P()[i].board;let best=-1,bs=-1;b.forEach((v,j)=>{if(v!=null)return;const x=j%N,y=Math.floor(j/N);let s=0;[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{const a=x+dx,c=y+dy;if(a<0||c<0||a>=N||c>=N||b[c*N+a]!=null)s++});if(s>bs){bs=s;best=j}});return place(i,null,0,0,best%N,Math.floor(best/N))}
+  const p=P()[i],left=INC.filter(m=>m>p.pos).length;let pick=null,ps=-1e9;
+  for(const pid of choices()){const d=PD[pid];if(p.buttons<d[0])continue;const sp=bestSpot(i,pid);if(!sp)continue;const area=CELLS[pid].length;
+    let v=(2*area+d[2]*left-d[0])/Math.max(1,d[1])+sp.s*.08+(G.level==="easy"?Math.random()*3:0);if(p.pos>40&&area<3)v+=1;if(v>ps){ps=v;pick={pid,sp}}}
+  const adv=(Math.min(END,P()[1-i].pos+1)-p.pos);if(pick&&ps>Math.min(1.2,adv*.5))return place(i,pick.pid,pick.sp.r,pick.sp.f,pick.sp.x,pick.sp.y);return advance(i)}
+function aiTurn(){clearTimeout(aiT);if(!G||G.over)return;const i=G.need?G.need.p:active();if(!P()[i].ai)return;aiT=setTimeout(()=>{if(!G||G.over)return;const j=G.need?G.need.p:active();if(!P()[j].ai)return;aiMove(j);render()},FAST?0:900)}
+
+/* ---------- view ---------- */
+const $=s=>document.querySelector(s);
+function shape(pid,cell,color){const c=CELLS[pid],w=Math.max(...c.map(p=>p[0]))+1,h=Math.max(...c.map(p=>p[1]))+1,col=color||G.col[pid]||"#888",inc=PD[pid][2];
+  return`<svg class="sh" width="${w*cell}" height="${h*cell}" viewBox="0 0 ${w*cell} ${h*cell}" aria-hidden="true">${c.map(([x,y],k)=>`<rect x="${x*cell+1}" y="${y*cell+1}" width="${cell-2}" height="${cell-2}" rx="2" fill="${col}" stroke="rgba(0,0,0,.25)"/><rect x="${x*cell+3.5}" y="${y*cell+3.5}" width="${cell-7}" height="${cell-7}" rx="1" fill="none" stroke="rgba(255,255,255,.5)" stroke-dasharray="2 2"/>${k<inc?`<circle cx="${x*cell+cell/2}" cy="${y*cell+cell/2}" r="${cell*.22}" fill="#3f8ee8" stroke="#bfe0ff"/>`:""}`).join("")}</svg>`}
+function render(){const app=$("#app");if(screen==="setup"||!G){app.innerHTML=setupView();return}app.innerHTML=gameView()+overlay();aiTurn()}
+function setupView(){const m=S.mode;return`<h1>Patch<span>work</span></h1><div class="sub">Sew the best quilt. Spend buttons, spend time.</div>
+ <div class="box"><h3>How do you want to play?</h3><div class="seg" style="--n:3">
+  <button data-mode="pass" aria-pressed="${m==="pass"}">🤝 Two players<small>Share one device</small></button>
+  <button data-mode="ai" aria-pressed="${m==="ai"}">🤖 Vs computer<small>Play alone</small></button>
+  <button data-mode="tv" aria-pressed="${m==="tv"}">📺 TV + phones<small>Sew on your phone</small></button></div>
+  ${m==="tv"?`<p class="hint">Open this on the TV and tap 📱 Remote; each player buys and places patches from their own phone (Game Night site). Everything is public in Patchwork, so the TV can play any turn too.</p>`:""}</div>
+ <div class="box"><h3>Players</h3><div class="lbl">🟡 ${m==="ai"?"Your name":"Player 1"}</div><input type="text" id="n1" maxlength="16" placeholder="Angel" value="${esc(S.n1)}">
+  ${m==="ai"?`<div class="lbl">Computer</div><div class="seg" style="--n:2"><button data-level="easy" aria-pressed="${S.level==="easy"}">😊 Relaxed</button><button data-level="normal" aria-pressed="${S.level==="normal"}">🧠 Sharp</button></div>`:`<div class="lbl">🟢 Player 2</div><input type="text" id="n2" maxlength="16" placeholder="Maria" value="${esc(S.n2)}">`}</div>
+ <button class="btn go block" data-act="start">Start sewing</button><p class="err" id="err"></p>
+ <div class="row" style="margin-top:10px"><button class="btn sp" data-act="rules">📜 How to play</button><button class="btn" data-act="sound">${S.sound?"🔊":"🔇"}</button></div>`}
+function track(){const pct=v=>`calc(14px + (100% - 40px) * ${v/END})`;const[a,b]=P();
+  return`<div class="track">${INC.map(m=>`<i class="m" style="left:${pct(m)}" title="Button income"></i>`).join("")}${LEA.map((m,k)=>k>=G.leaN?`<i class="lt" style="left:${pct(m)}" title="Leather patch"></i>`:"").join("")}<span class="end">🏁</span>
+   <i class="tok ${a.pos===b.pos?"a":""}" style="left:${pct(a.pos)};--c:var(--yel)"></i><i class="tok ${a.pos===b.pos?"b":""}" style="left:${pct(b.pos)};--c:var(--lime)"></i></div>`}
+function quilt(i,interactive,small){const p=P()[i],gh=new Set(),bad=new Set();let ok=false;
+  if(interactive&&PL.sel!=null&&PL.x!=null){const o=orient(CELLS[PL.sel],PL.rot,PL.flip);ok=fits(i,PL.sel,{c:o},PL.x,PL.y);o.forEach(([cx,cy])=>{const X=PL.x+cx,Y=PL.y+cy;if(X<N&&Y<N)(ok?gh:bad).add(Y*N+X)})}
+  return`<div class="quilt ${small?"small":""}">${p.board.map((v,j)=>{const cls=v==null?"":v==="L"?"f leather":"f";const st=v!=null&&v!=="L"?`--pc:${G.col[v]}`:gh.has(j)?`--pc:${G.col[PL.sel]}`:"";
+   return`<button class="c ${cls} ${p.inc[j]?"btn1":""} ${gh.has(j)?"gh":""} ${bad.has(j)?"bad":""}" style="${st}" ${interactive?`data-cell="${j}"`:"tabindex=-1 disabled"} aria-label="square ${j%N+1},${Math.floor(j/N)+1}"></button>`}).join("")}</div>`}
+function gameView(){const a=active(),me=G.need?G.need.p:a,p=P()[me],ch=choices(),human=!p.ai&&!G.over&&(G.mode!=="tv"||peek);
+  let h=`<div class="top"><span class="t">Patch<span style="color:var(--yel)">work</span></span><span class="sp"></span><button class="ib" data-act="rules">📜</button><button class="ib" data-act="sound">${S.sound?"🔊":"🔇"}</button><button class="ib" data-act="menu">☰</button></div>`;
+  h+=`<div class="pls">${P().map((q,k)=>`<div class="pl p${k} ${!G.over&&k===me?"turn":""}"><div class="nm"><i></i>${esc(q.name)}${q.ai?" 🤖":""}</div><div class="st"><span><b>${q.buttons}</b> 🔘</span><span><b>+${q.income}</b> income</span><span><b>${empty(k)}</b> empty</span>${G.bonus===k?"<span>⭐ 7×7</span>":""}</div></div>`).join("")}</div>`;
+  h+=track();if(G.log[0])h+=`<p class="log">${esc(G.log[0])}</p>`;
+  // market: whole circle, starting at the neutral token
+  h+=`<div class="mk"><span class="spool" title="Neutral token">🧵</span>${G.ring.map((_,k)=>G.ring[(G.next+k)%G.ring.length]).map((pid,k)=>{const buy=k<3,d=PD[pid],can=human&&!G.need&&buy&&p.buttons>=d[0]&&anyFit(me,pid);
+    return`<button class="pt ${buy?"buy":"far"} ${buy&&!can?"no":""} ${PL.sel===pid?"sel":""}" ${can?`data-pick="${pid}"`:"disabled"} style="opacity:${buy?(can||!human?1:.5):.45}">${shape(pid,buy?16:11)}<span class="tag"><span class="b">🔘${d[0]}</span><span class="tm">⏳${d[1]}</span>${d[2]?`<span class="inc">+${d[2]}</span>`:""}</span></button>`}).join("")}</div>`;
+  h+=`<div class="qw"><div><div class="row" style="margin-bottom:6px"><b>${esc(p.name)}'s quilt</b><span class="sp"></span>${G.bonus===me?"⭐":""}</div>${quilt(me,human,false)}</div>
+   <div><div class="row" style="margin-bottom:6px"><b>${esc(P()[1-me].name)}'s quilt</b></div>${quilt(1-me,false,true)}</div></div>`;
+  if(G.mode==="tv"&&!peek&&!G.over&&!p.ai){h+=`<div class="place"><div class="what">📱 ${esc(p.name)} is choosing on their phone</div><button class="btn block sm" data-act="peek">Play ${esc(p.name)}'s turn here</button></div>`;return h}
+  if(human){if(G.need){h+=`<div class="place"><div class="what">🟫 Leather patch! Tap an empty square to sew it on.</div></div>`}
+   else if(PL.sel!=null){const o=orient(CELLS[PL.sel],PL.rot,PL.flip),ok=PL.x!=null&&fits(me,PL.sel,{c:o},PL.x,PL.y),d=PD[PL.sel];
+    h+=`<div class="place"><div class="what">${PL.x==null?"Tap your quilt where the patch's top-left corner should go.":ok?`Sew it here for ${d[0]} 🔘 and ${d[1]} ⏳?`:"⚠️ It doesn't fit there."}</div>
+     <div class="row" style="flex-wrap:nowrap"><button class="btn sm" data-act="rot">⟳ Turn</button><button class="btn sm" data-act="flip">⇋ Flip</button><button class="btn sm" data-act="unsel">✕</button><button class="btn go sp" data-act="sew" ${ok?"":"disabled"}>Sew it</button></div></div>`}
+   else{const t=Math.min(END,P()[1-me].pos+1),g=t-p.pos;h+=`<div class="place"><div class="what">Pick one of the first three patches, or move ahead for buttons.</div><button class="btn block" data-act="adv">⏩ Move ahead ${g} and take ${g} 🔘</button></div>`}}
+  return h}
+function overlay(){let h="";
+  if(G.over){const s=[score(0),score(1)],w=G.winner;h+=`<div class="modal-bg"></div><div class="modal"><h2>🏆 ${esc(P()[w].name)} wins!</h2>${s[0]===s[1]?`<p>Tied on points, so whoever reached the finish first wins.</p>`:""}
+   <table class="res"><tr><th></th><th>${esc(P()[0].name)}</th><th>${esc(P()[1].name)}</th></tr><tr><td>Buttons</td><td>${P()[0].buttons}</td><td>${P()[1].buttons}</td></tr>
+   <tr><td>Empty squares ×2</td><td>−${2*empty(0)}</td><td>−${2*empty(1)}</td></tr><tr><td>7×7 bonus</td><td>${G.bonus===0?7:0}</td><td>${G.bonus===1?7:0}</td></tr><tr class="tot"><td>Score</td><td>${s[0]}</td><td>${s[1]}</td></tr></table>
+   <div class="row" style="justify-content:center;gap:16px;margin:10px 0">${[0,1].map(k=>`<div style="width:42%">${quilt(k,false,true)}</div>`).join("")}</div>
+   <button class="btn go block" data-act="again">Rematch</button><button class="btn block" data-act="home" style="margin-top:8px">New players</button></div>`}
+  if(modal==="rules")h+=`<div class="modal-bg" data-act="close"></div><div class="modal"><h2>How to play Patchwork</h2>
+   <p>Fill your 9×9 quilt and keep as many buttons as you can. Each empty square costs 2 at the end.</p>
+   <h4>Whose turn?</h4><ul><li>Whoever is <b>furthest behind</b> on the time track goes. You might take several turns in a row. On a tie, whoever landed there last goes.</li></ul>
+   <h4>On your turn, either</h4><ul><li><b>Move ahead</b> to the space just past your opponent and take 1 button per space moved.</li>
+   <li><b>Buy a patch</b>: only one of the 3 patches after the 🧵 spool. Pay its 🔘 buttons, sew it on your quilt (turn and flip it any way), then move ahead its ⏳ time. The spool moves to where that patch was.</li></ul>
+   <h4>On the time track</h4><ul><li>🔵 Passing a button space pays you 1 button for every blue button sewn into your quilt.</li><li>🟫 The first player to pass a leather patch sews it on right away: the only way to fill single squares.</li></ul>
+   <h4>End</h4><ul><li>When both players reach the end, score = buttons − 2 per empty square, +7 for the first player to fill a whole 7×7 area. Tie: whoever got to the end first wins.</li></ul>
+   <h4>Tips</h4><ul><li>Patches with blue buttons pay you again and again, so buy them early.</li><li>Big, awkward patches are often cheap. Leave room for them.</li></ul>
+   <button class="btn go block" data-act="close" style="margin-top:12px">Got it</button></div>`;
+  if(modal==="menu")h+=`<div class="modal-bg" data-act="close"></div><div class="modal"><h2>Menu</h2><button class="btn block" data-act="rules">📜 How to play</button><div style="height:8px"></div><button class="btn block" data-act="again">🔁 Restart this game</button><div style="height:8px"></div><button class="btn block" data-act="home">🚪 End game</button><div style="height:8px"></div><button class="btn go block" data-act="close">Back</button></div>`;
+  return h}
+let tt=null;function toast(t){const e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,2400)}
+
+/* ---------- input ---------- */
+document.addEventListener("input",e=>{if(e.target.id==="n1")S.n1=e.target.value;if(e.target.id==="n2")S.n2=e.target.value;saveSet()});
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const d=b.dataset;
+  if(d.mode){S.mode=d.mode;saveSet();SFX.tap();render();return}if(d.level){S.level=d.level;saveSet();render();return}
+  if(d.pick!=null){PL={sel:+d.pick,rot:0,flip:0,x:null,y:null};SFX.tap();render();return}
+  if(d.cell!=null){const j=+d.cell,x=j%N,y=Math.floor(j/N),i=G.need?G.need.p:active();
+    if(G.need){const r=place(i,null,0,0,x,y);if(r){SFX.bad();toast(r)}render();return}
+    if(PL.sel==null){toast("Pick a patch first (or move ahead).");return}
+    if(PL.x===x&&PL.y===y&&fits(i,PL.sel,{c:orient(CELLS[PL.sel],PL.rot,PL.flip)},x,y)){const r=place(i,PL.sel,PL.rot,PL.flip,x,y);if(r)toast(r);else{PL={sel:null,rot:0,flip:0,x:null,y:null};if(G.mode==="tv")peek=false}render();return}
+    PL.x=x;PL.y=y;SFX.tap();render();return}
+  const a=d.act;if(!a)return;
+  if(a==="start"){saveSet();const r=newGame();if(r){$("#err").textContent=r;return}screen="game";PL={sel:null,rot:0,flip:0,x:null,y:null};render()}
+  else if(a==="sound"){S.sound=!S.sound;saveSet();render()}else if(a==="rules"){modal="rules";render()}else if(a==="menu"){modal="menu";render()}else if(a==="close"){modal=null;render()}
+  else if(a==="rot"){PL.rot=(PL.rot+1)%4;render()}else if(a==="flip"){PL.flip=1-PL.flip;render()}else if(a==="unsel"){PL={sel:null,rot:0,flip:0,x:null,y:null};render()}
+  else if(a==="sew"){const i=active(),r=place(i,PL.sel,PL.rot,PL.flip,PL.x,PL.y);if(r){toast(r);return}PL={sel:null,rot:0,flip:0,x:null,y:null};if(G.mode==="tv")peek=false;render()}
+  else if(a==="adv"){advance(active());if(G.mode==="tv")peek=false;render()}
+  else if(a==="peek"){peek=true;render()}
+  else if(a==="again"){clearTimeout(aiT);S.mode=G.mode;newGame();modal=null;PL={sel:null,rot:0,flip:0,x:null,y:null};render()}
+  else if(a==="home"){clearTimeout(aiT);G=null;ls.set("pw-save",null);screen="setup";modal=null;render()}
+});
+
+/* ---------- phone remote (Game Night site) ---------- */
+function remoteSnap(){if(!G||screen!=="game")return{screen:"menu",who:"Waiting for a game to start on the TV"};const a=active(),me=G.need?G.need.p:a;
+  const o={screen:"game",over:G.over,cur:P()[me].name,need:G.need?G.need.kind:null,bonus:G.bonus>=0?P()[G.bonus].name:null,log:G.log[0]||"",
+   players:P().map((q,k)=>({name:q.name,ai:q.ai,pos:q.pos,buttons:q.buttons,income:q.income,empty:empty(k),score:score(k),board:q.board.map(v=>v==null?0:1),turn:!G.over&&k===me})),
+   choices:choices().map(pid=>({pid,cost:PD[pid][0],time:PD[pid][1],inc:PD[pid][2],cells:CELLS[pid],col:G.col[pid],fit:anyFit(me,pid)})),adv:Math.min(END,P()[1-me].pos+1)-P()[me].pos,
+   who:G.over?`🏆 ${P()[G.winner].name} wins`:G.need?`🟫 ${P()[me].name}: sew the leather patch`:`🧵 ${P()[me].name}'s turn`};
+  o.priv={};P().forEach((q,k)=>{o.priv[q.name.toLowerCase()]={name:q.name,turn:!G.over&&k===me,act:!G.over&&k===me}});return o}
+function remoteAct(op,v,actor){if(!G)return false;const i=P().findIndex(q=>q.name.toLowerCase()===String(actor||"").toLowerCase());if(i<0||P()[i].ai)return false;v=v||{};let r=false;
+  if(op==="adv")r=advance(i);else if(op==="place")r=place(i,v.pid==null?null:+v.pid,+v.r||0,+v.f||0,+v.x,+v.y);else return false;
+  PL={sel:null,rot:0,flip:0,x:null,y:null};peek=false;render();return r||true}
+function remoteStart(names){S.mode=names.length===1?"ai":"tv";S.n1=names[0];S.n2=names[1]||"";saveSet();const r=newGame();if(r)return r;screen="game";render();return null}
+
+window.__pw={get G(){return G},get S(){return S},get screen(){return screen},PD,CELLS,OR,active,choices,advance,place,aiMove,score,newGame,remoteSnap,remoteAct,remoteStart,render,orient,set fast(v){FAST=v}};
+render();
+}
+</script>
+<script>(function(){if(/github\.io$/.test(location.hostname)||/[?&]peerhost=/.test(location.search)){var s=document.createElement("script");s.src="../remote/gn-remote.js";document.head.appendChild(s)}})()</script>
+</body>
+</html>

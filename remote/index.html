@@ -85,6 +85,9 @@ select{padding:12px;border-radius:12px;border:2px solid rgba(255,255,255,.18);ba
 .jpc{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:56px;height:74px;margin:3px;border-radius:10px;border:2px solid rgba(255,255,255,.5);background:var(--c);color:#fff;font:900 10px/1.1 var(--body);vertical-align:top;cursor:pointer;padding:0}
 .jpc i{font-style:normal;font-size:24px;line-height:1.1}.jpc.lt{color:#2a1a05}.jpc.on{border-color:#f4c24a;box-shadow:0 0 0 3px #f4c24a;transform:translateY(-4px)}.jpc:disabled{opacity:.55}
 .jptk{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;text-align:center;font:800 11px/1.2 var(--body);color:var(--muted)}.jptk b{display:block;font-size:16px;color:var(--cream)}
+.pwq{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;padding:5px;border-radius:10px;background:#e9dcc0;aspect-ratio:1;margin:8px 0}
+.pwq button{border:0;padding:0;border-radius:2px;background:#f6ecd6;min-width:0}.pwq button.f{background:#7a8aa3}.pwq button.g{background:var(--gc);outline:2px solid #fff}.pwq button.x{background:#ff7a6b}
+.pwch{display:inline-flex;flex-direction:column;align-items:center;gap:4px;margin:4px;padding:8px;border-radius:12px;border:2px solid rgba(255,255,255,.2);background:rgba(0,0,0,.25);color:var(--cream);vertical-align:top}.pwch.on{border-color:#f6c945}
 .lrow{display:flex;align-items:center;gap:8px;padding:7px 2px;border-top:1px solid rgba(255,255,255,.08)}.lrow b{flex:1}
 .small{font-size:13px;color:var(--muted);font-weight:700}
 .me{background:rgba(244,194,74,.16);border:1px solid var(--gold);border-radius:999px;padding:5px 11px;font-weight:800;font-size:13px}
@@ -315,6 +318,32 @@ function jpHand(me,as){const T=S.T,mk=S.market||[],turn=me.turn;let h="";const a
   if(jpSel.m.length||jpSel.h.length||jpSel.c)h+=`<button class="btn ghost" data-jpclr>Clear</button>`;
   return h}
 
+
+// Patchwork
+let pwAs=store.get("gnr_pw_as",""),pwProxy="",pwSel=null;
+const pwOr=(cells,rot,flip)=>{let c=cells.map(([x,y])=>[flip?-x:x,y]);for(let r=0;r<rot;r++)c=c.map(([x,y])=>[-y,x]);const mx=Math.min(...c.map(p=>p[0])),my=Math.min(...c.map(p=>p[1]));return c.map(([x,y])=>[x-mx,y-my])};
+function pwShape(c,col,cell){const w=Math.max(...c.map(p=>p[0]))+1,h=Math.max(...c.map(p=>p[1]))+1;return`<svg width="${w*cell}" height="${h*cell}">${c.map(([x,y])=>`<rect x="${x*cell+1}" y="${y*cell+1}" width="${cell-2}" height="${cell-2}" rx="2" fill="${col}"/>`).join("")}</svg>`}
+function pwWidgets(){const P=S.players||[],lob=S.mode==="lobby";let h="";
+  h+=`<div class="box">${P.map(p=>`<div class="lrow"><span>${p.turn?"▶":""}</span><b>${esc(p.name)}${p.ai?" 🤖":""}</b><span>🔘${p.buttons} +${p.income} · ⏳${p.pos}/53</span></div>`).join("")}${S.log?`<p class="hint">${esc(S.log)}</p>`:""}</div>`;
+  if(S.over)return h+`<div class="box">${P.map(p=>`<div class="lrow"><b>${esc(p.name)}</b><span>${p.score} points</span></div>`).join("")}</div>`;
+  if(pwProxy){const o=(S.proxy||[]).find(x=>x.name===pwProxy);if(!o)pwProxy="";else return h+pwTurn(o,o.name)+`<button class="btn ghost" data-pwproxy="">Done, back to ${esc(S.myName||"me")}</button>`}
+  let me=lob?S.mine:null;
+  if(!lob){const pv=S.priv||{};me=pwAs?pv[pwAs.toLowerCase()]:null;h+=`<div class="box"><h3>${me?"Playing as":"Who are you? Tap your name"}</h3>${P.filter(p=>!p.ai).map(p=>`<button class="cb ${me&&p.name===me.name?"on":""}" data-pwas="${esc(p.name)}">${esc(p.name)}</button>`).join("")}</div>`}
+  if(me)h+=pwTurn(me,lob?"":me.name);
+  if(lob&&S.isHost&&(S.proxy||[]).length)h+=`<div class="box">${S.proxy.map(o=>`<button class="cb" data-pwproxy="${esc(o.name)}">🤝 Play ${esc(o.name)}'s turn on your phone</button>`).join("")}</div>`;
+  return h}
+function pwTurn(me,as){const a=as?` data-as="${esc(as)}"`:"",P=S.players||[],pl=P.find(p=>p.name===me.name);if(!me.turn)return`<div class="wait">⏳ ${esc(S.who||"Waiting")}</div>`;
+  let h="";const board=pl?pl.board:Array(81).fill(0);
+  if(S.need==="leather")return`<div class="box"><h3>🟫 Sew your leather patch</h3><div class="pwq">${board.map((v,j)=>`<button class="${v?"f":""}" ${v?"disabled":`data-pw="place" data-j="${esc(JSON.stringify({x:j%9,y:Math.floor(j/9)}))}"${a}`}></button>`).join("")}</div></div>`;
+  const ch=S.choices||[];if(pwSel&&!ch.find(c=>c.pid===pwSel.pid))pwSel=null;
+  h+=`<div class="box"><h3>Buy a patch</h3>${ch.map(c=>`<button class="pwch ${pwSel&&pwSel.pid===c.pid?"on":""}" data-pwsel="${c.pid}" ${pl&&pl.buttons>=c.cost&&c.fit?"":"disabled"}>${pwShape(c.cells,c.col,13)}<span class="small">🔘${c.cost} ⏳${c.time}${c.inc?" +"+c.inc:""}</span></button>`).join("")}
+   <button class="btn" data-pw="adv" data-j="{}"${a}>⏩ Move ahead ${S.adv} and take ${S.adv} 🔘</button></div>`;
+  if(pwSel){const c=ch.find(c=>c.pid===pwSel.pid),o=pwOr(c.cells,pwSel.r,pwSel.f),cells=new Set();let ok=pwSel.x!=null;
+    if(pwSel.x!=null)o.forEach(([cx,cy])=>{const X=pwSel.x+cx,Y=pwSel.y+cy;if(X>8||Y>8||board[Y*9+X])ok=false;if(X<9&&Y<9)cells.add(Y*9+X)});
+    h+=`<div class="box"><h3>Place it</h3><p class="hint">Tap where the top-left corner goes, then Sew.</p><div class="pwq" style="--gc:${c.col}">${board.map((v,j)=>`<button class="${v?"f":""} ${cells.has(j)?(ok?"g":"x"):""}" data-pwcell="${j}"></button>`).join("")}</div>
+     <div class="row2"><button class="btn ghost" data-pwrot>⟳ Turn</button><button class="btn ghost" data-pwflip>⇋ Flip</button></div>
+     <button class="btn" data-pw="place" data-j="${esc(JSON.stringify({pid:c.pid,r:pwSel.r,f:pwSel.f,x:pwSel.x,y:pwSel.y}))}"${a} ${ok?"":"disabled"}>🧵 Sew it (${c.cost} 🔘, ${c.time} ⏳)</button></div>`}
+  return h}
 // Wise & Otherwise
 let woAs=store.get("gnr_wo_as",""),woProxy="",woDraft="";
 function woWidgets(){const P=S.players||[],lob=S.mode==="lobby";let h="";
@@ -563,7 +592,7 @@ function render(){
   if(s.who)h+=`<div class="who">${esc(s.who)}</div>`;
   if(s.hint&&s.canAct!==false)h+=`<p class="hint">${esc(s.hint)}</p>`;
   if(s.wait&&(s.canAct===false||(s.canTap===false&&s.canClue===false)))h+=`<div class="wait">⏳ ${esc(s.wait)}</div>`;
-  if(s.screen==="game"||s.screen==="reader"){try{h+=s.g==="als"?alWidgets():s.g==="wise"?woWidgets():s.g==="jaipur"?jpWidgets():s.g==="coup"?coWidgets():s.g==="deception"?dcWidgets():s.g==="avalon"?avWidgets():s.g==="pe"?peWidgets():s.g==="flip7"?f7Widgets():s.g==="wits"?wwWidgets():s.g==="wavelength"?wlWidgets():s.g==="hues"?hcWidgets():s.g==="codenames"?cnWidgets():s.g==="popcorn"?ppWidgets():""}catch(e){h+=`<p class="err">Couldn't show this screen.</p>`}}
+  if(s.screen==="game"||s.screen==="reader"){try{h+=s.g==="patchwork"?pwWidgets():s.g==="als"?alWidgets():s.g==="wise"?woWidgets():s.g==="jaipur"?jpWidgets():s.g==="coup"?coWidgets():s.g==="deception"?dcWidgets():s.g==="avalon"?avWidgets():s.g==="pe"?peWidgets():s.g==="flip7"?f7Widgets():s.g==="wits"?wwWidgets():s.g==="wavelength"?wlWidgets():s.g==="hues"?hcWidgets():s.g==="codenames"?cnWidgets():s.g==="popcorn"?ppWidgets():""}catch(e){h+=`<p class="err">Couldn't show this screen.</p>`}}
   else if(!s.buttons||!s.buttons.length)h+=`<p class="hint">Waiting for the TV...</p>`;
   const setupPhase=s.screen==="menu"||(s.g==="popcorn"&&!["reader","pass","result","solo"].includes(s.screen));
   if(setupPhase&&!s.isHost&&s.hostName)h+=`<div class="wait">⏳ 👑 ${esc(s.hostName)} is setting up the game</div>`;
@@ -617,6 +646,13 @@ app.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return
   if(t.dataset.cell){const[r,c]=t.dataset.cell.split(",").map(Number);localSel={r,c};send({t:"cell",r,c});buzz();render();return}
   if(t.dataset.tap!=null){send({t:"tap",i:+t.dataset.tap});buzz();return}
   if(t.dataset.side){side=t.dataset.side;render();return}
+  if(t.dataset.pwas!=null){pwAs=t.dataset.pwas;store.set("gnr_pw_as",pwAs);pwSel=null;buzz();render();return}
+  if(t.dataset.pwproxy!=null){pwProxy=t.dataset.pwproxy;pwSel=null;buzz();window.scrollTo(0,0);render();return}
+  if(t.dataset.pwsel!=null){const id=+t.dataset.pwsel;pwSel=pwSel&&pwSel.pid===id?null:{pid:id,r:0,f:0,x:null,y:null};buzz();render();return}
+  if(t.dataset.pwcell!=null&&pwSel){const j=+t.dataset.pwcell;pwSel.x=j%9;pwSel.y=Math.floor(j/9);buzz();render();return}
+  if(t.hasAttribute("data-pwrot")&&pwSel){pwSel.r=(pwSel.r+1)%4;render();return}
+  if(t.hasAttribute("data-pwflip")&&pwSel){pwSel.f=1-pwSel.f;render();return}
+  if(t.dataset.pw){let v=null;try{v=t.dataset.j?JSON.parse(t.dataset.j):null}catch(e){}const m={t:"pw",op:t.dataset.pw,v};if(t.dataset.as)m.as=t.dataset.as;else if(S&&S.mode!=="lobby")m.as=pwAs;pwSel=null;send(m);buzz();render();return}
   if(t.dataset.woas!=null){woAs=t.dataset.woas;store.set("gnr_wo_as",woAs);buzz();render();return}
   if(t.dataset.woproxy!=null){woProxy=t.dataset.woproxy;woDraft="";buzz();window.scrollTo(0,0);render();return}
   if(t.dataset.wosend!=null){const el=document.getElementById("woText"),txt=el?el.value.trim():"";if(!txt)return;const m={t:"wo",op:"write",v:{text:txt,slot:+t.dataset.wosend}};if(t.dataset.as)m.as=t.dataset.as;else if(S&&S.mode!=="lobby")m.as=woAs;woDraft="";send(m);buzz();render();return}
