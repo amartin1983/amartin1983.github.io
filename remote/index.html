@@ -82,6 +82,9 @@ svg{display:block;width:100%;touch-action:none;user-select:none;-webkit-user-sel
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .cform{display:grid;grid-template-columns:1fr 80px;gap:8px}
 select{padding:12px;border-radius:12px;border:2px solid rgba(255,255,255,.18);background:rgba(0,0,0,.3);color:var(--cream);font:800 17px var(--body)}
+.jpc{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:56px;height:74px;margin:3px;border-radius:10px;border:2px solid rgba(255,255,255,.5);background:var(--c);color:#fff;font:900 10px/1.1 var(--body);vertical-align:top;cursor:pointer;padding:0}
+.jpc i{font-style:normal;font-size:24px;line-height:1.1}.jpc.lt{color:#2a1a05}.jpc.on{border-color:#f4c24a;box-shadow:0 0 0 3px #f4c24a;transform:translateY(-4px)}.jpc:disabled{opacity:.55}
+.jptk{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;text-align:center;font:800 11px/1.2 var(--body);color:var(--muted)}.jptk b{display:block;font-size:16px;color:var(--cream)}
 .lrow{display:flex;align-items:center;gap:8px;padding:7px 2px;border-top:1px solid rgba(255,255,255,.08)}.lrow b{flex:1}
 .small{font-size:13px;color:var(--muted);font-weight:700}
 .me{background:rgba(244,194,74,.16);border:1px solid var(--gold);border-radius:999px;padding:5px 11px;font-weight:800;font-size:13px}
@@ -278,6 +281,38 @@ function f7Widgets(){let h="";const P=S.players||[],meN=S.me&&S.me.name?S.me.nam
   h+=`<div class="box"><h3>The table · race to ${S.target}</h3>${P.map(p=>{const st=p.f7?"✨ FLIP 7":p.st==="bust"?"💥 Bust":p.st==="stayed"?"✅ Stayed":p.st==="frozen"?"❄ Frozen":p.turn?"👉 Turn":"";
     return`<div class="f7r ${p.turn?"turn":""} ${p.st} ${meN&&p.name.toLowerCase()===meN?"me":""}"><span><b style="color:${p.color}">●</b> <b>${esc(p.name)}</b> <span class="small">${st}</span></span><span class="tt">${p.total}</span>
     <div class="f7c">${p.nums.map(v=>`<i>${v}</i>`).join("")}${p.mods.map(v=>`<i class="m">+${v}</i>`).join("")}${p.x2?`<i class="x">×2</i>`:""}${p.sc?`<i class="s">🛡</i>`:""}${p.nums.length||p.mods.length?`<span class="rp">${p.st==="bust"?"0":"= "+p.pts}</span>`:""}</div></div>`}).join("")}</div>`;
+  return h}
+
+// Jaipur
+let jpAs=store.get("gnr_jp_as",""),jpProxy="",jpSel={m:[],h:[],c:0};
+const jpJ=o=>esc(JSON.stringify(o));
+function jpCard(T,t,attrs,on){const lt="KSG".includes(t);return`<button class="jpc ${lt?"lt":""} ${on?"on":""}" style="--c:${T[t].c}" ${attrs}><i>${T[t].i}</i>${esc(T[t].n)}</button>`}
+function jpMove(me){const m=jpSel.m,h=jpSel.h,c=jpSel.c,mk=S.market||[];
+  if(m.length===1&&mk[m[0]]==="K")return{op:"camels",v:{},l:`🐪 Take all ${mk.filter(x=>x==="K").length} camels`};
+  if(m.length===1&&!h.length&&!c)return{op:"take",v:{m:m[0]},l:`Take ${S.T[mk[m[0]]].i} ${S.T[mk[m[0]]].n}`};
+  if(m.length>=2||(m.length&&(h.length||c)))return{op:"swap",v:{m,h,c},l:`🔄 Swap ${m.length}`,need:m.length!==h.length+c?`Give back ${m.length} (hand cards + camels)`:""};
+  if(!m.length&&h.length&&!c){const t=me.hand[h[0]];return{op:"sell",v:{h},l:`💰 Sell ${h.length} ${S.T[t].n}`,need:h.some(x=>me.hand[x]!==t)?"Sell one kind at a time":(("DGS".includes(t))&&h.length<2)?"Precious goods sell 2+":""}}
+  return null}
+function jpWidgets(){const T=S.T||{},P=S.players||[],lob=S.mode==="lobby";let h="";
+  h+=`<div class="box">${P.map(p=>`<div class="lrow"><span>${p.turn?"▶":""}</span><b>${esc(p.name)}${p.ai?" 🤖":""} ${"🏅".repeat(p.seals)}</b><span>🂠${p.hand} 🐪${p.herd} ₹${p.goods} 🎁${p.bonus}</span></div>`).join("")}</div>`;
+  h+=`<div class="box"><div class="jptk">${(S.tokens||[]).map(k=>`<span>${T[k.t].i}<b>${k.n?k.top:"–"}</b>×${k.n}</span>`).join("")}</div><p class="hint" style="text-align:center">Deck ${S.deck} · bonus 3:${S.bonus[3]} 4:${S.bonus[4]} 5:${S.bonus[5]}</p>${S.last?`<p class="hint" style="text-align:center">${esc(S.last)}</p>`:""}</div>`;
+  if(S.result){const r=S.result;h+=`<div class="box"><h3>Round score</h3>${P.map((p,k)=>`<div class="lrow"><b>${esc(p.name)}</b><span>₹${r.rows[k].goods} + 🎁${r.rows[k].bonus} + 🐪${r.rows[k].camel} = <b>${r.rows[k].total}</b></span></div>`).join("")}</div>`}
+  if(S.phase!=="turn")return h;
+  if(jpProxy){const o=(S.proxy||[]).find(x=>x.name===jpProxy);if(!o)jpProxy="";else{h+=`<div class="wait" style="color:var(--gold)">🤫 Only ${esc(o.name)} looks now</div>`+jpHand(o,o.name)+`<button class="btn ghost" data-jpproxy="">Done, back to ${esc(S.myName||"me")}</button>`;return h}}
+  let me=lob?S.mine:null;
+  if(!lob){const pv=S.priv||{};me=jpAs?pv[jpAs.toLowerCase()]:null;h+=`<div class="box"><h3>${me?"Playing as":"Who are you? Tap your name"}</h3>${P.filter(p=>!p.ai).map(p=>`<button class="cb ${me&&p.name===me.name?"on":""}" data-jpas="${esc(p.name)}">${esc(p.name)}</button>`).join("")}</div>`}
+  if(me)h+=jpHand(me,lob?"":me.name);
+  if(lob&&S.isHost&&(S.proxy||[]).length)h+=`<div class="box"><h3>No-phone players</h3>${S.proxy.map(o=>`<button class="cb" data-jpproxy="${esc(o.name)}">🤝 Hand your phone to ${esc(o.name)}</button>`).join("")}</div>`;
+  return h}
+function jpHand(me,as){const T=S.T,mk=S.market||[],turn=me.turn;let h="";const a=as?` data-as="${esc(as)}"`:"";
+  h+=`<div class="box"><h3>Market${turn?" · tap to take":""}</h3>${mk.map((t,k)=>jpCard(T,t,`data-jpm="${k}" ${turn?"":"disabled"}`,jpSel.m.includes(k))).join("")}</div>`;
+  h+=`<div class="box"><h3>${esc(me.name)}'s hand (${me.hand.length}/7)</h3>${me.hand.map((t,k)=>jpCard(T,t,`data-jph="${k}" ${turn?"":"disabled"}`,jpSel.h.includes(k))).join("")||`<p class="hint">No goods.</p>`}
+   <div class="lrow"><b>🐪 Herd: ${me.herd}</b>${turn&&jpSel.m.length&&mk[jpSel.m[0]]!=="K"?`<span>use</span><button class="cb" data-jpc="-1" ${jpSel.c?"":"disabled"}>−</button><b style="flex:0">${jpSel.c}</b><button class="cb" data-jpc="1" ${jpSel.c<me.herd?"":"disabled"}>+</button>`:""}</div>
+   ${me.bonus.length?`<p class="hint">Your secret bonus tokens: ${me.bonus.join(", ")}</p>`:""}</div>`;
+  if(!turn){h+=`<div class="wait">⏳ ${esc(S.cur)}'s turn</div>`;return h}
+  const mv=jpMove(me);
+  h+=mv?`<button class="btn" data-jp="${mv.op}" data-j="${jpJ(mv.v)}"${a} ${mv.need?"disabled":""}>${esc(mv.need||mv.l)}</button>`:`<p class="hint">Tap market cards to take or swap, or your cards to sell.</p>`;
+  if(jpSel.m.length||jpSel.h.length||jpSel.c)h+=`<button class="btn ghost" data-jpclr>Clear</button>`;
   return h}
 // Wits & Wagers
 let wwPad="",wwAs=store.get("gnr_ww_as",""),wwMk=0,wwEdit=false,wwQ="",wwSent=null;
@@ -482,7 +517,7 @@ function render(){
   if(s.who)h+=`<div class="who">${esc(s.who)}</div>`;
   if(s.hint&&s.canAct!==false)h+=`<p class="hint">${esc(s.hint)}</p>`;
   if(s.wait&&(s.canAct===false||(s.canTap===false&&s.canClue===false)))h+=`<div class="wait">⏳ ${esc(s.wait)}</div>`;
-  if(s.screen==="game"||s.screen==="reader"){try{h+=s.g==="coup"?coWidgets():s.g==="deception"?dcWidgets():s.g==="avalon"?avWidgets():s.g==="pe"?peWidgets():s.g==="flip7"?f7Widgets():s.g==="wits"?wwWidgets():s.g==="wavelength"?wlWidgets():s.g==="hues"?hcWidgets():s.g==="codenames"?cnWidgets():s.g==="popcorn"?ppWidgets():""}catch(e){h+=`<p class="err">Couldn't show this screen.</p>`}}
+  if(s.screen==="game"||s.screen==="reader"){try{h+=s.g==="jaipur"?jpWidgets():s.g==="coup"?coWidgets():s.g==="deception"?dcWidgets():s.g==="avalon"?avWidgets():s.g==="pe"?peWidgets():s.g==="flip7"?f7Widgets():s.g==="wits"?wwWidgets():s.g==="wavelength"?wlWidgets():s.g==="hues"?hcWidgets():s.g==="codenames"?cnWidgets():s.g==="popcorn"?ppWidgets():""}catch(e){h+=`<p class="err">Couldn't show this screen.</p>`}}
   else if(!s.buttons||!s.buttons.length)h+=`<p class="hint">Waiting for the TV...</p>`;
   const setupPhase=s.screen==="menu"||(s.g==="popcorn"&&!["reader","pass","result","solo"].includes(s.screen));
   if(setupPhase&&!s.isHost&&s.hostName)h+=`<div class="wait">⏳ 👑 ${esc(s.hostName)} is setting up the game</div>`;
@@ -535,6 +570,13 @@ app.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return
   if(t.dataset.cell){const[r,c]=t.dataset.cell.split(",").map(Number);localSel={r,c};send({t:"cell",r,c});buzz();render();return}
   if(t.dataset.tap!=null){send({t:"tap",i:+t.dataset.tap});buzz();return}
   if(t.dataset.side){side=t.dataset.side;render();return}
+  if(t.dataset.jpas!=null){jpAs=t.dataset.jpas;store.set("gnr_jp_as",jpAs);jpSel={m:[],h:[],c:0};buzz();render();return}
+  if(t.dataset.jpproxy!=null){jpProxy=t.dataset.jpproxy;jpSel={m:[],h:[],c:0};buzz();window.scrollTo(0,0);render();return}
+  if(t.dataset.jpm!=null){const k=+t.dataset.jpm,mk=S.market||[];if(mk[k]==="K")jpSel={m:jpSel.m.length===1&&mk[jpSel.m[0]]==="K"?[]:[k],h:[],c:0};else{if(jpSel.m.length&&mk[jpSel.m[0]]==="K")jpSel.m=[];jpSel.m=jpSel.m.includes(k)?jpSel.m.filter(x=>x!==k):jpSel.m.concat(k);if(!jpSel.m.length)jpSel.c=0}buzz();render();return}
+  if(t.dataset.jph!=null){const k=+t.dataset.jph;if(jpSel.m.length&&(S.market||[])[jpSel.m[0]]==="K")jpSel.m=[];jpSel.h=jpSel.h.includes(k)?jpSel.h.filter(x=>x!==k):jpSel.h.concat(k);buzz();render();return}
+  if(t.dataset.jpc!=null){jpSel.c=Math.max(0,jpSel.c+(+t.dataset.jpc));render();return}
+  if(t.hasAttribute("data-jpclr")){jpSel={m:[],h:[],c:0};render();return}
+  if(t.dataset.jp){let v=null;try{v=t.dataset.j?JSON.parse(t.dataset.j):null}catch(e){}const m={t:"jp",op:t.dataset.jp,v};if(t.dataset.as)m.as=t.dataset.as;else if(S&&S.mode!=="lobby")m.as=jpAs;jpSel={m:[],h:[],c:0};send(m);buzz();render();return}
   if(t.dataset.coas!=null){coAs=t.dataset.coas;store.set("gnr_co_as",coAs);coPick=null;buzz();render();return}
   if(t.dataset.coproxy!=null){coProxy=t.dataset.coproxy;coKeep=[];buzz();window.scrollTo(0,0);render();return}
   if(t.dataset.copick!=null){coPick=t.dataset.copick||null;buzz();render();return}

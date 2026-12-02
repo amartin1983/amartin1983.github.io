@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Jaipur">
+<meta name="theme-color" content="#2a0c1f">
+<title>Jaipur</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Jaipur: the pink city at dusk. Rose-sandstone panels, saffron gold, jewel-colored goods cards. Dark only: it's a table game. */
+:root{--bg1:#4a1433;--bg2:#1c0714;--panel:rgba(255,236,214,.07);--line:rgba(255,214,170,.22);--gold:#f3b33d;--gold-dk:#a8700f;--rose:#ff7fa8;--cream:#fff3e4;--muted:#e3c2b6;--faint:#b08a86;
+ --display:"Yatra One",Georgia,serif;--body:"Nunito",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg2)}
+body{margin:0;min-height:100vh;color:var(--cream);font:16px/1.45 var(--body);overflow-x:hidden;
+ background:radial-gradient(ellipse at 50% -10%,rgba(243,179,61,.22),transparent 55%),
+ repeating-linear-gradient(45deg,rgba(255,180,200,.035) 0 12px,transparent 12px 24px),linear-gradient(180deg,var(--bg1),var(--bg2) 75%);background-attachment:fixed}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.45}
+#app{max-width:760px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+h1{font:400 44px/1 var(--display);margin:8px 0 2px;text-align:center;color:var(--gold);text-shadow:0 3px 0 #6b1a3c,0 0 24px rgba(243,179,61,.35)}
+.sub{text-align:center;color:var(--muted);font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:12px;margin-bottom:16px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin:0 0 14px}
+.box h3{margin:0 0 10px;font:400 21px/1.1 var(--display);color:var(--gold)}
+.lbl{font-size:13px;font-weight:800;color:var(--muted);margin:10px 0 6px}
+input[type=text]{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--cream);font:700 17px var(--body)}
+.seg{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:8px}
+.seg button{border:1.5px solid var(--line);background:rgba(0,0,0,.22);border-radius:14px;padding:10px 6px;font-weight:800;font-size:14px;line-height:1.2}
+.seg button small{display:block;font-weight:700;font-size:11.5px;color:var(--muted);margin-top:3px}
+.seg button[aria-pressed=true]{border-color:var(--gold);background:rgba(243,179,61,.16);color:var(--gold)}
+.btn{border:0;border-radius:14px;padding:13px 16px;font-weight:900;font-size:16px;background:rgba(255,255,255,.1);border:1px solid var(--line)}
+.btn.go{background:linear-gradient(180deg,#ffc95a,var(--gold));color:#3a1405;border:0;box-shadow:0 4px 0 var(--gold-dk)}
+.btn.go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--gold-dk)}
+.btn.block{display:block;width:100%}
+.btn.sm{padding:8px 12px;font-size:14px;border-radius:11px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.err{color:#ff9d8a;font-weight:800;margin:8px 0 0}
+.hint{color:var(--muted);font-size:14px;margin:6px 0 0}
+.top{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+.top .t{font:400 24px/1 var(--display);color:var(--gold)}
+.ib{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.25);display:grid;place-items:center;font-size:18px;padding:0}
+
+/* players */
+.pl{display:flex;align-items:center;gap:10px;background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:9px 12px;margin:0 0 10px}
+.pl.turn{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset,0 0 20px -6px var(--gold)}
+.pl .nm{font-weight:900;font-size:16px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl .nm small{display:block;font-weight:700;font-size:12px;color:var(--muted)}
+.seals{display:flex;gap:3px}
+.seal{width:16px;height:16px;border-radius:50%;border:2px solid var(--gold);opacity:.35}
+.seal.on{opacity:1;background:radial-gradient(circle at 40% 35%,#ffe39a,var(--gold) 60%,var(--gold-dk))}
+.stat{display:flex;flex-direction:column;align-items:center;font-size:10.5px;font-weight:800;color:var(--muted);min-width:34px}
+.pl .sp{flex:1 1 90px}
+.stat b{font-size:17px;color:var(--cream)}
+
+/* tokens */
+.toks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0 0 6px}
+.tk{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:12px;background:rgba(0,0,0,.22);border:1px solid var(--line);font-size:11px;font-weight:800;color:var(--muted)}
+.tk .coin{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:14px;color:#2a1405;background:radial-gradient(circle at 40% 35%,#fff,var(--c) 70%);box-shadow:0 2px 0 rgba(0,0,0,.4)}
+.tk.empty .coin{background:transparent;border:2px dashed var(--faint);color:var(--faint)}
+.bon{display:flex;gap:8px;justify-content:center;font-size:12px;font-weight:800;color:var(--muted);margin:0 0 12px;flex-wrap:wrap}
+.bon span{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+
+/* cards */
+.mk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.hand{display:flex;flex-wrap:wrap;gap:6px}
+.cd{--c:#888;position:relative;aspect-ratio:.72;border-radius:12px;border:2px solid rgba(255,255,255,.55);padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+ background:linear-gradient(165deg,color-mix(in srgb,var(--c) 70%,#fff 30%),var(--c) 55%,color-mix(in srgb,var(--c) 70%,#000 30%));color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.35),inset 0 0 0 3px rgba(255,255,255,.18);transition:transform .12s}
+.cd .e{font-size:28px;line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.cd .n{font-size:11px;font-weight:900;letter-spacing:.02em;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.cd.K{color:#3a2408}.cd.K .n{text-shadow:none}.cd.S{color:#1f2a33}.cd.S .n{text-shadow:none}.cd.G{color:#3a2a03}.cd.G .n{text-shadow:none}
+.cd:disabled{opacity:1;cursor:default}
+.cd.sel{transform:translateY(-7px);border-color:var(--gold);box-shadow:0 0 0 3px var(--gold),0 10px 18px rgba(0,0,0,.45)}
+.cd.new{animation:pop .45s ease-out}
+@keyframes pop{from{transform:scale(.6) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
+.hand .cd{width:calc((100% - 36px)/7);min-width:44px}
+.hand .cd .e{font-size:24px}.hand .cd .n{display:none}
+.back{background:repeating-linear-gradient(45deg,#7d1d4a 0 6px,#5a1035 6px 12px);border-color:rgba(243,179,61,.6)}
+.herd{display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:8px 10px;border-radius:14px;background:rgba(0,0,0,.2);border:1px dashed var(--line)}
+.herd .big{font-size:26px}
+.herd b{font-size:15px}
+.mini{min-width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.08);font-weight:900;font-size:18px;padding:0}
+.deck{font-size:13px;font-weight:800;color:var(--muted);text-align:center;margin:8px 0 14px}
+
+/* action bar */
+.act{position:sticky;bottom:0;z-index:5;margin:12px -4px 0;padding:10px 4px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,var(--bg2) 22%)}
+.act .what{font-weight:800;font-size:14px;color:var(--muted);text-align:center;margin:0 0 8px;min-height:20px}
+.act .row{flex-wrap:nowrap}
+.log{font-size:13.5px;color:var(--muted);margin:6px 0 0;text-align:center;font-weight:700}
+.log b{color:var(--cream)}
+
+/* overlays */
+.cover{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 30%,#5a1a3e,#14040d 75%);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
+.cover .in{max-width:420px;width:100%;display:flex;flex-direction:column;gap:14px;align-items:center}
+.cover .big{font:400 40px/1.1 var(--display);color:var(--gold)}
+.cover .lastm{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-weight:700;color:var(--muted)}
+.cover .lastm b{color:var(--cream)}
+.modal-bg{position:fixed;inset:0;z-index:60;background:rgba(10,2,8,.7)}
+.modal{position:fixed;z-index:61;left:50%;top:5vh;transform:translateX(-50%);width:min(calc(100% - 24px),560px);max-height:90vh;overflow:auto;background:#2a0c1f;border:1px solid var(--line);border-radius:20px;padding:18px}
+.modal h2{font:400 28px/1.1 var(--display);color:var(--gold);margin:0 0 8px}
+.modal h4{margin:14px 0 4px;color:var(--gold);font-size:15px}
+.modal p,.modal li{color:var(--muted);font-size:14.5px;margin:4px 0}
+.modal ul{padding-left:20px;margin:4px 0}
+.res{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0}
+.res td,.res th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right}
+.res td:first-child,.res th:first-child{text-align:left;color:var(--muted);font-weight:700}
+.res th{color:var(--gold)}
+.res tr.tot td{font-weight:900;font-size:17px;color:var(--cream)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(110px + env(safe-area-inset-bottom));z-index:70;background:var(--cream);color:#2a0c1f;font-weight:900;padding:9px 16px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.4);max-width:calc(100% - 32px);text-align:center;font-size:14px}
+.tvnote{text-align:center;color:var(--muted);font-weight:800;padding:14px;border:1px dashed var(--line);border-radius:14px;margin-top:10px}
+@media (min-width:700px){.cd .e{font-size:36px}.cd .n{font-size:13px}.hand .cd .e{font-size:28px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast" hidden></div>
+<script>
+"use strict";
+{
+/* ---------- data (official Jaipur counts) ---------- */
+const T={D:{n:"Diamonds",i:"💎",c:"#d8314f"},G:{n:"Gold",i:"👑",c:"#f0c037"},S:{n:"Silver",i:"🥈",c:"#c3ccd4"},C:{n:"Cloth",i:"🧣",c:"#8a4fd0"},P:{n:"Spice",i:"🌶️",c:"#3d9e58"},L:{n:"Leather",i:"👜",c:"#9a5d33"},K:{n:"Camel",i:"🐪",c:"#e8c48a"}};
+const GOODS=["D","G","S","C","P","L"],PRECIOUS=["D","G","S"];
+const COUNT={D:6,G:6,S:6,C:8,P:8,L:10,K:11};
+const TOKENS={D:[7,7,5,5,5],G:[6,6,5,5,5],S:[5,5,5,5,5],C:[5,3,3,2,2,1,1],P:[5,3,3,2,2,1,1],L:[4,3,2,1,1,1,1,1,1]};
+const BONUS={3:[1,1,2,2,2,3,3],4:[4,4,5,5,6,6],5:[8,8,9,10,10]};
+const ORDER="DGSCPLK";
+const sortHand=h=>h.sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- settings + state ---------- */
+const S=Object.assign({n1:"",n2:"",mode:"pass",level:"normal",sound:true},ls.get("jp-set",{}));
+let G=ls.get("jp-save",null),screen=G&&G.players?"game":"setup",SEL={m:[],h:[],c:0},modal=null,FAST=false,aiTimer=null,peek=false;
+const saveSet=()=>ls.set("jp-set",{n1:S.n1,n2:S.n2,mode:S.mode,level:S.level,sound:S.sound});
+const save=()=>ls.set("jp-save",G);
+
+/* ---------- sound (synth) ---------- */
+let AC=null;
+function tone(f,d,type,vol,when){if(!S.sound||FAST)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const t=AC.currentTime+(when||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.12,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+const SFX={tap(){tone(660,.06,"triangle",.06)},take(){tone(520,.1,"triangle",.1);tone(780,.12,"triangle",.08,.07)},
+ camel(){tone(180,.18,"sawtooth",.06);tone(150,.22,"sawtooth",.05,.12)},
+ sell(n){for(let k=0;k<Math.min(n,6);k++)tone(1100+k*90,.09,"square",.04,k*.06)},
+ win(){[523,659,784,1046].forEach((f,k)=>tone(f,.25,"triangle",.1,k*.12))},bad(){tone(200,.15,"square",.05)}};
+
+/* ---------- game setup ---------- */
+function newMatch(){
+  const a=(S.n1||"").trim()||"Player 1",b=S.mode==="ai"?"Computer":((S.n2||"").trim()||"Player 2");
+  if(S.mode!=="ai"&&a.toLowerCase()===b.toLowerCase())return "Pick two different names.";
+  G={mode:S.mode,level:S.level,round:0,players:[mkP(a,false),mkP(b,S.mode==="ai")],starter:Math.random()<.5?0:1,history:[]};
+  newRound();return null}
+function mkP(name,ai){return{name,ai,seals:0,hand:[],herd:0,goods:[],bonus:[]}}
+function newRound(){
+  G.round++;G.phase="turn";G.result=null;G.log=[];G.last=null;
+  const deck=[];Object.keys(COUNT).forEach(k=>{for(let j=0;j<COUNT[k]-(k==="K"?3:0);j++)deck.push(k)});shuffle(deck);
+  G.deck=deck;G.market=["K","K","K",G.deck.pop(),G.deck.pop()];
+  G.tokens={};GOODS.forEach(k=>G.tokens[k]=TOKENS[k].slice());
+  G.bonus={3:shuffle(BONUS[3].slice()),4:shuffle(BONUS[4].slice()),5:shuffle(BONUS[5].slice())};
+  G.players.forEach(p=>{p.hand=[];p.herd=0;p.goods=[];p.bonus=[];for(let j=0;j<5;j++){const c=G.deck.pop();if(c==="K")p.herd++;else p.hand.push(c)}sortHand(p.hand)});
+  G.cur=G.starter;G.cover=G.mode==="pass";G.moves=0;SEL={m:[],h:[],c:0};save()}
+
+/* ---------- rules ---------- */
+const handN=i=>G.players[i].hand.length;
+function check(i,mv){ // returns "" if legal, else the reason
+  const p=G.players[i];if(G.phase!=="turn")return"The round is over.";if(i!==G.cur)return"It's not your turn.";
+  if(mv.a==="take"){const t=G.market[mv.m];if(t==null)return"Pick a card in the market.";if(t==="K")return"Camels are taken all at once.";if(handN(i)>=7)return"Your hand is full (7 cards). Sell or swap instead.";return""}
+  if(mv.a==="camels"){return G.market.includes("K")?"":"There are no camels in the market."}
+  if(mv.a==="swap"){const m=mv.m||[],h=mv.h||[],c=mv.c||0;
+    if(m.length<2)return"Swap at least 2 market cards.";if(new Set(m).size!==m.length||new Set(h).size!==h.length)return"Pick each card once.";
+    if(m.some(x=>G.market[x]==null||G.market[x]==="K"))return"You can't take camels in a swap.";
+    if(h.some(x=>p.hand[x]==null))return"Pick cards from your hand.";
+    if(c<0||c>p.herd)return"You don't have that many camels.";
+    if(h.length+c!==m.length)return`Give back exactly ${m.length} card${m.length>1?"s":""} (hand cards and/or camels).`;
+    const took=new Set(m.map(x=>G.market[x]));if(h.some(x=>took.has(p.hand[x])))return"You can't give back the same kind of goods you're taking.";
+    if(handN(i)-h.length+m.length>7)return"That would put more than 7 cards in your hand.";return""}
+  if(mv.a==="sell"){const h=mv.h||[];if(!h.length)return"Pick the cards to sell.";if(new Set(h).size!==h.length||h.some(x=>p.hand[x]==null))return"Pick cards from your hand.";
+    const t=p.hand[h[0]];if(h.some(x=>p.hand[x]!==t))return"Sell one kind of goods at a time.";
+    if(PRECIOUS.includes(t)&&h.length<2)return`${T[t].n} sell 2 or more at a time.`;return""}
+  return"Unknown move."}
+function apply(i,mv){
+  const why=check(i,mv);if(why)return why;const p=G.players[i],o=G.players[1-i];let txt="",snd="take";
+  if(mv.a==="take"){const t=G.market[mv.m];p.hand.push(t);G.market.splice(mv.m,1);txt=`took 1 ${T[t].n} ${T[t].i}`}
+  else if(mv.a==="camels"){const n=G.market.filter(x=>x==="K").length;G.market=G.market.filter(x=>x!=="K");p.herd+=n;txt=`took ${n} camel${n>1?"s":""} 🐪`;snd="camel"}
+  else if(mv.a==="swap"){const took=mv.m.map(x=>G.market[x]),gave=mv.h.map(x=>p.hand[x]);
+    const ms=mv.m.slice().sort((a,b)=>b-a),hs=mv.h.slice().sort((a,b)=>b-a);
+    ms.forEach(x=>G.market.splice(x,1));hs.forEach(x=>p.hand.splice(x,1));p.herd-=mv.c;
+    took.forEach(t=>p.hand.push(t));gave.forEach(t=>G.market.push(t));for(let k=0;k<mv.c;k++)G.market.push("K");
+    txt=`swapped for ${fmt(took)} (gave ${fmt(gave.concat(Array(mv.c).fill("K")))})`}
+  else if(mv.a==="sell"){const t=p.hand[mv.h[0]],n=mv.h.length;mv.h.slice().sort((a,b)=>b-a).forEach(x=>p.hand.splice(x,1));
+    let pts=0;for(let k=0;k<n;k++){const v=G.tokens[t].shift();if(v!=null){p.goods.push(v);pts+=v}}
+    const bk=n>=5?5:n>=4?4:n>=3?3:0;let bt="";if(bk&&G.bonus[bk].length){p.bonus.push(G.bonus[bk].shift());bt=` + a ${bk}-card bonus token`}
+    txt=`sold ${n} ${T[t].n} ${T[t].i} for ${pts} rupees${bt}`;snd="sell";G.lastSell=n}
+  sortHand(p.hand);
+  // refill market
+  const fresh=[];let dry=false;while(G.market.length<5){if(!G.deck.length){dry=true;break}const c=G.deck.pop();G.market.push(c);fresh.push(G.market.length-1)}
+  G.fresh=fresh;G.moves++;
+  G.last={by:p.name,i,txt,a:mv.a};G.log.unshift(`${p.name} ${txt}`);G.log=G.log.slice(0,30);
+  const empties=GOODS.filter(k=>!G.tokens[k].length).length;
+  if(dry||empties>=3)endRound(dry?"The deck ran out.":"Three kinds of goods tokens are gone.");
+  else{G.cur=1-i;if(G.mode==="pass")G.cover=true}
+  SEL={m:[],h:[],c:0};save();
+  if(snd==="sell")SFX.sell(mv.h.length);else if(snd==="camel")SFX.camel();else SFX.take();
+  return""}
+const fmt=a=>{const c={};a.forEach(t=>c[t]=(c[t]||0)+1);return Object.keys(c).map(t=>`${c[t]} ${T[t].i}`).join(" ")};
+function endRound(reason){
+  const P=G.players,sum=a=>a.reduce((x,y)=>x+y,0);
+  const camel=P[0].herd>P[1].herd?0:P[1].herd>P[0].herd?1:-1;
+  const rows=P.map((p,k)=>({goods:sum(p.goods),bonus:sum(p.bonus),camel:camel===k?5:0,nb:p.bonus.length,ng:p.goods.length}));
+  rows.forEach(r=>r.total=r.goods+r.bonus+r.camel);
+  let w=rows[0].total>rows[1].total?0:rows[1].total>rows[0].total?1:-1,tie="";
+  if(w<0){w=rows[0].nb>rows[1].nb?0:rows[1].nb>rows[0].nb?1:-1;tie="Tied on rupees, so most bonus tokens wins."}
+  if(w<0){w=rows[0].ng>rows[1].ng?0:rows[1].ng>rows[0].ng?1:-1;tie="Tied on rupees and bonus tokens, so most goods tokens wins."}
+  if(w>=0)P[w].seals++;
+  G.result={reason,rows,camel,winner:w,tie,bonusLists:P.map(p=>p.bonus.slice()),herds:P.map(p=>p.herd)};
+  G.history.push({round:G.round,totals:rows.map(r=>r.total),winner:w});
+  G.phase=P.some(p=>p.seals>=2)?"match":"round";G.cover=false;
+  if(w>=0)G.starter=1-w; // the loser of the round starts the next one
+  setTimeout(()=>SFX.win(),300)}
+
+/* ---------- computer opponent ---------- */
+function nextVal(t,k){const a=G.tokens[t];return a[k]!=null?a[k]:0}
+function cardVal(t,have){if(t==="K")return 1;const a=G.tokens[t];if(!a.length)return 0;const idx=Math.min(a.length-1,have||0);return (a[0]+a[idx])/2}
+function handPot(h){const c={};h.forEach(t=>c[t]=(c[t]||0)+1);let v=0;Object.keys(c).forEach(t=>{const n=c[t];for(let k=0;k<n;k++)v+=nextVal(t,k)*.85;v+=n>=5?7:n>=4?4:n>=3?1.5:0});return v}
+function exposure(mkt){let b=0;mkt.forEach(t=>{if(t!=="K")b=Math.max(b,cardVal(t))});return b*.45+mkt.filter(t=>t==="K").length*.25}
+function movesFor(i){const p=G.players[i],out=[];
+  if(handN(i)<7)[...new Set(G.market)].forEach(t=>{if(t!=="K")out.push({a:"take",m:G.market.indexOf(t)})});
+  if(G.market.includes("K"))out.push({a:"camels"});
+  const types=[...new Set(p.hand)];types.forEach(t=>{const idx=p.hand.map((x,k)=>x===t?k:-1).filter(k=>k>=0);if(PRECIOUS.includes(t)&&idx.length<2)return;out.push({a:"sell",h:idx});if(idx.length>3&&!PRECIOUS.includes(t))out.push({a:"sell",h:idx.slice(0,3)})});
+  const gi=G.market.map((t,k)=>t!=="K"?k:-1).filter(k=>k>=0);
+  const subsets=[];const rec=(s,k)=>{if(s.length>=2)subsets.push(s.slice());for(let j=k;j<gi.length;j++){s.push(gi[j]);rec(s,j+1);s.pop()}};rec([],0);
+  subsets.forEach(ms=>{const took=new Set(ms.map(x=>G.market[x]));const give=p.hand.map((t,k)=>({t,k})).filter(o=>!took.has(o.t)).sort((a,b)=>cardVal(a.t)-cardVal(b.t));
+    for(let c=Math.min(p.herd,ms.length);c>=0;c--){const need=ms.length-c;if(need>give.length)continue;const h=give.slice(0,need).map(o=>o.k);const mv={a:"swap",m:ms,h,c};if(!check(i,mv))out.push(mv)}});
+  return out.filter(mv=>!check(i,mv))}
+function scoreMove(i,mv){const p=G.players[i],pot0=handPot(p.hand);
+  if(mv.a==="sell"){const t=p.hand[mv.h[0]],n=mv.h.length;let g=0;for(let k=0;k<n;k++)g+=nextVal(t,k);g+=n>=5?8.5:n>=4?5:n>=3?2:0;
+    const rest=p.hand.filter((x,k)=>!mv.h.includes(k));const loss=pot0-handPot(rest);let s=g-loss*.55;
+    if(handN(i)>=6)s+=2;if(n<=2&&!PRECIOUS.includes(t)&&handN(i)<6)s-=2.5;if(G.tokens[t].length<=n+1)s+=2;return s}
+  if(mv.a==="take"){const t=G.market[mv.m],h=p.hand.concat(t);const mk=G.market.filter((x,k)=>k!==mv.m);return (handPot(h)-pot0)*.8-exposure(mk)+(handN(i)>=6?-1.5:0)}
+  if(mv.a==="camels"){const n=G.market.filter(x=>x==="K").length,o=G.players[1-i];let s=n*.9+(p.herd+n>o.herd&&p.herd<=o.herd?2:0);if(handN(i)>=7)s+=2;return s-n*.6}
+  if(mv.a==="swap"){const took=mv.m.map(x=>G.market[x]),gave=mv.h.map(x=>p.hand[x]);const h=p.hand.filter((x,k)=>!mv.h.includes(k)).concat(took);
+    const mk=G.market.filter((x,k)=>!mv.m.includes(k)).concat(gave,Array(mv.c).fill("K"));return (handPot(h)-pot0)*.8-mv.c*.7-exposure(mk)+.3}
+  return 0}
+function aiPick(i){const ms=movesFor(i);if(!ms.length)return null;const sc=ms.map(mv=>({mv,s:scoreMove(i,mv)+(G.level==="easy"?Math.random()*6:Math.random()*.4)}));sc.sort((a,b)=>b.s-a.s);return sc[0].mv}
+function aiTurn(){clearTimeout(aiTimer);if(!G||G.phase!=="turn")return;const p=G.players[G.cur];if(!p.ai)return;
+  aiTimer=setTimeout(()=>{if(!G||G.phase!=="turn"||!G.players[G.cur].ai)return;const mv=aiPick(G.cur);if(mv)apply(G.cur,mv);render();if(G&&G.phase==="turn"&&G.players[G.cur].ai)aiTurn()},FAST?0:1100)}
+
+/* ---------- selection (local device) ---------- */
+function canSee(i){if(G.mode==="tv")return peek&&i===G.cur;if(G.mode==="ai")return !G.players[i].ai;return i===G.cur&&!G.cover}
+function selMove(){const i=G.cur,m=SEL.m,h=SEL.h,c=SEL.c;
+  if(m.length===1&&G.market[m[0]]==="K")return{a:"camels"};
+  if(m.length===1&&!h.length&&!c)return{a:"take",m:m[0]};
+  if(m.length>=2||(m.length&&(h.length||c)))return{a:"swap",m,h,c};
+  if(!m.length&&h.length&&!c)return{a:"sell",h};
+  return null}
+function selLabel(mv){if(!mv)return"";const p=G.players[G.cur];
+  if(mv.a==="camels"){const n=G.market.filter(x=>x==="K").length;return`🐪 Take all ${n} camels`}
+  if(mv.a==="take")return`Take ${T[G.market[mv.m]].i} ${T[G.market[mv.m]].n}`;
+  if(mv.a==="swap")return`🔄 Swap ${mv.m.length}`;
+  if(mv.a==="sell"){const t=p.hand[mv.h[0]];return`💰 Sell ${mv.h.length} ${T[t].n}`}}
+
+/* ---------- render ---------- */
+const $=s=>document.querySelector(s);
+function card(t,attrs,cls){return`<button class="cd ${t} ${cls||""}" style="--c:${T[t].c}" ${attrs||""}><span class="e">${T[t].i}</span><span class="n">${T[t].n}</span></button>`}
+function render(){const app=$("#app");if(screen==="setup"||!G){app.innerHTML=setupView();return}
+  app.innerHTML=gameView()+overlay();if(G.phase==="turn"&&G.players[G.cur].ai)aiTurn()}
+function setupView(){const m=S.mode;return`<h1>Jaipur</h1><div class="sub">Trade like a merchant of Rajasthan</div>
+  <div class="box"><h3>How do you want to play?</h3><div class="seg" style="--n:3">
+   <button data-mode="pass" aria-pressed="${m==="pass"}">🤝 Pass &amp; play<small>One device, swap turns</small></button>
+   <button data-mode="ai" aria-pressed="${m==="ai"}">🤖 Vs computer<small>Play alone</small></button>
+   <button data-mode="tv" aria-pressed="${m==="tv"}">📺 TV + phones<small>Hands on your phones</small></button></div>
+   ${m==="tv"?`<p class="hint">Open this on the TV, tap 📱 Remote, and each player joins with their phone. Your hand only shows on your own phone. (Works on the Game Night site.)</p>`:""}</div>
+  <div class="box"><h3>Players</h3><div class="lbl">${m==="ai"?"Your name":"Player 1"}</div><input type="text" id="n1" maxlength="16" placeholder="Angel" value="${esc(S.n1)}">
+   ${m==="ai"?`<div class="lbl">Computer</div><div class="seg" style="--n:2"><button data-level="easy" aria-pressed="${S.level==="easy"}">😊 Easy</button><button data-level="normal" aria-pressed="${S.level==="normal"}">🧠 Sharp</button></div>`
+   :`<div class="lbl">Player 2</div><input type="text" id="n2" maxlength="16" placeholder="Maria" value="${esc(S.n2)}">`}</div>
+  <div class="box"><button class="ib" data-act="sound" style="float:right">${S.sound?"🔊":"🔇"}</button><h3>Best of 3 rounds</h3><p class="hint" style="margin:0">Win a round to earn a Seal of Excellence. Two seals wins the match.</p></div>
+  <button class="btn go block" data-act="start">Start the match</button><p class="err" id="err"></p>
+  <button class="btn block" data-act="rules" style="margin-top:10px">📜 How to play</button>`}
+function playerBar(i){const p=G.players[i],turn=G.phase==="turn"&&G.cur===i,sum=p.goods.reduce((a,b)=>a+b,0);
+  return`<div class="pl ${turn?"turn":""}"><div class="sp" style="min-width:0"><div class="nm">${turn?"▶ ":""}${esc(p.name)}${p.ai?" 🤖":""}<small>${turn?(p.ai?"thinking…":"your turn"):"&nbsp;"}</small></div></div>
+   <div class="seals" title="Seals of Excellence">${[0,1].map(k=>`<i class="seal ${p.seals>k?"on":""}"></i>`).join("")}</div>
+   <div class="stat"><b>${handN(i)}</b>hand</div><div class="stat"><b>${p.herd}</b>🐪</div><div class="stat"><b>${sum}</b>₹</div><div class="stat"><b>${p.bonus.length}</b>bonus</div></div>`}
+function gameView(){const i=G.cur,me=G.mode==="ai"?G.players.findIndex(p=>!p.ai):i,p=G.players[me],see=canSee(me)&&G.phase==="turn";
+  const myTurn=G.phase==="turn"&&!G.players[i].ai&&(G.mode!=="tv"||peek);
+  const toks=GOODS.map(t=>{const a=G.tokens[t];return`<div class="tk ${a.length?"":"empty"}" style="--c:${T[t].c}"><span class="coin">${a.length?a[0]:"–"}</span>${T[t].i} ×${a.length}</div>`}).join("");
+  const mk=G.market.map((t,k)=>card(t,`data-m="${k}" ${myTurn?"":"disabled"}`,(SEL.m.includes(k)?"sel ":"")+((G.fresh||[]).includes(k)?"new":""))).join("");
+  let h="";
+  h+=`<div class="top"><span class="t">Jaipur</span><span class="hint" style="margin:0">Round ${G.round}</span><span class="sp"></span><button class="ib" data-act="rules" aria-label="How to play">📜</button><button class="ib" data-act="sound" aria-label="Sound">${S.sound?"🔊":"🔇"}</button><button class="ib" data-act="menu" aria-label="Menu">☰</button></div>`;
+  const opp=G.mode==="ai"?1-me:G.mode==="pass"?1-i:1;
+  h+=playerBar(G.mode==="tv"?0:opp);
+  if(G.mode==="tv")h+=playerBar(1);
+  h+=`<div class="toks">${toks}</div><div class="bon"><span>3-card bonus ×${G.bonus[3].length}</span><span>4-card ×${G.bonus[4].length}</span><span>5-card ×${G.bonus[5].length}</span><span>🐪 most camels +5</span></div>`;
+  h+=`<div class="mk">${mk}</div><div class="deck">🂠 ${G.deck.length} cards left in the deck</div>`;
+  if(G.last)h+=`<p class="log"><b>${esc(G.last.by)}</b> ${esc(G.last.txt)}</p>`;
+  if(G.mode==="tv"&&!peek){h+=`<div class="tvnote">📱 Hands are on the players' phones.<br><button class="btn sm" data-act="peek" style="margin-top:10px">🫣 ${esc(G.players[i].name)} has no phone: play this turn here</button></div>`;return h}
+  if(G.mode!=="tv")h+=`<div style="height:8px"></div>`+playerBar(me);
+  else h+=`<div style="height:8px"></div>`;
+  if(see||G.mode==="ai"){
+    const hand=p.hand.map((t,k)=>card(t,`data-h="${k}" ${myTurn&&me===i?"":"disabled"}`,SEL.h.includes(k)?"sel":"")).join("");
+    h+=`<div class="box" style="margin-bottom:0"><div class="row" style="margin-bottom:8px"><h3 style="margin:0">${G.mode==="tv"?esc(p.name)+"'s hand":"Your hand"}</h3><span class="sp"></span><span class="hint" style="margin:0">${handN(me)}/7</span></div>
+     <div class="hand">${hand||`<span class="hint">No goods in hand.</span>`}</div>
+     <div class="herd"><span class="big">🐪</span><b>Herd: ${p.herd}</b><span class="sp"></span>${myTurn&&me===i&&SEL.m.length&&G.market[SEL.m[0]]!=="K"?`<span class="hint" style="margin:0">use</span><button class="mini" data-act="c-" ${SEL.c?"":"disabled"}>−</button><b>${SEL.c}</b><button class="mini" data-act="c+" ${SEL.c<p.herd?"":"disabled"}>+</button>`:""}</div>
+     ${p.bonus.length?`<p class="hint">Your bonus tokens: ${p.bonus.map(v=>`<b style="color:var(--gold)">${v}</b>`).join(", ")} (secret)</p>`:""}</div>`;
+    if(myTurn&&me===i){const mv=selMove(),why=mv?check(i,mv):"";
+      h+=`<div class="act"><div class="what">${!mv?"Tap market cards to take, or your cards to sell.":why?`⚠️ ${esc(why)}`:"&nbsp;"}</div>
+        <div class="row"><button class="btn" data-act="clear" ${SEL.m.length||SEL.h.length||SEL.c?"":"disabled"}>Clear</button><button class="btn go sp" data-act="do" ${mv&&!why?"":"disabled"}>${mv?selLabel(mv):"Pick cards"}</button></div>
+        ${G.mode==="tv"?`<button class="btn block sm" data-act="unpeek" style="margin-top:8px">Hide hand</button>`:""}</div>`}
+  }
+  return h}
+function overlay(){let h="";
+  if(G.phase==="turn"&&G.mode==="pass"&&G.cover){const n=G.players[G.cur].name;
+    h+=`<div class="cover"><div class="in"><div style="font-size:54px">🐪</div><div class="big">${esc(n)}'s turn</div>
+     ${G.last?`<div class="lastm"><b>${esc(G.last.by)}</b> ${esc(G.last.txt)}</div>`:`<div class="lastm">Round ${G.round}. ${esc(n)} goes first.</div>`}
+     <p class="hint">Hand the device to ${esc(n)}. Only ${esc(n)} should look.</p><button class="btn go block" data-act="reveal">I'm ${esc(n)}, show my hand</button></div></div>`}
+  if(G.phase==="round"||G.phase==="match"){const r=G.result,P=G.players,w=r.winner;
+    h+=`<div class="modal-bg"></div><div class="modal" role="dialog"><h2>${G.phase==="match"?`🏆 ${esc(P[w].name)} wins the match!`:w>=0?`${esc(P[w].name)} wins round ${G.round}`:`Round ${G.round} is a tie`}</h2>
+     <p>${esc(r.reason)} ${r.tie?esc(r.tie):""}</p>
+     <table class="res"><tr><th></th><th>${esc(P[0].name)}</th><th>${esc(P[1].name)}</th></tr>
+      <tr><td>Goods tokens</td><td>${r.rows[0].goods}</td><td>${r.rows[1].goods}</td></tr>
+      <tr><td>Bonus tokens</td><td>${r.rows[0].bonus} <small>(${r.bonusLists[0].join("+")||"none"})</small></td><td>${r.rows[1].bonus} <small>(${r.bonusLists[1].join("+")||"none"})</small></td></tr>
+      <tr><td>🐪 Camels (${r.herds[0]} vs ${r.herds[1]})</td><td>${r.rows[0].camel}</td><td>${r.rows[1].camel}</td></tr>
+      <tr class="tot"><td>Total ₹</td><td>${r.rows[0].total}</td><td>${r.rows[1].total}</td></tr>
+      <tr><td>Seals</td><td>${"🏅".repeat(P[0].seals)||"–"}</td><td>${"🏅".repeat(P[1].seals)||"–"}</td></tr></table>
+     ${G.phase==="match"?`<button class="btn go block" data-act="again">Rematch</button><button class="btn block" data-act="home" style="margin-top:8px">New players</button>`
+       :`<p class="hint">${esc(P[G.starter].name)} lost the round, so they start the next one.</p><button class="btn go block" data-act="next">Start round ${G.round+1}</button>`}</div>`}
+  if(modal==="rules")h+=rulesView();
+  if(modal==="menu")h+=`<div class="modal-bg" data-act="close"></div><div class="modal"><h2>Menu</h2>
+    <button class="btn block" data-act="rules">📜 How to play</button><div style="height:8px"></div>
+    <button class="btn block" data-act="restart">🔁 Restart this round</button><div style="height:8px"></div>
+    <button class="btn block" data-act="home">🚪 End match, back to setup</button><div style="height:8px"></div>
+    <button class="btn go block" data-act="close">Back to the game</button></div>`;
+  return h}
+function rulesView(){return`<div class="modal-bg" data-act="close"></div><div class="modal"><h2>How to play Jaipur</h2>
+  <p>You're two merchants in Jaipur. Collect goods, sell them for rupee tokens, and win 2 rounds (Seals of Excellence) to win.</p>
+  <h4>On your turn, do ONE thing</h4><ul>
+  <li><b>Take 1 good</b> from the market (not if you already hold 7 cards).</li>
+  <li><b>Swap</b>: take 2 or more goods from the market and put back the same number of cards from your hand and/or camels from your herd. You can't put back a kind of goods you're taking.</li>
+  <li><b>Take all the camels</b> in the market. They go to your herd, which doesn't count toward your 7-card limit.</li>
+  <li><b>Sell</b> any number of one kind of goods. Diamonds, Gold and Silver need 2 or more. Take that many tokens from the top of the pile (they're worth less as the pile shrinks).</li></ul>
+  <p>The market refills to 5 from the deck after every move.</p>
+  <h4>Bonuses</h4><ul><li>Sell 3, 4, or 5+ cards at once for a secret bonus token (3 cards: 1–3, 4: 4–6, 5+: 8–10).</li><li>Most camels at the end of the round: +5.</li></ul>
+  <h4>End of a round</h4><ul><li>The round ends when 3 kinds of goods tokens are gone, or the deck can't refill the market.</li><li>Most rupees wins the round (ties: most bonus tokens, then most goods tokens). The loser starts the next round.</li></ul>
+  <h4>In this app</h4><ul><li>Tap market cards to take or swap, tap your cards to sell. Use + on your herd to swap camels in.</li><li>Pass &amp; play hides your hand between turns. TV + phones keeps hands on each phone.</li></ul>
+  <h4>Tips</h4><ul><li>Taking camels refills the market, which might hand your rival something good.</li><li>Sell early for the high tokens, or hold for a big bonus. That's the whole game.</li></ul>
+  <button class="btn go block" data-act="close" style="margin-top:12px">Got it</button></div>`}
+let tt=null;function toast(t){const e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,2600)}
+
+/* ---------- input ---------- */
+document.addEventListener("input",e=>{if(e.target.id==="n1")S.n1=e.target.value;if(e.target.id==="n2")S.n2=e.target.value;saveSet()});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act],[data-mode],[data-level],[data-m],[data-h]");if(!b||b.disabled)return;
+  if(b.dataset.mode){S.mode=b.dataset.mode;saveSet();SFX.tap();render();return}
+  if(b.dataset.level){S.level=b.dataset.level;saveSet();SFX.tap();render();return}
+  if(b.dataset.m!=null){const k=+b.dataset.m;if(G.market[k]==="K"){SEL={m:SEL.m.length===1&&G.market[SEL.m[0]]==="K"?[]:[k],h:[],c:0}}
+    else{if(SEL.m.length&&G.market[SEL.m[0]]==="K")SEL.m=[];SEL.m=SEL.m.includes(k)?SEL.m.filter(x=>x!==k):SEL.m.concat(k);if(!SEL.m.length)SEL.c=0}
+    SFX.tap();render();return}
+  if(b.dataset.h!=null){const k=+b.dataset.h;if(SEL.m.length&&G.market[SEL.m[0]]==="K")SEL.m=[];SEL.h=SEL.h.includes(k)?SEL.h.filter(x=>x!==k):SEL.h.concat(k);SFX.tap();render();return}
+  const a=b.dataset.act;
+  if(a==="start"){saveSet();const err=newMatch();if(err){$("#err").textContent=err;return}screen="game";peek=false;render()}
+  else if(a==="sound"){S.sound=!S.sound;saveSet();render()}
+  else if(a==="rules"){modal="rules";render()}
+  else if(a==="menu"){modal="menu";render()}
+  else if(a==="close"){modal=null;render()}
+  else if(a==="reveal"){G.cover=false;save();render()}
+  else if(a==="peek"){peek=true;render()}
+  else if(a==="unpeek"){peek=false;SEL={m:[],h:[],c:0};render()}
+  else if(a==="clear"){SEL={m:[],h:[],c:0};render()}
+  else if(a==="c+"){SEL.c++;render()}else if(a==="c-"){SEL.c=Math.max(0,SEL.c-1);render()}
+  else if(a==="do"){const mv=selMove();if(!mv)return;const why=apply(G.cur,mv);if(why){SFX.bad();toast(why)}if(G.mode==="tv")peek=false;render()}
+  else if(a==="next"){newRound();render()}
+  else if(a==="again"){G.players.forEach(p=>p.seals=0);G.round=0;G.history=[];newRound();modal=null;render()}
+  else if(a==="restart"){G.round--;newRound();modal=null;render()}
+  else if(a==="home"){clearTimeout(aiTimer);G=null;ls.set("jp-save",null);screen="setup";modal=null;render()}
+});
+
+/* ---------- phone remote (Game Night site) ---------- */
+function remoteSnap(){if(!G||screen!=="game")return{screen:"menu",who:"Waiting for a game to start on the TV"};
+  const P=G.players,o={screen:"game",phase:G.phase,round:G.round,cur:P[G.cur].name,market:G.market.slice(),deck:G.deck.length,
+   tokens:GOODS.map(t=>({t,top:G.tokens[t][0]||0,n:G.tokens[t].length})),bonus:{3:G.bonus[3].length,4:G.bonus[4].length,5:G.bonus[5].length},
+   players:P.map((p,k)=>({name:p.name,hand:p.hand.length,herd:p.herd,goods:p.goods.reduce((a,b)=>a+b,0),bonus:p.bonus.length,seals:p.seals,ai:p.ai,turn:G.phase==="turn"&&G.cur===k})),
+   last:G.last?`${G.last.by} ${G.last.txt}`:"",T,
+   who:G.phase==="match"?`🏆 ${P[G.result.winner].name} wins the match!`:G.phase==="round"?(G.result.winner>=0?`${P[G.result.winner].name} wins round ${G.round}`:"Round tied"):`▶ ${P[G.cur].name}'s turn`};
+  if(G.result&&G.phase!=="turn")o.result={rows:G.result.rows,bonus:G.result.bonusLists};
+  o.priv={};P.forEach((p,k)=>{o.priv[p.name.toLowerCase()]={name:p.name,hand:p.hand.slice(),herd:p.herd,bonus:p.bonus.slice(),turn:G.phase==="turn"&&G.cur===k,act:G.phase==="turn"&&G.cur===k}});
+  return o}
+function remoteAct(op,v,actor){if(!G||G.phase!=="turn")return false;const i=G.players.findIndex(p=>p.name.toLowerCase()===String(actor||"").toLowerCase());if(i<0||i!==G.cur||G.players[i].ai)return false;v=v||{};
+  let mv=null;if(op==="take")mv={a:"take",m:+v.m};else if(op==="camels")mv={a:"camels"};else if(op==="swap")mv={a:"swap",m:(v.m||[]).map(Number),h:(v.h||[]).map(Number),c:+v.c||0};else if(op==="sell")mv={a:"sell",h:(v.h||[]).map(Number)};
+  if(!mv)return false;const why=apply(i,mv);if(why)return why;peek=false;render();return true}
+function remoteStart(names){S.mode="tv";if(names.length===1){S.mode="ai";S.n1=names[0]}else{S.n1=names[0];S.n2=names[1]}const err=newMatch();if(err)return err;screen="game";peek=false;render();return null}
+
+window.__jp={get G(){return G},get S(){return S},get screen(){return screen},T,check,apply,movesFor,aiPick,newMatch,newRound,remoteSnap,remoteAct,remoteStart,render,set fast(v){FAST=v}};
+if(G&&G.phase!=="turn"&&!G.result)screen="setup";
+render();
+}
+</script>
+<script>(function(){if(/github\.io$/.test(location.hostname)||/[?&]peerhost=/.test(location.search)){var s=document.createElement("script");s.src="../remote/gn-remote.js";document.head.appendChild(s)}})()</script>
+</body>
+</html>
