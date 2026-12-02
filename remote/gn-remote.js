@@ -165,17 +165,17 @@ function forPhone(base,key){
  const me=lobby.get(key)||{name:"?"};
  const o=Object.assign({},base,H,{mode:"lobby",started,me:{name:me.name,team:me.team||null,role:me.role||null,ready:!!me.ready},lobby:lobbyInfo()});
  if(!started){o.buttons=[];return o}
- const live=new Set([...lobby.values()].filter(p=>p.peer).map(p=>norm(p.name)));
+ const live=new Set([...lobby.values()].filter(p=>p.peer&&!p.off).map(p=>norm(p.name)));
  if(A.filter)return A.filter(o,me,live,lobby);
  let R=null;try{R=A.roles?A.roles([...lobby.values()].map(p=>p.name)):null}catch(e){}
  if(!R)return o;
  const anyLive=arr=>arr&&arr.some(n=>live.has(norm(n)));
- if(R.secret&&anyLive(R.secret)&&!inList(R.secret,me.name))for(const k of R.secretKeys||[])delete o[k];
+ if(R.secret&&!inList(R.secret,me.name)&&(anyLive(R.secret)||!(isHost&&live.has(key))))for(const k of R.secretKeys||[])delete o[k]; // no-phone secret holder: only the host phone can peek
  if(R.act&&anyLive(R.act)&&!inList(R.act,me.name)){o.buttons=o.buttons.filter(b=>R.keep&&R.keep.test(b.t));o.canAct=false;o.wait=R.wait||"Waiting..."}
  return o}
 function broadcast(force){if(!conns.size)return;const base=baseSnap();const hp=hostKey&&lobby.get(hostKey);if(hp&&hp.peer){try{base._ctl=ctlInfo()}catch(e){}}
  for(const x of conns.values()){const s=forPhone(base,x.key);delete s._ctl;const j=JSON.stringify(s);if(!force&&j===x.last)continue;x.last=j;try{if(x.c.open)x.c.send(s)}catch(e){}}}
-function handle(x,d){if(!d||typeof d!=="object")return;
+function handle(x,d){if(!d||typeof d!=="object")return;x.seen=Date.now();{const p=lobby.get(x.key);if(p&&p.off){p.off=false;ui()}}if(d.t==="hb"){x.hb=true;return}
  const isHost=!!hostKey&&x.key===hostKey;
  try{
   if(d.t==="claimhost"){const hp=hostKey&&lobby.get(hostKey);if(!hp||!hp.peer){hostKey=x.key;ui()}}
@@ -198,6 +198,10 @@ function handle(x,d){if(!d||typeof d!=="object")return;
    A.on(d)}
  }catch(e){}
  setTimeout(()=>broadcast(true),60)}
+function sweep(){const now=Date.now(); // phones ping every 3 s; drop silent ones before the game, mark them offline during it
+ for(const [pid,x] of conns){if(!x.hb||now-x.seen<12000)continue;const p=lobby.get(x.key);
+  if(!started||mode!=="lobby"){try{x.c.close()}catch(e){}conns.delete(pid);if(p&&p.peer===pid){p.peer=null;if(mode==="lobby")lobby.delete(x.key)}ui()}
+  else if(p&&!p.off){p.off=true;ui()}}}
 function uniqueName(n){n=(n||"Phone").trim().slice(0,20)||"Phone";const p=lobby.get(norm(n));
  if(!p||!p.peer)return n; // free name, or reconnecting player
  let i=2;while(lobby.get(norm(n+" "+i))&&lobby.get(norm(n+" "+i)).peer)i++;return n+" "+i}
@@ -212,11 +216,11 @@ async function start(){
  peer.on("connection",c=>{
   c.on("open",()=>{const name=uniqueName(c.metadata&&c.metadata.name),key=norm(name);
    const p=lobby.get(key)||{name,team:null,role:null,ready:false};p.peer=c.peer;lobby.set(key,p);if(!hostKey)hostKey=key;
-   conns.set(c.peer,{c,key,last:""});ui();broadcast(true);chime()});
+   conns.set(c.peer,{c,key,last:"",seen:Date.now()});p.off=false;ui();broadcast(true);chime()});
   c.on("data",d=>{const x=conns.get(c.peer);if(x)handle(x,d)});
   const bye=()=>{const x=conns.get(c.peer);conns.delete(c.peer);if(x){const p=lobby.get(x.key);if(p&&p.peer===c.peer){p.peer=null;if(!started&&mode==="lobby")lobby.delete(x.key)}}ui()};
   c.on("close",bye);c.on("error",bye)});
- if(!timer)timer=setInterval(()=>broadcast(false),250);
+ if(!timer)timer=setInterval(()=>{sweep();broadcast(false)},250);
  wake();
 }
 function stop(){try{peer&&peer.destroy()}catch(e){}peer=null;conns.clear();lobby.clear();hostKey=null;code=null;started=false;clearInterval(timer);timer=null;ui()}
@@ -267,7 +271,7 @@ const css=`#gnr-btn{position:fixed;right:14px;bottom:calc(${GAME==="codenames"?"
 function lobbyHTML(){
  const T=A.teams?A.teams():null,Rl=A.roleList?A.roleList():null,list=[...lobby.values()];
  const ready=list.filter(p=>p.ready||!p.peer).length;
- const rows=list.map(p=>`<div class="lp"><span>${p.peer?(p.ready?"✅":"⏳"):"🙋"}</span><span class="nm">${norm(p.name)===hostKey?"👑 ":""}${esc(p.name)}${p.peer?"":` <span class="s">(no phone)</span>`}</span>
+ const rows=list.map(p=>`<div class="lp"><span>${p.peer?(p.off?"📴":p.ready?"✅":"⏳"):"🙋"}</span><span class="nm">${norm(p.name)===hostKey?"👑 ":""}${esc(p.name)}${p.peer?"":` <span class="s">(no phone)</span>`}</span>
   ${T?`<button class="tag" data-team="${esc(norm(p.name))}">${esc(p.team||"Pick team")}</button>`:""}${Rl?`<button class="tag" data-role="${esc(norm(p.name))}">${esc(p.role||"Role?")}</button>`:""}
   ${p.peer?"":`<button class="x" data-del="${esc(norm(p.name))}" aria-label="Remove">✕</button>`}</div>`).join("");
  return`<div class="s">Set the game options on the TV first (mode, decks, board...). Players join on their phones, pick ${T?"a team":"their spot"} and tap Ready.</div>
@@ -306,7 +310,7 @@ function ui(){
  p.querySelectorAll("[data-team]").forEach(x=>x.addEventListener("click",()=>{const q=lobby.get(x.dataset.team),T=A.teams();if(q){q.team=T[(T.indexOf(q.team)+1)%T.length]}ui();broadcast(true)}));
  p.querySelectorAll("[data-role]").forEach(x=>x.addEventListener("click",()=>{const q=lobby.get(x.dataset.role),R=A.roleList();if(q){q.role=R[(R.indexOf(q.role)+1)%R.length]}ui();broadcast(true)}));
 }
-window.GNR={start,stop,startGame,get code(){return code},get count(){return conns.size},get mode(){return mode},set mode(v){mode=v;started=false;ui()},get started(){return started},lobby,baseSnap,forPhone};
+window.GNR={start,stop,startGame,get code(){return code},get count(){return conns.size},get _c(){return[...conns.values()].map(x=>({k:x.key,hb:!!x.hb,age:Date.now()-x.seen}))},get mode(){return mode},set mode(v){mode=v;started=false;ui()},get started(){return started},lobby,baseSnap,forPhone};
 function boot(){ui();if(RC.length===4){mode=RM==="lobby"?"lobby":"open";panelOpen=mode==="lobby";start()}}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })();
