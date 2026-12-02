@@ -4,10 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Wavelength">
 <meta name="theme-color" content="#1a1446">
 <title>Wavelength</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
@@ -19,7 +23,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg2)}
-body{margin:0;min-height:100vh;color:var(--cream);font:16px/1.45 var(--body);
+body{margin:0;min-height:100vh;color:var(--cream);font:16px/1.45 var(--body);overflow-x:hidden;
   background:
     radial-gradient(circle at 50% -10%,rgba(255,255,255,.13),transparent 50%),
     repeating-radial-gradient(circle at 50% 115%,rgba(255,255,255,.04) 0 2px,transparent 2px 40px),
@@ -41,21 +45,22 @@ h2{font:400 30px/1.05 var(--display);margin:10px 0 6px;text-align:center}
 .toggles{display:flex;flex-wrap:wrap;gap:8px}
 .tg{border:2px solid rgba(255,255,255,.16);background:rgba(0,0,0,.22);color:var(--muted);border-radius:999px;padding:8px 12px;
   font:800 14px/1 var(--body);cursor:pointer}
-.tg small{opacity:.7;margin-left:3px}
+.tg small{opacity:.7;margin-left:4px}
 .tg.on{border-color:var(--gold);background:rgba(244,194,74,.18);color:var(--cream)}
 input[type=text]{width:100%;padding:11px 12px;border-radius:12px;border:2px solid rgba(255,255,255,.16);background:rgba(0,0,0,.28);
   color:var(--cream);font:700 16px var(--body);outline:none}
 input[type=text]:focus{border-color:var(--gold)}
 input::placeholder{color:rgba(201,195,238,.6)}
 label.f{display:block;font-size:13px;font-weight:800;color:var(--muted);margin:10px 0 4px}
-label.f:first-child{margin-top:0}
 .btn{display:block;width:100%;border:0;border-radius:16px;padding:15px 16px;font:400 22px/1 var(--display);letter-spacing:.03em;
   color:var(--ink);background:var(--gold);box-shadow:0 5px 0 #a77a12;cursor:pointer;margin:12px 0}
 .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #a77a12}
-.btn.alt{background:var(--cream);box-shadow:0 5px 0 #b9ab8a}
 .btn.ghost{background:rgba(0,0,0,.15);color:var(--cream);box-shadow:none;border:2px solid rgba(255,255,255,.22);font-size:18px}
 .btn.teal{background:var(--teal);box-shadow:0 5px 0 #1f7c8c}
 .btn.coral{background:var(--coral);box-shadow:0 5px 0 #b5342a}
+.btn.hold{background:var(--cream);box-shadow:0 5px 0 #b9ab8a;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none;
+  padding:20px 16px;transition:background .15s}
+.btn.hold.held{background:var(--coral);transform:translateY(3px);box-shadow:0 2px 0 #b5342a}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .row2 .btn{margin:8px 0}
 .top{display:flex;align-items:center;gap:8px;margin-bottom:8px;min-height:40px}
@@ -67,35 +72,46 @@ label.f:first-child{margin-top:0}
   display:flex;align-items:center;max-width:48%}
 .sc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sc.turn{border-color:var(--gold)}
-.sc b{font:400 20px/1 var(--display);margin-left:7px;color:var(--gold)}
+.sc b{font:400 20px/1 var(--display);margin-left:7px;color:var(--gold);display:inline-block}
+.sc b.bump{animation:bump .6s cubic-bezier(.2,1.8,.4,1)}
+@keyframes bump{40%{transform:scale(1.7);color:#fff}}
 .who{text-align:center;font:400 25px/1.1 var(--display);margin:4px 0 2px}
 .hint{text-align:center;color:var(--muted);margin:0 0 8px;font-weight:700}
 .hint b{color:var(--cream)}
-.spec{display:flex;border-radius:16px;overflow:hidden;box-shadow:0 8px 18px rgba(0,0,0,.35);margin:8px 0 2px}
+.deckchip{text-align:center;font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.04em;margin:8px 0 0}
+.spec{display:flex;border-radius:16px;overflow:hidden;box-shadow:0 8px 18px rgba(0,0,0,.35);margin:4px 0 2px;color:var(--ink)}
 .spec div{flex:1;padding:13px 12px;font:400 20px/1.1 var(--display);display:flex;align-items:center;gap:6px;min-height:62px}
-.spec .l{background:var(--teal);color:#06272d}
-.spec .r{background:var(--coral);color:#3a0b07;justify-content:flex-end;text-align:right}
-svg.dial{width:100%;max-width:470px;margin:0 auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+.spec .r{justify-content:flex-end;text-align:right}
+.spec.flip{animation:flip .65s cubic-bezier(.3,1.35,.5,1) both;transform-origin:50% 0}
+@keyframes flip{from{transform:perspective(700px) rotateX(-100deg);opacity:0}}
+.tvcard{text-align:center;padding:16px;border:2px dashed rgba(255,255,255,.25);border-radius:16px;color:var(--muted);font-weight:800;margin-top:8px}
+svg.dial{width:100%;max-width:470px;margin:0 auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none;overflow:visible}
 svg.dial.live{cursor:grab}
 .cover{transform-box:view-box;transform-origin:200px 210px;transition:transform 1s cubic-bezier(.65,0,.3,1)}
 .cover.open{transform:rotate(180deg)}
-.fine{display:flex;justify-content:center;gap:10px;margin:2px 0 0}
-.fine button{width:52px;height:42px;border-radius:12px;border:2px solid rgba(255,255,255,.2);background:rgba(0,0,0,.25);color:var(--cream);
-  font:800 16px var(--body);cursor:pointer}
+.cover.fast{transition-duration:.32s}
+.ndl{transform-box:view-box;transform-origin:200px 210px;transition:transform .22s cubic-bezier(.3,1.5,.5,1)}
+svg.dragging .ndl{transition:none}
+svg.dial.shake{animation:shake .55s ease}
+@keyframes shake{20%{transform:translateX(-10px) rotate(-1.5deg)}40%{transform:translateX(9px) rotate(1.2deg)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+svg.dial.bull .b4{animation:glow 0.5s ease-in-out 4 alternate}
+@keyframes glow{to{fill:#fff36b}}
+.fine{display:flex;justify-content:center;gap:10px;margin:4px 0 0}
+.fine button{width:54px;height:44px;border-radius:12px;border:2px solid rgba(255,255,255,.2);background:rgba(0,0,0,.25);color:var(--cream);
+  font:800 17px var(--body);cursor:pointer}
 .clue{text-align:center;font:400 30px/1.1 var(--display);color:var(--gold);margin:4px 0;word-break:break-word}
 .clue small{display:block;font:800 12px var(--body);letter-spacing:.15em;color:var(--muted)}
-.code{font:400 56px/1 var(--display);letter-spacing:.2em;text-align:center;color:var(--gold);background:rgba(0,0,0,.32);
-  border:2px dashed rgba(244,194,74,.5);border-radius:16px;padding:12px 0 8px 12px;margin:8px 0}
-.codein{text-align:center;text-transform:uppercase;font:400 44px/1 var(--display)!important;letter-spacing:.25em;padding:14px 0 10px 14px!important}
-.result{text-align:center;min-height:120px;margin:6px 0}
+.code{font:400 56px/1 var(--display);letter-spacing:.18em;text-align:center;color:var(--gold);background:rgba(0,0,0,.32);
+  border:2px dashed rgba(244,194,74,.5);border-radius:16px;padding:12px 0 8px 10px;margin:8px 0}
+.codein{text-align:center;text-transform:uppercase;font:400 42px/1 var(--display)!important;letter-spacing:.22em;padding:14px 0 10px 12px!important}
+.result{text-align:center;min-height:150px;margin:6px 0 0}
 .pts{font:400 66px/1 var(--display);animation:pop .55s cubic-bezier(.2,1.6,.4,1) both}
 .pts.p4{color:var(--coral)}.pts.p3{color:var(--gold)}.pts.p2{color:var(--teal)}.pts.p0{color:var(--muted)}
-.lbl{font:400 24px/1.1 var(--display);margin:2px 0 6px}
+.lbl{font:400 24px/1.1 var(--display);margin:2px 0 4px}
+.close{font-weight:800;color:var(--muted);margin:0 0 4px}
 .line{font-weight:800;margin:4px 0;color:var(--cream)}
 .line.good{color:#8ff0b0}.line.bad{color:#ffb3ab}
 @keyframes pop{from{transform:scale(.2);opacity:0}}
-.fade{animation:fade .4s ease both}
-@keyframes fade{from{opacity:0;transform:translateY(8px)}}
 .hidden{visibility:hidden}
 .clist{list-style:none;margin:10px 0 0;padding:0;max-height:220px;overflow:auto}
 .clist li{display:flex;align-items:center;gap:8px;padding:7px 4px;border-top:1px solid rgba(255,255,255,.08);font-weight:700}
@@ -105,10 +121,20 @@ details summary{cursor:pointer;font-weight:800;color:var(--cream);margin-top:12p
 .addrow{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-top:8px}
 .addrow button{border:0;border-radius:12px;background:var(--gold);font:400 18px var(--display);padding:0 14px;cursor:pointer;color:var(--ink)}
 .small{font-size:13px;color:var(--muted);font-weight:600}
-.err{color:#ffb3ab;font-weight:800;text-align:center;min-height:1px}
+.err{color:#ffb3ab;font-weight:800;text-align:center}
 .final{text-align:center}
 .final .big{font:400 72px/1 var(--display);color:var(--gold);animation:pop .6s cubic-bezier(.2,1.6,.4,1) both}
 .final .emo{font-size:60px;line-height:1;margin:8px 0}
+.hl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.hl div{background:rgba(0,0,0,.25);border-radius:14px;padding:10px;text-align:center;font-weight:800}
+.hl b{display:block;font:400 26px/1.1 var(--display);color:var(--gold)}
+.hl .wide{grid-column:1/-1}
+.recap{list-style:none;margin:0;padding:0}
+.recap li{display:flex;gap:10px;align-items:flex-start;padding:10px 4px;border-top:1px solid rgba(255,255,255,.1)}
+.recap li>div{flex:1;min-width:0}
+.recap b{font-weight:800}
+.hb{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:400 18px var(--display);color:var(--ink);background:var(--muted)}
+.hb.p4{background:var(--coral)}.hb.p3{background:var(--gold)}.hb.p2{background:var(--teal)}
 .rules{background:rgba(255,255,255,.07);border-radius:18px;padding:6px 16px 10px}
 .rules h3{font:400 20px var(--display);color:var(--gold);margin:14px 0 6px}
 .rules p,.rules li{color:var(--cream);font-weight:600}
@@ -116,264 +142,45 @@ details summary{cursor:pointer;font-weight:800;color:var(--cream);margin-top:12p
 .swtch{display:flex;align-items:center;justify-content:space-between;font-weight:800}
 footer{text-align:center;color:var(--muted);font-size:13px;margin-top:24px}
 footer a{color:var(--gold)}
+.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+.stage{display:grid;grid-template-areas:"hd" "dl" "bt"}
+.hd{grid-area:hd}.dl{grid-area:dl}.bt{grid-area:bt}
+/* Big-screen / TV layout */
+@media (min-width:900px) and (orientation:landscape){
+  #app{max-width:1200px;padding:20px 32px 40px}
+  .stage{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"hd dl" "bt dl";column-gap:40px;align-items:start}
+  .dl{align-self:center}
+  svg.dial{max-width:680px}
+  .who{font-size:36px}.hint{font-size:19px}.clue{font-size:46px}.code{font-size:86px}
+  .spec div{font-size:30px;min-height:92px;padding:18px}
+  .sc{font-size:17px}.sc b{font-size:28px}
+  .pts{font-size:90px}.lbl{font-size:32px}.line,.close{font-size:19px}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div id="app"></div>
+<script src="cards.js"></script>
 <script>
 "use strict";
-/* ================= CARDS (original pairs written for Angel's game night) ================= */
-const DECKS={
-base:{name:"Family classics",icon:"🎲",txt:`
-Freezing|Scorching
-Whisper quiet|Ear-splitting
-Useless|Can't live without it
-Snooze-fest|Thrilling
-Easy to draw|Hard to draw
-Dirt cheap|Pricey
-Teeny-tiny|Gigantic
-Stinky|Smells amazing
-Yuck|Yum
-Worst gift|Best gift
-Gentle animal|Fierce animal
-Slowpoke|Speed demon
-Squishy|Rock hard
-Lame superpower|Epic superpower
-Junk food|Health food
-Ancient|Brand new
-For little kids|For grown-ups
-Flimsy|Indestructible
-Terrible pet|Perfect pet
-Best indoors|Best outdoors
-Dull job|Dream job
-Totally normal|Super weird
-Totally safe|Super risky
-Easy chore|Awful chore
-Morning thing|Nighttime thing
-Gone in a second|Lasts forever
-Simple|Complicated
-Ugly|Beautiful
-Easy to find|Hard to find
-Boring hobby|Fun hobby
-Not scary|Terrifying
-Makes you sad|Makes you happy
-Silly|Serious
-Calm|Chaotic
-Low-tech|High-tech
-Messy|Neat
-Common|Rare
-Bad habit|Good habit
-Bone dry|Soaking wet
-Featherweight|Super heavy
-Easy to learn|Hard to learn
-Mild|Spicy
-Made up|Totally real
-Unpopular|Popular
-Rough|Smooth
-Small talk|Deep conversation
-Ordinary|Fancy
-Worst vacation spot|Best vacation spot
-Villain|Hero
-Bad advice|Good advice
-Unlucky|Lucky
-Better hot|Better cold
-Forgettable|Unforgettable
-Bad breakfast|Great breakfast
-Easy test question|Impossible test question
-Lazy|Hardworking
-Bad dog name|Great dog name
-Uncomfortable|Super comfy
-Not a sport|Definitely a sport
-Ugly color|Pretty color
-Bad movie snack|Perfect movie snack
-Overpriced|Great deal
-Quick|Takes forever
-Rude|Polite
-Clumsy|Graceful
-Easy to hide|Impossible to hide
-Mild weather|Extreme weather
-Adorable|Creepy
-Boring dessert|Amazing dessert
-Sour|Sweet
-Fragile|Tough
-Plain|Colorful
-No manual needed|Needs a manual
-Low energy|High energy
-Believable|Unbelievable
-Worst day of the week|Best day of the week
-Easy to say|Tongue twister
-Cheap date|Fancy date
-Easy to clean|Impossible to clean
-Bad Halloween costume|Great Halloween costume
-Old person thing|Young person thing
-Bad sidekick|Great sidekick
-Small problem|Huge problem
-Nobody knows it|Everybody knows it
-Not worth the wait|Worth the wait
-Normal pizza topping|Weird pizza topping
-Bad road trip snack|Great road trip snack
-Bad party song|Great party song
-Boring place|Amazing place
-Easy to carry|Hard to carry
-Gross bug|Cool bug
-Flavorless|Flavorful
-Useless invention|Greatest invention
-Annoying sound|Relaxing sound
-Light punishment|Harsh punishment
-Worst school subject|Best school subject
-Coat weather|T-shirt weather
-Weak excuse|Great excuse
-Kid-friendly|Too scary for kids
-Easy to remember|Hard to remember
-Basic|Extra
-Snack|Full meal
-Would trade it|Would never trade it
-Bad dance move|Killer dance move
-Short|Tall
-Tame ride|Wild ride
-Mild surprise|Total shock`},
-movies:{name:"Movies & TV",icon:"🎬",txt:`
-Box office flop|Blockbuster
-Worse sequel|Better than the original
-Forgettable villain|Iconic villain
-Bad movie|Masterpiece
-Cheesy|Classy
-Funny movie|Sad movie
-Comedy|Horror
-Bad actor|Great actor
-Short movie|Way too long
-Never rewatch|Rewatch forever
-Calm show|Intense show
-Skippable theme song|Catchy theme song
-Unknown character|Famous character
-Worst superhero|Best superhero
-Worst Disney movie|Best Disney movie
-Realistic|Total fantasy
-Bad book-to-movie|Great book-to-movie
-Unwatchable|Bingeable
-Worst holiday movie|Best holiday movie
-Family movie night|Grown-ups only night
-Background character|Main character
-Predictable ending|Shocking twist`},
-food:{name:"Food & drink",icon:"🌮",txt:`
-Breakfast food|Dinner food
-Bad taco topping|Best taco topping
-Light meal|Food coma
-Bad salsa|Best salsa
-Worst ice cream flavor|Best ice cream flavor
-Definitely a fruit|Definitely a vegetable
-Fast food|Home-cooked
-Cheap eats|Splurge meal
-Worst pizza topping|Best pizza topping
-Crunchy|Mushy
-Worst Thanksgiving dish|Best Thanksgiving dish
-Definitely a drink|Definitely a food
-Weird combo|Classic combo
-Easy to cook|Hard to cook
-Worst candy|Best candy
-Sweet breakfast|Savory breakfast
-Not a sandwich|Totally a sandwich
-Bad Costco sample|Best Costco sample
-Weak coffee|Strong coffee
-Kids' menu|Chef's special
-Worst BBQ food|Best BBQ food
-Healthy-ish|Pure guilty pleasure`},
-sports:{name:"Sports",icon:"🥎",txt:`
-Easiest sport|Hardest sport
-Benchwarmer|GOAT
-Boring to watch|Exciting to watch
-Weak team|Dynasty
-No contact|Full contact
-Rookie|Veteran
-Bad team name|Great team name
-Worst mascot|Best mascot
-Pure luck|Pure skill
-Backyard game|Pro sport
-Bad stadium food|Best stadium food
-Quiet fans|Wild fans
-Bad trade|Steal of a trade
-Lame celebration|Epic celebration
-Casual|Super competitive
-Underpaid athlete|Overpaid athlete
-Boring Olympic event|Best Olympic event
-Bad coach|Legendary coach
-Basic move|Signature move
-Rec league|Big leagues
-Easy to play hurt|Can't play hurt`},
-sac:{name:"Sacramento & CA",icon:"🌴",txt:`
-Worst Sacramento spot|Best Sacramento spot
-NorCal|SoCal
-Rough Kings season|Great Kings season
-Nice weather|Sacramento in July
-Tourist trap|Local favorite
-Short drive|Long drive
-Fair price|California prices
-Easy commute|Traffic nightmare
-Beach town|Mountain town
-Chill|Hyphy
-Skip it|Farm-to-Fork worthy
-Small town|Big city
-Worst CA city to live in|Best CA city to live in
-Boring day trip|Best day trip
-Easy hike|Tough hike
-Best in summer|Best in winter
-Normal|Very California
-Country|City
-Old school|Brand new
-Worst state fair food|Best state fair food
-Hidden gem|Everyone's been there`},
-games:{name:"Video games",icon:"🎮",txt:`
-Easy game|Rage-quit hard
-Worst Nintendo character|Best Nintendo character
-Solo game|Party game
-Useless power-up|Best power-up
-Weak boss|Final boss
-Short game|Endless game
-Retro|Next-gen
-Worst level|Best level
-Chill game|Stressful game
-Button masher|Big-brain strategy
-Bad controller|Perfect controller
-Bad video game movie|Great video game movie
-Kid game|Grown-up game
-Useless item|Overpowered item
-Forgettable soundtrack|Iconic soundtrack
-Worst Mario Kart track|Best Mario Kart track
-Noob|Pro
-Bad co-op partner|Perfect co-op partner
-Wait for a sale|Worth full price
-Phone game|Console game`},
-holiday:{name:"Family & holidays",icon:"🎁",txt:`
-Bad stocking stuffer|Great stocking stuffer
-Easy to wrap|Impossible to wrap
-Worst holiday|Best holiday
-Worst tamale filling|Best tamale filling
-Quiet family party|Loud family party
-Boring tradition|Best tradition
-Tiny gift|Huge gift
-Ugly sweater|Beautiful sweater
-Groan-worthy dad joke|Great dad joke
-Lazy Sunday|Busy Saturday
-Naughty|Nice
-Cheap toy|Expensive toy
-Kid would cry|Kid would love it
-Last-minute gift|Thoughtful gift
-Bad family photo|Frame-worthy family photo
-Short visit|Overstayed welcome`}
-};
-for(const k in DECKS){DECKS[k].list=DECKS[k].txt.trim().split("\n").map(l=>l.split("|").map(x=>x.trim())).filter(p=>p.length===2&&p[0]&&p[1]);}
+{
+/* ================= CARDS ================= */
+const DECKS=window.WL_DECKS,ORDER=window.WL_ORDER,MASTER=[];
+for(const k of ORDER){const d=DECKS[k];d.list=d.txt.trim().split("\n").map(l=>l.split("|").map(x=>x.trim())).filter(p=>p.length===2&&p[0]&&p[1])
+  .map(p=>{const c={l:p[0],r:p[1],k};MASTER.push(c);c.id=MASTER.length;return c})}
+const CUSTOM_DECK={name:"My cards",icon:"✏️",c1:"#e0d7ff",c2:"#f4c24a"};
 
 /* ================= STORAGE / SETTINGS ================= */
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const DEF={mode:"teams",device:"one",decks:{base:true,movies:true,food:true,sports:true,sac:true,games:true,holiday:true,custom:true},
-  sound:true,teamA:"Team 1",teamB:"Team 2",playersA:"",playersB:"",coopPlayers:"",p1:"Player 1",p2:"Player 2",coopCards:7};
+const defDecks={custom:true};for(const k of ORDER)defDecks[k]=DECKS[k].on;
+const DEF={mode:"teams",device:"one",decks:defDecks,sound:true,teamA:"Team 1",teamB:"Team 2",playersA:"",playersB:"",coopPlayers:"",p1:"Player 1",p2:"Player 2",coopCards:7};
 let S=Object.assign({},DEF,store.get("wl_settings",{}));
 S.decks=Object.assign({},DEF.decks,S.decks||{});
 let CUSTOM=store.get("wl_custom",[]);if(!Array.isArray(CUSTOM))CUSTOM=[];
 const save=()=>store.set("wl_settings",S);
 
-/* ================= SOUND (synthesized, no files) ================= */
+/* ================= SOUND ================= */
 let AC=null;
 function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
 function tone(f,t0,d,type,g){const c=ac();if(!c||!S.sound)return;const o=c.createOscillator(),v=c.createGain();o.type=type||"sine";o.frequency.value=f;
@@ -387,38 +194,65 @@ function noise(t0,d,g,ff,sweep){const c=ac();if(!c||!S.sound)return;const n=Math
 const SFX={
   tick(){tone(2300,0,.025,"square",.035)},
   tap(){tone(660,0,.06,"triangle",.07)},
+  flip(){noise(0,.18,.12,1800,600)},
   drum(){for(let i=0;i<22;i++)noise(i*.05,.06,.07+i*.014,160+i*10);noise(1.12,.35,.35,110);tone(82,1.12,.4,"sine",.35)},
-  whoosh(){noise(0,.8,.2,350,3200)},
-  chime(n){const N=[523.25,659.25,783.99,1046.5];for(let i=0;i<n;i++)tone(N[i],i*.12,.5,"triangle",.18);if(n===4)tone(1318.5,.5,.9,"sine",.13)},
+  whoosh(){noise(0,.5,.18,350,3200)},
+  chime(n){const N=[523.25,659.25,783.99,1046.5];for(let i=0;i<n;i++)tone(N[i],i*.12,.5,"triangle",.18);if(n===4){tone(1318.5,.5,.9,"sine",.13);tone(1568,.62,.9,"sine",.1)}},
   buzz(){tone(140,0,.35,"sawtooth",.07);tone(104,.14,.4,"sawtooth",.07)},
   win(){[523.25,659.25,783.99,1046.5,783.99,1046.5].forEach((f,i)=>tone(f,i*.13,.45,"triangle",.18))}
 };
 
-/* ================= HELPERS / SCORING ================= */
-const B=3.6,TMIN=B*2.5,TMAX=100-B*2.5; // band width (dial = 0..100)
+/* ================= EFFECTS ================= */
+const calm=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function confetti(n){if(calm())return;const c=document.createElement("canvas");c.className="confetti";document.body.appendChild(c);
+  const d=Math.min(2,window.devicePixelRatio||1),W=innerWidth,H=innerHeight;c.width=W*d;c.height=H*d;const x=c.getContext("2d");x.scale(d,d);
+  const cols=["#ff6b5e","#f4c24a","#3fb6c9","#8ff0b0","#b79cff","#fff6e4"];
+  const P=Array.from({length:n||150},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.42,vx:(Math.random()-.5)*15,vy:-Math.random()*15-5,s:Math.random()*7+5,
+    c:cols[Math.random()*cols.length|0],a:Math.random()*6,va:(Math.random()-.5)*.4}));
+  const t0=performance.now();
+  (function f(now){const t=now-t0;x.clearRect(0,0,W,H);x.globalAlpha=Math.max(0,1-t/2800);
+    for(const p of P){p.vy+=.38;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}
+    if(t<2800)requestAnimationFrame(f);else c.remove()})(t0)}
+let wakeLock=null;
+async function wake(){try{if("wakeLock" in navigator&&!wakeLock){wakeLock=await navigator.wakeLock.request("screen");wakeLock.addEventListener("release",()=>{wakeLock=null})}}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&(screen==="game"||screen==="psy"))wake()});
+
+/* ================= HELPERS / SCORING / CODES ================= */
+const B=3.6,TMIN=B*2.5,TMAX=100-B*2.5;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const names=s=>String(s||"").split(",").map(x=>x.trim()).filter(Boolean);
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-const ALPHA="ABCDEFGHJKMNPQRSTUVWXYZ";
-function newCode(){let s="";for(let i=0;i<4;i++)s+=ALPHA[Math.floor(Math.random()*ALPHA.length)];return s}
-function targetFromCode(code){let h=2166136261;const s="wl:"+code.toUpperCase();for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}
-  h^=h>>>13;h=Math.imul(h,1274126177);h^=h>>>16;return TMIN+((h>>>0)%10000)/10000*(TMAX-TMIN)}
 function scoreFor(n,t){const d=Math.abs(n-t);return d<=B/2?4:d<=B*1.5?3:d<=B*2.5?2:0}
 const tName=k=>(k==="A"?S.teamA:S.teamB)||(k==="A"?"Team 1":"Team 2");
+const deg=d=>d*1.8;
+const fmtDeg=d=>{const x=deg(d);return x<.6?"0°":(x<10?x.toFixed(1):Math.round(x))+"°"};
+function closeText(n,t){const x=deg(Math.abs(n-t));if(x<.6)return"Dead center! 🎯";
+  return`${fmtDeg(Math.abs(n-t))} off. The target was to the <b>${t>n?"right":"left"}</b>.`}
+// 5-letter code = card id + target slot, scrambled so codes look random
+const ALPHA="ABCDEFGHJKMNPQRSTUVWXYZ",NA=ALPHA.length,M=NA**5,KA=1234567,KC=987654;
+function modInv(a,m){let t=0,nt=1,r=m,nr=a%m;while(nr){const q=Math.floor(r/nr);[t,nt]=[nt,t-q*nt];[r,nr]=[nr,r-q*nr]}return t<0?t+m:t}
+const KINV=modInv(KA,M);
+const slotT=s=>TMIN+(s+.5)/1000*(TMAX-TMIN);
+function encode(id,slot){let v=((id*1000+slot)*KA+KC)%M,s="";for(let i=0;i<5;i++){s=ALPHA[v%NA]+s;v=Math.floor(v/NA)}return s}
+function decode(code){if(!/^[A-Z]{5}$/.test(code))return null;let y=0;for(const ch of code){const i=ALPHA.indexOf(ch);if(i<0)return null;y=y*NA+i}
+  const x=((((y-KC)%M)+M)%M*KINV)%M,id=Math.floor(x/1000),slot=x%1000;if(id>MASTER.length)return null;
+  return{target:slotT(slot),card:id?MASTER[id-1]:null}}
+const deckOf=c=>c.k==="custom"?CUSTOM_DECK:DECKS[c.k];
 
 /* ================= DIAL ================= */
 const CX=200,CY=210,R=180;
 function pt(v,r){const a=Math.PI*(1-v/100);return[CX+r*Math.cos(a),CY-r*Math.sin(a)]}
 function wedge(a,b,r){a=Math.max(0,a);b=Math.min(100,b);const p=pt(a,r),q=pt(b,r);
   return`M${CX} ${CY}L${p[0].toFixed(2)} ${p[1].toFixed(2)}A${r} ${r} 0 0 1 ${q[0].toFixed(2)} ${q[1].toFixed(2)}Z`}
+const nRot=v=>`transform:rotate(${((v-50)*1.8).toFixed(2)}deg)`;
 function dial(o){
   const target=o.target==null?null:o.target,needle=o.needle==null?50:o.needle;
   let bands="";
   if(target!=null){
     const defs=[[2,-2.5,-1.5,"#4cc3d9"],[3,-1.5,-.5,"#ffc94a"],[4,-.5,.5,"#ff6b5e"],[3,.5,1.5,"#ffc94a"],[2,1.5,2.5,"#4cc3d9"]];
     bands=defs.map(([n,a,b,c])=>{const m=target+(a+b)/2*B,p=pt(m,152);
-      return`<path d="${wedge(target+a*B,target+b*B,R-5)}" fill="${c}" stroke="#fff6e4" stroke-width="1.2"/>`+
-      `<text x="${p[0].toFixed(1)}" y="${p[1].toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-family="Lilita One,Arial" font-size="15" fill="#1d1a16" transform="rotate(${((m-50)*1.8).toFixed(1)} ${p[0].toFixed(1)} ${p[1].toFixed(1)})">${n}</text>`}).join("");
+      return`<path class="b${n}" d="${wedge(target+a*B,target+b*B,R-5)}" fill="${c}" stroke="#fff6e4" stroke-width="1.2"/>`+
+      `<text x="${p[0].toFixed(1)}" y="${p[1].toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-family="Lilita One,Arial" font-size="16" fill="#1d1a16" transform="rotate(${((m-50)*1.8).toFixed(1)} ${p[0].toFixed(1)} ${p[1].toFixed(1)})">${n}</text>`}).join("");
   }
   let ticks="";for(let v=0;v<=100;v+=5){const a=pt(v,R+1),b=pt(v,v%25===0?R-10:R-5);ticks+=`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="#b9ab8a" stroke-width="${v%25===0?2.5:1.5}"/>`}
   const semi=r=>`M${CX-r} ${CY}A${r} ${r} 0 0 1 ${CX+r} ${CY}Z`;
@@ -431,64 +265,71 @@ function dial(o){
   ${bands}${ticks}
   <g clip-path="url(#dclip)"><g class="cover${o.open?" open":""}" id="cover"><path d="${semi(R+3)}" fill="url(#cg)"/>${arcs}
     <text x="${CX}" y="150" text-anchor="middle" font-family="Lilita One,Arial" font-size="58" fill="rgba(255,246,228,.85)">?</text></g></g>
-  <g id="needle" transform="rotate(${((needle-50)*1.8).toFixed(2)} ${CX} ${CY})" style="${o.needleOn?"":"display:none"}">
+  <g class="ndl" id="needle" style="${nRot(needle)}${o.needleOn?"":";display:none"}">
     <line x1="${CX}" y1="${CY}" x2="${CX}" y2="52" stroke="#0b0726" stroke-width="11" stroke-linecap="round" opacity=".35"/>
     <line x1="${CX}" y1="${CY}" x2="${CX}" y2="52" stroke="#e5484d" stroke-width="7" stroke-linecap="round"/>
     <circle cx="${CX}" cy="46" r="14" fill="#e5484d" stroke="#fff6e4" stroke-width="3"/></g>
   <circle cx="${CX}" cy="${CY}" r="20" fill="#0b0726" stroke="#f4c24a" stroke-width="3"/>
-  <rect x="0" y="${CY+1}" width="400" height="20" fill="transparent"/>
 </svg>`}
+let lastTick=50;
+function setNeedle(v,quiet){G.needle=Math.max(0,Math.min(100,v));const ng=document.getElementById("needle");if(ng)ng.style.transform=nRot(G.needle).slice(10);
+  if(!quiet&&Math.abs(G.needle-lastTick)>=2.5){SFX.tick();lastTick=G.needle}}
 function bindDial(){
-  const svg=document.querySelector("svg.dial.live");if(!svg||!G)return;
-  const ng=svg.querySelector("#needle");let drag=false,last=G.needle;
-  const set=v=>{G.needle=Math.max(0,Math.min(100,v));ng.setAttribute("transform",`rotate(${((G.needle-50)*1.8).toFixed(2)} ${CX} ${CY})`);
-    if(Math.abs(G.needle-last)>=2.5){SFX.tick();last=G.needle}};
+  const svg=document.querySelector("svg.dial.live");if(!svg||!G)return;let drag=false;lastTick=G.needle;
   const val=e=>{const r=svg.getBoundingClientRect(),s=400/r.width,x=(e.clientX-r.left)*s-CX,y=CY-(e.clientY-r.top)*s;
     if(y<=0)return x<0?0:100;return(1-Math.atan2(y,x)/Math.PI)*100};
-  svg.addEventListener("pointerdown",e=>{drag=true;try{svg.setPointerCapture(e.pointerId)}catch(_){}ac();set(val(e));e.preventDefault()});
-  svg.addEventListener("pointermove",e=>{if(drag){set(val(e));e.preventDefault()}});
-  const end=()=>{drag=false};svg.addEventListener("pointerup",end);svg.addEventListener("pointercancel",end);
+  svg.addEventListener("pointerdown",e=>{drag=true;svg.classList.add("dragging");try{svg.setPointerCapture(e.pointerId)}catch(_){}ac();setNeedle(val(e));e.preventDefault()});
+  svg.addEventListener("pointermove",e=>{if(drag){setNeedle(val(e));e.preventDefault()}});
+  const end=()=>{drag=false;svg.classList.remove("dragging")};svg.addEventListener("pointerup",end);svg.addEventListener("pointercancel",end);
 }
-const coverEl=()=>document.getElementById("cover");
-const specHTML=c=>`<div class="spec"><div class="l">◀ ${esc(c[0])}</div><div class="r">${esc(c[1])} ▶</div></div>`;
+function bindHold(){
+  document.querySelectorAll("[data-hold]").forEach(b=>{
+    const on=e=>{e.preventDefault();ac();const c=document.getElementById("cover");if(c&&!c.classList.contains("open")){c.classList.add("fast","open");SFX.whoosh()}
+      b.classList.add("held");b.textContent="👀 Peeking...";if(G&&screen==="game")G.peeked=true;const nx=document.getElementById("afterpeek");if(nx)nx.classList.remove("hidden")};
+    const off=()=>{const c=document.getElementById("cover");if(c&&c.classList.contains("open"))c.classList.remove("open");b.classList.remove("held");b.textContent="👀 Hold to peek"};
+    b.addEventListener("pointerdown",on);["pointerup","pointerleave","pointercancel"].forEach(t=>b.addEventListener(t,off));
+    b.addEventListener("contextmenu",e=>e.preventDefault());
+  });
+}
+let flipSeq=-1;
+function specHTML(c,seq){const d=deckOf(c);const f=seq!=null&&seq!==flipSeq;if(f){flipSeq=seq;setTimeout(SFX.flip,30)}
+  return`<div class="deckchip">${d.icon} ${esc(d.name)}</div><div class="spec${f?" flip":""}"><div class="l" style="background:${d.c1}">◀ ${esc(c.l)}</div><div class="r" style="background:${d.c2}">${esc(c.r)} ▶</div></div>`}
 
 /* ================= GAME STATE ================= */
-let screen="home",G=null,psy={code:"",show:false},customOpen=false,err="",after=null,revealTimers=[];
+let screen="home",G=null,psy={code:"",show:false,res:null},customOpen=false,err="",after=null,timers=[];
 
-function buildDeck(){let c=[];for(const k in DECKS)if(S.decks[k])c=c.concat(DECKS[k].list);if(S.decks.custom)c=c.concat(CUSTOM);return c}
+function buildDeck(){let c=[];for(const k of ORDER)if(S.decks[k])c=c.concat(DECKS[k].list);
+  if(S.decks.custom)c=c.concat(CUSTOM.map(p=>({l:p[0],r:p[1],k:"custom",id:0})));return c}
 function startGame(){
   const cards=buildDeck();
   if(!cards.length){err="Turn on at least one deck (or add your own cards).";render();return}
   err="";
-  G={deck:shuffle(cards.map(c=>c.slice())),di:0,scores:{A:0,B:0},turn:"A",psy:{A:0,B:0},round:0,coop:0,left:+S.coopCards||7,base:+S.coopCards||7,played:0,bulls:0};
-  newRound();go("game");
+  G={deck:shuffle(cards.slice()),di:0,seq:0,scores:{A:0,B:0},turn:"A",psy:{A:0,B:0},round:0,coop:0,left:+S.coopCards||7,base:+S.coopCards||7,played:0,bulls:0,hist:[]};
+  newRound();syncDisp();wake();go("game");
 }
-function drawCard(){if(G.di>=G.deck.length){shuffle(G.deck);G.di=0}G.card=G.deck[G.di++]}
-function newRound(){
-  drawCard();G.needle=50;G.clue="";G.bet=null;G.res=null;G.quit=false;
-  if(S.device==="tv"){G.code=newCode();G.target=targetFromCode(G.code)}else G.target=TMIN+Math.random()*(TMAX-TMIN);
-  G.phase="card";
-}
+function syncDisp(){G.disp={A:G.scores.A,B:G.scores.B,coop:G.coop,left:G.left}}
+function drawCard(){if(G.di>=G.deck.length){shuffle(G.deck);G.di=0}G.card=G.deck[G.di++];G.seq++;if(G.slot!=null)G.code=encode(G.card.id,G.slot)}
+function newSlot(){G.slot=Math.floor(Math.random()*1000);G.target=slotT(G.slot);G.code=encode(G.card.id,G.slot)}
+function newRound(){drawCard();newSlot();G.needle=50;G.clue="";G.bet=null;G.res=null;G.quit=false;G.peeked=false;G.phase="card"}
 function psychicName(){
-  if(S.mode==="teams"){const k=G.turn,pl=names(k==="A"?S.playersA:S.playersB);return pl.length?pl[G.psy[k]%pl.length]:tName(k)+"'s psychic"}
+  if(S.mode==="teams"){const k=G.turn,pl=names(k==="A"?S.playersA:S.playersB);return pl.length?pl[G.psy[k]%pl.length]:null}
   if(S.mode==="duo")return G.round%2===0?(S.p1||"Player 1"):(S.p2||"Player 2");
   const pl=names(S.coopPlayers);return pl.length?pl[G.round%pl.length]:null;
 }
-function whoLine(){const n=psychicName();return n?`${esc(n)}${S.mode==="teams"&&names(G.turn==="A"?S.playersA:S.playersB).length?` <span class="small">(${esc(tName(G.turn))})</span>`:""} is the psychic`:"Pick a new psychic"}
+function whoLine(){const n=psychicName();return n?`${esc(n)}${S.mode==="teams"&&names(G.turn==="A"?S.playersA:S.playersB).length?` <span class="small">(${esc(tName(G.turn))})</span>`:""} is the psychic`:S.mode==="teams"?`${esc(tName(G.turn))}: pick a psychic`:"Pick a new psychic"}
 function resolve(){
-  const pts=scoreFor(G.needle,G.target),r={pts};
+  const pts=scoreFor(G.needle,G.target),r={pts},h={card:G.card,clue:G.clue,pts,dist:Math.abs(G.needle-G.target)};
   if(S.mode==="teams"){
-    const k=G.turn,o=k==="A"?"B":"A";r.team=k;r.other=o;G.scores[k]+=pts;
-    if(G.bet){const right=G.target>G.needle;r.betCorrect=(G.bet==="right")===right;if(pts<4&&r.betCorrect){G.scores[o]+=1;r.steal=true}}
+    const k=G.turn,o=k==="A"?"B":"A";r.team=k;r.other=o;h.team=k;G.scores[k]+=pts;
+    if(G.bet){const right=G.target>G.needle;r.betCorrect=(G.bet==="right")===right;if(pts<4&&r.betCorrect){G.scores[o]+=1;r.steal=true;h.steal=true}}
     r.again=pts===4&&G.scores[k]<G.scores[o];
     G.psy[k]++;
     const a=G.scores.A,b=G.scores.B;
     if((a>=10||b>=10)&&a!==b){r.over=true;G.winner=a>b?"A":"B"}
     else{if((a>=10||b>=10)&&a===b)r.tie=true;if(!r.again)G.turn=o}
-  }else{
-    G.coop+=pts;G.left--;G.played++;if(pts===4){G.left++;G.bulls++;r.bonus=true}if(G.left<=0)r.over=true;
-  }
-  G.round++;G.res=r;
+  }else{G.coop+=pts;G.left--;G.played++;if(pts===4){G.left++;r.bonus=true}if(G.left<=0)r.over=true}
+  if(pts===4)G.bulls++;
+  G.hist.push(h);G.round++;G.res=r;
 }
 function rating(score,base){const p=score/(base*4);
   return p>=.7?["🧠✨","Total mind meld!"]:p>=.55?["📡","Same wavelength!"]:p>=.4?["📻","Good reception"]:p>=.25?["📶","Getting a signal"]:["🔇","Static on the line"]}
@@ -506,7 +347,8 @@ function vHome(){
   else people=`<div class="row2"><div><label class="f">Player 1</label><input type="text" data-set="p1" value="${esc(S.p1)}" maxlength="16"></div>
     <div><label class="f">Player 2</label><input type="text" data-set="p2" value="${esc(S.p2)}" maxlength="16"></div></div>
     <label class="f">Cards in the deck</label><div class="seg">${[7,10,13].map(n=>opt("cards",String(n),n,"cards",String(S.coopCards))).join("")}</div>`;
-  const toggles=Object.entries(DECKS).map(([k,d])=>`<button class="tg ${S.decks[k]?"on":""}" data-act="deck" data-k="${k}">${d.icon} ${esc(d.name)}<small>${d.list.length}</small></button>`).join("")+
+  const on=ORDER.filter(k=>S.decks[k]).reduce((n,k)=>n+DECKS[k].list.length,0)+(S.decks.custom?CUSTOM.length:0);
+  const toggles=ORDER.map(k=>{const d=DECKS[k];return`<button class="tg ${S.decks[k]?"on":""}" data-act="deck" data-k="${k}">${d.icon} ${esc(d.name)}<small>${d.list.length}</small></button>`}).join("")+
     `<button class="tg ${S.decks.custom?"on":""}" data-act="deck" data-k="custom">✏️ My cards<small>${CUSTOM.length}</small></button>`;
   const list=CUSTOM.map((c,i)=>`<li><span>${esc(c[0])} ↔ ${esc(c[1])}</span><button data-act="delcard" data-i="${i}">✕</button></li>`).join("");
   return`<h1 class="logo">Wave<span>length</span></h1>
@@ -515,9 +357,9 @@ function vHome(){
     ${opt("mode","teams","Teams","First to 10",S.mode)}${opt("mode","coop","Co-op","All vs. the deck",S.mode)}${opt("mode","duo","2-Player","Take turns",S.mode)}</div></div>
   <div class="panel"><h3>Play on</h3><div class="seg">
     ${opt("device","one","📱 One phone","Pass it around",S.device)}${opt("device","tv","📺 TV + phone","Psychic uses a code",S.device)}</div>
-    ${S.device==="tv"?`<p class="small" style="margin:10px 0 0">Run the game on the TV or laptop. Each round it shows a 4-letter code. The psychic opens this page on their phone, taps <b>I'm the psychic</b>, and types the code to see the target.</p>`:""}</div>
+    ${S.device==="tv"?`<p class="small" style="margin:10px 0 0">Run the game on the TV or laptop (turn the screen sideways for the big layout). Each round shows a 5-letter code. The psychic opens this page on their phone, taps <b>I'm the psychic</b>, and types the code to see the card and target.</p>`:""}</div>
   <div class="panel"><h3>${S.mode==="teams"?"Teams":"Players"}</h3>${people}</div>
-  <div class="panel"><h3>Card decks</h3><div class="toggles">${toggles}</div>
+  <div class="panel"><h3>Card decks <span class="small">· ${on} cards on</span></h3><div class="toggles">${toggles}</div>
     <details id="cdet" ${customOpen?"open":""}><summary>✏️ Add your own cards</summary>
       <div class="addrow"><input type="text" id="cl" placeholder="Left end" maxlength="28"><input type="text" id="cr" placeholder="Right end" maxlength="28"><button data-act="addcard">Add</button></div>
       ${CUSTOM.length?`<ul class="clist">${list}</ul>`:`<p class="small">Saved on this device. Example: Cold ↔ Hot</p>`}
@@ -527,72 +369,72 @@ function vHome(){
   <button class="btn" data-act="start">Start game</button>
   <button class="btn ghost" data-act="psychic">📱 I'm the psychic (enter TV code)</button>
   <button class="btn ghost" data-act="rules">How to play</button>
-  <footer><a href="../">‹ Back to Game Night</a></footer>`;
+  <footer><p>📲 Make it an app: on iPhone tap Share → <b>Add to Home Screen</b>. On Android tap ⋮ → <b>Add to Home screen</b>.</p><a href="../">‹ Back to Game Night</a></footer>`;
 }
 function vRules(){
   return`<div class="top"><button class="homeb" data-act="home">‹ Back</button></div><h2>How to play</h2>
   <div class="rules">
   <h3>The idea</h3><p>Each card has two opposite ends, like <b>Freezing ↔ Scorching</b>. A hidden target sits somewhere on the dial. The psychic sees it and gives <b>one clue</b> that lands at that spot on the scale. (Target near Freezing? Maybe "Penguin." Halfway? Maybe "Room-temp soda.")</p>
-  <h3>A turn</h3><ol><li>The psychic peeks at the target while everyone else looks away, then hides it.</li>
+  <h3>A turn</h3><ol><li>Everyone else looks away. The psychic <b>holds</b> the peek button to see the target. Let go and it hides again.</li>
   <li>The psychic says the clue (no gestures, no numbers, no hints about where it is).</li>
   <li>The team talks it over and drags the red needle.</li><li>Reveal! Points: <b>4</b> in the center band, <b>3</b> next to it, <b>2</b> on the edges.</li></ol>
   <h3>Teams</h3><p>After a team locks in, the other team calls whether the target is <b>left or right</b> of the needle, for 1 point. A bullseye (4) blocks that point. If a team hits a bullseye and is still behind, they go again. First to 10 wins.</p>
   <h3>Co-op & 2-Player</h3><p>Everyone's on the same side. Play through the deck and score as much as you can. A bullseye earns a bonus card.</p>
-  <h3>TV + phone</h3><p>The game runs on the big screen. Each round it shows a code. The psychic opens this page on their phone, taps <b>I'm the psychic</b> and types the code to see the target privately.</p>
+  <h3>TV + phone</h3><p>The game runs on the big screen. Each round it shows a code. The psychic opens this page on their phone, taps <b>I'm the psychic</b> and types the code to see the card and hold-to-peek at the target.</p>
   </div><button class="btn" data-act="home">Got it</button>`;
 }
 function vPsychic(){
   if(!psy.show)return`<div class="top"><button class="homeb" data-act="home">‹ Back</button></div>
-    <h2>Psychic phone</h2><p class="hint">Type the 4-letter code shown on the TV.</p>
-    <input type="text" class="codein" id="codein" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(psy.code)}">
+    <h2>Psychic phone</h2><p class="hint">Type the 5-letter code shown on the TV.</p>
+    <input type="text" class="codein" id="codein" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(psy.code)}">
     <div class="err" style="margin-top:8px">${esc(err)}</div>
-    <button class="btn" data-act="psyshow">👀 Show me the target</button>
-    <p class="small" style="text-align:center">Only the psychic should look!</p>`;
-  after=()=>{const c=coverEl();if(c){c.classList.add("open");SFX.whoosh()}};
+    <button class="btn" data-act="psyshow">Open my card</button>`;
+  const r=psy.res;
   return`<div class="top"><button class="homeb" data-act="psyhide">‹ New code</button></div>
-    <div class="who">Code ${esc(psy.code)}</div><p class="hint">The <b>left</b> and <b>right</b> ends match the card on the TV.</p>
-    ${dial({target:targetFromCode(psy.code)})}
-    <button class="btn" data-act="psyhide">🙈 Hide it</button>`;
+    <div class="stage"><div class="hd"><div class="who">Code ${esc(psy.code)}</div><p class="hint">Only you look! Hold the button to see the target.</p>
+    ${r.card?specHTML(r.card,"psy"+psy.code):`<div class="tvcard">✏️ It's a custom card. Read it on the TV.</div>`}</div>
+    <div class="dl">${dial({target:r.target})}</div>
+    <div class="bt"><button class="btn hold" data-hold>👀 Hold to peek</button><button class="btn ghost" data-act="psyhide">Done: enter the next code</button></div></div>`;
 }
+function scoresHTML(bump){const D=G.disp;
+  return S.mode==="teams"
+    ?["A","B"].map(k=>`<div class="sc ${G.turn===k&&G.phase!=="over"&&G.phase!=="reveal"?"turn":""}"><span>${esc(tName(k))}</span><b class="${bump&&bump.includes(k)?"bump":""}">${D[k]}</b></div>`).join("")
+    :`<div class="sc"><span>Score</span><b class="${bump?"bump":""}">${D.coop}</b></div><div class="sc"><span>Cards left</span><b>${Math.max(0,D.left)}</b></div>`}
 function topBar(){
-  const sc=S.mode==="teams"
-    ?["A","B"].map(k=>`<div class="sc ${G.turn===k&&G.phase!=="over"?"turn":""}"><span>${esc(tName(k))}</span><b>${G.scores[k]}</b></div>`).join("")
-    :`<div class="sc"><span>Score</span><b>${G.coop}</b></div><div class="sc"><span>Cards left</span><b>${Math.max(0,G.left)}</b></div>`;
-  return`<div class="top"><button class="homeb ${G.quit?"armed":""}" data-act="quit">${G.quit?"Tap again to quit":"⌂"}</button><div class="scores">${sc}</div></div>`;
+  const fs=document.fullscreenEnabled?`<button class="homeb" data-act="fs" title="Fullscreen">⛶</button>`:"";
+  return`<div class="top"><button class="homeb ${G.quit?"armed":""}" data-act="quit">${G.quit?"Tap again to quit":"⌂"}</button>${fs}<div class="scores" id="scores">${scoresHTML()}</div></div>`;
 }
 function vGame(){
-  const p=G.phase,card=specHTML(G.card);let h=topBar();
+  const p=G.phase,card=specHTML(G.card,G.seq);let hd="",dl="",bt="";
   const teamLbl=S.mode==="teams"?esc(tName(G.turn)):"Team";
   if(p==="card"&&S.device==="tv"){
-    h+=`<div class="who">${whoLine()}</div><div class="code">${G.code}</div>
-      <p class="hint">Psychic: open this page on your phone, tap <b>I'm the psychic</b> and enter the code.</p>${card}${dial({})}
-      <div class="row2"><button class="btn ghost" data-act="swap">🔄 New card</button><button class="btn ghost" data-act="newcode">🔢 New code</button></div>
+    hd=`<div class="who">${whoLine()}</div><div class="code">${G.code}</div>
+      <p class="hint">Psychic: open this page on your phone, tap <b>I'm the psychic</b> and enter the code.</p>${card}`;
+    dl=dial({});
+    bt=`<div class="row2"><button class="btn ghost" data-act="swap">🔄 New card</button><button class="btn ghost" data-act="newcode">🎯 New target</button></div>
       <button class="btn" data-act="toguess">Psychic has a clue →</button>`;
   }else if(p==="card"){
-    h+=`<div class="who">${whoLine()}</div><p class="hint">Hand the phone to the psychic. <b>Everyone else, look away!</b></p>${card}${dial({})}
-      <div class="row2"><button class="btn ghost" data-act="swap">🔄 New card</button><button class="btn" data-act="peek">👀 Peek</button></div>`;
-  }else if(p==="peek"){
-    after=()=>{const c=coverEl();if(c){c.classList.add("open");SFX.whoosh()}};
-    h+=`<div class="who">Psychic only! 🤫</div><p class="hint">Remember where the target is, then hide it.</p>${card}${dial({target:G.target})}
-      <button class="btn" data-act="hide">🙈 Hide it</button>`;
+    hd=`<div class="who">${whoLine()}</div><p class="hint">Hand over the phone. <b>Everyone else, look away!</b></p>${card}`;
+    dl=dial({target:G.target});
+    bt=`<button class="btn hold" data-hold>👀 Hold to peek</button>
+      <div class="row2"><button class="btn ghost" data-act="swap">🔄 New card</button><button class="btn ${G.peeked?"":"hidden"}" id="afterpeek" data-act="hide">Got my clue →</button></div>`;
   }else if(p==="clue"){
-    after=()=>{const c=coverEl();if(c){c.classList.remove("open");SFX.whoosh()}};
-    h+=`<div class="who">Think of your clue</div><p class="hint">Say it out loud, or type it so the team can see it.</p>
-      <input type="text" data-g="clue" placeholder="Clue (optional)" maxlength="40" value="${esc(G.clue)}">${card}${dial({target:G.target,open:true})}
-      <button class="btn" data-act="toguess">Hand it to the team →</button>`;
+    hd=`<div class="who">Your clue</div><p class="hint">Say it out loud, or type it so the team can see it.</p>
+      <input type="text" data-g="clue" placeholder="Clue (optional)" maxlength="40" value="${esc(G.clue)}">${card}`;
+    dl=dial({target:G.target});
+    bt=`<button class="btn" data-act="toguess">Hand it to the team →</button>`;
   }else if(p==="guess"){
-    h+=`<div class="who">${teamLbl} guesses</div>${G.clue?`<div class="clue"><small>THE CLUE</small>${esc(G.clue)}</div>`:""}
-      <p class="hint">Drag the red needle to where you think the target is.</p>${card}${dial({needle:G.needle,needleOn:true,live:true})}
-      <div class="fine"><button data-act="nudge" data-d="-5">«</button><button data-act="nudge" data-d="-1">‹</button><button data-act="nudge" data-d="1">›</button><button data-act="nudge" data-d="5">»</button></div>
-      <button class="btn" data-act="lock">🔒 Lock it in</button>`;
+    hd=`<div class="who">${teamLbl} guesses</div>${G.clue?`<div class="clue"><small>THE CLUE</small>${esc(G.clue)}</div>`:""}
+      <p class="hint">Drag the red needle to where you think the target is.</p>${card}`;
+    dl=dial({needle:G.needle,needleOn:true,live:true})+`<div class="fine"><button data-act="nudge" data-d="-5">«</button><button data-act="nudge" data-d="-1">‹</button><button data-act="nudge" data-d="1">›</button><button data-act="nudge" data-d="5">»</button></div>`;
+    bt=`<button class="btn" data-act="lock">🔒 Lock it in</button>`;
   }else if(p==="bet"){
     const o=G.turn==="A"?"B":"A";
-    h+=`<div class="who">${esc(tName(o))}'s call</div><p class="hint">Is the target <b>left</b> or <b>right</b> of ${esc(tName(G.turn))}'s needle? Right call = 1 point.</p>
-      ${card}${dial({needle:G.needle,needleOn:true})}
-      <div class="row2"><button class="btn teal" data-act="bet" data-v="left">◀ Left</button><button class="btn coral" data-act="bet" data-v="right">Right ▶</button></div>`;
+    hd=`<div class="who">${esc(tName(o))}'s call</div><p class="hint">Is the target <b>left</b> or <b>right</b> of ${esc(tName(G.turn))}'s needle? Right call = 1 point.</p>${card}`;
+    dl=dial({needle:G.needle,needleOn:true});
+    bt=`<div class="row2"><button class="btn teal" data-act="bet" data-v="left">◀ Left</button><button class="btn coral" data-act="bet" data-v="right">Right ▶</button></div>`;
   }else if(p==="reveal"){
-    const r=G.res;
-    const lbl={4:"BULLSEYE!",3:"So close!",2:"On the board",0:"Way off!"}[r.pts];
+    const r=G.res,lbl={4:"BULLSEYE!",3:"So close!",2:"On the board",0:"Way off!"}[r.pts];
     let lines="";
     if(S.mode==="teams"){
       if(G.bet){if(r.pts===4)lines+=`<div class="line">Bullseye blocks ${esc(tName(r.other))}'s call</div>`;
@@ -600,61 +442,74 @@ function vGame(){
       if(r.again&&!r.over)lines+=`<div class="line good">${esc(tName(r.team))} is still behind, so they go again!</div>`;
       if(r.tie)lines+=`<div class="line">Tied at the top! Next score wins.</div>`;
     }else if(r.bonus)lines+=`<div class="line good">Bullseye bonus: +1 card!</div>`;
-    h+=`${G.clue?`<div class="clue"><small>THE CLUE</small>${esc(G.clue)}</div>`:`<div class="who">The reveal...</div>`}${card}
-      ${dial({target:G.target,needle:G.needle,needleOn:true})}
-      <div class="result" id="res"></div>
-      <button class="btn hidden" id="nextb" data-act="next">${r.over?"See final score 🏁":"Next round →"}</button>`;
+    hd=`${G.clue?`<div class="clue"><small>THE CLUE</small>${esc(G.clue)}</div>`:`<div class="who">The reveal...</div>`}${card}`;
+    dl=dial({target:G.target,needle:G.needle,needleOn:true});
+    bt=`<div class="result" id="res"></div><button class="btn hidden" id="nextb" data-act="next">${r.over?"See final score 🏁":"Next round →"}</button>`;
     after=()=>{
-      revealTimers.forEach(clearTimeout);revealTimers=[];SFX.drum();
-      revealTimers.push(setTimeout(()=>{const c=coverEl();if(c)c.classList.add("open");SFX.whoosh()},1150));
-      revealTimers.push(setTimeout(()=>{const el=document.getElementById("res"),nb=document.getElementById("nextb");if(!el)return;
-        el.innerHTML=`<div class="pts p${r.pts}">${r.pts?"+"+r.pts:"0"}</div><div class="lbl">${lbl}</div>${lines}`;
-        if(nb)nb.classList.remove("hidden");if(r.pts)SFX.chime(r.pts);else SFX.buzz()},2250));
+      SFX.drum();
+      timers.push(setTimeout(()=>{const c=document.getElementById("cover");if(c)c.classList.add("open");SFX.whoosh()},1150));
+      timers.push(setTimeout(()=>{const el=document.getElementById("res"),nb=document.getElementById("nextb"),svg=document.querySelector("svg.dial");if(!el)return;
+        el.innerHTML=`<div class="pts p${r.pts}">${r.pts?"+"+r.pts:"0"}</div><div class="lbl">${lbl}</div><div class="close">${closeText(G.needle,G.target)}</div>${lines}`;
+        if(nb)nb.classList.remove("hidden");
+        if(r.pts===4){SFX.chime(4);confetti(170);if(svg)svg.classList.add("bull")}else if(r.pts){SFX.chime(r.pts)}else{SFX.buzz();if(svg)svg.classList.add("shake")}
+        const before=G.disp;syncDisp();const bump=S.mode==="teams"?["A","B"].filter(k=>G.disp[k]!==before[k]):(G.disp.coop!==before.coop);
+        const sc=document.getElementById("scores");if(sc)sc.innerHTML=scoresHTML(bump)},2250));
     };
   }else if(p==="over"){
-    after=()=>SFX.win();
+    after=()=>{SFX.win();confetti(220)};
+    const H=G.hist,best=H.length?H.reduce((a,b)=>b.dist<a.dist?b:a):null;
     if(S.mode==="teams"){
-      h+=`<div class="final"><div class="emo">🏆</div><h2>${esc(tName(G.winner))} wins!</h2>
-        <div class="big">${G.scores.A} – ${G.scores.B}</div><p class="hint">${esc(tName("A"))} vs. ${esc(tName("B"))}</p></div>`;
+      hd=`<div class="final"><div class="emo">🏆</div><h2>${esc(tName(G.winner))} wins!</h2><div class="big">${G.scores.A} – ${G.scores.B}</div>
+        <p class="hint">${esc(tName("A"))} vs. ${esc(tName("B"))}</p></div>`;
     }else{
       const [e,t]=rating(G.coop,G.base);
-      h+=`<div class="final"><div class="emo">${e}</div><h2>${t}</h2><div class="big">${G.coop}</div>
-        <p class="hint">points from ${G.played} cards${G.bulls?` · ${G.bulls} bullseye${G.bulls>1?"s":""}`:""}</p></div>`;
+      hd=`<div class="final"><div class="emo">${e}</div><h2>${t}</h2><div class="big">${G.coop}</div><p class="hint">points from ${G.played} cards</p></div>`;
     }
-    h+=`<button class="btn" data-act="again">Play again</button><button class="btn ghost" data-act="home">Change settings</button>`;
+    const steals=H.filter(h=>h.steal).length;
+    hd+=`<div class="hl"><div><b>${G.bulls}</b>bullseye${G.bulls===1?"":"s"}</div><div><b>${H.length}</b>cards played</div>
+      ${S.mode==="teams"?`<div class="wide"><b>${steals}</b>left/right steal${steals===1?"":"s"}</div>`:""}
+      ${best?`<div class="wide">🎯 Closest guess<b>${best.clue?"“"+esc(best.clue)+"”":esc(best.card.l)+" ↔ "+esc(best.card.r)}</b><span class="small">${fmtDeg(best.dist)} off${S.mode==="teams"?" · "+esc(tName(best.team)):""}</span></div>`:""}</div>`;
+    dl=`<h2 style="font-size:24px">Highlight reel</h2><ul class="recap">${H.map(h=>`<li><span class="hb p${h.pts}">${h.pts}</span><div>
+      <b>${esc(h.card.l)} ↔ ${esc(h.card.r)}</b>${h.clue?`<div>“${esc(h.clue)}”</div>`:""}
+      <div class="small">${fmtDeg(h.dist)} off${S.mode==="teams"?" · "+esc(tName(h.team))+(h.steal?" · stolen point":""):""}</div></div></li>`).join("")}</ul>`;
+    bt=`<button class="btn" data-act="again">Play again</button><button class="btn ghost" data-act="home">Change settings</button>`;
   }
-  return h;
+  return topBar()+`<div class="stage"><div class="hd">${hd}</div><div class="dl">${dl}</div><div class="bt">${bt}</div></div>`;
 }
 const VIEWS={home:vHome,rules:vRules,psy:vPsychic,game:vGame};
 
 /* ================= RENDER / EVENTS ================= */
 const app=document.getElementById("app");
-function render(){after=null;app.innerHTML=VIEWS[screen]();bindDial();if(after){const f=after;after=null;requestAnimationFrame(()=>setTimeout(f,40))}}
-function go(s){screen=s;revealTimers.forEach(clearTimeout);revealTimers=[];render();window.scrollTo(0,0)}
-function setPhase(p){G.phase=p;G.quit=false;render();window.scrollTo(0,0)}
+function render(){after=null;app.innerHTML=VIEWS[screen]();bindDial();bindHold();if(after){const f=after;after=null;requestAnimationFrame(()=>setTimeout(f,40))}}
+function clearT(){timers.forEach(clearTimeout);timers=[]}
+function go(s){screen=s;clearT();render();window.scrollTo(0,0)}
+function setPhase(p){clearT();G.phase=p;G.quit=false;if(p!=="reveal")syncDisp();render();window.scrollTo(0,0)}
+const keepOpen=()=>{customOpen=!!(document.getElementById("cdet")||{}).open};
 const ACT={
-  mode:b=>{S.mode=b.dataset.v;if(S.mode==="duo"&&S.coopCards<7)S.coopCards=7;save();render()},
-  device:b=>{S.device=b.dataset.v;save();render()},
-  cards:b=>{S.coopCards=+b.dataset.v;save();render()},
-  deck:b=>{const k=b.dataset.k;S.decks[k]=!S.decks[k];save();customOpen=!!document.getElementById("cdet")?.open;render()},
-  sound:()=>{S.sound=!S.sound;save();customOpen=!!document.getElementById("cdet")?.open;render();SFX.tap()},
+  mode:b=>{S.mode=b.dataset.v;if(S.mode==="duo"&&S.coopCards<7)S.coopCards=7;save();keepOpen();render()},
+  device:b=>{S.device=b.dataset.v;save();keepOpen();render()},
+  cards:b=>{S.coopCards=+b.dataset.v;save();keepOpen();render()},
+  deck:b=>{const k=b.dataset.k;S.decks[k]=!S.decks[k];save();keepOpen();render()},
+  sound:()=>{S.sound=!S.sound;save();keepOpen();render();SFX.tap()},
   addcard:()=>{const l=document.getElementById("cl").value.trim(),r=document.getElementById("cr").value.trim();if(!l||!r)return;
-    CUSTOM.push([l,r]);store.set("wl_custom",CUSTOM);S.decks.custom=true;save();customOpen=true;render();document.getElementById("cl")?.focus()},
+    CUSTOM.push([l,r]);store.set("wl_custom",CUSTOM);S.decks.custom=true;save();customOpen=true;render();const i=document.getElementById("cl");if(i)i.focus()},
   delcard:b=>{CUSTOM.splice(+b.dataset.i,1);store.set("wl_custom",CUSTOM);customOpen=true;render()},
   start:()=>startGame(),
   rules:()=>go("rules"),
   home:()=>{err="";G=null;go("home")},
-  psychic:()=>{err="";psy={code:"",show:false};go("psy");setTimeout(()=>document.getElementById("codein")?.focus(),50)},
-  psyshow:()=>{const v=(document.getElementById("codein").value||"").toUpperCase().replace(/[^A-Z]/g,"");
-    if(v.length!==4){err="Codes are 4 letters.";psy.code=v;render();return}err="";psy={code:v,show:true};render()},
-  psyhide:()=>{psy={code:"",show:false};render();setTimeout(()=>document.getElementById("codein")?.focus(),50)},
-  quit:()=>{if(G.quit){G=null;go("home")}else{G.quit=true;render();setTimeout(()=>{if(G&&G.quit){G.quit=false;render()}},3000)}},
-  swap:()=>{drawCard();render()},
-  newcode:()=>{G.code=newCode();G.target=targetFromCode(G.code);render()},
-  peek:()=>setPhase("peek"),
+  fs:()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}},
+  psychic:()=>{err="";psy={code:"",show:false,res:null};wake();go("psy");setTimeout(()=>{const i=document.getElementById("codein");if(i)i.focus()},50)},
+  psyshow:()=>{const v=(document.getElementById("codein").value||"").toUpperCase().replace(/[^A-Z]/g,"");const r=decode(v);
+    if(!r){err=v.length!==5?"Codes are 5 letters.":"Hmm, that code doesn't look right. Check the TV.";psy.code=v;render();return}
+    err="";psy={code:v,show:true,res:r};render()},
+  psyhide:()=>{psy={code:"",show:false,res:null};err="";render();setTimeout(()=>{const i=document.getElementById("codein");if(i)i.focus()},50)},
+  quit:()=>{if(G.quit){G=null;go("home")}else{G.quit=true;const b=document.querySelector("[data-act=quit]");if(b){b.classList.add("armed");b.textContent="Tap again to quit"}
+    setTimeout(()=>{if(G&&G.quit){G.quit=false;const q=document.querySelector("[data-act=quit]");if(q){q.classList.remove("armed");q.textContent="⌂"}}},3000)}},
+  swap:()=>{drawCard();G.peeked=false;render()},
+  newcode:()=>{newSlot();render()},
   hide:()=>setPhase("clue"),
   toguess:()=>setPhase("guess"),
-  nudge:b=>{G.needle=Math.max(0,Math.min(100,G.needle+(+b.dataset.d)));SFX.tick();render()},
+  nudge:b=>{setNeedle(G.needle+(+b.dataset.d),true);SFX.tick()},
   lock:()=>{if(S.mode==="teams")setPhase("bet");else{resolve();setPhase("reveal")}},
   bet:b=>{G.bet=b.dataset.v;resolve();setPhase("reveal")},
   next:()=>{if(G.res&&G.res.over)setPhase("over");else{newRound();setPhase("card")}},
@@ -663,11 +518,13 @@ const ACT={
 app.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;ac();const k=b.dataset.act;
   if(k!=="nudge"&&k!=="sound")SFX.tap();if(ACT[k])ACT[k](b)});
 app.addEventListener("input",e=>{const t=e.target;if(t.dataset.set){S[t.dataset.set]=t.value;save()}if(t.dataset.g&&G)G[t.dataset.g]=t.value;
-  if(t.id==="codein"){const v=t.value.toUpperCase().replace(/[^A-Z]/g,"").slice(0,4);if(t.value!==v)t.value=v}});
+  if(t.id==="codein"){const v=t.value.toUpperCase().replace(/[^A-Z]/g,"").slice(0,5);if(t.value!==v)t.value=v}});
 app.addEventListener("keydown",e=>{if(e.key==="Enter"){if(e.target.id==="codein")ACT.psyshow();else if(e.target.id==="cl"||e.target.id==="cr")ACT.addcard()}});
 document.addEventListener("keydown",e=>{if(screen==="game"&&G&&G.phase==="guess"&&(e.key==="ArrowLeft"||e.key==="ArrowRight")&&e.target.tagName!=="INPUT"){
-  const d=(e.key==="ArrowLeft"?-1:1)*(e.shiftKey?5:1);G.needle=Math.max(0,Math.min(100,G.needle+d));SFX.tick();render();e.preventDefault()}});
+  setNeedle(G.needle+(e.key==="ArrowLeft"?-1:1)*(e.shiftKey?5:1),true);SFX.tick();e.preventDefault()}});
+window.__wl={get G(){return G},ACT,encode,decode,MASTER,setPhase,go};
 render();
+}
 </script>
 </body>
 </html>
