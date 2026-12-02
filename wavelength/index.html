@@ -113,6 +113,8 @@ svg.dial.bull .b4{animation:glow 0.5s ease-in-out 4 alternate}
 .line.good{color:#8ff0b0}.line.bad{color:#ffb3ab}
 @keyframes pop{from{transform:scale(.2);opacity:0}}
 .hidden{visibility:hidden}
+.mini{display:block;margin:4px auto 0;background:none;border:0;color:var(--muted);font:800 15px var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:10px}
+.moved{display:inline-block;background:rgba(244,194,74,.18);border:2px solid var(--gold);color:var(--cream);border-radius:12px;padding:6px 12px;font-weight:800;margin:4px 0 8px;animation:pop .4s cubic-bezier(.2,1.6,.4,1) both}
 .clist{list-style:none;margin:10px 0 0;padding:0;max-height:220px;overflow:auto}
 .clist li{display:flex;align-items:center;gap:8px;padding:7px 4px;border-top:1px solid rgba(255,255,255,.08);font-weight:700}
 .clist li span{flex:1}
@@ -310,7 +312,7 @@ function startGame(){
 function syncDisp(){G.disp={A:G.scores.A,B:G.scores.B,coop:G.coop,left:G.left}}
 function drawCard(){if(G.di>=G.deck.length){shuffle(G.deck);G.di=0}G.card=G.deck[G.di++];G.seq++;if(G.slot!=null)G.code=encode(G.card.id,G.slot)}
 function newSlot(){G.slot=Math.floor(Math.random()*1000);G.target=slotT(G.slot);G.code=encode(G.card.id,G.slot)}
-function newRound(){drawCard();newSlot();G.needle=50;G.clue="";G.bet=null;G.res=null;G.quit=false;G.peeked=false;G.phase="card"}
+function newRound(){drawCard();newSlot();G.needle=50;G.clue="";G.bet=null;G.res=null;G.quit=false;G.peeked=false;G.moved=false;G.phase="card"}
 function psychicName(){
   if(S.mode==="teams"){const k=G.turn,pl=names(k==="A"?S.playersA:S.playersB);return pl.length?pl[G.psy[k]%pl.length]:null}
   if(S.mode==="duo")return G.round%2===0?(S.p1||"Player 1"):(S.p2||"Player 2");
@@ -409,25 +411,25 @@ function vGame(){
   const teamLbl=S.mode==="teams"?esc(tName(G.turn)):"Team";
   if(p==="card"&&S.device==="tv"){
     hd=`<div class="who">${whoLine()}</div><div class="code">${G.code}</div>
-      <p class="hint">Psychic: open this page on your phone, tap <b>I'm the psychic</b> and enter the code.</p>${card}`;
+      ${G.moved?`<p class="hint"><span class="moved">🔀 Target moved! Psychic, enter the new code.</span></p>`:`<p class="hint">Psychic: open this page on your phone, tap <b>I'm the psychic</b> and enter the code.</p>`}${card}`;
     dl=dial({});
-    bt=`<div class="row2"><button class="btn ghost" data-act="swap">🔄 New card</button><button class="btn ghost" data-act="newcode">🎯 New target</button></div>
+    bt=`<div class="row2"><button class="btn ghost" data-act="swap">🔄 New card</button><button class="btn ghost" data-act="newcode">🔀 Move target</button></div>
       <button class="btn" data-act="toguess">Psychic has a clue →</button>`;
   }else if(p==="card"){
-    hd=`<div class="who">${whoLine()}</div><p class="hint">Hand over the phone. <b>Everyone else, look away!</b></p>${card}`;
+    hd=`<div class="who">${whoLine()}</div>${G.moved?`<p class="hint"><span class="moved">🔀 Target moved! Psychic, peek again.</span></p>`:`<p class="hint">Hand over the phone. <b>Everyone else, look away!</b></p>`}${card}`;
     dl=dial({target:G.target});
     bt=`<button class="btn hold" data-hold>👀 Hold to peek</button>
-      <div class="row2"><button class="btn ghost" data-act="swap">🔄 New card</button><button class="btn ${G.peeked?"":"hidden"}" id="afterpeek" data-act="hide">Got my clue →</button></div>`;
+      <div class="row2"><button class="btn ghost" data-act="swap">🔄 New card</button><button class="btn ${G.peeked?"":"hidden"}" id="afterpeek" data-act="hide">Got my clue →</button></div><button class="mini" data-act="move">🔀 Someone saw it? Move the target</button>`;
   }else if(p==="clue"){
     hd=`<div class="who">Your clue</div><p class="hint">Say it out loud, or type it so the team can see it.</p>
       <input type="text" data-g="clue" placeholder="Clue (optional)" maxlength="40" value="${esc(G.clue)}">${card}`;
     dl=dial({target:G.target});
-    bt=`<button class="btn" data-act="toguess">Hand it to the team →</button>`;
+    bt=`<button class="btn" data-act="toguess">Hand it to the team →</button><button class="mini" data-act="move">🔀 Someone saw it? Move the target</button>`;
   }else if(p==="guess"){
     hd=`<div class="who">${teamLbl} guesses</div>${G.clue?`<div class="clue"><small>THE CLUE</small>${esc(G.clue)}</div>`:""}
       <p class="hint">Drag the red needle to where you think the target is.</p>${card}`;
     dl=dial({needle:G.needle,needleOn:true,live:true})+`<div class="fine"><button data-act="nudge" data-d="-5">«</button><button data-act="nudge" data-d="-1">‹</button><button data-act="nudge" data-d="1">›</button><button data-act="nudge" data-d="5">»</button></div>`;
-    bt=`<button class="btn" data-act="lock">🔒 Lock it in</button>`;
+    bt=`<button class="btn" data-act="lock">🔒 Lock it in</button><button class="mini" data-act="move">🔀 Someone saw it? Move the target</button>`;
   }else if(p==="bet"){
     const o=G.turn==="A"?"B":"A";
     hd=`<div class="who">${esc(tName(o))}'s call</div><p class="hint">Is the target <b>left</b> or <b>right</b> of ${esc(tName(G.turn))}'s needle? Right call = 1 point.</p>${card}`;
@@ -506,9 +508,10 @@ const ACT={
   quit:()=>{if(G.quit){G=null;go("home")}else{G.quit=true;const b=document.querySelector("[data-act=quit]");if(b){b.classList.add("armed");b.textContent="Tap again to quit"}
     setTimeout(()=>{if(G&&G.quit){G.quit=false;const q=document.querySelector("[data-act=quit]");if(q){q.classList.remove("armed");q.textContent="⌂"}}},3000)}},
   swap:()=>{drawCard();G.peeked=false;render()},
-  newcode:()=>{newSlot();render()},
-  hide:()=>setPhase("clue"),
-  toguess:()=>setPhase("guess"),
+  newcode:()=>{newSlot();G.moved=true;SFX.whoosh();render()},
+  move:()=>{newSlot();G.peeked=false;G.clue="";G.needle=50;G.moved=true;SFX.whoosh();setPhase("card")},
+  hide:()=>{G.moved=false;setPhase("clue")},
+  toguess:()=>{G.moved=false;setPhase("guess")},
   nudge:b=>{setNeedle(G.needle+(+b.dataset.d),true);SFX.tick()},
   lock:()=>{if(S.mode==="teams")setPhase("bet");else{resolve();setPhase("reveal")}},
   bet:b=>{G.bet=b.dataset.v;resolve();setPhase("reveal")},
