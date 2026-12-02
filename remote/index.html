@@ -32,7 +32,8 @@ input:focus{border-color:var(--gold)}
 .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #a77a12}
 .btn.ghost{background:rgba(0,0,0,.2);color:var(--cream);border:2px solid rgba(255,255,255,.22);box-shadow:none;font-size:18px}
 .btn:disabled{opacity:.4}
-.top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.top{display:flex;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.top .lnk{white-space:nowrap}
 .pill{background:rgba(88,224,138,.16);border:1px solid var(--green);color:#bff5d2;border-radius:999px;padding:5px 11px;font-weight:800;font-size:13px}
 .pill.off{background:rgba(255,107,94,.16);border-color:var(--coral);color:#ffc9c2}
 .sp{flex:1}
@@ -80,6 +81,16 @@ select{padding:12px;border-radius:12px;border:2px solid rgba(255,255,255,.18);ba
 .me{background:rgba(244,194,74,.16);border:1px solid var(--gold);border-radius:999px;padding:5px 11px;font-weight:800;font-size:13px}
 .wait{text-align:center;font:400 20px/1.2 var(--display);color:var(--muted);background:rgba(0,0,0,.25);border-radius:14px;padding:12px;margin:8px 0}
 .tg2{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.csec{margin:6px 0 10px}.csh{font:800 12px var(--body);color:var(--gold);text-transform:uppercase;letter-spacing:.08em;margin:8px 0 4px}
+.cb{display:inline-block;margin:3px 3px 3px 0;border:2px solid rgba(255,255,255,.2);background:rgba(0,0,0,.25);color:var(--cream);border-radius:999px;padding:8px 12px;font:800 14px/1.2 var(--body);cursor:pointer;text-align:left}
+.cb.on{border-color:var(--gold);background:rgba(244,194,74,.22)}.cb:disabled{opacity:.4}
+.cl{display:block;font:800 13px var(--body);color:var(--muted);margin:8px 0}.cl input,.cl textarea,.cl select{margin-top:4px;width:100%}
+.cl input[type=checkbox]{width:auto}
+textarea{width:100%;min-height:84px;padding:10px;border-radius:12px;border:2px solid rgba(255,255,255,.18);background:rgba(0,0,0,.3);color:var(--cream);font:700 16px/1.4 var(--body)}
+details.host{border-color:rgba(244,194,74,.5)}details.host summary{cursor:pointer;font:400 19px var(--display);color:var(--gold);list-style:none}
+details.host summary::-webkit-details-marker{display:none}
+.tagb{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:var(--cream);border-radius:999px;padding:5px 10px;font:800 12px var(--body);cursor:pointer}
+.xb{background:none;border:0;color:#ffb3ab;font:800 16px var(--body);cursor:pointer}
 footer{text-align:center;color:var(--muted);font-size:13px;margin-top:22px}footer a{color:var(--gold)}
 </style>
 </head>
@@ -94,7 +105,7 @@ const PEER_OPTS=PH?{host:PH.split(":")[0],port:+PH.split(":")[1],path:"/",secure
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let state="join",err="",peer=null,conn=null,S=null,code=(qs.get("c")||store.get("gnr_code","")).toUpperCase().replace(/[^A-Z]/g,"").slice(0,4),name=store.get("gnr_name","");
-let holding=false,dragging=false,lastNeedle=-1,typing=false,localSel=null;
+let holding=false,dragging=false,lastNeedle=-1,typing=false,localSel=null,ctlOpen=false,ctlTimer=null;
 function load(src){return new Promise((res,rej)=>{if(window.Peer)return res();const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 let WL=null;async function wake(){try{if("wakeLock" in navigator&&!WL){WL=await navigator.wakeLock.request("screen");WL.addEventListener("release",()=>{WL=null})}}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&state==="live")wake()});
@@ -125,7 +136,9 @@ async function join(){
 function dial(kind){if(!peer||peer.destroyed)return;target=kind;const old=conn;
   const c=peer.connect((kind==="tv"?"gntv-":"gnr-")+code.toLowerCase(),{reliable:true,metadata:{name}});conn=c;try{if(old&&old!==c)old.close()}catch(e){}
   c.on("open",()=>{if(conn!==c)return;switchUntil=0;clearTimeout(failTimer);state=kind==="tv"?"tvhome":"live";wake();render()});
-  c.on("data",d=>{if(conn!==c)return;if(d&&d.tvhome){TVH=d;state="tvhome";render();return}S=d;if(state!=="live"){state="live";render();return}if(!typing&&!dragging&&!holding)render()});
+  c.on("data",d=>{if(conn!==c)return;
+    if(d&&d.going){if(d.going==="none"){state="done";err=(d.name||"The game")+" is opening on the TV. It doesn't have a phone remote.";render()}else if(state!=="switching")switchTo(d.going==="tv"?"tv":"game",d.going==="tv"?"The TV is going back to the game menu...":"Opening "+(d.name||"the game")+" on the TV...");return}
+    if(d&&d.tvhome){TVH=d;state="tvhome";render();return}S=d;if(state!=="live"){state="live";render();return}if(!typing&&!dragging&&!holding)render()});
   c.on("close",()=>{if(conn!==c)return;if(switchUntil>Date.now()){setTimeout(()=>dial(target),1500);return}if(state==="live"||state==="tvhome"){state="lost";render()}});
 }
 function switchTo(kind,msg){switchUntil=Date.now()+30000;target=kind;S=null;state="switching";err=msg||"";render();
@@ -207,7 +220,30 @@ function lobbyView(s){const L=s.lobby||{players:[]},me=s.me||{};
   if(L.roles)h+=`<div class="box"><h3>Your role</h3><div class="tg2">${L.roles.map(r=>`<button class="btn ${me.role===r?"":"ghost"}" data-role="${esc(r)}">${r==="Spymaster"?"🔑 ":"🕵️ "}${esc(r)}</button>`).join("")}</div></div>`;
   h+=`<button class="btn" data-ready style="${me.ready?"background:#58e08a;box-shadow:0 5px 0 #2a9a55":""}">${me.ready?"✅ Ready! (tap to undo)":"👍 I'm ready"}</button>`;
   h+=`<div class="box"><h3>Players (${L.players.length})</h3>${L.players.map(p=>`<div class="lrow"><span>${p.phone?(p.ready?"✅":"⏳"):"🙋"}</span><b>${esc(p.name)}</b><span class="small">${[p.team,p.role].filter(Boolean).map(esc).join(" · ")}</span></div>`).join("")}</div>
-  <p class="hint">The host starts the game from the TV.</p>`;return h}
+  <p class="hint">${s.isHost?"":"👑 "+esc(s.hostName||"The host")+" starts the game."}</p>`;
+  if(s.isHost)h=hostLobby(s)+h+hostBlock(s,false,"🛠 Game setup (on the TV)");
+  return h}
+function hostLobby(s){const L=s.lobby||{players:[]};
+  return`<div class="box host"><h3>👑 You're the host</h3>
+  <div class="tg2" style="margin-bottom:8px"><button class="btn ${s.mode==="open"?"":"ghost"}" data-lob="mode" data-v="open">🎮 Open</button><button class="btn ${s.mode==="lobby"?"":"ghost"}" data-lob="mode" data-v="lobby">👥 Lobby</button></div>
+  ${L.players.map(p=>`<div class="lrow"><span>${p.phone?(p.ready?"✅":"⏳"):"🙋"}</span><b>${p.host?"👑 ":""}${esc(p.name)}</b>
+   ${L.teams?`<button class="tagb" data-lob="team" data-name="${esc(p.name)}">${esc(p.team||"Team?")}</button>`:""}${L.roles?`<button class="tagb" data-lob="role" data-name="${esc(p.name)}">${esc(p.role||"Role?")}</button>`:""}
+   ${p.phone?"":`<button class="xb" data-lob="del" data-name="${esc(p.name)}">✕</button>`}</div>`).join("")}
+  <div class="cform" style="margin-top:8px;grid-template-columns:1fr auto"><input id="hadd" maxlength="20" placeholder="Add a player without a phone"><button class="btn ghost" style="margin:0" data-lob="add">Add</button></div>
+  <button class="btn" data-lob="start">▶ Start game · ${L.players.length} player${L.players.length===1?"":"s"}</button></div>`}
+function hostBlock(s,open,title){const others=(s.phones||[]).filter(n=>n!==(s.me&&s.me.name)&&n!==s.hostName);
+  return`<details class="box host" id="hostd" ${open||ctlOpen?"open":""}><summary>${esc(title||"👑 Host tools · TV controls")} ▾</summary>
+  <p class="small">Everything on the TV screen, from your phone. Changes show on the TV right away.</p>${ctlHTML(s.ctl)}
+  ${s.mode==="lobby"&&s.started?`<button class="btn ghost" data-lob="relobby">↩ Back to the lobby</button>`:""}${s.mode==="open"?`<button class="btn ghost" data-lob="mode" data-v="lobby">👥 Switch to Lobby mode</button>`:""}
+  ${others.length?`<div class="csh">Hand off host</div>${others.map(n=>`<button class="cb" data-give="${esc(n)}">👑 Give host to ${esc(n)}</button>`).join("")}`:""}</details>`}
+function ctlHTML(list){if(!list||!list.length)return`<p class="small">No controls on the TV right now.</p>`;let h="",sec=null;
+  for(const c of list){if(c.sec!==sec){if(sec!==null)h+="</div>";sec=c.sec;h+=`<div class="csec">${sec?`<div class="csh">${esc(sec)}</div>`:""}`}
+    const sig=esc(c.k+"|"+c.t);
+    if(c.k==="b")h+=`<button class="cb ${c.on?"on":""}" data-ctl="${c.i}" data-sig="${sig}" ${c.dis?"disabled":""}>${esc(c.t)}</button>`;
+    else if(c.k==="s")h+=`<label class="cl">${esc(c.t)}<select data-ctls="${c.i}" data-sig="${sig}">${c.o.map(o=>`<option ${String(o)===String(c.v)?"selected":""}>${esc(o)}</option>`).join("")}</select></label>`;
+    else if(c.k==="c")h+=`<label class="cl"><input type="checkbox" data-ctlc="${c.i}" data-sig="${sig}" ${c.v?"checked":""}> ${esc(c.t)}</label>`;
+    else h+=`<label class="cl">${esc(c.t)}${c.k==="ta"?`<textarea data-ctli="${c.i}" data-sig="${sig}" placeholder="${esc(c.ph)}">${esc(c.v)}</textarea>`:`<input data-ctli="${c.i}" data-sig="${sig}" value="${esc(c.v)}" placeholder="${esc(c.ph)}">`}</label>`}
+  return h+(sec!==null?"</div>":"")}
 /* ---------- render ---------- */
 const app=document.getElementById("app");
 function render(){
@@ -222,19 +258,25 @@ function render(){
   if(state==="switching"){app.innerHTML=`<h1>📺 <span>Opening...</span></h1><p class="sub">${esc(err||"Switching the TV. Hang on a few seconds.")}</p><button class="btn ghost" data-leave>Cancel</button>`;return}
   if(state==="done"){app.innerHTML=`<h1>📺 <span>On the TV</span></h1><p class="sub">${esc(err)}</p><button class="btn ghost" data-leave>Done</button>`;return}
   if(state==="tvhome"){const G=(TVH&&TVH.games)||[];app.innerHTML=`<div class="top"><span class="pill">● ${esc(code)}</span><span class="me">🙋 ${esc(name)}</span><span class="sp"></span><button class="lnk" data-leave>Leave</button></div>
-    <h1 style="margin-top:10px">📺 <span>TV ready</span></h1><p class="sub">Pick a game to open on the TV.</p>
-    <div class="box"><h3>Phone remote style</h3><div class="row2"><button class="btn ${pickMode==="open"?"":"ghost"}" data-pm="open">🎮 Open</button><button class="btn ${pickMode==="lobby"?"":"ghost"}" data-pm="lobby">👥 Lobby</button></div>
-    <p class="small" style="margin:6px 0 0">${pickMode==="lobby"?"Everyone joins as a player, picks a team and taps Ready. Secrets only go to the right person.":"Any phone can tap anything and peek. Quick and casual."}</p></div>
-    ${G.map(g=>`<button class="btn ${g.noRemote?"ghost":""}" data-go="${esc(g.k)}">${esc(g.name)}${g.noRemote?" (no phone remote)":""}</button>`).join("")}`;return}
+    <h1 style="margin-top:10px">📺 <span>TV ready</span></h1><p class="sub">${TVH&&TVH.host&&String(TVH.you).toLowerCase()===String(TVH.host).toLowerCase()?"👑 You're the host. Pick a game to open on the TV.":"Pick a game to open on the TV."}</p>
+    ${TVH&&TVH.host&&String(TVH.you).toLowerCase()!==String(TVH.host).toLowerCase()?"":`<div class="box"><h3>Phone remote style</h3><div class="row2"><button class="btn ${pickMode==="open"?"":"ghost"}" data-pm="open">🎮 Open</button><button class="btn ${pickMode==="lobby"?"":"ghost"}" data-pm="lobby">👥 Lobby</button></div>
+    <p class="small" style="margin:6px 0 0">${pickMode==="lobby"?"Everyone joins as a player, picks a team and taps Ready. Secrets only go to the right person.":"Any phone can tap anything and peek. Quick and casual."}</p></div>`}
+    ${TVH&&TVH.host&&String(TVH.you).toLowerCase()!==String(TVH.host).toLowerCase()?`<div class="wait">⏳ Waiting for 👑 ${esc(TVH.host)} to pick a game</div><button class="btn ghost" data-claim>👑 ${esc(TVH.host)} isn't here? Become host</button>`
+      :G.map(g=>`<button class="btn ${g.noRemote?"ghost":""}" data-go="${esc(g.k)}">${esc(g.name)}${g.noRemote?" (no phone remote)":""}</button>`).join("")}`;return}
   if(state==="lost"){app.innerHTML=`<h1>📱 Remote</h1><p class="err">Lost the connection to the TV.</p><button class="btn" data-rejoin>Reconnect</button><button class="btn ghost" data-leave>New code</button>`;return}
-  const s=S||{};let h=`<div class="top"><span class="pill">● ${esc(s.code||code)}</span>${s.mode==="lobby"&&s.me?`<span class="me">🙋 ${esc(s.me.name)}${s.me.team?" · "+esc(s.me.team):""}${s.me.role?" · "+esc(s.me.role):""}</span>`:""}<span class="sp"></span><button class="lnk" data-tvhome>📺 Switch game</button><button class="lnk" data-leave>Leave</button></div><div class="game">${esc(s.game||"Connected")}</div>`;
-  if(s.mode==="lobby"&&!s.started){app.innerHTML=h+lobbyView(s);return}
+  const s=S||{};let h=`<div class="top"><span class="pill">● ${esc(s.code||code)}</span>${s.isHost?`<span class="me">👑 Host</span>`:""}${s.mode==="lobby"&&s.me?`<span class="me">🙋 ${esc(s.me.name)}${s.me.team?" · "+esc(s.me.team):""}${s.me.role?" · "+esc(s.me.role):""}</span>`:""}<span class="sp"></span><button class="lnk" data-tvhome>📺 Switch</button><button class="lnk" data-leave>Leave</button></div><div class="game">${esc(s.game||"Connected")}</div>`;
+  if(s.mode==="lobby"&&!s.started){const y=window.scrollY;app.innerHTML=h+lobbyView(s);window.scrollTo(0,y);bind();return}
   if(s.who)h+=`<div class="who">${esc(s.who)}</div>`;
   if(s.hint&&s.canAct!==false)h+=`<p class="hint">${esc(s.hint)}</p>`;
   if(s.wait&&(s.canAct===false||(s.canTap===false&&s.canClue===false)))h+=`<div class="wait">⏳ ${esc(s.wait)}</div>`;
   if(s.screen==="game"||s.screen==="reader"){try{h+=s.g==="wavelength"?wlWidgets():s.g==="hues"?hcWidgets():s.g==="codenames"?cnWidgets():s.g==="popcorn"?ppWidgets():""}catch(e){h+=`<p class="err">Couldn't show this screen.</p>`}}
   else if(!s.buttons||!s.buttons.length)h+=`<p class="hint">Waiting for the TV...</p>`;
+  const setupPhase=s.screen==="menu"||(s.g==="popcorn"&&!["reader","pass","result","solo"].includes(s.screen));
+  if(setupPhase&&!s.isHost&&s.hostName)h+=`<div class="wait">⏳ 👑 ${esc(s.hostName)} is setting up the game</div>`;
+  if(s.isHost&&setupPhase){h+=hostBlock(s,true);app.innerHTML=h;bind();return}
+  if(!s.hostOn&&s.hostName&&!s.isHost)h+=`<button class="btn ghost" data-claim>👑 ${esc(s.hostName)} left? Become host</button>`;
   if(s.buttons&&s.buttons.length)h+=`<div class="box"><h3>TV buttons</h3>${s.buttons.map(b=>`<button class="btn ${b.ghost?"ghost":""}" data-b="${b.i}" ${b.dis?"disabled":""}>${esc(b.t)}</button>`).join("")}</div>`;
+  if(s.isHost)h+=hostBlock(s,false);
   const y=window.scrollY;app.innerHTML=h;window.scrollTo(0,y);bind();
 }
 function bind(){
@@ -258,6 +300,12 @@ function bind(){
   [["wclue","clue"],["hclue","clue"]].forEach(([id])=>{const i=document.getElementById(id);if(!i)return;
     i.addEventListener("focus",()=>{typing=true});i.addEventListener("blur",()=>{setTimeout(()=>{typing=false;render()},400)});
     i.addEventListener("input",()=>send({t:"clue",v:i.value}))});
+  document.querySelectorAll("[data-ctli]").forEach(i=>{i.addEventListener("focus",()=>{typing=true});i.addEventListener("blur",()=>{clearTimeout(ctlTimer);send({t:"ctl",op:"set",i:+i.dataset.ctli,sig:i.dataset.sig,v:i.value});setTimeout(()=>{typing=false;render()},400)});
+    i.addEventListener("input",()=>{clearTimeout(ctlTimer);ctlTimer=setTimeout(()=>send({t:"ctl",op:"set",i:+i.dataset.ctli,sig:i.dataset.sig,v:i.value}),450)})});
+  document.querySelectorAll("[data-ctls]").forEach(i=>i.addEventListener("change",()=>{send({t:"ctl",op:"set",i:+i.dataset.ctls,sig:i.dataset.sig,v:i.value});buzz()}));
+  document.querySelectorAll("[data-ctlc]").forEach(i=>i.addEventListener("change",()=>{send({t:"ctl",op:"set",i:+i.dataset.ctlc,sig:i.dataset.sig,v:i.checked});buzz()}));
+  const hd=document.getElementById("hostd");if(hd)hd.addEventListener("toggle",()=>{ctlOpen=hd.open});
+  const ha=document.getElementById("hadd");if(ha){ha.addEventListener("focus",()=>{typing=true});ha.addEventListener("blur",()=>{setTimeout(()=>{typing=false},400)})}
   const cw=document.getElementById("cword");if(cw){cw.addEventListener("focus",()=>{typing=true});cw.addEventListener("blur",()=>{setTimeout(()=>{typing=false;render()},400)})}
 }
 app.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
@@ -274,6 +322,10 @@ app.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return
   if(t.dataset.cell){const[r,c]=t.dataset.cell.split(",").map(Number);localSel={r,c};send({t:"cell",r,c});buzz();render();return}
   if(t.dataset.tap!=null){send({t:"tap",i:+t.dataset.tap});buzz();return}
   if(t.dataset.side){side=t.dataset.side;render();return}
+  if(t.dataset.ctl!=null){send({t:"ctl",op:"click",i:+t.dataset.ctl,sig:t.dataset.sig});buzz();return}
+  if(t.dataset.lob){const op=t.dataset.lob;if(op==="add"){const v=(document.getElementById("hadd")||{}).value||"";if(!v.trim())return;send({t:"lob",op,name:v.trim()});document.getElementById("hadd").value="";typing=false}else send({t:"lob",op,name:t.dataset.name||"",v:t.dataset.v||""});buzz();return}
+  if(t.dataset.give){send({t:"givehost",to:t.dataset.give});buzz();return}
+  if(t.hasAttribute("data-claim")){send({t:"claimhost"});buzz();return}
   if(t.dataset.team!=null){send({t:"lobby",team:t.dataset.team});buzz();return}
   if(t.dataset.role!=null){send({t:"lobby",role:t.dataset.role});buzz();return}
   if(t.hasAttribute("data-ready")){send({t:"lobby",ready:!(S&&S.me&&S.me.ready)});buzz();return}
