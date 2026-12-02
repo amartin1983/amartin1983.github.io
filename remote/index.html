@@ -75,6 +75,11 @@ svg{display:block;width:100%;touch-action:none;user-select:none;-webkit-user-sel
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .cform{display:grid;grid-template-columns:1fr 80px;gap:8px}
 select{padding:12px;border-radius:12px;border:2px solid rgba(255,255,255,.18);background:rgba(0,0,0,.3);color:var(--cream);font:800 17px var(--body)}
+.lrow{display:flex;align-items:center;gap:8px;padding:7px 2px;border-top:1px solid rgba(255,255,255,.08)}.lrow b{flex:1}
+.small{font-size:13px;color:var(--muted);font-weight:700}
+.me{background:rgba(244,194,74,.16);border:1px solid var(--gold);border-radius:999px;padding:5px 11px;font-weight:800;font-size:13px}
+.wait{text-align:center;font:400 20px/1.2 var(--display);color:var(--muted);background:rgba(0,0,0,.25);border-radius:14px;padding:12px;margin:8px 0}
+.tg2{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
 footer{text-align:center;color:var(--muted);font-size:13px;margin-top:22px}footer a{color:var(--gold)}
 </style>
 </head>
@@ -132,8 +137,8 @@ function wlWidgets(){let h="";const ph=S.phase;
   if(S.card)h+=`<div class="spec"><div class="l">◀ ${esc(S.card[0])}</div><div class="r">${esc(S.card[1])} ▶</div></div>`;
   if(S.clue&&ph!=="clue")h+=`<div class="clue"><small>THE CLUE</small>${esc(S.clue)}</div>`;
   if((ph==="card"||ph==="clue")&&S.target!=null)h+=holdBox("Psychic only",dialSVG({target:S.target}));
-  if(ph==="clue")h+=`<div class="box"><h3>Psychic: type your clue (optional)</h3><input id="wclue" maxlength="40" value="${esc(S.clue)}" placeholder="Clue"></div>`;
-  if(ph==="guess")h+=`<div class="box"><h3>Drag the needle</h3>${dialSVG({needle:S.needle,needleOn:true})}<div class="row2" style="margin-top:6px"><button class="btn ghost" data-nudge="-1">‹ Left</button><button class="btn ghost" data-nudge="1">Right ›</button></div></div>`;
+  if(ph==="clue"&&S.target!=null)h+=`<div class="box"><h3>Psychic: type your clue (optional)</h3><input id="wclue" maxlength="40" value="${esc(S.clue)}" placeholder="Clue"></div>`;
+  if(ph==="guess")h+=S.canAct===false?`<div class="box">${dialSVG({needle:S.needle,needleOn:true}).replace('id="dial"',"")}</div>`:`<div class="box"><h3>Drag the needle</h3>${dialSVG({needle:S.needle,needleOn:true})}<div class="row2" style="margin-top:6px"><button class="btn ghost" data-nudge="-1">‹ Left</button><button class="btn ghost" data-nudge="1">Right ›</button></div></div>`;
   if(ph==="bet")h+=`<div class="box">${dialSVG({needle:S.needle,needleOn:true})}</div>`;
   if(ph==="reveal")h+=`<div class="box">${dialSVG({target:S.target,needle:S.needle,needleOn:true})}${S.result?`<div class="result" style="margin-top:8px">${esc(S.result)}</div>`:""}</div>`;
   return h}
@@ -146,15 +151,15 @@ function hcWidgets(){let h="";const cols=S.kids?15:30,rows=S.kids?8:16,ph=S.phas
     const sw=S.card.map((t,i)=>`<button data-pick="${i}" class="${S.pick===i?"on":""}" style="background:${hcColor(t.r,t.c,cols,rows)}"><small>${esc(S.names[i])}</small>${LET[t.r]}${t.c+1}</button>`).join("");
     h+=holdBox(`${esc(S.cg)}'s secret card`,`<div class="sw4">${sw}</div><p class="hint" style="margin:6px 0 0">${S.pick==null?"Tap the color you'll give clues for.":"✓ Picked. Remember it!"}</p>`,"👀 Cue giver: hold to see your card");
   }
-  if(ph==="clue1"||ph==="clue2")h+=`<div class="box"><h3>${ph==="clue1"?"Clue 1: ONE word":"Clue 2: TWO words"}</h3><input id="hclue" maxlength="30" value="${esc(S[ph])}" placeholder="Type the clue"></div>`;
-  if(ph!=="clue1"&&ph!=="clue2")h+=cl;
+  if((ph==="clue1"||ph==="clue2")&&S.card)h+=`<div class="box"><h3>${ph==="clue1"?"Clue 1: ONE word":"Clue 2: TWO words"}</h3><input id="hclue" maxlength="30" value="${esc(S[ph])}" placeholder="Type the clue"></div>`;
+  if((ph!=="clue1"&&ph!=="clue2")||!S.card)h+=cl;
   if(["place","ready","reveal","clue2"].includes(ph)){
-    const sel=ph==="place"?(localSel||S.sel):null;let cells="";
+    const mine=ph==="place"&&S.canAct!==false,sel=mine?(localSel||S.sel):null;let cells="";
     for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)cells+=`<i style="background:${hcColor(r,c,cols,rows)}"></i>`;
     const ov=S.cones.map(k=>`<div class="ov" style="left:${k.c/cols*100}%;top:${k.r/rows*100}%;width:${100/cols}%;height:${100/rows}%"><span class="cone" style="background:${k.col}"></span></div>`).join("")+
       (sel?`<div class="tf" style="left:${sel.c/cols*100}%;top:${sel.r/rows*100}%;width:${100/cols}%;height:${100/rows}%"></div>`:"")+
       (S.target?`<div class="tf" style="left:${(S.target.c-1)/cols*100}%;top:${(S.target.r-1)/rows*100}%;width:${300/cols}%;height:${300/rows}%"></div>`:"");
-    h+=`<div class="box">${ph==="place"?`<h3>${esc(S.placer)}: tap near your color</h3>`:""}<div class="hgrid" id="hgrid" style="grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},1fr)">${cells}${ov}</div>`;
+    h+=`<div class="box">${mine?`<h3>${esc(S.placer)}: tap near your color</h3>`:""}<div class="hgrid" ${mine?'id="hgrid"':""} style="grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},1fr)">${cells}${ov}</div>`;
     if(sel){const r0=Math.max(0,Math.min(rows-7,sel.r-3)),c0=Math.max(0,Math.min(cols-9,sel.c-4));let lg="";
       for(let r=r0;r<r0+7;r++)for(let c=c0;c<c0+9;c++){const k=S.cones.find(x=>x.r===r&&x.c===c),on=sel.r===r&&sel.c===c;
         lg+=`<button data-cell="${r},${c}" class="${on?"sel":""}" style="background:${hcColor(r,c,cols,rows)}">${k?`<span class="cone" style="background:${k.col}">${esc(k.ini)}</span>`:on?LET[r]+(c+1):""}</button>`}
@@ -166,22 +171,31 @@ function hcWidgets(){let h="";const cols=S.kids?15:30,rows=S.kids?8:16,ph=S.phas
 const KC={red:"#d9534f",blue:"#4a86e8",green:"#3aa357",tan:"#cdb98f",black:"#111"};
 let side="A";
 function cnWidgets(){let h="";
+  if(S.side)side=S.side;
   const key=S.mode==="duet"&&side==="B"?S.keyB:S.keyA;
-  h+=holdBox(S.mode==="duet"?`Key card · Side ${side}`:`Spymaster key · ${S.first==="red"?"Red":"Blue"} goes first`,
+  if(key)h+=holdBox(S.mode==="duet"?`Key card · Side ${side}`:`Spymaster key · ${S.first==="red"?"Red":"Blue"} goes first`,
     `<div class="kgrid">${S.words.map((w,i)=>`<div style="background:${KC[key[i]]};${S.covers[i]?"opacity:.35":""}">${esc(w)}</div>`).join("")}</div>`,"🔑 Spymaster: hold to see the key");
-  if(S.mode==="duet")h+=`<div class="row2"><button class="btn ${side==="A"?"":"ghost"}" data-side="A">Side A key</button><button class="btn ${side==="B"?"":"ghost"}" data-side="B">Side B key</button></div>`;
+  if(S.mode==="duet"&&!S.side)h+=`<div class="row2"><button class="btn ${side==="A"?"":"ghost"}" data-side="A">Side A key</button><button class="btn ${side==="B"?"":"ghost"}" data-side="B">Side B key</button></div>`;
   if(S.clue)h+=`<div class="clue"><small>${esc(S.clue.label||"CLUE")}</small>${esc(S.clue.word)} · ${esc(S.clue.n)}</div>`;
   if(S.guesses)h+=`<p class="hint">${esc(S.guesses)}</p>`;
-  h+=`<div class="box"><h3>${S.sheet?`Cover “${esc(S.sheet)}”? Confirm below`:"Tap a word to guess it"}</h3><div class="words">${S.words.map((w,i)=>{const c=S.covers[i];return`<button data-tap="${i}" class="${c?"cov":""}" style="${c?`background:${KC[c]}`:""}" ${c?"disabled":""}>${esc(w)}</button>`}).join("")}</div></div>`;
-  if(!S.over)h+=`<div class="box"><h3>Spymaster: send a clue</h3><div class="cform"><input id="cword" maxlength="24" placeholder="Clue word"><select id="cn">${["1","2","3","4","5","6","7","8","9","0","∞"].map(n=>`<option>${n}</option>`).join("")}</select></div><button class="btn" data-sendclue>Send clue</button></div>`;
+  const tap=S.canTap!==false;
+  h+=`<div class="box"><h3>${!tap?"The board":S.sheet?`Cover “${esc(S.sheet)}”? Confirm below`:"Tap a word to guess it"}</h3><div class="words">${S.words.map((w,i)=>{const c=S.covers[i];return`<button data-tap="${i}" class="${c?"cov":""}" style="${c?`background:${KC[c]}`:""}" ${c||!tap?"disabled":""}>${esc(w)}</button>`}).join("")}</div></div>`;
+  if(!S.over&&S.canClue!==false)h+=`<div class="box"><h3>Spymaster: send a clue</h3><div class="cform"><input id="cword" maxlength="24" placeholder="Clue word"><select id="cn">${["1","2","3","4","5","6","7","8","9","0","∞"].map(n=>`<option>${n}</option>`).join("")}</select></div><button class="btn" data-sendclue>Send clue</button></div>`;
   return h}
 // Pass the Popcorn
 function ppWidgets(){let h="";
   if(S.screen==="reader"){
-    h+=holdBox(`Reader: ${esc(S.reader)}`,`<div class="clue" style="font-size:30px">${esc(S.answer)}</div>`,"🎬 Reader: hold to see the answer");
+    if(S.answer)h+=holdBox(`Reader: ${esc(S.reader)}`,`<div class="clue" style="font-size:30px">${esc(S.answer)}</div>`,"🎬 Reader: hold to see the answer");
     if(S.clue)h+=`<div class="box"><h3>${esc(S.clue.label)} clue · read it out</h3><div style="font:700 20px/1.35 var(--body)">${esc(S.clue.txt)}</div></div>`}
   return h}
 
+function lobbyView(s){const L=s.lobby||{players:[]},me=s.me||{};
+  let h=`<div class="who">👋 Hi, ${esc(me.name)}!</div><p class="hint">You're in the lobby.</p>`;
+  if(L.teams)h+=`<div class="box"><h3>Pick your team</h3><div class="tg2">${L.teams.map(t=>`<button class="btn ${me.team===t?"":"ghost"}" data-team="${esc(t)}">${esc(t)}</button>`).join("")}</div></div>`;
+  if(L.roles)h+=`<div class="box"><h3>Your role</h3><div class="tg2">${L.roles.map(r=>`<button class="btn ${me.role===r?"":"ghost"}" data-role="${esc(r)}">${r==="Spymaster"?"🔑 ":"🕵️ "}${esc(r)}</button>`).join("")}</div></div>`;
+  h+=`<button class="btn" data-ready style="${me.ready?"background:#58e08a;box-shadow:0 5px 0 #2a9a55":""}">${me.ready?"✅ Ready! (tap to undo)":"👍 I'm ready"}</button>`;
+  h+=`<div class="box"><h3>Players (${L.players.length})</h3>${L.players.map(p=>`<div class="lrow"><span>${p.phone?(p.ready?"✅":"⏳"):"🙋"}</span><b>${esc(p.name)}</b><span class="small">${[p.team,p.role].filter(Boolean).map(esc).join(" · ")}</span></div>`).join("")}</div>
+  <p class="hint">The host starts the game from the TV.</p>`;return h}
 /* ---------- render ---------- */
 const app=document.getElementById("app");
 function render(){
@@ -194,9 +208,11 @@ function render(){
     <p class="sub" style="font-size:14px;margin-top:14px">On the TV, open a game and tap <b>📱 Remote</b> to get a code.</p>
     <footer><a href="../">‹ Back to Game Night</a></footer>`;return}
   if(state==="lost"){app.innerHTML=`<h1>📱 Remote</h1><p class="err">Lost the connection to the TV.</p><button class="btn" data-rejoin>Reconnect</button><button class="btn ghost" data-leave>New code</button>`;return}
-  const s=S||{};let h=`<div class="top"><span class="pill">● ${esc(s.code||code)}</span><span class="sp"></span><button class="lnk" data-leave>Leave</button></div><div class="game">${esc(s.game||"Connected")}</div>`;
+  const s=S||{};let h=`<div class="top"><span class="pill">● ${esc(s.code||code)}</span>${s.mode==="lobby"&&s.me?`<span class="me">🙋 ${esc(s.me.name)}${s.me.team?" · "+esc(s.me.team):""}${s.me.role?" · "+esc(s.me.role):""}</span>`:""}<span class="sp"></span><button class="lnk" data-leave>Leave</button></div><div class="game">${esc(s.game||"Connected")}</div>`;
+  if(s.mode==="lobby"&&!s.started){app.innerHTML=h+lobbyView(s);return}
   if(s.who)h+=`<div class="who">${esc(s.who)}</div>`;
-  if(s.hint)h+=`<p class="hint">${esc(s.hint)}</p>`;
+  if(s.hint&&s.canAct!==false)h+=`<p class="hint">${esc(s.hint)}</p>`;
+  if(s.wait&&(s.canAct===false||(s.canTap===false&&s.canClue===false)))h+=`<div class="wait">⏳ ${esc(s.wait)}</div>`;
   if(s.screen==="game"||s.screen==="reader"){try{h+=s.g==="wavelength"?wlWidgets():s.g==="hues"?hcWidgets():s.g==="codenames"?cnWidgets():s.g==="popcorn"?ppWidgets():""}catch(e){h+=`<p class="err">Couldn't show this screen.</p>`}}
   else if(!s.buttons||!s.buttons.length)h+=`<p class="hint">Waiting for the TV...</p>`;
   if(s.buttons&&s.buttons.length)h+=`<div class="box"><h3>TV buttons</h3>${s.buttons.map(b=>`<button class="btn ${b.ghost?"ghost":""}" data-b="${b.i}" ${b.dis?"disabled":""}>${esc(b.t)}</button>`).join("")}</div>`;
@@ -235,6 +251,9 @@ app.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return
   if(t.dataset.cell){const[r,c]=t.dataset.cell.split(",").map(Number);localSel={r,c};send({t:"cell",r,c});buzz();render();return}
   if(t.dataset.tap!=null){send({t:"tap",i:+t.dataset.tap});buzz();return}
   if(t.dataset.side){side=t.dataset.side;render();return}
+  if(t.dataset.team!=null){send({t:"lobby",team:t.dataset.team});buzz();return}
+  if(t.dataset.role!=null){send({t:"lobby",role:t.dataset.role});buzz();return}
+  if(t.hasAttribute("data-ready")){send({t:"lobby",ready:!(S&&S.me&&S.me.ready)});buzz();return}
   if(t.hasAttribute("data-sendclue")){const w=document.getElementById("cword").value.trim(),n=document.getElementById("cn").value;if(!w)return;send({t:"clue",w,n});typing=false;buzz();
     document.getElementById("cword").value="";return}
 });

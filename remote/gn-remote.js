@@ -1,6 +1,8 @@
 /* Game Night phone remote — TV (host) side.
    Loaded only on amartin1983.github.io. The TV shows a 📱 Remote button; phones open
    amartin1983.github.io/remote, type the 4-letter code (or scan the QR) and control the game.
+   Two modes: OPEN (every phone gets every button and can peek at secrets) and LOBBY
+   (phones join as players, pick teams, tap Ready; each phone only gets its own role's secrets and turns).
    Phones connect straight to the TV with WebRTC (PeerJS free cloud broker, no accounts). */
 (()=>{
 "use strict";
@@ -19,10 +21,13 @@ const vis=e=>!!(e&&e.offsetParent!==null&&getComputedStyle(e).visibility!=="hidd
 const txt=e=>(e?(e.innerText||e.textContent||""):"").replace(/\s+/g," ").trim();
 const $t=sel=>txt(document.querySelector(sel));
 const gg=name=>{try{return (0,eval)(name)}catch(e){return undefined}}; // read the game's top-level variables
+const norm=s=>String(s||"").trim().toLowerCase();
+const inList=(arr,n)=>!!arr&&arr.some(x=>norm(x)===norm(n));
 
 /* ---------------- per-game adapters ---------------- */
 const AD={
  wavelength:{
+  min:2,
   snap(){const W=window.__wl,G=W&&W.G;if(!G)return{screen:"menu",who:"Waiting for a game to start on the TV"};
    const ph=G.phase,o={screen:"game",phase:ph,who:$t(".who"),hint:$t(".hint"),clue:G.clue||"",card:G.card?[G.card.l,G.card.r]:null,needle:G.needle};
    if(["card","clue"].includes(ph)){o.target=G.target;if(ph==="card")o.hint="Psychic: hold the button below to see the target. Everyone else, look away!"}
@@ -31,9 +36,24 @@ const AD={
   btnEls(){const G=window.__wl&&window.__wl.G;return[...document.querySelectorAll("#app [data-act]")].filter(vis).filter(e=>G?!["quit","fs","nudge","home"].includes(e.dataset.act):e.dataset.act==="start")},
   on(d){const W=window.__wl,G=W&&W.G;if(!G)return;
    if(d.t==="needle"&&G.phase==="guess")W.setNeedle(+d.v,true);
-   if(d.t==="clue"){G.clue=String(d.v).slice(0,40);const i=document.querySelector("input[data-g=clue]");if(i)i.value=G.clue}}
+   if(d.t==="clue"){G.clue=String(d.v).slice(0,40);const i=document.querySelector("input[data-g=clue]");if(i)i.value=G.clue}},
+  teams(){const W=window.__wl;if(!W||!W.S||W.S.mode!=="teams")return null;return[W.tName("A"),W.tName("B")]},
+  start(list){const W=window.__wl,S=W.S,names=list.map(p=>p.name);
+   if(S.mode==="teams"){const t=this.teams(),a=list.filter(p=>p.team===t[0]).map(p=>p.name),b=list.filter(p=>p.team===t[1]).map(p=>p.name);
+    if(!a.length||!b.length)return"Each team needs at least one player.";S.playersA=a.join(", ");S.playersB=b.join(", ")}
+   else if(S.mode==="coop")S.coopPlayers=names.join(", ");
+   else{S.p1=names[0]||"Player 1";S.p2=names[1]||"Player 2"}
+   S.device="tv";W.ACT.start();return null},
+  roles(all){const W=window.__wl,G=W&&W.G;if(!G)return null;const S=W.S,ph=G.phase,psy=W.psychicName();
+   const A=W.names(S.playersA),B=W.names(S.playersB),teams=S.mode==="teams";
+   if(ph==="card"||ph==="clue")return psy?{secret:[psy],secretKeys:["target"],act:[psy],keep:/saw it|move target/i,wait:`${psy} is the psychic`}:null;
+   if(ph==="guess"){const g=teams?(G.turn==="A"?A:B).filter(n=>norm(n)!==norm(psy)):all.filter(n=>norm(n)!==norm(psy));
+    return g.length?{act:g,keep:/saw it/i,wait:teams?`${W.tName(G.turn)} is guessing`:"The team is guessing"}:null}
+   if(ph==="bet"&&teams){const o=G.turn==="A"?"B":"A";return{act:o==="A"?A:B,wait:`${W.tName(o)} is calling left or right`}}
+   return null}
  },
  hues:{
+  min:2,
   snap(){const H=window.__hc,G=H&&H.G;if(!G)return{screen:"menu",who:"Waiting for a game to start on the TV"};
    const ph=G.phase,o={screen:"game",phase:ph,who:$t(".who"),hint:$t(".hint"),clue1:G.clue1||"",clue2:G.clue2||"",kids:!!G.kids,
     cones:G.cones.map(k=>({r:k.r,c:k.c,col:G.players[k.p].color,ini:G.players[k.p].name.trim()[0].toUpperCase()})),sel:G.sel||null,cg:G.cgName};
@@ -45,9 +65,22 @@ const AD={
   on(d){const H=window.__hc,G=H&&H.G;if(!G)return;
    if(d.t==="cell"&&G.phase==="place")H.choose(+d.r,+d.c);
    if(d.t==="pick"){if(G.phase==="pick")H.ACT.tvpick({dataset:{i:String(d.i)}});else H.ACT.pick({dataset:{i:String(d.i)}})}
-   if(d.t==="clue"&&(G.phase==="clue1"||G.phase==="clue2")){const i=document.querySelector(`input[data-g=${G.phase}]`);if(i){i.value=String(d.v).slice(0,30);i.dispatchEvent(new Event("input",{bubbles:true}))}}}
+   if(d.t==="clue"&&(G.phase==="clue1"||G.phase==="clue2")){const i=document.querySelector(`input[data-g=${G.phase}]`);if(i){i.value=String(d.v).slice(0,30);i.dispatchEvent(new Event("input",{bubbles:true}))}}},
+  teams(){const H=window.__hc;if(!H||!H.S||H.S.mode!=="teams")return null;const t=H.parseTeams(H.S.teams).map(x=>x.name);return t.length>=2?t:["Team 1","Team 2"]},
+  start(list){const H=window.__hc,S=H.S;
+   if(S.mode==="teams"){const t=this.teams(),lines=t.map(n=>({n,m:list.filter(p=>p.team===n).map(p=>p.name)})).filter(x=>x.m.length);
+    if(lines.length<2)return"Put players on at least two teams.";S.teams=lines.map(x=>`${x.n}: ${x.m.join(", ")}`).join("\n")}
+   else S.players=list.map(p=>p.name).join(", ");
+   S.device="tv";H.ACT.start();return null},
+  roles(){const H=window.__hc,G=H&&H.G;if(!G)return null;const ph=G.phase,cg=G.cgName,sk=["card","pick","names"];
+   if(["cue","peek","clue1","clue2"].includes(ph))return{secret:[cg],secretKeys:sk,act:[cg],keep:/saw the card/i,wait:`${cg} is giving the cues`};
+   if(ph==="place"){const e=G.players[G.queue[G.qi]],who=e.members&&e.members.length?e.members:[e.name];return{secret:[cg],secretKeys:sk,act:who,wait:`${e.name} is placing a cone`}}
+   if(ph==="pick")return{secret:[cg],secretKeys:sk,act:[cg],wait:`${cg} is choosing their color`};
+   if(ph==="ready")return{secret:[cg],secretKeys:sk};
+   return null}
  },
  codenames:{
+  min:2,
   snap(){const G=gg("G");if(!G||!G.grid)return{screen:"menu"};const TEAM=gg("TEAM")||{red:"Red",blue:"Blue"},sf=gg("sheetFor");
    const last=G.clues&&G.clues.length?G.clues[G.clues.length-1]:null;
    return{screen:"game",mode:G.mode,words:G.grid,covers:G.covers,by:G.by,turn:G.turn,giver:G.giver,first:G.first,keyA:G.keyA,keyB:G.keyB,code:G.code,
@@ -59,49 +92,111 @@ const AD={
    if(d.t==="tap"){if(gg("tab")!=="board"){const b=document.querySelector('[data-tab="board"]');if(b)b.click()}const c=document.querySelectorAll("#board .cn")[+d.i];if(c)c.click()}
    if(d.t==="clue"){const w=document.getElementById("clueword"),n=document.getElementById("cluen"),f=document.getElementById("clueform");
     if(w&&n&&f){w.value=String(d.w||"").slice(0,24);n.value=String(d.n||"1");if(f.requestSubmit)f.requestSubmit();else f.dispatchEvent(new Event("submit",{cancelable:true,bubbles:true}))}}},
-  onJoin(){}
+  teams(){const G=gg("G");return G&&G.mode==="duet"?["Side A","Side B"]:["Red","Blue"]},
+  roleList(){const G=gg("G");return G&&G.mode==="duet"?null:["Spymaster","Operative"]},
+  start(){if(!gg("tvMode")){const b=document.querySelector('[data-act="tvmode"]');if(b)b.click()}return null},
+  filter(o,me,live,lobby){ // key to spymasters, clues to the current spymaster, taps to the current team's operatives
+   const L=[...lobby.values()],on=p=>live.has(norm(p.name)),isMe=p=>norm(p.name)===norm(me.name);
+   if(o.mode==="duet"){const mine=me.team==="Side B"?"B":"A";o.side=mine;
+    if(L.some(p=>on(p)&&p.team&&p.team!==me.team)){if(mine==="A")delete o.keyB;else delete o.keyA}
+    const gt="Side "+o.giver;o.canClue=!L.some(p=>on(p)&&p.team===gt)||me.team===gt;o.canTap=true;
+    o.buttons=o.buttons.filter(b=>!["deal","undo","clear"].includes(b.a));return o}
+   const cur=o.turn==="red"?"Red":"Blue";
+   if(L.some(p=>on(p)&&p.role==="Spymaster")&&me.role!=="Spymaster"){delete o.keyA;delete o.keyB}
+   const curSpy=L.filter(p=>on(p)&&p.team===cur&&p.role==="Spymaster"),curOps=L.filter(p=>on(p)&&p.team===cur&&p.role!=="Spymaster");
+   o.canClue=curSpy.length?curSpy.some(isMe):true;
+   o.canTap=curOps.length?curOps.some(isMe):me.role!=="Spymaster";
+   o.buttons=o.buttons.filter(b=>{if(["deal","undo","clear","giver"].includes(b.a))return false;if(["endturn","confirmcover","closesheet"].includes(b.a))return o.canTap;return true});
+   if(!o.canTap&&!o.canClue)o.wait=`${cur} team's turn`;
+   return o}
  },
  popcorn:{
+  min:2,
   snap(){const UI=gg("UI"),S=gg("S");if(!UI)return{screen:"menu"};const o={screen:UI.screen};
-   if(S&&UI.screen==="reader"){const DECK=gg("DECK"),LABEL=gg("LABEL"),KEY=gg("KEY"),m=DECK[S.card];o.answer=m.a;o.reader=S.players[S.reader].name;
+   if(S&&UI.screen==="reader"){const DECK=gg("DECK"),LABEL=gg("LABEL"),KEY=gg("KEY"),m=DECK[S.card];o.answer=m.a;o.reader=S.players[S.reader].name;o.phase=S.phase;
     o.clue=S.current?{label:LABEL[S.current],txt:m[KEY[S.current]]}:null;o.who=$t(".panel .q")||$t(".confirm .q")||"";
     if(!UI.hideAns){UI.hideAns=true;try{gg("render")()}catch(e){}}}
-   else{o.who=$t(".result-title")||$t("h1")||$t(".center h2")||"";o.hint=$t(".center > p.muted")||""}
+   else{o.who=$t(".result-title")||$t("h1")||$t(".center h2")||$t(".big")||"";o.hint=$t(".center > p.muted")||""}
    return o},
   btnEls(){return[...document.querySelectorAll("#app button")].filter(vis).filter(e=>!e.closest(".top")&&!/^(Flag|Hide|Show|Sound|Menu|⛶|Undo|↶)/.test(txt(e)))},
-  on(){}
+  on(){},
+  teams(){return null},
+  start(list){const UI=gg("UI");UI.names=list.map(p=>p.name);UI.mode=UI.mode||"std";UI.screen="home";gg("act")("start");const S=gg("S");return S?null:(UI.err||"Couldn't start the game.")},
+  roles(){const UI=gg("UI"),S=gg("S");if(!UI||!S||!S.players)return null;const reader=S.players[S.reader].name;
+   if(UI.screen==="pass")return{act:[reader],wait:`Passing to ${reader}`};
+   if(UI.screen==="reader"){const ch=S.players[S.chooser];return{secret:[reader],secretKeys:["answer"],act:S.phase==="choose"&&ch?[ch.name,reader]:[reader],wait:`${reader} is reading`}}
+   return null}
  }
 };
 const A=AD[GAME];
 
-/* ---------------- host connection ---------------- */
-let peer=null,code=null,conns=new Map(),last="",timer=null,panelOpen=false,status="",tries=0;
+/* ---------------- host state ---------------- */
+let peer=null,code=null,timer=null,panelOpen=false,status="",tries=0,mode="open",started=false,lobbyErr="";
+const conns=new Map();   // peerId -> {c, key, last}
+const lobby=new Map();   // norm(name) -> {name, team, role, ready, peer}
 const ALPHA="ABCDEFGHJKMNPQRSTUVWXYZ";
 const newCode=()=>Array.from({length:4},()=>ALPHA[Math.floor(Math.random()*ALPHA.length)]).join("");
-function snapshot(){let s={};try{s=A.snap()||{}}catch(e){s={screen:"menu"}}
- const els=A.btnEls();s.g=GAME;s.game=NAMES[GAME];s.code=code;s.buttons=els.map((e,i)=>({i,t:txt(e).slice(0,60),dis:!!e.disabled,ghost:/ghost|mini/.test(e.className)})).filter(b=>b.t);return s}
-function broadcast(force){if(!conns.size)return;const s=snapshot(),j=JSON.stringify(s);if(!force&&j===last)return;last=j;
- for(const {c} of conns.values()){try{if(c.open)c.send(s)}catch(e){}}}
-function handle(c,d){if(!d||typeof d!=="object")return;
- try{if(d.t==="click"){const els=A.btnEls(),el=els[+d.i];if(el&&txt(el).slice(0,60)===d.txt&&!el.disabled)el.click()}else A.on(d)}catch(e){}
+function baseSnap(){let s={};try{s=A.snap()||{}}catch(e){s={screen:"menu"}}
+ const els=A.btnEls();s.g=GAME;s.game=NAMES[GAME];s.code=code;
+ s.buttons=els.map((e,i)=>({i,t:txt(e).slice(0,60),a:(e.dataset&&e.dataset.act)||"",dis:!!e.disabled,ghost:/ghost|mini/.test(e.className)})).filter(b=>b.t);return s}
+function lobbyInfo(){return{teams:A.teams?A.teams():null,roles:A.roleList?A.roleList():null,players:[...lobby.values()].map(p=>({name:p.name,team:p.team||null,role:p.role||null,ready:!!p.ready,phone:!!p.peer}))}}
+function forPhone(base,key){
+ if(mode!=="lobby")return Object.assign({},base,{mode:"open"});
+ const me=lobby.get(key)||{name:"?"};
+ const o=Object.assign({},base,{mode:"lobby",started,me:{name:me.name,team:me.team||null,role:me.role||null,ready:!!me.ready},lobby:lobbyInfo()});
+ if(!started){o.buttons=[];return o}
+ const live=new Set([...lobby.values()].filter(p=>p.peer).map(p=>norm(p.name)));
+ if(A.filter)return A.filter(o,me,live,lobby);
+ let R=null;try{R=A.roles?A.roles([...lobby.values()].map(p=>p.name)):null}catch(e){}
+ if(!R)return o;
+ const anyLive=arr=>arr&&arr.some(n=>live.has(norm(n)));
+ if(R.secret&&anyLive(R.secret)&&!inList(R.secret,me.name))for(const k of R.secretKeys||[])delete o[k];
+ if(R.act&&anyLive(R.act)&&!inList(R.act,me.name)){o.buttons=o.buttons.filter(b=>R.keep&&R.keep.test(b.t));o.canAct=false;o.wait=R.wait||"Waiting..."}
+ return o}
+function broadcast(force){if(!conns.size)return;const base=baseSnap();
+ for(const x of conns.values()){const s=forPhone(base,x.key),j=JSON.stringify(s);if(!force&&j===x.last)continue;x.last=j;try{if(x.c.open)x.c.send(s)}catch(e){}}}
+function handle(x,d){if(!d||typeof d!=="object")return;
+ try{
+  if(d.t==="lobby"){const p=lobby.get(x.key);if(p){if("team" in d)p.team=d.team||null;if("role" in d)p.role=d.role||null;if("ready" in d)p.ready=!!d.ready}ui()}
+  else if(d.t==="click"){const mine=forPhone(baseSnap(),x.key),b=(mine.buttons||[]).find(z=>z.i===+d.i&&z.t===d.txt);
+   if(b){const el=A.btnEls()[b.i];if(el&&!el.disabled)el.click()}}
+  else{const mine=forPhone(baseSnap(),x.key);if(mine.canAct===false)return;
+   if(GAME==="codenames"&&mode==="lobby"&&started){if(d.t==="tap"&&!mine.canTap)return;if(d.t==="clue"&&!mine.canClue)return}
+   A.on(d)}
+ }catch(e){}
  setTimeout(()=>broadcast(true),60)}
+function uniqueName(n){n=(n||"Phone").trim().slice(0,20)||"Phone";const p=lobby.get(norm(n));
+ if(!p||!p.peer)return n; // free name, or reconnecting player
+ let i=2;while(lobby.get(norm(n+" "+i))&&lobby.get(norm(n+" "+i)).peer)i++;return n+" "+i}
 async function start(){
  if(peer)return;status="Starting...";ui();
  try{await load(PEERJS)}catch(e){status="Couldn't load the remote. Check the TV's internet.";ui();return}
  code=newCode();peer=new Peer("gnr-"+code.toLowerCase(),PEER_OPTS);
  peer.on("open",()=>{status="";tries=0;ui();makeQR()});
  peer.on("error",e=>{if(e&&e.type==="unavailable-id"&&tries<4){tries++;try{peer.destroy()}catch(_){}peer=null;start();return}
-  status="Remote error ("+(e&&e.type||"unknown")+"). Tap Restart.";ui()});
+  if(e&&e.type==="peer-unavailable")return;status="Remote error ("+(e&&e.type||"unknown")+"). Tap Restart.";ui()});
  peer.on("disconnected",()=>{try{peer.reconnect()}catch(e){}});
  peer.on("connection",c=>{
-  c.on("open",()=>{conns.set(c.peer,{c,name:String((c.metadata&&c.metadata.name)||"Phone").slice(0,20)});if(A.onJoin)A.onJoin();ui();
-   try{c.send(snapshot())}catch(e){}chime()});
-  c.on("data",d=>handle(c,d));
-  const bye=()=>{conns.delete(c.peer);ui()};c.on("close",bye);c.on("error",bye)});
+  c.on("open",()=>{const name=uniqueName(c.metadata&&c.metadata.name),key=norm(name);
+   const p=lobby.get(key)||{name,team:null,role:null,ready:false};p.peer=c.peer;lobby.set(key,p);
+   conns.set(c.peer,{c,key,last:""});ui();broadcast(true);chime()});
+  c.on("data",d=>{const x=conns.get(c.peer);if(x)handle(x,d)});
+  const bye=()=>{const x=conns.get(c.peer);conns.delete(c.peer);if(x){const p=lobby.get(x.key);if(p&&p.peer===c.peer){p.peer=null;if(!started&&mode==="lobby")lobby.delete(x.key)}}ui()};
+  c.on("close",bye);c.on("error",bye)});
  if(!timer)timer=setInterval(()=>broadcast(false),250);
  wake();
 }
-function stop(){try{peer&&peer.destroy()}catch(e){}peer=null;conns.clear();code=null;clearInterval(timer);timer=null;ui()}
+function stop(){try{peer&&peer.destroy()}catch(e){}peer=null;conns.clear();lobby.clear();code=null;started=false;clearInterval(timer);timer=null;ui()}
+function startGame(){
+ const list=[...lobby.values()];
+ if(list.length<(A.min||2)){lobbyErr=`Need at least ${A.min||2} players.`;ui();return}
+ const T=A.teams?A.teams():null;
+ if(T){const cnt=t=>list.filter(p=>p.team===t).length;for(const p of list)if(!p.team||!T.includes(p.team)){p.team=T.reduce((a,b)=>cnt(b)<cnt(a)?b:a)}}
+ if(GAME==="codenames"&&T&&T[0]==="Red")for(const t of T){const m=list.filter(p=>p.team===t);if(m.length&&!m.some(p=>p.role==="Spymaster"))m[0].role="Spymaster";m.forEach(p=>{if(!p.role)p.role="Operative"})}
+ let err=null;try{err=A.start(list)}catch(e){err="Couldn't start the game."}
+ if(err){lobbyErr=err;ui();return}
+ lobbyErr="";started=true;panelOpen=false;ui();setTimeout(()=>broadcast(true),150);
+}
 let WL=null;async function wake(){try{if("wakeLock" in navigator&&!WL){WL=await navigator.wakeLock.request("screen");WL.addEventListener("release",()=>{WL=null})}}catch(e){}}
 function chime(){try{const a=new(window.AudioContext||window.webkitAudioContext)();[660,880].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+i*.12;o.frequency.value=f;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+.25);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.3)})}catch(e){}}
 
@@ -109,37 +204,75 @@ function chime(){try{const a=new(window.AudioContext||window.webkitAudioContext)
 const joinURL=()=>location.origin+"/remote/?c="+code+(PH?"&peerhost="+encodeURIComponent(PH):"");
 let qrSVG="";
 async function makeQR(){try{await load(QRJS);const q=qrcode(0,"M");q.addData(joinURL());q.make();qrSVG=q.createSvgTag({cellSize:5,margin:2,scalable:true});ui()}catch(e){}}
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const css=`#gnr-btn{position:fixed;right:14px;bottom:calc(${GAME==="codenames"?"86px":"16px"} + env(safe-area-inset-bottom));z-index:9998;display:flex;align-items:center;gap:7px;border:2px solid rgba(255,255,255,.35);
  background:#15122b;color:#fff;border-radius:999px;padding:10px 15px;font:800 15px/1 system-ui,-apple-system,sans-serif;box-shadow:0 8px 22px rgba(0,0,0,.45);cursor:pointer}
 #gnr-btn b{background:#58e08a;color:#062;border-radius:999px;padding:3px 8px;font-size:13px}
 #gnr-pan{position:fixed;inset:0;z-index:9999;background:rgba(5,4,14,.72);display:grid;place-items:center;padding:16px}
-#gnr-pan .c{background:#1b1838;color:#fff;border-radius:22px;max-width:440px;width:100%;padding:20px 20px 16px;font:600 15px/1.45 system-ui,-apple-system,sans-serif;box-shadow:0 20px 50px rgba(0,0,0,.6);max-height:92vh;overflow:auto}
+#gnr-pan .c{background:#1b1838;color:#fff;border-radius:22px;max-width:560px;width:100%;padding:20px 20px 16px;font:600 15px/1.45 system-ui,-apple-system,sans-serif;box-shadow:0 20px 50px rgba(0,0,0,.6);max-height:94vh;overflow:auto}
 #gnr-pan h3{margin:0 0 6px;font:800 22px/1.2 system-ui,sans-serif}
 #gnr-pan .code{font:900 54px/1 system-ui,sans-serif;letter-spacing:.2em;text-align:center;color:#f4c24a;margin:10px 0 4px;padding-left:.2em}
-#gnr-pan .qr{background:#fff;border-radius:14px;width:190px;height:190px;margin:10px auto;padding:6px}
+#gnr-pan .qr{background:#fff;border-radius:14px;width:170px;height:170px;margin:8px auto;padding:6px}
 #gnr-pan .qr svg{width:100%;height:100%}
 #gnr-pan .who{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 #gnr-pan .who span{background:rgba(88,224,138,.18);border:1px solid #58e08a;border-radius:999px;padding:4px 10px;font-size:13px}
-#gnr-pan .row{display:flex;gap:8px;margin-top:12px}
+#gnr-pan .row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 #gnr-pan button{flex:1;border:0;border-radius:12px;padding:12px;font:800 15px system-ui,sans-serif;cursor:pointer;background:#f4c24a;color:#1d1a16}
+#gnr-pan button:disabled{opacity:.45}
 #gnr-pan button.g{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.3)}
-#gnr-pan .s{color:#c9c3ee;font-size:13px}#gnr-pan .err{color:#ffb3ab}`;
+#gnr-pan .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+#gnr-pan .seg button{background:rgba(0,0,0,.25);color:#fff;border:2px solid rgba(255,255,255,.2);text-align:left;padding:10px 12px}
+#gnr-pan .seg button.on{border-color:#f4c24a;background:rgba(244,194,74,.18)}
+#gnr-pan .seg small{display:block;font-weight:600;color:#c9c3ee;font-size:12px;margin-top:2px}
+#gnr-pan .lp{display:flex;align-items:center;gap:8px;padding:8px 4px;border-top:1px solid rgba(255,255,255,.1)}
+#gnr-pan .lp .nm{flex:1;font-weight:800}
+#gnr-pan .tag{flex:none;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:5px 10px;font:800 12px system-ui,sans-serif;cursor:pointer}
+#gnr-pan .x{flex:none;background:none;color:#ffb3ab;border:0;font:800 16px system-ui;cursor:pointer;padding:4px 6px}
+#gnr-pan input{flex:1;min-width:0;padding:10px;border-radius:10px;border:2px solid rgba(255,255,255,.2);background:rgba(0,0,0,.3);color:#fff;font:700 15px system-ui,sans-serif}
+#gnr-pan .s{color:#c9c3ee;font-size:13px}#gnr-pan .err{color:#ffb3ab;font-weight:800}
+@media (max-height:820px){#gnr-pan .qr{width:112px;height:112px;margin:4px auto}#gnr-pan .code{font-size:38px;margin:4px 0 2px}#gnr-pan .c{padding:14px 18px 12px}#gnr-pan .lp{padding:5px 4px}#gnr-pan .row{margin-top:8px}}`;
+function lobbyHTML(){
+ const T=A.teams?A.teams():null,Rl=A.roleList?A.roleList():null,list=[...lobby.values()];
+ const ready=list.filter(p=>p.ready||!p.peer).length;
+ const rows=list.map(p=>`<div class="lp"><span>${p.peer?(p.ready?"✅":"⏳"):"🙋"}</span><span class="nm">${esc(p.name)}${p.peer?"":` <span class="s">(no phone)</span>`}</span>
+  ${T?`<button class="tag" data-team="${esc(norm(p.name))}">${esc(p.team||"Pick team")}</button>`:""}${Rl?`<button class="tag" data-role="${esc(norm(p.name))}">${esc(p.role||"Role?")}</button>`:""}
+  ${p.peer?"":`<button class="x" data-del="${esc(norm(p.name))}" aria-label="Remove">✕</button>`}</div>`).join("");
+ return`<div class="s">Set the game options on the TV first (mode, decks, board...). Players join on their phones, pick ${T?"a team":"their spot"} and tap Ready.</div>
+  <div style="margin-top:8px">${rows||`<p class="s">Nobody yet.</p>`}</div>
+  <div class="row"><input id="gnr-add" maxlength="20" placeholder="Add a player without a phone"><button type="button" class="g" data-x="add" style="flex:none">Add</button></div>
+  ${lobbyErr?`<p class="err">${esc(lobbyErr)}</p>`:""}
+  <div class="row"><button type="button" data-x="go" ${list.length<(A.min||2)?"disabled":""}>▶ Start game · ${list.length} player${list.length===1?"":"s"}${list.length?` (${ready} ready)`:""}</button></div>`}
 function ui(){
  let st=document.getElementById("gnr-css");if(!st){st=document.createElement("style");st.id="gnr-css";st.textContent=css;document.head.appendChild(st)}
  let b=document.getElementById("gnr-btn");if(!b){b=document.createElement("button");b.id="gnr-btn";b.type="button";b.addEventListener("click",()=>{panelOpen=true;start();ui()});document.body.appendChild(b)}
- b.innerHTML=`📱 Remote${conns.size?` <b>${conns.size}</b>`:""}`;
+ b.innerHTML=`📱 ${mode==="lobby"?"Lobby":"Remote"}${conns.size?` <b>${conns.size}</b>`:""}`;
  let p=document.getElementById("gnr-pan");
  if(!panelOpen){if(p)p.remove();return}
+ const keepVal=(document.getElementById("gnr-add")||{}).value||"";
  if(!p){p=document.createElement("div");p.id="gnr-pan";document.body.appendChild(p);p.addEventListener("click",e=>{if(e.target===p){panelOpen=false;ui()}})}
- const names=[...conns.values()].map(x=>`<span>📱 ${x.name.replace(/[<>&"]/g,"")}</span>`).join("");
- p.innerHTML=`<div class="c"><h3>📱 Phone remote</h3>
-  <div class="s">Control ${NAMES[GAME]} from your phones. On each phone, scan the code or open <b>amartin1983.github.io/remote</b> and type:</div>
+ const names=[...lobby.values()].filter(x=>x.peer).map(x=>`<span>📱 ${esc(x.name)}</span>`).join("");
+ p.innerHTML=`<div class="c"><h3>📱 Phone remote · ${NAMES[GAME]}</h3>
+  <div class="seg"><button type="button" data-mode="open" class="${mode==="open"?"on":""}">🎮 Open remote<small>Any phone can tap anything and peek</small></button>
+   <button type="button" data-mode="lobby" class="${mode==="lobby"?"on":""}">👥 Lobby<small>Join as players, ready up, secrets only for your role</small></button></div>
+  <div class="s">On each phone, scan the code or open <b>amartin1983.github.io/remote</b> and type:</div>
   ${code&&!status?`<div class="code">${code}</div>${qrSVG?`<div class="qr">${qrSVG}</div>`:""}`:`<p class="${status.startsWith("Starting")?"s":"err"}">${status||"Starting..."}</p>`}
-  <div class="s">${conns.size?`${conns.size} phone${conns.size>1?"s":""} connected:`:"No phones connected yet. Works best when the phones and the TV are on the same Wi-Fi."}</div>
-  <div class="who">${names}</div>
+  ${mode==="lobby"?(started?`<p class="s">✅ Game started from the lobby. Each phone only sees its own role's secrets and turns.</p><div class="who">${names}</div>
+     <div class="row"><button type="button" class="g" data-x="relobby">Back to the lobby (new game)</button></div>`:lobbyHTML())
+   :`<div class="s">${conns.size?`${conns.size} phone${conns.size>1?"s":""} connected:`:"No phones connected yet. Works best when the phones and the TV are on the same Wi-Fi."}</div><div class="who">${names}</div>`}
   <div class="row"><button type="button" data-x="close">Done</button>${peer?`<button type="button" class="g" data-x="stop">Stop remote</button>`:`<button type="button" class="g" data-x="restart">Restart</button>`}</div></div>`;
- p.querySelectorAll("[data-x]").forEach(x=>x.addEventListener("click",()=>{const k=x.dataset.x;if(k==="close"){panelOpen=false}else if(k==="stop"){stop();panelOpen=false}else{stop();panelOpen=true;start()}ui()}));
+ const add=document.getElementById("gnr-add");
+ const act=k=>{if(k==="close"){panelOpen=false}else if(k==="stop"){stop();panelOpen=false}else if(k==="restart"){stop();panelOpen=true;start()}
+  else if(k==="add"){const v=(document.getElementById("gnr-add").value||"").trim().slice(0,20);if(v&&!lobby.has(norm(v)))lobby.set(norm(v),{name:v,team:null,role:null,ready:true,peer:null});document.getElementById("gnr-add").value=""}
+  else if(k==="go"){startGame();return}
+  else if(k==="relobby"){started=false;lobby.forEach(x=>x.ready=false)}
+  ui();broadcast(true)};
+ if(add){add.value=keepVal;add.addEventListener("keydown",e=>{if(e.key==="Enter")act("add")})}
+ p.querySelectorAll("[data-x]").forEach(x=>x.addEventListener("click",()=>act(x.dataset.x)));
+ p.querySelectorAll("[data-mode]").forEach(x=>x.addEventListener("click",()=>{mode=x.dataset.mode;started=false;lobbyErr="";ui();broadcast(true)}));
+ p.querySelectorAll("[data-del]").forEach(x=>x.addEventListener("click",()=>{lobby.delete(x.dataset.del);ui();broadcast(true)}));
+ p.querySelectorAll("[data-team]").forEach(x=>x.addEventListener("click",()=>{const q=lobby.get(x.dataset.team),T=A.teams();if(q){q.team=T[(T.indexOf(q.team)+1)%T.length]}ui();broadcast(true)}));
+ p.querySelectorAll("[data-role]").forEach(x=>x.addEventListener("click",()=>{const q=lobby.get(x.dataset.role),R=A.roleList();if(q){q.role=R[(R.indexOf(q.role)+1)%R.length]}ui();broadcast(true)}));
 }
-window.GNR={start,stop,get code(){return code},get count(){return conns.size},snapshot};
+window.GNR={start,stop,startGame,get code(){return code},get count(){return conns.size},get mode(){return mode},set mode(v){mode=v;started=false;ui()},get started(){return started},lobby,baseSnap,forPhone};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ui);else ui();
 })();
