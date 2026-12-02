@@ -172,7 +172,7 @@ function dial(kind){if(!peer||peer.destroyed)return;target=kind;const old=conn;
   const c=peer.connect((kind==="tv"?"gntv-":"gnr-")+code.toLowerCase(),{reliable:true,metadata:{name}});conn=c;try{if(old&&old!==c)old.close()}catch(e){}
   c.on("open",()=>{if(conn!==c)return;switchUntil=0;clearTimeout(failTimer);state=kind==="tv"?"tvhome":"live";wake();render()});
   c.on("data",d=>{if(conn!==c)return;
-    if(d&&d.going){if(d.going==="none"){state="done";err=(d.name||"The game")+" is opening on the TV. It doesn't have a phone remote.";render()}else if(state!=="switching")switchTo(d.going==="tv"?"tv":"game",d.going==="tv"?"The TV is going back to the game menu...":"Opening "+(d.name||"the game")+" on the TV...");return}
+    if(d&&d.going){if(d.going==="cast"){try{peer.destroy()}catch(e){}peer=null;state="done";err=`${d.name||"Werewolf"} is opening on the TV as the table screen (code ${d.code||code}). Moderator: open Werewolf on your phone and tap 📺 to cast.`;render()}else if(d.going==="none"){state="done";err=(d.name||"The game")+" is opening on the TV. It doesn't have a phone remote.";render()}else if(state!=="switching")switchTo(d.going==="tv"?"tv":"game",d.going==="tv"?"The TV is going back to the game menu...":"Opening "+(d.name||"the game")+" on the TV...");return}
     if(d&&d.tvhome){TVH=d;state="tvhome";render();return}S=d;if(state!=="live"){state="live";render();return}if(!typing&&!dragging&&!holding)render()});
   c.on("close",()=>{if(conn!==c)return;if(switchUntil>Date.now()){setTimeout(()=>dial(target),1500);return}if(state==="live"||state==="tvhome"){state="lost";render()}});
 }
@@ -356,7 +356,7 @@ function render(){
     ${TVH&&TVH.host&&String(TVH.you).toLowerCase()!==String(TVH.host).toLowerCase()?"":`<div class="box"><h3>Phone remote style</h3><div class="row2"><button class="btn ${pickMode==="open"?"":"ghost"}" data-pm="open">🎮 Open</button><button class="btn ${pickMode==="lobby"?"":"ghost"}" data-pm="lobby">👥 Lobby</button></div>
     <p class="small" style="margin:6px 0 0">${pickMode==="lobby"?"Everyone joins as a player, picks a team and taps Ready. Secrets only go to the right person.":"Any phone can tap anything and peek. Quick and casual."}</p></div>`}
     ${TVH&&TVH.host&&String(TVH.you).toLowerCase()!==String(TVH.host).toLowerCase()?`<div class="wait">⏳ Waiting for 👑 ${esc(TVH.host)} to pick a game</div><button class="btn ghost" data-claim>👑 ${esc(TVH.host)} isn't here? Become host</button>`
-      :G.map(g=>`<button class="btn ${g.noRemote?"ghost":""}" data-go="${esc(g.k)}">${esc(g.name)}${g.noRemote?" (no phone remote)":""}</button>`).join("")}`;return}
+      :G.map(g=>`<button class="btn ${g.noRemote?"ghost":""}" data-go="${esc(g.k)}">${esc(g.name)}${g.cast?" (TV screen)":g.noRemote?" (no phone remote)":""}</button>`).join("")}`;return}
   if(state==="lost"){app.innerHTML=`<h1>📱 Remote</h1><p class="err">Lost the connection to the TV.</p><button class="btn" data-rejoin>Reconnect</button><button class="btn ghost" data-leave>New code</button>`;return}
   const s=S||{};let h=`<div class="top"><span class="pill">● ${esc(s.code||code)}</span>${s.isHost?`<span class="me">👑 Host</span>`:""}${s.mode==="lobby"&&s.me?`<span class="me">🙋 ${esc(s.me.name)}${s.me.team?" · "+esc(s.me.team):""}${s.me.role?" · "+esc(s.me.role):""}</span>`:""}<span class="sp"></span><button class="lnk" data-tvhome>📺 Switch</button><button class="lnk" data-leave>Leave</button></div><div class="game">${esc(s.game||"Connected")}</div>`;
   if(s.mode==="lobby"&&!s.started){const y=window.scrollY;app.innerHTML=h+lobbyView(s);window.scrollTo(0,y);bind();return}
@@ -408,7 +408,7 @@ app.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return
   if(t.hasAttribute("data-rejoin")){state="join";render();return join()}
   if(t.dataset.pm){pickMode=t.dataset.pm;store.set("gnr_mode",pickMode);render();return}
   if(t.dataset.go){const g=(TVH&&TVH.games||[]).find(x=>x.k===t.dataset.go);send({t:"go",g:t.dataset.go,m:pickMode});buzz();
-    if(g&&g.noRemote){try{peer.destroy()}catch(e){}peer=null;state="done";err=g.name+" is opening on the TV. It doesn't have a phone remote, so run it on the TV.";render()}else switchTo("game","Opening "+(g?g.name:"the game")+" on the TV...");return}
+    if(g&&g.cast){const c=code;try{peer.destroy()}catch(e){}peer=null;state="done";err=`${g.name} is opening on the TV as the table screen (code ${c}). Moderator: open Werewolf on your phone and tap 📺 to cast.`;render()}else if(g&&g.noRemote){try{peer.destroy()}catch(e){}peer=null;state="done";err=g.name+" is opening on the TV. It doesn't have a phone remote, so run it on the TV.";render()}else switchTo("game","Opening "+(g?g.name:"the game")+" on the TV...");return}
   if(t.hasAttribute("data-tvhome")){send({t:"tvhome"});buzz();switchTo("tv","Going back to the TV game menu...");return}
   if(t.dataset.b!=null){const b=(S.buttons||[]).find(x=>String(x.i)===t.dataset.b);if(b){send({t:"click",i:b.i,txt:b.t});buzz();localSel=null}return}
   if(t.dataset.nudge){S.needle=Math.max(0,Math.min(100,(S.needle||50)+(+t.dataset.nudge)));send({t:"needle",v:S.needle});render();return}

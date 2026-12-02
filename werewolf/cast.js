@@ -1,0 +1,96 @@
+/* Werewolf Moderator — Cast to TV (Game Night website only).
+   The moderator's phone sends the TV ONLY what the whole table is allowed to know:
+   night/day + number, who is alive (frozen at nightfall so night kills never show early),
+   a dead player's role only when Full reveal is on, the morning story and day announcements
+   that get read out loud, who is on trial / speaking, the day timer, and the result after a vote.
+   Never sent: living players' roles, night steps or targets, saves, notes, the log, the draw screen,
+   vote counts while voting is still open. The TV page cannot send anything back. */
+(()=>{
+"use strict";
+const PEERJS="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
+const qs=new URLSearchParams(location.search),PH=qs.get("peerhost");
+const PEER_OPTS=PH?{host:PH.split(":")[0],port:+PH.split(":")[1],path:"/",secure:false,debug:0}:{debug:0};
+let peer=null,conn=null,code="",status="",open=false,timer=null,last="",frozen=null,storyC=null;
+function load(src){return new Promise((res,rej)=>{if(window.Peer)return res();const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+const T=h=>{const d=document.createElement("div");d.innerHTML=String(h==null?"":h);return(d.textContent||"").replace(/\s+/g," ").trim()};
+const g=n=>{try{return(0,eval)(n)}catch(e){return undefined}};
+
+/* ---------- the public snapshot ---------- */
+function snap(){const S=g("S");if(!S)return{st:"idle"};
+  const TH=g("THEMES")||{},tid=(g("themeId")||(()=>"classic"))(),th=TH[tid]||TH.classic||{},title=th.title||"Werewolf Moderator";
+  if(!S.started)return{st:"setup",title,tid,msg:S.tab==="draw"?"The moderator is dealing the cards.":"The moderator is setting up the game."};
+  const fr=!!(g("fullReveal")||(()=>false))(),rname=g("rname")||(x=>x),over=S.gameOver&&S.gameOver.shown!==false?S.gameOver:null;
+  // living/dead list: frozen at nightfall so nothing that happens during the night shows early
+  const key=S.night+"|"+S.players.map(p=>p.id).join(",");let aliveOf;
+  if(S.phase==="night"&&!over){if(!frozen||frozen.key!==key)frozen={key,a:Object.fromEntries(S.players.map(p=>[p.id,!!p.alive]))};aliveOf=p=>frozen.a[p.id]!==undefined?frozen.a[p.id]:true}
+  else{frozen=null;aliveOf=p=>!!p.alive}
+  const players=S.players.map(p=>{const al=aliveOf(p),o={n:p.name,a:al};
+    if(over||(!al&&fr))o.r=rname(p.role);
+    if(al&&!over&&p.revealed&&p.role==="prince")o.r=rname("prince");
+    return o});
+  const o={st:over?"over":S.phase,title,tid,n:S.night,players,fr};
+  if(over){o.win=T(over.title);o.text=T(over.text);o.story=T(over.story);return o}
+  if(S.phase==="night"){o.say=T(th.nightFalls?th.nightFalls(S.night):`Night ${S.night} falls. Everyone, close your eyes.`);return o}
+  // day
+  try{const st=g("storyText"),d=S.dawn;if(d&&d.night===S.night&&st){const k=d.night+"|"+(d.deaths||[]).join(",")+"|"+(d.extra||[]).length+"|"+S.players.map(p=>p.id).join(",");if(!storyC||storyC.k!==k)storyC={k,t:T(st(d))};o.story=storyC.t}}catch(e){} // cached: a few story lines pick a random wording each time
+  o.news=(S.dayLog||[]).map(T).filter(Boolean);
+  const dv=S.dv;
+  if(dv){const nm=id=>{const p=S.players.find(x=>x.id===id);return p?p.name:"?"},sec=(dv.noms||[]).filter(x=>x.sec).map(x=>nm(x.id));
+    if(dv.stage==="nominate")o.vote={stage:"Nominations",names:(dv.noms||[]).map(x=>nm(x.id)+(x.sec?" ✔":""))};
+    else if(dv.stage==="defense")o.vote={stage:"Now speaking",names:sec.length?[sec[Math.min(dv.idx||0,sec.length-1)]]:[],trial:sec};
+    else if(dv.stage==="vote")o.vote={stage:"Voting now",names:sec};
+    else if(dv.stage==="done")o.vote={stage:"The vote",result:T([dv.story||"",dv.result||""].join(" "))}}
+  try{const ui=g("ui"),act=g("dtActive"),ms=g("dtMs");if(ui&&ui.dt&&act&&act())o.timer={ms:ms(),run:!!ui.dt.running,done:!!ui.dt.done}}catch(e){}
+  return o}
+
+/* ---------- connection: the TV hosts gnwc-CODE, this phone connects ---------- */
+async function connect(c){c=String(c||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,4);if(c.length!==4){status="Type the 4-letter code on the TV.";draw();return}
+  code=c;status="Connecting...";draw();stop(true);
+  try{await load(PEERJS)}catch(e){status="Couldn't load the connection. Check the internet.";draw();return}
+  peer=new Peer(undefined,PEER_OPTS);
+  peer.on("open",()=>{const k=peer.connect("gnwc-"+code.toLowerCase(),{reliable:true});conn=k;
+    const fail=setTimeout(()=>{if(conn===k&&!k.open){status="Couldn't find that TV. Check the code on the TV.";draw()}},9000);
+    k.on("open",()=>{clearTimeout(fail);status="";last="";push();draw();try{localStorage.setItem("uw-cast-code",code)}catch(e){}});
+    k.on("close",()=>{if(conn===k){conn=null;status="The TV disconnected.";draw()}});k.on("error",()=>{});
+    k.on("data",()=>{}) /* the TV never controls anything */});
+  peer.on("error",e=>{status=e&&e.type==="peer-unavailable"?"Couldn't find that TV. Check the code on the TV.":"Connection problem. Try again.";draw()});
+  if(!timer)timer=setInterval(push,600)}
+function push(){if(!conn||!conn.open)return;let s;try{s=snap()}catch(e){return}const j=JSON.stringify(s);if(j===last)return;last=j;try{conn.send(s)}catch(e){}}
+function stop(keepUi){try{conn&&conn.close()}catch(e){}try{peer&&peer.destroy()}catch(e){}conn=null;peer=null;if(!keepUi){status="";clearInterval(timer);timer=null}draw()}
+const live=()=>!!(conn&&conn.open);
+
+/* ---------- UI: a 📺 button in the header + a small sheet ---------- */
+const css=document.createElement("style");css.textContent=`
+#gnw-sheet{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
+#gnw-sheet.on{display:flex}
+#gnw-sheet .in{background:#1b1416;color:#f3e6d0;width:min(520px,100%);border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));font:600 16px/1.45 system-ui,-apple-system,sans-serif;box-shadow:0 -10px 30px rgba(0,0,0,.5)}
+#gnw-sheet h3{margin:0 0 6px;font-size:20px}#gnw-sheet p{margin:6px 0;color:#cdbca4}
+#gnw-sheet input{width:100%;box-sizing:border-box;text-align:center;text-transform:uppercase;letter-spacing:.3em;font:800 36px system-ui;padding:10px;border-radius:14px;border:2px solid #6b4a3a;background:#0e0a0b;color:#fff;margin:8px 0}
+#gnw-sheet button{width:100%;border:0;border-radius:14px;padding:14px;font:800 17px system-ui;margin:6px 0;cursor:pointer}
+#gnw-sheet .go{background:#c9a14a;color:#1b1416}#gnw-sheet .gh{background:transparent;color:#f3e6d0;border:2px solid #4a3a33}
+#gnw-sheet .ok{color:#8ff0b0;font-weight:800}#gnw-sheet .bad{color:#ffb3ab;font-weight:800}
+.iconbtn.gnw-on{box-shadow:0 0 0 2px #8ff0b0}`;
+document.head.appendChild(css);
+const sheet=document.createElement("div");sheet.id="gnw-sheet";document.body.appendChild(sheet);
+function draw(){
+  document.querySelectorAll(".gnw-btn").forEach(b=>b.classList.toggle("gnw-on",live()));
+  if(!open){sheet.classList.remove("on");return}sheet.classList.add("on");
+  sheet.innerHTML=`<div class="in"><h3>📺 Cast to the TV</h3>
+  ${live()?`<p class="ok">● Casting to TV ${code}</p><p>The TV shows only what everyone at the table is allowed to know: night or day, who's alive, dead players' roles (only if Full reveal is on), the stories, who's on trial, the timer and vote results. Roles of living players and everything that happens at night stay on your phone.</p>
+  <button class="gh" data-gnw="stop">Stop casting</button>`
+  :`<p>On the TV, open <b>amartin1983.github.io/tv</b> and pick Werewolf (or open <b>/werewolf/tv</b>). Type the code it shows:</p>
+  <input id="gnw-code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${code}" placeholder="CODE">
+  ${status?`<p class="bad">${status}</p>`:""}<button class="go" data-gnw="go">Cast</button>`}
+  <button class="gh" data-gnw="close">Close</button></div>`;
+  const i=document.getElementById("gnw-code");if(i){i.addEventListener("keydown",e=>{if(e.key==="Enter")connect(i.value)})}}
+sheet.addEventListener("click",e=>{const b=e.target.closest("[data-gnw]");if(e.target===sheet){open=false;draw();return}if(!b)return;const a=b.dataset.gnw;
+  if(a==="go")connect((document.getElementById("gnw-code")||{}).value);else if(a==="stop")stop();else if(a==="close"){open=false;draw()}});
+function addBtn(){const top=document.querySelector("header.top .top-in");if(!top||top.querySelector(".gnw-btn"))return;
+  const b=document.createElement("button");b.className="iconbtn gnw-btn"+(live()?" gnw-on":"");b.type="button";b.title="Cast to TV";b.setAttribute("aria-label","Cast to TV");b.textContent="📺";
+  b.addEventListener("click",e=>{e.stopPropagation();open=true;draw();const i=document.getElementById("gnw-code");if(i&&!live())setTimeout(()=>i.focus(),50)});
+  const u=top.querySelector('[data-act="undo"]');top.insertBefore(b,u||null)}
+new MutationObserver(addBtn).observe(document.body,{childList:true,subtree:true});addBtn();
+// QR on the TV opens /werewolf/?cast=CODE: open the sheet with the code filled in
+const pre=(qs.get("cast")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,4);if(pre.length===4){code=pre;open=true;setTimeout(draw,300)}
+window.GNW={snap,connect,stop,get live(){return live()},get code(){return code}};
+})();

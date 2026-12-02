@@ -71,13 +71,13 @@ const ALPHA="ABCDEFGHJKMNPQRSTUVWXYZ";
 let code=(qs.get("c")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,4);
 if(code.length!==4)code=Array.from({length:4},()=>ALPHA[Math.floor(Math.random()*ALPHA.length)]).join("");
 const GAMES={pe:{name:"Poorly Explained",path:"poorlyexplained"},flip7:{name:"Flip 7",path:"flip7"},wits:{name:"Wits & Wagers",path:"witsandwagers"},wavelength:{name:"Wavelength",path:"wavelength"},hues:{name:"Hues and Cues",path:"huesandcues"},codenames:{name:"Codenames",path:"codenames"},
-  popcorn:{name:"Pass the Popcorn",path:"popcorn"},werewolf:{name:"Werewolf",path:"werewolf",noRemote:true}};
+  popcorn:{name:"Pass the Popcorn",path:"popcorn"},werewolf:{name:"Werewolf",path:"werewolf/tv",cast:true}};
 const $=id=>document.getElementById(id);
 const load=src=>new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
 const joinURL=()=>location.origin+"/remote/?c="+code+(PH?"&peerhost="+encodeURIComponent(PH):"");
 let peer=null,tries=0,host=qs.get("rh")||null;const conns=new Set();
 const hostOn=()=>[...conns].some(c=>c.gnName&&host&&c.gnName.toLowerCase()===host.toLowerCase());
-const info=c=>({tvhome:true,code,host,you:c.gnName,games:Object.entries(GAMES).map(([k,v])=>({k,name:v.name,noRemote:!!v.noRemote}))});
+const info=c=>({tvhome:true,code,host,you:c.gnName,games:Object.entries(GAMES).map(([k,v])=>({k,name:v.name,noRemote:!!v.noRemote,cast:!!v.cast}))});
 function sendAll(){for(const c of conns){try{c.send(info(c))}catch(e){}}}
 function status(t){$("status").textContent=t}
 async function start(){
@@ -100,8 +100,8 @@ async function start(){
   });
 }
 function go(g,m){const G=GAMES[g];$("going").textContent="Opening "+G.name+"...";$("going").classList.add("on");
-  for(const c of conns){try{c.send({going:G.noRemote?"none":"game",name:G.name})}catch(e){}}
-  const url="../"+G.path+"/"+(G.noRemote?"":"?rc="+code+"&rm="+(m==="lobby"?"lobby":"open")+(host?"&rh="+encodeURIComponent(host):"")+(PH?"&peerhost="+encodeURIComponent(PH):""));
+  for(const c of conns){try{c.send({going:G.cast?"cast":G.noRemote?"none":"game",name:G.name,code})}catch(e){}}
+  const url="../"+G.path+"/"+(G.cast?"?rc="+code+(PH?"&peerhost="+encodeURIComponent(PH):""):G.noRemote?"":"?rc="+code+"&rm="+(m==="lobby"?"lobby":"open")+(host?"&rh="+encodeURIComponent(host):"")+(PH?"&peerhost="+encodeURIComponent(PH):""));
   setTimeout(()=>{try{peer&&peer.destroy()}catch(e){}location.href=url},400)}
 function chime(){try{const a=new(window.AudioContext||window.webkitAudioContext)();[660,880,1320].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+i*.12;o.frequency.value=f;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+.3);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.35)})}catch(e){}}
 let WL=null;(async()=>{try{if("wakeLock" in navigator)WL=await navigator.wakeLock.request("screen")}catch(e){}})();
