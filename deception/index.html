@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Deception">
+<meta name="theme-color" content="#0b0614">
+<title>Deception: Murder in HK</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg1:#1a0b2e;--bg2:#05030b;--pink:#ff3d8b;--cyan:#22e4ff;--gold:#ffd166;--red:#ff4f5e;--blue:#4aa8ff;--green:#3ddc84;--muted:#b6a9cf;--cream:#f7f1ff;--card:#160d26;
+ --display:"Bebas Neue","Impact","Arial Narrow",sans-serif;--body:"Nunito",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg2)}
+body{margin:0;min-height:100vh;color:var(--cream);font:16px/1.45 var(--body);overflow-x:hidden;background:radial-gradient(circle at 15% 0%,rgba(255,61,139,.22),transparent 40%),radial-gradient(circle at 90% 85%,rgba(34,228,255,.16),transparent 45%),linear-gradient(180deg,var(--bg1),var(--bg2));background-attachment:fixed;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+body:before{content:"";position:fixed;inset:-50% 0 0;pointer-events:none;z-index:0;opacity:.13;background:repeating-linear-gradient(100deg,transparent 0 22px,rgba(180,220,255,.9) 22px 23px,transparent 23px 61px);animation:rain .7s linear infinite}
+@keyframes rain{to{transform:translate(-14px,60px)}}
+#app{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:12px 14px 48px}
+h1.logo{font:400 clamp(44px,13vw,92px)/.9 var(--display);text-align:center;margin:18px 0 0;color:#fff;letter-spacing:.02em;text-shadow:0 0 6px var(--pink),0 0 22px var(--pink),0 0 44px rgba(255,61,139,.6)}
+.tagl{text-align:center;color:var(--cyan);font:400 22px var(--display);letter-spacing:.22em;margin:0 0 14px;text-shadow:0 0 12px rgba(34,228,255,.7)}
+.panel{background:rgba(10,5,22,.62);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:14px;margin:0 0 14px;backdrop-filter:blur(3px)}
+.panel h3{margin:0 0 10px;font:400 24px/1 var(--display);color:var(--cyan);letter-spacing:.06em}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.opt{border:2px solid rgba(255,255,255,.16);background:rgba(0,0,0,.3);color:var(--cream);border-radius:14px;padding:10px 6px;font:800 15px/1.2 var(--body);text-align:center;cursor:pointer}
+.opt small{display:block;font-weight:600;font-size:12px;color:var(--muted);margin-top:3px}
+.opt.on{border-color:var(--pink);background:rgba(255,61,139,.16);box-shadow:0 0 14px rgba(255,61,139,.35)}
+.swtch{display:flex;align-items:center;justify-content:space-between;font-weight:800;gap:10px;padding:9px 0;border-top:1px solid rgba(255,255,255,.08)}
+.swtch:first-of-type{border-top:0}.swtch small{display:block;color:var(--muted);font-weight:600;font-size:12px}
+.sw{width:52px;height:30px;border-radius:99px;border:0;background:rgba(255,255,255,.18);position:relative;cursor:pointer;flex:none}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.sw.on{background:var(--green)}.sw.on:after{left:25px}.sw:disabled{opacity:.35}
+select{padding:8px 10px;border-radius:10px;border:2px solid rgba(255,255,255,.16);background:#120a22;color:var(--cream);font:700 15px var(--body)}
+textarea{width:100%;min-height:74px;padding:11px 12px;border-radius:12px;border:2px solid rgba(255,255,255,.16);background:rgba(0,0,0,.35);color:var(--cream);font:700 16px/1.4 var(--body);outline:none;resize:vertical}
+textarea:focus{border-color:var(--pink)}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:14px 16px;font:400 26px/1 var(--display);letter-spacing:.06em;color:#fff;background:var(--pink);box-shadow:0 5px 0 #9b1650,0 0 20px rgba(255,61,139,.35);cursor:pointer;margin:12px 0;touch-action:manipulation}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #9b1650}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.ghost{background:rgba(0,0,0,.25);color:var(--cream);box-shadow:none;border:2px solid rgba(255,255,255,.22);font-size:22px}
+.btn.cy{background:var(--cyan);color:#05030b;box-shadow:0 5px 0 #0e7f90,0 0 20px rgba(34,228,255,.35)}
+.btn.gr{background:var(--green);color:#04210f;box-shadow:0 5px 0 #198a4d}
+.btn.rd{background:var(--red);box-shadow:0 5px 0 #a0202b}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row2 .btn{margin:6px 0}
+.small{font-size:13px;color:var(--muted);font-weight:600}
+.err{color:#ffb3ab;font-weight:800;text-align:center}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.top .t{font:400 24px var(--display);letter-spacing:.05em;color:#fff;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 10px var(--pink)}
+.ib{border:2px solid rgba(255,255,255,.2);background:rgba(0,0,0,.3);color:var(--cream);border-radius:12px;padding:7px 10px;font:800 14px var(--body);cursor:pointer;flex:none}
+.ib.arm{background:var(--red);border-color:var(--red)}
+.who{font:400 34px/1.05 var(--display);letter-spacing:.04em;text-align:center;margin:8px 0 4px;color:#fff}
+.hint{text-align:center;color:var(--muted);font-weight:700;margin:4px 0 10px}
+.tip{background:rgba(34,228,255,.08);border:1px dashed rgba(34,228,255,.45);border-radius:12px;padding:8px 11px;font-size:14px;font-weight:700;margin:8px 0}
+.tip:before{content:"💡 "}
+.rounds{display:flex;justify-content:center;gap:8px;margin:0 0 8px}
+.rounds span{border:2px solid rgba(255,255,255,.2);border-radius:99px;padding:3px 12px;font:400 18px var(--display);letter-spacing:.06em;color:var(--muted)}
+.rounds span.on{border-color:var(--cyan);color:#fff;box-shadow:0 0 12px rgba(34,228,255,.5)}.rounds span.done{color:var(--muted);opacity:.5}
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0 10px}
+.tile{border-radius:14px;overflow:hidden;background:#f4eee2;color:#1b1424;box-shadow:0 6px 16px rgba(0,0,0,.45);position:relative}
+.tile h4{margin:0;padding:6px 8px;font:400 19px/1 var(--display);letter-spacing:.05em;color:#fff;background:#e06d1f;display:flex;justify-content:space-between;align-items:center}
+.tile.cause h4{background:#7b3fb8}.tile.loc h4{background:#2a9d5c}
+.tile.new{animation:tin .6s backwards}@keyframes tin{from{opacity:0;transform:rotateY(80deg)}}
+.seen .tile.new{animation:none}
+.tile ol{list-style:none;margin:0;padding:4px;display:grid;grid-template-columns:1fr 1fr;gap:3px}
+.tile li,.tile button.it{font:800 13px/1.15 var(--body);padding:6px 6px;border-radius:8px;text-align:left;background:transparent;border:0;color:inherit;min-height:30px;position:relative;width:100%}
+.tile button.it{cursor:pointer;background:rgba(0,0,0,.05)}
+.tile button.it:hover{background:rgba(255,61,139,.15)}
+.tile .hit{background:#1b1424!important;color:#ffd166;box-shadow:0 0 0 2px #ffd166,0 0 14px rgba(255,209,102,.7)}
+.tile .hit:before{content:"◉ ";color:#ff3d8b}
+.tile.pick{outline:3px solid var(--cyan);outline-offset:2px;cursor:pointer}
+.tile .sw-x{font:800 12px var(--body);background:rgba(0,0,0,.25);border-radius:99px;padding:1px 8px}
+.tile .hit.drop{animation:drop .5s backwards}@keyframes drop{0%{transform:scale(2.2);opacity:0}}
+.seen .tile .hit.drop{animation:none}
+/* hands */
+.hands{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.hand{border:2px solid rgba(255,255,255,.14);background:rgba(10,5,22,.65);border-radius:14px;padding:8px;position:relative}
+.hand.spk{border-color:var(--cyan);box-shadow:0 0 16px rgba(34,228,255,.45)}
+.hand.fs{border-color:#7b3fb8}
+.hand .hn{display:flex;align-items:center;gap:6px;font:400 22px/1 var(--display);letter-spacing:.04em;margin-bottom:6px}
+.hand .hn .bd{margin-left:auto;font:800 13px var(--body)}
+.cards{display:flex;flex-wrap:wrap;gap:4px}
+.cd{font:800 12.5px/1.1 var(--body);padding:5px 7px;border-radius:7px;color:#fff;border:0}
+.cd.c{background:#b8243a}.cd.m{background:#1f5fbf}
+.cd.out{opacity:.25;text-decoration:line-through}
+button.cd{cursor:pointer}button.cd.on{box-shadow:0 0 0 3px var(--gold);transform:scale(1.05)}
+.cd.key{box-shadow:0 0 0 3px var(--gold),0 0 14px rgba(255,209,102,.8)}
+.timer{font:400 46px var(--display);text-align:center;color:var(--cyan);text-shadow:0 0 14px rgba(34,228,255,.6)}.timer.low{color:var(--red);text-shadow:0 0 14px rgba(255,79,94,.7)}
+.spk-big{text-align:center;margin:6px 0}.spk-big b{display:block;font:400 40px/1 var(--display);letter-spacing:.04em;color:#fff;text-shadow:0 0 12px var(--cyan)}
+.pl{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.pc{border:2px solid rgba(255,255,255,.16);background:rgba(0,0,0,.3);color:var(--cream);border-radius:14px;padding:10px 8px;font:800 15px/1.2 var(--body);text-align:center;cursor:pointer;min-height:46px}
+.pc small{display:block;font-size:12px;color:var(--muted)}
+.pc.on{border-color:var(--pink);background:rgba(255,61,139,.2)}
+.pc.done{opacity:.5}.pc:disabled{opacity:.3;cursor:default}
+.banner{text-align:center;font:400 46px/1 var(--display);letter-spacing:.05em;margin:10px 0;animation:rise .5s backwards}
+.banner.ok{color:var(--green);text-shadow:0 0 18px rgba(61,220,132,.6)}.banner.no{color:var(--red);text-shadow:0 0 18px rgba(255,79,94,.6)}
+.seen .banner,.seen .rise{animation:none}.rise{animation:rise .5s backwards}
+@keyframes rise{from{opacity:0;transform:translateY(12px) scale(.9)}}
+.event{border:3px solid var(--gold);border-radius:16px;background:linear-gradient(160deg,#2b1c00,#120a22);padding:14px;text-align:center;box-shadow:0 0 26px rgba(255,209,102,.35);animation:rise .6s backwards}
+.event b{display:block;font:400 34px/1 var(--display);color:var(--gold);letter-spacing:.05em;margin-bottom:6px}
+.event p{margin:0;font-weight:700}
+/* private */
+#priv{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 15% 0%,rgba(255,61,139,.22),transparent 40%),linear-gradient(180deg,var(--bg1),var(--bg2));overflow:auto;padding:calc(18px + env(safe-area-inset-top)) 16px 30px}
+#priv .in{max-width:540px;margin:0 auto}
+.rolecard{background:#f7f1ff;color:#1b1424;border-radius:22px;padding:16px;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.5);border:4px solid var(--cyan);margin:10px 0}
+.rolecard.bad{border-color:var(--red)}.rolecard.fsc{border-color:#a56be0}
+.rolecard .ic{font-size:60px;line-height:1}
+.rolecard .rn{font:400 40px/1 var(--display);letter-spacing:.04em;margin:6px 0 2px}
+.rolecard .sd{display:inline-block;border-radius:99px;padding:3px 12px;color:#fff;font:800 13px var(--body);margin-bottom:8px;background:#1f8fb0}
+.rolecard.bad .sd{background:#c0392b}.rolecard.fsc .sd{background:#7b3fb8}
+.rolecard p{margin:6px 0;font-weight:700;font-size:15px}
+.knows{background:rgba(0,0,0,.07);border-radius:12px;padding:8px 10px;margin-top:8px;font-weight:800;text-align:left;font-size:15px}.knows div{margin:3px 0}
+.cover{text-align:center;padding-top:8vh}.cover .big{font:400 46px/1 var(--display);letter-spacing:.04em;color:#fff;margin:10px 0;text-shadow:0 0 14px var(--pink)}.cover .ic{font-size:70px}
+/* recap */
+.rec{list-style:none;padding:0;margin:0}.rec li{border-top:1px solid rgba(255,255,255,.1);padding:8px 0;font-size:14px;font-weight:700}
+.reveal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.reveal div{border-radius:12px;padding:8px;font-weight:800;background:rgba(0,0,0,.3);border:2px solid var(--cyan)}
+.reveal div.bad{border-color:var(--red)}.reveal div.fsc{border-color:#a56be0}.reveal small{display:block;color:var(--muted);font-weight:700}
+.aw{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid rgba(255,255,255,.08);font-weight:800}.aw .e{font-size:26px}.aw small{display:block;color:var(--muted);font-weight:600}
+.casefile{background:#f4eee2;color:#1b1424;border-radius:16px;padding:14px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5);transform:rotate(-1.2deg);margin:10px 0;animation:rise .6s backwards}
+.casefile .st{display:inline-block;border:3px solid #c0392b;color:#c0392b;font:400 26px var(--display);letter-spacing:.08em;padding:2px 12px;transform:rotate(-6deg);margin-bottom:6px}
+.casefile .st.open{border-color:#1f8f4d;color:#1f8f4d}
+.win{font:400 clamp(44px,12vw,64px)/1 var(--display);letter-spacing:.04em;text-align:center;margin:12px 0 4px}
+.win.good{color:var(--cyan);text-shadow:0 0 18px rgba(34,228,255,.6)}.win.bad{color:var(--red);text-shadow:0 0 18px rgba(255,79,94,.6)}
+.rules h3{margin-top:16px}.rules p,.rules li{font-weight:600}
+footer{text-align:center;margin-top:22px}footer a{color:var(--muted);font-weight:800}
+.confetti,.flash{position:fixed;inset:0;pointer-events:none;z-index:80}
+.flash{animation:fl .8s forwards}@keyframes fl{to{opacity:0}}
+#toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;background:#120a22;color:var(--cream);border:2px solid var(--pink);border-radius:14px;padding:10px 14px;font-weight:700;max-width:min(92vw,520px);box-shadow:0 10px 30px rgba(0,0,0,.5);transition:opacity .3s}
+#toast.hide{opacity:0;pointer-events:none}
+.night{text-align:center}.night .ln{font:400 34px/1.15 var(--display);letter-spacing:.03em;min-height:130px;display:grid;place-items:center;margin:12px 0}
+#solve{position:fixed;inset:0;z-index:45;background:rgba(5,3,11,.92);overflow:auto;padding:calc(16px + env(safe-area-inset-top)) 14px 30px}
+#solve .in{max-width:620px;margin:0 auto}
+@media (min-width:900px){
+ #app{max-width:1280px}
+ .gwrap{display:grid;grid-template-columns:1.1fr 1fr;gap:22px;align-items:start}
+ .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .tile li,.tile button.it{font-size:15px}.tile h4{font-size:22px}
+ .cd{font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}body:before{display:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="solveRoot"></div>
+<div id="privRoot"></div>
+<script src="cards.js"></script>
+<script>
+"use strict";
+{
+const app=document.getElementById("app"),privRoot=document.getElementById("privRoot"),solveRoot=document.getElementById("solveRoot");
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const DEF={names:"",cards:"app",deck:"classic",hand:4,acc:true,wit:true,fsPick:"random",events:false,timer:true,secs:30,voice:true,sound:true,tips:true,night:true};
+let S=Object.assign({},DEF,store.get("dc_settings",{}));
+const save=()=>store.set("dc_settings",S);
+let FAST=/[?&]fast=1/.test(location.search);
+const ROLE={fs:{n:"Forensic Scientist",i:"🔬",side:"Investigators' team",cls:"fsc"},inv:{n:"Investigator",i:"🕵️",side:"Investigators' team",cls:""},wit:{n:"Witness",i:"👀",side:"Investigators' team",cls:""},mur:{n:"Murderer",i:"🔪",side:"Murderer's team",cls:"bad"},acc:{n:"Accomplice",i:"🦹",side:"Murderer's team",cls:"bad"}};
+const BAD=new Set(["mur","acc"]);
+
+/* ================= SOUND & VOICE ================= */
+let AC=null,unmuteEl=null;
+try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+function silentWav(){const n=4000,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  w(0,"RIFF");v.setUint32(4,36+n,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,"data");v.setUint32(40,n,true);
+  for(let i=0;i<n;i++)v.setUint8(44+i,128);return URL.createObjectURL(new Blob([b],{type:"audio/wav"}))}
+function unmute(){if(!S.sound){if(unmuteEl)unmuteEl.pause();return}
+  try{if(!unmuteEl){unmuteEl=document.createElement("audio");unmuteEl.src=silentWav();unmuteEl.loop=true;unmuteEl.setAttribute("playsinline","")}
+    if(unmuteEl.paused){const pr=unmuteEl.play();if(pr&&pr.catch)pr.catch(()=>{})}}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&unmuteEl)unmuteEl.pause()});
+function ac(){unmute();try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
+function tone(f,t0,d,type,g){if(FAST)return;const c=ac();if(!c||!S.sound)return;const o=c.createOscillator(),v=c.createGain();o.type=type||"sine";o.frequency.value=f;
+  const t=c.currentTime+t0;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(g||.15,t+.01);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.05)}
+function noise(t0,d,g,ff,sweep){if(FAST)return;const c=ac();if(!c||!S.sound)return;const n=Math.max(1,Math.floor(c.sampleRate*d)),buf=c.createBuffer(1,n,c.sampleRate),a=buf.getChannelData(0);
+  for(let i=0;i<n;i++)a[i]=Math.random()*2-1;const s=c.createBufferSource();s.buffer=buf;const f=c.createBiquadFilter();f.type="bandpass";const t=c.currentTime+t0;f.frequency.setValueAtTime(ff,t);if(sweep)f.frequency.exponentialRampToValueAtTime(sweep,t+d);
+  const v=c.createGain();v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(g,t+.015);v.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f).connect(v).connect(c.destination);s.start(t);s.stop(t+d+.05)}
+const SFX={
+  tap(){tone(620,0,.06,"triangle",.07)},
+  pick(){tone(880,0,.08,"triangle",.09)},
+  shot(){noise(0,.18,.4,1800,200);tone(90,0,.25,"square",.08)},
+  tile(){noise(0,.14,.15,2400,700);tone(520,.04,.08,"triangle",.06)},
+  siren(){for(let i=0;i<4;i++){tone(660,i*.5,.25,"sawtooth",.04);tone(880,i*.5+.25,.25,"sawtooth",.04)}},
+  drum(n){for(let i=0;i<(n||14);i++)noise(i*.06,.07,.12+i*.01,180,90)},
+  tick(){tone(1200,0,.04,"square",.04)},
+  ding(){tone(1046,0,.4,"triangle",.14);tone(1568,.08,.5,"triangle",.08)},
+  no(){tone(196,0,.5,"sawtooth",.1);tone(147,.2,.6,"sawtooth",.1)},
+  yes(){[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,i*.11,.45,"triangle",.16))},
+  sting(){tone(110,0,1.2,"sawtooth",.08);tone(116.5,0,1.2,"sawtooth",.06);noise(0,.8,.12,500,90)},
+  win(){[523.25,659.25,783.99,1046.5,783.99,1046.5].forEach((f,i)=>tone(f,i*.13,.45,"triangle",.18))},
+  lose(){[392,349.2,311.1,261.6].forEach((f,i)=>tone(f,i*.2,.5,"sawtooth",.08))}
+};
+function say(t,q){if(FAST||!S.voice||!S.sound||!window.speechSynthesis)return Promise.resolve();return new Promise(res=>{try{const u=new SpeechSynthesisUtterance(t);u.rate=.95;u.pitch=.9;u.onend=res;u.onerror=res;if(!q)speechSynthesis.cancel();speechSynthesis.speak(u);setTimeout(res,9000)}catch(e){res()}})}
+
+/* ================= EFFECTS ================= */
+const calm=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function confetti(cols){if(calm()||FAST)return;const c=document.createElement("canvas");c.className="confetti";document.body.appendChild(c);
+  const d=Math.min(2,window.devicePixelRatio||1),W=innerWidth,H=innerHeight;c.width=W*d;c.height=H*d;const x=c.getContext("2d");x.scale(d,d);const P=[];
+  for(let i=0;i<180;i++)P.push({x:W/2,y:H*.4,vx:(Math.random()-.5)*16,vy:-Math.random()*15-4,s:Math.random()*7+4,c:cols[Math.random()*cols.length|0],a:Math.random()*6,va:(Math.random()-.5)*.4});
+  const t0=performance.now(),TT=3200;(function f(now){const t=now-t0;x.clearRect(0,0,W,H);x.globalAlpha=Math.max(0,1-t/TT);
+    for(const p of P){p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}
+    if(t<TT)requestAnimationFrame(f);else c.remove()})(t0)}
+function flash(col){if(calm()||FAST)return;const f=document.createElement("div");f.className="flash";f.style.background=col;document.body.appendChild(f);setTimeout(()=>f.remove(),800)}
+function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+let toastT=null;function toast(h,ms){if(FAST)return;let t=document.getElementById("toast");if(!t){t=document.createElement("div");t.id="toast";document.body.appendChild(t)}t.innerHTML=h;t.classList.remove("hide");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add("hide"),ms||3500)}
+let wakeLock=null;async function wake(){try{if("wakeLock" in navigator&&!wakeLock){wakeLock=await navigator.wakeLock.request("screen");wakeLock.addEventListener("release",()=>{wakeLock=null})}}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&screen==="game")wake()});
+function fs(){try{const d=document;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{const e=d.documentElement;(e.requestFullscreen||e.webkitRequestFullscreen).call(e)}}catch(e){}}
+
+/* ================= HELPERS ================= */
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const parseNames=s=>String(s||"").split(/[,\n]/).map(x=>x.trim().slice(0,16)).filter(Boolean);
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const norm=s=>String(s||"").trim().toLowerCase();
+const list=a=>a.length<=1?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
+const clean=s=>String(s).replace(/^\*/,"");
+
+/* ================= STATE ================= */
+let screen="menu",G=null,err="",homeArmed=0,P=null,SV=null,seenK="",tIv=null,nightRun=0,nightLine="";
+const saveGame=()=>{if(G&&G.phase!=="over")store.set("dc_game",G);else store.del("dc_game")};
+const N=()=>G.players.length;
+const nm=i=>G.players[i].name;
+const real=()=>G&&G.cards==="real";
+const role=i=>G.players[i].role;
+const idxOf=r=>G.players.findIndex(p=>p.role===r);
+const hasRole=r=>idxOf(r)>=0;
+const order=()=>{const o=[];for(let k=1;k<=N();k++){const i=(G.fs+k)%N();if(i!==G.fs)o.push(i)}return o};
+
+function setupErr(){const names=parseNames(S.names),n=names.length;
+  if(n<4)return"Deception needs 4 to 12 players (one of them is the Forensic Scientist). Type their names, separated by commas, in seating order.";
+  if(n>12)return"Deception is for 4 to 12 players.";
+  const dup=names.map(norm);if(new Set(dup).size!==dup.length)return"Two players have the same name. Add a last initial.";
+  if(S.fsPick!=="random"&&!dup.includes(norm(S.fsPick)))return"Pick who plays the Forensic Scientist again (that name isn't in the list).";
+  return""}
+function deal(src,n,k){const d=shuffle(src.slice());const out=[];for(let i=0;i<n;i++)out.push(d.splice(0,k));return out}
+function newGame(){err=setupErr();if(err){render();return false}
+  const names=parseNames(S.names),n=names.length,fam=S.deck==="family";
+  let fsI=S.fsPick==="random"?Math.floor(Math.random()*n):names.map(norm).indexOf(norm(S.fsPick));
+  const others=names.map((x,i)=>i).filter(i=>i!==fsI),rl=["mur"];if(n>=6&&S.acc)rl.push("acc");if(n>=6&&S.wit)rl.push("wit");
+  while(rl.length<others.length)rl.push("inv");shuffle(rl);
+  const clues=DC_CLUES.filter(c=>!fam||c[0]!=="*").map(clean),means=DC_MEANS[fam?"family":"classic"];
+  const hc=deal(clues,n,S.hand),hm=deal(means,n,S.hand);
+  const scenes=shuffle(DC_SCENES.map((t,i)=>i));
+  G={cards:S.cards,deck:S.deck,hand:S.hand,events:S.events,
+    players:names.map((x,i)=>({name:x,role:S.cards==="real"?(i===fsI?"fs":null):(i===fsI?"fs":rl[others.indexOf(i)]),clues:i===fsI||S.cards==="real"?[]:hc[i],means:i===fsI||S.cards==="real"?[]:hm[i],badge:i!==fsI,outC:[],outM:[]})),
+    fs:fsI,key:null,phase:S.cards==="real"?"night":"roles",round:1,final:3,tiles:[],locOpts:[0,1,2,3],scenes,evDeck:S.events?shuffle(DC_EVENTS.map(e=>e.id)):[],
+    hist:[],attempts:[],seen:{},spk:-1,tEnd:null,ev:null,evDone:{},repl:null,reps:0,twistUsed:false,kill:null,winner:null,why:"",t0:Date.now(),solvedBy:null};
+  G.seen[fsI]=0;
+  screen="game";P=null;SV=null;saveGame();wake();SFX.siren();render();
+  if(G.phase==="roles")say(`Deception. ${nm(fsI)} is the Forensic Scientist. Everyone, look at your secret role.`);
+  return true}
+
+/* ---- crime ---- */
+function startCrime(){if(!G||G.phase!=="roles")return false;stopNight();G.phase="crime";saveGame();render();
+  say(`${hasRole("mur")?"Murderer":""}, choose your key evidence and your means of murder. In secret.`);return true}
+function commitCrime(c,m){if(!G||G.phase!=="crime")return false;const i=idxOf("mur"),p=G.players[i];if(!p.clues.includes(c)||!p.means.includes(m))return false;
+  G.key={c,m};SFX.sting();buzz(40);G.phase="loc";saveGame();render();say("The crime is done. Forensic Scientist, choose the location tile.");return true}
+/* ---- scene ---- */
+function tileFrom(kind,i){if(kind==="cause")return{k:"cause",n:DC_CAUSE.n,o:(G.deck==="family"?DC_CAUSE.of:DC_CAUSE.o).slice(),b:null,id:"cause"};
+  if(kind==="loc")return Object.assign({},DC_LOCS[i],{o:DC_LOCS[i].o.slice(),b:null,id:"loc"+i});
+  const t=DC_SCENES[i];return{k:"scene",n:t.n,o:t.o.slice(),b:null,id:"s"+i,nw:true}}
+function pickLoc(i){if(!G||G.phase!=="loc"||!(i>=0&&i<4))return false;G.tiles=[tileFrom("cause"),tileFrom("loc",i)];for(let k=0;k<4;k++)G.tiles.push(tileFrom("scene",G.scenes.shift()));
+  G.phase="bullets";SFX.tile();saveGame();render();say("Forensic Scientist, place one bullet on each tile.");return true}
+function bullet(t,o){if(!G||!["bullets","newtile"].includes(G.phase)&&!(G.phase==="event"&&G.ev==="twist"))return false;const T=G.tiles[t];if(!T||o<0||o>5)return false;
+  if(G.phase==="event"){if(G.twistUsed||T.k!=="scene"||T.b==null||T.b===o)return false;T.b=o;T.moved=true;G.twistUsed=true;SFX.shot();saveGame();render();return true}
+  if(G.phase==="newtile"&&!T.nw)return false;
+  if(T.b!=null)return false;T.b=o;T.drop=Date.now();SFX.shot();buzz(30);
+  if(G.tiles.every(x=>x.b!=null)){G.tiles.forEach(x=>x.nw=false);snapHist();if(G.phase==="newtile"&&G.reps>1){G.reps--;G.phase="replace";saveGame();render();return true}beginPresent()}else{saveGame();render()}return true}
+function snapHist(){G.hist.push({round:G.round,tiles:G.tiles.map(t=>({n:t.n,k:t.k,v:t.b!=null?t.o[t.b]:null}))})}
+function beginPresent(){G.phase="present";G.spk=0;startSpeech();saveGame();render();
+  say(`Round ${G.round}${G.round===G.final?", the final round":""}. ${nm(order()[0])}, present your theory.`)}
+function startSpeech(){G.tEnd=S.timer&&!real()||S.timer&&real()?Date.now()+S.secs*1000:null;startTimer()}
+function nextSpeaker(){if(!G||G.phase!=="present")return false;stopTimer();G.spk++;
+  if(G.spk>=order().length){if(G.round>=G.final){endGame("bad",`Nobody solved the crime. The Murderer gets away!`);return true}
+    G.round++;G.spk=-1;G.twistUsed=false;nextEvidence();return true}
+  startSpeech();SFX.tick();saveGame();render();say(`${nm(order()[G.spk])}.`);return true}
+function nextEvidence(){G.reps=1;
+  if(G.events&&G.evDeck.length&&Math.random()<.5){const e=G.evDeck.shift();G.ev=e;G.evDone={};G.phase="event";G.twistUsed=false;SFX.siren();saveGame();render();const E=DC_EVENTS.find(x=>x.id===e);say(`Event! ${E.n}. ${E.t}`);return}
+  G.ev=null;G.phase="replace";saveGame();render();say(`Round ${G.round}. Forensic Scientist, choose a scene tile to replace.`)}
+function evPending(){if(!G||G.phase!=="event")return[];if(G.ev==="ruled"||G.ev==="means")return real()?[]:G.players.map((p,i)=>i).filter(i=>i!==G.fs&&!G.evDone[i]);return[]}
+function evRemove(i,card){if(!G||G.phase!=="event"||!(G.ev==="ruled"||G.ev==="means")||G.evDone[i]||i===G.fs)return false;const p=G.players[i],cl=G.ev==="ruled";
+  const arr=cl?p.clues:p.means,out=cl?p.outC:p.outM;if(!arr.includes(card)||out.includes(card))return false;
+  if(G.key&&p.role==="mur"&&card===(cl?G.key.c:G.key.m))return false;
+  out.push(card);G.evDone[i]=1;SFX.tile();saveGame();if(!evPending().length)toast("Every card is removed.");render();return true}
+function evRestore(i){if(!G||G.phase!=="event"||G.ev!=="badge"||G.evDone.r)return false;const p=G.players[i];if(!p||i===G.fs||p.badge)return false;p.badge=true;G.evDone.r=1;SFX.ding();saveGame();render();return true}
+function evContinue(){if(!G||G.phase!=="event")return false;if(evPending().length)return false;
+  if(G.ev==="count")G.final=G.round;if(G.ev==="second")G.reps=2;G.ev=null;G.phase="replace";saveGame();render();say("Forensic Scientist, choose a scene tile to replace.");return true}
+function replaceTile(t){if(!G||G.phase!=="replace")return false;const T=G.tiles[t];if(!T||T.k!=="scene")return false;
+  if(!G.scenes.length){G.phase="present";beginPresent();return true}
+  const nt=tileFrom("scene",G.scenes.shift());G.tiles[t]=nt;G.phase="newtile";SFX.tile();saveGame();render();return true}
+function skipReplace(){if(!G||G.phase!=="replace")return false;snapHist();beginPresent();return true}
+/* ---- solve ---- */
+function canSolve(i){return G&&!real()&&["bullets","present","replace","newtile","event"].includes(G.phase)&&i!==G.fs&&G.players[i]&&G.players[i].badge}
+function solve(by,sus,c,m){if(!canSolve(by)||sus===by||sus===G.fs||!G.players[sus])return null;const p=G.players[sus];
+  if(!p.clues.includes(c)||!p.means.includes(m))return null;
+  const ok=p.role==="mur"&&G.key&&G.key.c===c&&G.key.m===m;G.attempts.push({by,sus,c,m,ok,round:G.round});
+  if(!ok){G.players[by].badge=false;saveGame();SFX.drum(10);setTimeout(()=>{SFX.no();flash("rgba(255,79,94,.35)")},FAST?0:700);say("No.");render();return false}
+  G.solvedBy=by;SFX.drum(16);stopTimer();setTimeout(()=>{SFX.yes();flash("rgba(61,220,132,.35)")},FAST?0:900);
+  if(hasRole("wit")){G.phase="reversal";G.kill=null;saveGame();render();say(`Correct! ${nm(sus)} is the Murderer. But wait. Murderer and Accomplice, reveal yourselves. Who is the Witness?`)}
+  else endGame("good",`${nm(by)} solved it! ${nm(sus)} did it with the ${G.key.m}, and left the ${G.key.c} behind.`);
+  return true}
+function realSolve(by,ok){if(!G||!real()||!["bullets","present","replace","newtile","event"].includes(G.phase)||by===G.fs||!G.players[by]||!G.players[by].badge)return false;
+  G.attempts.push({by,ok,round:G.round});if(!ok){G.players[by].badge=false;SFX.no();say("No.");saveGame();render();return true}
+  G.solvedBy=by;stopTimer();SFX.yes();if(S.wit&&N()>=6){G.phase="reversal";saveGame();render();say("Correct! Murderer, who is the Witness?")}else endGame("good",`${nm(by)} solved the crime!`);return true}
+function kill(i){if(!G||G.phase!=="reversal")return false;if(real()){return false}
+  if(i===idxOf("mur")||i===G.fs||!G.players[i])return false;G.kill=i;SFX.shot();buzz([80,40,200]);saveGame();render();
+  const fin=()=>{if(role(i)==="wit")endGame("bad",`${nm(i)} was the Witness. The Murderer escapes!`);else endGame("good",`${nm(i)} wasn't the Witness. Case closed: the Murderer is convicted!`)};if(FAST)fin();else setTimeout(fin,1800);return true}
+function realKill(hit){if(!G||G.phase!=="reversal"||!real())return false;if(hit)endGame("bad","The Murderer found the Witness and escapes!");else endGame("good","The Murderer missed the Witness. Case closed!");return true}
+function endGame(w,why){G.phase="over";G.winner=w;G.why=why;stopTimer();store.del("dc_game");P=null;SV=null;renderSolve();render();
+  if(w==="good"){SFX.win();confetti(["#22e4ff","#ff3d8b","#ffd166","#f7f1ff"])}else{SFX.lose();flash("rgba(255,79,94,.45)");confetti(["#ff4f5e","#1a0b2e","#ffd166"])}
+  say(why)}
+
+/* ---- timer ---- */
+function startTimer(){stopTimer();if(!G||!G.tEnd)return;tIv=setInterval(()=>{const el=document.getElementById("tmr");if(!G||G.phase!=="present"||!G.tEnd){stopTimer();return}
+  const s=Math.max(0,Math.ceil((G.tEnd-Date.now())/1000));if(el){el.textContent=`⏱ 0:${String(s).padStart(2,"0")}`;el.classList.toggle("low",s<=5)}
+  if(s<=5&&s>0)SFX.tick();if(s<=0){G.tEnd=null;stopTimer();SFX.ding();say("Time.")}},1000)}
+function stopTimer(){clearInterval(tIv);tIv=null}
+
+/* ---- night script ---- */
+function nightLines(){const r=k=>real()?(k==="acc"?S.acc&&N()>=6:k==="wit"?S.wit&&N()>=6:true):hasRole(k);
+  const L=["Everyone, close your eyes."];
+  L.push(`Murderer${r("acc")?" and Accomplice":""}, open your eyes.`);
+  L.push(real()?"Murderer, point to one Clue card and one Means card in front of you. Forensic Scientist, take note.":"Murderer, choose your Key Evidence and Means of Murder on your phone or the screen.","#6");
+  L.push(`Murderer${r("acc")?" and Accomplice":""}, close your eyes.`);
+  if(r("wit"))L.push(`Murderer${r("acc")?" and Accomplice":""}, raise your thumb.`,"Witness, open your eyes and see who they are.","#5","Witness, close your eyes. Thumbs down.");
+  L.push("Everyone, open your eyes. Investigate!");return L}
+async function runNight(){const id=++nightRun,L=nightLines();unmute();
+  for(const l of L){if(id!==nightRun||!G)return;if(l[0]==="#"){nightLine="🤫";setLine();await new Promise(r=>setTimeout(r,FAST?0:(+l.slice(1))*1000));continue}
+    nightLine=l;setLine();if(S.voice&&S.sound&&window.speechSynthesis)await say(l,true);else await new Promise(r=>setTimeout(r,FAST?0:3200));await new Promise(r=>setTimeout(r,FAST?0:700))}
+  if(id===nightRun){nightLine="done";setLine()}}
+function setLine(){const e=document.getElementById("nl");if(e)e.textContent=nightLine==="done"?"Everyone's eyes are open.":nightLine}
+function stopNight(){nightRun++;try{speechSynthesis.cancel()}catch(e){}nightLine=""}
+function realStart(){if(!G||G.phase!=="night")return false;stopNight();G.phase="bullets";G.tiles=[];saveGame();render();say("Forensic Scientist, set out your tiles and place your bullets.");return true}
+function realBulletsDone(){if(!G||!real()||!["bullets","replace","newtile"].includes(G.phase))return false;G.hist.push({round:G.round,tiles:[]});beginPresent();return true}
+function realNext(){if(!G||!real()||G.phase!=="present")return false;return nextSpeaker()}
+
+/* ================= PRIVATE INFO ================= */
+function knows(i){const r=role(i),L=[];
+  if(r==="fs"){L.push(`🔪 Murderer: ${nm(idxOf("mur"))}`);if(G.key)L.push(`🔴 Key Evidence: ${G.key.c}`,`🔵 Means of Murder: ${G.key.m}`);else L.push("⏳ The Murderer is still choosing.");
+    if(hasRole("acc"))L.push(`🦹 Accomplice: ${nm(idxOf("acc"))}`);if(hasRole("wit"))L.push(`👀 Witness: ${nm(idxOf("wit"))}`)}
+  else if(r==="mur"){if(hasRole("acc"))L.push(`🦹 Your Accomplice: ${nm(idxOf("acc"))}`);if(G.key)L.push(`🔴 Your Key Evidence: ${G.key.c}`,`🔵 Your Means: ${G.key.m}`);if(hasRole("wit"))L.push("👀 A Witness saw you. If you're caught, you get one guess at who.")}
+  else if(r==="acc"){L.push(`🔪 The Murderer: ${nm(idxOf("mur"))}`);if(G.key)L.push(`🔴 Key Evidence: ${G.key.c}`,`🔵 Means: ${G.key.m}`);else L.push("⏳ The Murderer is still choosing.")}
+  else if(r==="wit"){const s=[idxOf("mur"),idxOf("acc")].filter(x=>x>=0).map(nm).sort();L.push(s.length>1?`👀 You saw ${s[0]} and ${s[1]}. One is the Murderer, the other the Accomplice.`:`👀 The Murderer is ${s[0]}.`);L.push("🤐 Lead the others there, but don't get spotted.")}
+  else L.push("🔎 You know nothing yet. Read the Forensic Scientist's bullets.");
+  return L}
+const DESC={fs:"You know the whole truth, but you can't speak. Guide the team only with bullets on the scene tiles, and answer solve attempts with yes or no.",
+  inv:"Find the Murderer's Key Evidence and Means of Murder. You have one badge: one chance to solve.",
+  wit:"You saw the culprits. Steer the team toward them, but carefully: if the Murderer is caught and guesses you, the Murderer still wins.",
+  mur:"You did it. Pick your Key Evidence and Means of Murder from your own cards, then blend in and lead the team astray.",
+  acc:"You know the Murderer and the cards. Mislead the investigators without getting caught."};
+function priv(i){if(!G||i<0||i>=N()||real())return null;const p=G.players[i],R=ROLE[p.role];
+  const o={i,name:p.name,role:R.n,ico:R.i,side:R.side,cls:R.cls,bad:BAD.has(p.role),fs:p.role==="fs",desc:DESC[p.role],knows:knows(i),act:null,badge:p.badge};
+  const ph=G.phase;
+  if(ph==="roles"&&!G.seen[i])o.act="seen";
+  if(ph==="crime"&&p.role==="mur"){o.act="crime";o.clues=p.clues;o.means=p.means}
+  if(ph==="event"&&(G.ev==="ruled"||G.ev==="means")&&i!==G.fs&&!G.evDone[i]){o.act="evrm";o.cl=G.ev==="ruled";o.cards=(o.cl?p.clues.filter(c=>!p.outC.includes(c)):p.means.filter(c=>!p.outM.includes(c))).map(c=>({c,lock:p.role==="mur"&&G.key&&c===(o.cl?G.key.c:G.key.m)}))}
+  if(p.role==="fs"){o.fsAct=ph==="loc"?"loc":["bullets","newtile"].includes(ph)?"bullet":ph==="replace"?"replace":ph==="event"&&G.ev==="twist"&&!G.twistUsed?"twist":ph==="event"&&G.ev==="badge"&&!G.evDone.r?"restore":null}
+  if(ph==="reversal"&&p.role==="mur"&&G.kill==null){o.act="kill";o.targets=G.players.map((q,j)=>({i:j,name:q.name})).filter(x=>x.i!==i&&x.i!==G.fs)}
+  return o}
+function pending(){if(!G)return[];const ph=G.phase,all=G.players.map((p,i)=>i);
+  if(ph==="roles")return all.filter(i=>!G.seen[i]&&i!==G.fs);
+  if(ph==="crime")return[idxOf("mur")];
+  if(ph==="event")return evPending();
+  return[]}
+const phoneOf=name=>{try{const L=window.GNR&&window.GNR.lobby;if(!L||window.GNR.mode!=="lobby"||!window.GNR.started)return false;const p=L.get(norm(name));return!!(p&&p.peer&&!p.off)}catch(e){return false}};
+
+/* ================= VIEWS ================= */
+const sw=(k,on,dis)=>`<button class="sw ${on?"on":""}" data-act="tog" data-k="${k}" aria-label="${k}" aria-pressed="${on}" ${dis?"disabled":""}></button>`;
+function vMenu(){const names=parseNames(S.names),n=names.length,saved=store.get("dc_game",null),big=n>=6;
+  return`<h1 class="logo">DECEPTION</h1><div class="tagl">MURDER IN HONG KONG</div>
+  ${saved&&saved.players?`<button class="btn" data-act="resume">▶ Resume case (round ${saved.round})</button>`:""}
+  <div class="panel"><h3>Players (4–12)</h3><label class="small" for="names">Names in seating order, going around the table to the left</label>
+   <textarea id="names" data-set="names" placeholder="Angel, Maria, Leo, Sofia, Diego, Ana">${esc(S.names)}</textarea>
+   <p class="small" style="margin:6px 0 0">${n>=4&&n<=12?`${n} players: 1 Forensic Scientist, 1 Murderer${big&&S.acc?", 1 Accomplice":""}${big&&S.wit?", 1 Witness":""}, ${n-2-(big&&S.acc?1:0)-(big&&S.wit?1:0)} Investigator${n-2-(big&&S.acc?1:0)-(big&&S.wit?1:0)===1?"":"s"}`:`${n} player${n===1?"":"s"} so far`}</p>
+   <div class="swtch" style="margin-top:6px">🔬 Forensic Scientist <select data-sel="fsPick"><option value="random">🎲 Random</option>${names.map(x=>`<option value="${esc(x)}" ${norm(S.fsPick)===norm(x)?"selected":""}>${esc(x)}</option>`).join("")}</select></div></div>
+  <div class="panel"><h3>Roles (6+ players)</h3>
+   <div class="swtch"><span>🦹 Accomplice<small>Knows the Murderer and the cards</small></span>${sw("acc",S.acc,!big)}</div>
+   <div class="swtch"><span>👀 Witness<small>Saw the culprits. If the Murderer is caught, they get one guess at the Witness</small></span>${sw("wit",S.wit,!big)}</div>
+   ${big?"":`<p class="small" style="margin:4px 0 0">These join the game at 6 or more players.</p>`}</div>
+  <div class="panel"><h3>How you play</h3>
+   <div class="seg" style="margin-bottom:10px"><button class="opt ${S.cards==="app"?"on":""}" data-act="set" data-k="cards" data-v="app">📱 App deals<small>Cards and roles on this screen and phones</small></button><button class="opt ${S.cards==="real"?"on":""}" data-act="set" data-k="cards" data-v="real">🗃️ Our real box<small>App narrates, times and keeps score</small></button></div>
+   ${S.cards==="app"?`<div class="seg" style="margin-bottom:10px"><button class="opt ${S.deck==="classic"?"on":""}" data-act="set" data-k="deck" data-v="classic">🔪 Classic deck<small>The original grim style</small></button><button class="opt ${S.deck==="family"?"on":""}" data-act="set" data-k="deck" data-v="family">🍌 Family deck<small>Banana peels and pie fights</small></button></div>
+   <div class="swtch"><span>🃏 Cards per hand<small>3 is easier for investigators, 5 is harder</small></span><select data-sel="hand">${[3,4,5].map(v=>`<option value="${v}" ${+S.hand===v?"selected":""}>${v} + ${v}${v===4?" (standard)":v===3?" (easier)":" (harder)"}</option>`).join("")}</select></div>
+   <div class="swtch"><span>⚡ Event tiles<small>Surprise twists in rounds 2 and 3</small></span>${sw("events",S.events)}</div>`:""}</div>
+  <div class="panel"><h3>Extras</h3>
+   <div class="swtch"><span>⏱ Speech timer<small>Each presentation gets a countdown</small></span>${sw("timer",S.timer)}</div>
+   ${S.timer?`<div class="swtch">Seconds per speaker <select data-sel="secs">${[20,30,45,60,90].map(v=>`<option value="${v}" ${+S.secs===v?"selected":""}>${v} sec${v===30?" (official)":""}</option>`).join("")}</select></div>`:""}
+   <div class="swtch">🌙 Narrated eyes-closed script ${sw("night",S.night)}</div>
+   <div class="swtch">🗣️ Narrator voice ${sw("voice",S.voice)}</div>
+   <div class="swtch">🔊 Sound effects ${sw("sound",S.sound)}</div>
+   <div class="swtch">💡 Helper tips for new players ${sw("tips",S.tips)}</div></div>
+  ${err?`<p class="err">${esc(err)}</p>`:""}
+  <button class="btn" data-act="start">🔪 Open the case</button>
+  <button class="btn ghost" data-act="rules">📜 How to play</button>
+  <p class="small" style="text-align:center">Playing on a TV? Tap <b>📱 Remote</b> and use 👥 Lobby: each phone gets its own role and cards.</p>
+  <footer><a href="../">‹ Back to Game Night</a></footer>`}
+function vRules(){return`<div class="top"><button class="ib" data-act="home">‹ Back</button><span class="t">How to play</span></div><div class="panel rules">
+  <h3>The idea</h3><p>Someone at the table is a Murderer. Everyone has Clue cards (red) and Means cards (blue) face up. The Murderer secretly picked one of each from their own hand. Find that exact pair.</p>
+  <h3>The Forensic Scientist</h3><p>Knows everything but can't talk. They place one bullet on each scene tile (Cause of Death, Location, and four more) to hint at the answer. Once placed, a bullet never moves.</p>
+  <h3>Three rounds</h3><ol><li>The Forensic Scientist places bullets.</li><li>Starting to their left, each player presents their theory (about 30 seconds). No interrupting, except to solve.</li><li>Rounds 2 and 3: the Forensic Scientist swaps one scene tile for a new one and places a new bullet.</li></ol>
+  <h3>Solving</h3><p>Everyone except the Forensic Scientist has one badge. At any time, point to one Clue and one Means in front of another player. Both right: the investigators win. Wrong: you lose your badge (you can still talk). If nobody solves it by the end of round 3, the Murderer wins.</p>
+  <h3>6+ players</h3><ul><li><b>🦹 Accomplice:</b> knows the Murderer and the cards, and wins with them.</li><li><b>👀 Witness:</b> saw the Murderer and the Accomplice (but not which is which). If the Murderer is caught, they get one guess at the Witness. Right guess: the Murderer wins anyway.</li></ul>
+  <h3>Event tiles (optional)</h3><p>From round 2, a twist may come up instead of a quiet round: cards get ruled out, the clock runs short, or the Forensic Scientist gets a bonus. The app's events are its own versions; if you play with the real box, read the real tile.</p>
+  <h3>Golden rules</h3><ul><li>The Forensic Scientist speaks only with bullets, and with yes or no to solve attempts.</li><li>No interrupting a presentation, except to solve.</li><li>Between presentations, talk freely.</li></ul></div>
+  <button class="btn" data-act="home">Got it</button>`}
+function tipH(s){return S.tips?`<div class="tip">${s}</div>`:""}
+function topBar(){return`<div class="top"><button class="ib ${homeArmed>Date.now()?"arm":""}" data-act="quit">${homeArmed>Date.now()?"Tap again to quit":"✕"}</button><span class="t">🔪 Deception${G.phase!=="over"?` · Round ${G.round}`:""}</span>${!real()&&G.phase!=="over"?`<button class="ib" data-act="priv" data-i="${G.fs}">🔬</button>`:""}<button class="ib" data-act="snd">${S.sound?"🔊":"🔇"}</button><button class="ib" data-act="fs" aria-label="Fullscreen">⛶</button></div>`}
+function roundsBar(){return`<div class="rounds">${[1,2,3].map(r=>`<span class="${r===G.round&&G.phase!=="over"?"on":r<G.round?"done":""}">${r>G.final?"✖":r===G.final&&G.final<3?"⏰ ":""}Round ${r}</span>`).join("")}</div>`}
+function tilesH(mode){if(!G.tiles.length)return"";
+  return`<div class="tiles">${G.tiles.map((t,ti)=>{const canB=(mode==="bullet"&&t.b==null&&(G.phase==="bullets"||t.nw))||(mode==="twist"&&t.k==="scene"&&t.b!=null&&!G.twistUsed);
+    const pick=mode==="replace"&&t.k==="scene";
+    return`<div class="tile ${t.k} ${t.nw?"new":""} ${pick?"pick":""}" ${pick?`data-act="repl" data-t="${ti}" role="button"`:""}><h4>${esc(t.n)}${pick?`<span class="sw-x">tap to swap</span>`:t.moved?`<span class="sw-x">moved</span>`:""}</h4><ol>${t.o.map((o,oi)=>{const hit=t.b===oi;
+      return canB&&!hit?`<li style="padding:0"><button class="it" data-act="bul" data-t="${ti}" data-o="${oi}">${esc(o)}</button></li>`:`<li class="${hit?"hit"+(t.drop&&Date.now()-t.drop<1500?" drop":""):""}">${esc(o)}</li>`}).join("")}</ol></div>`}).join("")}</div>`}
+function handsH(opts){opts=opts||{};const od=order(),cur=G.phase==="present"?od[G.spk]:-1;
+  return`<div class="hands">${G.players.map((p,i)=>{if(i===G.fs)return"";
+    return`<div class="hand ${i===cur?"spk":""}"><div class="hn">${i===cur?"🎤 ":""}${esc(p.name)}<span class="bd">${p.badge?"🛡️ badge":"🚫 no badge"}</span></div>
+     ${real()?"":`<div class="cards">${p.clues.map(c=>`<span class="cd c ${p.outC.includes(c)?"out":""} ${opts.key&&G.key&&p.role==="mur"&&c===G.key.c?"key":""}">${esc(c)}</span>`).join("")}</div><div class="cards" style="margin-top:4px">${p.means.map(c=>`<span class="cd m ${p.outM.includes(c)?"out":""} ${opts.key&&G.key&&p.role==="mur"&&c===G.key.m?"key":""}">${esc(c)}</span>`).join("")}</div>`}</div>`}).join("")}</div>`}
+function chips(act,flt,extra){return`<div class="pl">${G.players.map((p,i)=>flt&&!flt(i)?"":`<button class="pc" data-act="${act}" data-i="${i}">${esc(p.name)}${extra?`<small>${esc(extra(i))}</small>`:""}</button>`).join("")}</div>`}
+function vGame(){const ph=G.phase,pend=pending(),fsn=esc(nm(G.fs));let A="",B="";
+  const solveBtn=(!real()&&["bullets","present","replace","newtile","event"].includes(ph))||(real()&&["bullets","present","replace","newtile","event"].includes(ph))?`<button class="btn cy" data-act="solve">🔎 Let me solve the crime!</button>`:"";
+  if(ph==="roles"){A=`<div class="who">Secret roles</div><p class="hint">🔬 <b>${fsn}</b> is the Forensic Scientist. Everyone else: tap your name, look privately, pass it back.</p>
+    ${chips("priv",i=>i!==G.fs,i=>G.seen[i]?"✔ seen":phoneOf(nm(i))?"📱":"tap to look")}
+    ${tipH("Everyone's Clue cards (red) and Means cards (blue) are face up below. The Murderer's pair is hiding in there.")}
+    <button class="btn" data-act="crime">${pend.length?`Next: the crime (${N()-1-pend.length} of ${N()-1} have looked)`:"Everyone's looked. Commit the crime!"}</button>`}
+  else if(ph==="crime"){const m=idxOf("mur");A=`<div class="who">🌙 The crime</div><p class="hint">The Murderer picks one of their own Clue cards and one Means card. ${phoneOf(nm(m))?"They can do it on their phone.":"Pass the screen around: everyone taps their own name and only the Murderer gets to choose."}</p>
+    ${S.night?`<div class="night"><div class="ln" id="nl">${esc(nightLine?(nightLine==="done"?"Everyone's eyes are open.":nightLine):"Tap below to read the eyes-closed script.")}</div><button class="btn ghost" data-act="night">${nightLine&&nightLine!=="done"?"↻ Restart the script":"🗣️ Read the eyes-closed script"}</button></div>`:""}
+    ${chips("priv",i=>i!==G.fs,()=>"tap to look")}`}
+  else if(ph==="night"){A=`<div class="night"><div class="who">🌙 Eyes closed</div><p class="hint">Deal your real roles and cards, then let the narrator run the crime.</p><div class="ln" id="nl">${esc(nightLine?(nightLine==="done"?"Everyone's eyes are open.":nightLine):"Tap the button to start the script.")}</div>
+    <button class="btn" data-act="night">${nightLine&&nightLine!=="done"?"↻ Restart the script":"🗣️ Read the script"}</button><button class="btn ghost" data-act="realstart">Start round 1 ›</button></div>`}
+  else if(ph==="loc"){A=`<div class="who">🔬 ${fsn}: pick the location tile</div><p class="hint">Choose the location tile that fits the crime best.</p>
+    <div class="tiles">${DC_LOCS.map((t,i)=>`<div class="tile loc pick" data-act="loc" data-i="${i}" role="button"><h4>Location ${i+1}<span class="sw-x">pick</span></h4><ol>${t.o.map(o=>`<li>${esc(o)}</li>`).join("")}</ol></div>`).join("")}</div>
+    ${tipH(`${fsn}: tap 🔬 at the top any time to peek at the case privately.`)}`}
+  else if(ph==="bullets"||ph==="newtile"){if(real()){A=`<div class="who">🔬 Evidence collection</div><p class="hint">${fsn} ${G.round===1?"sets out Cause of Death, a Location and 4 scene tiles, then places 6 bullets":"swaps one scene tile and places a new bullet"}. Talk freely while they do!</p><button class="btn" data-act="rdone">Bullets placed ›</button>${solveBtn}`}
+    else{const left=G.tiles.filter(t=>t.b==null).length;A=`<div class="who">🔬 ${fsn} is placing bullets</div><p class="hint">${ph==="bullets"?`${6-left} of 6 placed`:"Place a bullet on the new tile"}. ${fsn}: tap an item on each tile. Everyone else: talk it over!</p>${solveBtn}`;B=tilesH("bullet")}}
+  else if(ph==="present"){const od=order(),cur=od[G.spk];A=`<div class="spk-big"><span class="small">🎤 Presenting ${G.spk+1} of ${od.length}</span><b>${esc(nm(cur))}</b></div>${G.tEnd?`<div class="timer" id="tmr">⏱</div>`:""}
+    <p class="hint">Which Clue and Means, and why? No interrupting, except to solve.</p>
+    <button class="btn" data-act="nextspk">${G.spk+1<od.length?`Next: ${esc(nm(od[G.spk+1]))} ›`:G.round>=G.final?"End the final round ›":`On to round ${G.round+1} ›`}</button>${solveBtn}`;if(!real())B=tilesH()}
+  else if(ph==="replace"){if(real()){A=`<div class="who">🔬 Round ${G.round}</div><p class="hint">${fsn} swaps one scene tile (not Cause or Location) for a new one and places a bullet.</p><button class="btn" data-act="rdone">Done ›</button>${solveBtn}`}
+    else{A=`<div class="who">🔬 ${fsn}: swap a tile</div><p class="hint">Tap the scene tile that helped least. A new tile replaces it.${G.reps>1?" (Second Opinion: two swaps this round)":""}</p>${solveBtn}`;B=tilesH("replace")}}
+  else if(ph==="event"){const E=DC_EVENTS.find(x=>x.id===G.ev);let ex="";
+    if(G.ev==="ruled"||G.ev==="means"){ex=real()?"":`<p class="hint">${pend.length?`Waiting for ${esc(list(pend.map(nm)))}. Tap your name to choose in private.`:"Everyone has chosen."}</p>${pend.length?chips("priv",i=>pend.includes(i),i=>phoneOf(nm(i))?"📱 on phone":"tap to choose"):""}`}
+    if(G.ev==="badge"&&!real()){const lost=G.players.map((p,i)=>i).filter(i=>i!==G.fs&&!G.players[i].badge);ex=G.evDone.r?`<p class="hint">Badge returned!</p>`:lost.length?`<p class="hint">${fsn} points to who gets a badge back:</p>${chips("restore",i=>lost.includes(i))}`:`<p class="hint">Nobody has lost a badge yet. Nothing happens.</p>`}
+    if(G.ev==="twist"&&!real()){ex=G.twistUsed?`<p class="hint">Bullet moved.</p>`:`<p class="hint">${fsn}: tap a new item on a scene tile to move its bullet, or skip.</p>`;B=tilesH("twist")}
+    A=`<div class="event"><b>⚡ ${esc(E.n)}</b><p>${esc(E.t)}</p></div>${ex}<button class="btn" data-act="evgo" ${pend.length?"disabled":""}>Continue ›</button>${solveBtn}`}
+  else if(ph==="reversal"){const m=idxOf("mur"),a=idxOf("acc");
+    A=`<div class="banner ok">Murderer caught!</div><p class="hint">${real()?"The Murderer and Accomplice reveal themselves and name who they think the Witness is.":`🔪 <b>${esc(nm(m))}</b>${a>=0?` and 🦹 <b>${esc(nm(a))}</b>`:""}: talk it over. Who is the Witness?`}</p>
+    ${real()?`<div class="row2"><button class="btn rd" data-act="rk" data-v="1">Found the Witness</button><button class="btn gr" data-act="rk" data-v="0">Missed</button></div>`:G.kill==null?`${chips("kill",i=>i!==m&&i!==G.fs)}<p class="small" style="text-align:center">${esc(nm(m))} taps their pick${phoneOf(nm(m))?" (or uses their phone)":""}.</p>`:`<div class="banner no">🔫 ${esc(nm(G.kill))}...</div>`}`}
+  else if(ph==="over")return vOver();
+  const last=G.attempts[G.attempts.length-1],lastH=last&&!last.ok&&Date.now()-(G.lastT||0)<1e9?`<p class="small" style="text-align:center">Last attempt: ${esc(nm(last.by))} ✖${last.c?` (${esc(last.c)} + ${esc(last.m)} on ${esc(nm(last.sus))})`:""}</p>`:"";
+  return`${topBar()}${roundsBar()}<div class="gwrap"><div>${A}${lastH}${B}</div><div>${real()?`<div class="panel"><h3>Badges</h3>${handsH()}</div>`:handsH()}</div></div>`}
+function vOver(){const good=G.winner==="good";let h=`${topBar()}<div class="win ${good?"good":"bad"}">${good?"🚔 Case closed!":"🔪 Got away with it!"}</div><p class="hint">${esc(G.why)}</p>`;
+  if(!real()&&G.key){const m=idxOf("mur");h+=`<div class="casefile"><span class="st ${good?"":"open"}">${good?"SOLVED":"UNSOLVED"}</span><div style="font:400 34px/1 var(--display)">🔪 ${esc(nm(m))}</div><p style="margin:6px 0 0;font-weight:800"><span class="cd c">${esc(G.key.c)}</span> + <span class="cd m">${esc(G.key.m)}</span></p></div>
+    <div class="panel"><h3>Who was who</h3><div class="reveal">${G.players.map((p,i)=>`<div class="${ROLE[p.role].cls}">${ROLE[p.role].i} ${esc(p.name)}<small>${ROLE[p.role].n}</small></div>`).join("")}</div></div>`;
+    if(G.hist.length)h+=`<div class="panel"><h3>The Forensic Scientist's bullets</h3><ul class="rec">${G.hist.map(x=>`<li><b>Round ${x.round}:</b> ${x.tiles.map(t=>`${esc(t.n)} → <b style="color:var(--gold)">${esc(t.v)}</b>`).join(" · ")}</li>`).join("")}</ul></div>`;
+    h+=`<div class="panel"><h3>Every hand</h3>${handsH({key:true})}</div>`}
+  if(G.attempts.length)h+=`<div class="panel"><h3>Solve attempts</h3><ul class="rec">${G.attempts.map(a=>`<li>${a.ok?"✅":"❌"} Round ${a.round}: ${esc(nm(a.by))}${a.c?` named ${esc(a.c)} + ${esc(a.m)} on ${esc(nm(a.sus))}`:""}</li>`).join("")}</ul></div>`;
+  const aw=awards();if(aw.length)h+=`<div class="panel"><h3>Awards</h3>${aw.map(a=>`<div class="aw"><span class="e">${a.e}</span><span>${esc(a.t)}: ${esc(a.w)}<small>${esc(a.d)}</small></span></div>`).join("")}</div>`;
+  h+=`<button class="btn" data-act="again">🔪 New case, same players</button><button class="btn ghost" data-act="home">Change players or settings</button>`;return h}
+function awards(){const A=[];
+  if(G.solvedBy!=null)A.push({e:"🕵️",t:"Top detective",w:nm(G.solvedBy),d:`Cracked it in round ${G.attempts[G.attempts.length-1].round}`});
+  if(G.solvedBy!=null)A.push({e:"🔬",t:"Bullet whisperer",w:nm(G.fs),d:G.round===1?"Got the team there in round 1!":`Led the team to the answer`});
+  if(!real()){const m=idxOf("mur");if(G.winner==="bad")A.push({e:"😈",t:"Smooth criminal",w:nm(m),d:G.kill!=null?"Caught, then found the Witness":"Never caught"});
+    const acc={};G.attempts.filter(a=>!a.ok&&a.sus!=null).forEach(a=>{acc[a.sus]=(acc[a.sus]||0)+1});const top=Object.keys(acc).sort((a,b)=>acc[b]-acc[a])[0];
+    if(top!=null)A.push({e:"🐟",t:"Red herring",w:nm(+top),d:`Wrongly accused ${acc[top]} time${acc[top]>1?"s":""}`});
+    const mb=G.attempts.find(a=>a.by===idxOf("mur"));if(mb)A.push({e:"🎭",t:"Bold bluff",w:nm(mb.by),d:"The Murderer burned their own badge on a fake guess"});
+    const w=idxOf("wit");if(w>=0&&G.winner==="good"&&G.kill!=null)A.push({e:"👀",t:"Hidden witness",w:nm(w),d:"Stayed hidden from the Murderer"})}
+  const first=G.attempts.find(a=>!a.ok);if(first)A.push({e:"💥",t:"Trigger happy",w:nm(first.by),d:`First to burn a badge (round ${first.round})`});
+  return A}
+
+/* ---- solve overlay (public, on the main screen) ---- */
+function vSolve(){if(!SV||!G)return"";const sel=SV;let h=`<div id="solve"><div class="in"><div class="who">🔎 Let me solve the crime!</div>`;
+  if(real()){h+=sel.by==null?`<p class="hint">Who's making the attempt?</p>${chips("sv-by",i=>i!==G.fs&&G.players[i].badge)}`:`<p class="hint">${esc(nm(sel.by))} points to one Clue and one Means. ${esc(nm(G.fs))}: right or wrong?</p><div class="row2"><button class="btn gr" data-act="sv-real" data-v="1">✔ Correct</button><button class="btn rd" data-act="sv-real" data-v="0">✖ Wrong</button></div>`}
+  else if(sel.by==null)h+=`<p class="hint">Who's making the attempt? (Only players with a badge.)</p>${chips("sv-by",i=>canSolve(i))}`;
+  else if(sel.sus==null)h+=`<p class="hint">${esc(nm(sel.by))}, whose cards?</p>${chips("sv-sus",i=>i!==sel.by&&i!==G.fs)}`;
+  else{const p=G.players[sel.sus];h+=`<p class="hint">${esc(nm(sel.by))}: pick one Clue and one Means from <b>${esc(p.name)}</b></p>
+    <div class="panel"><h3>Clue (key evidence)</h3><div class="cards">${p.clues.map(c=>`<button class="cd c ${sel.c===c?"on":""}" ${p.outC.includes(c)?"disabled style='opacity:.3'":""} data-act="sv-c" data-v="${esc(c)}">${esc(c)}</button>`).join("")}</div></div>
+    <div class="panel"><h3>Means of murder</h3><div class="cards">${p.means.map(c=>`<button class="cd m ${sel.m===c?"on":""}" ${p.outM.includes(c)?"disabled style='opacity:.3'":""} data-act="sv-m" data-v="${esc(c)}">${esc(c)}</button>`).join("")}</div></div>
+    <button class="btn cy" data-act="sv-go" ${sel.c&&sel.m?"":"disabled"}>Lock it in. This is my one shot!</button>`}
+  h+=`<button class="btn ghost" data-act="sv-x">Cancel</button></div></div>`;return h}
+function renderSolve(){solveRoot.innerHTML=vSolve()}
+
+/* ---- private overlay on this device ---- */
+function vPriv(){if(!P||!G)return"";const o=priv(P.i);if(!o)return"";
+  if(P.step==="cover")return`<div id="priv"><div class="in cover"><div class="ic">🤫</div><div class="big">Pass to ${esc(o.name)}</div><p class="hint">Only ${esc(o.name)} looks at the next screen.</p><button class="btn" data-pa="open">I'm ${esc(o.name)}. Show me</button><button class="btn ghost" data-pa="close">Cancel</button></div></div>`;
+  if(P.step==="done")return`<div id="priv"><div class="in cover"><div class="ic">✅</div><div class="big">Got it</div><p class="hint">${esc(P.msg||"Pass it back.")}</p><button class="btn" data-pa="close">Hide and pass it back</button></div></div>`;
+  return`<div id="priv"><div class="in">${privBody(o)}<button class="btn ghost" data-pa="close">Hide</button></div></div>`}
+function roleCard(o){return`<div class="rolecard ${o.cls}"><div class="ic">${o.ico}</div><div class="rn">${esc(o.role)}</div><span class="sd">${esc(o.side)}</span><p>${esc(o.desc)}</p><div class="knows">${o.knows.map(k=>`<div>${esc(k)}</div>`).join("")}</div></div>`}
+function privBody(o){let h="";
+  if(o.act==="crime")h+=`<div class="who">🔪 Commit the crime</div><div class="panel"><h3>Key evidence (one of your Clues)</h3><div class="cards">${o.clues.map(c=>`<button class="cd c ${P.c===c?"on":""}" data-pa="pc" data-v="${esc(c)}">${esc(c)}</button>`).join("")}</div></div>
+    <div class="panel"><h3>Means of murder</h3><div class="cards">${o.means.map(c=>`<button class="cd m ${P.m===c?"on":""}" data-pa="pm" data-v="${esc(c)}">${esc(c)}</button>`).join("")}</div></div><button class="btn" data-pa="commit" ${P.c&&P.m?"":"disabled"}>This is my crime</button>`;
+  if(o.act==="evrm")h+=`<div class="who">⚡ Remove one ${o.cl?"Clue":"Means"} card</div><div class="cards">${o.cards.map(x=>`<button class="cd ${o.cl?"c":"m"}" data-pa="evrm" data-v="${esc(x.c)}" ${x.lock?"disabled style='opacity:.35'":""}>${esc(x.c)}${x.lock?" 🔒":""}</button>`).join("")}</div>${o.cards.some(x=>x.lock)?`<p class="hint">🔒 You can't remove your own crime card.</p>`:""}`;
+  if(o.act==="kill")h+=`<div class="who">🔫 Who is the Witness?</div><div class="pl">${o.targets.map(x=>`<button class="pc" data-pa="kill" data-v="${x.i}">${esc(x.name)}</button>`).join("")}</div>`;
+  h+=roleCard(o);
+  if(o.act==="seen")h+=`<button class="btn" data-pa="seen">Got it</button>`;
+  return h}
+function openPriv(i){if(!G||real())return;P={i,step:"cover"};SFX.tap();renderPriv()}
+function renderPriv(){privRoot.innerHTML=vPriv();document.body.style.overflow=P||SV?"hidden":""}
+function privAct(k,v){if(!P)return;const i=P.i;
+  if(k==="open"){P.step="open";buzz(20)}
+  else if(k==="close"){P=null}
+  else if(k==="seen"){G.seen[i]=1;saveGame();P={i,step:"done",msg:"Hide your role and pass it to the next player."};render()}
+  else if(k==="pc")P.c=v;else if(k==="pm")P.m=v;
+  else if(k==="commit"){if(commitCrime(P.c,P.m))P={i,step:"done",msg:"Done. Pass it back with a straight face."}}
+  else if(k==="evrm"){if(evRemove(i,v))P={i,step:"done",msg:"Card removed. Pass it back."}}
+  else if(k==="kill"){kill(+v);P=null}
+  renderPriv()}
+
+/* ================= RENDER ================= */
+function render(){let h;
+  if(screen==="rules")h=vRules();else if(screen==="game"&&G)h=vGame();else{screen="menu";h=vMenu()}
+  const k=G&&screen==="game"?G.phase+G.round+G.spk+G.tiles.map(t=>t.id+t.b).join()+G.attempts.length+(G.kill==null?"":"k"):"";app.classList.toggle("seen",k===seenK);seenK=k;
+  const y=window.scrollY;app.innerHTML=h;window.scrollTo(0,y);
+  if(G&&G.phase==="present"&&G.tEnd){const el=document.getElementById("tmr");if(el){const s=Math.max(0,Math.ceil((G.tEnd-Date.now())/1000));el.textContent=`⏱ 0:${String(s).padStart(2,"0")}`}}
+  if(P)renderPriv();if(SV)renderSolve()}
+
+/* ================= ACTIONS ================= */
+const ACT={
+  set(b){S[b.dataset.k]=b.dataset.v;save();render()},
+  tog(b){S[b.dataset.k]=!S[b.dataset.k];save();if(b.dataset.k==="sound")unmute();render()},
+  start(){ac();newGame()},again(){ac();newGame()},
+  resume(){const g=store.get("dc_game",null);if(!g||!g.players){render();return}G=g;screen="game";wake();startTimer();render()},
+  rules(){screen="rules";window.scrollTo(0,0);render()},
+  home(){screen="menu";stopNight();stopTimer();if(G&&G.phase==="over")G=null;window.scrollTo(0,0);render()},
+  quit(){if(homeArmed>Date.now()){homeArmed=0;stopNight();stopTimer();screen="menu";P=null;SV=null;renderPriv();renderSolve();G=null;store.del("dc_game");render();return}homeArmed=Date.now()+2500;render();setTimeout(render,2600)},
+  fs(){fs()},snd(){S.sound=!S.sound;save();if(!S.sound){try{speechSynthesis.cancel()}catch(e){}}render()},
+  priv(b){openPriv(+b.dataset.i)},
+  crime(){startCrime()},night(){runNight();render()},realstart(){realStart()},rdone(){realBulletsDone()},
+  loc(b){pickLoc(+b.dataset.i)},bul(b){bullet(+b.dataset.t,+b.dataset.o)},repl(b){replaceTile(+b.dataset.t)},
+  nextspk(){nextSpeaker()},evgo(){evContinue()},restore(b){evRestore(+b.dataset.i)},
+  kill(b){kill(+b.dataset.i)},rk(b){realKill(b.dataset.v==="1")},
+  solve(){SV={};renderSolve();renderPriv()}
+};
+const SACT={
+  "sv-by"(b){SV.by=+b.dataset.i},"sv-sus"(b){SV.sus=+b.dataset.i},"sv-c"(b){SV.c=b.dataset.v},"sv-m"(b){SV.m=b.dataset.v},
+  "sv-x"(){SV=null},"sv-go"(){const s=SV;SV=null;renderSolve();solve(s.by,s.sus,s.c,s.m)},"sv-real"(b){const s=SV;SV=null;renderSolve();realSolve(s.by,b.dataset.v==="1")}
+};
+app.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;const k=b.dataset.act;if(!["bul","priv"].includes(k))SFX.tap();if(ACT[k])ACT[k](b)});
+app.addEventListener("input",e=>{const t=e.target;if(t.dataset.set){S[t.dataset.set]=t.value;save();clearTimeout(window.__dcT);window.__dcT=setTimeout(()=>{const a=document.activeElement,pos=a&&a.selectionStart;render();const n=document.getElementById("names");if(n&&a&&a.id==="names"){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}},500)}});
+app.addEventListener("change",e=>{const t=e.target;if(t.dataset.sel){S[t.dataset.sel]=t.dataset.sel==="fsPick"?t.value:+t.value;save();render()}});
+solveRoot.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled||!SV)return;SFX.tap();SACT[b.dataset.act]&&SACT[b.dataset.act](b);renderSolve();renderPriv()});
+privRoot.addEventListener("click",e=>{const b=e.target.closest("[data-pa]");if(!b||b.disabled)return;SFX.tap();privAct(b.dataset.pa,b.dataset.v)});
+
+/* ================= REMOTE (phones) ================= */
+function remoteSnap(){if(!G||screen!=="game")return{screen:"menu",who:"Waiting for a case to open on the TV"};const ph=G.phase,pend=pending(),od=order();
+  const o={screen:"game",phase:ph,real:real(),round:G.round,final:G.final,fsName:nm(G.fs),spk:ph==="present"?nm(od[G.spk]):null,tEnd:G.tEnd,ev:G.ev?DC_EVENTS.find(x=>x.id===G.ev):null,
+    tiles:G.tiles.map(t=>({n:t.n,k:t.k,o:t.o,b:t.b,nw:!!t.nw})),
+    players:G.players.map((p,i)=>({name:p.name,fs:i===G.fs,badge:p.badge,pend:pend.includes(i),clues:p.clues,means:p.means,outC:p.outC,outM:p.outM})),
+    who:ph==="roles"?"Look at your secret role":ph==="crime"?"🌙 The crime is happening":ph==="night"?"🌙 Eyes closed":ph==="loc"?`🔬 ${nm(G.fs)} is picking the location`:ph==="bullets"||ph==="newtile"?`🔬 ${nm(G.fs)} is placing bullets`:ph==="present"?`🎤 ${nm(od[G.spk])} is presenting`:ph==="replace"?`🔬 ${nm(G.fs)} is swapping a tile`:ph==="event"?"⚡ Event!":ph==="reversal"?"🚔 Murderer caught! Who's the Witness?":ph==="over"?(G.winner==="good"?"🚔 Case closed!":"🔪 The Murderer got away!"):"",
+    canSolve:!real()&&["bullets","present","replace","newtile","event"].includes(ph)};
+  if(ph==="over"){o.why=G.why;if(!real()){o.reveal=G.players.map(p=>({name:p.name,role:ROLE[p.role].n,ico:ROLE[p.role].i,bad:BAD.has(p.role)}));o.key=G.key;o.murName=nm(idxOf("mur"))}}
+  if(G.attempts.length){const a=G.attempts[G.attempts.length-1];o.last={by:nm(a.by),ok:a.ok,c:a.c,m:a.m,sus:a.sus!=null?nm(a.sus):null}}
+  if(!real()){o.priv={};G.players.forEach((p,i)=>{o.priv[norm(p.name)]=priv(i)})}
+  return o}
+function remoteAct(op,v,actor){if(!G)return false;const i=G.players.findIndex(p=>norm(p.name)===norm(actor));if(i<0)return false;v=v||{};const isFS=i===G.fs;
+  if(op==="seen"&&G.phase==="roles"){G.seen[i]=1;saveGame();render();return true}
+  if(op==="crime"&&role(i)==="mur")return commitCrime(v.c,v.m);
+  if(op==="evrm")return evRemove(i,v.c);
+  if(op==="solve")return solve(i,+v.sus,v.c,v.m)!==null;
+  if(op==="kill"&&role(i)==="mur")return kill(+v.i);
+  if(isFS){if(op==="loc")return pickLoc(+v.i);if(op==="bul")return bullet(+v.t,+v.o);if(op==="repl")return replaceTile(+v.t);if(op==="restore")return evRestore(+v.i)}
+  return false}
+
+window.__dc={get G(){return G},get S(){return S},get screen(){return screen},ACT,newGame,startCrime,commitCrime,pickLoc,bullet,nextSpeaker,replaceTile,skipReplace,evRemove,evRestore,evContinue,solve,realSolve,kill,realKill,priv,pending,order,remoteSnap,remoteAct,render,nightLines,realStart,realBulletsDone,set fast(v){FAST=v}};
+render();
+}
+</script>
+<script>(function(){if(/github\.io$/.test(location.hostname)||/[?&]peerhost=/.test(location.search)){var s=document.createElement("script");s.src="../remote/gn-remote.js";document.head.appendChild(s)}})()</script>
+</body>
+</html>

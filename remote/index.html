@@ -45,6 +45,9 @@ input:focus{border-color:var(--gold)}
 .avt{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:6px 0 0}.avt div{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;border:3px solid rgba(232,192,101,.5);font:400 22px var(--display);position:relative;background:rgba(0,0,0,.25)}
 .avt .c{border-color:#e8c065;box-shadow:0 0 14px rgba(232,192,101,.6)}.avt .w{background:#4f8ff0;border-color:#cfe0ff}.avt .l{background:#e0473c;border-color:#ffd2cd}.avt i{position:absolute;top:-6px;right:-4px;background:#e0473c;color:#fff;border-radius:99px;font:800 10px/1 var(--body);padding:3px 5px;font-style:normal}
 .cb.on{border-color:var(--gold);background:rgba(244,194,74,.2)}
+.dcd{display:inline-block;border:0;border-radius:8px;padding:7px 9px;margin:3px;font:800 14px/1.1 var(--body);color:#fff;background:#b8243a}.dcd.m{background:#1f5fbf}.dcd.on{box-shadow:0 0 0 3px var(--gold)}.dcd.out{opacity:.25;text-decoration:line-through}.dcd:disabled{opacity:.3}
+.dct{background:#f4eee2;color:#1b1424;border-radius:12px;margin:6px 0;overflow:hidden}.dct b{display:block;background:#e06d1f;color:#fff;padding:4px 8px;font:400 18px var(--display)}.dct.cause b{background:#7b3fb8}.dct.loc b{background:#2a9d5c}
+.dct div{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:4px}.dct span,.dct button{font:800 13px/1.1 var(--body);padding:6px;border-radius:7px;border:0;background:rgba(0,0,0,.06);color:inherit;text-align:left}.dct .hit{background:#1b1424;color:#ffd166}
 .box{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:12px;margin:10px 0}
 .box h3{margin:0 0 8px;font:400 18px var(--display);color:var(--gold)}
 .secret{position:relative}
@@ -304,6 +307,51 @@ function wwWidgets(){const ph=S.phase,E=S.ents||[],me=wwMe(),mine=E[me];let h=""
     ${mine&&S.deltas?`<div class="who">${S.deltas[me]>0?"+":""}${S.deltas[me]} for ${esc(mine.name)} · 💰 ${mine.score}</div>`:""}${S.fact?`<p class="small">💡 ${esc(S.fact)}</p>`:""}</div>`;
   if(ph==="over"&&S.standings)h+=`<div class="box">${S.standings.map((x,i)=>`<div class="lrow"><span>${["🥇","🥈","🥉"][i]||(i+1)+"."}</span><b>${esc(x.name)}</b><span>${x.score}</span></div>`).join("")}</div>`;
   return h}
+// Deception
+let dcAs=store.get("gnr_dc_as",""),dcProxy="",dcSel={},dcSv=null;
+const dcJ=o=>esc(JSON.stringify(o));
+function dcTiles(mode){return(S.tiles||[]).map((t,ti)=>{const can=mode==="bul"?(t.b==null&&(S.phase==="bullets"||t.nw)):mode==="twist"?(t.k==="scene"&&t.b!=null):false,pick=mode==="repl"&&t.k==="scene";
+  return`<div class="dct ${t.k}"><b>${esc(t.n)}${pick?` <button class="cb" style="float:right;padding:2px 8px;margin:0" data-dc="repl" data-j="${dcJ({t:ti})}">Swap</button>`:""}</b><div>${t.o.map((o,oi)=>can&&t.b!==oi?`<button data-dc="bul" data-j="${dcJ({t:ti,o:oi})}">${esc(o)}</button>`:`<span class="${t.b===oi?"hit":""}">${t.b===oi?"◉ ":""}${esc(o)}</span>`).join("")}</div></div>`}).join("")}
+function dcHand(p){return`<div>${p.clues.map(c=>`<span class="dcd ${p.outC.includes(c)?"out":""}">${esc(c)}</span>`).join("")}</div><div>${p.means.map(c=>`<span class="dcd m ${p.outM.includes(c)?"out":""}">${esc(c)}</span>`).join("")}</div>`}
+function dcAct(o,as){let h="";const a=as?` data-as="${esc(as)}"`:"";
+  if(o.act==="crime"){h+=`<div class="box"><h3>🔪 ${esc(o.name)}, commit the crime</h3><p class="small">Key evidence (one of your Clues):</p>${o.clues.map(c=>`<button class="dcd ${dcSel.c===c?"on":""}" data-dcsel="c" data-v="${esc(c)}">${esc(c)}</button>`).join("")}<p class="small">Means of murder:</p>${o.means.map(c=>`<button class="dcd m ${dcSel.m===c?"on":""}" data-dcsel="m" data-v="${esc(c)}">${esc(c)}</button>`).join("")}<button class="btn" data-dc="crime" data-j="${dcJ({c:dcSel.c,m:dcSel.m})}"${a} ${dcSel.c&&dcSel.m&&o.clues.includes(dcSel.c)&&o.means.includes(dcSel.m)?"":"disabled"}>This is my crime</button></div>`}
+  if(o.act==="evrm")h+=`<div class="box"><h3>⚡ ${esc(o.name)}: remove one ${o.cl?"Clue":"Means"}</h3>${o.cards.map(x=>`<button class="dcd ${o.cl?"":"m"}" data-dc="evrm" data-j="${dcJ({c:x.c})}"${a} ${x.lock?"disabled":""}>${esc(x.c)}${x.lock?" 🔒":""}</button>`).join("")}</div>`;
+  if(o.act==="kill")h+=`<div class="box"><h3>🔫 ${esc(o.name)}: who is the Witness?</h3>${o.targets.map(x=>`<button class="cb" data-dc="kill" data-j="${dcJ({i:x.i})}"${a}>${esc(x.name)}</button>`).join("")}</div>`;
+  return h}
+function dcFS(o){const P=S.players||[];let h="";
+  if(o.fsAct==="loc")h+=`<div class="box"><h3>🔬 Pick the location tile</h3>${[0,1,2,3].map(i=>`<button class="cb" data-dc="loc" data-j="${dcJ({i})}">Location ${i+1}</button>`).join("")}<p class="small">(The 4 tiles are shown on the TV.)</p></div>`;
+  if(o.fsAct==="bullet")h+=`<div class="box"><h3>🔬 Place your bullets</h3>${dcTiles("bul")}</div>`;
+  if(o.fsAct==="replace")h+=`<div class="box"><h3>🔬 Swap the least helpful tile</h3>${dcTiles("repl")}</div>`;
+  if(o.fsAct==="twist")h+=`<div class="box"><h3>⚡ Move one bullet (optional)</h3>${dcTiles("twist")}</div>`;
+  if(o.fsAct==="restore")h+=`<div class="box"><h3>⚡ Who gets a badge back?</h3>${P.map((p,i)=>!p.fs&&!p.badge?`<button class="cb" data-dc="restore" data-j="${dcJ({i})}">${esc(p.name)}</button>`:"").join("")||`<p class="small">Nobody has lost a badge.</p>`}</div>`;
+  return h}
+function dcSolve(me){const P=S.players||[];let h=`<div class="box"><h3>🔎 ${esc(me.name)}: solve the crime</h3>`;
+  if(dcSv.sus==null)h+=`<p class="small">Whose cards?</p>${P.map((p,i)=>p.fs||p.name===me.name?"":`<button class="cb" data-dcsv="sus" data-v="${i}">${esc(p.name)}</button>`).join("")}`;
+  else{const p=P[dcSv.sus];h+=`<p class="small">${esc(p.name)}: one Clue and one Means</p>${p.clues.map(c=>`<button class="dcd ${dcSv.c===c?"on":""}" data-dcsv="c" data-v="${esc(c)}" ${p.outC.includes(c)?"disabled":""}>${esc(c)}</button>`).join("")}<br>${p.means.map(c=>`<button class="dcd m ${dcSv.m===c?"on":""}" data-dcsv="m" data-v="${esc(c)}" ${p.outM.includes(c)?"disabled":""}>${esc(c)}</button>`).join("")}
+    <button class="btn" data-dc="solve" data-j="${dcJ({sus:dcSv.sus,c:dcSv.c,m:dcSv.m})}" ${dcSv.c&&dcSv.m?"":"disabled"}>Lock it in (one shot!)</button>`}
+  return h+`<button class="btn ghost" data-dcsv="x">Cancel</button></div>`}
+function dcRole(o,label){return holdBox(label||`${esc(o.name)}'s secret role`,`<div style="background:#f7f1ff;color:#1b1424;border-radius:14px;padding:12px;text-align:center;border:4px solid ${o.bad?"#ff4f5e":o.fs?"#a56be0":"#22e4ff"}"><div style="font-size:46px;line-height:1">${o.ico}</div><div style="font:400 28px/1.1 var(--display)">${esc(o.role)}</div><div style="font-weight:800;color:${o.bad?"#c0392b":"#1f8fb0"}">${esc(o.side)}</div><p style="font-weight:700;font-size:14px;margin:6px 0">${esc(o.desc)}</p><div style="text-align:left;font-weight:800;font-size:15px">${o.knows.map(x=>`<div>${esc(x)}</div>`).join("")}</div></div>`,"👀 Hold to see your role")}
+function dcWidgets(){const ph=S.phase,P=S.players||[],lob=S.mode==="lobby";let h="";
+  h+=`<p class="hint" style="margin:2px 0 6px">${[1,2,3].map(r=>r===S.round&&ph!=="over"?`<b style="color:var(--gold)">Round ${r}</b>`:r>S.final?`<s>Round ${r}</s>`:`Round ${r}`).join(" · ")}</p>`;
+  if(S.ev)h+=`<div class="box" style="border-color:var(--gold)"><h3>⚡ ${esc(S.ev.n)}</h3><p class="small" style="margin:0">${esc(S.ev.t)}</p></div>`;
+  if(S.last&&!S.last.ok&&ph!=="over")h+=`<p class="hint">Last attempt: ${esc(S.last.by)} ✖${S.last.c?` (${esc(S.last.c)} + ${esc(S.last.m)} on ${esc(S.last.sus)})`:""}</p>`;
+  if(S.real){h+=`<p class="hint">Playing with the real box: the TV runs the rounds and timer.</p>`;return h}
+  if(dcProxy){const o=(S.proxy||[]).find(x=>x.name===dcProxy);if(!o){dcProxy=""}else{h+=`<div class="wait" style="color:var(--gold)">🤫 Only ${esc(o.name)} looks now</div>`+dcAct(o,o.name)+dcRole(o)+(o.act==="seen"?`<button class="btn" data-dc="seen" data-as="${esc(o.name)}">Got it</button>`:"")+`<button class="btn ghost" data-dcproxy="">Done, back to ${esc(S.myName||"me")}</button>`;return h}}
+  let me=lob?S.mine:null;
+  if(!lob){const pv=S.priv||{};me=dcAs?pv[dcAs.toLowerCase()]:null;
+    if(ph!=="over")h+=`<div class="box"><h3>${me?"Playing as":"Who are you? Tap your name"}</h3>${P.map(p=>`<button class="cb ${me&&p.name===me.name?"on":""}" data-dcas="${esc(p.name)}">${p.fs?"🔬 ":""}${esc(p.name)}</button>`).join("")}</div>`}
+  if(me){
+    if(dcSv&&S.canSolve&&me.badge&&!me.fs)h+=dcSolve(me);
+    else{h+=dcAct(me,lob?"":me.name);if(me.fs)h+=dcFS(me);
+      if(S.canSolve&&!me.fs)h+=me.badge?`<button class="btn" style="background:#22e4ff;color:#05030b" data-dcsv="go">🔎 Let me solve the crime!</button>`:`<p class="hint">🚫 You used your badge. Keep talking!</p>`}
+    h+=dcRole(me);if(me.act==="seen")h+=`<button class="btn" data-dc="seen"${lob?"":` data-as="${esc(me.name)}"`}>Got it, I've seen my role</button>`;
+    const mine=P.find(p=>p.name===me.name);if(mine&&!mine.fs)h+=`<div class="box"><h3>Your cards (everyone can see these)</h3>${dcHand(mine)}</div>`}
+  else if(lob&&ph!=="over")h+=`<div class="wait">👀 You're watching this case</div>`;
+  if(lob&&S.proxy&&S.proxy.length)h+=`<div class="box host"><h3>🙋 No phone? Hand them yours</h3>${S.proxy.map(o=>`<button class="cb" data-dcproxy="${esc(o.name)}">🤝 ${esc(o.name)} (${o.act==="seen"?"see role":o.act==="crime"?"the crime":o.act==="evrm"?"remove a card":o.act==="kill"?"pick":"turn"})</button>`).join("")}</div>`;
+  if(S.tiles&&S.tiles.length&&ph!=="over"&&!(me&&me.fs&&me.fsAct))h+=`<div class="box"><h3>The evidence</h3>${dcTiles()}</div>`;
+  if(ph==="over"){if(S.why)h+=`<p class="hint">${esc(S.why)}</p>`;if(S.key)h+=`<div class="box" style="text-align:center"><b>🔪 ${esc(S.murName)}</b><br><span class="dcd">${esc(S.key.c)}</span><span class="dcd m">${esc(S.key.m)}</span></div>`;
+    if(S.reveal)h+=`<div class="box">${S.reveal.map(r=>`<div class="lrow"><span>${r.ico}</span><b>${esc(r.name)}</b><span class="small" style="color:${r.bad?"#ff8a80":"#9cc2ff"}">${esc(r.role)}</span></div>`).join("")}</div>`}
+  return h}
 // Avalon
 let avAs=store.get("gnr_av_as",""),avProxy="";
 function avPick(o,W,as){let h="";const a=as?` data-as="${esc(as)}"`:"";
@@ -397,7 +445,7 @@ function render(){
   if(s.who)h+=`<div class="who">${esc(s.who)}</div>`;
   if(s.hint&&s.canAct!==false)h+=`<p class="hint">${esc(s.hint)}</p>`;
   if(s.wait&&(s.canAct===false||(s.canTap===false&&s.canClue===false)))h+=`<div class="wait">⏳ ${esc(s.wait)}</div>`;
-  if(s.screen==="game"||s.screen==="reader"){try{h+=s.g==="avalon"?avWidgets():s.g==="pe"?peWidgets():s.g==="flip7"?f7Widgets():s.g==="wits"?wwWidgets():s.g==="wavelength"?wlWidgets():s.g==="hues"?hcWidgets():s.g==="codenames"?cnWidgets():s.g==="popcorn"?ppWidgets():""}catch(e){h+=`<p class="err">Couldn't show this screen.</p>`}}
+  if(s.screen==="game"||s.screen==="reader"){try{h+=s.g==="deception"?dcWidgets():s.g==="avalon"?avWidgets():s.g==="pe"?peWidgets():s.g==="flip7"?f7Widgets():s.g==="wits"?wwWidgets():s.g==="wavelength"?wlWidgets():s.g==="hues"?hcWidgets():s.g==="codenames"?cnWidgets():s.g==="popcorn"?ppWidgets():""}catch(e){h+=`<p class="err">Couldn't show this screen.</p>`}}
   else if(!s.buttons||!s.buttons.length)h+=`<p class="hint">Waiting for the TV...</p>`;
   const setupPhase=s.screen==="menu"||(s.g==="popcorn"&&!["reader","pass","result","solo"].includes(s.screen));
   if(setupPhase&&!s.isHost&&s.hostName)h+=`<div class="wait">⏳ 👑 ${esc(s.hostName)} is setting up the game</div>`;
@@ -450,6 +498,11 @@ app.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return
   if(t.dataset.cell){const[r,c]=t.dataset.cell.split(",").map(Number);localSel={r,c};send({t:"cell",r,c});buzz();render();return}
   if(t.dataset.tap!=null){send({t:"tap",i:+t.dataset.tap});buzz();return}
   if(t.dataset.side){side=t.dataset.side;render();return}
+  if(t.dataset.dcas!=null){dcAs=t.dataset.dcas;store.set("gnr_dc_as",dcAs);dcSv=null;buzz();render();return}
+  if(t.dataset.dcproxy!=null){dcProxy=t.dataset.dcproxy;dcSel={};buzz();window.scrollTo(0,0);render();return}
+  if(t.dataset.dcsel){dcSel[t.dataset.dcsel]=t.dataset.v;buzz();render();return}
+  if(t.dataset.dcsv){const k=t.dataset.dcsv;if(k==="go")dcSv={};else if(k==="x")dcSv=null;else if(k==="sus")dcSv={sus:+t.dataset.v};else dcSv[k]=t.dataset.v;buzz();render();return}
+  if(t.dataset.dc){let v=null;try{v=t.dataset.j?JSON.parse(t.dataset.j):null}catch(e){}const m={t:"dc",op:t.dataset.dc,v};if(t.dataset.as)m.as=t.dataset.as;else if(S&&S.mode!=="lobby")m.as=dcAs;if(m.op==="solve"||m.op==="crime"){dcSv=null;dcSel={}}send(m);buzz();render();return}
   if(t.dataset.avas!=null){avAs=t.dataset.avas;store.set("gnr_av_as",avAs);buzz();render();return}
   if(t.dataset.avproxy!=null){avProxy=t.dataset.avproxy;buzz();window.scrollTo(0,0);render();return}
   if(t.dataset.av){const m={t:"av",op:t.dataset.av,v:t.dataset.v==null?null:(t.dataset.av==="vote"?t.dataset.v==="1":t.dataset.av==="quest"?t.dataset.v:+t.dataset.v)};if(t.dataset.as)m.as=t.dataset.as;else if(S&&S.mode!=="lobby")m.as=avAs;send(m);buzz();return}
