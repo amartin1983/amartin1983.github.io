@@ -139,8 +139,32 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:24px}foote
 @keyframes alertflash{0%{background:rgba(255,30,30,.75)}50%{background:rgba(255,30,30,.15)}}
 @keyframes fadeout{0%,80%{opacity:1}100%{opacity:0}}
 .confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+textarea{width:100%;min-height:96px;padding:11px 12px;border-radius:12px;border:2px solid rgba(255,255,255,.16);background:rgba(0,0,0,.28);color:var(--cream);font:700 16px/1.4 var(--body);outline:none;resize:vertical}
+textarea:focus{border-color:var(--gold)}
+.warn{background:rgba(255,107,94,.16);border:2px solid var(--coral);color:#ffd2cc;border-radius:12px;padding:8px 12px;font-weight:800;margin:8px 0 0;text-align:center}
+.warn:empty{display:none}
+.pname{font:400 20px/1.1 var(--display);color:var(--cream)}
+.sw small{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.5);color:#fff;border-radius:8px;padding:2px 8px;font:800 12px var(--body)}
+.cone em{position:absolute;bottom:78%;left:50%;transform:translateX(-50%) scale(0);font:400 clamp(9px,1.35vw,17px)/1 var(--display);font-style:normal;background:#fff;color:#111;border-radius:6px;padding:2px 4px;box-shadow:0 2px 4px rgba(0,0,0,.5);transition:transform .35s cubic-bezier(.3,1.6,.5,1) .8s;z-index:5;white-space:nowrap}
+.shown .cone em{transform:translateX(-50%) scale(1)}
+.shown .cone.miss{opacity:.45;transition:opacity .4s .8s}
+.zoom{max-width:420px;margin:10px auto 0;opacity:0;transform:scale(.6);transition:opacity .4s,transform .5s cubic-bezier(.3,1.5,.5,1)}
+.zoom.in{opacity:1;transform:none}
+.zgrid{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;background:#000;padding:3px;border-radius:12px}
+.zgrid div{aspect-ratio:1;border-radius:6px;position:relative;display:grid;place-items:center}
+.zgrid .z0{outline:4px solid #fff;outline-offset:-4px;box-shadow:0 0 14px 4px rgba(255,255,255,.7);z-index:2}
+.zgrid .z1{box-shadow:inset 0 0 0 3px rgba(255,255,255,.85)}
+.zgrid .z2{box-shadow:inset 0 0 0 2px rgba(255,255,255,.45)}
+.zgrid .lc{width:68%;aspect-ratio:1;border-radius:50%;background:var(--pc);border:2px solid #fff;display:grid;place-items:center;font:400 13px/1 var(--display);color:var(--tc);position:relative}
+.zgrid .lc em{position:absolute;top:-55%;left:50%;transform:translateX(-50%);background:#fff;color:#111;border-radius:6px;padding:1px 4px;font:400 12px/1 var(--display);font-style:normal;white-space:nowrap}
+.awards{display:grid;gap:8px;margin:12px 0}
+.award{display:flex;align-items:center;gap:12px;background:rgba(0,0,0,.28);border-radius:14px;padding:10px 12px;animation:pop .45s cubic-bezier(.2,1.6,.4,1) both}
+.award .ic{font-size:32px;line-height:1}
+.award b{display:block;font:400 19px/1.1 var(--display);color:var(--gold)}
+.award span{font-weight:800}
+@media (min-width:900px){.zoom{display:none}}
 .stage{display:grid;grid-template-areas:"hd" "bd" "bt"}.hd{grid-area:hd}.bd{grid-area:bd;min-width:0}.bt{grid-area:bt}
-@media (min-width:700px){.nums span{visibility:visible!important}.nums,.lets{font-size:10px}.board{--x:0}.nums{grid-template-columns:20px repeat(30,1fr)}.bmain{grid-template-columns:20px 1fr}}
+@media (min-width:700px){.nums span{visibility:visible!important}.nums,.lets{font-size:10px}.board{--lw:20px}.nums{grid-template-columns:20px repeat(30,1fr)}.bmain{grid-template-columns:20px 1fr}}
 @media (min-width:900px){.loupe{display:none}}
 @media (min-width:900px) and (orientation:landscape){
   #app{max-width:1320px;padding:22px 28px 40px}
@@ -156,19 +180,44 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:24px}foote
 <script>
 "use strict";
 {
-/* ================= BOARD COLORS ================= */
-const COLS=30,ROWS=16,LET="ABCDEFGHIJKLMNOP";
-const COLOR=[];for(let r=0;r<ROWS;r++){COLOR[r]=[];for(let c=0;c<COLS;c++){const h=(c*12+355)%360,l=88-r*4.5,s=Math.round(60+32*(1-Math.abs(r-7.5)/7.5));COLOR[r][c]=`hsl(${h} ${s}% ${l}%)`}}
+/* ================= BOARD (full 30×16 or kids 15×8) ================= */
+let COLS=30,ROWS=16,KIDS=false,COLOR=[];
+const LET="ABCDEFGHIJKLMNOP";
+function setBoard(k){KIDS=!!k;COLS=KIDS?15:30;ROWS=KIDS?8:16;COLOR=[];const mid=(ROWS-1)/2;
+  for(let r=0;r<ROWS;r++){COLOR[r]=[];for(let c=0;c<COLS;c++){const h=(c*(360/COLS)+355)%360,l=88-r*(66/(ROWS-1)),s=Math.round(60+32*(1-Math.abs(r-mid)/mid));COLOR[r][c]=`hsl(${h.toFixed(1)} ${s}% ${l.toFixed(1)}%)`}}}
+setBoard(false);
 const coord=(r,c)=>LET[r]+(c+1);
 const PCOL=["#e63946","#1d4ed8","#16a34a","#f59e0b","#9333ea","#ec4899","#0ea5e9","#f97316","#111827","#f8fafc","#84cc16","#7c4a1e"];
 const tcol=h=>["#f59e0b","#f8fafc","#84cc16","#0ea5e9"].includes(h)?"#111":"#fff";
+// Paint-chip names
+const NOUNS=[["Chile Pepper","Fire Truck","Salsa Roja","Valentine"],["Tangerine","Pumpkin Spice","Cheese Puff","Desert Sunset"],["Banana Pudding","Mustard","Lemon Drop","Elote"],
+  ["Avocado","Pickle Jar","Tennis Ball","Nopal"],["Lucky Clover","Salsa Verde","Golf Course","Agua de Limón"],["Mint Chip","Jade Garden","Pool Noodle","Sea Glass"],
+  ["Lake Tahoe","Ice Pop","Mermaid Tail","Glacier"],["Swimming Pool","Robin's Egg","Raindrop","Denim Jacket"],["Blueberry","Ocean Floor","Blue Raspberry","Galaxy"],
+  ["Grape Soda","Eggplant","Lavender Field","Royal Robe"],["Bubblegum","Piñata","Dragon Fruit","Flamingo"],["Watermelon","Raspberry","Fresa Agua Fresca","Concha"]];
+function paintName(r,c){const h=(c*(360/COLS)+355)%360,sec=Math.floor(((h+15)%360)/30)%12,list=NOUNS[sec],f=r/(ROWS-1);
+  const pre=f<.12?"Whisper of":f<.3?"Pale":f<.45?"Soft":f<.6?"Bright":f<.75?"Bold":f<.9?"Deep":"Midnight";return pre+" "+list[(r*3+c)%list.length]}
 
 /* ================= STORAGE ================= */
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const DEF={players:"",turns:1,device:"one",sound:true};
+const DEF={players:"",teams:"",mode:"players",turns:1,device:"one",sound:true,kids:false};
 let S=Object.assign({},DEF,store.get("hc_settings",{}));
 const save=()=>store.set("hc_settings",S);
 const names=s=>String(s||"").split(",").map(x=>x.trim()).filter(Boolean).slice(0,12);
+function parseTeams(s){return String(s||"").split("\n").map(l=>l.trim()).filter(Boolean).slice(0,8).map(l=>{const i=l.indexOf(":");
+  return i<0?{name:l,members:[]}:{name:l.slice(0,i).trim()||"Team",members:names(l.slice(i+1))}})}
+function entities(){return S.mode==="teams"?parseTeams(S.teams):names(S.players).map(n=>({name:n,members:[]}))}
+
+/* ================= CLUE CHECKER ================= */
+const CW=new Set(("red orange yellow green blue purple violet indigo pink magenta cyan teal turquoise aqua navy maroon crimson scarlet fuchsia chartreuse burgundy azure cerulean cobalt "+
+  "beige tan brown black white gray grey mauve ochre vermilion periwinkle taupe khaki sepia ultramarine lilac colour color colors colours "+
+  "rojo roja verde azul amarillo amarilla morado morada rosa rosado rosada naranja negro negra blanco blanca gris celeste").split(" "));
+function clueWarn(text,max){const ws=String(text||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").split(/[^a-z]+/).filter(Boolean);
+  const isC=w=>{if(CW.has(w))return true;if(/ish$/.test(w)){let s=w.slice(0,-3);if(CW.has(s))return true;if(/(.)\1$/.test(s)&&CW.has(s.slice(0,-1)))return true;if(CW.has(s+"e"))return true}return false};
+  const bad=ws.find(isC);const m=[];
+  if(bad)m.push(`⚠️ “${bad}” is a color name. Not allowed!`);
+  if(ws.length>max)m.push(`⚠️ Clue ${max===1?"1 is ONE word":"2 is only TWO words"}.`);
+  if(/\b[a-p]\s?\d{1,2}\b/i.test(text||""))m.push("⚠️ No board letters or numbers!");
+  return m.join("<br>")}
 
 /* ================= SOUND (plays through the silent switch) ================= */
 try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
@@ -191,6 +240,8 @@ const SFX={
   tap(){tone(660,0,.06,"triangle",.07)},
   pick(){tone(1200,0,.04,"square",.04)},
   plop(){tone(320,0,.12,"sine",.25);tone(180,.04,.15,"sine",.2);noise(0,.08,.12,900)},
+  undo(){tone(500,0,.08,"triangle",.12);tone(350,.08,.12,"triangle",.12)},
+  warn(){tone(220,0,.12,"square",.06)},
   whoosh(){noise(0,.5,.18,350,3200)},
   drum(){for(let i=0;i<22;i++)noise(i*.05,.06,.07+i*.014,160+i*10);noise(1.12,.35,.35,110);tone(82,1.12,.4,"sine",.35)},
   ding(n){tone([0,523.25,659.25,783.99][n]||440,0,.35,"triangle",.16)},
@@ -215,11 +266,12 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 /* ================= CARDS / CODES ================= */
 const ALPHA="ABCDEFGHJKMNPQRSTUVWXYZ",NA=ALPHA.length,SEEDS=NA**4;
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function cardFrom(seed){const r=rng(seed*7919+17);return[[0,6],[7,14],[15,22],[23,29]].map(([a,b])=>({r:Math.floor(r()*ROWS),c:a+Math.floor(r()*(b-a+1))}))}
+function cardFrom(seed){const r=rng(seed*7919+17),q=COLS/4,z=[0,1,2,3].map(i=>[Math.floor(q*i),Math.floor(q*(i+1))-1]);
+  return z.map(([a,b])=>({r:Math.floor(r()*ROWS),c:a+Math.floor(r()*(b-a+1))}))}
 const chk=s=>ALPHA[[...s].reduce((t,ch,i)=>t+ALPHA.indexOf(ch)*(i+3),0)%NA];
 function encode(seed){let v=seed,s="";for(let i=0;i<4;i++){s=ALPHA[v%NA]+s;v=Math.floor(v/NA)}return s+chk(s)}
-function decode(code){if(!/^[A-Z]{5}$/.test(code))return null;const b=code.slice(0,4);if([...code].some(ch=>ALPHA.indexOf(ch)<0)||chk(b)!==code[4])return null;
-  let v=0;for(const ch of b)v=v*NA+ALPHA.indexOf(ch);return cardFrom(v)}
+function decode(code){if(!/^[A-Z]{5}$/.test(code)||[...code].some(ch=>ALPHA.indexOf(ch)<0))return null;const b=code.slice(0,4);if(chk(b)!==code[4])return null;
+  let v=0;for(const ch of b)v=v*NA+ALPHA.indexOf(ch);setBoard(v%2===1);return cardFrom(v)}
 
 /* ================= HELPERS ================= */
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -228,24 +280,31 @@ const ptsFor=d=>d===0?3:d===1?2:d===2?1:0;
 const pos=(r,c,w,h)=>`left:${(c/COLS*100).toFixed(4)}%;top:${(r/ROWS*100).toFixed(4)}%;width:${(w/COLS*100).toFixed(4)}%;height:${(h/ROWS*100).toFixed(4)}%`;
 const P=i=>G.players[i];
 const dotHTML=p=>`<i class="dot" style="--pc:${p.color}"></i>`;
+const TEAMS=()=>G&&G.teams;
+const ini=p=>esc(p.name.trim()[0].toUpperCase());
 
 /* ================= BOARD ================= */
 function boardHTML(o){
   let cells="";for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)cells+=`<i style="background:${COLOR[r][c]}"></i>`;
-  let ov="";
-  if(o.target){const t=o.target;ov+=`<div class="frame f2" style="${pos(t.r-2,t.c-2,5,5)}"></div><div class="frame f1" style="${pos(t.r-1,t.c-1,3,3)}"></div><div class="frame tgt" style="${pos(t.r,t.c,1,1)}"></div>`}
-  for(const k of (o.cones||[])){const p=P(k.p);ov+=`<div class="ov cone${k.round===2?" r2":""}${k===o.fresh?" new":""}" style="${pos(k.r,k.c,1,1)}"><span style="--pc:${p.color};--tc:${tcol(p.color)}">${esc(p.name[0].toUpperCase())}</span></div>`}
+  let ov="";const t=o.target;
+  if(t)ov+=`<div class="frame f2" style="${pos(t.r-2,t.c-2,5,5)}"></div><div class="frame f1" style="${pos(t.r-1,t.c-1,3,3)}"></div><div class="frame tgt" style="${pos(t.r,t.c,1,1)}"></div>`;
+  for(const k of (o.cones||[])){const p=P(k.p),pts=t?ptsFor(dist(k,t)):null;
+    ov+=`<div class="ov cone${k.round===2?" r2":""}${k===o.fresh?" new":""}${pts===0?" miss":""}" style="${pos(k.r,k.c,1,1)}"><span style="--pc:${p.color};--tc:${tcol(p.color)}">${ini(p)}</span>${pts?`<em>+${pts}</em>`:""}</div>`}
   if(o.sel)ov+=`<div class="ov selbox" style="${pos(o.sel.r,o.sel.c,1,1)}"></div>`;
-  const nums=Array.from({length:COLS},(_,c)=>`<span class="${(c+1)%5===0||c===0?"k":""}">${c+1}</span>`).join("");
-  return`<div class="board${o.shown?" shown":""}" id="board"><div class="nums"><span></span>${nums}</div><div class="bmain"><div class="lets">${[...LET].map(l=>`<span>${l}</span>`).join("")}</div>
-    <div class="grid${o.live?" live":""}" id="grid">${cells}${ov}</div></div></div>`;
+  const nums=Array.from({length:COLS},(_,c)=>`<span class="${(c+1)%5===0||c===0||KIDS?"k":""}">${c+1}</span>`).join("");
+  return`<div class="board${o.shown?" shown":""}" id="board"><div class="nums" style="grid-template-columns:var(--lw,16px) repeat(${COLS},1fr)"><span></span>${nums}</div>
+    <div class="bmain"><div class="lets" style="grid-template-rows:repeat(${ROWS},1fr)">${[...LET.slice(0,ROWS)].map(l=>`<span>${l}</span>`).join("")}</div>
+    <div class="grid${o.live?" live":""}" id="grid" style="grid-template-columns:repeat(${COLS},1fr);grid-template-rows:repeat(${ROWS},1fr)">${cells}${ov}</div></div></div>`;
 }
-function loupeHTML(sel){
-  const r0=Math.max(0,Math.min(ROWS-7,sel.r-3)),c0=Math.max(0,Math.min(COLS-9,sel.c-4));let h="";
-  for(let r=r0;r<r0+7;r++)for(let c=c0;c<c0+9;c++){const k=G.cones.find(x=>x.r===r&&x.c===c);const on=sel.r===r&&sel.c===c;
-    h+=`<button data-act="lsel" data-r="${r}" data-c="${c}" class="${on?"sel":""}" style="background:${COLOR[r][c]}">${k?`<span class="lc" style="--pc:${P(k.p).color};--tc:${tcol(P(k.p).color)}">${esc(P(k.p).name[0].toUpperCase())}</span>`:on?`<em>${coord(r,c)}</em>`:""}</button>`}
-  return`<div class="loupe"><p class="small" style="text-align:center;margin:0 0 4px">🔍 Zoomed in. Tap the exact square.</p><div class="lgrid">${h}</div></div>`;
-}
+function windowAround(p){return[Math.max(0,Math.min(ROWS-7,p.r-3)),Math.max(0,Math.min(COLS-9,p.c-4))]}
+function loupeHTML(sel){const[r0,c0]=windowAround(sel);let h="";
+  for(let r=r0;r<r0+7;r++)for(let c=c0;c<c0+9;c++){const k=G.cones.find(x=>x.r===r&&x.c===c),on=sel.r===r&&sel.c===c;
+    h+=`<button data-act="lsel" data-r="${r}" data-c="${c}" class="${on?"sel":""}" style="background:${COLOR[r][c]}">${k?`<span class="lc" style="--pc:${P(k.p).color};--tc:${tcol(P(k.p).color)}">${ini(P(k.p))}</span>`:on?`<em>${coord(r,c)}</em>`:""}</button>`}
+  return`<div class="loupe"><p class="small" style="text-align:center;margin:0 0 4px">🔍 Zoomed in. Tap the exact square.</p><div class="lgrid">${h}</div></div>`}
+function zoomHTML(t){const[r0,c0]=windowAround(t);let h="";
+  for(let r=r0;r<r0+7;r++)for(let c=c0;c<c0+9;c++){const d=dist({r,c},t),ks=G.cones.filter(x=>x.r===r&&x.c===c);
+    h+=`<div class="${d<=2?"z"+d:""}" style="background:${COLOR[r][c]}">${ks.map(k=>{const p=P(k.p),pts=ptsFor(d);return`<span class="lc" style="--pc:${p.color};--tc:${tcol(p.color)}">${ini(p)}${pts?`<em>+${pts}</em>`:""}</span>`}).join("")}</div>`}
+  return`<div class="zoom" id="zoom"><p class="small" style="text-align:center;margin:0 0 4px">🔍 Close-up of the target</p><div class="zgrid">${h}</div></div>`}
 function bindGrid(){const g=document.querySelector(".grid.live");if(!g)return;
   g.addEventListener("click",e=>{const b=g.getBoundingClientRect(),c=Math.floor((e.clientX-b.left)/b.width*COLS),r=Math.floor((e.clientY-b.top)/b.height*ROWS);
     if(r<0||c<0||r>=ROWS||c>=COLS)return;ac();choose(r,c)})}
@@ -254,33 +313,47 @@ function choose(r,c){G.sel={r,c};SFX.pick();render()}
 /* ================= GAME ================= */
 let screen="home",G=null,cg={code:"",card:null},err="",after=null,timers=[];
 function startGame(){
-  const ns=names(S.players);if(ns.length<2){err="Add at least 2 players (comma-separated).";render();return}err="";
-  G={players:ns.map((n,i)=>({name:n,color:PCOL[i%PCOL.length],score:0})),turn:0,hist:[]};
+  const es=entities();
+  if(es.length<2){err=S.mode==="teams"?"Add at least 2 teams (one per line).":"Add at least 2 players (comma-separated).";render();return}err="";
+  setBoard(S.kids);
+  G={teams:S.mode==="teams",kids:!!S.kids,players:es.map((e,i)=>({name:e.name,members:e.members,mi:0,color:PCOL[i%PCOL.length],score:0,exact:0,zeros:0,cgPts:0})),turn:0,hist:[]};
   G.total=G.players.length*(+S.turns||1);G.disp=G.players.map(p=>p.score);newRound();wake();go("game");
 }
-function newCard(){G.seed=Math.floor(Math.random()*SEEDS);G.card=cardFrom(G.seed);G.code=encode(G.seed);G.pick=null}
-function newRound(){G.cg=G.turn%G.players.length;newCard();G.clue1="";G.clue2="";G.cones=[];G.sel=null;G.moved=false;G.quit=false;G.phase="cue";
+function newCard(){G.seed=Math.floor(Math.random()*(SEEDS/2))*2+(G.kids?1:0);G.card=cardFrom(G.seed);G.code=encode(G.seed);G.pick=null}
+function cueName(i){const e=P(i);return e.members.length?e.members[e.mi%e.members.length]:e.name}
+function newRound(){G.cg=G.turn%G.players.length;G.cgName=cueName(G.cg);newCard();G.clue1="";G.clue2="";G.cones=[];G.sel=null;G.moved=false;G.quit=false;G.phase="cue";
   const n=G.players.length;G.order=Array.from({length:n-1},(_,k)=>(G.cg+1+k)%n)}
 function beginPlace(round){G.round=round;G.queue=round===1?G.order.slice():G.order.slice().reverse();G.qi=0;G.sel=null;setPhase("place")}
 function resolve(){
   const t=G.card[G.pick],per=G.players.map(()=>({pts:0,cones:[]}));let cgPts=0;
-  for(const k of G.cones){const d=dist(k,t),p=ptsFor(d);per[k.p].pts+=p;per[k.p].cones.push(p);if(d<=1)cgPts++}
-  per[G.cg].cg=cgPts;per[G.cg].pts+=cgPts;
+  for(const k of G.cones){const d=dist(k,t),p=ptsFor(d);per[k.p].pts+=p;per[k.p].cones.push(p);if(p===3)P(k.p).exact++;if(p===0)P(k.p).zeros++;if(d<=1)cgPts++}
+  per[G.cg].cg=cgPts;per[G.cg].pts+=cgPts;P(G.cg).cgPts+=cgPts;P(G.cg).mi++;
   per.forEach((x,i)=>G.players[i].score+=x.pts);
-  let best=null;G.players.forEach((p,i)=>{if(i!==G.cg&&(!best||per[i].pts>per[best].pts))best=i});
-  G.res={per,t};G.hist.push({cg:G.cg,t,clue1:G.clue1,clue2:G.clue2,best,bestPts:best!=null?per[best].pts:0,cgPts});
+  let best=null;G.players.forEach((p,i)=>{if(i!==G.cg&&(best==null||per[i].pts>per[best].pts))best=i});
+  G.res={per,t};G.hist.push({cg:G.cg,cgName:G.cgName,t,clue1:G.clue1,clue2:G.clue2,best,bestPts:best!=null?per[best].pts:0,cgPts});
   G.turn++;G.over=G.turn>=G.total;
 }
+function awards(){const A=[],ps=G.players;
+  const top=(key,ic,title,txt)=>{const m=Math.max(...ps.map(p=>p[key]));if(m<=0)return;const w=ps.filter(p=>p[key]===m);
+    A.push(`<div class="award" style="animation-delay:${A.length*.15+.3}s"><span class="ic">${ic}</span><div><b>${title}</b><span>${w.map(p=>esc(p.name)).join(" & ")}</span> <span class="small">${txt(m)}</span></div></div>`)};
+  top("exact","🎯","Sharpest Eye",m=>`${m} exact hit${m===1?"":"s"}`);
+  top("cgPts","🗣️","Best Cue Giver",m=>`${m} cone${m===1?"":"s"} pulled into the frame`);
+  top("zeros","🙈","Lost in the Rainbow",m=>`${m} cone${m===1?"":"s"} way off`);
+  return A.length?`<div class="awards">${A.join("")}</div>`:""}
 
 /* ================= VIEWS ================= */
 function opt(group,v,label,sub,cur){return`<button class="opt ${String(cur)===String(v)?"on":""}" data-act="${group}" data-v="${v}">${label}<small>${sub}</small></button>`}
+function chipsHTML(){return entities().map((e,i)=>`<span>${dotHTML({color:PCOL[i%PCOL.length]})}${esc(e.name)}${e.members.length?` <span class="small">(${e.members.length})</span>`:""}</span>`).join("")}
 function vHome(){
-  const ns=names(S.players);
+  const people=S.mode==="teams"
+    ?`<textarea data-set="teams" placeholder="Martins: Angel, Ignacio&#10;Garcias: Mom, Dad&#10;Cousins: Lupe, Beto">${esc(S.teams)}</textarea>
+      <p class="small" style="margin:6px 0 0">One team per line: <b>Team name: players</b>. Players are optional; they take turns giving cues for their team. Each team places one cone together.</p>`
+    :`<input type="text" data-set="players" value="${esc(S.players)}" placeholder="Angel, Ignacio, Mom, ..."><p class="small" style="margin:6px 0 0">2 to 12 players, separated by commas. Everyone takes a turn giving cues.</p>`;
   return`<h1 class="logo"><span class="h">Hues</span><br>and Cues</h1>
   <p class="sub">480 colors. One clue. Can you find the shade?</p>
-  <div class="panel"><h3>Players</h3><input type="text" data-set="players" value="${esc(S.players)}" placeholder="Angel, Ignacio, Mom, ...">
-    <p class="small" style="margin:6px 0 0">2 to 12 players, separated by commas. Everyone takes a turn giving cues.</p>
-    <div class="pchips" id="pchips">${ns.map((n,i)=>`<span>${dotHTML({color:PCOL[i%PCOL.length]})}${esc(n)}</span>`).join("")}</div></div>
+  <div class="panel"><h3>Play as</h3><div class="seg">${opt("mode","players","🙋 Players","Everyone for themselves",S.mode)}${opt("mode","teams","👥 Teams","Teams place together",S.mode)}</div>
+    <div style="margin-top:10px">${people}</div><div class="pchips" id="pchips">${chipsHTML()}</div></div>
+  <div class="panel"><h3>Board</h3><div class="seg">${opt("kids","false","🎨 Full","480 colors",String(!!S.kids))}${opt("kids","true","🧸 Kids","120 big colors",String(!!S.kids))}</div></div>
   <div class="panel"><h3>Cue turns each</h3><div class="seg">${opt("turns",1,"1 turn","Quick game",S.turns)}${opt("turns",2,"2 turns","Full game",S.turns)}</div></div>
   <div class="panel"><h3>Play on</h3><div class="seg">${opt("device","one","📱 One phone","Pass it around",S.device)}${opt("device","tv","📺 TV + phone","Cue giver uses a code",S.device)}</div>
     ${S.device==="tv"?`<p class="small" style="margin:10px 0 0">Show the board on the TV or laptop (sideways for the big layout). Each round shows a 5-letter code. The cue giver opens this page on their phone, taps <b>I'm the cue giver</b>, and types the code to see their secret card.</p>`:""}</div>
@@ -297,71 +370,78 @@ function vRules(){return`<div class="top"><button class="homeb" data-act="home">
   <li><b>First clue: one word</b> (like "Avocado"). Everyone else places a cone on the board, one at a time.</li>
   <li><b>Second clue: two words</b> (like "Ripe avocado"). Everyone places a second cone, in reverse order.</li>
   <li>Reveal! Then the next player is the cue giver.</li></ol>
-  <h3>Clue rules</h3><p>No color names (no "green," "red," "blue"...), no pointing at things in the room, and no letters or numbers from the board.</p>
+  <h3>Clue rules</h3><p>No color names (no "green," "red," "blue"...), no pointing at things in the room, and no letters or numbers from the board. Type the clue and the game will flag color words for you.</p>
   <h3>Scoring</h3><p>Each cone scores: <b>3</b> on the exact square, <b>2</b> touching it, <b>1</b> one more square out. The cue giver gets <b>1 point</b> for every cone touching their color (in the 3×3 frame). Two cones can't share a square.</p>
-  <h3>Phone tip</h3><p>Tap near a color and a zoomed-in patch pops up. Tap the exact square, then Place cone.</p></div><button class="btn" data-act="home">Got it</button>`}
+  <h3>Teams & kids</h3><p><b>Teams:</b> each team talks it over and places one cone together; team members take turns giving cues. <b>Kids board:</b> 120 big, easy-to-tap colors with the same scoring, so it's much easier to score.</p>
+  <h3>Oops?</h3><p>Tap <b>Undo</b> to take back the last cone. Phone tip: tap near a color and a zoomed-in patch pops up so you can tap the exact square.</p></div><button class="btn" data-act="home">Got it</button>`}
 function vCG(){
   if(!cg.card)return`<div class="top"><button class="homeb" data-act="home">‹ Back</button></div><h2>Cue giver phone</h2><p class="hint">Type the 5-letter code shown on the TV.</p>
     <input type="text" class="codein" id="codein" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(cg.code)}">
     <div class="err" style="margin-top:8px">${esc(err)}</div><button class="btn" data-act="cgshow">Open my card</button>`;
   return`<div class="top"><button class="homeb" data-act="cghide">‹ New code</button></div><div class="who">Your secret card 🤫</div>
     <p class="hint">Pick one color in your head and remember its spot. You'll tap it on the TV at the reveal.</p>
-    <div class="card4">${cg.card.map(t=>`<div class="sw" style="background:${COLOR[t.r][t.c]}"><span>${coord(t.r,t.c)}</span></div>`).join("")}</div>
+    <div class="card4">${cg.card.map(t=>`<div class="sw" style="background:${COLOR[t.r][t.c]}"><small>${esc(paintName(t.r,t.c))}</small><span>${coord(t.r,t.c)}</span></div>`).join("")}</div>
     <button class="btn ghost" data-act="cghide">🙈 Hide it</button>`;
 }
 function scoresHTML(bump){return G.players.map((p,i)=>`<div class="sc ${i===G.cg&&G.phase!=="over"?"cg":""}">${dotHTML(p)}<span>${esc(p.name)}</span><b class="${bump&&bump[i]?"bump":""}">${G.disp[i]}</b></div>`).join("")}
 function topBar(){const fs=document.fullscreenEnabled?`<button class="homeb" data-act="fs">⛶</button>`:"";
   return`<div class="top"><button class="homeb ${G.quit?"armed":""}" data-act="quit">⌂</button>${fs}<div class="scores" id="scores">${scoresHTML()}</div></div>`}
 const MINI=`<button class="mini" data-act="move">🔀 Someone saw the card? Get a new one</button>`;
+function undoBtn(){const k=G.cones[G.cones.length-1];return k?`<button class="mini" data-act="undo">↩️ Undo ${esc(P(k.p).name)}'s last cone</button>`:""}
 function cluesHTML(){return(G.clue1||G.clue2)?`<div class="clues">${G.clue1?`<div class="clue"><small>CLUE 1</small>${esc(G.clue1)}</div>`:""}${G.clue2?`<div class="clue"><small>CLUE 2</small>${esc(G.clue2)}</div>`:""}</div>`:""}
+function cgLine(){const e=P(G.cg);return TEAMS()&&e.members.length?`${dotHTML(e)} ${esc(G.cgName)} <span class="small">(${esc(e.name)})</span> gives the cues`:`${dotHTML(e)} ${esc(G.cgName)} gives the cues`}
 function vGame(){
-  const p=G.phase,cgp=P(G.cg);let hd="",bd="",bt="";
+  const p=G.phase,cgN=esc(G.cgName);let hd="",bd="",bt="";
   if(p==="cue"){
     const mv=G.moved?`<p class="hint"><span class="moved">🔀 New card! ${S.device==="tv"?"Enter the new code.":"Cue giver, look again."}</span></p>`:"";
     if(S.device==="tv"){
-      hd=`<div class="who">${dotHTML(cgp)} ${esc(cgp.name)} gives the cues</div>${mv}<div class="code">${G.code}</div>
-        <p class="hint">${esc(cgp.name)}: open this page on your phone, tap <b>I'm the cue giver</b> and enter the code.</p>`;
+      hd=`<div class="who">${cgLine()}</div>${mv}<div class="code">${G.code}</div><p class="hint">${cgN}: open this page on your phone, tap <b>I'm the cue giver</b> and enter the code.</p>`;
       bt=`<button class="btn" data-act="toclue1">Got my card →</button><button class="btn ghost" data-act="newcard">🔄 Different card</button>`;
     }else{
-      hd=`<div class="who">${dotHTML(cgp)} ${esc(cgp.name)} gives the cues</div>${mv||`<p class="hint">Hand ${esc(cgp.name)} the phone. <b>Everyone else, look away!</b></p>`}<div class="cover4">?</div>`;
+      hd=`<div class="who">${cgLine()}</div>${mv||`<p class="hint">Hand ${cgN} the phone. <b>Everyone else, look away!</b></p>`}<div class="cover4">?</div>`;
       bt=`<button class="btn" data-act="peek">👀 Show my secret card</button>`;
     }
     bd=boardHTML({});
   }else if(p==="peek"){
     hd=`<div class="who">Cue giver only! 🤫</div><p class="hint">Tap the color you want to give clues for.</p>
-      <div class="card4">${G.card.map((t,i)=>`<div class="sw ${G.pick===i?"on":""}" data-act="pick" data-i="${i}" style="background:${COLOR[t.r][t.c]}"><span>${coord(t.r,t.c)}</span></div>`).join("")}</div>`;
+      <div class="card4">${G.card.map((t,i)=>`<div class="sw ${G.pick===i?"on":""}" data-act="pick" data-i="${i}" style="background:${COLOR[t.r][t.c]}"><small>${esc(paintName(t.r,t.c))}</small><span>${coord(t.r,t.c)}</span></div>`).join("")}</div>`;
     bt=`<button class="btn" data-act="toclue1" ${G.pick==null?"disabled":""}>🙈 Hide it & give clue 1 →</button><button class="btn ghost" data-act="newcard">🔄 Different card</button>${MINI}`;
   }else if(p==="clue1"||p==="clue2"){
     const one=p==="clue1";
-    hd=`<div class="who">${esc(cgp.name)}'s ${one?"first":"second"} clue</div><p class="hint"><b>${one?"ONE word":"TWO words"}.</b> No color names! Say it out loud, or type it:</p>
-      <input type="text" data-g="${p}" placeholder="${one?"e.g. Avocado":"e.g. Ripe avocado"}" maxlength="30" value="${esc(G[p])}">${one?"":cluesHTML()}`;
+    hd=`<div class="who">${cgN}'s ${one?"first":"second"} clue</div><p class="hint"><b>${one?"ONE word":"TWO words"}.</b> No color names! Say it out loud, or type it:</p>
+      <input type="text" data-g="${p}" placeholder="${one?"e.g. Avocado":"e.g. Ripe avocado"}" maxlength="30" value="${esc(G[p])}"><div class="warn" id="cwarn">${clueWarn(G[p],one?1:2)}</div>${one?"":cluesHTML()}`;
     bd=boardHTML({cones:G.cones});
-    bt=`<button class="btn" data-act="${one?"place1":"place2"}">Start placing cones →</button>${one?MINI:""}`;
+    bt=`<button class="btn" data-act="${one?"place1":"place2"}">Start placing cones →</button>${one?MINI:undoBtn()}`;
   }else if(p==="place"){
     const who=P(G.queue[G.qi]),taken=G.sel&&G.cones.some(k=>k.r===G.sel.r&&k.c===G.sel.c);
-    hd=`<div class="who">${dotHTML(who)} ${esc(who.name)}, place cone ${G.round}</div>${cluesHTML()}
-      <p class="hint">Tap the board where you think ${esc(cgp.name)}'s color is. <span class="small">(${G.qi+1} of ${G.queue.length})</span></p>`;
+    hd=`<div class="who">${dotHTML(who)} ${esc(who.name)}, place cone ${G.round}${TEAMS()?" together":""}</div>${cluesHTML()}
+      <p class="hint">Tap the board where you think ${cgN}'s color is. <span class="small">(${G.qi+1} of ${G.queue.length})</span></p>`;
     bd=boardHTML({cones:G.cones,sel:G.sel,live:true,fresh:G.fresh})+(G.sel?loupeHTML(G.sel):"");
     bt=(G.sel?`<div class="selinfo"><i style="background:${COLOR[G.sel.r][G.sel.c]}"></i>${coord(G.sel.r,G.sel.c)}${taken?` <span class="err">Taken! Pick another square.</span>`:""}</div>`:"")+
-      `<button class="btn" data-act="place" ${!G.sel||taken?"disabled":""}>📍 Place cone${G.sel?" on "+coord(G.sel.r,G.sel.c):""}</button>`;
+      `<button class="btn" data-act="place" ${!G.sel||taken?"disabled":""}>📍 Place cone${G.sel?" on "+coord(G.sel.r,G.sel.c):""}</button>`+(G.qi>0?undoBtn():"");
+  }else if(p==="ready"){
+    hd=`<div class="who">All cones are in! 🎨</div>${cluesHTML()}<p class="hint">Last chance to fix a mis-tap. Then reveal ${cgN}'s color!</p>`;
+    bd=boardHTML({cones:G.cones});
+    bt=`<button class="btn" data-act="reveal">🥁 Reveal!</button>${undoBtn()}`;
   }else if(p==="pick"){
-    hd=`<div class="who">${esc(cgp.name)}, which color was it?</div><p class="hint">Tap the color from your secret card.</p>${cluesHTML()}
-      <div class="card4">${G.card.map((t,i)=>`<div class="sw" data-act="tvpick" data-i="${i}" style="background:${COLOR[t.r][t.c]}"><span>${coord(t.r,t.c)}</span></div>`).join("")}</div>`;
+    hd=`<div class="who">${cgN}, which color was it?</div><p class="hint">Tap the color from your secret card.</p>${cluesHTML()}
+      <div class="card4">${G.card.map((t,i)=>`<div class="sw" data-act="tvpick" data-i="${i}" style="background:${COLOR[t.r][t.c]}"><small>${esc(paintName(t.r,t.c))}</small><span>${coord(t.r,t.c)}</span></div>`).join("")}</div>`;
     bd=boardHTML({cones:G.cones});
   }else if(p==="reveal"){
     const R=G.res,t=R.t;
     hd=`<div class="who">The reveal...</div>${cluesHTML()}<div id="res" class="res"></div>`;
-    bd=boardHTML({cones:G.cones,target:t});
+    bd=boardHTML({cones:G.cones,target:t})+zoomHTML(t);
     bt=`<button class="btn" id="nextb" data-act="next" style="visibility:hidden">${G.over?"See final scores 🏁":"Next cue giver →"}</button>`;
     after=()=>{SFX.drum();
       timers.push(setTimeout(()=>{const b=document.getElementById("board");if(b)b.classList.add("shown");SFX.whoosh()},1150));
+      timers.push(setTimeout(()=>{const z=document.getElementById("zoom");if(z)z.classList.add("in")},1900));
       timers.push(setTimeout(()=>{
         const rows=G.players.map((p,i)=>({p,i,x:R.per[i]})).sort((a,b)=>b.x.pts-a.x.pts);
         const el=document.getElementById("res");if(!el)return;
-        el.innerHTML=`<p class="hint" style="margin:0 0 4px">It was <b>${coord(t.r,t.c)}</b> <i class="dot" style="--pc:${COLOR[t.r][t.c]};width:20px;height:20px"></i></p>`+
+        el.innerHTML=`<p class="hint" style="margin:0 0 6px">It was <b>${coord(t.r,t.c)}</b> <i class="dot" style="--pc:${COLOR[t.r][t.c]};width:22px;height:22px"></i><br><span class="pname">“${esc(paintName(t.r,t.c))}”</span></p>`+
           rows.map(({p,i,x},n)=>`<div class="rrow" style="animation-delay:${n*.08}s">${dotHTML(p)}<div class="nm">${esc(p.name)}${i===G.cg?` <span class="small">(cue giver)</span>`:""}
           <div class="det">${i===G.cg?`${x.cg} cone${x.cg===1?"":"s"} in the frame`:x.cones.map(c=>c?`+${c}`:"0").join(" · ")}</div></div><div class="pp">+${x.pts}</div></div>`).join("");
-        const top=Math.max(...G.players.map((_,i)=>i===G.cg?0:R.per[i].cones.reduce((a,b)=>Math.max(a,b),0)));
+        const top=Math.max(0,...G.players.map((_,i)=>i===G.cg?0:Math.max(0,...R.per[i].cones)));
         if(top===3){SFX.chime();confetti(160)}else SFX.ding(Math.max(1,top));
         const before=G.disp;G.disp=G.players.map(p=>p.score);const sc=document.getElementById("scores");if(sc)sc.innerHTML=scoresHTML(G.disp.map((v,i)=>v!==before[i]));
         const nb=document.getElementById("nextb");if(nb)nb.style.visibility="visible"},2300));
@@ -369,11 +449,11 @@ function vGame(){
   }else if(p==="over"){
     after=()=>{SFX.win();confetti(220)};
     const st=G.players.map((p,i)=>({p,i})).sort((a,b)=>b.p.score-a.p.score),hi=st[0].p.score,winners=st.filter(x=>x.p.score===hi);
-    hd=`<div class="final"><div class="emo">🏆🎨</div><h2>${winners.map(w=>esc(w.p.name)).join(" & ")} win${winners.length>1?"":"s"}!</h2></div>
-      <ul class="stand">${st.map(({p})=>`<li class="${p.score===hi?"first":""}">${dotHTML(p)}<span class="nm">${esc(p.name)}</span><b>${p.score}</b></li>`).join("")}</ul>`;
+    hd=`<div class="final"><div class="emo">🏆🎨</div><h2>${winners.map(w=>esc(w.p.name)).join(" & ")} win${winners.length>1||TEAMS()?"":"s"}!</h2></div>
+      <ul class="stand">${st.map(({p})=>`<li class="${p.score===hi?"first":""}">${dotHTML(p)}<span class="nm">${esc(p.name)}</span><b>${p.score}</b></li>`).join("")}</ul>${awards()}`;
     bd=`<h2 style="font-size:24px">Every round</h2><ul class="recap">${G.hist.map(h=>`<li><span class="chip" style="background:${COLOR[h.t.r][h.t.c]}">${coord(h.t.r,h.t.c)}</span><div>
-      <b>${esc(P(h.cg).name)}</b>${h.clue1||h.clue2?`: “${esc(h.clue1)}”${h.clue2?` → “${esc(h.clue2)}”`:""}`:""}
-      <div class="small">${h.best!=null?`Best guess: ${esc(P(h.best).name)} (+${h.bestPts})`:""} · cue giver +${h.cgPts}</div></div></li>`).join("")}</ul>`;
+      <b>${esc(h.cgName)}</b>${h.clue1||h.clue2?`: “${esc(h.clue1)}”${h.clue2?` → “${esc(h.clue2)}”`:""}`:""}
+      <div class="small">“${esc(paintName(h.t.r,h.t.c))}” · ${h.best!=null?`Best guess: ${esc(P(h.best).name)} (+${h.bestPts})`:""} · cue giver +${h.cgPts}</div></div></li>`).join("")}</ul>`;
     bt=`<button class="btn" data-act="again">Play again</button><button class="btn ghost" data-act="home">Change players</button>`;
   }
   return topBar()+`<div class="stage"><div class="hd">${hd}</div><div class="bd">${bd}</div><div class="bt">${bt}</div></div>`;
@@ -387,6 +467,8 @@ function clearT(){timers.forEach(clearTimeout);timers=[]}
 function go(s){screen=s;clearT();render();window.scrollTo(0,0)}
 function setPhase(p){clearT();G.phase=p;G.quit=false;render();window.scrollTo(0,0)}
 const ACT={
+  mode:b=>{S.mode=b.dataset.v;save();render()},
+  kids:b=>{S.kids=b.dataset.v==="true";save();render()},
   turns:b=>{S.turns=+b.dataset.v;save();render()},
   device:b=>{S.device=b.dataset.v;save();render()},
   sound:()=>{S.sound=!S.sound;save();render();unmute();SFX.tap()},
@@ -411,21 +493,22 @@ const ACT={
   lsel:b=>choose(+b.dataset.r,+b.dataset.c),
   place:()=>{const s=G.sel;if(!s||G.cones.some(k=>k.r===s.r&&k.c===s.c))return;
     const k={p:G.queue[G.qi],r:s.r,c:s.c,round:G.round};G.cones.push(k);G.fresh=k;G.sel=null;SFX.plop();G.qi++;
-    if(G.qi<G.queue.length){render();window.scrollTo(0,0)}
-    else if(G.round===1)setPhase("clue2");
-    else if(S.device==="tv")setPhase("pick");
-    else{resolve();setPhase("reveal")}},
+    if(G.qi<G.queue.length){render();window.scrollTo(0,0)}else setPhase(G.round===1?"clue2":"ready")},
+  undo:()=>{const k=G.cones.pop();if(!k)return;SFX.undo();G.round=k.round;G.queue=k.round===1?G.order.slice():G.order.slice().reverse();
+    G.qi=Math.max(0,G.queue.indexOf(k.p));G.sel={r:k.r,c:k.c};G.fresh=null;setPhase("place")},
+  reveal:()=>{if(S.device==="tv")setPhase("pick");else{resolve();setPhase("reveal")}},
   tvpick:b=>{G.pick=+b.dataset.i;resolve();setPhase("reveal")},
   next:()=>{if(G.over)setPhase("over");else{newRound();G.disp=G.players.map(p=>p.score);setPhase("cue")}}
 };
 app.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;ac();const k=b.dataset.act;
-  if(!["lsel","pick","place","sound"].includes(k))SFX.tap();if(ACT[k])ACT[k](b)});
+  if(!["lsel","pick","place","sound","undo"].includes(k))SFX.tap();if(ACT[k])ACT[k](b)});
+let warned="";
 app.addEventListener("input",e=>{const t=e.target;
-  if(t.dataset.set){S[t.dataset.set]=t.value;save();if(t.dataset.set==="players"){const pc=document.getElementById("pchips");if(pc)pc.innerHTML=names(t.value).map((n,i)=>`<span>${dotHTML({color:PCOL[i%PCOL.length]})}${esc(n)}</span>`).join("")}}
-  if(t.dataset.g&&G)G[t.dataset.g]=t.value;
+  if(t.dataset.set){S[t.dataset.set]=t.value;save();const pc=document.getElementById("pchips");if(pc)pc.innerHTML=chipsHTML()}
+  if(t.dataset.g&&G){G[t.dataset.g]=t.value;const w=document.getElementById("cwarn");if(w){const m=clueWarn(t.value,t.dataset.g==="clue1"?1:2);w.innerHTML=m;if(m&&m!==warned)SFX.warn();warned=m}}
   if(t.id==="codein"){const v=t.value.toUpperCase().replace(/[^A-Z]/g,"").slice(0,5);if(t.value!==v)t.value=v}});
 app.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="codein")ACT.cgshow()});
-window.__hc={get G(){return G},ACT,encode,decode,setPhase,go,choose};
+window.__hc={get G(){return G},ACT,encode,decode,setPhase,go,choose,clueWarn,paintName};
 render();
 }
 </script>
