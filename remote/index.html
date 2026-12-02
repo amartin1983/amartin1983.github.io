@@ -101,24 +101,36 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 function buzz(){try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}}
 const send=m=>{try{if(conn&&conn.open)conn.send(m)}catch(e){}};
 
+let target="game",switchUntil=0,TVH=null,failTimer=null,pickMode=store.get("gnr_mode","open");
+function fail(msg){if(state==="live"||state==="tvhome")return;clearTimeout(failTimer);err=msg;state="join";render()}
 async function join(){
   const c=(document.getElementById("code").value||"").toUpperCase().replace(/[^A-Z]/g,""),n=(document.getElementById("name").value||"").trim().slice(0,20);
   if(c.length!==4){err="The code on the TV is 4 letters.";render();return}
-  code=c;name=n||"Phone";store.set("gnr_code",code);store.set("gnr_name",name);err="";state="connecting";render();
+  code=c;name=n||"Phone";store.set("gnr_code",code);store.set("gnr_name",name);err="";state="connecting";switchUntil=0;render();
   try{await load(PEERJS)}catch(e){err="Couldn't load the remote. Check your internet.";state="join";render();return}
   try{if(peer)peer.destroy()}catch(e){}
   peer=new Peer(PEER_OPTS);
-  const fail=msg=>{if(state==="live")return;err=msg;state="join";render()};
-  const to=setTimeout(()=>fail("Couldn't reach the TV. Check the code, and that the TV still shows the 📱 Remote code. Being on the same Wi-Fi helps."),12000);
-  peer.on("error",e=>{clearTimeout(to);fail(e&&e.type==="peer-unavailable"?"No TV found with that code. Check the code on the TV.":"Connection problem ("+(e&&e.type||"unknown")+"). Try again.")});
-  peer.on("open",()=>{
-    conn=peer.connect("gnr-"+code.toLowerCase(),{reliable:true,metadata:{name}});
-    conn.on("open",()=>{clearTimeout(to);state="live";wake();render()});
-    conn.on("data",d=>{S=d;if(!typing&&!dragging&&!holding)render()});
-    conn.on("close",()=>{if(state==="live"){state="lost";render()}});
-  });
+  failTimer=setTimeout(()=>fail("Couldn't reach the TV. Check the code on the TV. Being on the same Wi-Fi helps."),15000);
+  peer.on("error",e=>{
+    if(e&&e.type==="peer-unavailable"){
+      if(switchUntil>Date.now()){setTimeout(()=>dial(target),1500);return}
+      if(target==="game"&&state==="connecting"){dial("tv");return}
+      return fail("No TV found with that code. Check the code on the TV.")}
+    if(switchUntil>Date.now())return;
+    fail("Connection problem ("+(e&&e.type||"unknown")+"). Try again.")});
+  peer.on("disconnected",()=>{try{peer.reconnect()}catch(e){}});
+  peer.on("open",()=>dial("game"));
 }
-function leave(){try{conn&&conn.close();peer&&peer.destroy()}catch(e){}conn=null;peer=null;S=null;state="join";render()}
+// target "game" = a game page (gnr-CODE); "tv" = the /tv pairing page (gntv-CODE)
+function dial(kind){if(!peer||peer.destroyed)return;target=kind;const old=conn;
+  const c=peer.connect((kind==="tv"?"gntv-":"gnr-")+code.toLowerCase(),{reliable:true,metadata:{name}});conn=c;try{if(old&&old!==c)old.close()}catch(e){}
+  c.on("open",()=>{if(conn!==c)return;switchUntil=0;clearTimeout(failTimer);state=kind==="tv"?"tvhome":"live";wake();render()});
+  c.on("data",d=>{if(conn!==c)return;if(d&&d.tvhome){TVH=d;state="tvhome";render();return}S=d;if(state!=="live"){state="live";render();return}if(!typing&&!dragging&&!holding)render()});
+  c.on("close",()=>{if(conn!==c)return;if(switchUntil>Date.now()){setTimeout(()=>dial(target),1500);return}if(state==="live"||state==="tvhome"){state="lost";render()}});
+}
+function switchTo(kind,msg){switchUntil=Date.now()+30000;target=kind;S=null;state="switching";err=msg||"";render();
+  setTimeout(()=>{if(state==="switching"){state="lost";render()}},31000)}
+function leave(){switchUntil=0;try{conn&&conn.close();peer&&peer.destroy()}catch(e){}conn=null;peer=null;S=null;state="join";render()}
 
 /* ---------- widgets ---------- */
 function holdBox(title,inner,label){return`<div class="box"><h3>${title}</h3><div class="secret" id="sec">${inner}<div class="veil">🤫 Hidden. Hold the button below.</div></div>
@@ -207,8 +219,15 @@ function render(){
     <button class="btn" data-join ${state==="connecting"?"disabled":""}>${state==="connecting"?"Connecting...":"Join the TV"}</button>
     <p class="sub" style="font-size:14px;margin-top:14px">On the TV, open a game and tap <b>📱 Remote</b> to get a code.</p>
     <footer><a href="../">‹ Back to Game Night</a></footer>`;return}
+  if(state==="switching"){app.innerHTML=`<h1>📺 <span>Opening...</span></h1><p class="sub">${esc(err||"Switching the TV. Hang on a few seconds.")}</p><button class="btn ghost" data-leave>Cancel</button>`;return}
+  if(state==="done"){app.innerHTML=`<h1>📺 <span>On the TV</span></h1><p class="sub">${esc(err)}</p><button class="btn ghost" data-leave>Done</button>`;return}
+  if(state==="tvhome"){const G=(TVH&&TVH.games)||[];app.innerHTML=`<div class="top"><span class="pill">● ${esc(code)}</span><span class="me">🙋 ${esc(name)}</span><span class="sp"></span><button class="lnk" data-leave>Leave</button></div>
+    <h1 style="margin-top:10px">📺 <span>TV ready</span></h1><p class="sub">Pick a game to open on the TV.</p>
+    <div class="box"><h3>Phone remote style</h3><div class="row2"><button class="btn ${pickMode==="open"?"":"ghost"}" data-pm="open">🎮 Open</button><button class="btn ${pickMode==="lobby"?"":"ghost"}" data-pm="lobby">👥 Lobby</button></div>
+    <p class="small" style="margin:6px 0 0">${pickMode==="lobby"?"Everyone joins as a player, picks a team and taps Ready. Secrets only go to the right person.":"Any phone can tap anything and peek. Quick and casual."}</p></div>
+    ${G.map(g=>`<button class="btn ${g.noRemote?"ghost":""}" data-go="${esc(g.k)}">${esc(g.name)}${g.noRemote?" (no phone remote)":""}</button>`).join("")}`;return}
   if(state==="lost"){app.innerHTML=`<h1>📱 Remote</h1><p class="err">Lost the connection to the TV.</p><button class="btn" data-rejoin>Reconnect</button><button class="btn ghost" data-leave>New code</button>`;return}
-  const s=S||{};let h=`<div class="top"><span class="pill">● ${esc(s.code||code)}</span>${s.mode==="lobby"&&s.me?`<span class="me">🙋 ${esc(s.me.name)}${s.me.team?" · "+esc(s.me.team):""}${s.me.role?" · "+esc(s.me.role):""}</span>`:""}<span class="sp"></span><button class="lnk" data-leave>Leave</button></div><div class="game">${esc(s.game||"Connected")}</div>`;
+  const s=S||{};let h=`<div class="top"><span class="pill">● ${esc(s.code||code)}</span>${s.mode==="lobby"&&s.me?`<span class="me">🙋 ${esc(s.me.name)}${s.me.team?" · "+esc(s.me.team):""}${s.me.role?" · "+esc(s.me.role):""}</span>`:""}<span class="sp"></span><button class="lnk" data-tvhome>📺 Switch game</button><button class="lnk" data-leave>Leave</button></div><div class="game">${esc(s.game||"Connected")}</div>`;
   if(s.mode==="lobby"&&!s.started){app.innerHTML=h+lobbyView(s);return}
   if(s.who)h+=`<div class="who">${esc(s.who)}</div>`;
   if(s.hint&&s.canAct!==false)h+=`<p class="hint">${esc(s.hint)}</p>`;
@@ -245,6 +264,10 @@ app.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return
   if(t.hasAttribute("data-join"))return join();
   if(t.hasAttribute("data-leave"))return leave();
   if(t.hasAttribute("data-rejoin")){state="join";render();return join()}
+  if(t.dataset.pm){pickMode=t.dataset.pm;store.set("gnr_mode",pickMode);render();return}
+  if(t.dataset.go){const g=(TVH&&TVH.games||[]).find(x=>x.k===t.dataset.go);send({t:"go",g:t.dataset.go,m:pickMode});buzz();
+    if(g&&g.noRemote){try{peer.destroy()}catch(e){}peer=null;state="done";err=g.name+" is opening on the TV. It doesn't have a phone remote, so run it on the TV.";render()}else switchTo("game","Opening "+(g?g.name:"the game")+" on the TV...");return}
+  if(t.hasAttribute("data-tvhome")){send({t:"tvhome"});buzz();switchTo("tv","Going back to the TV game menu...");return}
   if(t.dataset.b!=null){const b=(S.buttons||[]).find(x=>String(x.i)===t.dataset.b);if(b){send({t:"click",i:b.i,txt:b.t});buzz();localSel=null}return}
   if(t.dataset.nudge){S.needle=Math.max(0,Math.min(100,(S.needle||50)+(+t.dataset.nudge)));send({t:"needle",v:S.needle});render();return}
   if(t.dataset.pick!=null){send({t:"pick",i:+t.dataset.pick});buzz();return}

@@ -132,6 +132,7 @@ const A=AD[GAME];
 
 /* ---------------- host state ---------------- */
 let peer=null,code=null,timer=null,panelOpen=false,status="",tries=0,mode="open",started=false,lobbyErr="";
+const RC=(qs.get("rc")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,4),RM=qs.get("rm"); // opened from the /tv pairing page
 const conns=new Map();   // peerId -> {c, key, last}
 const lobby=new Map();   // norm(name) -> {name, team, role, ready, peer}
 const ALPHA="ABCDEFGHJKMNPQRSTUVWXYZ";
@@ -157,6 +158,7 @@ function broadcast(force){if(!conns.size)return;const base=baseSnap();
  for(const x of conns.values()){const s=forPhone(base,x.key),j=JSON.stringify(s);if(!force&&j===x.last)continue;x.last=j;try{if(x.c.open)x.c.send(s)}catch(e){}}}
 function handle(x,d){if(!d||typeof d!=="object")return;
  try{
+  if(d.t==="tvhome"){try{peer.destroy()}catch(_){}location.href="../tv/?c="+code+(PH?"&peerhost="+encodeURIComponent(PH):"");return}
   if(d.t==="lobby"){const p=lobby.get(x.key);if(p){if("team" in d)p.team=d.team||null;if("role" in d)p.role=d.role||null;if("ready" in d)p.ready=!!d.ready}ui()}
   else if(d.t==="click"){const mine=forPhone(baseSnap(),x.key),b=(mine.buttons||[]).find(z=>z.i===+d.i&&z.t===d.txt);
    if(b){const el=A.btnEls()[b.i];if(el&&!el.disabled)el.click()}}
@@ -171,9 +173,9 @@ function uniqueName(n){n=(n||"Phone").trim().slice(0,20)||"Phone";const p=lobby.
 async function start(){
  if(peer)return;status="Starting...";ui();
  try{await load(PEERJS)}catch(e){status="Couldn't load the remote. Check the TV's internet.";ui();return}
- code=newCode();peer=new Peer("gnr-"+code.toLowerCase(),PEER_OPTS);
+ code=RC.length===4?RC:newCode();peer=new Peer("gnr-"+code.toLowerCase(),PEER_OPTS);
  peer.on("open",()=>{status="";tries=0;ui();makeQR()});
- peer.on("error",e=>{if(e&&e.type==="unavailable-id"&&tries<4){tries++;try{peer.destroy()}catch(_){}peer=null;start();return}
+ peer.on("error",e=>{if(e&&e.type==="unavailable-id"&&tries<(RC?12:4)){tries++;try{peer.destroy()}catch(_){}peer=null;setTimeout(start,RC?1500:0);return}
   if(e&&e.type==="peer-unavailable")return;status="Remote error ("+(e&&e.type||"unknown")+"). Tap Restart.";ui()});
  peer.on("disconnected",()=>{try{peer.reconnect()}catch(e){}});
  peer.on("connection",c=>{
@@ -274,5 +276,6 @@ function ui(){
  p.querySelectorAll("[data-role]").forEach(x=>x.addEventListener("click",()=>{const q=lobby.get(x.dataset.role),R=A.roleList();if(q){q.role=R[(R.indexOf(q.role)+1)%R.length]}ui();broadcast(true)}));
 }
 window.GNR={start,stop,startGame,get code(){return code},get count(){return conns.size},get mode(){return mode},set mode(v){mode=v;started=false;ui()},get started(){return started},lobby,baseSnap,forPhone};
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ui);else ui();
+function boot(){ui();if(RC.length===4){mode=RM==="lobby"?"lobby":"open";panelOpen=mode==="lobby";start()}}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })();
