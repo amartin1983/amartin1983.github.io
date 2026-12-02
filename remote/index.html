@@ -42,6 +42,9 @@ input:focus{border-color:var(--gold)}
 .who{font:400 24px/1.15 var(--display);text-align:center;margin:6px 0 2px}
 .hint{text-align:center;color:var(--muted);font-weight:700;margin:2px 0 10px}
 .err{color:#ffb3ab;font-weight:800;text-align:center}
+.avt{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:6px 0 0}.avt div{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;border:3px solid rgba(232,192,101,.5);font:400 22px var(--display);position:relative;background:rgba(0,0,0,.25)}
+.avt .c{border-color:#e8c065;box-shadow:0 0 14px rgba(232,192,101,.6)}.avt .w{background:#4f8ff0;border-color:#cfe0ff}.avt .l{background:#e0473c;border-color:#ffd2cd}.avt i{position:absolute;top:-6px;right:-4px;background:#e0473c;color:#fff;border-radius:99px;font:800 10px/1 var(--body);padding:3px 5px;font-style:normal}
+.cb.on{border-color:var(--gold);background:rgba(244,194,74,.2)}
 .box{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:12px;margin:10px 0}
 .box h3{margin:0 0 8px;font:400 18px var(--display);color:var(--gold)}
 .secret{position:relative}
@@ -301,6 +304,37 @@ function wwWidgets(){const ph=S.phase,E=S.ents||[],me=wwMe(),mine=E[me];let h=""
     ${mine&&S.deltas?`<div class="who">${S.deltas[me]>0?"+":""}${S.deltas[me]} for ${esc(mine.name)} · 💰 ${mine.score}</div>`:""}${S.fact?`<p class="small">💡 ${esc(S.fact)}</p>`:""}</div>`;
   if(ph==="over"&&S.standings)h+=`<div class="box">${S.standings.map((x,i)=>`<div class="lrow"><span>${["🥇","🥈","🥉"][i]||(i+1)+"."}</span><b>${esc(x.name)}</b><span>${x.score}</span></div>`).join("")}</div>`;
   return h}
+// Avalon
+let avAs=store.get("gnr_av_as",""),avProxy="";
+function avPick(o,W,as){let h="";const a=as?` data-as="${esc(as)}"`:"";
+  if(o.act==="vote")h+=`<div class="box"><h3>${esc(o.name)}, vote on this team</h3><p style="font-weight:800;margin:0 0 6px">${esc((o.team||[]).join(", "))}</p><div class="row2"><button class="btn" style="background:#5fd68a;box-shadow:0 5px 0 #2a9a55;font-size:26px;padding:22px 8px" data-av="vote" data-v="1"${a}>👍 Approve</button><button class="btn" style="background:#ff6b5e;box-shadow:0 5px 0 #b5342a;color:#fff;font-size:26px;padding:22px 8px" data-av="vote" data-v="0"${a}>👎 Reject</button></div></div>`;
+  else if(o.myVote!=null)h+=`<div class="wait">✅ You voted ${o.myVote?"👍 Approve":"👎 Reject"}</div>`;
+  if(o.act==="quest")h+=`<div class="box"><h3>${esc(o.name)}, play your card in secret</h3><div class="row2"><button class="btn" style="background:#4f8ff0;box-shadow:0 5px 0 #24539c;color:#fff;font-size:24px;padding:26px 8px" data-av="quest" data-v="S"${a}>${W.SI} ${esc(W.S)}</button><button class="btn" style="background:#e0473c;box-shadow:0 5px 0 #8e2019;color:#fff;font-size:24px;padding:26px 8px" data-av="quest" data-v="F"${a} ${o.canFail?"":"disabled"}>${W.FI} ${esc(W.F)}</button></div><p class="small" style="margin:0">${o.canFail?"You're evil: either card is allowed.":`${esc(W.good)} always play ${esc(W.S)}.`}</p></div>`;
+  else if(o.myCard)h+=`<div class="wait">✅ Your card is in</div>`;
+  if(o.act==="lady")h+=`<div class="box"><h3>${esc(W.ladyI)} ${esc(o.name)}: who do you check?</h3>${o.targets.map(x=>`<button class="cb" data-av="lady" data-v="${x.i}"${a}>${esc(x.name)}</button>`).join("")}</div>`;
+  if(o.act==="kill")h+=`<div class="box"><h3>🗡️ ${esc(o.name)}: who is ${esc(W.merlin)}?</h3>${o.targets.map(x=>`<button class="cb" data-av="kill" data-v="${x.i}"${a}>${esc(x.name)}</button>`).join("")}</div>`;
+  if(o.act==="propose"){const P=S.players||[];h+=`<div class="box"><h3>👑 Pick ${o.size} ${esc(W.team)} (${(S.team||[]).length}/${o.size})</h3>${P.map((p,i)=>`<button class="cb ${p.team?"on":""}" data-av="team" data-v="${i}">${p.team?"✔ ":""}${esc(p.name)}</button>`).join("")}<button class="btn" data-av="propose" ${(S.team||[]).length===o.size?"":"disabled"}>Send this team to a vote</button></div>`}
+  return h}
+function avRole(o,W,label){const k=o.ladyRes?`<div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(0,0,0,.15)">${esc(W.ladyI)} ${esc(o.ladyRes.name)} is <b style="color:${o.ladyRes.evil?"#c0392b":"#1f5fbf"}">${esc(o.ladyRes.side)}</b></div>`:"";
+  return holdBox(label||`${esc(o.name)}'s secret role`,`<div style="background:#f6ecd2;color:#20160b;border-radius:14px;padding:12px;text-align:center;border:4px solid ${o.evil?"#e0473c":"#4f8ff0"}"><div style="font-size:46px;line-height:1">${o.ico}</div><div style="font:900 24px/1.1 var(--display)">${esc(o.role)}</div><div style="font-weight:800;color:${o.evil?"#c0392b":"#1f5fbf"}">${esc(o.side)}</div><p style="font-weight:700;font-size:14px;margin:6px 0">${esc(o.desc)}</p><div style="text-align:left;font-weight:800;font-size:15px">${o.knows.map(x=>`<div>${esc(x)}</div>`).join("")}</div>${k}</div>`,o.ladyRes?"👀 Hold to see your role and your check":"👀 Hold to see your role")}
+function avWidgets(){const W=S.words||{},ph=S.phase,P=S.players||[],lob=S.mode==="lobby";let h="";
+  if(S.sizes)h+=`<div class="avt">${S.sizes.map((n,r)=>{const x=(S.results||[])[r];return`<div class="${x?(x.ok?"w":"l"):""} ${r===S.round&&!x&&ph!=="over"?"c":""}">${x?(x.ok?W.SI:W.FI):n}${S.need2&&r===3?"<i>2</i>":""}</div>`}).join("")}</div><p class="hint" style="margin:2px 0 6px">Rejected teams ${"●".repeat(S.track||0)}${"○".repeat(5-(S.track||0))} · 👑 ${esc(S.leader||"")}</p>`;
+  if(S.real){h+=`<p class="hint">Playing with real cards: the TV keeps score.</p>`;return h}
+  // host handing the phone to a no-phone player
+  if(avProxy){const o=(S.proxy||[]).find(x=>x.name===avProxy);if(!o){avProxy=""}else{h+=`<div class="wait" style="color:var(--gold)">🤫 Only ${esc(o.name)} looks now</div>`+avPick(o,W,o.name)+avRole(o,W,`${esc(o.name)}'s secret role`)+(o.act==="seen"?`<button class="btn" data-av="seen" data-as="${esc(o.name)}">Got it</button>`:"")+`<button class="btn ghost" data-avproxy="">Done, back to ${esc(S.myName||"me")}</button>`;return h}}
+  let me=lob?S.mine:null;
+  if(!lob){const pv=S.priv||{};me=avAs?pv[avAs.toLowerCase()]:null;
+    if(ph!=="over")h+=`<div class="box"><h3>${me?"Playing as":"Who are you? Tap your name"}</h3>${P.map(p=>`<button class="cb ${me&&p.name===me.name?"on":""}" data-avas="${esc(p.name)}">${p.lead?"👑 ":""}${esc(p.name)}</button>`).join("")}</div>`}
+  if(me){h+=avPick(me,W,lob?"":me.name);h+=avRole(me,W);if(me.act==="seen")h+=`<button class="btn" data-av="seen"${lob?"":` data-as="${esc(me.name)}"`}>Got it, I've seen my role</button>`}
+  else if(lob&&ph!=="over")h+=`<div class="wait">👀 You're watching this game</div>`;
+  if(lob&&S.proxy&&S.proxy.length)h+=`<div class="box host"><h3>🙋 No phone? Hand them yours</h3>${S.proxy.map(o=>`<button class="cb" data-avproxy="${esc(o.name)}">🤝 ${esc(o.name)} (${o.act==="vote"?"vote":o.act==="quest"?"card":o.act==="seen"?"see role":o.act==="lady"?"check":o.act==="kill"?"pick":"turn"})</button>`).join("")}</div>`;
+  if(ph==="vote"||ph==="quest"||ph==="propose")h+=`<p class="hint">${ph==="propose"?"Team so far: ":"Team: "}${esc((S.team||[]).join(", ")||"nobody yet")}</p>`;
+  if(ph==="vote"||ph==="quest"){const w=P.filter(p=>p.pend).map(p=>p.name);if(w.length)h+=`<p class="hint">⏳ Waiting for ${esc(w.join(", "))}</p>`}
+  if(ph==="votes"&&S.votes)h+=`<div class="box">${P.map((p,i)=>`<div class="lrow"><span>${S.votes[i]?"👍":"👎"}</span><b>${esc(p.name)}</b><span class="small">${p.team?"on the team":""}</span></div>`).join("")}</div>`;
+  if(ph==="qreveal"&&S.cards)h+=`<div class="box" style="text-align:center;font-size:30px">${S.cards.map(c=>c==="S"?W.SI:W.FI).join(" ")}</div>`;
+  if(ph==="assassin"&&S.evilList)h+=`<p class="hint">${esc(W.evil)}: ${esc(S.evilList.join(", "))}</p>`;
+  if(ph==="over"){if(S.why)h+=`<p class="hint">${esc(S.why)}</p>`;if(S.reveal)h+=`<div class="box">${S.reveal.map(r=>`<div class="lrow"><span>${r.ico}</span><b>${esc(r.name)}</b><span class="small" style="color:${r.evil?"#ff8a80":"#9cc2ff"}">${esc(r.role)}</span></div>`).join("")}</div>`}
+  return h}
 // Pass the Popcorn
 function ppWidgets(){let h="";
   if(S.screen==="reader"){
@@ -363,7 +397,7 @@ function render(){
   if(s.who)h+=`<div class="who">${esc(s.who)}</div>`;
   if(s.hint&&s.canAct!==false)h+=`<p class="hint">${esc(s.hint)}</p>`;
   if(s.wait&&(s.canAct===false||(s.canTap===false&&s.canClue===false)))h+=`<div class="wait">⏳ ${esc(s.wait)}</div>`;
-  if(s.screen==="game"||s.screen==="reader"){try{h+=s.g==="pe"?peWidgets():s.g==="flip7"?f7Widgets():s.g==="wits"?wwWidgets():s.g==="wavelength"?wlWidgets():s.g==="hues"?hcWidgets():s.g==="codenames"?cnWidgets():s.g==="popcorn"?ppWidgets():""}catch(e){h+=`<p class="err">Couldn't show this screen.</p>`}}
+  if(s.screen==="game"||s.screen==="reader"){try{h+=s.g==="avalon"?avWidgets():s.g==="pe"?peWidgets():s.g==="flip7"?f7Widgets():s.g==="wits"?wwWidgets():s.g==="wavelength"?wlWidgets():s.g==="hues"?hcWidgets():s.g==="codenames"?cnWidgets():s.g==="popcorn"?ppWidgets():""}catch(e){h+=`<p class="err">Couldn't show this screen.</p>`}}
   else if(!s.buttons||!s.buttons.length)h+=`<p class="hint">Waiting for the TV...</p>`;
   const setupPhase=s.screen==="menu"||(s.g==="popcorn"&&!["reader","pass","result","solo"].includes(s.screen));
   if(setupPhase&&!s.isHost&&s.hostName)h+=`<div class="wait">⏳ 👑 ${esc(s.hostName)} is setting up the game</div>`;
@@ -416,6 +450,9 @@ app.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return
   if(t.dataset.cell){const[r,c]=t.dataset.cell.split(",").map(Number);localSel={r,c};send({t:"cell",r,c});buzz();render();return}
   if(t.dataset.tap!=null){send({t:"tap",i:+t.dataset.tap});buzz();return}
   if(t.dataset.side){side=t.dataset.side;render();return}
+  if(t.dataset.avas!=null){avAs=t.dataset.avas;store.set("gnr_av_as",avAs);buzz();render();return}
+  if(t.dataset.avproxy!=null){avProxy=t.dataset.avproxy;buzz();window.scrollTo(0,0);render();return}
+  if(t.dataset.av){const m={t:"av",op:t.dataset.av,v:t.dataset.v==null?null:(t.dataset.av==="vote"?t.dataset.v==="1":t.dataset.av==="quest"?t.dataset.v:+t.dataset.v)};if(t.dataset.as)m.as=t.dataset.as;else if(S&&S.mode!=="lobby")m.as=avAs;send(m);buzz();return}
   if(t.dataset.peas!=null){peAs=t.dataset.peas;store.set("gnr_pe_as",peAs);buzz();render();return}
   if(t.hasAttribute("data-pebuzz")){const P=S.players||[],i=P.findIndex(p=>p.name===(S.mode==="lobby"?S.myName:peAs));if(i>=0){send({t:"buzz",e:i});buzz()}return}
   if(t.dataset.wwas!=null){wwAs=t.dataset.wwas;store.set("gnr_ww_as",wwAs);wwEdit=false;wwPad="";buzz();render();return}

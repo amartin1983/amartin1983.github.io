@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Avalon">
+<meta name="theme-color" content="#0e1733">
+<title>Avalon</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Russo+One&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg1:#1b2a5c;--bg2:#070c1f;--card:#f6ecd2;--ink:#20160b;--gold:#e8c065;--gold-dk:#8f6a1c;--good:#4f8ff0;--evil:#e0473c;--muted:#b9c2e0;--cream:#fbf3df;--ok:#5fd68a;
+  --display:"Cinzel",Georgia,"Times New Roman",serif;
+  --body:"Nunito",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --tex:radial-gradient(circle at 20% 0%,rgba(232,192,101,.16),transparent 40%),radial-gradient(circle at 90% 90%,rgba(79,143,240,.14),transparent 45%);
+}
+body.th-res{--bg1:#1c1f24;--bg2:#08090b;--card:#e9eef2;--ink:#0c1116;--gold:#ff4d4d;--gold-dk:#8e1c1c;--good:#29c7d9;--evil:#ff4d4d;--muted:#a9b4bf;--cream:#eef3f6;
+  --display:"Russo One","Arial Black",sans-serif;
+  --tex:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 4px),radial-gradient(circle at 15% 0%,rgba(255,77,77,.16),transparent 40%),radial-gradient(circle at 90% 90%,rgba(41,199,217,.14),transparent 45%)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg2)}
+body{margin:0;min-height:100vh;color:var(--cream);font:16px/1.45 var(--body);overflow-x:hidden;background:var(--tex),linear-gradient(180deg,var(--bg1),var(--bg2));background-attachment:fixed;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#app{max-width:640px;margin:0 auto;padding:12px 16px 48px}
+h1.logo{font:900 clamp(46px,13vw,76px)/1 var(--display);text-align:center;margin:18px 0 0;color:var(--gold);letter-spacing:.04em;text-shadow:0 3px 0 rgba(0,0,0,.5),0 0 30px rgba(232,192,101,.3)}
+.th-res h1.logo{letter-spacing:.02em;font-size:clamp(38px,11vw,64px);text-shadow:0 0 18px rgba(255,77,77,.55),0 3px 0 #000}
+.tagl{text-align:center;color:var(--muted);font-weight:800;letter-spacing:.2em;text-transform:uppercase;font-size:12px;margin:2px 0 14px}
+h2{font:900 26px/1.1 var(--display);margin:8px 0 6px;text-align:center;color:var(--gold)}
+.panel{background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:14px;margin:0 0 14px}
+.panel h3{margin:0 0 10px;font:900 17px/1.1 var(--display);color:var(--gold);letter-spacing:.04em}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.opt{border:2px solid rgba(255,255,255,.16);background:rgba(0,0,0,.25);color:var(--cream);border-radius:14px;padding:10px 6px;font:800 15px/1.2 var(--body);text-align:center;cursor:pointer}
+.opt small{display:block;font-weight:600;font-size:12px;color:var(--muted);margin-top:3px}
+.opt.on{border-color:var(--gold);background:rgba(232,192,101,.16)}
+.rolet{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:2px solid rgba(255,255,255,.14);background:rgba(0,0,0,.22);color:var(--cream);border-radius:14px;padding:9px 11px;margin:0 0 8px;cursor:pointer;font:700 14px/1.3 var(--body)}
+.rolet .ic{font-size:26px;width:34px;text-align:center;flex:none}
+.rolet b{display:block;font-size:16px}.rolet small{color:var(--muted);font-weight:600}
+.rolet.on{border-color:var(--gold);background:rgba(232,192,101,.14)}
+.rolet .ck{margin-left:auto;font-size:20px;flex:none;opacity:.25}.rolet.on .ck{opacity:1}
+.rolet.evil b{color:#ff9c94}.rolet.good b{color:#9cc2ff}
+.swtch{display:flex;align-items:center;justify-content:space-between;font-weight:800;gap:10px;padding:9px 0;border-top:1px solid rgba(255,255,255,.08)}
+.swtch:first-of-type{border-top:0}
+.sw{width:52px;height:30px;border-radius:99px;border:0;background:rgba(255,255,255,.18);position:relative;cursor:pointer;flex:none}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.sw.on{background:var(--ok)}.sw.on:after{left:25px}
+select{padding:8px 10px;border-radius:10px;border:2px solid rgba(255,255,255,.16);background:#0b1024;color:var(--cream);font:700 15px var(--body)}
+textarea{width:100%;min-height:74px;padding:11px 12px;border-radius:12px;border:2px solid rgba(255,255,255,.16);background:rgba(0,0,0,.3);color:var(--cream);font:700 16px/1.4 var(--body);outline:none;resize:vertical}
+textarea:focus{border-color:var(--gold)}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:15px 16px;font:900 20px/1 var(--display);letter-spacing:.04em;color:var(--ink);background:var(--gold);box-shadow:0 5px 0 var(--gold-dk);cursor:pointer;margin:12px 0;touch-action:manipulation}
+.th-res .btn{color:#fff}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--gold-dk)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.ghost{background:rgba(0,0,0,.2);color:var(--cream);box-shadow:none;border:2px solid rgba(255,255,255,.22);font-size:16px}
+.btn.okb{background:var(--good);box-shadow:0 5px 0 #24539c;color:#fff}
+.btn.nob{background:var(--evil);box-shadow:0 5px 0 #8e2019;color:#fff}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row2 .btn{margin:6px 0}
+.small{font-size:13px;color:var(--muted);font-weight:600}
+.err{color:#ffb3ab;font-weight:800;text-align:center}
+.lnk{background:none;border:0;color:var(--muted);font:800 14px var(--body);text-decoration:underline;cursor:pointer;padding:6px}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.top .t{font:900 17px var(--display);color:var(--gold);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{border:2px solid rgba(255,255,255,.2);background:rgba(0,0,0,.25);color:var(--cream);border-radius:12px;padding:7px 10px;font:800 14px var(--body);cursor:pointer;flex:none}
+.ib.arm{background:var(--evil);border-color:var(--evil)}
+/* board */
+.track{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:4px 0 8px}
+.q{min-width:0;width:100%;align-self:start;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;position:relative;border:3px solid rgba(232,192,101,.45);background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.12),rgba(0,0,0,.35));font:900 clamp(20px,6vw,32px)/1 var(--display);color:var(--cream)}
+.q small{position:absolute;bottom:9%;font:800 10px var(--body);color:var(--muted);letter-spacing:.04em;white-space:nowrap}.q.win small,.q.lose small{color:rgba(255,255,255,.85)}.ql{display:none}
+.tvlog{display:none}
+.q.cur{border-color:var(--gold);box-shadow:0 0 0 3px rgba(232,192,101,.25),0 0 22px rgba(232,192,101,.45);animation:pulse 1.8s ease-in-out infinite}
+.q.win{background:radial-gradient(circle at 35% 30%,#8db8ff,var(--good));border-color:#cfe0ff;color:#fff}
+.q.lose{background:radial-gradient(circle at 35% 30%,#ff9a90,var(--evil));border-color:#ffd2cd;color:#fff}
+.q .two{position:absolute;top:-6px;right:-4px;background:var(--evil);color:#fff;border-radius:99px;font:800 10px/1 var(--body);padding:3px 5px}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(232,192,101,.12),0 0 30px rgba(232,192,101,.6)}}
+.vt{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;color:var(--muted);font-size:13px;margin-bottom:10px}
+.vt i{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.35);display:inline-block}
+.vt i.on{background:var(--evil);border-color:var(--evil)}.vt i.last{border-color:var(--evil)}
+.pl{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.pc{position:relative;border:2px solid rgba(255,255,255,.14);background:rgba(0,0,0,.25);color:var(--cream);border-radius:14px;padding:10px 8px;font:800 15px/1.2 var(--body);text-align:center;cursor:default;min-height:48px}
+button.pc{cursor:pointer}
+.pc .tags{display:block;font-size:12px;color:var(--muted);margin-top:2px;min-height:15px}
+.pc.lead{border-color:var(--gold)}
+.pc.team{background:rgba(232,192,101,.22);border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.pc.yes{border-color:var(--good);background:rgba(79,143,240,.25)}
+.pc.no{border-color:var(--evil);background:rgba(224,71,60,.22)}
+.pc.done{opacity:.55}
+.pc.dim{opacity:.35}
+.pc .vb{position:absolute;top:-8px;right:-6px;border-radius:99px;padding:2px 7px;font-size:12px;color:#fff}
+.pc .vb.y{background:var(--good)}.pc .vb.n{background:var(--evil)}
+.seen .pc .vb{animation:none}
+.pc .vb{animation:pop .4s backwards}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.3)}}
+.who{font:900 22px/1.2 var(--display);text-align:center;margin:8px 0 4px;color:var(--cream)}
+.hint{text-align:center;color:var(--muted);font-weight:700;margin:4px 0 10px}
+.tip{background:rgba(232,192,101,.12);border:1px dashed rgba(232,192,101,.5);border-radius:12px;padding:8px 11px;font-size:14px;font-weight:700;margin:8px 0;color:var(--cream)}
+.tip:before{content:"💡 "}
+.timer{font:900 28px var(--display);text-align:center;color:var(--gold)}.timer.low{color:var(--evil)}
+/* quest cards reveal */
+.qcards{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:14px 0;perspective:900px}
+.qc{width:72px;height:104px;position:relative;transform-style:preserve-3d;animation:flipc .7s ease both}
+.qc>div{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;display:grid;place-items:center;font:900 13px var(--display);text-align:center;border:3px solid rgba(255,255,255,.6);padding:4px}
+.qc .bk{background:repeating-linear-gradient(45deg,#2a3768 0 6px,#1d2754 6px 12px);border-color:var(--gold);font-size:28px}
+.th-res .qc .bk{background:repeating-linear-gradient(45deg,#2b2f36 0 6px,#1b1e23 6px 12px)}
+.qc .fr{transform:rotateY(180deg);color:#fff}
+.qc .fr.S{background:radial-gradient(circle at 40% 30%,#8db8ff,var(--good))}.qc .fr.F{background:radial-gradient(circle at 40% 30%,#ff9a90,var(--evil))}
+.qc .fr span{display:block;font-size:30px;margin-bottom:4px}
+@keyframes flipc{from{transform:rotateY(0)}to{transform:rotateY(180deg)}}
+.seen .qc{animation:none;transform:rotateY(180deg)}
+.banner{text-align:center;font:900 30px/1.1 var(--display);margin:10px 0;animation:rise .5s backwards}
+.banner.S{color:#9cc2ff}.banner.F{color:#ff8a80}
+.seen .banner,.seen .rise{animation:none}
+.rise{animation:rise .5s backwards}
+@keyframes rise{from{opacity:0;transform:translateY(12px) scale(.9)}}
+/* private screen */
+#priv{position:fixed;inset:0;z-index:50;background:var(--tex),linear-gradient(180deg,var(--bg1),var(--bg2));overflow:auto;padding:calc(18px + env(safe-area-inset-top)) 16px 30px}
+#priv .in{max-width:520px;margin:0 auto}
+.rolecard{background:var(--card);color:var(--ink);border-radius:22px;padding:18px 16px;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.5);border:4px solid var(--gold);margin:10px 0}
+.rolecard.evil{border-color:var(--evil)}.rolecard.good{border-color:var(--good)}
+.rolecard .ic{font-size:64px;line-height:1}
+.rolecard .rn{font:900 28px/1.1 var(--display);margin:6px 0 2px}
+.rolecard .sd{display:inline-block;border-radius:99px;padding:3px 12px;color:#fff;font:800 13px var(--body);margin-bottom:8px}
+.rolecard.good .sd{background:var(--good)}.rolecard.evil .sd{background:var(--evil)}
+.rolecard p{margin:6px 0;font-weight:700;font-size:15px}
+.knows{background:rgba(0,0,0,.07);border-radius:12px;padding:8px 10px;margin-top:8px;font-weight:800;text-align:left;font-size:15px}
+.knows div{margin:3px 0}
+.bigc{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.bigc button{border:4px solid rgba(255,255,255,.7);border-radius:18px;padding:22px 8px;font:900 22px var(--display);color:#fff;cursor:pointer;min-height:150px}
+.bigc button span{display:block;font-size:46px;margin-bottom:6px}
+.bigc .S{background:radial-gradient(circle at 40% 30%,#8db8ff,var(--good))}.bigc .F{background:radial-gradient(circle at 40% 30%,#ff9a90,var(--evil))}
+.bigc .Y{background:radial-gradient(circle at 40% 30%,#8ef0b0,#2a9a55)}.bigc .N{background:radial-gradient(circle at 40% 30%,#ff9a90,#b5342a)}
+.bigc button:disabled{opacity:.35;filter:grayscale(.6)}
+.cover{text-align:center;padding-top:8vh}
+.cover .big{font:900 34px/1.15 var(--display);color:var(--gold);margin:10px 0}
+.cover .ic{font-size:70px}
+/* recap */
+.rec{list-style:none;padding:0;margin:0}
+.rec li{border-top:1px solid rgba(255,255,255,.1);padding:8px 0;font-size:14px;font-weight:700}
+.rec .r{font:900 15px var(--display)}
+.rec .S{color:#9cc2ff}.rec .F{color:#ff8a80}
+.reveal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.reveal div{border-radius:12px;padding:8px;font-weight:800;background:rgba(0,0,0,.25);border:2px solid var(--good)}
+.reveal div.evil{border-color:var(--evil)}
+.reveal small{display:block;color:var(--muted);font-weight:700}
+.aw{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid rgba(255,255,255,.08);font-weight:800}
+.aw .e{font-size:26px}.aw small{display:block;color:var(--muted);font-weight:600}
+.win{font:900 clamp(30px,8vw,44px)/1.1 var(--display);text-align:center;margin:12px 0 4px}
+.win.good{color:#9cc2ff}.win.evil{color:#ff8a80}
+.rules h3{margin-top:16px}.rules p,.rules li{font-weight:600;color:var(--cream)}
+.chip{display:inline-block;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:800;background:rgba(255,255,255,.12);margin:2px}
+footer{text-align:center;margin-top:22px}footer a{color:var(--muted);font-weight:800}
+.confetti,.flash{position:fixed;inset:0;pointer-events:none;z-index:80}
+.flash{animation:fl .8s forwards}@keyframes fl{to{opacity:0}}
+#toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;background:#0b1024;color:var(--cream);border:2px solid var(--gold);border-radius:14px;padding:10px 14px;font-weight:700;max-width:min(92vw,520px);box-shadow:0 10px 30px rgba(0,0,0,.5);transition:opacity .3s}
+#toast.hide{opacity:0;pointer-events:none}
+.night{text-align:center}.night .ln{font:900 22px/1.35 var(--display);min-height:120px;display:grid;place-items:center;margin:12px 0}
+@media (min-width:900px){
+  #app{max-width:1240px}
+  .gwrap{display:grid;grid-template-columns:1.05fr 1fr;gap:26px;align-items:start}
+  .q{font-size:42px}
+  .pl{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+  .who{font-size:30px}
+  .ql{display:inline}.q small{font-size:12px}
+  .tvlog{display:block}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body class="th-avalon">
+<div id="app"></div>
+<div id="privRoot"></div>
+<script>
+"use strict";
+{
+const app=document.getElementById("app"),privRoot=document.getElementById("privRoot");
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const DEF={theme:"avalon",names:"",roles:{merlin:true,percival:true,morgana:true,mordred:false,oberon:false,lady:false},cards:"app",votes:"app",sound:true,voice:true,tips:true,showFails:true,timer:0};
+let S=Object.assign({},DEF,store.get("av_settings",{}));S.roles=Object.assign({},DEF.roles,S.roles||{});
+const save=()=>store.set("av_settings",S);
+let FAST=/[?&]fast=1/.test(location.search);
+
+/* ================= THEMES ================= */
+const TH={
+ avalon:{name:"Avalon",tag:"The Resistance · Avalon",good:"Loyal Servants of Arthur",goodS:"Good",evil:"Minions of Mordred",evilS:"Evil",quest:"Quest",quests:"quests",team:"knights",lady:"Lady of the Lake",ladyI:"🌊",S:"Success",F:"Fail",SI:"🏆",FI:"💀",
+  R:{merlin:"Merlin",percival:"Percival",servant:"Loyal Servant of Arthur",assassin:"Assassin",morgana:"Morgana",mordred:"Mordred",oberon:"Oberon",minion:"Minion of Mordred"},
+  I:{merlin:"🧙",percival:"🛡️",servant:"⚔️",assassin:"🗡️",morgana:"🔮",mordred:"🐉",oberon:"🌑",minion:"💀"},logo:"⚜️"},
+ res:{name:"The Resistance",tag:"Spies among us",good:"The Resistance",goodS:"Resistance",evil:"Spies",evilS:"Spies",quest:"Mission",quests:"missions",team:"operatives",lady:"Inquisitor",ladyI:"🔍",S:"Success",F:"Sabotage",SI:"✅",FI:"💣",
+  R:{merlin:"Commander",percival:"Bodyguard",servant:"Resistance Operative",assassin:"Assassin",morgana:"False Commander",mordred:"Deep Cover",oberon:"Blind Spy",minion:"Spy"},
+  I:{merlin:"📡",percival:"🦺",servant:"✊",assassin:"🎯",morgana:"🎭",mordred:"🕶️",oberon:"❔",minion:"🕵️"},logo:"✊"}
+};
+const T=()=>TH[(G&&G.theme)||S.theme]||TH.avalon;
+const EVIL=new Set(["assassin","morgana","mordred","oberon","minion"]);
+const QS={5:[2,3,2,3,3],6:[2,3,4,3,4],7:[2,3,3,4,4],8:[3,4,4,5,5],9:[3,4,4,5,5],10:[3,4,4,5,5]};
+const EV={5:2,6:2,7:3,8:3,9:3,10:4};
+const REC={5:["merlin","percival","morgana"],6:["merlin","percival","morgana"],7:["merlin","percival","morgana","mordred"],8:["merlin","percival","morgana","mordred","lady"],9:["merlin","percival","morgana","mordred","lady"],10:["merlin","percival","morgana","mordred","oberon","lady"]};
+function desc(k,inGame){const t=T(),R=t.R,has=r=>inGame?inGame.includes(r):!!S.roles[r];
+ return{merlin:`You're good and you know who is evil${has("mordred")?` (all but ${R.mordred})`:""}. Steer your side with hints, but stay hidden: if good wins three ${t.quests}, the ${R.assassin} gets one guess at who you are.`,
+  percival:`You're good. You know who ${R.merlin} is${has("morgana")?`, but ${R.morgana} looks just the same to you`:""}. Protect ${R.merlin}, even by drawing suspicion your way.`,
+  servant:`You're good. You don't know anyone's role. Watch the votes and the ${t.quests} to find the ${t.evil}.`,
+  assassin:`You're evil. If good wins three ${t.quests}, you get one guess at who ${R.merlin} is. Guess right and evil wins.`,
+  morgana:`You're evil. To ${R.percival} you look exactly like ${R.merlin}. Make them doubt!`,
+  mordred:`You're evil. ${R.merlin} can't see you, so you can act like the most loyal player at the table.`,
+  oberon:`You're evil, but on your own: you don't know the other ${t.evil} and they don't know you. ${R.merlin} can still see you.`,
+  minion:`You're evil. Get ${t.evil} onto teams and make ${t.quests} fail without getting caught.`}[k]}
+const ROLE_OPT=["merlin","percival","morgana","mordred","oberon","lady"];
+
+/* ================= SOUND & VOICE ================= */
+let AC=null,unmuteEl=null;
+try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+function silentWav(){const n=4000,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  w(0,"RIFF");v.setUint32(4,36+n,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,"data");v.setUint32(40,n,true);
+  for(let i=0;i<n;i++)v.setUint8(44+i,128);return URL.createObjectURL(new Blob([b],{type:"audio/wav"}))}
+function unmute(){if(!S.sound){if(unmuteEl)unmuteEl.pause();return}
+  try{if(!unmuteEl){unmuteEl=document.createElement("audio");unmuteEl.src=silentWav();unmuteEl.loop=true;unmuteEl.setAttribute("playsinline","")}
+    if(unmuteEl.paused){const pr=unmuteEl.play();if(pr&&pr.catch)pr.catch(()=>{})}}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&unmuteEl)unmuteEl.pause()});
+function ac(){unmute();try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
+function tone(f,t0,d,type,g){if(FAST)return;const c=ac();if(!c||!S.sound)return;const o=c.createOscillator(),v=c.createGain();o.type=type||"sine";o.frequency.value=f;
+  const t=c.currentTime+t0;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(g||.15,t+.01);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.05)}
+function noise(t0,d,g,ff,sweep){if(FAST)return;const c=ac();if(!c||!S.sound)return;const n=Math.max(1,Math.floor(c.sampleRate*d)),buf=c.createBuffer(1,n,c.sampleRate),a=buf.getChannelData(0);
+  for(let i=0;i<n;i++)a[i]=Math.random()*2-1;const s=c.createBufferSource();s.buffer=buf;const f=c.createBiquadFilter();f.type="bandpass";const t=c.currentTime+t0;f.frequency.setValueAtTime(ff,t);if(sweep)f.frequency.exponentialRampToValueAtTime(sweep,t+d);
+  const v=c.createGain();v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(g,t+.015);v.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f).connect(v).connect(c.destination);s.start(t);s.stop(t+d+.05)}
+const SFX={
+  tap(){tone(620,0,.06,"triangle",.07)},
+  pick(){tone(880,0,.08,"triangle",.09)},
+  horn(){[392,523.25,659.25].forEach((f,i)=>{tone(f,i*.14,.35,"sawtooth",.05);tone(f,i*.14,.35,"triangle",.1)})},
+  vote(){noise(0,.08,.12,2500,900);tone(520,0,.08,"triangle",.06)},
+  drum(n){for(let i=0;i<(n||14);i++)noise(i*.06,.07,.12+i*.01,180,90)},
+  flip(){noise(0,.12,.18,2600,900);tone(900,.02,.05,"triangle",.05)},
+  good(){[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,i*.11,.45,"triangle",.16))},
+  bad(){tone(196,0,.6,"sawtooth",.1);tone(146.8,.18,.8,"sawtooth",.1);noise(0,.6,.15,400,80)},
+  reject(){tone(330,0,.18,"square",.06);tone(247,.16,.3,"square",.06)},
+  approve(){tone(660,0,.14,"triangle",.1);tone(990,.1,.2,"triangle",.1)},
+  stab(){noise(0,.35,.3,3000,300);tone(110,.05,.6,"sawtooth",.1)},
+  win(){[523.25,659.25,783.99,1046.5,783.99,1046.5].forEach((f,i)=>tone(f,i*.13,.45,"triangle",.18))},
+  lose(){[392,349.2,311.1,261.6].forEach((f,i)=>tone(f,i*.2,.5,"sawtooth",.08))}
+};
+function say(t,q){if(FAST||!S.voice||!S.sound||!window.speechSynthesis)return Promise.resolve();return new Promise(res=>{try{const u=new SpeechSynthesisUtterance(t);u.rate=.95;u.pitch=.95;u.onend=res;u.onerror=res;if(!q)speechSynthesis.cancel();speechSynthesis.speak(u);setTimeout(res,9000)}catch(e){res()}})}
+
+/* ================= EFFECTS ================= */
+const calm=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function confetti(cols){if(calm()||FAST)return;const c=document.createElement("canvas");c.className="confetti";document.body.appendChild(c);
+  const d=Math.min(2,window.devicePixelRatio||1),W=innerWidth,H=innerHeight;c.width=W*d;c.height=H*d;const x=c.getContext("2d");x.scale(d,d);const P=[];
+  for(let i=0;i<180;i++)P.push({x:W/2,y:H*.4,vx:(Math.random()-.5)*16,vy:-Math.random()*15-4,s:Math.random()*7+4,c:cols[Math.random()*cols.length|0],a:Math.random()*6,va:(Math.random()-.5)*.4});
+  const t0=performance.now(),TT=3200;(function f(now){const t=now-t0;x.clearRect(0,0,W,H);x.globalAlpha=Math.max(0,1-t/TT);
+    for(const p of P){p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}
+    if(t<TT)requestAnimationFrame(f);else c.remove()})(t0)}
+function flash(col){if(calm()||FAST)return;const f=document.createElement("div");f.className="flash";f.style.background=col;document.body.appendChild(f);setTimeout(()=>f.remove(),800)}
+function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+let toastT=null;function toast(h,ms){if(FAST)return;let t=document.getElementById("toast");if(!t){t=document.createElement("div");t.id="toast";document.body.appendChild(t)}t.innerHTML=h;t.classList.remove("hide");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add("hide"),ms||3500)}
+let wakeLock=null;async function wake(){try{if("wakeLock" in navigator&&!wakeLock){wakeLock=await navigator.wakeLock.request("screen");wakeLock.addEventListener("release",()=>{wakeLock=null})}}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&screen==="game")wake()});
+function fs(){try{const d=document;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{const e=d.documentElement;(e.requestFullscreen||e.webkitRequestFullscreen).call(e)}}catch(e){}}
+
+/* ================= HELPERS ================= */
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const parseNames=s=>String(s||"").split(/[,\n]/).map(x=>x.trim().slice(0,16)).filter(Boolean);
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const norm=s=>String(s||"").trim().toLowerCase();
+const list=a=>a.length<=1?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
+
+/* ================= STATE ================= */
+let screen="menu",G=null,err="",homeArmed=0,P=null,seenK="",tIv=null,nightRun=0,nightLine="";
+const saveGame=()=>{if(G&&G.phase!=="over")store.set("av_game",G);else store.del("av_game")};
+const N=()=>G.players.length;
+const size=()=>QS[N()][G.round];
+const need=r=>(N()>=7&&(r==null?G.round:r)===3)?2:1;
+const nm=i=>G.players[i].name;
+const isEvil=i=>EVIL.has(G.players[i].role);
+const has=r=>G.players.some(p=>p.role===r);
+const wins=()=>G.results.filter(r=>r.ok).length,losses=()=>G.results.filter(r=>!r.ok).length;
+const real=()=>G&&G.cards==="real";
+
+function setupErr(){const n=parseNames(S.names).length;
+  if(n<5)return"Avalon needs 5 to 10 players. Type their names, separated by commas, in seating order.";if(n>10)return"Avalon is for 5 to 10 players.";
+  const dup=parseNames(S.names).map(norm);if(new Set(dup).size!==dup.length)return"Two players have the same name. Add a last initial.";
+  if(S.cards==="app"){const ev=(S.roles.merlin?1:0)+(S.roles.morgana?1:0)+(S.roles.mordred?1:0)+(S.roles.oberon?1:0);if(ev>EV[n])return`With ${n} players there are only ${EV[n]} evil players, but you picked ${ev} evil roles. Turn one off.`}
+  return""}
+function newGame(){err=setupErr();if(err){render();return false}
+  const names=parseNames(S.names),n=names.length,ev=EV[n];
+  const good=[],evil=[];if(S.roles.merlin){good.push("merlin");evil.push("assassin")}if(S.roles.percival)good.push("percival");
+  if(S.roles.morgana)evil.push("morgana");if(S.roles.mordred)evil.push("mordred");if(S.roles.oberon)evil.push("oberon");
+  while(good.length<n-ev)good.push("servant");while(evil.length<ev)evil.push("minion");
+  const roles=shuffle(good.concat(evil));
+  G={theme:S.theme,cards:S.cards,vmode:S.cards==="real"?"table":S.votes,players:names.map((x,i)=>({name:x,role:S.cards==="real"?null:roles[i]})),
+    rolesIn:S.cards==="real"?Object.keys(S.roles).filter(k=>S.roles[k]&&k!=="lady").concat(S.roles.merlin?["assassin"]:[]):roles.filter((r,i,a)=>a.indexOf(r)===i),
+    leader:Math.floor(Math.random()*n),round:0,track:0,results:[],hist:[],team:[],votes:{},qcards:{},seen:{},phase:S.cards==="real"?"night":"roles",
+    lady:S.roles.lady?{holder:null,used:[],checks:[],pick:null}:null,kill:null,winner:null,why:"",prop:0,t0:Date.now()};
+  if(G.lady){G.lady.holder=(G.leader-1+n)%n;G.lady.used=[G.lady.holder]}
+  screen="game";P=null;saveGame();wake();SFX.horn();render();
+  if(G.phase==="roles")say(`${T().name}. Everyone, look at your secret role. Don't let anyone else see it.`);
+  return true}
+function beginPropose(first){G.phase="propose";G.team=[];G.votes={};G.qcards={};G.prop++;G.tEnd=S.timer>0?Date.now()+S.timer*1000:null;startTimer();saveGame();render();
+  const t=T();say(`${t.quest} ${G.round+1}. ${nm(G.leader)}, you are the leader. Choose ${size()} ${t.team}.${need()>1?` This ${t.quest.toLowerCase()} needs two ${t.F.toLowerCase()} cards to fail.`:""}`)}
+function startPlay(){if(!G||(G.phase!=="roles"&&G.phase!=="night"))return;stopNight();beginPropose(true)}
+
+/* ---- team ---- */
+function toggleTeam(i){if(!G||G.phase!=="propose"||i<0||i>=N())return false;const k=G.team.indexOf(i);
+  if(k>=0)G.team.splice(k,1);else{if(G.team.length>=size())return false;G.team.push(i)}SFX.pick();saveGame();render();return true}
+function propose(){if(!G||G.phase!=="propose"||G.team.length!==size())return false;stopTimer();G.team.sort((a,b)=>a-b);G.votes={};G.phase="vote";SFX.horn();saveGame();render();
+  G.tv=[];say(`${list(G.team.map(nm))}. Everyone, vote: approve or reject this team.`);return true}
+function castVote(i,v){if(!G||G.phase!=="vote"||G.votes[i]!=null||i<0||i>=N())return false;G.votes[i]=!!v;SFX.vote();buzz(30);saveGame();
+  if(Object.keys(G.votes).length===N())revealVotes();else render();return true}
+function tableVote(approvers){if(!G||G.phase!=="vote")return false;G.votes={};for(let i=0;i<N();i++)G.votes[i]=approvers.includes(i);revealVotes();return true}
+function revealVotes(){const yes=Object.values(G.votes).filter(Boolean).length,ok=yes>N()/2;
+  G.hist.push({q:G.round,leader:G.leader,team:G.team.slice(),votes:Object.assign({},G.votes),ok,prop:G.track+1});
+  G.phase="votes";G.vok=ok;if(ok)G.track=0;else G.track++;saveGame();SFX.drum(10);render();
+  setTimeout(()=>{if(ok){SFX.approve();say(`The team is approved, ${yes} to ${N()-yes}.`)}else{SFX.reject();say(G.track>=5?"Rejected again. That's five teams in a row.":`Rejected, ${N()-yes} to ${yes}. The leader passes.`)}},FAST?0:700)}
+function afterVotes(){if(!G||G.phase!=="votes")return false;
+  if(G.vok){G.phase="quest";G.qcards={};saveGame();render();say(`${list(G.team.map(nm))}, go on the ${T().quest.toLowerCase()}. Choose your card in secret.`);return true}
+  if(G.track>=5){endGame("evil",`Five teams in a row were rejected. The ${T().evil} win!`);return true}
+  G.leader=(G.leader+1)%N();beginPropose();return true}
+/* ---- quest ---- */
+function playCard(i,c){if(!G||G.phase!=="quest"||!G.team.includes(i)||G.qcards[i]!=null)return false;if(c==="F"&&!real()&&!isEvil(i))return false;
+  G.qcards[i]=c==="F"?"F":"S";SFX.flip();buzz(30);saveGame();if(Object.keys(G.qcards).length===G.team.length)revealQuest();else render();return true}
+function realFails(f){if(!G||G.phase!=="quest"||!real())return false;f=Math.max(0,Math.min(G.team.length,+f||0));G.qcards={};G.team.forEach((p,k)=>{G.qcards[p]=k<f?"F":"S"});revealQuest();return true}
+function revealQuest(){const cards=Object.values(G.qcards),fails=cards.filter(c=>c==="F").length,ok=fails<need();
+  G.results.push({ok,fails,team:G.team.slice(),cards:shuffle(cards.slice()),by:Object.assign({},G.qcards),leader:G.leader,round:G.round});
+  const h=G.hist[G.hist.length-1];if(h)h.res={ok,fails};
+  G.phase="qreveal";saveGame();SFX.drum(18);render();
+  const n=cards.length,d=FAST?0:1400+n*650;
+  for(let k=0;k<n;k++)setTimeout(()=>SFX.flip(),FAST?0:1000+k*650);
+  setTimeout(()=>{if(ok){SFX.good();flash("rgba(79,143,240,.35)");say(`The ${T().quest.toLowerCase()} succeeds!${fails?` Even with ${fails} ${T().F.toLowerCase()} card.`:""}`)}else{SFX.bad();flash("rgba(224,71,60,.4)");buzz([200,60,300]);say(`The ${T().quest.toLowerCase()} fails, with ${fails} ${T().F.toLowerCase()} card${fails>1?"s":""}.`)}},d)}
+function afterQuest(){if(!G||G.phase!=="qreveal")return false;
+  if(losses()>=3){endGame("evil",`Three ${T().quests} failed. The ${T().evil} win!`);return true}
+  if(wins()>=3){const m=real()?S.roles.merlin||G.rolesIn.includes("assassin"):has("merlin");if(m){G.phase="assassin";G.kill=null;saveGame();SFX.stab();render();
+      const t=T();say(`Good has won three ${t.quests}. But wait. ${t.evil}, reveal yourselves. ${t.R.assassin}, who is ${t.R.merlin}?`);return true}
+    endGame("good",`Three ${T().quests} succeeded. The ${T().good} win!`);return true}
+  G.round++;
+  if(G.lady&&G.results.length>=2&&G.results.length<=4){G.phase="lady";G.lady.pick=null;saveGame();render();say(`${nm(G.lady.holder)}, use the ${T().lady}. Choose someone to check.`);return true}
+  G.leader=(G.leader+1)%N();beginPropose();return true}
+/* ---- lady ---- */
+const ladyTargets=()=>G.players.map((p,i)=>i).filter(i=>!G.lady.used.includes(i));
+function ladyPick(i){if(!G||G.phase!=="lady"||G.lady.pick!=null||!ladyTargets().includes(i))return false;G.lady.pick=i;G.lady.checks.push({by:G.lady.holder,who:i,round:G.results.length});SFX.pick();saveGame();render();return true}
+function ladyDone(){if(!G||G.phase!=="lady"||G.lady.pick==null)return false;const t=G.lady.pick;G.lady.holder=t;G.lady.used.push(t);G.lady.pick=null;G.leader=(G.leader+1)%N();toast(`${T().ladyI} ${esc(nm(t))} holds the ${esc(T().lady)} now.`);beginPropose();return true}
+/* ---- assassin ---- */
+function assassinIdx(){return G.players.findIndex(p=>p.role==="assassin")}
+function stab(i){if(!G||G.phase!=="assassin"||i<0||i>=N())return false;if(!real()&&(i===assassinIdx()))return false;G.kill=i;SFX.stab();buzz([80,40,200]);saveGame();render();
+  const t=T();if(real())return true;
+  setTimeout(()=>{if(G.players[i].role==="merlin")endGame("evil",`The ${t.R.assassin} found ${t.R.merlin}! The ${t.evil} steal the win.`);else endGame("good",`${nm(i)} was not ${t.R.merlin}. The ${t.good} win!`)},FAST?0:1800);return true}
+function realStab(hit){if(!G||G.phase!=="assassin")return false;const t=T();if(hit)endGame("evil",`The ${t.R.assassin} found ${t.R.merlin}! The ${t.evil} steal the win.`);else endGame("good",`The ${t.R.assassin} missed ${t.R.merlin}. The ${t.good} win!`);return true}
+function endGame(w,why){G.phase="over";G.winner=w;G.why=why;stopTimer();store.del("av_game");P=null;render();
+  if(w==="good"){SFX.win();confetti(["#8db8ff","#e8c065","#fbf3df","#4f8ff0"])}else{SFX.lose();flash("rgba(224,71,60,.45)");confetti(["#ff8a80","#e0473c","#1b1b1b","#e8c065"])}
+  say(why)}
+
+/* ---- timer ---- */
+function startTimer(){stopTimer();if(!G||!G.tEnd)return;tIv=setInterval(()=>{const el=document.getElementById("tmr");if(!G||G.phase!=="propose"||!G.tEnd){stopTimer();return}
+  const s=Math.max(0,Math.ceil((G.tEnd-Date.now())/1000));if(el){el.textContent=`⏳ ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;el.classList.toggle("low",s<=20)}
+  if(s===30)say("Thirty seconds.");if(s<=0){G.tEnd=null;stopTimer();SFX.horn();say(`Time's up. ${nm(G.leader)}, lock in your team.`)}},1000)}
+function stopTimer(){clearInterval(tIv);tIv=null}
+
+/* ---- night script (real cards, or replay) ---- */
+function nightLines(){const t=T(),R=t.R,r=G.cards==="real"?(k=>k==="assassin"?!!S.roles.merlin:!!S.roles[k]):has;
+  const L=["Everyone, close your eyes and make a fist in front of you."];
+  L.push(`${t.evil}${r("oberon")?`, except ${R.oberon},`:""} open your eyes and look around. Remember who your partners are.`,"#5",`${t.evil}, close your eyes.`);
+  if(r("merlin")){L.push(`${t.evil}${r("oberon")&&r("mordred")?`, including ${R.oberon} but not ${R.mordred},`:r("mordred")?`, except ${R.mordred},`:r("oberon")?`, including ${R.oberon},`:""} raise your thumb so ${R.merlin} can see it.`,`${R.merlin}, open your eyes and see the ${t.evil}.`,"#5",`${R.merlin}, close your eyes. Thumbs down.`)}
+  if(r("percival")){L.push(`${R.merlin}${r("morgana")?` and ${R.morgana}`:""}, raise your thumb.`,`${R.percival}, open your eyes.${r("morgana")?` One of them is the real ${R.merlin}.`:""}`,"#5",`${R.percival}, close your eyes. Thumbs down.`)}
+  L.push("Everyone, open your eyes. Let the game begin!");return L}
+async function runNight(){const id=++nightRun,L=nightLines();unmute();
+  for(const l of L){if(id!==nightRun||!G)return;if(l[0]==="#"){nightLine="🤫";setLine();await new Promise(r=>setTimeout(r,FAST?0:(+l.slice(1))*1000));continue}
+    nightLine=l;setLine();if(S.voice&&S.sound&&window.speechSynthesis)await say(l,true);else await new Promise(r=>setTimeout(r,FAST?0:3200));await new Promise(r=>setTimeout(r,FAST?0:700))}
+  if(id===nightRun){nightLine="done";setLine()}}
+function setLine(){const e=document.getElementById("nl");if(e)e.textContent=nightLine==="done"?"Everyone's eyes are open.":nightLine}
+function stopNight(){nightRun++;try{speechSynthesis.cancel()}catch(e){}nightLine=""}
+
+/* ================= PRIVATE INFO ================= */
+function knows(i){const t=T(),R=t.R,role=G.players[i].role,others=k=>G.players.map((p,j)=>j).filter(j=>j!==i&&k(G.players[j].role)),L=[];
+  if(role==="merlin"){const e=others(r=>EVIL.has(r)&&r!=="mordred");L.push(`👁️ ${t.evilS}: ${e.length?list(e.map(nm)):"nobody you can see"}`);if(has("mordred"))L.push(`🫥 ${R.mordred} is hiding from you.`)}
+  else if(role==="percival"){const m=others(r=>r==="merlin"||r==="morgana").map(nm).sort();L.push(m.length===2?`✨ ${R.merlin} is ${m[0]} or ${m[1]}.`:m.length?`✨ ${R.merlin} is ${m[0]}.`:`There's no ${R.merlin} this game.`)}
+  else if(EVIL.has(role)&&role!=="oberon"){const e=others(r=>EVIL.has(r)&&r!=="oberon");L.push(`🤝 Your fellow ${t.evil}: ${e.length?list(e.map(j=>nm(j))):"none (you're on your own)"}`);if(has("oberon"))L.push(`🌑 ${R.oberon} is evil too, but hidden from you.`)}
+  else if(role==="oberon")L.push(`🌑 You work alone.`);
+  else L.push("🔎 You know nothing. Trust carefully.");
+  return L}
+function priv(i){if(!G||i<0||i>=N()||real())return null;const t=T(),p=G.players[i],ev=isEvil(i),o={i,name:p.name,role:t.R[p.role],ico:t.I[p.role],evil:ev,side:ev?t.evil:t.good,desc:desc(p.role,G.rolesIn),knows:knows(i),act:null};
+  const ph=G.phase;
+  if(ph==="roles"&&!G.seen[i])o.act="seen";
+  if(ph==="vote"&&!tableMode()){o.team=G.team.map(nm);if(G.votes[i]==null)o.act="vote";else o.myVote=G.votes[i]}
+  if(ph==="quest"&&G.team.includes(i)){if(G.qcards[i]==null){o.act="quest";o.canFail=ev}else o.myCard=G.qcards[i]}
+  if(ph==="lady"&&G.lady&&G.lady.holder===i){if(G.lady.pick==null){o.act="lady";o.targets=ladyTargets().filter(j=>j!==i).map(j=>({i:j,name:nm(j)}))}
+    else{const w=G.lady.pick;o.ladyRes={name:nm(w),evil:isEvil(w),side:isEvil(w)?t.evil:t.good}}}
+  if(ph==="propose"&&G.leader===i){o.act="propose";o.size=size()}
+  if(ph==="assassin"&&p.role==="assassin"&&G.kill==null){o.act="kill";o.targets=G.players.map((q,j)=>({i:j,name:q.name})).filter(x=>x.i!==i)}
+  return o}
+function pending(){if(!G)return[];const ph=G.phase,all=G.players.map((p,i)=>i);
+  if(ph==="roles")return all.filter(i=>!G.seen[i]);
+  if(ph==="vote")return tableMode()?[]:all.filter(i=>G.votes[i]==null);
+  if(ph==="quest")return G.team.filter(i=>G.qcards[i]==null);
+  if(ph==="lady")return G.lady.pick==null?[G.lady.holder]:[];
+  return[]}
+const phoneOf=name=>{try{const L=window.GNR&&window.GNR.lobby;if(!L||window.GNR.mode!=="lobby"||!window.GNR.started)return false;const p=L.get(norm(name));return!!(p&&p.peer&&!p.off)}catch(e){return false}};
+
+/* ================= VIEWS ================= */
+const sw=(k,on)=>`<button class="sw ${on?"on":""}" data-act="tog" data-k="${k}" aria-label="${k}" aria-pressed="${on}"></button>`;
+function vMenu(){const t=TH[S.theme],n=parseNames(S.names).length,ev=EV[n],saved=store.get("av_game",null);
+  const ro=ROLE_OPT.map(k=>{const ic=k==="lady"?t.ladyI:t.I[k],name=k==="lady"?t.lady:k==="merlin"?`${t.R.merlin} + ${t.R.assassin}`:t.R[k],side=k==="lady"?"":["merlin","percival"].includes(k)?"good":"evil";
+    const dd=k==="merlin"?`${t.R.merlin} knows the ${t.evil}. If good wins, the ${t.R.assassin} can still steal it.`:k==="percival"?`Knows who ${t.R.merlin} is (good).`:k==="morgana"?`Looks like ${t.R.merlin} to ${t.R.percival} (evil).`:k==="mordred"?`Hidden from ${t.R.merlin} (evil).`:k==="oberon"?`Evil, but unknown to the other ${t.evil}.`:`After ${t.quests} 2, 3 and 4 the holder secretly checks someone's side. Best with 7+.`;
+    return`<button class="rolet ${side} ${S.roles[k]?"on":""}" data-act="role" data-k="${k}"><span class="ic">${ic}</span><span><b>${esc(name)}</b><small>${esc(dd)}</small></span><span class="ck">✔</span></button>`}).join("");
+  return`<h1 class="logo">${esc(t.name)}</h1><div class="tagl">${esc(t.tag)}</div>
+  ${saved&&saved.players?`<button class="btn" data-act="resume">▶ Resume game (${esc(TH[saved.theme].quest)} ${saved.round+1})</button>`:""}
+  <div class="panel"><h3>Look</h3><div class="seg"><button class="opt ${S.theme==="avalon"?"on":""}" data-act="theme" data-v="avalon">⚜️ Avalon<small>King Arthur's court</small></button><button class="opt ${S.theme==="res"?"on":""}" data-act="theme" data-v="res">✊ Resistance<small>Rebels vs spies</small></button></div></div>
+  <div class="panel"><h3>Players (5–10)</h3><label class="small" for="names">Names in seating order, going around the table to the left</label>
+   <textarea id="names" data-set="names" placeholder="Angel, Maria, Leo, Sofia, Diego">${esc(S.names)}</textarea>
+   <p class="small" style="margin:6px 0 0">${n>=5&&n<=10?`${n} players: <b style="color:#9cc2ff">${n-ev} ${esc(t.goodS.toLowerCase())}</b> vs <b style="color:#ff9c94">${ev} ${esc(t.evilS.toLowerCase())}</b> · ${esc(t.quest)} teams ${QS[n].join(" · ")}${n>=7?` (4th needs 2 ${esc(t.F.toLowerCase())}s)`:""}`:`${n} player${n===1?"":"s"} so far`}</p></div>
+  <div class="panel"><h3>Special roles</h3>${ro}<button class="btn ghost" data-act="rec" ${n<5||n>10?"disabled":""}>✨ Use the recommended mix for ${n>=5&&n<=10?n:"your"} players</button></div>
+  <div class="panel"><h3>How you play</h3>
+   <div class="seg" style="margin-bottom:10px"><button class="opt ${S.cards==="app"?"on":""}" data-act="set" data-k="cards" data-v="app">📱 App deals roles<small>Secret roles on this device or phones</small></button><button class="opt ${S.cards==="real"?"on":""}" data-act="set" data-k="cards" data-v="real">🃏 Our real cards<small>App narrates and keeps score</small></button></div>
+   ${S.cards==="app"?`<div class="seg"><button class="opt ${S.votes==="app"?"on":""}" data-act="set" data-k="votes" data-v="app">🤫 Vote in the app<small>Shown when all are in</small></button><button class="opt ${S.votes==="table"?"on":""}" data-act="set" data-k="votes" data-v="table">👍 Vote out loud<small>Thumbs on 3, tap who approved</small></button></div>`:""}</div>
+  <div class="panel"><h3>Extras</h3>
+   <div class="swtch">🗣️ Narrator voice ${sw("voice",S.voice)}</div>
+   <div class="swtch">🔊 Sound effects ${sw("sound",S.sound)}</div>
+   <div class="swtch">💡 Helper tips for new players ${sw("tips",S.tips)}</div>
+   ${S.cards==="app"?`<div class="swtch"><span>🕵️ At the end, show who played each ${esc(t.F)}</span> ${sw("showFails",S.showFails)}</div>`:""}
+   <div class="swtch">⏳ Discussion timer for the leader <select data-sel="timer">${[[0,"Off"],[60,"1 min"],[120,"2 min"],[180,"3 min"],[300,"5 min"]].map(([v,l])=>`<option value="${v}" ${+S.timer===v?"selected":""}>${l}</option>`).join("")}</select></div></div>
+  ${err?`<p class="err">${esc(err)}</p>`:""}
+  <button class="btn" data-act="start">⚔️ Start the game</button>
+  <button class="btn ghost" data-act="rules">📜 How to play</button>
+  <p class="small" style="text-align:center">Playing on a TV? Tap <b>📱 Remote</b> and use 👥 Lobby: every phone gets its own secret role.</p>
+  <footer><a href="../">‹ Back to Game Night</a></footer>`}
+function vRules(){const t=TH[S.theme],R=t.R;
+  return`<div class="top"><button class="ib" data-act="home">‹ Back</button><span class="t">How to play</span></div><div class="panel rules">
+  <h3>The idea</h3><p>Everyone is secretly ${esc(t.good)} (good) or one of the ${esc(t.evil)} (evil). Good wins by completing three ${esc(t.quests)}. Evil wins by failing three, by getting five teams in a row rejected, or by the ${esc(R.assassin)} naming ${esc(R.merlin)} at the end.</p>
+  <h3>Each round</h3><ol><li>The <b>leader</b> 👑 picks a team (the size is on the ${esc(t.quest.toLowerCase())} circle). Talk it over!</li><li>Everyone votes <b>Approve</b> or <b>Reject</b>. More than half must approve, or the leader passes to the left and the vote track moves up.</li><li>The team secretly plays ${esc(t.S)} or ${esc(t.F)}. Good players must play ${esc(t.S)}; evil can play either. One ${esc(t.F)} card fails it (with 7+ players, the 4th ${esc(t.quest.toLowerCase())} needs two).</li></ol>
+  <h3>Roles</h3><ul>${["merlin","percival","servant","assassin","morgana","mordred","oberon","minion"].map(k=>`<li><b>${t.I[k]} ${esc(R[k])}</b>: ${esc(desc(k,["mordred","morgana"]))}</li>`).join("")}<li><b>${t.ladyI} ${esc(t.lady)}</b>: after ${esc(t.quests)} 2, 3 and 4 the holder secretly learns one player's side, then hands it to them. Nobody can be checked twice.</li></ul>
+  <h3>Ways to play</h3><ul><li><b>One device:</b> pass it around. Each player taps their name, peeks privately, and passes it back.</li><li><b>TV + phones:</b> open on the TV, tap 📱 Remote, pick 👥 Lobby. Each phone shows only its own role and buttons.</li><li><b>Real cards:</b> the app reads the eyes-closed script, then tracks leaders, votes and ${esc(t.quests)}.</li></ul></div>
+  <button class="btn" data-act="home">Got it</button>`}
+function board(){const t=T(),q=QS[N()];
+  return`<div class="track">${q.map((s,r)=>{const res=G.results[r];return`<div class="q ${res?(res.ok?"win":"lose"):""} ${r===G.round&&!res&&G.phase!=="over"?"cur":""}">${res?(res.ok?t.SI:t.FI):s}${N()>=7&&r===3?`<span class="two">2 ${esc(t.F.toLowerCase())}s</span>`:""}<small>${res?(res.fails?res.fails+" "+t.F.toLowerCase():"clean"):`<span class="ql">${esc(t.quest).toUpperCase()} </span>#${r+1}`}</small></div>`}).join("")}</div>
+  <div class="vt">Rejected teams ${[0,1,2,3,4].map(k=>`<i class="${k<G.track?"on":""} ${k===4?"last":""}"></i>`).join("")}${G.track>=4?" ⚠️ next reject = evil wins":""}</div>`}
+function chips(opts){const t=T();opts=opts||{};
+  return`<div class="pl">${G.players.map((p,i)=>{const lead=G.leader===i,team=G.team.includes(i)&&["propose","vote","votes","quest"].includes(G.phase),lady=G.lady&&G.lady.holder===i;
+    let cls="pc",tags=[];if(lead)tags.push("👑 leader");if(lady)tags.push(t.ladyI);
+    if(opts.votes){const v=G.votes[i];cls+=v?" yes":" no"}else if(team)cls+=" team";if(lead)cls+=" lead";
+    if(opts.pend&&!opts.pend.includes(i))cls+=" done";if(opts.dim&&opts.dim(i))cls+=" dim";
+    const tagTxt=tags.concat(opts.extra?opts.extra(i):[]).join(" · ");
+    const vb=opts.votes?`<span class="vb ${G.votes[i]?"y":"n"}" style="animation-delay:${(i*.12).toFixed(2)}s">${G.votes[i]?"✔":"✖"}</span>`:"";
+    const act=opts.act?`data-act="${opts.act}" data-i="${i}"`:"";
+    return`<${act?"button":"div"} class="${cls}" ${act}>${vb}${esc(p.name)}<span class="tags">${esc(tagTxt)}</span></${act?"button":"div"}>`}).join("")}</div>`}
+function tip(s){return S.tips?`<div class="tip">${s}</div>`:""}
+function topBar(){const t=T();return`<div class="top"><button class="ib ${homeArmed>Date.now()?"arm":""}" data-act="quit">${homeArmed>Date.now()?"Tap again to quit":"✕"}</button><span class="t">${t.logo} ${esc(t.name)}${G.phase!=="over"&&G.phase!=="roles"&&G.phase!=="night"?` · ${esc(t.quest)} ${Math.min(5,G.round+1)}`:""}</span><button class="ib" data-act="snd">${S.sound?"🔊":"🔇"}</button><button class="ib" data-act="fs" aria-label="Fullscreen">⛶</button></div>`}
+function vGame(){const t=T(),ph=G.phase,pend=pending();let A="";
+  if(ph==="roles"){A=`<div class="who">Secret roles</div><p class="hint">Each player taps their name, looks privately, then passes it back.${phoneOf(nm(0))||window.GNR&&window.GNR.started?" Players with phones can look there.":""}</p>
+    ${chips({act:"priv",pend,extra:i=>[G.seen[i]?"✔ seen":phoneOf(nm(i))?"📱":"tap to look"]})}
+    ${tip(`Good players: you want three ${t.quests} to succeed. Evil players: blend in and get on teams.`)}
+    <button class="btn" data-act="play">${pend.length?`Start (${N()-pend.length} of ${N()} have looked)`:"Everyone's looked. Start!"}</button>
+    <button class="btn ghost" data-act="night">🌙 Read the eyes-closed script too</button>${nightLine?`<div class="night"><div class="ln" id="nl">${esc(nightLine==="done"?"Everyone's eyes are open.":nightLine)}</div></div>`:""}`}
+  else if(ph==="night"){A=`<div class="night"><div class="who">🌙 Eyes closed</div><p class="hint">Deal your real role cards, then have the narrator walk everyone through it.</p><div class="ln" id="nl">${esc(nightLine?(nightLine==="done"?"Everyone's eyes are open.":nightLine):"Tap the button to start the script.")}</div>
+    <button class="btn" data-act="night">${nightLine&&nightLine!=="done"?"↻ Restart the script":"🗣️ Read the script"}</button><button class="btn ghost" data-act="play">Start the first ${esc(t.quest.toLowerCase())} ›</button></div>`}
+  else if(ph==="propose"){const k=size();A=`<div class="who">👑 ${esc(nm(G.leader))}, pick ${k} ${esc(t.team)}</div><p class="hint">${G.team.length} of ${k} chosen${need()>1?` · this ${esc(t.quest.toLowerCase())} needs 2 ${esc(t.F.toLowerCase())}s to fail`:""}</p>
+    ${G.tEnd?`<div class="timer" id="tmr">⏳</div>`:""}${chips({act:"tm"})}
+    ${tip(G.round===0&&G.track===0?`The first team is a shot in the dark. Talk about it: who do you trust, and why?`:`Look back at who was on the ${t.quests} that failed, and who voted for those teams.`)}
+    <button class="btn" data-act="propose" ${G.team.length===k?"":"disabled"}>Send this team to a vote</button>`}
+  else if(ph==="vote"){
+    if(tableMode()){A=`<div class="who">Vote on this team</div><p class="hint">${esc(list(G.team.map(nm)))}</p><p class="hint">On 3, everyone shows thumbs up or down. Tap everyone who <b>approved</b>.</p>
+      ${chips({act:"tv",extra:i=>[G.tv&&G.tv.includes(i)?"👍 approve":"👎 reject"]})}
+      <button class="btn" data-act="tvdone">Reveal the vote</button>`}
+    else A=`<div class="who">Vote on this team</div><p class="hint">${esc(list(G.team.map(nm)))}</p>
+      <p class="hint">${N()-pend.length} of ${N()} votes in. Tap your name to vote in private.</p>${chips({act:"priv",pend,extra:i=>[G.votes[i]!=null?"✔ voted":phoneOf(nm(i))?"📱 on phone":"tap to vote"]})}
+      ${tip(`Approve if you trust everyone on the team. ${G.track>=3?`Careful: ${5-G.track} more reject${5-G.track>1?"s":""} in a row and evil wins!`:"Rejecting is fine, but five rejected teams in a row hands evil the win."}`)}`}
+  else if(ph==="votes"){const yes=Object.values(G.votes).filter(Boolean).length;A=`<div class="banner ${G.vok?"S":"F"}">${G.vok?"✔ Approved":"✖ Rejected"} ${yes}–${N()-yes}</div>${chips({votes:true})}
+    <button class="btn" data-act="next">${G.vok?`Go on the ${esc(t.quest.toLowerCase())} ›`:G.track>=5?"See what happens ›":"Next leader ›"}</button>`}
+  else if(ph==="quest"){if(real()){A=`<div class="who">${esc(t.quest)} ${G.round+1}</div><p class="hint">${esc(list(G.team.map(nm)))}: play your cards face down. Shuffle them, then count the ${esc(t.F)} cards.</p>
+      <div class="panel"><h3>How many ${esc(t.F)} cards?</h3><div class="pl">${Array.from({length:G.team.length+1},(_,f)=>`<button class="pc" data-act="rf" data-v="${f}">${f}</button>`).join("")}</div></div>`}
+    else A=`<div class="who">On the ${esc(t.quest.toLowerCase())}!</div><p class="hint">${G.team.length-pend.length} of ${G.team.length} cards in. Team members: tap your name to choose in private.</p>
+      ${chips({act:"priv",pend,dim:i=>!G.team.includes(i),extra:i=>G.team.includes(i)?[G.qcards[i]!=null?"✔ played":phoneOf(nm(i))?"📱 on phone":"tap to play"]:[]})}
+      ${tip(`Good players can only play ${t.S}. Evil players may play either, but a ${t.F} points suspicion at the team.`)}`}
+  else if(ph==="qreveal"){const r=G.results[G.results.length-1],n=r.cards.length,d=(1+n*.65+.4).toFixed(2);
+    A=`<div class="who">${esc(t.quest)} ${r.round+1} results</div><div class="qcards">${r.cards.map((c,k)=>`<div class="qc" style="animation-delay:${(1+k*.65).toFixed(2)}s"><div class="bk">${t.logo}</div><div class="fr ${c}"><div><span>${c==="S"?t.SI:t.FI}</span>${esc(c==="S"?t.S:t.F)}</div></div></div>`).join("")}</div>
+     <div class="banner ${r.ok?"S":"F"}" style="animation-delay:${d}s">${r.ok?`${esc(t.quest)} succeeded!`:`${esc(t.quest)} failed!`}</div><div class="rise" style="animation-delay:${d}s"><p class="hint">${r.fails} ${esc(t.F.toLowerCase())} card${r.fails===1?"":"s"}${need(r.round)>1?" (2 needed to fail)":""} · ${wins()} won, ${losses()} lost</p>
+     <button class="btn" data-act="next">Continue ›</button></div>`}
+  else if(ph==="lady"){const h=G.lady.holder;A=`<div class="who">${t.ladyI} ${esc(t.lady)}</div><p class="hint">${esc(nm(h))} secretly learns one player's side.</p>
+    ${G.lady.pick==null?`${real()?`<p class="hint">${esc(nm(h))}: say who you check, and look at their loyalty card. Tap them here.</p>${chips({act:"lp",dim:i=>!ladyTargets().includes(i)||i===h})}`:`${chips({act:"priv",dim:i=>i!==h,extra:i=>i===h?[phoneOf(nm(i))?"📱 on phone":"tap to look"]:[]})}`}
+      ${tip(`The holder can say anything about what they saw. True or not is up to them!`)}`
+     :`<p class="hint">${esc(nm(h))} checked ${esc(nm(G.lady.pick))}. Now they can share (or bluff) what they saw. ${esc(nm(G.lady.pick))} takes the ${esc(t.lady)}.</p><button class="btn" data-act="ladydone">Continue ›</button>`}`}
+  else if(ph==="assassin"){const ai=assassinIdx();
+    A=`<div class="who">🗡️ The ${esc(t.R.assassin)} strikes</div><p class="hint">Good completed three ${esc(t.quests)}. The ${esc(t.evil)} reveal themselves and talk it over: who is ${esc(t.R.merlin)}?</p>
+    ${real()?`<p class="hint">The ${esc(t.R.assassin)} names one player. Then ${esc(t.R.merlin)} reveals.</p><div class="row2"><button class="btn nob" data-act="rk" data-v="1">They found ${esc(t.R.merlin)}</button><button class="btn okb" data-act="rk" data-v="0">They missed</button></div>`
+     :G.kill==null?`<div class="panel"><h3>${t.evilS}: ${esc(list(G.players.map((p,i)=>i).filter(isEvil).map(nm)))}</h3><p class="small" style="margin:0 0 8px">${esc(nm(ai))} is the ${esc(t.R.assassin)}${phoneOf(nm(ai))?" (can pick on their phone)":""}. Tap the player they name:</p>${chips({act:"stab",dim:i=>i===ai})}</div>`
+     :`<div class="banner F">🗡️ ${esc(nm(G.kill))}...</div>`}`}
+  else if(ph==="over")return vOver();
+  return`${topBar()}<div class="gwrap"><div>${board()}${tvLog()}</div><div>${A}</div></div>`}
+function tvLog(){const t=T(),H=G.hist.slice(-6).reverse();if(!H.length)return"";
+  return`<div class="panel tvlog"><h3>Recent teams</h3><ul class="rec">${H.map(x=>{const yes=Object.keys(x.votes).filter(k=>x.votes[k]).length;return`<li><span class="r ${x.res?(x.res.ok?"S":"F"):""}">${esc(t.quest)} ${x.q+1}: ${x.ok?(x.res?(x.res.ok?"✔ succeeded":`✖ failed (${x.res.fails})`):"approved"):`rejected ${yes}–${N()-yes}`}</span><br>👑 ${esc(nm(x.leader))}: ${esc(list(x.team.map(nm)))}<br><span class="small">👎 ${esc(list(Object.keys(x.votes).filter(k=>!x.votes[k]).map(k=>nm(+k))))||"nobody"}</span></li>`}).join("")}</ul></div>`}
+function tableMode(){return G.vmode==="table"}
+function vOver(){const t=T(),good=G.winner==="good";let h=`${topBar()}<div class="win ${good?"good":"evil"}">${good?"🏆":"💀"} ${esc(good?t.good:t.evil)} win!</div><p class="hint">${esc(G.why)}</p>${board()}`;
+  if(!real())h+=`<div class="panel"><h3>Who was who</h3><div class="reveal">${G.players.map((p,i)=>`<div class="${isEvil(i)?"evil":""}">${t.I[p.role]} ${esc(p.name)}<small>${esc(t.R[p.role])}</small></div>`).join("")}</div></div>`;
+  const aw=awards();if(aw.length)h+=`<div class="panel"><h3>Awards</h3>${aw.map(a=>`<div class="aw"><span class="e">${a.e}</span><span>${esc(a.t)}: ${esc(a.w)}<small>${esc(a.d)}</small></span></div>`).join("")}</div>`;
+  h+=`<div class="panel"><h3>Every team</h3><ul class="rec">${G.hist.map(x=>{const r=G.results.find(z=>z.round===x.q&&x.ok&&x.res);const yes=Object.keys(x.votes).filter(k=>x.votes[k]).map(k=>nm(+k)),no=Object.keys(x.votes).filter(k=>!x.votes[k]).map(k=>nm(+k));
+    let fails="";if(x.ok&&x.res&&!real()&&S.showFails&&x.res.fails){const rr=G.results.find(z=>z.round===x.q);if(rr)fails=` · ${t.FI} by ${list(Object.keys(rr.by).filter(k=>rr.by[k]==="F").map(k=>nm(+k)))}`}
+    return`<li><span class="r ${x.ok?(x.res?(x.res.ok?"S":"F"):""):""}">${esc(t.quest)} ${x.q+1}, team ${x.prop}: ${x.ok?(x.res?(x.res.ok?"✔ succeeded":`✖ failed (${x.res.fails})`):"approved"):"rejected"}</span><br>👑 ${esc(nm(x.leader))} picked ${esc(list(x.team.map(nm)))}<br><span class="small">👍 ${esc(list(yes))||"nobody"} · 👎 ${esc(list(no))||"nobody"}${esc(fails)}</span></li>`}).join("")}</ul></div>`;
+  if(G.lady&&G.lady.checks.length)h+=`<div class="panel"><h3>${t.ladyI} ${esc(t.lady)}</h3>${G.lady.checks.map(c=>`<p style="margin:4px 0;font-weight:700">${esc(nm(c.by))} checked ${esc(nm(c.who))}${real()?"":` (${isEvil(c.who)?t.evilS:t.goodS})`}</p>`).join("")}</div>`;
+  h+=`<button class="btn" data-act="again">⚔️ Play again (new roles)</button><button class="btn ghost" data-act="home">Change players or roles</button>`;return h}
+function awards(){const A=[],n=N(),cnt=f=>G.players.map((p,i)=>f(i));
+  const best=(arr,min)=>{const m=Math.max(...arr);if(m<(min||1))return null;return arr.map((v,i)=>v===m?i:-1).filter(i=>i>=0)};
+  const onTeam=cnt(i=>G.results.filter(r=>r.team.includes(i)).length),rej=cnt(i=>G.hist.filter(h=>h.votes[i]===false).length),app=cnt(i=>G.hist.filter(h=>h.votes[i]===true).length),
+    led=cnt(i=>G.results.filter(r=>r.leader===i&&r.ok).length);
+  let w;if((w=best(onTeam,2)))A.push({e:"🛡️",t:"Most trusted",w:list(w.map(nm)),d:`On ${onTeam[w[0]]} ${T().quests}`});
+  if((w=best(led,1)))A.push({e:"👑",t:"Best leader",w:list(w.map(nm)),d:`Picked ${led[w[0]]} winning team${led[w[0]]>1?"s":""}`});
+  if((w=best(rej,2)))A.push({e:"🙅",t:"The skeptic",w:list(w.map(nm)),d:`Rejected ${rej[w[0]]} teams`});
+  if((w=best(app,3)))A.push({e:"👍",t:"Yes to everything",w:list(w.map(nm)),d:`Approved ${app[w[0]]} teams`});
+  if(!real()){const f=cnt(i=>G.results.reduce((a,r)=>a+(r.by[i]==="F"?1:0),0));if(S.showFails&&(w=best(f,1)))A.push({e:"💣",t:"Saboteur",w:list(w.map(nm)),d:`Played ${f[w[0]]} ${T().F.toLowerCase()} card${f[w[0]]>1?"s":""}`});
+    const sneaky=cnt(i=>isEvil(i)?G.results.filter(r=>r.ok&&r.team.includes(i)).length:0);if((w=best(sneaky,1)))A.push({e:"🎭",t:"Poker face",w:list(w.map(nm)),d:`Evil, but on ${sneaky[w[0]]} ${T().quest.toLowerCase()}${sneaky[w[0]]>1?"s":""} that still succeeded`});
+    const m=G.players.findIndex(p=>p.role==="merlin");if(m>=0&&G.kill!=null)A.push(G.kill===m?{e:"🎯",t:"Sharp eye",w:nm(assassinIdx()),d:`Found ${T().R.merlin}`}:{e:"🧙",t:"Hidden in plain sight",w:nm(m),d:`${T().R.merlin} survived the ${T().R.assassin}`})}
+  return A}
+
+/* ---- private overlay on this device ---- */
+function vPriv(){if(!P||!G)return"";const o=priv(P.i);if(!o)return"";const t=T();
+  if(P.step==="cover")return`<div id="priv"><div class="in cover"><div class="ic">🤫</div><div class="big">Pass to ${esc(o.name)}</div><p class="hint">Only ${esc(o.name)} looks at the next screen.</p><button class="btn" data-pa="open">I'm ${esc(o.name)}. Show me</button><button class="btn ghost" data-pa="close">Cancel</button></div></div>`;
+  if(P.step==="done")return`<div id="priv"><div class="in cover"><div class="ic">✅</div><div class="big">Got it</div><p class="hint">${esc(P.msg||"Pass it back.")}</p><button class="btn" data-pa="close">Hide and pass it back</button></div></div>`;
+  return`<div id="priv"><div class="in">${privBody(o,t)}<button class="btn ghost" data-pa="close">Hide</button></div></div>`}
+function roleCard(o,t){return`<div class="rolecard ${o.evil?"evil":"good"}"><div class="ic">${o.ico}</div><div class="rn">${esc(o.role)}</div><span class="sd">${esc(o.side)}</span><p>${esc(o.desc)}</p><div class="knows">${o.knows.map(k=>`<div>${esc(k)}</div>`).join("")}</div></div>`}
+function privBody(o,t){let h="";
+  if(o.act==="vote")h+=`<div class="who">${esc(o.name)}, your vote</div><p class="hint">Team: ${esc(list(o.team))}</p><div class="bigc"><button class="Y" data-pa="vote" data-v="1"><span>👍</span>Approve</button><button class="N" data-pa="vote" data-v="0"><span>👎</span>Reject</button></div>`;
+  else if(o.act==="quest")h+=`<div class="who">${esc(o.name)}, choose your card</div><div class="bigc"><button class="S" data-pa="quest" data-v="S"><span>${t.SI}</span>${esc(t.S)}</button><button class="F" data-pa="quest" data-v="F" ${o.canFail?"":"disabled"}><span>${t.FI}</span>${esc(t.F)}</button></div>${o.canFail?`<p class="hint">You're evil: either card is allowed.</p>`:`<p class="hint">${esc(t.good)} always play ${esc(t.S)}.</p>`}`;
+  else if(o.act==="lady")h+=`<div class="who">${t.ladyI} Who do you check?</div><div class="pl">${o.targets.map(x=>`<button class="pc" data-pa="lady" data-v="${x.i}">${esc(x.name)}</button>`).join("")}</div>`;
+  else if(o.ladyRes)h+=`<div class="rolecard ${o.ladyRes.evil?"evil":"good"}"><div class="ic">${o.ladyRes.evil?"😈":"😇"}</div><div class="rn">${esc(o.ladyRes.name)}</div><span class="sd">${esc(o.ladyRes.side)}</span><p>Keep it to yourself, or tell the table. You can bluff!</p></div>`;
+  h+=roleCard(o,t);
+  if(o.act==="seen")h+=`<button class="btn" data-pa="seen">Got it</button>`;
+  return h}
+function openPriv(i){if(!G||real())return;P={i,step:"cover"};SFX.tap();renderPriv()}
+function renderPriv(){privRoot.innerHTML=vPriv();document.body.style.overflow=P?"hidden":""}
+function privAct(k,v){if(!P)return;const i=P.i;
+  if(k==="open"){P.step="open";buzz(20)}
+  else if(k==="close"){P=null}
+  else if(k==="seen"){G.seen[i]=1;saveGame();P={i,step:"done",msg:"Hide your role and pass it to the next player."};render()}
+  else if(k==="vote"){castVote(i,v==="1");P={i,step:"done",msg:"Your vote is in. Pass it back."}}
+  else if(k==="quest"){if(playCard(i,v))P={i,step:"done",msg:"Your card is in. Pass it back."}}
+  else if(k==="lady"){ladyPick(+v);P.step="open"}
+  if(P&&G&&G.phase==="qreveal")P=null;
+  renderPriv()}
+
+/* ================= RENDER ================= */
+function render(){document.body.className=`th-${(G&&screen==="game"?G.theme:S.theme)==="res"?"res":"avalon"}`;let h;
+  if(screen==="rules")h=vRules();else if(screen==="game"&&G)h=vGame();else{screen="menu";h=vMenu()}
+  const k=G&&screen==="game"?G.phase+G.round+G.track+G.results.length+(G.kill==null?"":"k"):"";app.classList.toggle("seen",k===seenK);seenK=k;
+  const y=window.scrollY;app.innerHTML=h;window.scrollTo(0,y);
+  if(G&&G.phase==="propose"&&G.tEnd){const el=document.getElementById("tmr");if(el){const s=Math.max(0,Math.ceil((G.tEnd-Date.now())/1000));el.textContent=`⏳ ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`}}
+  if(P)renderPriv()}
+
+/* ================= ACTIONS ================= */
+const ACT={
+  theme(b){S.theme=b.dataset.v;save();render()},
+  set(b){S[b.dataset.k]=b.dataset.v;save();render()},
+  tog(b){S[b.dataset.k]=!S[b.dataset.k];save();if(b.dataset.k==="sound")unmute();render()},
+  role(b){const k=b.dataset.k;S.roles[k]=!S.roles[k];if(k==="morgana"&&S.roles.morgana&&!S.roles.percival)toast(`Tip: ${TH[S.theme].R.morgana} only matters when ${TH[S.theme].R.percival} is in the game.`);
+    if((k==="percival"||k==="morgana")&&S.roles[k]&&!S.roles.merlin)S.roles.merlin=true;if(k==="merlin"&&!S.roles.merlin){S.roles.percival=false;S.roles.morgana=false;S.roles.mordred=false}save();err="";render()},
+  rec(){const n=parseNames(S.names).length;if(!REC[n])return;for(const k in S.roles)S.roles[k]=REC[n].includes(k);save();err="";toast("✨ Recommended roles set.");render()},
+  start(){ac();newGame()},
+  again(){ac();newGame()},
+  resume(){const g=store.get("av_game",null);if(!g||!g.players){render();return}G=g;screen="game";wake();startTimer();render()},
+  rules(){screen="rules";window.scrollTo(0,0);render()},
+  home(){screen="menu";stopNight();stopTimer();if(G&&G.phase==="over")G=null;window.scrollTo(0,0);render()},
+  quit(){if(homeArmed>Date.now()){homeArmed=0;stopNight();stopTimer();screen="menu";P=null;renderPriv();G=null;store.del("av_game");render();return}homeArmed=Date.now()+2500;render();setTimeout(render,2600)},
+  fs(){fs()},snd(){S.sound=!S.sound;save();if(!S.sound){try{speechSynthesis.cancel()}catch(e){}}render()},
+  priv(b){openPriv(+b.dataset.i)},
+  play(){startPlay()},night(){if(G.phase==="roles"||G.phase==="night"){runNight();render()}},
+  tm(b){toggleTeam(+b.dataset.i)},propose(){propose()},
+  tv(b){const i=+b.dataset.i;G.tv=G.tv||[];const k=G.tv.indexOf(i);if(k>=0)G.tv.splice(k,1);else G.tv.push(i);SFX.tap();render()},
+  tvdone(){const a=(G.tv||[]).slice();G.tv=[];tableVote(a)},
+  next(){if(G.phase==="votes")afterVotes();else if(G.phase==="qreveal")afterQuest()},
+  rf(b){realFails(+b.dataset.v)},lp(b){if(ladyPick(+b.dataset.i))render()},ladydone(){ladyDone()},
+  stab(b){stab(+b.dataset.i)},rk(b){realStab(b.dataset.v==="1")}
+};
+app.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;const k=b.dataset.act;if(!["tm","tv","priv"].includes(k))SFX.tap();if(ACT[k])ACT[k](b)});
+app.addEventListener("input",e=>{const t=e.target;if(t.dataset.set){S[t.dataset.set]=t.value;save();clearTimeout(window.__avT);window.__avT=setTimeout(()=>{const a=document.activeElement,pos=a&&a.selectionStart;render();const n=document.getElementById("names");if(n&&a&&a.id==="names"){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}},500)}});
+app.addEventListener("change",e=>{const t=e.target;if(t.dataset.sel){S[t.dataset.sel]=+t.value;save();render()}});
+privRoot.addEventListener("click",e=>{const b=e.target.closest("[data-pa]");if(!b||b.disabled)return;SFX.tap();privAct(b.dataset.pa,b.dataset.v)});
+
+/* ================= REMOTE (phones) ================= */
+function remoteSnap(){if(!G||screen!=="game")return{screen:"menu",who:"Waiting for a game to start on the TV"};const t=T(),ph=G.phase,pend=pending();
+  const o={screen:"game",phase:ph,theme:G.theme,real:real(),words:{quest:t.quest,S:t.S,F:t.F,SI:t.SI,FI:t.FI,good:t.good,evil:t.evil,lady:t.lady,ladyI:t.ladyI,team:t.team,assassin:t.R.assassin,merlin:t.R.merlin},
+    round:G.round,sizes:QS[N()],need2:N()>=7,results:G.results.map(r=>({ok:r.ok,fails:r.fails})),track:G.track,leader:nm(G.leader),size:G.phase==="propose"?size():null,
+    players:G.players.map((p,i)=>({name:p.name,lead:G.leader===i,team:G.team.includes(i),lady:!!(G.lady&&G.lady.holder===i),pend:pend.includes(i),seen:!!G.seen[i]})),team:G.team.map(nm),
+    who:ph==="roles"?"Look at your secret role":ph==="night"?"🌙 Eyes closed":ph==="propose"?`👑 ${nm(G.leader)} is picking ${size()} ${t.team}`:ph==="vote"?"Vote on the team":ph==="votes"?(G.vok?"✔ Team approved":"✖ Team rejected"):ph==="quest"?`On the ${t.quest.toLowerCase()}`:ph==="qreveal"?"":ph==="lady"?`${t.ladyI} ${t.lady}`:ph==="assassin"?`🗡️ The ${t.R.assassin} strikes`:ph==="over"?`${G.winner==="good"?t.good:t.evil} win!`:""};
+  if(ph==="votes")o.votes=G.players.map((p,i)=>!!G.votes[i]);
+  if(ph==="qreveal"){const r=G.results[G.results.length-1];o.cards=r.cards;o.qok=r.ok;o.who=r.ok?`${t.quest} succeeded!`:`${t.quest} failed!`}
+  if(ph==="over"){o.why=G.why;if(!real())o.reveal=G.players.map((p,i)=>({name:p.name,role:t.R[p.role],ico:t.I[p.role],evil:isEvil(i)}))}
+  if(ph==="assassin"&&!real())o.evilList=G.players.map((p,i)=>i).filter(isEvil).map(nm);
+  if(!real()){o.priv={};G.players.forEach((p,i)=>{o.priv[norm(p.name)]=priv(i)})}
+  return o}
+function remoteAct(op,v,actor){if(!G)return false;const i=G.players.findIndex(p=>norm(p.name)===norm(actor));
+  if(op==="team")return i===G.leader&&toggleTeam(+v);
+  if(op==="propose")return i===G.leader&&propose();
+  if(i<0)return false;
+  if(op==="seen"&&G.phase==="roles"){G.seen[i]=1;saveGame();render();return true}
+  if(op==="vote")return castVote(i,!!v);
+  if(op==="quest")return playCard(i,v);
+  if(op==="lady"&&G.phase==="lady"&&G.lady.holder===i)return ladyPick(+v);
+  if(op==="ladydone"&&G.phase==="lady"&&G.lady.holder===i)return ladyDone();
+  if(op==="kill"&&G.phase==="assassin"&&G.players[i].role==="assassin")return stab(+v);
+  return false}
+
+window.__av={get G(){return G},get S(){return S},get screen(){return screen},ACT,newGame,toggleTeam,propose,castVote,tableVote,playCard,realFails,afterVotes,afterQuest,ladyPick,ladyDone,stab,realStab,startPlay,priv,pending,remoteSnap,remoteAct,render,nightLines,set fast(v){FAST=v}};
+render();
+}
+</script>
+<script>(function(){if(/github\.io$/.test(location.hostname)||/[?&]peerhost=/.test(location.search)){var s=document.createElement("script");s.src="../remote/gn-remote.js";document.head.appendChild(s)}})()</script>
+</body>
+</html>
