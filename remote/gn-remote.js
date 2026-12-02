@@ -12,9 +12,9 @@ const qs=new URLSearchParams(location.search);
 const PH=qs.get("peerhost"); // testing only: use a local PeerServer
 const PEER_OPTS=PH?{host:PH.split(":")[0],port:+PH.split(":")[1],path:"/",secure:false,debug:0}:{debug:0};
 const path=location.pathname;
-const GAME=/\/flip7\//.test(path)?"flip7":/\/witsandwagers\//.test(path)?"wits":/\/wavelength\//.test(path)?"wavelength":/\/huesandcues\//.test(path)?"hues":/\/codenames\//.test(path)?"codenames":/\/popcorn\//.test(path)?"popcorn":null;
+const GAME=/\/poorlyexplained\//.test(path)?"pe":/\/flip7\//.test(path)?"flip7":/\/witsandwagers\//.test(path)?"wits":/\/wavelength\//.test(path)?"wavelength":/\/huesandcues\//.test(path)?"hues":/\/codenames\//.test(path)?"codenames":/\/popcorn\//.test(path)?"popcorn":null;
 if(!GAME)return;
-const NAMES={flip7:"Flip 7",wits:"Wits & Wagers",wavelength:"Wavelength",hues:"Hues and Cues",codenames:"Codenames",popcorn:"Pass the Popcorn"};
+const NAMES={pe:"Poorly Explained",flip7:"Flip 7",wits:"Wits & Wagers",wavelength:"Wavelength",hues:"Hues and Cues",codenames:"Codenames",popcorn:"Pass the Popcorn"};
 const loaded={};
 function load(src){return loaded[src]||(loaded[src]=new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.async=true;s.onload=res;s.onerror=()=>{delete loaded[src];rej(new Error("load"))};document.head.appendChild(s)}))}
 const vis=e=>!!(e&&e.offsetParent!==null&&getComputedStyle(e).visibility!=="hidden");
@@ -26,6 +26,28 @@ const inList=(arr,n)=>!!arr&&arr.some(x=>norm(x)===norm(n));
 
 /* ---------------- per-game adapters ---------------- */
 const AD={
+ pe:{
+  min:2,
+  snap(){const W=window.__pe,G=W&&W.G;if(!G||W.screen!=="game")return{screen:"menu",who:"Waiting for a game to start on the TV"};
+   const c=G.card,N=G.players,o={screen:"game",phase:G.phase,turn:G.turn,total:G.order.length,reader:N[G.reader].name,cat:(W.CATS[c.c]||{name:"Our cards"}).name,
+    players:N.map(p=>({name:p.name,color:p.color,score:p.score})),queue:(G.queue||[]).map(i=>N[i].name),out:(G.out||[]).map(i=>N[i].name),
+    who:G.phase==="ready"?`${N[G.reader].name} is the reader`:G.phase==="over"?$t(".final .big")+" wins!":""};
+   if(G.phase!=="ready"&&G.phase!=="over"){o.clue=c.q;if(G.hints>=1)o.hint1=c.h;if(G.hints>=2)o.hint2=W.letters(c.a);if(G.choices)o.choices=G.choices}
+   if(G.phase==="card")o.answer=c.a;
+   if(G.phase==="reveal"){o.reveal=c.a;o.result=$t(".reveal .who")}
+   if(G.phase==="over")o.standings=N.map(p=>({name:p.name,score:p.score})).sort((a,b)=>b.score-a.score);
+   return o},
+  btnEls(){const W=window.__pe,on=W&&W.G&&W.screen==="game";return[...document.querySelectorAll("#app [data-act]")].filter(vis).filter(e=>on?["go","ok","no","hint","none","next","again"].includes(e.dataset.act):e.dataset.act==="start")},
+  on(d,who){const W=window.__pe,G=W&&W.G;if(!G||W.screen!=="game"||d.t!=="buzz")return;let i=+d.e;
+   if(who&&who.lobby){const n=norm(who.name);i=G.players.findIndex(p=>norm(p.name)===n)}
+   if(i>=0)W.buzz(i)},
+  teams(){return null},
+  start(list){const W=window.__pe;W.S.names=list.map(p=>p.name).join(", ");W.ACT.start();return W.G&&W.screen==="game"?null:($t(".err")||"Couldn't start the game.")},
+  filter(o,me,live){const n=norm(me.name),isReader=norm(o.reader||"")===n,readerLive=live.has(norm(o.reader||""));
+   o.isReader=isReader;o.myName=me.name;
+   if(!isReader){delete o.answer;if(readerLive)o.buttons=(o.buttons||[]).filter(b=>["next","again"].includes(b.a))}
+   return o}
+ },
  flip7:{
   min:2,
   snap(){const W=window.__f7,G=W&&W.G;if(!G||W.screen!=="game")return{screen:"menu",who:"Waiting for a game to start on the TV"};

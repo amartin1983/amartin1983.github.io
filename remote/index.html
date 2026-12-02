@@ -92,6 +92,12 @@ details.host summary::-webkit-details-marker{display:none}
 .tagb{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:var(--cream);border-radius:999px;padding:5px 10px;font:800 12px var(--body);cursor:pointer}
 .xb{background:none;border:0;color:#ffb3ab;font:800 16px var(--body);cursor:pointer}
 footer{text-align:center;color:var(--muted);font-size:13px;margin-top:22px}footer a{color:var(--gold)}
+/* Poorly Explained */
+.pebub{background:#fff6e4;color:#1d1a16;border-radius:20px;padding:14px;font:400 21px/1.2 var(--display);text-align:center;margin:8px 0 12px}
+.pebz{display:block;width:100%;height:150px;border-radius:50%;max-width:260px;margin:10px auto;border:0;background:radial-gradient(circle at 40% 35%,#ff9b91,#e5484d);color:#fff;font:400 44px var(--display);box-shadow:0 10px 0 #8f1d1d,0 16px 30px rgba(0,0,0,.45);cursor:pointer;touch-action:manipulation}
+.pebz:active{transform:translateY(6px);box-shadow:0 4px 0 #8f1d1d}
+.pebz:disabled{background:#555;box-shadow:0 6px 0 #333;font-size:26px}
+.pehint{display:inline-block;background:rgba(63,182,201,.2);border:2px solid var(--teal);border-radius:10px;padding:5px 10px;font-weight:800;margin:3px}
 /* Flip 7 */
 .f7r{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center;background:rgba(0,0,0,.25);border:2px solid rgba(255,255,255,.1);border-radius:14px;padding:8px 10px;margin:6px 0}
 .f7r.turn{border-color:var(--gold)}.f7r.me{box-shadow:0 0 0 2px var(--teal)}.f7r.bust{opacity:.6;background:rgba(120,0,0,.35)}.f7r.frozen{background:rgba(90,190,255,.18)}.f7r.stayed{background:rgba(40,120,70,.25)}
@@ -236,6 +242,24 @@ function cnWidgets(){let h="";
   h+=`<div class="box"><h3>${!tap?"The board":S.sheet?`Cover “${esc(S.sheet)}”? Confirm below`:"Tap a word to guess it"}</h3><div class="words">${S.words.map((w,i)=>{const c=S.covers[i];return`<button data-tap="${i}" class="${c?"cov":""}" style="${c?`background:${KC[c]}`:""}" ${c||!tap?"disabled":""}>${esc(w)}</button>`}).join("")}</div></div>`;
   if(!S.over&&S.canClue!==false)h+=`<div class="box"><h3>Spymaster: send a clue</h3><div class="cform"><input id="cword" maxlength="24" placeholder="Clue word"><select id="cn">${["1","2","3","4","5","6","7","8","9","0","∞"].map(n=>`<option>${n}</option>`).join("")}</select></div><button class="btn" data-sendclue>Send clue</button></div>`;
   return h}
+// Poorly Explained
+let peAs=store.get("gnr_pe_as","");
+function peWidgets(){let h="";const P=S.players||[],ph=S.phase;
+  const me=S.mode==="lobby"?S.myName:peAs,meI=P.findIndex(p=>p.name===me),isReader=S.mode==="lobby"?S.isReader:me&&me===S.reader;
+  if(S.clue)h+=`<div class="pebub">${esc(S.clue)}</div>`;
+  if(S.hint1||S.hint2)h+=`<div style="text-align:center">${S.hint1?`<span class="pehint">💡 ${esc(S.hint1)}</span>`:""}${S.hint2?`<span class="pehint">🔤 ${esc(S.hint2)}</span>`:""}</div>`;
+  if(S.choices)h+=`<div class="row2" style="margin:8px 0">${S.choices.map(a=>`<div class="box" style="margin:0;text-align:center;font-weight:800;padding:8px">${esc(a)}</div>`).join("")}</div>`;
+  if(S.mode!=="lobby"&&(ph==="card"||ph==="ready"))h+=`<div class="box"><h3>${meI>=0?"Playing as":"Who are you? Tap your name"}</h3>${P.map(p=>`<button class="cb ${p.name===me?"on":""}" data-peas="${esc(p.name)}">${p.name===S.reader?"📖 ":""}${esc(p.name)}</button>`).join("")}</div>`;
+  if(ph==="card"){
+    if(isReader){if(S.answer)h+=holdBox("📖 You're the reader",`<div class="clue" style="font-size:28px">${esc(S.answer)}</div>`,"👀 Hold to see the answer");
+      h+=S.queue&&S.queue.length?`<div class="wait" style="color:var(--gold)">🔔 ${esc(S.queue[0])} buzzed! Right or wrong?</div>`:`<p class="hint">Read the clue out loud. Tap ✓ or ✗ when someone buzzes.</p>`}
+    else if(meI>=0){const out=(S.out||[]).includes(me),inQ=(S.queue||[]).indexOf(me);
+      h+=inQ===0?`<div class="pebz" style="display:grid;place-items:center;background:radial-gradient(circle at 40% 35%,#ffe38a,#f4c24a);color:#1d1a16;box-shadow:0 10px 0 #a77a12;font-size:34px">🔔 Say it!</div>`:`<button class="pebz" data-pebuzz ${out||inQ>=0?"disabled":""}>${out?"Out this card":inQ>0?`#${inQ+1} in line`:"BUZZ"}</button>`;
+      if(S.queue&&S.queue.length&&inQ!==0)h+=`<p class="hint">🔔 ${esc(S.queue[0])} is answering</p>`}}
+  if(ph==="reveal")h+=`<div class="box" style="text-align:center"><h3>It was</h3><div class="clue" style="font-size:30px">${esc(S.reveal||"")}</div><p style="font-weight:800;margin:6px 0 0">${esc(S.result||"")}</p></div>`;
+  if(ph==="over"&&S.standings)h+=`<div class="box">${S.standings.map((x,i)=>`<div class="lrow"><span>${["🥇","🥈","🥉"][i]||(i+1)+"."}</span><b>${esc(x.name)}</b><span>${x.score}</span></div>`).join("")}</div>`;
+  else h+=`<p class="hint">${P.map(p=>`${p.name===S.reader?"📖":""}${esc(p.name)} <b style="color:var(--gold)">${p.score}</b>`).join(" · ")}</p>`;
+  return h}
 // Flip 7
 function f7Widgets(){let h="";const P=S.players||[],meN=S.me&&S.me.name?S.me.name.toLowerCase():"";
   if(S.spot)h+=`<div class="f7spot ${S.spot.length>3?"s":""}">${esc(S.spot)}</div>`;
@@ -339,7 +363,7 @@ function render(){
   if(s.who)h+=`<div class="who">${esc(s.who)}</div>`;
   if(s.hint&&s.canAct!==false)h+=`<p class="hint">${esc(s.hint)}</p>`;
   if(s.wait&&(s.canAct===false||(s.canTap===false&&s.canClue===false)))h+=`<div class="wait">⏳ ${esc(s.wait)}</div>`;
-  if(s.screen==="game"||s.screen==="reader"){try{h+=s.g==="flip7"?f7Widgets():s.g==="wits"?wwWidgets():s.g==="wavelength"?wlWidgets():s.g==="hues"?hcWidgets():s.g==="codenames"?cnWidgets():s.g==="popcorn"?ppWidgets():""}catch(e){h+=`<p class="err">Couldn't show this screen.</p>`}}
+  if(s.screen==="game"||s.screen==="reader"){try{h+=s.g==="pe"?peWidgets():s.g==="flip7"?f7Widgets():s.g==="wits"?wwWidgets():s.g==="wavelength"?wlWidgets():s.g==="hues"?hcWidgets():s.g==="codenames"?cnWidgets():s.g==="popcorn"?ppWidgets():""}catch(e){h+=`<p class="err">Couldn't show this screen.</p>`}}
   else if(!s.buttons||!s.buttons.length)h+=`<p class="hint">Waiting for the TV...</p>`;
   const setupPhase=s.screen==="menu"||(s.g==="popcorn"&&!["reader","pass","result","solo"].includes(s.screen));
   if(setupPhase&&!s.isHost&&s.hostName)h+=`<div class="wait">⏳ 👑 ${esc(s.hostName)} is setting up the game</div>`;
@@ -392,6 +416,8 @@ app.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return
   if(t.dataset.cell){const[r,c]=t.dataset.cell.split(",").map(Number);localSel={r,c};send({t:"cell",r,c});buzz();render();return}
   if(t.dataset.tap!=null){send({t:"tap",i:+t.dataset.tap});buzz();return}
   if(t.dataset.side){side=t.dataset.side;render();return}
+  if(t.dataset.peas!=null){peAs=t.dataset.peas;store.set("gnr_pe_as",peAs);buzz();render();return}
+  if(t.hasAttribute("data-pebuzz")){const P=S.players||[],i=P.findIndex(p=>p.name===(S.mode==="lobby"?S.myName:peAs));if(i>=0){send({t:"buzz",e:i});buzz()}return}
   if(t.dataset.wwas!=null){wwAs=t.dataset.wwas;store.set("gnr_ww_as",wwAs);wwEdit=false;wwPad="";buzz();render();return}
   if(t.dataset.wwk!=null){const k=t.dataset.wwk;let v=wwPad;if(k==="del")v=v.slice(0,-1);else if(k==="-")v=v.startsWith("-")?v.slice(1):"-"+v;else if(k==="."){if(!v.includes("."))v=(v===""||v==="-"?v+"0":v)+"."}else if(v.replace(/[-.]/g,"").length<12)v=v==="0"?k:v==="-0"?"-"+k:v+k;wwPad=v;render();return}
   if(t.hasAttribute("data-wwlock")){const me=wwMe();if(me<0||!wwOk(wwPad))return;send({t:"wg",e:me,v:wwPad});wwSent=wwPad;wwEdit=false;buzz();render();return}
