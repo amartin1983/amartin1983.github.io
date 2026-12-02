@@ -12,9 +12,9 @@ const qs=new URLSearchParams(location.search);
 const PH=qs.get("peerhost"); // testing only: use a local PeerServer
 const PEER_OPTS=PH?{host:PH.split(":")[0],port:+PH.split(":")[1],path:"/",secure:false,debug:0}:{debug:0};
 const path=location.pathname;
-const GAME=/\/witsandwagers\//.test(path)?"wits":/\/wavelength\//.test(path)?"wavelength":/\/huesandcues\//.test(path)?"hues":/\/codenames\//.test(path)?"codenames":/\/popcorn\//.test(path)?"popcorn":null;
+const GAME=/\/flip7\//.test(path)?"flip7":/\/witsandwagers\//.test(path)?"wits":/\/wavelength\//.test(path)?"wavelength":/\/huesandcues\//.test(path)?"hues":/\/codenames\//.test(path)?"codenames":/\/popcorn\//.test(path)?"popcorn":null;
 if(!GAME)return;
-const NAMES={wits:"Wits & Wagers",wavelength:"Wavelength",hues:"Hues and Cues",codenames:"Codenames",popcorn:"Pass the Popcorn"};
+const NAMES={flip7:"Flip 7",wits:"Wits & Wagers",wavelength:"Wavelength",hues:"Hues and Cues",codenames:"Codenames",popcorn:"Pass the Popcorn"};
 const loaded={};
 function load(src){return loaded[src]||(loaded[src]=new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.async=true;s.onload=res;s.onerror=()=>{delete loaded[src];rej(new Error("load"))};document.head.appendChild(s)}))}
 const vis=e=>!!(e&&e.offsetParent!==null&&getComputedStyle(e).visibility!=="hidden");
@@ -26,6 +26,24 @@ const inList=(arr,n)=>!!arr&&arr.some(x=>norm(x)===norm(n));
 
 /* ---------------- per-game adapters ---------------- */
 const AD={
+ flip7:{
+  min:2,
+  snap(){const W=window.__f7,G=W&&W.G;if(!G||W.screen!=="game")return{screen:"menu",who:"Waiting for a game to start on the TV"};
+   const N=G.players,o={screen:"game",phase:G.phase,round:G.round,target:G.target,who:$t(".act .who")||$t("h2")||$t(".final h2"),hint:$t(".act .hint"),
+    players:N.map((p,i)=>{const r=G.R[i];return{name:p.name,color:p.color,total:p.total,st:r.st,f7:!!r.f7,sc:!!r.sc,x2:!!r.x2,nums:r.nums.map(c=>c.v),mods:r.mods.map(c=>c.v),pts:W.roundPts(i),turn:G.phase==="turn"&&G.cur===i}})};
+   if(G.spot&&G.phase!=="turn")o.spot=W.cardLabel(G.spot.c);
+   if(G.phase==="turn"){o.cur=N[G.cur].name;o.risk=Math.round(W.riskFor(G.cur)*100);o.showRisk=!!(W.S.odds||W.S.kids);if(W.S.kids)o.tip=W.kidsTip(G.cur).t}
+   if(G.phase==="choose"&&G.choice)o.chooser=N[G.choice.p].name;
+   return o},
+  btnEls(){const W=window.__f7,on=W&&W.G&&W.screen==="game";return[...document.querySelectorAll("#app [data-act]")].filter(vis).filter(e=>on?["hit","stay","pick","next","again"].includes(e.dataset.act):e.dataset.act==="start")},
+  on(){},
+  teams(){return null},
+  start(list){const W=window.__f7;W.S.names=list.map(p=>p.name).join(", ");W.ACT.start();return W.G&&W.screen==="game"?null:($t(".err")||"Couldn't start the game.")},
+  roles(){const W=window.__f7,G=W&&W.G;if(!G||W.screen!=="game")return null;
+   if(G.phase==="turn"){const n=G.players[G.cur].name;return{act:[n],wait:`${n}'s turn`}}
+   if(G.phase==="choose"&&G.choice){const n=G.players[G.choice.p].name;return{act:[n],wait:`${n} is picking a player`}}
+   return null}
+ },
  wits:{
   min:2,
   snap(){const W=window.__ww,G=W&&W.G;if(!G||W.screen!=="game")return{screen:"menu",who:"Waiting for a game to start on the TV"};

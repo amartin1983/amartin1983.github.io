@@ -92,6 +92,15 @@ details.host summary::-webkit-details-marker{display:none}
 .tagb{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:var(--cream);border-radius:999px;padding:5px 10px;font:800 12px var(--body);cursor:pointer}
 .xb{background:none;border:0;color:#ffb3ab;font:800 16px var(--body);cursor:pointer}
 footer{text-align:center;color:var(--muted);font-size:13px;margin-top:22px}footer a{color:var(--gold)}
+/* Flip 7 */
+.f7r{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center;background:rgba(0,0,0,.25);border:2px solid rgba(255,255,255,.1);border-radius:14px;padding:8px 10px;margin:6px 0}
+.f7r.turn{border-color:var(--gold)}.f7r.me{box-shadow:0 0 0 2px var(--teal)}.f7r.bust{opacity:.6;background:rgba(120,0,0,.35)}.f7r.frozen{background:rgba(90,190,255,.18)}.f7r.stayed{background:rgba(40,120,70,.25)}
+.f7r b{font-weight:800}.f7r .tt{font:400 20px var(--display);color:var(--gold);text-align:right}
+.f7c{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.f7c i{font-style:normal;display:inline-grid;place-items:center;min-width:28px;height:38px;padding:0 4px;border-radius:6px;background:#fff6e4;color:#1d1a16;font:400 18px var(--display)}
+.f7c i.m{background:#f4c24a}.f7c i.x{background:#ff5fc1}.f7c i.s{background:#3fb6c9}.f7c .rp{margin-left:auto;font:400 18px var(--display)}
+.f7spot{display:grid;place-items:center;margin:6px auto;width:96px;height:132px;border-radius:12px;background:#fff6e4;color:#1d1a16;font:400 54px var(--display);box-shadow:0 8px 20px rgba(0,0,0,.4);text-align:center}
+.f7spot.s{font-size:18px;padding:6px}
 /* Wits & Wagers */
 .qc{background:var(--cream);color:var(--ink);border-radius:16px;padding:12px 14px;font:400 21px/1.15 var(--display);text-align:center;margin:6px 0 10px}
 .qc small{display:block;font:800 11px var(--body);letter-spacing:.06em;text-transform:uppercase;color:#6b5a3a;margin-bottom:4px}
@@ -227,6 +236,17 @@ function cnWidgets(){let h="";
   h+=`<div class="box"><h3>${!tap?"The board":S.sheet?`Cover “${esc(S.sheet)}”? Confirm below`:"Tap a word to guess it"}</h3><div class="words">${S.words.map((w,i)=>{const c=S.covers[i];return`<button data-tap="${i}" class="${c?"cov":""}" style="${c?`background:${KC[c]}`:""}" ${c||!tap?"disabled":""}>${esc(w)}</button>`}).join("")}</div></div>`;
   if(!S.over&&S.canClue!==false)h+=`<div class="box"><h3>Spymaster: send a clue</h3><div class="cform"><input id="cword" maxlength="24" placeholder="Clue word"><select id="cn">${["1","2","3","4","5","6","7","8","9","0","∞"].map(n=>`<option>${n}</option>`).join("")}</select></div><button class="btn" data-sendclue>Send clue</button></div>`;
   return h}
+// Flip 7
+function f7Widgets(){let h="";const P=S.players||[],meN=S.me&&S.me.name?S.me.name.toLowerCase():"";
+  if(S.spot)h+=`<div class="f7spot ${S.spot.length>3?"s":""}">${esc(S.spot)}</div>`;
+  if(S.phase==="turn"&&S.showRisk&&S.canAct!==false){const c=S.risk<20?"#58e08a":S.risk<35?"#f4c24a":"#ff6b5e";h+=`<div class="box"><div style="display:flex;justify-content:space-between;font-weight:800"><span>Bust chance if you hit</span><span style="color:${c}">${S.risk}%</span></div><div style="height:12px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:6px"><i style="display:block;height:100%;width:${Math.max(2,S.risk)}%;background:${c}"></i></div>${S.tip?`<p style="font-weight:800;margin:8px 0 0">${esc(S.tip)}</p>`:""}</div>`}
+  const B=S.buttons||[];if(B.length){S._ownBtns=true;const hit=B.find(b=>b.t==="Hit"),stay=B.find(b=>b.t==="Stay"),rest=B.filter(b=>b!==hit&&b!==stay);
+    if(hit||stay)h+=`<div class="row2">${hit?`<button class="btn" style="background:#5fd68a;box-shadow:0 5px 0 #2a9a55;font-size:32px;padding:20px 8px" data-b="${hit.i}">Hit</button>`:"<span></span>"}${stay?`<button class="btn" style="background:#ff6b5e;box-shadow:0 5px 0 #b5342a;color:#fff;font-size:32px;padding:20px 8px" data-b="${stay.i}" ${stay.dis?"disabled":""}>Stay</button>`:""}</div>`;
+    if(rest.length)h+=`<div class="${S.phase==="choose"?"row2":""}">${rest.map(b=>`<button class="btn" data-b="${b.i}" ${b.dis?"disabled":""}>${esc(b.t)}</button>`).join("")}</div>`}
+  h+=`<div class="box"><h3>The table · race to ${S.target}</h3>${P.map(p=>{const st=p.f7?"✨ FLIP 7":p.st==="bust"?"💥 Bust":p.st==="stayed"?"✅ Stayed":p.st==="frozen"?"❄ Frozen":p.turn?"👉 Turn":"";
+    return`<div class="f7r ${p.turn?"turn":""} ${p.st} ${meN&&p.name.toLowerCase()===meN?"me":""}"><span><b style="color:${p.color}">●</b> <b>${esc(p.name)}</b> <span class="small">${st}</span></span><span class="tt">${p.total}</span>
+    <div class="f7c">${p.nums.map(v=>`<i>${v}</i>`).join("")}${p.mods.map(v=>`<i class="m">+${v}</i>`).join("")}${p.x2?`<i class="x">×2</i>`:""}${p.sc?`<i class="s">🛡</i>`:""}${p.nums.length||p.mods.length?`<span class="rp">${p.st==="bust"?"0":"= "+p.pts}</span>`:""}</div></div>`}).join("")}</div>`;
+  return h}
 // Wits & Wagers
 let wwPad="",wwAs=store.get("gnr_ww_as",""),wwMk=0,wwEdit=false,wwQ="",wwSent=null;
 const wwOk=v=>/^-?\d*\.?\d+$|^-?\d+\.?$/.test(String(v||""));
@@ -319,13 +339,13 @@ function render(){
   if(s.who)h+=`<div class="who">${esc(s.who)}</div>`;
   if(s.hint&&s.canAct!==false)h+=`<p class="hint">${esc(s.hint)}</p>`;
   if(s.wait&&(s.canAct===false||(s.canTap===false&&s.canClue===false)))h+=`<div class="wait">⏳ ${esc(s.wait)}</div>`;
-  if(s.screen==="game"||s.screen==="reader"){try{h+=s.g==="wits"?wwWidgets():s.g==="wavelength"?wlWidgets():s.g==="hues"?hcWidgets():s.g==="codenames"?cnWidgets():s.g==="popcorn"?ppWidgets():""}catch(e){h+=`<p class="err">Couldn't show this screen.</p>`}}
+  if(s.screen==="game"||s.screen==="reader"){try{h+=s.g==="flip7"?f7Widgets():s.g==="wits"?wwWidgets():s.g==="wavelength"?wlWidgets():s.g==="hues"?hcWidgets():s.g==="codenames"?cnWidgets():s.g==="popcorn"?ppWidgets():""}catch(e){h+=`<p class="err">Couldn't show this screen.</p>`}}
   else if(!s.buttons||!s.buttons.length)h+=`<p class="hint">Waiting for the TV...</p>`;
   const setupPhase=s.screen==="menu"||(s.g==="popcorn"&&!["reader","pass","result","solo"].includes(s.screen));
   if(setupPhase&&!s.isHost&&s.hostName)h+=`<div class="wait">⏳ 👑 ${esc(s.hostName)} is setting up the game</div>`;
   if(s.isHost&&setupPhase){h+=hostBlock(s,true);app.innerHTML=h;bind();return}
   if(!s.hostOn&&s.hostName&&!s.isHost)h+=`<button class="btn ghost" data-claim>👑 ${esc(s.hostName)} left? Become host</button>`;
-  if(s.buttons&&s.buttons.length)h+=`<div class="box"><h3>TV buttons</h3>${s.buttons.map(b=>`<button class="btn ${b.ghost?"ghost":""}" data-b="${b.i}" ${b.dis?"disabled":""}>${esc(b.t)}</button>`).join("")}</div>`;
+  if(s.buttons&&s.buttons.length&&!s._ownBtns)h+=`<div class="box"><h3>TV buttons</h3>${s.buttons.map(b=>`<button class="btn ${b.ghost?"ghost":""}" data-b="${b.i}" ${b.dis?"disabled":""}>${esc(b.t)}</button>`).join("")}</div>`;
   if(s.isHost)h+=hostBlock(s,false);
   const y=window.scrollY;app.innerHTML=h;window.scrollTo(0,y);bind();
 }
