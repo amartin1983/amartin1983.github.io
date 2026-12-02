@@ -314,6 +314,27 @@ function jpHand(me,as){const T=S.T,mk=S.market||[],turn=me.turn;let h="";const a
   h+=mv?`<button class="btn" data-jp="${mv.op}" data-j="${jpJ(mv.v)}"${a} ${mv.need?"disabled":""}>${esc(mv.need||mv.l)}</button>`:`<p class="hint">Tap market cards to take or swap, or your cards to sell.</p>`;
   if(jpSel.m.length||jpSel.h.length||jpSel.c)h+=`<button class="btn ghost" data-jpclr>Clear</button>`;
   return h}
+
+// Wise & Otherwise
+let woAs=store.get("gnr_wo_as",""),woProxy="",woDraft="";
+function woWidgets(){const P=S.players||[],lob=S.mode==="lobby";let h="";
+  h+=`<div class="box">${P.map(p=>`<div class="lrow"><span>${p.reader?"📜":""}</span><b>${esc(p.name)}</b><span>${p.score}</span></div>`).join("")}<p class="hint">${S.final?"🏁 Final round":"Round "+S.round} · first to ${S.target}</p></div>`;
+  if(S.card)h+=`<div class="box" style="background:#f3e6c8;color:#2b2014"><div class="small" style="color:#7a5a2a;font-weight:800">An old ${esc(S.card.o)} saying</div><div style="font:400 22px/1.25 Georgia,serif">${esc(S.card.a)} …</div></div>`;
+  if(S.reveal){const R=S.reveal;h+=`<div class="box"><h3>✅ The real ending</h3><p style="font:italic 20px Georgia,serif;margin:4px 0">… ${esc(R.real)}</p>${R.items.filter(x=>!x.real).map(x=>`<div class="lrow"><b>${esc(x.by.join(" & "))}</b><span class="small">${x.votes} vote${x.votes===1?"":"s"}</span></div>`).join("")}</div><div class="box"><h3>Points this round</h3>${R.gain.map(g=>`<div class="lrow"><b>${esc(g.name)}</b><span>+${g.pts}</span></div>`).join("")}</div>`;return h}
+  if(woProxy){const o=(S.proxy||[]).find(x=>x.name===woProxy);if(!o)woProxy="";else{h+=`<div class="wait" style="color:var(--gold)">🤫 Only ${esc(o.name)} looks now</div>`+woMine(o,o.name)+`<button class="btn ghost" data-woproxy="">Done, back to ${esc(S.myName||"me")}</button>`;return h}}
+  let me=lob?S.mine:null;
+  if(!lob){const pv=S.priv||{};me=woAs?pv[woAs.toLowerCase()]:null;h+=`<div class="box"><h3>${me?"Playing as":"Who are you? Tap your name"}</h3>${P.map(p=>`<button class="cb ${me&&p.name===me.name?"on":""}" data-woas="${esc(p.name)}">${esc(p.name)}</button>`).join("")}</div>`}
+  if(me)h+=woMine(me,lob?"":me.name);
+  if(lob&&S.isHost&&(S.proxy||[]).length)h+=`<div class="box"><h3>No-phone players</h3>${S.proxy.map(o=>`<button class="cb" data-woproxy="${esc(o.name)}">🤝 Hand your phone to ${esc(o.name)}</button>`).join("")}</div>`;
+  return h}
+function woMine(me,as){const a=as?` data-as="${esc(as)}"`:"",J=o=>esc(JSON.stringify(o));let h="";
+  if(me.choices)h+=`<div class="box"><h3>📜 You're the Reader: pick a saying</h3>${me.choices.map(c=>`<button class="btn" data-wo="pick" data-j="${J({id:c.id})}"${a} style="text-align:left"><small>${esc(c.o)}</small><br>${esc(c.a)} …</button>`).join("")}<button class="btn ghost" data-wo="skip" data-j="{}"${a}>I know these. Show others</button></div>`;
+  if(me.real)h+=`<div class="box"><h3>🤫 The real ending (only you see this)</h3><p style="font:italic 19px Georgia,serif;margin:0">… ${esc(me.real)}</p></div>`;
+  if(me.write&&!me.done)h+=`<div class="box"><h3>✍️ Your ending${S.two?` · fake #${me.slot+1}`:""}</h3><textarea id="woText" maxlength="140" rows="3" style="width:100%;font:700 17px var(--body);padding:10px;border-radius:12px;background:rgba(0,0,0,.3);color:var(--cream);border:1px solid rgba(255,255,255,.2)" placeholder="…finish the saying">${esc(woDraft)}</textarea><button class="btn" data-wosend="${me.slot}"${a}>Seal it ✒️</button></div>`;
+  else if(me.write&&me.done)h+=`<div class="wait">✒️ Sealed. Waiting for the others…</div>`;
+  if(me.vote&&S.list)h+=`<div class="box"><h3>🗳️ Which one is real?</h3>${S.list.map((t,i)=>`<button class="btn ${me.my===i?"":"ghost"}" data-wo="vote" data-j="${J({n:i})}"${a} style="text-align:left">${i+1}. … ${esc(t)}${me.my===i?" ✓":""}</button>`).join("")}<p class="hint">You can change your vote until everyone has voted.</p></div>`;
+  if(!me.act&&!me.write&&!me.vote&&!me.choices)h+=`<div class="wait">⏳ ${esc(S.who||"Waiting…")}</div>`;
+  return h}
 // Wits & Wagers
 let wwPad="",wwAs=store.get("gnr_ww_as",""),wwMk=0,wwEdit=false,wwQ="",wwSent=null;
 const wwOk=v=>/^-?\d*\.?\d+$|^-?\d+\.?$/.test(String(v||""));
@@ -517,7 +538,7 @@ function render(){
   if(s.who)h+=`<div class="who">${esc(s.who)}</div>`;
   if(s.hint&&s.canAct!==false)h+=`<p class="hint">${esc(s.hint)}</p>`;
   if(s.wait&&(s.canAct===false||(s.canTap===false&&s.canClue===false)))h+=`<div class="wait">⏳ ${esc(s.wait)}</div>`;
-  if(s.screen==="game"||s.screen==="reader"){try{h+=s.g==="jaipur"?jpWidgets():s.g==="coup"?coWidgets():s.g==="deception"?dcWidgets():s.g==="avalon"?avWidgets():s.g==="pe"?peWidgets():s.g==="flip7"?f7Widgets():s.g==="wits"?wwWidgets():s.g==="wavelength"?wlWidgets():s.g==="hues"?hcWidgets():s.g==="codenames"?cnWidgets():s.g==="popcorn"?ppWidgets():""}catch(e){h+=`<p class="err">Couldn't show this screen.</p>`}}
+  if(s.screen==="game"||s.screen==="reader"){try{h+=s.g==="wise"?woWidgets():s.g==="jaipur"?jpWidgets():s.g==="coup"?coWidgets():s.g==="deception"?dcWidgets():s.g==="avalon"?avWidgets():s.g==="pe"?peWidgets():s.g==="flip7"?f7Widgets():s.g==="wits"?wwWidgets():s.g==="wavelength"?wlWidgets():s.g==="hues"?hcWidgets():s.g==="codenames"?cnWidgets():s.g==="popcorn"?ppWidgets():""}catch(e){h+=`<p class="err">Couldn't show this screen.</p>`}}
   else if(!s.buttons||!s.buttons.length)h+=`<p class="hint">Waiting for the TV...</p>`;
   const setupPhase=s.screen==="menu"||(s.g==="popcorn"&&!["reader","pass","result","solo"].includes(s.screen));
   if(setupPhase&&!s.isHost&&s.hostName)h+=`<div class="wait">⏳ 👑 ${esc(s.hostName)} is setting up the game</div>`;
@@ -545,6 +566,7 @@ function bind(){
   if(hg&&S&&S.phase==="place")hg.addEventListener("click",e=>{const cols=S.kids?15:30,rows=S.kids?8:16,r=hg.getBoundingClientRect();
     const c=Math.floor((e.clientX-r.left)/r.width*cols),rr=Math.floor((e.clientY-r.top)/r.height*rows);if(c<0||rr<0||c>=cols||rr>=rows)return;
     localSel={r:rr,c};send({t:"cell",r:rr,c});buzz();render()});
+  {const wt=document.getElementById("woText");if(wt){wt.addEventListener("focus",()=>{typing=true});wt.addEventListener("blur",()=>{setTimeout(()=>{typing=false},400)});wt.addEventListener("input",()=>{woDraft=wt.value})}}
   [["wclue","clue"],["hclue","clue"]].forEach(([id])=>{const i=document.getElementById(id);if(!i)return;
     i.addEventListener("focus",()=>{typing=true});i.addEventListener("blur",()=>{setTimeout(()=>{typing=false;render()},400)});
     i.addEventListener("input",()=>send({t:"clue",v:i.value}))});
@@ -570,6 +592,10 @@ app.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return
   if(t.dataset.cell){const[r,c]=t.dataset.cell.split(",").map(Number);localSel={r,c};send({t:"cell",r,c});buzz();render();return}
   if(t.dataset.tap!=null){send({t:"tap",i:+t.dataset.tap});buzz();return}
   if(t.dataset.side){side=t.dataset.side;render();return}
+  if(t.dataset.woas!=null){woAs=t.dataset.woas;store.set("gnr_wo_as",woAs);buzz();render();return}
+  if(t.dataset.woproxy!=null){woProxy=t.dataset.woproxy;woDraft="";buzz();window.scrollTo(0,0);render();return}
+  if(t.dataset.wosend!=null){const el=document.getElementById("woText"),txt=el?el.value.trim():"";if(!txt)return;const m={t:"wo",op:"write",v:{text:txt,slot:+t.dataset.wosend}};if(t.dataset.as)m.as=t.dataset.as;else if(S&&S.mode!=="lobby")m.as=woAs;woDraft="";send(m);buzz();render();return}
+  if(t.dataset.wo){let v=null;try{v=t.dataset.j?JSON.parse(t.dataset.j):null}catch(e){}const m={t:"wo",op:t.dataset.wo,v};if(t.dataset.as)m.as=t.dataset.as;else if(S&&S.mode!=="lobby")m.as=woAs;send(m);buzz();render();return}
   if(t.dataset.jpas!=null){jpAs=t.dataset.jpas;store.set("gnr_jp_as",jpAs);jpSel={m:[],h:[],c:0};buzz();render();return}
   if(t.dataset.jpproxy!=null){jpProxy=t.dataset.jpproxy;jpSel={m:[],h:[],c:0};buzz();window.scrollTo(0,0);render();return}
   if(t.dataset.jpm!=null){const k=+t.dataset.jpm,mk=S.market||[];if(mk[k]==="K")jpSel={m:jpSel.m.length===1&&mk[jpSel.m[0]]==="K"?[]:[k],h:[],c:0};else{if(jpSel.m.length&&mk[jpSel.m[0]]==="K")jpSel.m=[];jpSel.m=jpSel.m.includes(k)?jpSel.m.filter(x=>x!==k):jpSel.m.concat(k);if(!jpSel.m.length)jpSel.c=0}buzz();render();return}

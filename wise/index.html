@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Wise &amp; Otherwise">
+<meta name="theme-color" content="#14110d">
+<title>Wise and Otherwise</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Wise and Otherwise: an old scholar's desk by candlelight. Ink-dark wood, parchment cards, vermilion wax seals,
+   old-book type for the sayings. Dark only: it's played in a living room at night. */
+:root{--bg1:#2a2118;--bg2:#100c08;--parch:#f3e6c8;--parch2:#e3cfa3;--ink:#2b2014;--line:rgba(243,230,200,.2);--cream:#f6ecd6;--muted:#cdbb97;--faint:#9a8866;
+ --seal:#b8342a;--seal-dk:#7a1f18;--gold:#e5b452;--green:#7fc493;
+ --fell:"IM Fell English",Georgia,serif;--sc:"IM Fell English SC",Georgia,serif;--body:"Nunito",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+html{background:var(--bg2)}
+body{margin:0;min-height:100vh;color:var(--cream);font:16px/1.5 var(--body);overflow-x:hidden;
+ background:radial-gradient(ellipse at 50% -5%,rgba(229,180,82,.22),transparent 55%),repeating-linear-gradient(90deg,rgba(255,255,255,.015) 0 3px,transparent 3px 11px),linear-gradient(180deg,var(--bg1),var(--bg2) 80%);background-attachment:fixed}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.45}
+#app{max-width:820px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(30px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+h1{font:400 46px/1 var(--sc);margin:10px 0 2px;text-align:center;color:var(--gold);text-shadow:0 2px 0 #000,0 0 26px rgba(229,180,82,.35)}
+.sub{text-align:center;color:var(--muted);font:italic 17px var(--fell);margin-bottom:16px}
+.box{background:rgba(255,245,220,.06);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 14px}
+.box h3{margin:0 0 8px;font:400 22px/1.1 var(--sc);color:var(--gold)}
+.lbl{font-size:13px;font-weight:800;color:var(--muted);margin:10px 0 6px}
+textarea,input[type=text]{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:17px;font-weight:700}
+textarea{resize:vertical;min-height:76px;line-height:1.4}
+.seg{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:8px}
+.seg button{border:1.5px solid var(--line);background:rgba(0,0,0,.22);border-radius:14px;padding:10px 6px;font-weight:800;font-size:14px;line-height:1.2}
+.seg button small{display:block;font-weight:700;font-size:11.5px;color:var(--muted);margin-top:3px}
+.seg button[aria-pressed=true]{border-color:var(--gold);background:rgba(229,180,82,.14);color:var(--gold)}
+.btn{border:1px solid var(--line);border-radius:14px;padding:13px 16px;font-weight:900;font-size:16px;background:rgba(255,255,255,.08)}
+.btn.go{background:linear-gradient(180deg,#d4483c,var(--seal));color:#fff4e6;border:0;box-shadow:0 4px 0 var(--seal-dk)}
+.btn.go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--seal-dk)}
+.btn.block{display:block;width:100%}.btn.sm{padding:8px 12px;font-size:14px;border-radius:11px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+.hint{color:var(--muted);font-size:14px;margin:6px 0 0}
+.err{color:#ff9d8a;font-weight:800;margin:8px 0 0}
+.top{display:flex;align-items:center;gap:8px;margin:0 0 12px}
+.top .t{font:400 22px/1 var(--sc);color:var(--gold);white-space:nowrap}.top .hint{white-space:nowrap}
+.ib{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.25);display:grid;place-items:center;font-size:18px;padding:0}
+
+/* the saying card: a parchment slip with a wax seal */
+.card{position:relative;background:linear-gradient(170deg,var(--parch),var(--parch2));color:var(--ink);border-radius:6px;padding:22px 22px 20px;margin:4px 0 16px;
+ box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 0 40px rgba(120,80,20,.25);border:1px solid #c9ad74}
+.card::after{content:"";position:absolute;right:16px;top:-12px;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#e05a4c,var(--seal) 55%,var(--seal-dk));box-shadow:0 3px 6px rgba(0,0,0,.4)}
+.card .orig{font:400 15px var(--sc);letter-spacing:.06em;color:#7a5a2a}
+.card .say{font:400 clamp(26px,6vw,40px)/1.2 var(--fell);margin:6px 0 0;text-wrap:balance}
+.card .say i{color:#9a7a4a}
+.card .end{font:italic 400 clamp(24px,5.4vw,36px)/1.2 var(--fell);color:var(--seal-dk);margin:8px 0 0}
+.pick{display:block;width:100%;text-align:left;background:linear-gradient(170deg,var(--parch),var(--parch2));color:var(--ink);border:1px solid #c9ad74;border-radius:6px;padding:12px 14px;margin:0 0 10px;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.pick .orig{font:400 13px var(--sc);color:#7a5a2a;letter-spacing:.05em}.pick .say{font:400 22px/1.2 var(--fell)}
+
+/* entries list */
+.ent{display:flex;gap:12px;align-items:flex-start;background:rgba(255,245,220,.07);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px;width:100%;text-align:left}
+.ent .n{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:900 17px var(--body);background:var(--parch);color:var(--ink)}
+.ent .tx{font:400 22px/1.3 var(--fell)}
+.ent .tx i{color:var(--muted)}
+.ent.real{border-color:var(--green);background:rgba(127,196,147,.12)}
+.ent.real .n{background:var(--green)}
+.ent.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.ent .who{font-size:13.5px;font-weight:800;color:var(--muted);margin-top:4px}
+.ent .who b{color:var(--gold)}
+.pts{font-weight:900;color:var(--gold)}
+
+/* scores */
+.sc{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:0 0 14px}
+.scp{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.scp.rd{border-color:var(--gold)}
+.scp b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scp .v{font:900 20px var(--body);color:var(--gold)}
+.bar{height:5px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:3px}.bar i{display:block;height:100%;background:var(--gold)}
+.status{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
+.status span{font-size:13px;font-weight:800;border-radius:999px;padding:4px 10px;background:rgba(0,0,0,.3);border:1px solid var(--line);color:var(--muted)}
+.status span.ok{color:var(--green);border-color:rgba(127,196,147,.5)}
+.timer{font:900 34px var(--body);color:var(--gold);text-align:center}.timer.low{color:#ff8a7a}
+.cover{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 30%,#3a2c1c,#0c0906 75%);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
+.cover .in{max-width:440px;width:100%;display:flex;flex-direction:column;gap:14px;align-items:center}
+.cover .big{font:400 40px/1.1 var(--sc);color:var(--gold)}
+.modal-bg{position:fixed;inset:0;z-index:60;background:rgba(8,5,2,.72)}
+.modal{position:fixed;z-index:61;left:50%;top:5vh;transform:translateX(-50%);width:min(calc(100% - 24px),580px);max-height:90vh;overflow:auto;background:#241b12;border:1px solid var(--line);border-radius:18px;padding:18px}
+.modal h2{font:400 30px/1.1 var(--sc);color:var(--gold);margin:0 0 8px}
+.modal h4{margin:14px 0 4px;color:var(--gold);font-size:15px}
+.modal p,.modal li{color:var(--muted);font-size:14.5px;margin:4px 0}.modal ul{padding-left:20px;margin:4px 0}
+.award{display:flex;gap:10px;align-items:center;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px}
+.award .e{font-size:28px}.award b{color:var(--gold)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));z-index:70;background:var(--parch);color:var(--ink);font-weight:900;padding:9px 16px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.4);max-width:calc(100% - 32px);text-align:center;font-size:14px}
+.pop{animation:pop .5s ease-out}@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast" hidden></div>
+<script>
+"use strict";
+{
+const DECK=[["Russian","Don't spit in the well;","you may need to drink from it."],["Russian","When the cat's away,","the mice dance on the table."],["Russian","The first pancake","is always a lump."],["Russian","Fear has","big eyes."],["Russian","Every snipe praises","its own swamp."],["Russian","You can't pull a fish out of the pond","without effort."],["Russian","Chickens are counted","in the autumn."],["Russian","The morning is wiser","than the evening."],["Russian","A spoon is dear","when lunch time is near."],["Russian","When trees are being cut,","chips fly."],["Russian","Don't drag your own rules","into someone else's monastery."],["Russian","A word is not a sparrow;","once it flies out, you can't catch it."],["Russian","An old horse","won't spoil the furrow."],["Russian","Chase two hares","and you won't catch either."],["Russian","If you're afraid of wolves,","don't go into the forest."],["Russian","The thief's hat","is burning."],["Russian","Eggs don't teach","the hen."],["Russian","You can't hide an awl","in a sack."],["Russian","Better a tomtit in the hand","than a crane in the sky."],["Russian","The deeper into the forest,","the more firewood."],["Russian","Every vegetable","has its season."],["Russian","The cobbler goes","without boots."],["Russian","Don't go to Tula","with your own samovar."],["Russian","The night cuckoo","outsings the day cuckoo."],["Russian","To a drunk man,","the sea is only knee-deep."],["Russian","It's not always Butter Week for the cat;","there's Lent too."],["Russian","Don't carry the trash","out of the hut."],["Chinese","The palest ink is better","than the best memory."],["Chinese","Don't use a cannon","to kill a mosquito."],["Chinese","Dig the well","before you are thirsty."],["Chinese","When the melon is ripe,","it falls from its stem."],["Chinese","A single tree","does not make a forest."],["Chinese","Kill the chicken","to scare the monkey."],["Chinese","When you drink the water,","remember the spring."],["Chinese","Better to be a dog in times of peace","than a man in times of war."],["Chinese","The tallest tree","catches the most wind."],["Chinese","An inch of time is an inch of gold,","but you can't buy that inch of time with an inch of gold."],["Chinese","He who rides a tiger","can never dismount."],["Chinese","With time and patience,","the mulberry leaf becomes a silk gown."],["Chinese","Don't open a shop","unless you like to smile."],["Chinese","Distant water","won't quench your thirst."],["Chinese","Teachers open the door,","but you must enter by yourself."],["Chinese","People fear getting famous","the way a pig fears getting fat."],["Chinese","Three monks","have no water to drink."],["Chinese","A good horse doesn't eat","the grass behind it."],["Chinese","He drew a snake","and added feet."],["Chinese","Waiting by the tree stump","for a rabbit."],["Chinese","Covering your ears","to steal a bell."],["Chinese","When the tree falls,","the monkeys scatter."],["Chinese","Even a clever housewife","can't cook without rice."],["Chinese","Bitten by a snake once,","ten years afraid of a well rope."],["Japanese","Even monkeys","fall from trees."],["Japanese","To kill a bull","by straightening its horns."],["Japanese","A bat","in a village without birds."],["Japanese","When poisoned,","you might as well swallow the plate."],["Japanese","The clever hawk","hides its talons."],["Japanese","A leaving bird","does not leave a mess."],["Japanese","If you don't enter the tiger's cave,","you won't catch its cub."],["Japanese","A frog in a well","does not know the great sea."],["Japanese","Even dust,","piled up, becomes a mountain."],["Japanese","Dumplings","rather than flowers."],["Japanese","Fall down seven times,","stand up eight."],["Japanese","Gold coins","to a cat."],["Japanese","Pearls","to a pig."],["Japanese","A dog that wanders","will run into a stick."],["Japanese","Even a sardine's head","can be an object of faith."],["Japanese","After the rain,","the ground hardens."],["Japanese","The frog's child","is a frog."],["Japanese","Talk about next year","and the demons laugh."],["Japanese","A sparrow won't forget its dance","even at a hundred."],["Japanese","One kind word can warm","three winter months."],["Japanese","Tigers die and leave their skins;","people die and leave their names."],["Japanese","Hate the monk","and you'll hate even his robe."],["Japanese","Even Kobo the great calligrapher","makes mistakes with his brush."],["Japanese","Like driving a nail","into rice bran."],["Japanese","A woman's heart","and the autumn sky."],["Japanese","Like pouring water","on a frog's face."],["Japanese","Good and bad fortune","are twisted together like a rope."],["Japanese","Even a thief","has three parts of reason."],["Japanese","When the wind blows,","the bucket makers get rich."],["Korean","Even if the sky falls on you,","there is a hole to climb out of."],["Korean","After losing the cow,","he fixes the barn."],["Korean","The frog forgets","it was once a tadpole."],["Korean","Words have no feet,","but they travel a thousand miles."],["Korean","Speak of the tiger","and the tiger comes."],["Korean","Nobody has offered you rice cake,","yet you're already drinking the kimchi soup."],["Korean","When whales fight,","the shrimp's back breaks."],["Scottish","Eagles","catch nae flees."],["Scottish","A blate cat","makes a proud mouse."],["Scottish","Better a wee bush","than nae bield."],["Scottish","Ye canna mak a silk purse","o' a soo's lug."],["Scottish","The gude dog doesna aye get","the best bane."],["Scottish","Sorrow and ill weather","come uncalled."],["Scottish","The langest day","has an end."],["Scottish","Be happy while you're living,","for you're a long time dead."],["Scottish","He that has a muckle nose thinks","everybody is speaking o't."],["Scottish","Ye'll no sell your hens","on a rainy day."],["Scottish","Lang leal, lang poor;","lang false, lang rich."],["Scottish","A mouse in time","may bite in two a cable."],["Scottish","Ye canna sit in Rome","and strive wi' the Pope."],["Scottish","The less wit a man has,","the less he kens the want o't."],["Scottish Gaelic","With violets and goats' milk anoint your face,","and every king's son in the world will be after you."],["Scottish Gaelic","It would blow the horns","off a goat."],["Scottish Gaelic","That put the red kite","among the hens."],["Scottish Gaelic","Three that come unbidden:","love, jealousy and fear."],["Scottish Gaelic","Understand the boat","and the boat will understand you."],["Scottish Gaelic","The geese will tell it","in autumn."],["Scottish Gaelic","A table without bread is not a table,","but bread is a table on its own."],["Scottish Gaelic","Bad shoes on a shoemaker's wife,","bad horseshoes on a blacksmith's horse."],["Irish","You'll never plough a field","by turning it over in your mind."],["Irish","A silent mouth","is sweet to hear."],["Irish","There's no need to fear the wind","if your haystacks are tied down."],["Irish","A hen is heavy","when carried far."],["Irish","It's a long road","that has no turning."],["Irish","A trout in the pot","is better than a salmon in the sea."],["Irish","You've got to do your own growing,","no matter how tall your grandfather was."],["Irish","The well fed","does not understand the lean."],["Irish","Even a tin knocker","will shine on a dirty door."],["Irish","The windy day","is not the day for thatching."],["Irish","A kind word never broke","anyone's mouth."],["Irish","Twenty years a child, twenty years running wild,","twenty years a mature man, and after that, praying."],["Irish","Whoever brings a story to you","will take two away from you."],["Irish","Praise the young","and they will blossom."],["Irish","Your feet will bring you","to where your heart is."],["Welsh","A nation without a language","is a nation without a heart."],["Welsh","He who would be a leader","must be a bridge."],["Welsh","The best candle","is understanding."],["English (old)","A bellowing cow soon forgets","her calf."],["English (old)","He that would eat the kernel","must crack the nut."],["English (old)","Better a lean jade","than an empty halter."],["English (old)","A cat in gloves","catches no mice."],["English (old)","An old sack asks","for much patching."],["English (old)","Many a little","makes a mickle."],["English (old)","Who has a wolf for his mate","needs a dog for his man."],["English (old)","A dog's nose and a maid's knees","are always cold."],["English (old)","Eat at pleasure,","drink by measure."],["English (old)","He who has an ill name","is half hanged."],["English (old)","Every man has a fool","in his sleeve."],["English (old)","An ape's an ape, a varlet's a varlet,","though they be clad in silk or scarlet."],["English (old)","A creaking door","hangs longest."],["English (old)","He who goes a-borrowing","goes a-sorrowing."],["English (old)","He that has a head of wax","must not walk in the sun."],["English (old)","Every one to his taste,","as the old woman said when she kissed her cow."],["French","Little by little,","the bird builds its nest."],["French","The appetite comes","with eating."],["French","It's no use running;","you have to leave on time."],["French","He who sleeps,","dines."],["French","When the wine is drawn,","you must drink it."],["French","Whoever wants to drown his dog","says it has rabies."],["French","A scalded cat","fears cold water."],["French","One swallow","does not make the spring."],["French","Who steals an egg","steals an ox."],["French","At night,","all cats are grey."],["French","Hunger drives the wolf","out of the woods."],["German","Whose bread I eat,","his song I sing."],["German","Everything has an end;","only the sausage has two."],["German","Even a blind hen","sometimes finds a grain of corn."],["German","Better a sparrow in the hand","than a pigeon on the roof."],["German","Lies have","short legs."],["German","The morning hour","has gold in its mouth."],["German","What the farmer doesn't know,","he won't eat."],["German","The apple doesn't fall","far from the trunk."],["German","Many dogs","are the death of the hare."],["German","Whoever has the damage","doesn't need to worry about the mockery."],["German","Don't paint the devil","on the wall."],["German","Broken dishes","bring luck."],["German","Whoever rests,","rusts."],["German","The devil","is a squirrel."],["German","Hunger","is the best cook."],["Dutch","Better a good neighbor","than a distant friend."],["Dutch","Don't throw out your old shoes","until you have new ones."],["Dutch","A donkey doesn't bump itself","twice on the same stone."],["Dutch","When the calf has drowned,","they fill in the well."],["Dutch","Whoever has butter on his head","should stay out of the sun."],["Dutch","Whoever doesn't honor the small","isn't worth the large."],["Danish","Every cock is bold","on his own dunghill."],["Danish","Where there is room in the heart,","there is room in the house."],["Danish","A good conscience","is a soft pillow."],["Swedish","Shared joy is a double joy;","shared sorrow is half a sorrow."],["Swedish","Even the one who's afraid","gets a beating."],["Swedish","Fear less, hope more;","eat less, chew more."],["Swedish","There's no cow","on the ice."],["Norwegian","There's no such thing as bad weather,","only bad clothing."],["Finnish","Happiness is a place","between too little and too much."],["Icelandic","Everyone likes the smell","of their own farts."],["Icelandic","Don't praise the day","before the evening."],["Polish","Not my circus,","not my monkeys."],["Polish","A guest and a fish","stink on the third day."],["Czech","Don't dig a hole for somebody else;","you'll fall in it yourself."],["Czech","Without work","there are no kolaches."],["Italian","At the end of the game,","the king and the pawn go back in the same box."],["Italian","He who sleeps","catches no fish."],["Italian","Between saying and doing","lies the sea."],["Italian","He who goes slowly","goes safely and goes far."],["Italian","You can't have a full barrel","and a drunk wife."],["Italian","Where the sun doesn't enter,","the doctor does."],["Italian","Not every donut","comes out with a hole."],["Italian","Whoever has bread","has no teeth."],["Italian","Whoever walks with the lame","learns to limp."],["Italian","An old hen","makes good broth."],["Spanish","The shrimp that falls asleep","is carried away by the current."],["Spanish","Tell me who you walk with,","and I'll tell you who you are."],["Spanish","In the blacksmith's house,","the knife is made of wood."],["Spanish","Between the plate and the mouth,","the soup goes cold."],["Spanish","A closed mouth","catches no flies."],["Spanish","Whoever wants a mule without faults","had better walk."],["Spanish","Raise crows","and they'll peck out your eyes."],["Spanish","With bread and wine","you can walk the road."],["Spanish","The devil knows more for being old","than for being the devil."],["Spanish","Whoever spits at the sky","gets it in the face."],["Spanish","There's no one so deaf","as the one who doesn't want to hear."],["Spanish","Every pig","gets its Saint Martin's day."],["Spanish","The habit","doesn't make the monk."],["Spanish","Call bread bread,","and wine wine."],["Spanish","Shoemaker,","stick to your shoes."],["Spanish","Getting up early","doesn't make the sun rise sooner."],["Spanish","Build a reputation,","then go to sleep."],["Spanish","Water you won't drink,","let it run."],["Mexican","Whoever is born to be a tamale","gets the corn husks sent down from heaven."],["Mexican","With the stick you measure with,","you will be measured."],["Mexican","If there's no bread,","tortillas."],["Mexican","A good rooster","crows anywhere."],["Mexican","From the fallen tree,","everyone makes firewood."],["Mexican","People only come near the cactus","when it has fruit."],["Portuguese","Whoever doesn't have a dog","hunts with a cat."],["Portuguese","Grain by grain,","the hen fills her belly."],["Portuguese","God writes straight","with crooked lines."],["Portuguese","The eye of the owner","fattens the horse."],["Portuguese","Whoever sings","scares away his sorrows."],["Brazilian","Every monkey","on its own branch."],["Catalan","Every head","is a world."],["Greek","A society grows great when old men plant trees","whose shade they know they will never sit in."],["Greek","The fox knows many things,","but the hedgehog knows one big thing."],["Greek","Where there are many roosters,","the day dawns late."],["Greek","The fish rots","from the head."],["Turkish","A thousand friends are few;","one enemy is too many."],["Turkish","Coffee should be black as hell,","strong as death and sweet as love."],["Turkish","No matter how far you've gone down the wrong road,","turn back."],["Turkish","The cat that can't reach the liver","says it stinks."],["Turkish","Whoever falls into the sea","will grab even a snake."],["Turkish","Even if your enemy is an ant,","treat him like an elephant."],["Persian","The wolf's cub becomes a wolf,","even if raised among people."],["Persian","Whoever gossips to you","will gossip about you."],["Persian","You can't hold two watermelons","in one hand."],["Persian","Death is a camel","that kneels at every door."],["Arabic","The dogs bark,","but the caravan moves on."],["Arabic","Trust in God,","but tie your camel."],["Arabic","When the bull falls,","the knives come out."],["Arabic","The camel can't see","its own hump."],["Arabic","Throw a lucky man into the sea","and he'll come up with a fish in his mouth."],["Arabic","In its mother's eyes,","the monkey is a gazelle."],["Arabic","If the camel gets its nose in the tent,","its body will soon follow."],["Arabic","Eat what you like,","but dress the way others do."],["Arabic","If you're a peg, endure the knocking;","if you're a mallet, strike."],["Arabic","The eye can't rise","above the eyebrow."],["Egyptian","If your friend is honey,","don't eat him all up."],["Moroccan","The hen lays the egg,","and the rooster's backside hurts."],["Moroccan","One camel doesn't laugh","at another camel's hump."],["Hebrew","Silence is a fence","around wisdom."],["Yiddish","If you're going to eat pork,","let it drip down your chin."],["Yiddish","Man plans,","and God laughs."],["Yiddish","Sleep faster;","we need the pillows."],["Yiddish","If you lie on the ground,","you can't fall."],["Yiddish","If the rich could hire others to die for them,","the poor would make a nice living."],["Yiddish","The innkeeper loves the drunkard,","but not for a son-in-law."],["Yiddish","With one behind","you can't dance at two weddings."],["Yiddish","A guest for a while","sees for a mile."],["Yiddish","Worries go down better","with soup."],["Indian (Hindi)","What does a monkey know","of the taste of ginger?"],["Indian (Hindi)","Now the camel has come","under the mountain."],["Indian (Hindi)","Whoever holds the stick","owns the buffalo."],["Indian (Hindi)","Like a cumin seed","in a camel's mouth."],["Indian (Hindi)","It's darkest","right under the lamp."],["Indian (Hindi)","What's the use of regret","once the birds have eaten the field?"],["Indian (Hindi)","The washerman's dog belongs","neither to the house nor to the riverbank."],["Indian (Tamil)","Even when hungry,","the tiger won't eat grass."],["Indian (Tamil)","Even an elephant's foot","can slip."],["Indian (Bengali)","You can't hide a fish","under spinach leaves."],["Nepali","A dog's tail","always stays crooked."],["Tibetan","Better to live one day as a tiger","than a thousand years as a sheep."],["Thai","Don't teach","a crocodile to swim."],["Thai","Covering a dead elephant","with a lotus leaf."],["Vietnamese","When you eat a fruit,","think of the person who planted the tree."],["Filipino","Whoever doesn't look back where he came from","will never reach where he's going."],["Malay","Like a frog","under a coconut shell."],["Malay","Where you step on the earth,","there you hold up the sky."],["Indonesian","Where there's sugar,","there are ants."],["Indonesian","Little by little,","it becomes a hill."],["Swahili","Hurry, hurry","has no blessing."],["Swahili","Little by little","fills the measure."],["Swahili","When two elephants fight,","it's the grass that suffers."],["Swahili","The hen with chicks","doesn't swallow the worm."],["Ethiopian","When spider webs unite,","they can tie up a lion."],["Ethiopian","Little by little,","an egg will walk."],["Ethiopian","When the heart overflows,","it comes out through the mouth."],["Ethiopian","A cow gave birth to fire:","she wanted to lick it but it burned; she wanted to leave it, but it was her own."],["Nigerian (Yoruba)","However long the night,","the dawn will break."],["Nigerian (Igbo)","When the moon is shining,","the cripple becomes hungry for a walk."],["Nigerian (Igbo)","A chick that will grow into a rooster","can be spotted the day it hatches."],["Nigerian (Igbo)","Proverbs are the palm oil","with which words are eaten."],["Nigerian (Igbo)","The fly that has no one to advise it","follows the corpse into the grave."],["Ghanaian (Akan)","One falsehood spoils","a thousand truths."],["Ghanaian (Akan)","When the rooster is drunk,","he forgets about the hawk."],["Ghanaian (Akan)","No one tests the depth of a river","with both feet."],["Ghanaian (Akan)","The moon moves slowly,","but it crosses the town."],["Ghanaian (Akan)","If you are in hiding,","don't light a fire."],["African","A child who is not embraced by the village","will burn it down to feel its warmth."],["Senegalese (Wolof)","The sun doesn't forget a village","just because it is small."],["Malagasy","Don't be like the chameleon,","looking forward and backward but never moving."],["Malagasy","The ox is tied by its horns,","and a person by their words."],["Jamaican","Every day the bucket goes to the well;","one day the bottom will drop out."],["Jamaican","Cockroach has no business","in a chicken fight."],["Jamaican","What's sweet to the nanny goat","will run through its belly."],["Jamaican","One by one the coconuts","fill the basket."],["Jamaican","Trouble is in the bush;","Anansi brings it to the yard."],["Haitian","Beyond the mountains,","more mountains."],["Haitian","The donkey works","so the horse can wear the ribbons."],["Haitian","Rain doesn't fall","on just one roof."],["Haitian","A little dog is mighty","in front of its master's house."],["Haitian","An empty sack","can't stand up."],["Colombian","The monkey knows","which tree it climbs."],["Colombian","God gives bread","to those with no teeth."],["Hawaiian","No task is too big","when done together by all."],["Maori","Turn your face to the sun","and the shadows fall behind you."],["Maori","The kumara doesn't speak","of its own sweetness."],["Latvian","A good word","warms better than a fur coat."],["Ukrainian","Where the goat jumps,","the kid jumps too."],["Albanian","The tongue has no bones,","but it breaks bones."],["Armenian","The tongue of a fool","is the key to his secrets."],["Estonian","Whoever doesn't make mistakes","doesn't make anything."]]; // [origin, beginning, real ending] — real folk sayings from proverb collections
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>String(s||"").toLowerCase().replace(/[^a-z0-9' ]+/g," ").replace(/\s+/g," ").trim();
+const nkey=s=>String(s||"").trim().toLowerCase();
+
+const S=Object.assign({names:"",mode:"tv",target:30,timer:0,voice:true,sound:true},ls.get("wo-set",{}));
+let G=ls.get("wo-save",null),screen=G&&G.players?"game":"setup",modal=null,peek=false,FAST=false,tick=null,draft="";
+const used=new Set(ls.get("wo-used",[]));
+const saveSet=()=>ls.set("wo-set",{names:S.names,mode:S.mode,target:S.target,timer:S.timer,voice:S.voice,sound:S.sound});
+const save=()=>{ls.set("wo-save",G);ls.set("wo-used",[...used])};
+
+/* ---------- sound + voice ---------- */
+let AC=null;
+function tone(f,d,type,vol,when){if(!S.sound||FAST)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const t=AC.currentTime+(when||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.1,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+const SFX={tap(){tone(620,.05,"triangle",.05)},quill(){tone(1400,.04,"sawtooth",.02);tone(1700,.05,"sawtooth",.02,.05)},
+ vote(){tone(440,.08,"triangle",.07)},fool(){tone(330,.12,"square",.05);tone(262,.18,"square",.05,.1)},
+ real(){[523,659,784].forEach((f,k)=>tone(f,.2,"triangle",.09,k*.1))},win(){[392,523,659,784,1046].forEach((f,k)=>tone(f,.3,"triangle",.1,k*.13))},bell(){tone(880,.5,"sine",.08);tone(1320,.4,"sine",.04,.02)}};
+function say(text){if(!S.voice||FAST||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=.95;u.pitch=.9;speechSynthesis.speak(u)}catch(e){}}
+function stopSay(){try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
+
+/* ---------- game ---------- */
+function parseNames(){return String(S.names||"").split(/[,\n]/).map(s=>s.trim().slice(0,16)).filter(Boolean)}
+function newGame(){const names=parseNames();
+  if(names.length<2)return"Add at least 2 players.";if(names.length>12)return"Up to 12 players (or play in teams of two).";
+  if(new Set(names.map(nkey)).size!==names.length)return"Every player needs a different name.";
+  G={mode:S.mode,target:+S.target||30,timer:+S.timer||0,players:names.map(n=>({name:n,score:0,ten:false,fooled:0,found:0,best:0})),reader:Math.floor(Math.random()*names.length),round:0,final:false,history:[]};
+  startRound();return null}
+function drawChoices(){let pool=DECK.map((_,i)=>i).filter(i=>!used.has(i));if(pool.length<6){used.clear();pool=DECK.map((_,i)=>i)}shuffle(pool);return pool.slice(0,3)}
+function startRound(){G.round++;G.phase="pick";G.choices=drawChoices();G.card=null;G.entries={};G.list=null;G.votes={};G.res=null;G.wi=0;G.vi=0;G.cover=G.mode==="pass";G.started=0;save()}
+const P=()=>G.players,RD=()=>G.players[G.reader];
+const two=()=>G.players.length===2;
+function writers(){return two()?[RD().name]:P().filter((p,i)=>i!==G.reader).map(p=>p.name)} // 2 players: the Reader writes two fakes
+function voters(){return P().filter((p,i)=>i!==G.reader).map(p=>p.name)}
+function pickCard(id){if(G.phase!=="pick"||!G.choices.includes(+id))return false;G.card=+id;used.add(+id);G.phase=G.mode==="paper"?"paper":"write";G.started=Date.now();G.wi=0;G.cover=G.mode==="pass";save();SFX.bell();
+  const c=DECK[G.card];say(`An old ${c[0]} saying. ${c[1]}`);return true}
+function skipChoices(){if(G.phase!=="pick")return;G.choices.forEach(i=>used.add(i));G.choices=drawChoices();save()}
+function submit(name,text,slot){const t=String(text||"").replace(/\s+/g," ").trim().slice(0,140);if(!t||G.phase!=="write")return"Write an ending first.";
+  const k=nkey(name);if(!writers().some(w=>nkey(w)===k))return"You're the Reader this round.";
+  if(two()){G.entries[k+"#"+(slot||0)]=t}else G.entries[k]=t;SFX.quill();
+  if(allWritten())buildList();save();return""}
+function allWritten(){return two()?Object.keys(G.entries).length>=2:voters().every(n=>nkey(n) in G.entries)&&voters().some(n=>G.entries[nkey(n)])}
+function skipWriter(name){delete G.entries[nkey(name)];G.entries[nkey(name)]=null;if(voters().every(n=>nkey(n) in G.entries))buildList();save()}
+function buildList(){const c=DECK[G.card],realN=norm(c[2]),items=[{text:c[2],real:true,authors:[]}];
+  Object.keys(G.entries).forEach(k=>{const t=G.entries[k];if(!t)return;const who=P().find(p=>nkey(p.name)===k.split("#")[0]).name;
+    if(norm(t)===realN){items[0].authors.push(who);return} // matched the real ending word for word
+    const same=items.find(x=>!x.real&&norm(x.text)===norm(t));if(same){if(!same.authors.includes(who))same.authors.push(who)}else items.push({text:t,real:false,authors:[who]})});
+  shuffle(items);G.list=items;G.phase="vote";G.votes={};G.vi=0;G.cover=false;save();
+  setTimeout(()=>readList(),400)}
+function readList(){if(!G||!G.list)return;const c=DECK[G.card];say(`${c[1]} ... `+G.list.map((x,i)=>`Number ${i+1}. ${c[1]} ${x.text}`).join(" ... "))}
+function vote(name,n){if(G.phase!=="vote")return"Not voting now.";const k=nkey(name);if(!voters().some(v=>nkey(v)===k))return"The Reader doesn't vote.";
+  n=+n;if(!(n>=0&&n<G.list.length))return"Pick one of the endings.";G.votes[k]=n;SFX.vote();
+  if(voters().every(v=>nkey(v) in G.votes))score();save();return""}
+function score(){const L=G.list,gain={},why={};P().forEach(p=>{gain[nkey(p.name)]=0;why[nkey(p.name)]=[]});
+  const realIdx=L.findIndex(x=>x.real);let found=0;
+  Object.keys(G.votes).forEach(k=>{const it=L[G.votes[k]];
+    if(it.real){found++;if(two()){gain[k]+=4;why[k].push("found the real one +4")}else{gain[k]+=2;why[k].push("found the real one +2")};P().find(p=>nkey(p.name)===k).found++;return}
+    it.authors.forEach(a=>{const ak=nkey(a);if(ak===k)return; // voting for your own scores nothing
+      const pts=two()?4:2;gain[ak]+=pts;why[ak].push(`fooled ${P().find(p=>nkey(p.name)===k).name} +${pts}`);P().find(p=>nkey(p.name)===ak).fooled++})});
+  if(!found&&!two()){const rk=nkey(RD().name);gain[rk]+=3;why[rk].push("nobody found the real one +3")}
+  P().forEach(p=>{const k=nkey(p.name),before=p.score;p.score+=gain[k];if(gain[k]>p.best)p.best=gain[k];
+    if(!p.ten&&before<10&&p.score===10){p.ten=true;p.score+=3;gain[k]+=3;why[k].push("landed on 10 +3 bonus")}});
+  const c=DECK[G.card];G.res={gain,why,realIdx,found};G.history.push({o:c[0],a:c[1],b:c[2],reader:RD().name,found});
+  const crossed=P().some(p=>p.score>=G.target);
+  G.phase=G.final?"over":"reveal";if(!G.final&&crossed)G.finalNext=true;
+  stopSay();setTimeout(()=>{found?SFX.real():SFX.fool();if(G.phase==="over")setTimeout(SFX.win,700)},150);save()}
+function nextRound(){if(G.phase!=="reveal")return;G.reader=(G.reader+1)%P().length;if(G.finalNext){G.final=true;G.finalNext=false}startRound()}
+function paperScore(map){ // map: voterName -> "real" | authorName (whose fake they picked)
+  const c=DECK[G.card];G.list=[{text:c[2],real:true,authors:[]}];const idx={};
+  voters().forEach(n=>{if(!idx[nkey(n)]){idx[nkey(n)]=G.list.length;G.list.push({text:"(written on paper)",real:false,authors:[n]})}});
+  G.votes={};Object.keys(map).forEach(v=>{const t=map[v];G.votes[nkey(v)]=t==="real"?0:idx[nkey(t)]});score()}
+
+/* ---------- views ---------- */
+const $=s=>document.querySelector(s);
+function render(){const app=$("#app");const y=window.scrollY;
+  if(screen==="setup"||!G){app.innerHTML=setupView();return}
+  const ta=document.activeElement&&document.activeElement.id==="ending"?document.activeElement.value:null;
+  app.innerHTML=gameView()+overlay();
+  const t=$("#ending");if(t&&ta!=null){t.value=ta;t.focus()}
+  window.scrollTo(0,y);runTimer()}
+function setupView(){const m=S.mode,n=parseNames().length;return`<h1>Wise &amp; Otherwise</h1><div class="sub">Finish the old saying. Fool your friends.</div>
+ <div class="box"><h3>How are you playing?</h3><div class="seg" style="--n:3">
+  <button data-mode="tv" aria-pressed="${m==="tv"}">📺 TV + phones<small>Write on your phone</small></button>
+  <button data-mode="pass" aria-pressed="${m==="pass"}">🤝 One device<small>Pass it around</small></button>
+  <button data-mode="paper" aria-pressed="${m==="paper"}">✒️ Paper<small>App keeps score</small></button></div>
+  <p class="hint">${m==="tv"?"Open this on the TV and tap 📱 Remote; everyone writes and votes on their own phone (Game Night site). No phones? It still works: the TV can take each player's ending privately.":m==="pass"?"Each player types their ending in secret, then the endings are read out and everyone votes.":"Everyone writes on paper like the board game. The app picks sayings, shows the Reader the real ending, and does the scoring."}</p></div>
+ <div class="box"><h3>Players (${n})</h3><textarea id="names" placeholder="Angel, Maria, Leo, Sofia" rows="2">${esc(S.names)}</textarea><p class="hint">Separate names with commas. 3 to 12 is best; with 2 players the Reader writes two fake endings.</p></div>
+ <div class="box"><h3>Game length</h3><div class="seg" style="--n:3">${[[20,"Short"],[30,"Normal"],[40,"Long"]].map(([v,l])=>`<button data-target="${v}" aria-pressed="${+S.target===v}">${l}<small>first to ${v}</small></button>`).join("")}</div>
+  <div class="lbl">Writing timer</div><div class="seg" style="--n:4">${[[0,"Off"],[60,"1 min"],[90,"1½ min"],[120,"2 min"]].map(([v,l])=>`<button data-timer="${v}" aria-pressed="${+S.timer===v}">${l}</button>`).join("")}</div>
+  <div class="row" style="margin-top:12px"><button class="btn sm" data-act="voice">${S.voice?"🗣️ Narrator on":"🤐 Narrator off"}</button><button class="btn sm" data-act="sound">${S.sound?"🔊 Sound on":"🔇 Sound off"}</button></div></div>
+ <button class="btn go block" data-act="start">Begin</button><p class="err" id="err"></p>
+ <button class="btn block" data-act="rules" style="margin-top:10px">📜 How to play</button><p class="hint" style="text-align:center">${DECK.length} real sayings from around the world.</p>`}
+function scores(){const max=Math.max(G.target,...P().map(p=>p.score));return`<div class="sc">${P().map((p,i)=>`<div class="scp ${i===G.reader?"rd":""}"><span>${i===G.reader?"📜":""}</span><div style="flex:1;min-width:0"><b style="display:block">${esc(p.name)}</b><div class="bar"><i style="width:${Math.min(100,p.score/max*100)}%"></i></div></div><span class="v">${p.score}</span></div>`).join("")}</div>`}
+function cardView(showEnd){const c=DECK[G.card];return`<div class="card pop"><div class="orig">An old ${esc(c[0])} saying</div><div class="say">${esc(c[1])} <i>…</i></div>${showEnd?`<div class="end">${esc(c[2])}</div>`:""}</div>`}
+function gameView(){let h=`<div class="top"><span class="t">Wise &amp; Otherwise</span><span class="hint" style="margin:0">${G.final?"🏁 Final":"Rd "+G.round} · to ${G.target}</span><span class="sp"></span><button class="ib" data-act="rules">📜</button><button class="ib" data-act="sound">${S.sound?"🔊":"🔇"}</button><button class="ib" data-act="menu">☰</button></div>`;
+  h+=scores();const rd=RD().name,ph=G.phase;
+  if(ph==="pick"){h+=`<div class="box"><h3>📜 ${esc(rd)} is the Reader</h3><p class="hint" style="margin:0">${esc(rd)}, pick a saying you don't already know.${G.mode==="tv"?" (You can pick on your phone too.)":""}</p></div>`;
+    h+=G.choices.map(i=>`<button class="pick" data-pick="${i}"><div class="orig">An old ${esc(DECK[i][0])} saying</div><div class="say">${esc(DECK[i][1])} …</div></button>`).join("")+`<button class="btn block" data-act="skip">I know these. Show me others</button>`}
+  else if(ph==="write"){h+=cardView(false);const W=writers(),done=two()?Object.keys(G.entries).length:W.filter(n=>G.entries[nkey(n)]!==undefined).length;
+    h+=`<div class="box"><h3>✍️ ${two()?`${esc(rd)} writes two fake endings`:"Everyone writes an ending"}</h3>`;
+    if(G.timer)h+=`<div class="timer" id="timer"></div>`;
+    if(!two())h+=`<div class="status">${W.map(n=>`<span class="${G.entries[nkey(n)]!==undefined?"ok":""}">${G.entries[nkey(n)]!==undefined?"✓":"…"} ${esc(n)}</span>`).join("")}</div>`;
+    else h+=`<p class="hint">${done}/2 written. ${esc(P()[1-G.reader].name)}, look away!</p>`;
+    h+=`<p class="hint">Make it sound old and wise. ${esc(rd)} ${two()?"knows":"will mix in"} the real ending.</p></div>`;
+    if(G.mode==="tv"){const next=W.find(n=>G.entries[nkey(n)]===undefined);if(two()||next)h+=writeBox(two()?rd:next,true)}
+    else{const next=two()?rd:W.find(n=>G.entries[nkey(n)]===undefined);if(next)h+=writeBox(next,false)}}
+  else if(ph==="paper"){h+=cardView(peek);h+=`<div class="box"><h3>✒️ Write it on paper</h3><p class="hint" style="margin:0">Everyone copies the beginning and writes an ending with their name. ${esc(rd)}, write the real ending too, shuffle, number them and read them out.</p>
+    <button class="btn block" data-act="peekreal" style="margin-top:10px">${peek?"🙈 Hide the real ending":`🔍 ${esc(rd)}: show me the real ending`}</button></div>`+paperVotes()}
+  else if(ph==="vote"){h+=`<div class="box"><div class="row"><h3 style="margin:0">🗳️ Which ending is real?</h3><span class="sp"></span><button class="btn sm" data-act="readall">🗣️ Read them</button></div>`;
+    h+=`<div class="status">${voters().map(n=>`<span class="${nkey(n) in G.votes?"ok":""}">${nkey(n) in G.votes?"✓":"…"} ${esc(n)}</span>`).join("")}</div></div>`;
+    const c=DECK[G.card],cur=G.mode==="pass"?voters().find(v=>!(nkey(v) in G.votes)):null;
+    h+=`<div class="card" style="padding:14px 18px"><div class="orig">An old ${esc(c[0])} saying</div><div class="say" style="font-size:24px">${esc(c[1])} …</div></div>`;
+    if(cur)h+=`<p class="hint" style="text-align:center;font-size:17px">👉 <b style="color:var(--gold)">${esc(cur)}</b>, which one is real? (Say it out loud, then tap.)</p>`;
+    h+=G.list.map((x,i)=>`<button class="ent" ${cur?`data-vote="${i}"`:"disabled"} style="opacity:1"><span class="n">${i+1}</span><span class="tx">… ${esc(x.text)}</span></button>`).join("");
+    if(G.mode==="tv"){const left=voters().filter(v=>!(nkey(v) in G.votes));if(left.length)h+=`<details class="box"><summary class="hint">Someone has no phone? Vote for them here</summary>${left.map(v=>`<div class="lbl">${esc(v)}</div><div class="row">${G.list.map((x,i)=>`<button class="btn sm" data-vfor="${esc(v)}" data-n="${i}">${i+1}</button>`).join("")}</div>`).join("")}</details>`}}
+  else if(ph==="reveal"||ph==="over")h+=revealView();
+  return h}
+function writeBox(name,tv){const slot=two()?Object.keys(G.entries).length:0;
+  if(G.cover&&!tv)return"";if(tv&&!peek)return`<button class="btn block" data-act="peek" style="margin-bottom:12px">✍️ ${esc(name)} has no phone: write here</button>`;
+  return`<div class="box"><h3>${esc(name)}${two()?` · fake #${slot+1}`:""}</h3><textarea id="ending" maxlength="140" placeholder="…and finish the saying">${esc(draft)}</textarea>
+   <div class="row" style="margin-top:10px"><span class="hint" style="margin:0">Only ${esc(name)} should look.</span><span class="sp"></span><button class="btn go" data-act="submit" data-who="${esc(name)}" data-slot="${slot}">Seal it ✒️</button></div></div>`}
+function paperVotes(){const V=voters(),opts=[["real","✅ The real one"]].concat(V.map(n=>[n,`${n}'s ending`]));G.pv=G.pv||{};
+  return`<div class="box"><h3>Who voted for what?</h3>${V.map(v=>`<div class="lbl">${esc(v)} voted for</div><div class="row">${opts.map(([k,l])=>`<button class="btn sm" data-pv="${esc(v)}" data-k="${esc(k)}" style="${G.pv[v]===k?"border-color:var(--gold);color:var(--gold)":""}">${esc(l)}</button>`).join("")}</div>`).join("")}
+   <button class="btn go block" data-act="paperscore" style="margin-top:12px" ${V.every(v=>G.pv[v])?"":"disabled"}>Score the round</button></div>`}
+function revealView(){const c=DECK[G.card],R=G.res;let h=cardView(true);
+  h+=G.list.map((x,i)=>{const vs=Object.keys(G.votes).filter(k=>G.votes[k]===i).map(k=>P().find(p=>nkey(p.name)===k).name);
+    return`<div class="ent ${x.real?"real":""} pop" style="animation-delay:${i*.08}s"><span class="n">${x.real?"✓":i+1}</span><div style="flex:1"><div class="tx">… ${esc(x.text)}</div>
+     <div class="who">${x.real?`<b>The real ending</b>${x.authors.length?` (also guessed word for word by ${esc(x.authors.join(", "))}!)`:""}`:`Written by <b>${esc(x.authors.join(" & "))}</b>`}${vs.length?` · votes: ${esc(vs.join(", "))}`:" · no votes"}</div></div></div>`}).join("");
+  h+=`<div class="box"><h3>This round</h3>${P().map(p=>{const k=nkey(p.name);return`<div class="row" style="padding:4px 0"><b style="flex:1">${esc(p.name)}</b><span class="hint" style="margin:0">${esc(R.why[k].join(", ")||"–")}</span><span class="pts">+${R.gain[k]}</span></div>`}).join("")}
+   ${!R.found&&!two()?`<p class="hint">Nobody found the real ending, so ${esc(RD().name)} the Reader gets 3.</p>`:""}</div>`;
+  if(G.phase==="reveal")h+=`${G.finalNext?`<div class="box" style="border-color:var(--gold)"><h3>🏁 Someone crossed ${G.target}!</h3><p class="hint" style="margin:0">One final round, then most points wins.</p></div>`:""}<button class="btn go block" data-act="next">Next round · ${esc(P()[(G.reader+1)%P().length].name)} reads</button>`;
+  else h+=overView();return h}
+function overView(){const top=Math.max(...P().map(p=>p.score)),win=P().filter(p=>p.score===top);
+  const by=(f)=>{const m=Math.max(...P().map(f));return m>0?P().filter(p=>f(p)===m).map(p=>p.name).join(" & ")+` (${m})`:"nobody"};
+  return`<div class="box" style="border-color:var(--gold);text-align:center"><div style="font-size:52px">🏆</div><h3 style="font-size:32px">${esc(win.map(p=>p.name).join(" & "))} ${win.length>1?"share the win":"wins"}!</h3><p class="hint">${top} points</p></div>
+   <div class="award"><span class="e">🦊</span><div><b>Silver tongue</b><br>${esc(by(p=>p.fooled))} votes fooled</div></div>
+   <div class="award"><span class="e">🦉</span><div><b>Old soul</b><br>${esc(by(p=>p.found))} real endings found</div></div>
+   <div class="award"><span class="e">💥</span><div><b>Big round</b><br>${esc(by(p=>p.best))} points in one round</div></div>
+   <details class="box"><summary class="hint">All the sayings from this game</summary>${G.history.map(x=>`<p style="margin:8px 0"><span class="hint">${esc(x.o)}:</span> ${esc(x.a)} <i>${esc(x.b)}</i></p>`).join("")}</details>
+   <button class="btn go block" data-act="again">Play again</button><button class="btn block" data-act="home" style="margin-top:8px">New players</button>`}
+function overlay(){let h="";
+  if(G.mode==="pass"&&G.cover&&G.phase==="write"){const next=two()?RD().name:writers().find(n=>G.entries[nkey(n)]===undefined);
+    if(next)h+=`<div class="cover"><div class="in"><div style="font-size:52px">✒️</div><div class="big">${esc(next)}'s turn to write</div><p class="hint">Hand the device to ${esc(next)}. Everyone else, no peeking.</p><button class="btn go block" data-act="uncover">I'm ${esc(next)}</button></div></div>`}
+  if(modal==="rules")h+=rulesView();
+  if(modal==="menu")h+=`<div class="modal-bg" data-act="close"></div><div class="modal"><h2>Menu</h2><button class="btn block" data-act="rules">📜 How to play</button><div style="height:8px"></div>
+   <button class="btn block" data-act="voice">${S.voice?"🤐 Narrator off":"🗣️ Narrator on"}</button><div style="height:8px"></div>
+   ${G.phase==="write"&&!two()?`<p class="hint">Someone left? Skip their ending this round:</p>${writers().filter(n=>G.entries[nkey(n)]===undefined).map(n=>`<button class="btn sm" data-skipw="${esc(n)}">Skip ${esc(n)}</button>`).join(" ")}<div style="height:8px"></div>`:""}
+   <button class="btn block" data-act="redo">🔁 New saying for this round</button><div style="height:8px"></div>
+   <button class="btn block" data-act="home">🚪 End game</button><div style="height:8px"></div><button class="btn go block" data-act="close">Back to the game</button></div>`;
+  return h}
+function rulesView(){return`<div class="modal-bg" data-act="close"></div><div class="modal"><h2>How to play</h2>
+  <p>Every card is a real old saying from somewhere in the world. You only hear the beginning. Make up an ending good enough to fool everyone.</p>
+  <h4>Each round</h4><ul><li><b>The Reader</b> picks a saying (skip any you already know) and reads its country and beginning out loud.</li>
+  <li><b>Everyone else</b> secretly writes an ending.</li><li>The real ending gets mixed in, and all of them are read out, numbered.</li>
+  <li>Everyone but the Reader <b>votes</b> for the one they think is real. You can vote for your own to throw people off, but it scores nothing.</li></ul>
+  <h4>Scoring</h4><ul><li>+2 for each vote your made-up ending gets.</li><li>+2 for voting for the real ending.</li><li>+3 to the Reader if nobody finds the real one.</li><li>Land exactly on 10: +3 bonus (once).</li>
+  <li>Wrote the real ending word for word? Anyone who votes for it scores as if they found the real one. Two identical fakes share the votes.</li></ul>
+  <h4>Winning</h4><ul><li>When someone crosses the finish (20, 30 or 40), play one final round. Most points wins; ties share the win.</li><li>The Reader moves to the left each round.</li></ul>
+  <h4>Two players</h4><ul><li>The Reader writes two fake endings. The other player picks the real one out of three: right, they get 4; fooled, the Reader gets 4.</li></ul>
+  <h4>Tips</h4><ul><li>Old sayings use farm animals, weather, bread and kings, not phones.</li><li>Real endings are often stranger than you'd think.</li></ul>
+  <button class="btn go block" data-act="close" style="margin-top:12px">Got it</button></div>`}
+let tt=null;function toast(t){const e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,2600)}
+function runTimer(){clearInterval(tick);const el=$("#timer");if(!el||!G||G.phase!=="write"||!G.timer)return;
+  const f=()=>{const left=Math.max(0,Math.ceil(G.timer-(Date.now()-G.started)/1000));el.textContent=left?`⏳ ${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}`:"⏰ Time's up! Finish your sentence.";el.classList.toggle("low",left<=10);if(!left){clearInterval(tick);if(!G.rang){G.rang=true;SFX.bell()}}};f();tick=setInterval(f,500)}
+
+/* ---------- input ---------- */
+document.addEventListener("input",e=>{if(e.target.id==="names"){S.names=e.target.value;saveSet()}if(e.target.id==="ending")draft=e.target.value});
+document.addEventListener("click",e=>{const b=e.target.closest("button,[data-act]");if(!b||b.disabled)return;const d=b.dataset;
+  if(d.mode){S.mode=d.mode;saveSet();SFX.tap();render();return}
+  if(d.target){S.target=+d.target;saveSet();SFX.tap();render();return}
+  if(d.timer!=null&&!d.act){S.timer=+d.timer;saveSet();SFX.tap();render();return}
+  if(d.pick!=null){pickCard(d.pick);render();return}
+  if(d.vote!=null){const cur=voters().find(v=>!(nkey(v) in G.votes));if(cur){vote(cur,d.vote);render()}return}
+  if(d.vfor){vote(d.vfor,d.n);render();return}
+  if(d.pv){G.pv=G.pv||{};G.pv[d.pv]=d.k;save();render();return}
+  if(d.skipw){skipWriter(d.skipw);modal=null;render();return}
+  const a=d.act;if(!a)return;
+  if(a==="start"){saveSet();const err=newGame();if(err){$("#err").textContent=err;return}screen="game";render()}
+  else if(a==="voice"){S.voice=!S.voice;saveSet();if(!S.voice)stopSay();render()}
+  else if(a==="sound"){S.sound=!S.sound;saveSet();render()}
+  else if(a==="rules"){modal="rules";render()}else if(a==="menu"){modal="menu";render()}else if(a==="close"){modal=null;render()}
+  else if(a==="skip"){skipChoices();render()}
+  else if(a==="uncover"){G.cover=false;draft="";save();render()}
+  else if(a==="peek"){peek=true;draft="";render()}
+  else if(a==="peekreal"){peek=!peek;render()}
+  else if(a==="submit"){const t=$("#ending");const err=submit(d.who,t?t.value:"",+d.slot);if(err){toast(err);return}draft="";peek=false;if(G.mode==="pass"&&G.phase==="write")G.cover=true;save();render()}
+  else if(a==="readall")readList();
+  else if(a==="paperscore"){const m={};voters().forEach(v=>m[v]=G.pv[v]);G.pv={};peek=false;paperScore(m);render()}
+  else if(a==="next"){nextRound();peek=false;render();window.scrollTo(0,0)}
+  else if(a==="redo"){modal=null;G.round--;startRound();render()}
+  else if(a==="again"){P().forEach(p=>{p.score=0;p.ten=false;p.fooled=0;p.found=0;p.best=0});G.round=0;G.final=false;G.finalNext=false;G.history=[];startRound();render();window.scrollTo(0,0)}
+  else if(a==="home"){stopSay();G=null;ls.set("wo-save",null);screen="setup";modal=null;render()}
+});
+
+/* ---------- phone remote (Game Night site) ---------- */
+function remoteSnap(){if(!G||screen!=="game")return{screen:"menu",who:"Waiting for a game to start on the TV"};const c=G.card!=null?DECK[G.card]:null,ph=G.phase;
+  const o={screen:"game",phase:ph,round:G.round,final:G.final,target:G.target,reader:RD().name,two:two(),
+   players:P().map((p,i)=>({name:p.name,score:p.score,reader:i===G.reader})),
+   card:c?{o:c[0],a:c[1]}:null,list:ph==="vote"?G.list.map(x=>x.text):null,
+   written:ph==="write"?writers().filter(n=>G.entries[nkey(n)]!==undefined):[],voted:ph==="vote"?voters().filter(v=>nkey(v) in G.votes):[],
+   who:ph==="pick"?`📜 ${RD().name} is picking a saying`:ph==="write"?"✍️ Write an ending":ph==="vote"?"🗳️ Which one is real?":ph==="over"?"🏆 Game over":"📜 The real ending"};
+  if(ph==="reveal"||ph==="over")o.reveal={real:c[2],items:G.list.map(x=>({text:x.text,real:x.real,by:x.authors,votes:Object.keys(G.votes).filter(k=>G.votes[k]===G.list.indexOf(x)).length})),gain:P().map(p=>({name:p.name,pts:G.res.gain[nkey(p.name)]}))};
+  o.priv={};P().forEach((p,i)=>{const k=nkey(p.name),me={name:p.name};
+    if(ph==="pick"&&i===G.reader)me.choices=G.choices.map(id=>({id,o:DECK[id][0],a:DECK[id][1]}));
+    if(ph==="write"&&writers().some(w=>nkey(w)===k)){me.write=true;me.slot=two()?Object.keys(G.entries).length:0;me.done=two()?Object.keys(G.entries).length>=2:G.entries[k]!==undefined}
+    if((ph==="write"||ph==="vote")&&i===G.reader&&c)me.real=c[2];
+    if(ph==="vote"&&i!==G.reader){me.vote=true;me.my=k in G.votes?G.votes[k]:null}
+    me.act=!!(me.choices||(me.write&&!me.done)||(me.vote&&me.my==null));o.priv[k]=me});
+  return o}
+function remoteAct(op,v,actor){if(!G)return false;v=v||{};const p=P().find(q=>nkey(q.name)===nkey(actor));if(!p)return false;let r="";
+  if(op==="pick"){if(p!==RD())return false;r=pickCard(v.id)?"":"x"}
+  else if(op==="skip"){if(p!==RD())return false;skipChoices()}
+  else if(op==="write"){r=submit(p.name,v.text,+v.slot||0)}
+  else if(op==="vote"){r=vote(p.name,v.n)}
+  else return false;render();return r?r:true}
+function remoteStart(names){S.mode="tv";S.names=names.join(", ");saveSet();const err=newGame();if(err)return err;screen="game";render();return null}
+
+window.__wo={get G(){return G},get S(){return S},get screen(){return screen},DECK,newGame,pickCard,submit,vote,score,nextRound,paperScore,voters,writers,remoteSnap,remoteAct,remoteStart,render,set fast(v){FAST=v}};
+render();
+}
+</script>
+<script>(function(){if(/github\.io$/.test(location.hostname)||/[?&]peerhost=/.test(location.search)){var s=document.createElement("script");s.src="../remote/gn-remote.js";document.head.appendChild(s)}})()</script>
+</body>
+</html>
