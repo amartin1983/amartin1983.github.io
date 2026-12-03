@@ -88,6 +88,10 @@ select{padding:12px;border-radius:12px;border:2px solid rgba(255,255,255,.18);ba
 .pwq{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;padding:5px;border-radius:10px;background:#e9dcc0;aspect-ratio:1;margin:8px 0}
 .pwq button{border:0;padding:0;border-radius:2px;background:#f6ecd6;min-width:0}.pwq button.f{background:#7a8aa3}.pwq button.g{background:var(--gc);outline:2px solid #fff}.pwq button.x{background:#ff7a6b}
 .pwch{display:inline-flex;flex-direction:column;align-items:center;gap:4px;margin:4px;padding:8px;border-radius:12px;border:2px solid rgba(255,255,255,.2);background:rgba(0,0,0,.25);color:var(--cream);vertical-align:top}.pwch.on{border-color:#f6c945}
+.stg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin:6px 0}.stg div{background:rgba(0,0,0,.3);border-radius:10px;padding:6px}.stg b{display:block;font-size:20px}
+.stap{display:flex;gap:3px;margin:6px 0}.stap span{flex:1;min-height:34px;border-radius:6px;background:rgba(0,0,0,.3);display:grid;place-items:center;font-size:12px}.stap span.cur{outline:2px solid #ffcc3d}
+.stdice{display:flex;gap:10px;justify-content:center;margin:10px 0}.stdice button{width:58px;height:58px;border-radius:12px;border:0;font:900 30px system-ui;color:#fff}.stdice .P{background:linear-gradient(180deg,#5aa0ff,#2a6fe0)}.stdice .C{background:linear-gradient(180deg,#ffa050,#e06a10)}.stdice .u{opacity:.2}.stdice .on{outline:3px solid #ffcc3d;outline-offset:3px}
+.stop{display:grid;grid-template-columns:1fr 1fr;gap:6px}.stop button{padding:10px 6px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.3);color:var(--cream);font-weight:800;font-size:14px}
 .lrow{display:flex;align-items:center;gap:8px;padding:7px 2px;border-top:1px solid rgba(255,255,255,.08)}.lrow b{flex:1}
 .small{font-size:13px;color:var(--muted);font-weight:700}
 .me{background:rgba(244,194,74,.16);border:1px solid var(--gold);border-radius:999px;padding:5px 11px;font-weight:800;font-size:13px}
@@ -286,6 +290,29 @@ function f7Widgets(){let h="";const P=S.players||[],meN=S.me&&S.me.name?S.me.nam
     <div class="f7c">${p.nums.map(v=>`<i>${v}</i>`).join("")}${p.mods.map(v=>`<i class="m">+${v}</i>`).join("")}${p.x2?`<i class="x">×2</i>`:""}${p.sc?`<i class="s">🛡</i>`:""}${p.nums.length||p.mods.length?`<span class="rp">${p.st==="bust"?"0":"= "+p.pts}</span>`:""}</div></div>`}).join("")}</div>`;
   return h}
 
+// Sky Team
+let stAs=store.get("gnr_st_as",""),stProxy="",stSel=null,stRr=[];
+const ST_L={axisP:"⚖️ Axis",axisC:"⚖️ Axis",engP:"🔥 Engines",engC:"🔥 Engines",radioP:"📻 Radio",radioC1:"📻 Radio",radioC2:"📻 Radio 2",gear0:"🛞 Gear 1·2",gear1:"🛞 Gear 3·4",gear2:"🛞 Gear 5·6",brake0:"🛑 Brake 2",brake1:"🛑 Brake 4",brake2:"🛑 Brake 6",flap0:"🪽 Flaps 1·2",flap1:"🪽 Flaps 2·3",flap2:"🪽 Flaps 4·5",flap3:"🪽 Flaps 5·6",conc0:"☕ Coffee",conc1:"☕ Coffee",conc2:"☕ Coffee"};
+function stWidgets(){const lob=S.mode==="lobby",N=S.names||{};let h=`<div class="box"><div class="stg"><div>Altitude<b>${S.alt}</b>Round ${S.round}/7</div><div>Axis<b>${S.axis>0?"→"+S.axis:S.axis<0?S.axis+"←":"level"}</b>✕ at 3</div><div>${S.final?"Brakes "+S.brake:"Speed"}<b>${S.speed==null?"--":S.speed}</b>☕${S.coffee} 🎲${S.rerolls}</div></div>
+  <div class="stap">${(S.planes||[]).map((n,k)=>`<span class="${k===S.pos?"cur":""}">${k===S.pos?"🛩️":""}${"✈".repeat(n)}${k===S.A?"🛬":""}</span>`).join("")}</div>
+  <p class="hint">Gear ${(S.gear||[]).filter(Boolean).length}/3 · Flaps ${S.flaps}/4 · Brakes ${S.brakes}/3 · move 1 at ${Math.ceil(S.blue)}+, 2 at ${Math.ceil(S.orange)}+</p>${S.log?`<p class="hint">${esc(S.log)}</p>`:""}</div>`;
+  if(S.over)return h+`<div class="box"><h3>${S.over.win?"🛬 Touchdown!":"💥 Crash"}</h3><p class="hint">${esc(S.over.why)}</p></div>`;
+  if(S.phase==="talk")return h+`<div class="box"><h3>🗣️ Talk strategy now</h3><p class="hint">No dice numbers. When you're ready, roll and go silent.</p><button class="btn" data-st="go" data-j="{}">🤫 Roll the dice</button></div>`;
+  if(stProxy){const o=(S.proxy||[]).find(x=>x.name===stProxy);if(!o)stProxy="";else return h+stTurn(o,o.name)+`<button class="btn ghost" data-stproxy="">Done, back to ${esc(S.myName||"me")}</button>`}
+  let me=lob?S.mine:null;
+  if(!lob){const pv=S.priv||{};me=stAs?pv[stAs.toLowerCase()]:null;h+=`<div class="box"><h3>${me?"Flying as":"Who are you? Tap your name"}</h3>${["P","C"].map(w=>N[w]).filter(Boolean).map(n=>`<button class="cb ${me&&n===me.name?"on":""}" data-stas="${esc(n)}">${esc(n)}</button>`).join("")}</div>`}
+  if(me)h+=stTurn(me,lob?"":me.name);
+  if(lob&&S.isHost&&(S.proxy||[]).length)h+=`<div class="box">${S.proxy.map(o=>`<button class="cb" data-stproxy="${esc(o.name)}">🤝 Play ${esc(o.name)}'s die on your phone</button>`).join("")}</div>`;
+  return h}
+function stTurn(me,as){const a=as?` data-as="${esc(as)}"`:"",w=me.seat;let h=`<div class="box"><h3>${w==="P"?"🔵 Pilot":"🟠 Co-pilot"} · your dice (secret)</h3>`;
+  if(me.reroll){h+=`<p class="hint">Tap the dice to reroll.</p><div class="stdice">${me.dice.map((v,k)=>`<button class="${w} ${me.used[k]?"u":""} ${stRr.includes(k)?"on":""}" ${me.used[k]?"disabled":`data-strr="${k}"`}>${v}</button>`).join("")}</div><button class="btn" data-st="rr" data-j="${esc(JSON.stringify({idx:stRr}))}"${a}>🎲 Reroll ${stRr.length}</button></div>`;return h}
+  h+=`<div class="stdice">${me.dice.map((v,k)=>`<button class="${w} ${me.used[k]?"u":""} ${stSel===k?"on":""}" ${me.used[k]||!me.turn?"disabled":`data-stsel="${k}"`}>${v}</button>`).join("")}</div>`;
+  if(!me.turn)return h+`<div class="wait">⏳ ${esc(S.who||"Waiting")}</div></div>`;
+  if(!me.opts.length){const k=me.used.indexOf(0);return h+`<p class="hint">No space fits your dice.</p><button class="btn" data-st="discard" data-j='{"k":${k}}'${a}>Set a die aside</button></div>`}
+  if(stSel==null)h+=`<p class="hint">Your turn. Tap a die.</p>`;
+  else{const seen=new Set(),o=me.opts.filter(x=>{if(x.k!==stSel)return false;const id=(ST_L[x.s]||x.s)+x.d;if(seen.has(id))return false;seen.add(id);return true});h+=o.length?`<div class="stop">${o.map(x=>`<button data-st="place" data-j="${esc(JSON.stringify({k:x.k,s:x.s,d:x.d}))}"${a}>${ST_L[x.s]||x.s}${x.d?` <small>(☕${x.d>0?"+":""}${x.d} → ${x.v})</small>`:""}</button>`).join("")}</div>`:`<p class="hint">That die fits nowhere. Pick another.</p>`}
+  if(S.rerolls)h+=`<button class="btn ghost" data-st="reroll" data-j="{}"${a}>🎲 Use a reroll (both of you)</button>`;
+  return h+`</div>`}
 // Hive
 let hvAs=store.get("gnr_hv_as",""),hvSel=null,hvProxy="";
 const HVT={Q:["🐝","#f2b705"],B:["🪲","#9b6bea"],S:["🕷️","#c0703a"],G:["🦗","#45b84f"],A:["🐜","#3a8cf0"],M:["🦟","#9aa3ad"],L:["🐞","#e8463e"],P:["","#7fb6c4"]};
@@ -631,7 +658,7 @@ function render(){
   if(s.who)h+=`<div class="who">${esc(s.who)}</div>`;
   if(s.hint&&s.canAct!==false)h+=`<p class="hint">${esc(s.hint)}</p>`;
   if(s.wait&&(s.canAct===false||(s.canTap===false&&s.canClue===false)))h+=`<div class="wait">⏳ ${esc(s.wait)}</div>`;
-  if(s.screen==="game"||s.screen==="reader"){try{h+=s.g==="hive"?hvWidgets():s.g==="patchwork"?pwWidgets():s.g==="als"?alWidgets():s.g==="wise"?woWidgets():s.g==="jaipur"?jpWidgets():s.g==="coup"?coWidgets():s.g==="deception"?dcWidgets():s.g==="avalon"?avWidgets():s.g==="pe"?peWidgets():s.g==="flip7"?f7Widgets():s.g==="wits"?wwWidgets():s.g==="wavelength"?wlWidgets():s.g==="hues"?hcWidgets():s.g==="codenames"?cnWidgets():s.g==="popcorn"?ppWidgets():""}catch(e){h+=`<p class="err">Couldn't show this screen.</p>`}}
+  if(s.screen==="game"||s.screen==="reader"){try{h+=s.g==="skyteam"?stWidgets():s.g==="hive"?hvWidgets():s.g==="patchwork"?pwWidgets():s.g==="als"?alWidgets():s.g==="wise"?woWidgets():s.g==="jaipur"?jpWidgets():s.g==="coup"?coWidgets():s.g==="deception"?dcWidgets():s.g==="avalon"?avWidgets():s.g==="pe"?peWidgets():s.g==="flip7"?f7Widgets():s.g==="wits"?wwWidgets():s.g==="wavelength"?wlWidgets():s.g==="hues"?hcWidgets():s.g==="codenames"?cnWidgets():s.g==="popcorn"?ppWidgets():""}catch(e){h+=`<p class="err">Couldn't show this screen.</p>`}}
   else if(!s.buttons||!s.buttons.length)h+=`<p class="hint">Waiting for the TV...</p>`;
   const setupPhase=s.screen==="menu"||(s.g==="popcorn"&&!["reader","pass","result","solo"].includes(s.screen));
   if(setupPhase&&!s.isHost&&s.hostName)h+=`<div class="wait">⏳ 👑 ${esc(s.hostName)} is setting up the game</div>`;
@@ -686,6 +713,11 @@ app.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return
   if(t.dataset.cell){const[r,c]=t.dataset.cell.split(",").map(Number);localSel={r,c};send({t:"cell",r,c});buzz();render();return}
   if(t.dataset.tap!=null){send({t:"tap",i:+t.dataset.tap});buzz();return}
   if(t.dataset.side){side=t.dataset.side;render();return}
+  if(t.dataset.stas!=null){stAs=t.dataset.stas;store.set("gnr_st_as",stAs);stSel=null;buzz();render();return}
+  if(t.dataset.stproxy!=null){stProxy=t.dataset.stproxy;stSel=null;stRr=[];buzz();window.scrollTo(0,0);render();return}
+  if(t.dataset.stsel!=null){const k=+t.dataset.stsel;stSel=stSel===k?null:k;buzz();render();return}
+  if(t.dataset.strr!=null){const k=+t.dataset.strr,j=stRr.indexOf(k);j>=0?stRr.splice(j,1):stRr.push(k);buzz();render();return}
+  if(t.dataset.st){let v=null;try{v=t.dataset.j?JSON.parse(t.dataset.j):null}catch(e){}const m={t:"st",op:t.dataset.st,v};if(t.dataset.as)m.as=t.dataset.as;else if(S&&S.mode!=="lobby")m.as=stAs;stSel=null;stRr=[];send(m);buzz();render();return}
   if(t.dataset.pwas!=null){pwAs=t.dataset.pwas;store.set("gnr_pw_as",pwAs);pwSel=null;buzz();render();return}
   if(t.dataset.pwproxy!=null){pwProxy=t.dataset.pwproxy;pwSel=null;buzz();window.scrollTo(0,0);render();return}
   if(t.dataset.pwsel!=null){const id=+t.dataset.pwsel;pwSel=pwSel&&pwSel.pid===id?null:{pid:id,r:0,f:0,x:null,y:null};buzz();render();return}

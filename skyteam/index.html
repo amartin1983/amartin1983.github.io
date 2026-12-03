@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sky Team">
+<meta name="theme-color" content="#0f1a24">
+<title>Sky Team</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Nunito:wght@600;700;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+/* Sky Team: a cockpit at dusk. Dark instrument panel, amber-green displays, pilot blue on the left, co-pilot orange on the right.
+   Dark only: it's an instrument panel. */
+:root{--bg1:#16283a;--bg2:#0a1118;--panel:#1a2633;--panel2:#22303f;--line:#34475c;--cream:#eef4f8;--muted:#a9b8c6;--faint:#6f8396;
+ --pil:#3d8bff;--cop:#ff8a2a;--ok:#4ee38a;--warn:#ffcc3d;--bad:#ff5a52;--lcd:#9cff9c;
+ --display:"Barlow Condensed","Arial Narrow",sans-serif;--body:"Nunito",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;--mono:"Share Tech Mono",ui-monospace,monospace;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+html{background:var(--bg2)}
+body{margin:0;min-height:100vh;color:var(--cream);font:16px/1.45 var(--body);overflow-x:hidden;background:radial-gradient(ellipse at 50% -20%,rgba(255,160,90,.25),transparent 55%),linear-gradient(180deg,var(--bg1),var(--bg2) 70%);background-attachment:fixed}
+button{font:inherit;color:inherit;cursor:pointer}button:disabled{cursor:not-allowed;opacity:.4}
+#app{max-width:900px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+h1{font:800 52px/1 var(--display);text-align:center;margin:10px 0 2px;letter-spacing:.04em;text-transform:uppercase}
+h1 .p{color:var(--pil)}h1 .c{color:var(--cop)}
+.sub{text-align:center;color:var(--muted);font-weight:800;margin-bottom:14px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}
+.box h3{margin:0 0 8px;font:700 21px/1.1 var(--display);letter-spacing:.03em;text-transform:uppercase}
+.lbl{font-size:13px;font-weight:800;color:var(--muted);margin:10px 0 6px}
+input[type=text]{width:100%;background:#0d151d;border:1px solid var(--line);border-radius:10px;padding:11px;color:var(--cream);font:700 17px var(--body)}
+.seg{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:8px}
+.seg button{border:1.5px solid var(--line);background:#111b25;border-radius:12px;padding:10px 6px;font-weight:800;font-size:14px;line-height:1.2}
+.seg button small{display:block;font-weight:700;font-size:11.5px;color:var(--muted);margin-top:3px}
+.seg button[aria-pressed=true]{border-color:var(--warn);color:var(--warn);background:rgba(255,204,61,.1)}
+.btn{border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-weight:900;font-size:16px;background:var(--panel2)}
+.btn.go{background:linear-gradient(180deg,#ffd86b,var(--warn));color:#2a1d00;border:0;box-shadow:0 4px 0 #9c7a12}
+.btn.block{display:block;width:100%}.btn.sm{padding:8px 11px;font-size:14px;border-radius:10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+.hint{color:var(--muted);font-size:14px;margin:6px 0 0}.err{color:#ff9d8a;font-weight:800;margin:8px 0 0}
+.top{display:flex;align-items:center;gap:8px;margin:0 0 10px}.top .t{font:800 26px/1 var(--display);letter-spacing:.04em;text-transform:uppercase}
+.ib{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:#111b25;display:grid;place-items:center;font-size:18px;padding:0}
+
+/* instruments */
+.inst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 8px}
+.gauge{background:#0b1218;border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;box-shadow:inset 0 0 18px rgba(0,0,0,.6)}
+.gauge .k{font:700 12px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.gauge .v{font:400 28px/1.1 var(--mono);color:var(--lcd);text-shadow:0 0 8px rgba(156,255,156,.45)}
+.gauge .v.bad{color:var(--bad);text-shadow:0 0 8px rgba(255,90,82,.5)}
+.appr{display:flex;gap:4px;align-items:stretch;margin:0 0 8px;overflow-x:auto;padding:2px}
+.ap{flex:1 0 44px;min-height:60px;border-radius:8px;background:#0b1218;border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;position:relative}
+.ap .n{position:absolute;top:2px;left:5px;font:12px var(--mono);color:var(--faint)}
+.ap.cur{border-color:var(--warn);box-shadow:0 0 0 2px var(--warn) inset}
+.ap.past{opacity:.35}
+.ap .pl{font-size:16px;line-height:1}
+.ap.air{background:linear-gradient(180deg,#14301f,#0b1218)}
+.speed{position:relative;height:38px;border-radius:10px;background:#0b1218;border:1px solid var(--line);margin:0 0 8px;display:grid;grid-template-columns:repeat(12,1fr);align-items:center;text-align:center;font:15px var(--mono);color:var(--faint)}
+.speed .mk{position:absolute;top:2px;bottom:2px;width:4px;border-radius:2px;margin-left:-2px}
+.speed .now{color:var(--cream);font-weight:900}
+.axis svg{display:block;margin:0 auto}
+
+/* panel */
+.panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr) minmax(0,1fr);gap:8px}
+.side{border-radius:12px;padding:8px;border:1px solid var(--line);background:var(--panel)}
+.side.P{box-shadow:inset 3px 0 0 var(--pil)}.side.C{box-shadow:inset -3px 0 0 var(--cop)}
+.side h4{margin:0 0 6px;font:700 15px var(--display);letter-spacing:.1em;text-transform:uppercase}
+.side.P h4{color:var(--pil)}.side.C h4{color:var(--cop)}
+.grp{margin:0 0 6px}.grp .k{font:700 11px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 3px;display:flex;justify-content:space-between}
+.slots{display:flex;gap:4px;flex-wrap:wrap}
+.sl{--sc:var(--line);width:40px;height:40px;border-radius:8px;border:2px dashed var(--sc);background:#0d151d;display:grid;place-items:center;font:12px var(--mono);color:var(--faint);padding:0;position:relative}
+.sl.P{--sc:rgba(61,139,255,.6)}.sl.C{--sc:rgba(255,138,42,.6)}.sl.X{--sc:rgba(220,220,220,.5)}
+.sl.on::after{content:"";position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 6px var(--ok)}
+.sl.lit{border-style:solid;border-color:var(--warn);box-shadow:0 0 10px rgba(255,204,61,.5);color:var(--cream);background:#1f2a12}
+.sl.mand{border-style:solid}
+.die{width:40px;height:40px;border-radius:8px;display:grid;place-items:center;font:900 22px var(--body);color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.die.P{background:linear-gradient(180deg,#5aa0ff,#2a6fe0)}.die.C{background:linear-gradient(180deg,#ffa050,#e06a10)}
+.sl .die{width:34px;height:34px;font-size:18px}
+.mid{display:flex;flex-direction:column;gap:6px}
+.tray{display:flex;gap:10px;justify-content:center;margin:10px 0}
+.tray .die{width:56px;height:56px;font-size:30px;border:0;cursor:pointer}
+.tray .die.used{opacity:.2;cursor:default}.tray .die.sel{outline:3px solid var(--warn);outline-offset:3px;transform:translateY(-4px)}
+.tray .die.hid{background:#26323e;color:#26323e}
+.dock{position:sticky;bottom:0;z-index:5;margin:10px -12px 0;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--bg2);border-top:1px solid var(--line);box-shadow:0 -10px 20px rgba(0,0,0,.5)}
+.who{text-align:center;font:700 22px var(--display);letter-spacing:.06em;text-transform:uppercase}
+.who.P{color:var(--pil)}.who.C{color:var(--cop)}
+.cof{display:flex;gap:6px;align-items:center;justify-content:center;font-weight:800;color:var(--muted)}
+.msg{text-align:center;font-weight:800;color:var(--muted);font-size:14px;min-height:20px}
+.cover{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 30%,#1b2a3a,#05090d 75%);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
+.cover .in{max-width:420px;width:100%;display:flex;flex-direction:column;gap:14px;align-items:center}
+.modal-bg{position:fixed;inset:0;z-index:60;background:rgba(3,6,10,.75)}
+.modal{position:fixed;z-index:61;left:50%;top:5vh;transform:translateX(-50%);width:min(calc(100% - 24px),580px);max-height:90vh;overflow:auto;background:#152230;border:1px solid var(--line);border-radius:16px;padding:18px}
+.modal h2{font:800 32px/1.05 var(--display);letter-spacing:.03em;text-transform:uppercase;margin:0 0 8px}.modal h4{margin:14px 0 4px;color:var(--warn);font-size:15px}
+.modal p,.modal li{color:var(--muted);font-size:14.5px;margin:4px 0}.modal ul{padding-left:20px;margin:4px 0}
+.chk{display:flex;gap:8px;align-items:center;padding:4px 0;font-weight:800}.chk .y{color:var(--ok)}.chk .n{color:var(--bad)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(140px + env(safe-area-inset-bottom));z-index:70;background:var(--cream);color:#0f1a24;font-weight:900;padding:9px 16px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.4);max-width:calc(100% - 32px);text-align:center;font-size:14px}
+@media (max-width:560px){.panel{grid-template-columns:1fr 1fr;gap:6px}.side{padding:6px}.mid{grid-column:1/-1;order:3;flex-direction:row;justify-content:center}.slots{gap:3px}.sl,.panel .die{width:33px;height:33px}.sl .die{width:28px;height:28px;font-size:16px}.side h4{font-size:13px}.who{font-size:19px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast" hidden></div>
+<script>
+"use strict";
+{
+/* ---------- rules data ---------- */
+// Approach tracks: planes per space from your start (0) to the airport (last). Montréal-style training layout plus easier/harder variants.
+const AIRPORTS={easy:{name:"Practice approach",planes:[0,0,1,1,0,1,0]},yul:{name:"Montréal-style approach",planes:[0,0,1,2,1,2,0]},hard:{name:"Busy approach",planes:[0,1,2,2,1,2,1]}};
+const REROLL_AT=[0,4]; // reroll tokens sit at 6000 ft and 2000 ft
+const SPIN=3; // reaching 3 marks of tilt either way = spin
+const SP={axisP:{w:"P",m:1,g:"axis"},axisC:{w:"C",m:1,g:"axis"},engP:{w:"P",m:1,g:"eng"},engC:{w:"C",m:1,g:"eng"},
+ radioP:{w:"P",g:"radio"},radioC1:{w:"C",g:"radio"},radioC2:{w:"C",g:"radio"},
+ gear0:{w:"P",v:[1,2],g:"gear",i:0},gear1:{w:"P",v:[3,4],g:"gear",i:1},gear2:{w:"P",v:[5,6],g:"gear",i:2},
+ brake0:{w:"P",v:[2],g:"brake",i:0},brake1:{w:"P",v:[4],g:"brake",i:1},brake2:{w:"P",v:[6],g:"brake",i:2},
+ flap0:{w:"C",v:[1,2],g:"flap",i:0},flap1:{w:"C",v:[2,3],g:"flap",i:1},flap2:{w:"C",v:[4,5],g:"flap",i:2},flap3:{w:"C",v:[5,6],g:"flap",i:3},
+ conc0:{w:"*",g:"conc"},conc1:{w:"*",g:"conc"},conc2:{w:"*",g:"conc"}};
+const R=n=>1+Math.floor(Math.random()*6);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({p:"",c:"",mode:"pass",air:"yul",sound:true},ls.get("st-set",{}));
+let G=ls.get("st-save",null),screen=G&&G.planes?"game":"setup",modal=null,sel=null,delta=0,FAST=false,peek=false;
+const saveSet=()=>ls.set("st-set",{p:S.p,c:S.c,mode:S.mode,air:S.air,sound:S.sound});const save=()=>ls.set("st-save",G);
+let AC=null;function tone(f,d,t,v,w){if(!S.sound||FAST)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const s=AC.currentTime+(w||0),o=AC.createOscillator(),g=AC.createGain();o.type=t||"sine";o.frequency.setValueAtTime(f,s);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v||.1,s+.01);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d+.05)}catch(e){}}
+const SFX={tap(){tone(800,.04,"triangle",.05)},click(){tone(1200,.03,"square",.04)},ding(){tone(1320,.25,"sine",.08);tone(990,.3,"sine",.05,.12)},
+ radio(){tone(600,.05,"square",.04);tone(900,.05,"square",.04,.08);tone(600,.05,"square",.04,.16)},bad(){tone(140,.5,"sawtooth",.08)},win(){[523,659,784,1046,1318].forEach((f,k)=>tone(f,.3,"triangle",.1,k*.12))},roll(){for(let k=0;k<5;k++)tone(300+Math.random()*300,.03,"square",.03,k*.04)}};
+
+/* ---------- game ---------- */
+function newGame(){const p=(S.p||"").trim()||"Pilot",c=(S.c||"").trim()||"Co-pilot";if(S.mode!=="solo"&&p.toLowerCase()===c.toLowerCase())return"Pick two different names.";
+  const a=AIRPORTS[S.air]||AIRPORTS.yul;G={mode:S.mode,air:S.air,names:{P:p,C:c},planes:a.planes.slice(),A:a.planes.length-1,pos:0,axis:0,gear:[0,0,0],flaps:0,brakes:0,coffee:0,rerolls:0,r:-1,over:null,log:[]};
+  startRound();return null}
+function startRound(){G.r++;if(REROLL_AT.includes(G.r)){G.rerolls=Math.min(3,G.rerolls+1)}
+  G.dice={P:[R(),R(),R(),R()],C:[R(),R(),R(),R()]};G.used={P:[0,0,0,0],C:[0,0,0,0]};G.slots={};G.turn=G.r%2===0?"P":"C";G.placed=0;G.speed=null;G.reroll=null;G.cover=G.mode==="pass";G.phase="talk";SFX.roll();save()}
+const final=()=>G.r===6;
+const alt=()=>Math.max(0,6000-1000*G.r);
+const blue=()=>4.5+G.gear.reduce((a,b)=>a+b,0),orange=()=>8.5+G.flaps,brakeVal=()=>[0,2,4,6][G.brakes];
+function left(w){return G.used[w].filter(u=>!u).length}
+function needMand(w){return["axis","eng"].filter(g=>!G.slots[g+w]).length}
+function legal(w,val,sid){const s=SP[sid];if(!s)return"No such space.";if(G.slots[sid])return"That space is taken.";if(s.w!=="*"&&s.w!==w)return"That's the other player's space.";
+  if(s.v&&!s.v.includes(val))return`Needs a ${s.v.join(" or ")}.`;
+  if(s.g==="flap"&&s.i>G.flaps)return"Flaps go in order.";if(s.g==="brake"&&s.i>G.brakes)return"Brakes go in order.";
+  if(!s.m&&left(w)<=needMand(w))return"Your last dice must go on Axis and Engines.";return""}
+function anyLegal(w,val){return Object.keys(SP).some(k=>!legal(w,val,k))}
+function place(w,di,sid,d){if(G.over||G.phase!=="place")return"Not now.";if(w!==G.turn)return"It's not your turn.";if(G.reroll&&G.reroll[w]==="pick")return"Pick your dice to reroll first.";
+  if(G.used[w][di])return"That die is already used.";d=+d||0;const s=SP[sid];
+  if(Math.abs(d)>G.coffee)return"Not enough coffee.";if(d&&s&&s.g==="conc")return"No coffee on coffee.";
+  const val=G.dice[w][di]+d;if(val<1||val>6)return"Dice stay between 1 and 6.";const why=legal(w,val,sid);if(why)return why;
+  G.coffee-=Math.abs(d);G.used[w][di]=1;G.slots[sid]={w,v:val};G.placed++;effect(w,sid,val);
+  if(!G.over){if(G.placed>=8)endRound();else{G.turn=G.turn==="P"?"C":"P";if(G.mode==="pass")G.cover=true}}save();return""}
+function discard(w,di){ // only when a die has no legal space at all
+  if(w!==G.turn||G.used[w][di])return"Not now.";const v=G.dice[w][di];for(let d=-G.coffee;d<=G.coffee;d++)if(v+d>=1&&v+d<=6&&anyLegal(w,v+d))return"That die still has a space.";
+  G.used[w][di]=1;G.placed++;log(`${G.names[w]} set a ${v} aside (no space for it)`);if(G.placed>=8)endRound();else{G.turn=G.turn==="P"?"C":"P";if(G.mode==="pass")G.cover=true}save();return""}
+function log(t){G.log.unshift(t);G.log=G.log.slice(0,20)}
+function lose(why){G.over={win:false,why};SFX.bad()}
+function effect(w,sid,v){const s=SP[sid],nm=G.names[w];SFX.click();
+  if(s.g==="axis"&&G.slots.axisP&&G.slots.axisC){const d=G.slots.axisC.v-G.slots.axisP.v;G.axis+=d;log(d?`Axis tilts ${Math.abs(d)} toward the ${d>0?"co-pilot":"pilot"}`:"Axis holds level");if(Math.abs(G.axis)>=SPIN)lose("The plane tilted too far and went into a spin.")}
+  else if(s.g==="eng"&&G.slots.engP&&G.slots.engC){const sum=G.slots.engP.v+G.slots.engC.v;G.speed=sum;
+    if(final()){log(`Landing speed ${sum} (brakes ${brakeVal()})`)}
+    else{const mv=sum<blue()?0:sum<orange()?1:2;log(`Speed ${sum}: ${mv?"advance "+mv:"hold position"}`);for(let k=0;k<mv;k++){if(G.pos>=G.A){lose("You flew past the airport.");return}if(G.planes[G.pos]>0){lose("You flew into other traffic!");return}G.pos++}}}
+  else if(s.g==="radio"){const t=G.pos+v-1;if(t<=G.A&&G.planes[t]>0){G.planes[t]--;log(`${nm} radioed a plane out of the way`);SFX.radio()}else log(`${nm}'s radio call found nobody there`)}
+  else if(s.g==="gear"){if(!G.gear[s.i]){G.gear[s.i]=1;log("Landing gear down");SFX.ding()}}
+  else if(s.g==="flap"){if(s.i===G.flaps){G.flaps++;log("Flaps extended");SFX.ding()}}
+  else if(s.g==="brake"){if(s.i===G.brakes){G.brakes++;log("Brakes armed");SFX.ding()}}
+  else if(s.g==="conc"){if(G.coffee<3){G.coffee++;log(`${nm} made coffee ☕`)}}}
+function endRound(){
+  if(!G.slots.axisP||!G.slots.axisC||!G.slots.engP||!G.slots.engC){lose("Axis and Engines must get a die from each of you every round.");return}
+  if(final()){const ck=checks();if(ck.every(c=>c.ok)){G.over={win:true,why:"Touchdown! A smooth landing."};SFX.win()}else lose("The landing failed: "+ck.filter(c=>!c.ok).map(c=>c.t).join(", ")+".");return}
+  if(G.r+1===6&&G.pos<G.A){G.r++;lose("You reached the ground before the airport.");return}
+  startRound()}
+function checks(){return[{t:"traffic cleared",ok:G.planes.every(n=>!n)},{t:"all landing gear down",ok:G.gear.every(Boolean)},{t:"all flaps out",ok:G.flaps===4},{t:"axis level",ok:G.axis===0},{t:"speed below brakes",ok:G.speed!=null&&G.speed<brakeVal()},{t:"at the airport",ok:G.pos===G.A}]}
+function useReroll(w){if(G.rerolls<1||G.phase!=="place"||G.over)return"No reroll available.";G.rerolls--;G.reroll={P:left("P")?"pick":"done",C:left("C")?"pick":"done"};G.rsel={P:[],C:[]};log(`${G.names[w]} called for a reroll`);if(G.mode==="pass")G.cover=true;save();return""}
+function doReroll(w,idx){if(!G.reroll||G.reroll[w]!=="pick")return"No reroll pending.";(idx||[]).forEach(i=>{if(!G.used[w][i])G.dice[w][i]=R()});G.reroll[w]="done";SFX.roll();if(G.reroll.P==="done"&&G.reroll.C==="done")G.reroll=null;save();return""}
+function startPlacing(){G.phase="place";save()}
+
+/* ---------- view ---------- */
+const $=s=>document.querySelector(s);
+function me(){if(G.mode==="solo")return G.reroll?(G.reroll.P==="pick"?"P":G.reroll.C==="pick"?"C":G.turn):G.turn;if(G.mode==="tv")return peek?G.turn:null;return G.turn}
+function render(){const app=$("#app");if(screen==="setup"||!G){app.innerHTML=setupView();return}app.innerHTML=gameView()+overlay()}
+function setupView(){const m=S.mode;return`<h1><span class="p">Sky</span> <span class="c">Team</span></h1><div class="sub">Land the plane together, without saying a number.</div>
+ <div class="box"><h3>How are you flying?</h3><div class="seg" style="--n:3">
+  <button data-mode="pass" aria-pressed="${m==="pass"}">🤝 One device<small>Hand it over each turn</small></button>
+  <button data-mode="tv" aria-pressed="${m==="tv"}">📺 TV + phones<small>Dice on your phone</small></button>
+  <button data-mode="solo" aria-pressed="${m==="solo"}">🧑‍✈️ Solo<small>Fly both seats</small></button></div>
+  <p class="hint">${m==="tv"?"Open this on the TV and tap 📱 Remote. Each of you sees only your own dice on your phone (Game Night site).":m==="pass"?"The device hides the other player's dice between turns. Hand it over after every die.":"Practice alone: you see and place both sets of dice."}</p></div>
+ <div class="box"><h3>Crew</h3><div class="lbl" style="color:var(--pil)">🔵 Pilot</div><input type="text" id="np" maxlength="16" placeholder="Angel" value="${esc(S.p)}">
+  <div class="lbl" style="color:var(--cop)">🟠 Co-pilot</div><input type="text" id="nc" maxlength="16" placeholder="Maria" value="${esc(S.c)}"></div>
+ <div class="box"><h3>Approach</h3><div class="seg" style="--n:3">${Object.entries(AIRPORTS).map(([k,a])=>`<button data-air="${k}" aria-pressed="${S.air===k}">${k==="easy"?"🟢":k==="yul"?"🟡":"🔴"} ${a.name.split(" ")[0]}<small>${a.planes.reduce((x,y)=>x+y,0)} planes</small></button>`).join("")}</div></div>
+ <button class="btn go block" data-act="start">Take off ✈️</button><p class="err" id="err"></p>
+ <div class="row" style="margin-top:10px"><button class="btn sp" data-act="rules">📘 How to play</button><button class="btn" data-act="sound">${S.sound?"🔊":"🔇"}</button></div>`}
+function axisSvg(){const a=G.axis,ang=a*22;return`<svg width="120" height="66" viewBox="0 0 120 66" aria-label="Axis ${a}">
+  <path d="M10 60 A50 50 0 0 1 110 60" fill="none" stroke="#34475c" stroke-width="6"/>
+  ${[-3,-2,-1,0,1,2,3].map(k=>{const t=(k*22-90)*Math.PI/180,x=60+50*Math.cos(t),y=60+50*Math.sin(t);return Math.abs(k)===3?`<text x="${x}" y="${y+5}" fill="#ff5a52" font-size="14" text-anchor="middle" font-weight="900">✕</text>`:`<circle cx="${x}" cy="${y}" r="${k?3:4}" fill="${k?"#6f8396":"#4ee38a"}"/>`}).join("")}
+  <g transform="rotate(${ang} 60 60)"><line x1="60" y1="60" x2="60" y2="18" stroke="${Math.abs(a)>=2?"#ffcc3d":"#eef4f8"}" stroke-width="4" stroke-linecap="round"/><path d="M38 58h44" stroke="#eef4f8" stroke-width="5" stroke-linecap="round"/></g></svg>`}
+function slot(sid,lab){const s=SP[sid],f=G.slots[sid],cls=[s.w==="*"?"X":s.w,s.m?"mand":"",(s.g==="gear"&&G.gear[s.i])||(s.g==="flap"&&s.i<G.flaps)||(s.g==="brake"&&s.i<G.brakes)?"on":""];
+  const w=me();let lit=false;if(sel!=null&&w&&!f){const v=G.dice[w][sel]+delta;lit=v>=1&&v<=6&&!legal(w,v,sid)}
+  return`<button class="sl ${cls.join(" ")} ${lit?"lit":""}" ${lit?`data-sid="${sid}"`:"disabled"} style="opacity:1" title="${esc(lab||"")}">${f?`<span class="die ${f.w}">${f.v}</span>`:esc(lab||"")}</button>`}
+function gameView(){const w=me(),A=G.A;
+  let h=`<div class="top"><span class="t"><span style="color:var(--pil)">Sky</span> <span style="color:var(--cop)">Team</span></span><span class="sp"></span><button class="ib" data-act="rules">📘</button><button class="ib" data-act="sound">${S.sound?"🔊":"🔇"}</button><button class="ib" data-act="menu">☰</button></div>`;
+  h+=`<div class="inst"><div class="gauge"><div class="k">Altitude</div><div class="v">${final()?"LAND":alt()+"'"}</div><div class="k">Round ${G.r+1}/7</div></div>
+   <div class="gauge axis"><div class="k">Axis</div>${axisSvg()}</div>
+   <div class="gauge"><div class="k">${final()?"Brakes":"Speed"}</div><div class="v ${G.speed!=null&&final()&&G.speed>=brakeVal()?"bad":""}">${G.speed==null?"--":G.speed}</div><div class="k">☕ ${G.coffee} · 🎲 ${G.rerolls}</div></div></div>`;
+  h+=`<div class="appr">${G.planes.map((n,k)=>`<div class="ap ${k===G.pos?"cur":""} ${k<G.pos?"past":""} ${k===A?"air":""}"><span class="n">${k}</span>${k===G.pos?`<span style="font-size:20px">🛩️</span>`:""}${n?`<span class="pl">${"✈".repeat(n)}</span>`:""}${k===A?"🛬":""}</div>`).join("")}</div>`;
+  h+=`<div class="speed">${Array.from({length:12},(_,k)=>`<span class="${G.speed===k+1?"now":""}">${k+1}</span>`).join("")}<i class="mk" style="left:${((blue()-.5)/12)*100}%;background:var(--pil)"></i><i class="mk" style="left:${((Math.min(12.5,orange())-.5)/12)*100}%;background:var(--cop)"></i><i class="mk" style="left:${(Math.max(0,brakeVal()-1)/12)*100}%;background:var(--bad);opacity:${G.brakes?1:.3}"></i></div>`;
+  h+=`<div class="panel"><div class="side P"><h4>Pilot · ${esc(G.names.P)}</h4>
+    <div class="grp"><div class="k"><span>Axis ⚠</span><span>Engines ⚠</span></div><div class="slots">${slot("axisP","A")}${slot("engP","E")}${slot("radioP","📻")}</div></div>
+    <div class="grp"><div class="k">Landing gear</div><div class="slots">${slot("gear0","1·2")}${slot("gear1","3·4")}${slot("gear2","5·6")}</div></div>
+    <div class="grp"><div class="k">Brakes</div><div class="slots">${slot("brake0","2")}${slot("brake1","4")}${slot("brake2","6")}</div></div></div>
+   <div class="mid"><div class="grp"><div class="k">Coffee</div><div class="slots">${slot("conc0","☕")}${slot("conc1","☕")}${slot("conc2","☕")}</div></div></div>
+   <div class="side C"><h4>Co-pilot · ${esc(G.names.C)}</h4>
+    <div class="grp"><div class="k"><span>Axis ⚠</span><span>Engines ⚠</span></div><div class="slots">${slot("axisC","A")}${slot("engC","E")}${slot("radioC1","📻")}${slot("radioC2","📻")}</div></div>
+    <div class="grp"><div class="k">Flaps (in order)</div><div class="slots">${slot("flap0","1·2")}${slot("flap1","2·3")}${slot("flap2","4·5")}${slot("flap3","5·6")}</div></div></div></div>`;
+  if(G.log[0])h+=`<p class="msg">${esc(G.log[0])}</p>`;
+  if(G.over)return h;
+  h+=`<div class="dock">`;
+  if(G.phase==="talk"){h+=`<div class="who">Round ${G.r+1}: talk strategy now</div><p class="msg">Discuss priorities (no dice numbers yet). Then go silent and roll.${REROLL_AT.includes(G.r)?" 🎲 You picked up a reroll token.":""}</p><button class="btn go block" data-act="go">🤫 Roll the dice. No more talking</button></div>`;return h}
+  if(G.mode==="tv"&&!peek){h+=`<div class="who ${G.turn}">${esc(G.names[G.turn])} is placing a die</div><p class="msg">Dice are on your phones.</p><button class="btn sm block" data-act="peek">${esc(G.names[G.turn])} has no phone: place here</button></div>`;return h}
+  if(G.reroll&&G.reroll[w]==="pick"){h+=`<div class="who ${w}">${esc(G.names[w])}: pick dice to reroll</div><div class="tray">${G.dice[w].map((v,k)=>`<button class="die ${w} ${G.used[w][k]?"used":""} ${(G.rsel[w]||[]).includes(k)?"sel":""}" ${G.used[w][k]?"disabled":`data-rr="${k}"`}>${v}</button>`).join("")}</div><button class="btn go block" data-act="rrgo">Reroll ${(G.rsel[w]||[]).length} dice</button></div>`;return h}
+  const mine=G.dice[w],stuck=sel!=null&&!(()=>{for(let d=-G.coffee;d<=G.coffee;d++){const v=mine[sel]+d;if(v>=1&&v<=6&&anyLegal(w,v))return true}return false})();
+  h+=`<div class="who ${w}">${esc(G.names[w])}'s turn${G.mode!=="solo"?" 🤫":""}</div>
+   <div class="tray">${mine.map((v,k)=>`<button class="die ${w} ${G.used[w][k]?"used":""} ${sel===k?"sel":""}" ${G.used[w][k]?"disabled":`data-die="${k}"`}>${sel===k?v+delta:v}</button>`).join("")}</div>
+   <div class="cof">${sel!=null&&G.coffee?`☕ <button class="btn sm" data-act="d-" ${delta>-G.coffee?"":"disabled"}>−1</button> <b>${delta>0?"+":""}${delta}</b> <button class="btn sm" data-act="d+" ${delta<G.coffee?"":"disabled"}>+1</button>`:""}${G.rerolls?`<button class="btn sm" data-act="reroll">🎲 Use reroll (${G.rerolls})</button>`:""}</div>
+   <p class="msg">${sel==null?"Tap one of your dice, then a glowing space.":stuck?`No space fits this die. <button class="btn sm" data-act="discard">Set it aside</button>`:"Tap a glowing space."}</p></div>`;
+  return h}
+function overlay(){let h="";
+  if(G.over){h+=`<div class="modal-bg"></div><div class="modal"><h2>${G.over.win?"🛬 Touchdown!":"💥 Crash"}</h2><p>${esc(G.over.why)}</p>${checks().map(c=>`<div class="chk"><span class="${c.ok?"y":"n"}">${c.ok?"✔":"✘"}</span>${c.t}</div>`).join("")}
+   <button class="btn go block" data-act="again" style="margin-top:12px">Fly again</button><button class="btn block" data-act="home" style="margin-top:8px">Change crew or approach</button></div>`}
+  else if(G.mode==="pass"&&G.cover&&G.phase==="place"){const w=G.reroll?(G.reroll.P==="pick"?"P":G.reroll.C==="pick"?"C":G.turn):G.turn;
+    h+=`<div class="cover"><div class="in"><div style="font-size:50px">${w==="P"?"🔵":"🟠"}</div><div class="who ${w}" style="font-size:34px">${esc(G.names[w])}${G.reroll&&G.reroll[w]==="pick"?": reroll":""}</div><p class="hint">Hand the device to the ${w==="P"?"pilot":"co-pilot"}. No talking!</p><button class="btn go block" data-act="uncover" data-w="${w}">I'm ${esc(G.names[w])}</button></div></div>`}
+  if(modal==="rules")h+=`<div class="modal-bg" data-act="close"></div><div class="modal"><h2>How to fly</h2>
+   <p>Co-op: you win or crash together. 7 rounds, one per 1000 feet. Land on the last round.</p>
+   <h4>Each round</h4><ul><li>Talk strategy, then roll. From then on, <b>no talking about dice</b>.</li><li>Take turns placing one die at a time (the starter alternates each round) until all 8 are placed.</li>
+   <li>⚠ Each of you must put a die on <b>Axis</b> and on <b>Engines</b> every round (the app saves your last dice for them).</li></ul>
+   <h4>The controls</h4><ul><li><b>Axis</b>: the plane tilts toward whoever played higher, by the difference. Reach the ✕ (3 either way) and you spin.</li>
+   <li><b>Engines</b>: add both dice. Below the blue marker: stay. Between the markers: advance 1. Above the orange marker: advance 2. Advancing while planes are still in your current space is a crash; advancing past the airport is a crash.</li>
+   <li><b>Radio</b> (pilot 1, co-pilot 2): count the die's value from your current space (1 = here) and remove one plane there.</li>
+   <li><b>Landing gear</b> (pilot, any order) moves the blue marker up. <b>Flaps</b> (co-pilot, in order) move the orange marker up. <b>Brakes</b> (pilot, 2 then 4 then 6) raise your braking power.</li>
+   <li><b>Coffee</b>: any die makes a coffee (hold up to 3). Spend coffee to change a die by 1 each. No wrapping 6↔1.</li><li><b>Reroll</b> tokens (6000 and 2000 ft): spend one and you each reroll any of your unplaced dice.</li></ul>
+   <h4>Landing (round 7)</h4><ul><li>You must be at the airport. Engines are compared to your brakes instead: speed must be <b>below</b> the brakes.</li><li>Win if: no traffic left, all gear down, all 4 flaps out, axis level, speed below brakes.</li></ul>
+   <p class="hint">Approach layouts here are our own (Montréal-style); the box's airports differ.</p>
+   <button class="btn go block" data-act="close" style="margin-top:12px">Got it</button></div>`;
+  if(modal==="menu")h+=`<div class="modal-bg" data-act="close"></div><div class="modal"><h2>Menu</h2><button class="btn block" data-act="rules">📘 How to play</button><div style="height:8px"></div><button class="btn block" data-act="again">🔁 Restart the flight</button><div style="height:8px"></div><button class="btn block" data-act="home">🚪 Change crew or approach</button><div style="height:8px"></div><button class="btn go block" data-act="close">Back</button></div>`;
+  return h}
+let tt=null;function toast(t){const e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,2400)}
+
+/* ---------- input ---------- */
+document.addEventListener("input",e=>{if(e.target.id==="np")S.p=e.target.value;if(e.target.id==="nc")S.c=e.target.value;saveSet()});
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const d=b.dataset;
+  if(d.mode){S.mode=d.mode;saveSet();SFX.tap();render();return}if(d.air){S.air=d.air;saveSet();SFX.tap();render();return}
+  if(d.die!=null){sel=sel===+d.die?null:+d.die;delta=0;SFX.tap();render();return}
+  if(d.sid){const w=me(),r=place(w,sel,d.sid,delta);if(r){toast(r);SFX.bad();return}sel=null;delta=0;if(G.mode==="tv")peek=false;render();return}
+  if(d.rr!=null){const w=me(),k=+d.rr,a=G.rsel[w]||(G.rsel[w]=[]);const j=a.indexOf(k);j>=0?a.splice(j,1):a.push(k);render();return}
+  const a=d.act;if(!a)return;
+  if(a==="start"){saveSet();const r=newGame();if(r){$("#err").textContent=r;return}screen="game";sel=null;render()}
+  else if(a==="sound"){S.sound=!S.sound;saveSet();render()}else if(a==="rules"){modal="rules";render()}else if(a==="menu"){modal="menu";render()}else if(a==="close"){modal=null;render()}
+  else if(a==="go"){startPlacing();render()}
+  else if(a==="uncover"){G.cover=false;sel=null;delta=0;save();render()}
+  else if(a==="peek"){peek=true;sel=null;render()}
+  else if(a==="d+"){delta++;render()}else if(a==="d-"){delta--;render()}
+  else if(a==="discard"){const r=discard(me(),sel);if(r)toast(r);sel=null;delta=0;render()}
+  else if(a==="reroll"){const r=useReroll(me());if(r)toast(r);sel=null;render()}
+  else if(a==="rrgo"){const w=me();doReroll(w,G.rsel[w]||[]);if(G.mode==="pass")G.cover=true;save();render()}
+  else if(a==="again"){S.mode=G.mode;S.air=G.air;newGame();modal=null;sel=null;render()}
+  else if(a==="home"){G=null;ls.set("st-save",null);screen="setup";modal=null;render()}
+});
+
+/* ---------- phone remote (Game Night site) ---------- */
+function remoteSnap(){if(!G||!G.planes)return{screen:"menu",who:"Waiting for a game to start on the TV"};
+  const o={screen:"game",phase:G.phase,round:G.r+1,alt:final()?"LAND":alt(),turn:G.turn,names:G.names,coffee:G.coffee,rerolls:G.rerolls,axis:G.axis,speed:G.speed,pos:G.pos,A:G.A,planes:G.planes.slice(),
+   slots:Object.fromEntries(Object.entries(G.slots).map(([k,v])=>[k,v.v])),gear:G.gear,flaps:G.flaps,brakes:G.brakes,blue:blue(),orange:orange(),brake:brakeVal(),final:final(),over:G.over,log:G.log[0]||"",
+   who:G.over?(G.over.win?"🛬 Touchdown!":"💥 Crash"):G.phase==="talk"?"🗣️ Talk strategy, then roll":`${G.turn==="P"?"🔵":"🟠"} ${G.names[G.turn]} is placing`};
+  o.priv={};["P","C"].forEach(w=>{const opts=[];if(!G.over&&G.phase==="place"&&G.turn===w&&!(G.reroll&&G.reroll[w]==="pick"))G.dice[w].forEach((v,k)=>{if(G.used[w][k])return;for(let d=-G.coffee;d<=G.coffee;d++){const val=v+d;if(val<1||val>6)continue;Object.keys(SP).forEach(s=>{if(!legal(w,val,s)&&!(d&&SP[s].g==="conc"))opts.push({k,d,s,v:val})})}});
+    o.priv[G.names[w].toLowerCase()]={name:G.names[w],seat:w,dice:G.dice[w],used:G.used[w],turn:!G.over&&G.phase==="place"&&G.turn===w,reroll:!!(G.reroll&&G.reroll[w]==="pick"),opts,act:!G.over&&G.phase==="place"&&(G.turn===w||!!(G.reroll&&G.reroll[w]==="pick"))}});
+  return o}
+function remoteAct(op,v,actor){if(!G)return false;v=v||{};const w=["P","C"].find(k=>G.names[k].toLowerCase()===String(actor||"").toLowerCase());if(!w)return false;let r="";
+  if(op==="place")r=place(w,+v.k,v.s,+v.d||0);else if(op==="go"){if(G.phase==="talk")startPlacing()}else if(op==="reroll")r=useReroll(w);else if(op==="rr")r=doReroll(w,v.idx||[]);else if(op==="discard")r=discard(w,+v.k);else return false;
+  peek=false;sel=null;delta=0;render();return r||true}
+function remoteStart(names){S.mode=names.length===1?"solo":"tv";S.p=names[0];S.c=names[1]||"Co-pilot";saveSet();const r=newGame();if(r)return r;screen="game";render();return null}
+
+window.__st={get G(){return G},get S(){return S},get screen(){return screen},SP,legal,anyLegal,place,discard,useReroll,doReroll,startPlacing,checks,newGame,remoteSnap,remoteAct,remoteStart,render,set fast(v){FAST=v}};
+render();
+}
+</script>
+<script>(function(){if(/github\.io$/.test(location.hostname)||/[?&]peerhost=/.test(location.search)){var s=document.createElement("script");s.src="../remote/gn-remote.js";document.head.appendChild(s)}})()</script>
+</body>
+</html>
