@@ -12,9 +12,9 @@ const qs=new URLSearchParams(location.search);
 const PH=qs.get("peerhost"); // testing only: use a local PeerServer
 const PEER_OPTS=PH?{host:PH.split(":")[0],port:+PH.split(":")[1],path:"/",secure:false,debug:0}:{debug:0};
 const path=location.pathname;
-const GAME=/\/skyteam\//.test(path)?"skyteam":/\/hive\//.test(path)?"hive":/\/patchwork\//.test(path)?"patchwork":/\/airlandsea\//.test(path)?"als":/\/wise\//.test(path)?"wise":/\/jaipur\//.test(path)?"jaipur":/\/coup\//.test(path)?"coup":/\/deception\//.test(path)?"deception":/\/avalon\//.test(path)?"avalon":/\/poorlyexplained\//.test(path)?"pe":/\/flip7\//.test(path)?"flip7":/\/witsandwagers\//.test(path)?"wits":/\/wavelength\//.test(path)?"wavelength":/\/huesandcues\//.test(path)?"hues":/\/codenames\//.test(path)?"codenames":/\/popcorn\//.test(path)?"popcorn":null;
+const GAME=/\/sevenwonders\//.test(path)?"swd":/\/skyteam\//.test(path)?"skyteam":/\/hive\//.test(path)?"hive":/\/patchwork\//.test(path)?"patchwork":/\/airlandsea\//.test(path)?"als":/\/wise\//.test(path)?"wise":/\/jaipur\//.test(path)?"jaipur":/\/coup\//.test(path)?"coup":/\/deception\//.test(path)?"deception":/\/avalon\//.test(path)?"avalon":/\/poorlyexplained\//.test(path)?"pe":/\/flip7\//.test(path)?"flip7":/\/witsandwagers\//.test(path)?"wits":/\/wavelength\//.test(path)?"wavelength":/\/huesandcues\//.test(path)?"hues":/\/codenames\//.test(path)?"codenames":/\/popcorn\//.test(path)?"popcorn":null;
 if(!GAME)return;
-const NAMES={skyteam:"Sky Team",hive:"Hive",patchwork:"Patchwork",als:"Air, Land & Sea",wise:"Wise & Otherwise",jaipur:"Jaipur",coup:"Coup",deception:"Deception: Murder in HK",avalon:"Avalon",pe:"Poorly Explained",flip7:"Flip 7",wits:"Wits & Wagers",wavelength:"Wavelength",hues:"Hues and Cues",codenames:"Codenames",popcorn:"Pass the Popcorn"};
+const NAMES={swd:"7 Wonders Duel",skyteam:"Sky Team",hive:"Hive",patchwork:"Patchwork",als:"Air, Land & Sea",wise:"Wise & Otherwise",jaipur:"Jaipur",coup:"Coup",deception:"Deception: Murder in HK",avalon:"Avalon",pe:"Poorly Explained",flip7:"Flip 7",wits:"Wits & Wagers",wavelength:"Wavelength",hues:"Hues and Cues",codenames:"Codenames",popcorn:"Pass the Popcorn"};
 const loaded={};
 function load(src){return loaded[src]||(loaded[src]=new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.async=true;s.onload=res;s.onerror=()=>{delete loaded[src];rej(new Error("load"))};document.head.appendChild(s)}))}
 const vis=e=>!!(e&&e.offsetParent!==null&&getComputedStyle(e).visibility!=="hidden");
@@ -26,6 +26,18 @@ const inList=(arr,n)=>!!arr&&arr.some(x=>norm(x)===norm(n));
 
 /* ---------------- per-game adapters ---------------- */
 const AD={
+ swd:{
+  min:1,
+  snap(){const W=window.__swd;return W?W.remoteSnap():{screen:"menu"}},
+  btnEls(){const W=window.__swd,on=W&&W.G&&W.screen==="game";return[...document.querySelectorAll("#app [data-act]")].filter(vis).filter(e=>on?["again"].includes(e.dataset.act):e.dataset.act==="start")},
+  on(d,who){const W=window.__swd;if(!W||!d||d.t!=="swd")return;let actor=d.as;
+   if(who&&who.lobby){actor=who.name;if(d.as&&who.host&&norm(d.as)!==norm(who.name)){const q=lobby.get(norm(d.as));if(q&&(!q.peer||q.off))actor=d.as}}
+   W.remoteAct(d.op,d.v,actor)},
+  teams(){return null},
+  start(list){const W=window.__swd;return W.remoteStart(list.map(p=>p.name))},
+  filter(o,me,live){o.myName=me.name;const mine=o.dec&&norm(o.dec.who)===norm(me.name);const proxy=o.isHost&&o.dec&&!mine&&!live.has(norm(o.dec.who));
+   o.mineTurn=!!mine;if(proxy)o.forName=o.dec.who;return o}
+ },
  skyteam:{
   min:1,
   snap(){const W=window.__st;return W?W.remoteSnap():{screen:"menu"}},

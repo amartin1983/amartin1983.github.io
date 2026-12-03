@@ -460,6 +460,22 @@ function wwWidgets(){const ph=S.phase,E=S.ents||[],me=wwMe(),mine=E[me];let h=""
     ${mine&&S.deltas?`<div class="who">${S.deltas[me]>0?"+":""}${S.deltas[me]} for ${esc(mine.name)} · 💰 ${mine.score}</div>`:""}${S.fact?`<p class="small">💡 ${esc(S.fact)}</p>`:""}</div>`;
   if(ph==="over"&&S.standings)h+=`<div class="box">${S.standings.map((x,i)=>`<div class="lrow"><span>${["🥇","🥈","🥉"][i]||(i+1)+"."}</span><b>${esc(x.name)}</b><span>${x.score}</span></div>`).join("")}</div>`;
   return h}
+// 7 Wonders Duel
+let swSel=null;
+const swJ=o=>esc(JSON.stringify(o));
+function swWidgets(){const N=S.names||[];let h="";
+  h+=`<div class="box">${[0,1].map(p=>`<div class="lrow"><b>${esc(N[p]||"")}</b><span>💰${(S.coins||[])[p]}${S.live?` · ⭐${(S.score||[])[p]}`:""} · ${esc((S.sym||[])[p]||"")}</span></div><div class="small" style="margin:0 0 4px">${(S.wonders||[])[p].map(w=>(w.b?"✔ ":"")+esc(w.n)).join(" · ")}${(S.prog||[])[p].length?" · 🧪 "+esc((S.prog||[])[p].join(", ")):""}</div>`).join("")}
+    <p class="small" style="margin:4px 0 0">⚔️ Army: ${S.pawn>0?esc(N[0])+" +"+S.pawn:S.pawn<0?esc(N[1])+" +"+(-S.pawn):"even"}</p></div>`;
+  (S.warn||[]).forEach(w=>h+=`<div class="wait" style="color:#ff8a80">${esc(w)}</div>`);
+  const as=S.forName&&norm(S.forName)!==norm(S.myName||"")?S.forName:"",a=as?` data-as="${esc(as)}"`:"";
+  if(as)h+=`<div class="wait" style="color:var(--gold)">🤝 Playing for ${esc(as)} (no phone)</div>`;
+  const can=S.mineTurn||!!as||(S.mode!=="lobby"&&S.dec);
+  if(can&&S.cards){h+=`<div class="box"><h3>${as?esc(as)+": pick":"Pick"} a card</h3>${S.cards.map(c=>`<button class="cb ${swSel===c.i?"on":""}" style="border-left:8px solid ${c.col};text-align:left;display:block;width:100%" data-swsel="${c.i}"><b>${esc(c.n)}</b> <span class="small">${esc(c.cost)}</span><br><span class="small">${esc(c.eff)}</span></button>`).join("")}</div>`;
+    const c=S.cards.find(x=>x.i===swSel);if(c)h+=`<div class="box"><h3>${esc(c.n)}</h3>${c.opts.map(o=>`<button class="btn" style="font-size:16px;padding:12px" data-sw="opt" data-j="${swJ({k:o.k})}"${a}>${esc(o.l)}</button>`).join("")}</div>`}
+  else if(can&&S.opts)h+=`<div class="box"><h3>${esc((S.who||"").replace(/^\S+\s/,""))}</h3>${S.opts.map(o=>`<button class="cb" style="display:block;width:100%;text-align:left" data-sw="opt" data-j="${swJ({k:o.k})}"${a}>${esc(o.l)}</button>`).join("")}</div>`;
+  else if(S.phase!=="over")h+=`<div class="wait">⏳ ${esc((S.dec||{}).who||"")} is choosing</div>`;
+  if(S.log)h+=`<div class="box"><h3>Chronicle</h3>${S.log.slice().reverse().map(l=>`<div class="small" style="padding:2px 0">${esc(l)}</div>`).join("")}</div>`;
+  return h}
 // Air, Land & Sea
 let alAs=store.get("gnr_al_as",""),alProxy="",alSel=null;
 const alJ=o=>esc(JSON.stringify(o));
@@ -658,7 +674,7 @@ function render(){
   if(s.who)h+=`<div class="who">${esc(s.who)}</div>`;
   if(s.hint&&s.canAct!==false)h+=`<p class="hint">${esc(s.hint)}</p>`;
   if(s.wait&&(s.canAct===false||(s.canTap===false&&s.canClue===false)))h+=`<div class="wait">⏳ ${esc(s.wait)}</div>`;
-  if(s.screen==="game"||s.screen==="reader"){try{h+=s.g==="skyteam"?stWidgets():s.g==="hive"?hvWidgets():s.g==="patchwork"?pwWidgets():s.g==="als"?alWidgets():s.g==="wise"?woWidgets():s.g==="jaipur"?jpWidgets():s.g==="coup"?coWidgets():s.g==="deception"?dcWidgets():s.g==="avalon"?avWidgets():s.g==="pe"?peWidgets():s.g==="flip7"?f7Widgets():s.g==="wits"?wwWidgets():s.g==="wavelength"?wlWidgets():s.g==="hues"?hcWidgets():s.g==="codenames"?cnWidgets():s.g==="popcorn"?ppWidgets():""}catch(e){h+=`<p class="err">Couldn't show this screen.</p>`}}
+  if(s.screen==="game"||s.screen==="reader"){try{h+=s.g==="swd"?swWidgets():s.g==="skyteam"?stWidgets():s.g==="hive"?hvWidgets():s.g==="patchwork"?pwWidgets():s.g==="als"?alWidgets():s.g==="wise"?woWidgets():s.g==="jaipur"?jpWidgets():s.g==="coup"?coWidgets():s.g==="deception"?dcWidgets():s.g==="avalon"?avWidgets():s.g==="pe"?peWidgets():s.g==="flip7"?f7Widgets():s.g==="wits"?wwWidgets():s.g==="wavelength"?wlWidgets():s.g==="hues"?hcWidgets():s.g==="codenames"?cnWidgets():s.g==="popcorn"?ppWidgets():""}catch(e){h+=`<p class="err">Couldn't show this screen.</p>`}}
   else if(!s.buttons||!s.buttons.length)h+=`<p class="hint">Waiting for the TV...</p>`;
   const setupPhase=s.screen==="menu"||(s.g==="popcorn"&&!["reader","pass","result","solo"].includes(s.screen));
   if(setupPhase&&!s.isHost&&s.hostName)h+=`<div class="wait">⏳ 👑 ${esc(s.hostName)} is setting up the game</div>`;
@@ -741,6 +757,8 @@ app.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return
   if(t.dataset.jpc!=null){jpSel.c=Math.max(0,jpSel.c+(+t.dataset.jpc));render();return}
   if(t.hasAttribute("data-jpclr")){jpSel={m:[],h:[],c:0};render();return}
   if(t.dataset.jp){let v=null;try{v=t.dataset.j?JSON.parse(t.dataset.j):null}catch(e){}const m={t:"jp",op:t.dataset.jp,v};if(t.dataset.as)m.as=t.dataset.as;else if(S&&S.mode!=="lobby")m.as=jpAs;jpSel={m:[],h:[],c:0};send(m);buzz();render();return}
+  if(t.dataset.swsel!=null){swSel=+t.dataset.swsel;buzz();render();return}
+  if(t.dataset.sw){let v=null;try{v=t.dataset.j?JSON.parse(t.dataset.j):null}catch(e){}const m={t:"swd",op:t.dataset.sw,v};if(t.dataset.as)m.as=t.dataset.as;else if(S&&S.mode!=="lobby"&&S.dec)m.as=S.dec.who;swSel=null;send(m);buzz();render();return}
   if(t.dataset.alas!=null){alAs=t.dataset.alas;store.set("gnr_al_as",alAs);alSel=null;buzz();render();return}
   if(t.dataset.alproxy!=null){alProxy=t.dataset.alproxy;alSel=null;buzz();window.scrollTo(0,0);render();return}
   if(t.dataset.alsel!=null){alSel=alSel===t.dataset.alsel?null:t.dataset.alsel;buzz();render();return}
