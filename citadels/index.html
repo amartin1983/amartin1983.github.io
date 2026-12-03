@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Citadels</title>
+<meta name="theme-color" content="#1b1410">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{--bg:#17110d;--wood:#2a1e16;--wood2:#3a2a1e;--parch:#f3e6c8;--ink:#2b1d12;--gold:#f2c14e;--cream:#f7ecd5;--muted:#b9a789;--line:rgba(243,230,200,.16);
+ --N:#e2b33c;--R:#4b8fd6;--T:#45a85a;--M:#d65045;--U:#9b5fc8;--disp:Georgia,"Palatino Linotype","Book Antiqua",serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#3b2a1c,var(--bg));color:var(--cream);font:15px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px}
+.wrap{max-width:560px;margin:0 auto;padding:12px 12px calc(env(safe-area-inset-bottom) + 90px)}
+h1,h2,h3{font-family:var(--disp);margin:0}
+.hidden{display:none!important}
+.btn{display:block;width:100%;padding:13px 14px;margin:8px 0;background:linear-gradient(#f5cf63,#d9a630);color:#2b1a05;font-weight:700;box-shadow:0 3px 0 #8a6416}
+.btn.sec{background:var(--wood2);color:var(--cream);box-shadow:0 3px 0 #120c08;border:1px solid var(--line)}
+.btn.sm{display:inline-block;width:auto;padding:8px 12px;margin:4px 4px 4px 0;font-size:14px}
+.btn:disabled{opacity:.45}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:16px;padding:12px;margin:10px 0}
+.muted{color:var(--muted)}.small{font-size:12.5px}
+.title{text-align:center;padding:18px 0 6px}
+.title h1{font-size:40px;color:var(--gold);letter-spacing:.03em;text-shadow:0 3px 0 #000}
+.title .sub{color:var(--muted);margin-top:4px}
+.crest{font-size:58px;filter:drop-shadow(0 4px 6px #000)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grow{flex:1}
+input[type=text],select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#120d09;color:var(--cream);font:inherit}
+label.tg{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}
+label.tg:last-child{border:0}
+label.tg span{flex:1}
+.sw{appearance:none;width:44px;height:26px;border-radius:13px;background:#4a3a2c;position:relative;transition:.2s;flex:none}
+.sw:checked{background:#d9a630}.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}.sw:checked::after{left:21px}
+.prow{display:flex;gap:6px;align-items:center;margin:6px 0}
+.prow input{flex:1}
+.prow button{padding:10px;background:var(--wood2);color:var(--cream);border:1px solid var(--line)}
+/* game */
+.top{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:5;background:rgba(23,17,13,.92);backdrop-filter:blur(6px);padding:8px 10px;margin:-12px -12px 8px;border-bottom:1px solid var(--line)}
+.top b{font-family:var(--disp);color:var(--gold);font-size:18px}
+.top .ib{background:var(--wood2);color:var(--cream);padding:7px 10px;border:1px solid var(--line);font-size:15px}
+.track{display:flex;gap:4px;overflow-x:auto;padding:2px 0 6px}
+.rk{flex:1 0 52px;min-width:52px;text-align:center;background:var(--wood);border:1px solid var(--line);border-radius:10px;padding:4px 2px;font-size:11px;position:relative}
+.rk .e{font-size:20px;display:block}.rk .n{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk.out{opacity:.35}.rk.cur{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}.rk.mine{background:#3d2f17}
+.rk .who{display:block;color:var(--gold);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk .mk{position:absolute;top:-4px;right:-2px;font-size:13px}
+.pl{background:var(--wood);border:1px solid var(--line);border-radius:14px;padding:8px 10px;margin:6px 0}
+.pl.turn{border-color:var(--gold);box-shadow:0 0 12px rgba(242,193,78,.25)}
+.pl.me{background:#2f2316}
+.pl .hd{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pl .nm{font-weight:700;font-size:15px}
+.pl .st{margin-left:auto;display:flex;gap:8px;font-size:13.5px;align-items:center}
+.pl .sc{background:var(--gold);color:#2b1a05;border-radius:999px;padding:1px 8px;font-weight:800;font-size:12.5px}
+.pl .chs{font-size:12px;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:#58e08a;display:inline-block}.dot.off{background:#665}
+.city{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.dc{display:inline-flex;align-items:center;gap:3px;border-radius:8px;padding:2px 6px 2px 3px;font-size:12px;background:#1c140e;border-left:4px solid;cursor:pointer}
+.dc b{background:var(--gold);color:#2b1a05;border-radius:50%;min-width:17px;height:17px;display:inline-flex;align-items:center;justify-content:center;font-size:11px}
+.dc.art b{background:#ffd9f2}
+.tN{border-color:var(--N)}.tR{border-color:var(--R)}.tT{border-color:var(--T)}.tM{border-color:var(--M)}.tU{border-color:var(--U)}
+.panel{background:linear-gradient(180deg,#3a2a1b,#2a1e15);border:1px solid rgba(242,193,78,.35);border-radius:16px;padding:12px;margin:10px 0}
+.panel h3{font-size:18px;color:var(--gold);margin-bottom:6px}
+.panel .help{font-size:13px;color:var(--muted);margin:4px 0 8px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{padding:10px 12px;background:var(--parch);color:var(--ink);font-weight:600;box-shadow:0 2px 0 #9c8a68;text-align:left;font-size:14px}
+.opt.b{background:#e9f4e3;box-shadow:0 2px 0 #7f9a73}
+.opt.end{background:var(--wood2);color:var(--cream);box-shadow:0 2px 0 #000;border:1px solid var(--line)}
+.opt.x{background:transparent;color:var(--muted);box-shadow:none;border:1px solid var(--line)}
+.grp{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:8px 0 4px;width:100%}
+.chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.chc{background:var(--parch);color:var(--ink);border-radius:14px;padding:10px;text-align:left;box-shadow:0 3px 0 #9c8a68;position:relative}
+.chc .e{font-size:30px}.chc .r{position:absolute;top:8px;right:10px;font:700 20px var(--disp);color:#8a6a2b}
+.chc h4{margin:2px 0;font:700 16px var(--disp)}.chc p{margin:2px 0 0;font-size:12px;line-height:1.3}
+.hand{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px}
+.hc{flex:0 0 112px;background:var(--parch);color:var(--ink);border-radius:12px;padding:8px;border-top:6px solid;position:relative;min-height:120px}
+.hc .c{position:absolute;top:6px;right:6px;background:var(--gold);border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-weight:800;box-shadow:0 1px 0 #8a6416}
+.hc .e{font-size:26px}.hc h4{margin:2px 0;font:700 14px var(--disp)}.hc p{margin:0;font-size:10.5px;line-height:1.25}
+.hc .ty{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:#6b5636}
+.log{font-size:12.5px;color:var(--muted);max-height:150px;overflow:auto}
+.log div{padding:2px 0;border-bottom:1px dotted rgba(255,255,255,.06)}
+.log .pv{color:#e8d49c}
+.cover{position:fixed;inset:0;z-index:30;background:radial-gradient(circle at 50% 30%,#3b2a1c,#0d0907);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+.cover h2{font-size:30px;color:var(--gold);margin:10px 0}
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+.sheet .in{background:#21180f;border-top:2px solid var(--gold);border-radius:18px 18px 0 0;max-width:620px;width:100%;max-height:86vh;overflow:auto;padding:16px 16px calc(env(safe-area-inset-bottom)+20px)}
+.sheet h3{color:var(--gold);margin:10px 0 6px}
+.tip{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;background:var(--parch);color:var(--ink);padding:10px 14px;border-radius:12px;max-width:90%;box-shadow:0 6px 20px #000;font-size:14px}
+.timer{height:6px;background:#120c08;border-radius:3px;overflow:hidden;margin:6px 0}.timer i{display:block;height:100%;background:linear-gradient(90deg,#d65045,#f2c14e);transition:width .5s linear}
+table.sc{width:100%;border-collapse:collapse;font-size:13.5px}table.sc th,table.sc td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:center}table.sc td:first-child,table.sc th:first-child{text-align:left}
+.win{color:var(--gold);font-weight:800}
+.lob{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--line);border-radius:12px;margin:6px 0;background:var(--wood)}
+.online{display:inline-block;background:#1f4d6b;color:#cfe9ff;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700}
+.qr{background:#fff;border-radius:12px;padding:8px;width:180px;height:180px;margin:8px auto}.qr svg{width:100%;height:100%}
+.seat{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--wood);border-radius:10px;margin:4px 0}
+.peek{background:#1d2a1d;border:1px solid #4c7a4c;border-radius:12px;padding:8px;margin:8px 0;font-size:13px}
+.banner{background:#1f4d6b;color:#e6f4ff;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:13.5px}
+/* TV */
+body.tv .wrap{max-width:1300px}
+body.tv .gridtv{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+body.tv .pl{font-size:17px}body.tv .dc{font-size:15px}
+@media(min-width:900px){body:not(.tv) .wrap{max-width:720px}}
+</style></head>
+<body>
+<div class="wrap">
+ <!-- MENU -->
+ <section id="menu">
+  <div class="title"><div class="crest">🏰</div><h1>Citadels</h1><div class="sub">Pick secret characters · build the grandest city · 2–8 players</div></div>
+  <button class="btn" id="mLocal">▶ Play on this device</button>
+  <button class="btn" id="mOnline">🌐 Play online <span class="online">Online</span></button>
+  <button class="btn sec" id="mTV">📺 Show on a TV</button>
+  <button class="btn sec hidden" id="mResume">↩ Resume local game</button>
+  <button class="btn sec" id="mRules">📜 How to play</button>
+  <button class="btn sec" id="mSet">⚙️ Extras</button>
+  <p class="muted small" style="text-align:center;margin-top:14px">Play on one device (pass &amp; play or against the computer), or online: start a game, share the link, everyone plays from their phone.</p>
+ </section>
+ <!-- LOCAL SETUP -->
+ <section id="setup" class="hidden">
+  <div class="title"><h1 style="font-size:30px">New game</h1></div>
+  <div class="card"><h3>Players</h3><div id="pList"></div>
+   <div class="row"><button class="btn sm sec" id="addH">+ Person</button><button class="btn sm sec" id="addB">+ Computer</button></div>
+   <p class="muted small">2–8 seats. More than one person on this device = pass &amp; play with a hand-over screen.</p></div>
+  <div class="card"><h3>Cards</h3><select id="preset"></select><div id="presetInfo" class="small muted" style="margin-top:6px"></div></div>
+  <button class="btn" id="startLocal">Start game</button><button class="btn sec" id="backMenu1">Back</button>
+ </section>
+ <!-- ONLINE LOBBY -->
+ <section id="lobby" class="hidden">
+  <div class="title"><h1 style="font-size:30px">🌐 Online games</h1><div class="sub" id="lobSub">Create a game and share the link</div></div>
+  <div class="card" id="nameCard"><h3>Your name</h3><input type="text" id="myName" maxlength="16" placeholder="Name"></div>
+  <div class="card"><h3>Start a new game</h3>
+   <input type="text" id="gName" maxlength="24" placeholder="Game name" style="margin:6px 0">
+   <div class="row"><span class="grow">Seats</span><select id="gMax" style="width:auto"></select></div>
+   <div style="margin-top:8px"><select id="gPreset"></select></div>
+   <label class="tg"><span>Fill empty seats with computer players</span><input type="checkbox" class="sw" id="gBots" checked></label>
+   <div class="row"><span class="grow">Turn timer (auto-plays when it runs out)</span><select id="gTimer" style="width:auto"><option value="0">Off</option><option value="45">45 s</option><option value="90">90 s</option><option value="180">3 min</option><option value="3600">1 hour</option><option value="86400">1 day</option></select></div>
+   <button class="btn" id="gCreate">Create game</button></div>
+  <h3 style="margin:14px 4px 4px">Games waiting &amp; in progress</h3>
+  <div id="lobList"><p class="muted">Loading…</p></div>
+  <button class="btn sec" id="backMenu2">Back</button>
+ </section>
+ <!-- WAITING ROOM -->
+ <section id="room" class="hidden">
+  <div class="title"><h1 style="font-size:28px" id="rmName">Game</h1><div class="sub"><span class="online">🌐 Online</span> <span id="rmInfo"></span></div></div>
+  <div class="card" style="text-align:center"><div class="qr" id="rmQR"></div><div class="small muted" id="rmLink" style="word-break:break-all"></div>
+   <div class="row" style="justify-content:center"><button class="btn sm" id="rmShare">📲 Share link</button><button class="btn sm sec" id="rmCopy">Copy</button></div></div>
+  <div class="card" id="rmJoin"><h3>Join this game</h3><input type="text" id="rmMyName" maxlength="16" placeholder="Your name" style="margin:6px 0"><button class="btn" id="rmJoinBtn">Join</button></div>
+  <div class="card"><h3>Seats <span id="rmCount" class="muted"></span></h3><div id="rmSeats"></div>
+   <div class="row" id="rmHostRow"><button class="btn sm sec" id="rmAddBot">+ Computer</button><button class="btn sm sec" id="rmDelBot">− Computer</button></div></div>
+  <button class="btn" id="rmStart">Start game</button>
+  <p class="muted small" id="rmWait" style="text-align:center"></p>
+  <button class="btn sec" id="rmLeave">Leave</button>
+ </section>
+ <!-- GAME -->
+ <section id="game" class="hidden">
+  <div class="top"><b>🏰</b><span id="tInfo" class="small"></span><span class="grow"></span><button class="ib" id="tRules">📜</button><button class="ib" id="tSnd">🔊</button><button class="ib" id="tMenu">☰</button></div>
+  <div id="gBanner"></div>
+  <div class="gridtv"><div>
+   <div class="track" id="track"></div>
+   <div id="panel"></div>
+   <div id="handWrap"><div class="grp">Your hand</div><div class="hand" id="hand"></div></div>
+   <div id="players"></div>
+  </div><div>
+   <div class="card"><div class="row"><b class="grow">Log</b><button class="btn sm sec" id="logMore">More</button></div><div class="log" id="log"></div></div>
+   <div id="tvQR"></div>
+  </div></div>
+ </section>
+</div>
+<div id="cover" class="cover hidden"><div class="crest">🏰</div><h2 id="coverName"></h2><p class="muted">Hand the device over. Others look away!</p><button class="btn" style="max-width:300px" id="coverGo">I'm ready</button></div>
+<div id="sheet" class="sheet hidden"><div class="in" id="sheetIn"></div></div>
+<div id="tip" class="tip hidden"></div>
+<script>
+/* Citadels engine (2016 edition rules). Pure functions on a JSON state g.
+   CIT.newGame(cfg) -> g ; CIT.dec(g) -> {who,kind,text,opts:[{id,label,...}]} ; CIT.act(g,id) mutates g ; CIT.bot(g) -> id ; CIT.score(g) */
+(function(root){
+"use strict";
+const T_NAME={N:"Noble",R:"Religious",T:"Trade",M:"Military",U:"Unique"};
+const CH={
+ assassin:{r:1,n:"Assassin",e:"🗡️",t:"Name a character to kill. They skip their whole turn."},
+ witch:{r:1,n:"Witch",e:"🧙‍♀️",t:"After gathering, bewitch a character. Your turn pauses; when they're called they only gather, then you take their turn using their powers."},
+ magistrate:{r:1,n:"Magistrate",e:"⚖️",t:"Put warrants on 3 characters (one signed). If the signed one pays to build, you may take that district for free; they get their gold back."},
+ thief:{r:2,n:"Thief",e:"🦹",t:"Name a character to rob (not rank 1, killed or bewitched). When they're revealed, take all their gold."},
+ spy:{r:2,n:"Spy",e:"🕵️",t:"Pick a player and a district type. Look at their hand: for each match take 1 of their gold and draw 1 card."},
+ blackmailer:{r:2,n:"Blackmailer",e:"💌",t:"Threaten 2 characters (one for real). A threatened player bribes you half their gold, or risks you taking all of it."},
+ magician:{r:3,n:"Magician",e:"🎩",t:"Swap your whole hand with another player, OR discard any cards and draw that many."},
+ wizard:{r:3,n:"Wizard",e:"🪄",t:"Look at a player's hand and take a card: build it now (doesn't count toward your limit) or keep it. You may build duplicates this turn."},
+ seer:{r:3,n:"Seer",e:"🔮",t:"Take a random card from every other player, then give each of them one card back. You may build 2 districts."},
+ king:{r:4,n:"King",e:"👑",x:"N",t:"+1 gold per Noble district. Take the crown: you choose first next round."},
+ emperor:{r:4,n:"Emperor",e:"🦅",x:"N",t:"+1 gold per Noble district. Give the crown to another player and take 1 gold or 1 card from them."},
+ patrician:{r:4,n:"Patrician",e:"📜",x:"N",xc:1,t:"+1 card per Noble district. Take the crown."},
+ bishop:{r:5,n:"Bishop",e:"⛪",x:"R",t:"+1 gold per Religious district. Rank 8 can't touch your districts this round."},
+ cardinal:{r:5,n:"Cardinal",e:"✝️",x:"R",xc:1,t:"+1 card per Religious district. Short on gold to build? Take the rest from a player and give them 1 card per gold."},
+ abbot:{r:5,n:"Abbot",e:"📿",x:"R",t:"+1 gold or card per Religious district (any mix). The richest player must give you 1 gold."},
+ merchant:{r:6,n:"Merchant",e:"💰",x:"T",t:"+1 gold per Trade district, plus 1 extra gold."},
+ alchemist:{r:6,n:"Alchemist",e:"⚗️",t:"At the end of your turn, get back all the gold you spent building this turn."},
+ trader:{r:6,n:"Trader",e:"⚖",x:"T",t:"+1 gold per Trade district. Trade districts don't count toward your build limit."},
+ architect:{r:7,n:"Architect",e:"📐",t:"Draw 2 extra cards. You may build up to 3 districts."},
+ navigator:{r:7,n:"Navigator",e:"🧭",t:"Gain 4 gold or 4 cards. You can't build this turn."},
+ scholar:{r:7,n:"Scholar",e:"📚",t:"Draw 7 cards, keep 1, shuffle the rest back. You may build 2 districts."},
+ warlord:{r:8,n:"Warlord",e:"⚔️",x:"M",t:"+1 gold per Military district. Destroy a district by paying its cost minus 1 (not in a finished city)."},
+ diplomat:{r:8,n:"Diplomat",e:"🤝",x:"M",t:"+1 gold per Military district. Swap one of your districts for another player's, paying the difference."},
+ marshal:{r:8,n:"Marshal",e:"🎖️",x:"M",t:"+1 gold per Military district. Seize a district costing 3 or less from another player, paying its cost to them."},
+ queen:{r:9,n:"Queen",e:"👸",t:"If you sit next to the rank 4 character, gain 3 gold. (5+ players)"},
+ artist:{r:9,n:"Artist",e:"🎨",t:"Beautify up to 2 of your districts: put 1 gold on each, raising its value by 1 for good."},
+ taxcollector:{r:9,n:"Tax Collector",e:"🧾",t:"Whenever anyone else builds, they pay 1 gold tax onto your token. Take it all on your turn."}
+};
+const BASIC=[["Manor","N",3,5,"🏡"],["Castle","N",4,4,"🏰"],["Palace","N",5,3,"🏯"],
+ ["Temple","R",1,3,"🛕"],["Church","R",2,3,"⛪"],["Monastery","R",3,3,"🕍"],["Cathedral","R",5,2,"⛪"],
+ ["Tavern","T",1,5,"🍺"],["Market","T",2,4,"🧺"],["Trading Post","T",2,3,"🏪"],["Docks","T",3,3,"⚓"],["Harbor","T",4,3,"🚢"],["Town Hall","T",5,2,"🏛️"],
+ ["Watchtower","M",1,3,"🗼"],["Prison","M",2,3,"⛓️"],["Barracks","M",3,3,"🛡️"],["Fortress","M",5,2,"🏰"]];
+const UNI={
+ "Armory":[3,"⚒️","On your turn, destroy the Armory to destroy any other district (not in a finished city)."],
+ "Basilica":[4,"🕌","+1 point for each district in your city with an odd cost."],
+ "Capitol":[5,"🏛","+3 points if you have at least 3 districts of the same type."],
+ "Dragon Gate":[6,"🐉","Worth 2 extra points."],
+ "Factory":[5,"🏭","Pay 1 less gold for every other Unique district."],
+ "Framework":[3,"🪜","Build a district by destroying the Framework instead of paying its cost."],
+ "Gold Mine":[6,"⛏️","When you take gold to gather, get 1 extra gold."],
+ "Great Wall":[6,"🧱","Rank 8 pays 1 more gold to use its power on your other districts."],
+ "Haunted Quarter":[2,"👻","At game end, counts as any one district type you choose."],
+ "Imperial Treasury":[5,"🏦","+1 point per gold you have at game end."],
+ "Ivory Tower":[5,"🗼","+5 points if it's the only Unique district in your city."],
+ "Keep":[3,"🏰","Rank 8 characters can't use their power on the Keep."],
+ "Laboratory":[5,"🧪","Once per turn, discard a card to gain 2 gold."],
+ "Library":[6,"📖","When you draw cards to gather, keep them all."],
+ "Map Room":[5,"🗺️","+1 point per card in your hand at game end."],
+ "Monument":[4,"🗿","Can't be built if you have 5+ districts. Counts as 2 districts toward finishing your city."],
+ "Museum":[4,"🖼️","Once per turn, tuck a card from your hand under the Museum: +1 point each at game end."],
+ "Necropolis":[5,"⚰️","You may build it by destroying one of your districts instead of paying."],
+ "Observatory":[4,"🔭","When you draw cards to gather, draw 3 instead of 2."],
+ "Park":[6,"🌳","If you have no cards at the end of your turn, gain 2 cards."],
+ "Poor House":[4,"🏚️","If you have no gold at the end of your turn, gain 1 gold."],
+ "Quarry":[5,"🪨","You may build districts identical to ones already in your city."],
+ "School of Magic":[6,"✨","Counts as any type when your character gains gold or cards from districts."],
+ "Secret Vault":[1e6,"🗝️","Can't be built. At game end, reveal it from your hand for 3 points."],
+ "Smithy":[5,"🔨","Once per turn, pay 2 gold to draw 3 cards."],
+ "Stables":[2,"🐎","Building it doesn't count toward your build limit."],
+ "Statue":[3,"🗽","+5 points if you hold the crown at game end."],
+ "Theater":[6,"🎭","After everyone picks characters, you may swap one of yours with an opponent's (blind)."],
+ "Thieves' Den":[6,"🏴‍☠️","Pay some or all of its cost with cards from your hand (1 card = 1 gold)."],
+ "Wishing Well":[5,"⛲","+1 point per Unique district in your city (including this one)."]
+};
+const D={};BASIC.forEach(b=>D[b[0]]={n:b[0],t:b[1],c:b[2],k:b[3],e:b[4]});
+Object.keys(UNI).forEach(k=>D[k]={n:k,t:"U",c:UNI[k][0],k:1,e:UNI[k][1],x:UNI[k][2]});
+const STARTER_U=["Dragon Gate","Factory","Haunted Quarter","Imperial Treasury","Keep","Laboratory","Library","Map Room","Quarry","School of Magic","Smithy","Statue","Thieves' Den","Wishing Well"];
+const PRESETS={
+ starter:{n:"First game (starter)",c:["assassin","thief","magician","king","bishop","merchant","architect","warlord","artist"],u:STARTER_U},
+ aristocrats:{n:"Ambitious Aristocrats",c:["magistrate","thief","wizard","patrician","bishop","trader","architect","marshal","queen"],u:["Capitol","Factory","Framework","Great Wall","Haunted Quarter","Keep","Necropolis","Park","Poor House","Quarry","School of Magic","Stables","Statue","Thieves' Den"]},
+ agents:{n:"Cunning Agents",c:["witch","blackmailer","magician","emperor","abbot","alchemist","architect","warlord","taxcollector"],u:["Armory","Basilica","Dragon Gate","Gold Mine","Keep","Monument","Museum","Necropolis","Park","Poor House","Quarry","Secret Vault","Smithy","Theater"]},
+ emissaries:{n:"Illustrious Emissaries",c:["witch","spy","seer","emperor","bishop","merchant","scholar","diplomat","artist"],u:["Factory","Framework","Great Wall","Haunted Quarter","Ivory Tower","Keep","Library","Museum","Observatory","Park","Poor House","Quarry","School of Magic","Smithy"]},
+ dignitaries:{n:"Devious Dignitaries",c:["magistrate","blackmailer","wizard","king","abbot","alchemist","navigator","marshal","queen"],u:["Dragon Gate","Factory","Framework","Haunted Quarter","Laboratory","Necropolis","Park","Poor House","Secret Vault","Smithy","Stables","Theater","Thieves' Den","Wishing Well"]},
+ delegates:{n:"Tenacious Delegates",c:["assassin","spy","seer","king","cardinal","trader","scholar","diplomat","artist"],u:["Basilica","Capitol","Haunted Quarter","Imperial Treasury","Laboratory","Library","Map Room","Observatory","School of Magic","Secret Vault","Smithy","Stables","Statue","Wishing Well"]},
+ nobles:{n:"Vicious Nobles",c:["assassin","thief","magician","patrician","cardinal","merchant","navigator","warlord","taxcollector"],u:["Armory","Basilica","Dragon Gate","Gold Mine","Imperial Treasury","Ivory Tower","Laboratory","Map Room","Monument","Museum","School of Magic","Statue","Thieves' Den","Wishing Well"]}
+};
+/* ---------- rng ---------- */
+function rnd(g){let t=(g.rs=(g.rs+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
+function ri(g,n){return Math.floor(rnd(g)*n)}
+function shuf(g,a){for(let i=a.length-1;i>0;i--){const j=ri(g,i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+/* ---------- helpers ---------- */
+const nm=(g,i)=>g.cards[i];const dd=(g,i)=>D[g.cards[i]];
+const cname=c=>CH[c]?CH[c].n:"?";
+function log(g,t,p){g.log.push(p==null?{t}:{t,p});if(g.log.length>160)g.log.splice(0,g.log.length-160)}
+function draw(g,n){const out=[];for(let i=0;i<n&&g.deck.length;i++)out.push(g.deck.shift());return out}
+function bottom(g,arr){for(const c of arr)g.deck.push(c)}
+function dcost(g,cd){return dd(g,cd.i).c+(cd.art?1:0)}
+function has(g,p,name){return g.P[p].city.some(c=>nm(g,c.i)===name)}
+function csize(g,p){return g.P[p].city.length+(has(g,p,"Monument")?1:0)}
+const charOf=(g,r)=>g.chars[r-1];
+function owner(g,r){return g.own[r]==null?-1:g.own[r]}
+function others(g,p){const o=[];for(let i=0;i<g.n;i++)if(i!==p)o.push(i);return o}
+function done(g,p){return csize(g,p)>=g.target}
+function newGame(cfg){
+ const n=cfg.players.length,g={v:1,rs:(cfg.seed>>>0)||((Math.random()*2**31)|0),n,preset:cfg.preset||"starter",opts:cfg.opts||{},
+  P:cfg.players.map(p=>({name:p.name,bot:p.bot||0,gold:2,hand:[],city:[],mus:[],id:p.id||null})),
+  cards:[],deck:[],crown:0,round:0,log:[],ph:"sel",tax:0,firstDone:-1,hist:[],lastRev:{}};
+ const pr=PRESETS[g.preset]||PRESETS.starter;let cs=pr.c.slice();
+ if(n===2&&cs[3]==="emperor")cs[3]="king";
+ if(n<=4&&cs[8]==="queen")cs[8]="artist";
+ if(g.preset==="starter"&&n===8)cs[8]="queen";
+ g.use9=(n===3||n===8);g.max=g.use9?9:8;g.chars=cs.slice(0,g.max);
+ g.target=n<=3?8:7;
+ const names=[];BASIC.forEach(b=>{for(let k=0;k<b[3];k++)names.push(b[0])});pr.u.forEach(u=>names.push(u));
+ g.cards=names;g.deck=shuf(g,names.map((_,i)=>i));
+ g.crown=ri(g,n);
+ for(let p=0;p<n;p++)g.P[p].hand=draw(g,4);
+ log(g,"New game: "+pr.n+" · "+n+" players · first to "+g.target+" districts ends it.");
+ startRound(g);return g}
+/* ---------- selection ---------- */
+function startRound(g){
+ g.round++;g.ph="sel";g.own={};g.rev=[];g.killed=0;g.robbed=0;g.bew=0;g.warr=null;g.threat=null;g.T=null;g.pend=[];g.rk=0;g.peek={};
+ const n=g.n,pool=shuf(g,g.chars.slice());const sel={up:[],down:[],pool,steps:[],i:0};
+ sel.down.push(pool.shift());
+ if(n>=4){const nUp=g.use9?{4:3,5:2,6:1,7:0,8:0}[n]:{4:2,5:1,6:0,7:0}[n];const aside=[];
+  while(sel.up.length<nUp){const c=pool.shift();if(CH[c].r===4){aside.push(c);continue}sel.up.push(c)}
+  pool.push(...aside);shuf(g,pool);
+  for(let k=0;k<n;k++)sel.steps.push({p:(g.crown+k)%n,a:"pick",last:k===n-1&&(n===7||n===8)});
+ }else if(n===2){const c=g.crown,o=1-c;sel.steps=[{p:c,a:"pick"},{p:o,a:"pick"},{p:o,a:"disc"},{p:c,a:"pick"},{p:c,a:"disc"},{p:o,a:"pick"},{p:o,a:"disc"}]}
+ else{const A=g.crown,B=(A+1)%3,C=(A+2)%3;sel.steps=[{p:A,a:"pick"},{p:B,a:"pick"},{p:C,a:"pick"},{p:C,a:"disc"},{p:A,a:"pick"},{p:B,a:"pick"},{p:C,a:"pick"}]}
+ g.sel=sel;
+ log(g,"Round "+g.round+" — "+g.P[g.crown].name+" has the crown."+(sel.up.length?" Face up out: "+sel.up.map(cname).join(", ")+".":""));
+ prepStep(g)}
+function prepStep(g){const s=g.sel,st=s.steps[s.i];if(st&&st.last&&s.down.length){s.pool.push(s.down.pop())}}
+function selDone(g){const s=g.sel;s.down.push(...s.pool);s.pool=[];
+ const th=g.P.findIndex((P,p)=>has(g,p,"Theater"));
+ if(th>=0){g.ph="theater";g.thp=th;return}
+ beginTurns(g)}
+function beginTurns(g){g.ph="turn";g.rk=0;log(g,"Characters chosen. Calling ranks in order.");nextCall(g)}
+/* ---------- turns ---------- */
+function nextCall(g){
+ for(;;){g.rk++;if(g.rk>g.max){endRound(g);return}
+  const r=g.rk,c=charOf(g,r),p=owner(g,r);
+  if(p<0){log(g,r+". "+cname(c)+" — nobody.");continue}
+  if(g.killed===r){log(g,r+". "+cname(c)+" was killed and skips the turn. ("+g.P[p].name+")");continue}
+  startTurn(g,p,r,false);return}}
+function startTurn(g,p,r,resume){
+ const c=charOf(g,r),P=g.P[p];
+ g.T={p,r,c,resume,gath:!!resume,built:0,spent:0,used:{},lim:({architect:3,seer:2,scholar:2,navigator:0})[c]==null?1:({architect:3,seer:2,scholar:2,navigator:0})[c],bwOnly:false};
+ const T=g.T;
+ if(!resume){g.rev.push(r);g.lastRev[p]=r;
+  log(g,r+". "+P.name+" is the "+cname(c)+" "+CH[c].e);
+  if(g.robbed===r){const th=owner(g,2);if(th>=0&&P.gold>0){log(g,"🦹 The Thief ("+g.P[th].name+") steals "+P.gold+" gold!");g.P[th].gold+=P.gold;P.gold=0}}
+  if(c==="king"||c==="patrician"){g.crown=p;log(g,"👑 "+P.name+" takes the crown.")}
+  if(g.bew===r){T.bwOnly=true;log(g,"🧙‍♀️ Bewitched! "+P.name+" only gathers this turn.");return}
+  if(g.threat&&g.threat.r.includes(r))T.threat=true}
+ else log(g,"🧙‍♀️ "+P.name+" resumes as the "+cname(c)+".");
+ if(c==="architect"){const d=draw(g,2);P.hand.push(...d);log(g,P.name+" draws 2 extra cards.")}
+ if(c==="taxcollector"&&g.tax>0){P.gold+=g.tax;log(g,"🧾 "+P.name+" collects "+g.tax+" gold in taxes.");g.tax=0}
+ if(c==="queen"){const k=owner(g,4);if(k>=0&&g.killed!==4&&adj(g,p,k)){P.gold+=3;log(g,"👸 The Queen sits next to the rank 4 — +3 gold.")}}
+}
+function adj(g,a,b){return a!==b&&((a+1)%g.n===b||(b+1)%g.n===a)}
+function endTurn(g){const T=g.T,P=g.P[T.p];
+ if(!T.bwOnly&&!(T.c==="witch"&&!T.resume)){
+  const inc=income(g,T.p,T.c);if(!T.used.inc&&(inc.n>0||T.c==="merchant")&&T.c!=="abbot"){doIncome(g,"auto")}
+  if(T.c==="abbot"&&!T.used.inc&&inc.n>0){P.gold+=inc.n;T.used.inc=1;log(g,P.name+" collects "+inc.n+" gold.")}
+  if(T.c==="alchemist"&&T.spent>0){P.gold+=T.spent;log(g,"⚗️ Alchemist gets back "+T.spent+" gold.")}}
+ if(has(g,T.p,"Poor House")&&P.gold===0&&!T.bwOnly){P.gold=1;log(g,"🏚️ Poor House: +1 gold.")}
+ if(has(g,T.p,"Park")&&P.hand.length===0&&!T.bwOnly){P.hand.push(...draw(g,2));log(g,"🌳 Park: +2 cards.")}
+ const wasBw=T.bwOnly,r=T.r;g.T=null;
+ if(wasBw){const w=owner(g,1);if(w>=0&&g.killed!==1){startTurn(g,w,r,true);return}}
+ nextCall(g)}
+function endRound(g){
+ const k=owner(g,4),kc=charOf(g,4);
+ if(g.killed===4&&k>=0){
+  const q=owner(g,9);if(q>=0&&charOf(g,9)==="queen"&&adj(g,q,k)){g.P[q].gold+=3;log(g,"👸 Queen: +3 gold (next to the killed rank 4).")}
+  if(kc==="king"||kc==="patrician"){g.crown=k;log(g,"👑 "+g.P[k].name+" was the "+cname(kc)+" — the heir takes the crown.")}
+  if(kc==="emperor"){g.ph="adv";g.advp=k;return}}
+ finishRound(g)}
+function finishRound(g){
+ g.hist.push({round:g.round,own:Object.assign({},g.own),killed:g.killed,robbed:g.robbed,gold:g.P.map(P=>P.gold),size:g.P.map((P,p)=>csize(g,p))});
+ if(g.firstDone>=0){g.ph="over";g.final=score(g);log(g,"🏁 Game over!");return}
+ startRound(g)}
+/* ---------- income ---------- */
+function income(g,p,c){const x=CH[c].x;if(!x)return{n:0};let n=0;
+ for(const cd of g.P[p].city){const d=dd(g,cd.i);if(d.t===x||d.n==="School of Magic")n++}
+ return{n,cards:!!CH[c].xc}}
+function doIncome(g,how,goldN){const T=g.T,P=g.P[T.p],c=T.c,inc=income(g,T.p,c);T.used.inc=1;
+ if(c==="abbot"){const gn=goldN==null?inc.n:goldN;P.gold+=gn;const cd=draw(g,inc.n-gn);P.hand.push(...cd);log(g,P.name+" collects "+gn+" gold"+(inc.n-gn?" and "+(inc.n-gn)+" cards":"")+".");return}
+ if(inc.cards){const cd=draw(g,inc.n);P.hand.push(...cd);log(g,P.name+" gains "+cd.length+" card"+(cd.length===1?"":"s")+" from districts.");}
+ else{let n=inc.n+(c==="merchant"?1:0);P.gold+=n;log(g,P.name+" collects "+n+" gold from districts.")}}
+/* ---------- building ---------- */
+function canDup(g,p){return has(g,p,"Quarry")||(g.T&&g.T.wizDup)}
+function buildCost(g,p,i){const d=dd(g,i);let c=d.c;if(d.t==="U"&&d.n!=="Factory"&&has(g,p,"Factory"))c=Math.max(0,c-1);return c}
+function counts(g,i){const d=dd(g,i),T=g.T;if(d.n==="Stables")return false;if(T.c==="trader"&&d.t==="T")return false;return true}
+function buildOpts(g){const T=g.T,p=T.p,P=g.P[p],o=[],seen={};
+ if(T.c==="navigator"||T.threat)return o;
+ P.hand.forEach((i,hi)=>{const d=dd(g,i);if(seen[d.n])return;seen[d.n]=1;
+  if(d.n==="Secret Vault")return;
+  if(d.n==="Monument"&&csize(g,p)>=5)return;
+  if(has(g,p,d.n)&&!canDup(g,p))return;
+  if(counts(g,i)&&T.built>=T.lim)return;
+  const c=buildCost(g,p,i),lab=d.e+" "+d.n;
+  if(P.gold>=c)o.push({id:"b:"+hi+":g",label:"Build "+lab+" ("+c+"💰)",b:1,hi});
+  if(d.n==="Thieves' Den"){const oth=P.hand.length-1;for(let k=1;k<=Math.min(c,oth);k++)if(P.gold>=c-k)o.push({id:"b:"+hi+":td:"+k,label:"Build "+lab+": "+k+" cards + "+(c-k)+"💰",b:1,hi})}
+  if(has(g,p,"Framework")&&d.n!=="Framework")o.push({id:"b:"+hi+":fw",label:"Build "+lab+" by tearing down the Framework",b:1,hi});
+  if(d.n==="Necropolis")P.city.forEach((cd,ci)=>o.push({id:"b:"+hi+":nc:"+ci,label:"Build Necropolis by destroying your "+nm(g,cd.i),b:1,hi}));
+  if(T.c==="cardinal"&&P.gold<c){const miss=c-P.gold;if(P.hand.length-1>=miss)others(g,p).forEach(q=>{if(g.P[q].gold>=miss)o.push({id:"b:"+hi+":cd:"+q,label:"Build "+lab+": take "+miss+"💰 from "+g.P[q].name+" (give "+miss+" cards)",b:1,hi})})}
+ });return o}
+function cheapCards(g,p,k,except){const P=g.P[p];const idx=P.hand.map((c,h)=>h).filter(h=>h!==except).sort((a,b)=>dd(g,P.hand[a]).c-dd(g,P.hand[b]).c);return idx.slice(0,k)}
+function takeHand(P,his){his=his.slice().sort((a,b)=>b-a);const out=[];for(const h of his)out.push(P.hand.splice(h,1)[0]);return out}
+function doBuild(g,id){const T=g.T,p=T.p,P=g.P[p],a=id.split(":"),hi=+a[1],i=P.hand[hi],d=dd(g,i),c=buildCost(g,p,i);let paid=0,how=a[2],extra="";
+ if(how==="g"){P.gold-=c;paid=c}
+ else if(how==="td"){const k=+a[3];const cs=takeHand(P,cheapCards(g,p,k,hi));bottom(g,cs);P.gold-=(c-k);paid=c-k;extra=" (paid "+k+" cards)"}
+ else if(how==="fw"){const fi=P.city.findIndex(cd=>nm(g,cd.i)==="Framework");bottom(g,[P.city.splice(fi,1)[0].i]);extra=" (tore down the Framework)"}
+ else if(how==="nc"){const ci=+a[3];const gone=P.city.splice(ci,1)[0];bottom(g,[gone.i]);extra=" (destroyed "+nm(g,gone.i)+")"}
+ else if(how==="cd"){const q=+a[3],miss=c-P.gold;paid=c;const cs=takeHand(P,cheapCards(g,p,miss,hi));g.P[q].hand.push(...cs);g.P[q].gold-=miss;P.gold=0;extra=" (took "+miss+" gold from "+g.P[q].name+")"}
+ const hi2=P.hand.indexOf(i);P.hand.splice(hi2,1);
+ const cd={i,art:0};P.city.push(cd);if(counts(g,i)&&!T.wizFree)T.built++;T.wizFree=false;T.spent+=paid;
+ log(g,"🏗️ "+P.name+" builds "+d.e+" "+d.n+extra+".");
+ let taxed=0;const tc=g.chars.indexOf("taxcollector")>=0?owner(g,9):-2;
+ if(g.chars.indexOf("taxcollector")>=0&&tc!==p&&P.gold>0){P.gold--;g.tax++;taxed=1;log(g,"🧾 Tax: 1 gold onto the Tax Collector.")}
+ checkDone(g,p);
+ if(paid>0&&g.warr&&!g.warr.used&&g.warr.s===T.r){const m=owner(g,1);if(m>=0&&m!==p&&g.killed!==1&&!has(g,m,d.n)){g.warr.used=1;g.pend.push({who:m,k:"conf",from:p,ci:P.city.length-1,paid,taxed})}}
+}
+function checkDone(g,p){if(done(g,p)&&g.firstDone<0){g.firstDone=p;log(g,"🏁 "+g.P[p].name+" finishes their city first (+4)! This is the last round.")}}
+/* ---------- decisions ---------- */
+function rankOpts(g,p,from,excl,pre){const o=[];for(let r=from;r<=g.max;r++){if(g.sel.up.map(c=>CH[c].r).includes(r))continue;if(excl&&excl.includes(r))continue;
+  if(ownsRank(g,p,r))continue;o.push({id:pre+r,label:r+". "+cname(charOf(g,r))+" "+CH[charOf(g,r)].e,r})}return o}
+function ownsRank(g,p,r){return g.own[r]===p}
+function protectedP(g){const b=charOf(g,5);if(b!=="bishop")return -1;if(g.killed===5)return -1;if(g.bew===5)return owner(g,1);return owner(g,5)}
+function r8cost(g,q,ci){const cd=g.P[q].city[ci];return Math.max(0,dcost(g,cd)-1)+(has(g,q,"Great Wall")&&nm(g,cd.i)!=="Great Wall"?1:0)}
+function r8ok(g,q,ci){const cd=g.P[q].city[ci];if(nm(g,cd.i)==="Keep")return false;if(done(g,q))return false;if(protectedP(g)===q&&q!==g.T.p)return false;return true}
+function dec(g){
+ if(g.ph==="over")return{who:-1,kind:"over",opts:[]};
+ if(g.ph==="sel"){const s=g.sel,st=s.steps[s.i];
+  return{who:st.p,kind:"sel",text:st.a==="pick"?"Choose your character":"Discard a character face down",opts:s.pool.map((c,k)=>({id:(st.a==="pick"?"pk:":"dc:")+k,label:CH[c].r+". "+cname(c)+" "+CH[c].e,c}))}}
+ if(g.ph==="theater"){const p=g.thp,o=[{id:"th:no",label:"Keep my character"}];others(g,p).forEach(q=>{
+   const mine=Object.keys(g.own).filter(r=>g.own[r]===p).map(Number);mine.forEach(r=>o.push({id:"th:"+q+":"+r,label:"Swap "+(mine.length>1?"my "+cname(charOf(g,r))+" ":"")+"with "+g.P[q].name+" (blind)"}))});
+  return{who:p,kind:"theater",text:"🎭 Theater: swap characters with someone?",opts:o}}
+ if(g.ph==="adv"){const p=g.advp;return{who:p,kind:"adv",text:"Your Emperor was killed. As advisor, give the crown to someone.",opts:others(g,p).map(q=>({id:"adv:"+q,label:"Crown "+g.P[q].name}))}}
+ const T=g.T;
+ if(g.pend.length){const e=g.pend[0];
+  if(e.k==="conf")return{who:e.who,kind:"conf",text:"⚖️ Your signed warrant caught "+g.P[e.from].name+" building "+nm(g,g.P[e.from].city[e.ci].i)+". Confiscate it?",opts:[{id:"cf:y",label:"Confiscate it"},{id:"cf:n",label:"Let it go"}]};
+  if(e.k==="bribe")return{who:e.who,kind:"bribe",text:"💌 You're threatened by the Blackmailer! Bribe them "+Math.floor(g.P[e.who].gold/2)+" gold, or risk losing it all?",opts:[{id:"br:y",label:"Pay the bribe ("+Math.floor(g.P[e.who].gold/2)+"💰)"},{id:"br:n",label:"Refuse"}]};
+  if(e.k==="reveal")return{who:e.who,kind:"reveal",text:"💌 "+g.P[e.from].name+" refused your bribe. Reveal your threat?",opts:[{id:"rv:y",label:"Reveal the threat"},{id:"rv:n",label:"Don't reveal"}]}}
+ const p=T.p,P=g.P[p],c=T.c,o=[];
+ if(T.sub)return subDec(g);
+ if(!T.gath){
+  if(T.drawn)return{who:p,kind:"keep",text:"Keep one card",opts:T.drawn.map((i,k)=>({id:"kp:"+k,label:"Keep "+dd(g,i).e+" "+nm(g,i)+" ("+dd(g,i).c+")",i}))};
+  const nd=has(g,p,"Observatory")?3:2;
+  return{who:p,kind:"gather",text:T.bwOnly?"Bewitched: gather, then your turn ends":"Gather resources",opts:[{id:"gt:g",label:"Take "+(2+(has(g,p,"Gold Mine")?1:0))+" gold 💰"},{id:"gt:c",label:"Draw "+nd+" cards"+(has(g,p,"Library")?", keep all":", keep 1")+" 🃏",dis:!g.deck.length}].filter(x=>!x.dis)}}
+ if(T.bwOnly)return{who:p,kind:"main",opts:[{id:"end",label:"End turn"}]};
+ if(c==="witch"&&!T.resume){const bo=rankOpts(g,p,2,null,"bw:");return{who:p,kind:"main",text:"Bewitch a character (your turn pauses)",opts:bo.length?bo:[{id:"end",label:"End turn"}]}}
+ // income
+ const inc=income(g,p,c);
+ if(CH[c].x&&!T.used.inc&&inc.n>0){if(c==="abbot"){for(let k=inc.n;k>=0;k--)o.push({id:"in:"+k,label:"Collect "+k+" gold"+(inc.n-k?" + "+(inc.n-k)+" cards":""),ab:1})}
+  else o.push({id:"in",label:inc.cards?"Collect "+inc.n+" cards from districts":"Collect "+(inc.n+(c==="merchant"?1:0))+" gold from districts",ab:1})}
+ if(c==="merchant"&&!T.used.inc&&inc.n===0)o.push({id:"in",label:"Collect 1 extra gold",ab:1});
+ if(!T.used.ab&&!T.threat)abilityOpts(g,o);
+ o.push(...buildOpts(g));
+ if(!T.threat)distOpts(g,o);
+ if(c==="emperor"&&!T.used.crown){}else o.push({id:"end",label:"End turn"});
+ return{who:p,kind:"main",text:"Your turn",opts:o}}
+function abilityOpts(g,o){const T=g.T,p=T.p,P=g.P[p],c=T.c;
+ const A=(id,label)=>o.push({id,label,ab:1});
+ if(c==="assassin")A("ab","Kill a character 🗡️");
+ if(c==="magistrate")A("ab","Place warrants ⚖️");
+ if(c==="thief")A("ab","Rob a character 🦹");
+ if(c==="spy")A("ab","Spy on a player 🕵️");
+ if(c==="blackmailer")A("ab","Send threats 💌");
+ if(c==="magician"){others(g,p).forEach(q=>A("mg:"+q,"Swap hands with "+g.P[q].name+" ("+g.P[q].hand.length+" cards)"));if(P.hand.length)A("ab","Discard & redraw cards")}
+ if(c==="wizard"&&others(g,p).some(q=>g.P[q].hand.length))A("ab","Take a card from a player's hand 🪄");
+ if(c==="seer"&&others(g,p).some(q=>g.P[q].hand.length))A("seer","See the future: take a card from everyone 🔮");
+ if(c==="emperor"&&!T.used.crown)A("ab","Give the crown away (required) 🦅");
+ if(c==="abbot"&&!T.used.ch){const mx=Math.max(...g.P.map(x=>x.gold));if(P.gold<mx)g.P.forEach((x,q)=>{if(q!==p&&x.gold===mx&&mx>0)o.push({id:"ch:"+q,label:"Charity: take 1 gold from "+x.name+" (richest)",ab:1})})}
+ if(c==="navigator"){A("nv:g","Gain 4 gold 🧭");A("nv:c","Gain 4 cards 🧭")}
+ if(c==="scholar"&&g.deck.length)A("ab","Draw 7, keep 1 📚");
+ if(c==="warlord"||c==="diplomat"||c==="marshal")A("ab",{warlord:"Destroy a district ⚔️",diplomat:"Exchange districts 🤝",marshal:"Seize a district 🎖️"}[c]);
+ if(c==="artist"&&P.gold>0&&P.city.some(cd=>!cd.art))A("art","Beautify a district 🎨"+(T.art?" ("+(2-T.art)+" left)":""));
+}
+function distOpts(g,o){const T=g.T,p=T.p,P=g.P[p];
+ if(has(g,p,"Laboratory")&&!T.used.lab&&P.hand.length)o.push({id:"lab",label:"🧪 Laboratory: discard a card for 2 gold",ab:1});
+ if(has(g,p,"Smithy")&&!T.used.smi&&P.gold>=2&&g.deck.length)o.push({id:"smi",label:"🔨 Smithy: pay 2 gold, draw 3 cards",ab:1});
+ if(has(g,p,"Museum")&&!T.used.mus&&P.hand.length)o.push({id:"mus",label:"🖼️ Museum: tuck a card under it",ab:1});
+ if(has(g,p,"Armory"))o.push({id:"arm",label:"⚒️ Armory: destroy it to destroy a district",ab:1});
+}
+function subDec(g){const T=g.T,s=T.sub,p=T.p,P=g.P[p],o=[],back={id:"x",label:"Cancel"};
+ const k=s.k;
+ if(k==="kill")return{who:p,kind:k,text:"Kill which character?",opts:rankOpts(g,p,2,null,"kl:").concat(back)};
+ if(k==="rob")return{who:p,kind:k,text:"Rob which character?",opts:rankOpts(g,p,3,[g.killed,g.bew],"rb:").concat(back)};
+ if(k==="war1")return{who:p,kind:k,text:"⚖️ Choose the SIGNED warrant's character",opts:rankOpts(g,p,2,null,"w1:").concat(back)};
+ if(k==="war2")return{who:p,kind:k,text:"⚖️ Choose a blank warrant ("+(s.b.length+1)+" of 2)",opts:rankOpts(g,p,2,[s.s].concat(s.b),"w2:")};
+ if(k==="thr1")return{who:p,kind:k,text:"💌 Choose the REAL threat",opts:rankOpts(g,p,3,[g.killed,g.bew],"t1:").concat(back)};
+ if(k==="thr2")return{who:p,kind:k,text:"💌 Choose the bluff threat",opts:rankOpts(g,p,3,[g.killed,g.bew,s.f],"t2:")};
+ if(k==="spy1")return{who:p,kind:k,text:"🕵️ Spy on whom?",opts:others(g,p).map(q=>({id:"sp1:"+q,label:g.P[q].name+" ("+g.P[q].hand.length+" cards)"})).concat(back)};
+ if(k==="spy2")return{who:p,kind:k,text:"🕵️ Name a district type",opts:Object.keys(T_NAME).map(t=>({id:"sp2:"+t,label:T_NAME[t]}))};
+ if(k==="magd")return{who:p,kind:k,text:"Discard cards ("+s.n+" so far), then draw",opts:P.hand.map((i,h)=>({id:"md:"+h,label:"Discard "+dd(g,i).e+" "+nm(g,i)})).concat({id:"md:done",label:"Draw "+s.n+" and finish"})};
+ if(k==="wiz1")return{who:p,kind:k,text:"🪄 Look at whose hand?",opts:others(g,p).filter(q=>g.P[q].hand.length).map(q=>({id:"wz1:"+q,label:g.P[q].name+" ("+g.P[q].hand.length+" cards)"})).concat(back)};
+ if(k==="wiz2")return{who:p,kind:k,text:"🪄 Take a card from "+g.P[s.q].name,opts:g.P[s.q].hand.map((i,h)=>({id:"wz2:"+h,label:dd(g,i).e+" "+nm(g,i)+" ("+dd(g,i).c+")"}))};
+ if(k==="wiz3"){const i=s.i,c=buildCost(g,p,i),d=dd(g,i);const ok=d.n!=="Secret Vault"&&P.gold>=c&&!(d.n==="Monument"&&csize(g,p)>=5);
+  return{who:p,kind:k,text:"🪄 Build "+nm(g,i)+" now or keep it?",opts:(ok?[{id:"wz3:b",label:"Build it now ("+c+"💰)"}]:[]).concat({id:"wz3:k",label:"Keep it in hand"})}}
+ if(k==="seer")return{who:p,kind:k,text:"🔮 Give a card back to "+g.P[s.left[0]].name,opts:P.hand.map((i,h)=>({id:"sg:"+h,label:"Give "+dd(g,i).e+" "+nm(g,i)}))};
+ if(k==="emp1")return{who:p,kind:k,text:"🦅 Give the crown to whom?",opts:others(g,p).filter(q=>q!==g.crown||others(g,p).length===1).map(q=>({id:"em1:"+q,label:g.P[q].name}))};
+ if(k==="emp2"){const q=s.q;return{who:p,kind:k,text:"🦅 Take 1 gold or 1 card from "+g.P[q].name,opts:[g.P[q].gold?{id:"em2:g",label:"Take 1 gold"}:null,g.P[q].hand.length?{id:"em2:c",label:"Take 1 random card"}:null,{id:"em2:n",label:"Take nothing"}].filter(Boolean)}}
+ if(k==="sch")return{who:p,kind:k,text:"📚 Keep one card",opts:s.cards.map((i,h)=>({id:"sc:"+h,label:"Keep "+dd(g,i).e+" "+nm(g,i)+" ("+dd(g,i).c+")"}))};
+ if(k==="r8"){const c=T.c;
+  if(c==="warlord")g.P.forEach((Q,q)=>Q.city.forEach((cd,ci)=>{if(!r8ok(g,q,ci))return;const cost=r8cost(g,q,ci);if(cost<=P.gold)o.push({id:"wl:"+q+":"+ci,label:"Destroy "+Q.name+"'s "+nm(g,cd.i)+" ("+cost+"💰)"})}));
+  if(c==="marshal")others(g,p).forEach(q=>g.P[q].city.forEach((cd,ci)=>{if(!r8ok(g,q,ci))return;if(dcost(g,cd)>3)return;if(has(g,p,nm(g,cd.i)))return;const cost=dcost(g,cd)+(has(g,q,"Great Wall")&&nm(g,cd.i)!=="Great Wall"?1:0);if(cost<=P.gold)o.push({id:"ms:"+q+":"+ci,label:"Seize "+g.P[q].name+"'s "+nm(g,cd.i)+" (pay "+cost+"💰)"})}));
+  if(c==="diplomat")others(g,p).forEach(q=>g.P[q].city.forEach((cd,ci)=>{if(!r8ok(g,q,ci))return;if(has(g,p,nm(g,cd.i)))return;
+    P.city.forEach((mc,mi)=>{if(nm(g,mc.i)==="Keep")return;if(has(g,q,nm(g,mc.i))&&nm(g,mc.i)!==nm(g,cd.i))return;const diff=Math.max(0,dcost(g,cd)-dcost(g,mc))+(has(g,q,"Great Wall")&&nm(g,cd.i)!=="Great Wall"?1:0);
+     if(diff<=P.gold)o.push({id:"dp:"+q+":"+ci+":"+mi,label:"Give your "+nm(g,mc.i)+" for "+g.P[q].name+"'s "+nm(g,cd.i)+(diff?" (pay "+diff+"💰)":"")})})}));
+  return{who:p,kind:k,text:CH[c].e+" Choose a target",opts:o.concat(back)}}
+ if(k==="art")return{who:p,kind:k,text:"🎨 Beautify which district? (1 gold)",opts:P.city.map((cd,ci)=>cd.art?null:{id:"at:"+ci,label:nm(g,cd.i)+" ("+dcost(g,cd)+"→"+(dcost(g,cd)+1)+")"}).filter(Boolean).concat(back)};
+ if(k==="lab")return{who:p,kind:k,text:"🧪 Discard which card for 2 gold?",opts:P.hand.map((i,h)=>({id:"lb:"+h,label:dd(g,i).e+" "+nm(g,i)})).concat(back)};
+ if(k==="mus")return{who:p,kind:k,text:"🖼️ Tuck which card under the Museum?",opts:P.hand.map((i,h)=>({id:"mu:"+h,label:dd(g,i).e+" "+nm(g,i)})).concat(back)};
+ if(k==="arm"){g.P.forEach((Q,q)=>{if(done(g,q))return;Q.city.forEach((cd,ci)=>{if(q===p&&nm(g,cd.i)==="Armory")return;o.push({id:"ar:"+q+":"+ci,label:"Destroy "+Q.name+"'s "+nm(g,cd.i)})})});return{who:p,kind:k,text:"⚒️ Destroy which district?",opts:o.concat(back)}}
+ return{who:p,kind:"main",opts:[{id:"x",label:"Back"}]}}
+/* ---------- act ---------- */
+function act(g,id){const d=dec(g);if(!d.opts.some(o=>o.id===id))return false;doAct(g,id,d);return true}
+function doAct(g,id,dc){const a=id.split(":");
+ if(g.ph==="sel"){const s=g.sel,st=s.steps[s.i],k=+a[1],c=s.pool.splice(k,1)[0];
+  if(a[0]==="pk"){g.own[CH[c].r]=st.p;log(g,g.P[st.p].name+" chooses a character.")}else{s.down.push(c)}
+  if(st.last&&s.pool.length){s.down.push(...s.pool);s.pool=[]}
+  s.i++;if(s.i>=s.steps.length)selDone(g);else prepStep(g);return}
+ if(g.ph==="theater"){if(a[1]!=="no"){const q=+a[1],r=+a[2],p=g.thp;const theirs=Object.keys(g.own).filter(x=>g.own[x]===q).map(Number);if(theirs.length){const tr=theirs[ri(g,theirs.length)];g.own[r]=q;g.own[tr]=p;log(g,"🎭 "+g.P[p].name+" swaps a character with "+g.P[q].name+"!")}}
+  else log(g,"🎭 The Theater owner keeps their character.");beginTurns(g);return}
+ if(g.ph==="adv"){const q=+a[1];g.crown=q;log(g,"🦅 The advisor crowns "+g.P[q].name+".");g.ph="turn";finishRound(g);return}
+ const T=g.T;
+ if(g.pend.length){const e=g.pend.shift();
+  if(e.k==="conf"){if(a[1]==="y"){const B=g.P[e.from],cd=B.city.splice(e.ci,1)[0];g.P[e.who].city.push(cd);B.gold+=e.paid;T.spent-=e.paid;
+     if(e.taxed){B.gold++;if(g.P[e.who].gold>0){g.P[e.who].gold--}else g.tax--}
+     log(g,"⚖️ The Magistrate ("+g.P[e.who].name+") confiscates "+nm(g,cd.i)+"! "+B.name+" gets "+e.paid+" gold back.");
+     if(g.firstDone===e.from&&!done(g,e.from))g.firstDone=-1;checkDone(g,e.who)}
+   else log(g,"⚖️ The Magistrate lets it go.")}
+  if(e.k==="bribe"){const P=g.P[e.who];if(a[1]==="y"){const h=Math.floor(P.gold/2);P.gold-=h;g.P[e.bm].gold+=h;log(g,"💌 "+P.name+" pays a "+h+"-gold bribe.");T.threat=false}
+   else{log(g,"💌 "+P.name+" refuses to pay!");if(g.threat.f===T.r&&g.killed!==2)g.pend.unshift({who:e.bm,k:"reveal",from:e.who});else{log(g,"💌 Nothing happens.");T.threat=false}}}
+  if(e.k==="reveal"){const P=g.P[e.from];if(a[1]==="y"){log(g,"💌 The threat was real! The Blackmailer takes "+P.gold+" gold.");g.P[e.who].gold+=P.gold;P.gold=0}else log(g,"💌 The Blackmailer stays quiet.");T.threat=false}
+  return}
+ const p=T.p,P=g.P[p];
+ if(id==="x"){T.sub=null;return}
+ if(T.sub)return subAct(g,a,id);
+ if(a[0]==="kp"){const k=+a[1],keep=T.drawn.splice(k,1)[0];P.hand.push(keep);bottom(g,T.drawn);T.drawn=null;gathered(g);return}
+ if(a[0]==="gt"){if(a[1]==="g"){const n=2+(has(g,p,"Gold Mine")?1:0);P.gold+=n;log(g,P.name+" takes "+n+" gold.");gathered(g)}
+  else{const nd=has(g,p,"Observatory")?3:2,cs=draw(g,nd);log(g,P.name+" draws cards.");if(has(g,p,"Library")||cs.length<=1){P.hand.push(...cs);gathered(g)}else T.drawn=cs}
+  return}
+ if(id==="end"){endTurn(g);return}
+ if(a[0]==="in"){doIncome(g,"x",a[1]!=null?+a[1]:null);return}
+ if(a[0]==="b"){doBuild(g,id);return}
+ if(a[0]==="bw"){g.bew=+a[1];T.used.ab=1;log(g,"🧙‍♀️ The Witch bewitches the "+cname(charOf(g,g.bew))+". Her turn pauses.");endTurn(g);return}
+ if(a[0]==="mg"){const q=+a[1],t=P.hand;P.hand=g.P[q].hand;g.P[q].hand=t;T.used.ab=1;log(g,"🎩 "+P.name+" swaps hands with "+g.P[q].name+"!");return}
+ if(a[0]==="ch"){const q=+a[1];g.P[q].gold--;P.gold++;T.used.ch=1;log(g,"📿 Charity: "+g.P[q].name+" gives the Abbot 1 gold.");return}
+ if(a[0]==="nv"){T.used.ab=1;if(a[1]==="g"){P.gold+=4;log(g,"🧭 "+P.name+" gains 4 gold.")}else{P.hand.push(...draw(g,4));log(g,"🧭 "+P.name+" gains 4 cards.")}return}
+ if(id==="seer"){T.used.ab=1;const left=[];others(g,p).forEach(q=>{const Q=g.P[q];if(Q.hand.length){const h=ri(g,Q.hand.length);P.hand.push(Q.hand.splice(h,1)[0]);left.push(q)}});log(g,"🔮 The Seer takes a random card from "+left.length+" player"+(left.length>1?"s":"")+".");if(left.length)T.sub={k:"seer",left};return}
+ if(id==="art"){T.sub={k:"art"};return}
+ if(id==="lab"){T.sub={k:"lab"};return}
+ if(id==="mus"){T.sub={k:"mus"};return}
+ if(id==="arm"){T.sub={k:"arm"};return}
+ if(id==="smi"){T.used.smi=1;P.gold-=2;P.hand.push(...draw(g,3));log(g,"🔨 Smithy: "+P.name+" pays 2 gold and draws 3 cards.");return}
+ if(id==="ab"){const c=T.c;T.sub={k:{assassin:"kill",thief:"rob",magistrate:"war1",blackmailer:"thr1",spy:"spy1",magician:"magd",wizard:"wiz1",emperor:"emp1",scholar:"sch0",warlord:"r8",diplomat:"r8",marshal:"r8"}[c],n:0,b:[]};
+  if(T.sub.k==="sch0"){T.used.ab=1;const cs=draw(g,7);T.sub={k:"sch",cards:cs};log(g,"📚 The Scholar draws "+cs.length+" cards.")}
+  if(T.sub.k==="magd")T.sub.disc=[];
+  return}
+}
+function gathered(g){const T=g.T;T.gath=true;
+ if(T.bwOnly){endTurn(g);return}
+ if(T.threat&&g.threat){const bm=owner(g,2);if(bm>=0&&g.killed!==2&&bm!==T.p)g.pend.push({who:T.p,k:"bribe",bm});else T.threat=false}}
+function subAct(g,a,id){const T=g.T,p=T.p,P=g.P[p],s=T.sub;const k=a[0];
+ if(k==="kl"){g.killed=+a[1];T.used.ab=1;T.sub=null;log(g,"🗡️ The Assassin kills the "+cname(charOf(g,g.killed))+".");return}
+ if(k==="rb"){g.robbed=+a[1];T.used.ab=1;T.sub=null;log(g,"🦹 The Thief will rob the "+cname(charOf(g,g.robbed))+".");return}
+ if(k==="w1"){s.s=+a[1];s.k="war2";return}
+ if(k==="w2"){s.b.push(+a[1]);if(s.b.length>=2){const rs=[s.s].concat(s.b);g.warr={s:s.s,r:rs.sort((x,y)=>x-y),used:0};T.used.ab=1;T.sub=null;log(g,"⚖️ Warrants on: "+g.warr.r.map(r=>cname(charOf(g,r))).join(", ")+" (one is signed).")}return}
+ if(k==="t1"){s.f=+a[1];s.k="thr2";return}
+ if(k==="t2"){const rs=[s.f,+a[1]].sort((x,y)=>x-y);g.threat={f:s.f,r:rs};T.used.ab=1;T.sub=null;log(g,"💌 Threats sent to: "+rs.map(r=>cname(charOf(g,r))).join(" and ")+" (one is real).");return}
+ if(k==="sp1"){s.q=+a[1];s.k="spy2";return}
+ if(k==="sp2"){const q=s.q,Q=g.P[q],t=a[1];let m=0;Q.hand.forEach(i=>{const d=dd(g,i);if(d.t===t)m++});
+  const take=Math.min(m,Q.gold);Q.gold-=take;P.gold+=take;P.hand.push(...draw(g,m));
+  g.peek[p]={from:Q.name,cards:Q.hand.slice()};T.used.ab=1;T.sub=null;log(g,"🕵️ The Spy looks at "+Q.name+"'s hand for "+T_NAME[t]+": "+m+" match"+(m===1?"":"es")+" (+"+take+" gold, +"+m+" cards).");return}
+ if(k==="md"){if(a[1]==="done"){const n=s.n;P.hand.push(...draw(g,n));T.used.ab=1;T.sub=null;if(n)log(g,"🎩 The Magician discards "+n+" and draws "+n+".");return}
+  const h=+a[1];bottom(g,[P.hand.splice(h,1)[0]]);s.n++;return}
+ if(k==="wz1"){s.q=+a[1];s.k="wiz2";g.peek[p]={from:g.P[s.q].name,cards:g.P[s.q].hand.slice()};return}
+ if(k==="wz2"){const i=g.P[s.q].hand.splice(+a[1],1)[0];P.hand.push(i);s.i=i;s.k="wiz3";T.used.ab=1;T.wizDup=true;log(g,"🪄 The Wizard takes a card from "+g.P[s.q].name+".");return}
+ if(k==="wz3"){const i=s.i;T.sub=null;if(a[1]==="b"){T.wizFree=true;doBuild(g,"b:"+P.hand.indexOf(i)+":g")}return}
+ if(k==="sg"){const q=s.left.shift(),h=+a[1];g.P[q].hand.push(P.hand.splice(h,1)[0]);if(!s.left.length){T.sub=null;log(g,"🔮 The Seer gives a card back to each.")}return}
+ if(k==="em1"){s.q=+a[1];g.crown=s.q;T.used.crown=1;T.used.ab=1;log(g,"🦅 The Emperor crowns "+g.P[s.q].name+".");s.k="emp2";return}
+ if(k==="em2"){const Q=g.P[s.q];if(a[1]==="g"){Q.gold--;P.gold++;log(g,"🦅 …and takes 1 gold.")}else if(a[1]==="c"){P.hand.push(Q.hand.splice(ri(g,Q.hand.length),1)[0]);log(g,"🦅 …and takes 1 card.")}T.sub=null;return}
+ if(k==="sc"){const keep=s.cards.splice(+a[1],1)[0];P.hand.push(keep);g.deck.push(...s.cards);shuf(g,g.deck);T.sub=null;log(g,"📚 The Scholar keeps one and shuffles the rest back.");return}
+ if(k==="wl"){const q=+a[1],ci=+a[2],cost=r8cost(g,q,ci);P.gold-=cost;const cd=g.P[q].city.splice(ci,1)[0];bottom(g,[cd.i]);T.used.ab=1;T.sub=null;log(g,"⚔️ The Warlord destroys "+g.P[q].name+"'s "+nm(g,cd.i)+" for "+cost+" gold.");return}
+ if(k==="ms"){const q=+a[1],ci=+a[2],Q=g.P[q],cd=Q.city[ci],cost=dcost(g,cd)+(has(g,q,"Great Wall")&&nm(g,cd.i)!=="Great Wall"?1:0);P.gold-=cost;Q.gold+=cost;Q.city.splice(ci,1);P.city.push(cd);T.used.ab=1;T.sub=null;log(g,"🎖️ The Marshal seizes "+Q.name+"'s "+nm(g,cd.i)+" for "+cost+" gold.");checkDone(g,p);return}
+ if(k==="dp"){const q=+a[1],ci=+a[2],mi=+a[3],Q=g.P[q],their=Q.city[ci],mine=P.city[mi];const diff=Math.max(0,dcost(g,their)-dcost(g,mine))+(has(g,q,"Great Wall")&&nm(g,their.i)!=="Great Wall"?1:0);
+  P.gold-=diff;Q.gold+=diff;Q.city[ci]=mine;P.city[mi]=their;T.used.ab=1;T.sub=null;log(g,"🤝 The Diplomat trades "+nm(g,mine.i)+" for "+Q.name+"'s "+nm(g,their.i)+(diff?" paying "+diff+" gold":"")+".");return}
+ if(k==="at"){const cd=P.city[+a[1]];cd.art=1;P.gold--;T.art=(T.art||0)+1;if(T.art>=2)T.used.ab=1;T.sub=null;log(g,"🎨 The Artist beautifies "+nm(g,cd.i)+".");return}
+ if(k==="lb"){bottom(g,[P.hand.splice(+a[1],1)[0]]);P.gold+=2;T.used.lab=1;T.sub=null;log(g,"🧪 Laboratory: discard a card, +2 gold.");return}
+ if(k==="mu"){P.mus.push(P.hand.splice(+a[1],1)[0]);T.used.mus=1;T.sub=null;log(g,"🖼️ A card goes under the Museum.");return}
+ if(k==="ar"){const q=+a[1],ci=+a[2];const ai=P.city.findIndex(cd=>nm(g,cd.i)==="Armory");const arm=P.city.splice(ai,1)[0];bottom(g,[arm.i]);
+  let tci=ci;if(q===p&&ai<ci)tci--;const cd=g.P[q].city.splice(tci,1)[0];bottom(g,[cd.i]);T.sub=null;log(g,"⚒️ The Armory blows up "+g.P[q].name+"'s "+nm(g,cd.i)+".");return}
+}
+/* ---------- scoring ---------- */
+function score(g){const out=g.P.map((P,p)=>{
+ const city=P.city.map(cd=>({n:nm(g,cd.i),t:dd(g,cd.i).t,c:dcost(g,cd)}));
+ let best=null;const hq=city.findIndex(c=>c.n==="Haunted Quarter");const tries=hq>=0?["U","N","R","T","M"]:[null];
+ for(const ht of tries){const cc=city.map((c,k)=>k===hq?Object.assign({},c,{t:ht}):c);
+  const b={base:cc.reduce((s,c)=>s+c.c,0),types:0,fin:0,extra:0,notes:[]};
+  const ts=new Set(cc.map(c=>c.t));if(["N","R","T","M","U"].every(t=>ts.has(t))){b.types=3}
+  if(g.firstDone===p)b.fin=4;else if(done(g,p))b.fin=2;
+  const nU=cc.filter(c=>c.t==="U").length;
+  const hv=n=>city.some(c=>c.n===n);
+  if(hv("Dragon Gate")){b.extra+=2;b.notes.push("Dragon Gate +2")}
+  if(hv("Imperial Treasury")){b.extra+=P.gold;b.notes.push("Treasury +"+P.gold)}
+  if(hv("Map Room")){b.extra+=P.hand.length;b.notes.push("Map Room +"+P.hand.length)}
+  if(hv("Statue")&&g.crown===p){b.extra+=5;b.notes.push("Statue +5")}
+  if(hv("Wishing Well")){b.extra+=nU;b.notes.push("Wishing Well +"+nU)}
+  if(hv("Basilica")){const o=cc.filter(c=>c.c%2===1).length;b.extra+=o;b.notes.push("Basilica +"+o)}
+  if(hv("Capitol")){const cnt={};cc.forEach(c=>cnt[c.t]=(cnt[c.t]||0)+1);if(Object.values(cnt).some(v=>v>=3)){b.extra+=3;b.notes.push("Capitol +3")}}
+  if(hv("Ivory Tower")){const realU=city.filter(c=>c.t==="U"&&c.n!=="Haunted Quarter").length+(hq>=0&&ht==="U"?1:0);if(realU===1||(nU===1)){b.extra+=5;b.notes.push("Ivory Tower +5")}}
+  if(hv("Museum")&&P.mus.length){b.extra+=P.mus.length;b.notes.push("Museum +"+P.mus.length)}
+  if(P.hand.some(i=>nm(g,i)==="Secret Vault")){b.extra+=3;b.notes.push("Secret Vault +3")}
+  b.total=b.base+b.types+b.fin+b.extra;if(!best||b.total>best.total)best=b}
+ best.p=p;best.name=P.name;best.tie=g.lastRev[p]||0;return best});
+ const rank=out.slice().sort((a,b)=>b.total-a.total||b.tie-a.tie);rank.forEach((r,k)=>r.place=k+1);return{rows:out,order:rank.map(r=>r.p)}}
+/* ---------- bots ---------- */
+function charScore(g,p,c){const P=g.P[p],x=CH[c].x;let s=1+rnd(g)*1.6;
+ if(x){const inc=income(g,p,c).n;s+=inc*1.4}
+ const r=CH[c].r;const lead=Math.max(...g.P.map((Q,q)=>q===p?0:csize(g,q)));
+ if(c==="assassin"||c==="witch"||c==="magistrate")s+=2.2;
+ if(c==="thief"||c==="blackmailer")s+=1.8+(Math.max(...g.P.map(Q=>Q.gold))>=5?1:0);
+ if(c==="spy")s+=1.6;
+ if(c==="magician")s+=P.hand.length<=1?3.5:0.8;
+ if(c==="wizard"||c==="seer")s+=2;
+ if(r===4)s+=1.2;
+ if(c==="bishop"&&csize(g,p)>=g.target-2)s+=2;
+ if(c==="merchant")s+=1.2;
+ if(c==="alchemist")s+=P.gold>=4?2.5:1;
+ if(c==="architect")s+=P.gold>=4?3:1.6;
+ if(c==="navigator")s+=1.8;
+ if(c==="scholar")s+=2;
+ if(r===8)s+=lead>=g.target-2?2.5:0.5;
+ if(c==="queen")s+=1;if(c==="artist")s+=P.gold>=3?1.5:0.6;if(c==="taxcollector")s+=0.6+g.tax*0.8;
+ return s}
+const WT={2:1,3:1.2,4:2,5:1,6:2.6,7:2.6,8:1.8,9:1};
+function pickW(g,opts){if(!opts.length)return null;let tot=0;const w=opts.map(o=>{const v=o.r?WT[o.r]||1:1;tot+=v;return v});let x=rnd(g)*tot;for(let i=0;i<opts.length;i++){x-=w[i];if(x<=0)return opts[i].id}return opts[opts.length-1].id}
+function bot(g){const d=dec(g);if(!d.opts.length)return null;const p=d.who,P=g.P[p],O=d.opts,find=pre=>O.filter(o=>o.id.startsWith(pre));
+ const any=()=>O[ri(g,O.length)].id;
+ switch(d.kind){
+ case"sel":{const s=g.sel,st=s.steps[s.i];let best=null,bv=-1e9;O.forEach(o=>{const v=charScore(g,p,o.c);if(st.a==="pick"?v>bv:-v>bv){bv=st.a==="pick"?v:-v;best=o.id}});return best}
+ case"theater":return rnd(g)<.25&&O.length>1?O[1+ri(g,O.length-1)].id:"th:no";
+ case"adv":{let b=null,bv=1e9;O.forEach(o=>{const q=+o.id.split(":")[1];if(g.P[q].gold<bv){bv=g.P[q].gold;b=o.id}});return b}
+ case"conf":return"cf:y";
+ case"bribe":return rnd(g)<.5?"br:y":"br:n";
+ case"reveal":return"rv:y";
+ case"gather":{const aff=P.hand.filter(i=>buildCost(g,p,i)<=P.gold+3&&!has(g,p,nm(g,i))).length;
+  if(!P.hand.length||(!aff&&P.gold>=5))return find("gt:c").length?"gt:c":"gt:g";return"gt:g"}
+ case"keep":{let b=O[0].id,bv=-1e9;O.forEach(o=>{const c=dd(g,o.i).c,dup=has(g,p,nm(g,o.i))?-20:0;const v=dup-Math.abs(c-(P.gold+2))+c*.3;if(v>bv){bv=v;b=o.id}});return b}
+ case"sch":{let b=O[0].id,bv=-1e9;O.forEach(o=>{const i=g.T.sub.cards[+o.id.split(":")[1]];const c=dd(g,i).c;const v=(has(g,p,nm(g,i))?-20:0)-Math.abs(c-(P.gold+1))+c*.4;if(v>bv){bv=v;b=o.id}});return b}
+ case"kill":case"rob":case"war1":case"war2":case"thr1":case"thr2":{const r=O.filter(o=>o.r);return r.length?pickW(g,r):O[0].id}
+ case"spy1":{let b=null,bv=-1;O.forEach(o=>{if(o.id==="x")return;const q=+o.id.split(":")[1];if(g.P[q].hand.length>bv){bv=g.P[q].hand.length;b=o.id}});return b||"x"}
+ case"spy2":return["sp2:T","sp2:T","sp2:N","sp2:R","sp2:M"][ri(g,5)];
+ case"magd":{const h=P.hand.findIndex(i=>has(g,p,nm(g,i))||dd(g,i).c>P.gold+5);if(h>=0&&g.T.sub.n<3)return"md:"+h;return"md:done"}
+ case"wiz1":{let b=null,bv=-1;O.forEach(o=>{if(o.id==="x")return;const q=+o.id.split(":")[1];if(g.P[q].hand.length>bv){bv=g.P[q].hand.length;b=o.id}});return b||"x"}
+ case"wiz2":{let b=O[0].id,bv=-1e9;O.forEach(o=>{const i=g.P[g.T.sub.q].hand[+o.id.split(":")[1]];const c=dd(g,i).c;const v=c<=P.gold?c+5:c;if(v>bv){bv=v;b=o.id}});return b}
+ case"wiz3":return O[0].id;
+ case"seer":{let b=O[0].id,bv=1e9;O.forEach(o=>{const i=P.hand[+o.id.split(":")[1]];const c=dd(g,i).c;if(c<bv){bv=c;b=o.id}});return b}
+ case"emp1":{let b=O[0].id,bv=1e9;O.forEach(o=>{const q=+o.id.split(":")[1];const v=csize(g,q)*3+g.P[q].gold;if(v<bv){bv=v;b=o.id}});return b}
+ case"emp2":return O[0].id;
+ case"r8":{const c=g.T.c;let b="x",bv=0;O.forEach(o=>{if(o.id==="x")return;const a=o.id.split(":"),q=+a[1],ci=+a[2],Q=g.P[q],cd=Q.city[ci];let v;
+   if(c==="warlord"){if(q===p)return;const cost=r8cost(g,q,ci);v=(csize(g,q)>=g.target-2?3:0.5)+dcost(g,cd)-cost*1.2+(P.gold-cost>=2?1:-1)}
+   else if(c==="marshal"){v=dcost(g,cd)+1-(P.gold-dcost(g,cd)<1?2:0)}
+   else{const mine=P.city[+a[3]];v=dcost(g,cd)-dcost(g,mine)-Math.max(0,dcost(g,cd)-dcost(g,mine))*0.4}
+   if(v>bv){bv=v;b=o.id}});return b}
+ case"art":{let b="x",bv=-1;O.forEach(o=>{if(o.id==="x")return;const ci=+o.id.split(":")[1];const v=dcost(g,P.city[ci])%2?0:1;if(v>bv){bv=v;b=o.id}});return b}
+ case"lab":{const h=P.hand.findIndex(i=>has(g,p,nm(g,i)));return h>=0?"lb:"+h:(O.length>1?O[0].id:"x")}
+ case"mus":{let b=O[0].id,bv=1e9;O.forEach(o=>{if(o.id==="x")return;const i=P.hand[+o.id.split(":")[1]];if(dd(g,i).c<bv){bv=dd(g,i).c;b=o.id}});return b}
+ case"arm":return"x";
+ case"main":{const T=g.T;
+  const inc=O.find(o=>o.id==="in"||o.id.startsWith("in:"));if(inc){if(T.c==="abbot"){return P.hand.length<2&&g.deck.length?O.filter(o=>o.id.startsWith("in:"))[Math.max(0,O.filter(o=>o.id.startsWith("in:")).length-2)].id:"in:"+income(g,p,"abbot").n}return inc.id}
+  const bw=find("bw:");if(bw.length)return pickW(g,bw.filter(o=>o.r));
+  const ch=find("ch:");if(ch.length)return ch[0].id;
+  if(T.c==="emperor"&&!T.used.crown)return"ab";
+  if(!T.used.ab){const c=T.c;
+   if(["assassin","thief","magistrate","blackmailer","spy","wizard"].includes(c)&&find("ab").length)return"ab";
+   if(c==="seer"&&find("seer").length)return"seer";
+   if(c==="scholar"&&find("ab").length)return"ab";
+   if(c==="navigator")return P.hand.some(i=>buildCost(g,p,i)>P.gold&&!has(g,p,nm(g,i)))?"nv:g":"nv:c";
+   if(c==="magician"){const mine=P.hand.length;let bq=-1,bn=mine+1;others(g,p).forEach(q=>{if(g.P[q].hand.length>bn){bn=g.P[q].hand.length;bq=q}});if(bq>=0&&mine<=2)return"mg:"+bq;if(P.hand.some(i=>has(g,p,nm(g,i))||dd(g,i).c>P.gold+5))return"ab"}}
+  // build: most expensive by gold
+  const bs=O.filter(o=>o.b);if(bs.length){let b=null,bv=-1e9;bs.forEach(o=>{const i=P.hand[o.hi],d=dd(g,i);let v=d.c+(d.t==="U"?1:0);const how=o.id.split(":")[2];
+    if(how==="fw")v-=2.5;if(how==="nc")v-=dcost(g,P.city[+o.id.split(":")[3]])+1;if(how==="td")v+=0.3*(+o.id.split(":")[3])-1;if(how==="cd")v-=1;if(v>bv){bv=v;b=o.id}});if(b&&bv>-1)return b}
+  if(!T.used.ab&&["warlord","diplomat","marshal"].includes(T.c)&&find("ab").length&&!T.r8tried){T.r8tried=1;return"ab"}
+  if(find("art").length&&P.gold>=1&&rnd(g)<.7)return"art";
+  if(find("lab").length&&P.hand.some(i=>has(g,p,nm(g,i))))return"lab";
+  if(find("smi").length&&P.gold>=5&&P.hand.length<=1)return"smi";
+  if(find("mus").length&&P.hand.length>=4)return"mus";
+  if(find("end").length)return"end";return any()}
+ }
+ if(O.some(o=>o.id==="x"))return"x";return any()}
+/* ---------- public view helpers ---------- */
+function visibleRole(g,viewer,r){const p=owner(g,r);if(p<0)return null;if(p===viewer)return charOf(g,r);if(g.rev&&g.rev.includes(r))return charOf(g,r);if(g.ph==="over")return charOf(g,r);return null}
+const API={CH,D,T_NAME,PRESETS,newGame,dec,act,bot,score,income,csize,has,done,charOf,owner,nm,dd,dcost,buildCost,cname,protectedP,visibleRole,
+ clone:g=>JSON.parse(JSON.stringify(g))};
+if(typeof module!=="undefined")module.exports=API;else root.CIT=API;
+})(typeof window!=="undefined"?window:globalThis);
+
+</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const QS=new URLSearchParams(location.search),FAST=QS.has("fast");
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({sound:true,helper:true,live:true,timer:false,timerSec:90,recap:true},LS.get("cit_set",{}));
+const saveS=()=>LS.set("cit_set",S);
+const TYPES={N:"Noble",R:"Religious",T:"Trade",M:"Military",U:"Unique"};
+/* ---------- sound ---------- */
+let AC=null;function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
+function tone(f,t0,d,type,gn){if(FAST||!S.sound)return;const c=ac();if(!c)return;const o=c.createOscillator(),v=c.createGain();o.type=type||"triangle";o.frequency.value=f;const t=c.currentTime+t0;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(gn||.12,t+.01);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.05)}
+const SFX={tap(){tone(620,0,.06)},coin(){tone(1320,0,.08,"square",.05);tone(1760,.06,.12,"square",.04)},build(){tone(180,0,.12,"square",.08);tone(240,.1,.12,"square",.07);tone(320,.2,.2,"triangle",.1)},
+ turn(){[523,659,784].forEach((f,i)=>tone(f,i*.12,.3))},bad(){tone(196,0,.4,"sawtooth",.07)},win(){[523,659,784,1046].forEach((f,i)=>tone(f,i*.13,.5))}};
+/* ---------- helpers ---------- */
+function show(id){["menu","setup","lobby","room","game"].forEach(s=>$(s).classList.toggle("hidden",s!==id));window.scrollTo(0,0)}
+function tip(t){const e=$("tip");e.innerHTML=t;e.classList.remove("hidden");clearTimeout(tip.t);tip.t=setTimeout(()=>e.classList.add("hidden"),3200)}
+function sheet(h){$("sheetIn").innerHTML=h+'<button class="btn sec" data-close="1">Close</button>';$("sheet").classList.remove("hidden")}
+$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet"||e.target.dataset.close)$("sheet").classList.add("hidden")});
+function dchip(g,cd,extra){const d=CIT.dd(g,cd.i);return `<span class="dc t${d.t}${cd.art?" art":""}" data-d="${esc(d.n)}"><span>${d.e}</span><b>${CIT.dcost(g,cd)}</b>${esc(d.n)}${extra||""}</span>`}
+function dHelp(n){const d=CIT.D[n];return `<b>${d.e} ${esc(n)}</b> · ${TYPES[d.t]} · cost ${d.c>99?"—":d.c}${d.x?"<br>"+esc(d.x):""}`}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-d]");if(t){tip(dHelp(t.dataset.d));return}const c=e.target.closest("[data-ch]");if(c){const x=CIT.CH[c.dataset.ch];tip(`<b>${x.e} ${x.r}. ${x.n}</b><br>${esc(x.t)}`)}});
+/* ---------- extras sheet ---------- */
+function extrasSheet(){const tg=(k,l,s)=>`<label class="tg"><span>${l}${s?`<br><span class="small muted">${s}</span>`:""}</span><input type="checkbox" class="sw" data-s="${k}" ${S[k]?"checked":""}></label>`;
+ sheet(`<h3>⚙️ Extras</h3>${tg("helper","Character helper","Power text on characters and Unique districts, who's still to come")}${tg("live","Live score","Each city's points as you go")}${tg("timer","Turn timer (this device)","Off by default. When time runs out, the computer plays for you.")}
+ <div class="row" style="padding:6px 0"><span class="grow">Timer length</span><select id="tSec" style="width:auto">${[30,60,90,120,180].map(s=>`<option ${S.timerSec==s?"selected":""} value="${s}">${s} s</option>`).join("")}</select></div>
+ ${tg("recap","Recap + stats","Round-by-round history at the end")}${tg("sound","Sound")}<p class="small muted">Online games use the timer set when the game was created.</p>`);
+ $("sheetIn").querySelectorAll("[data-s]").forEach(i=>i.onchange=()=>{S[i.dataset.s]=i.checked;saveS();render()});$("tSec").onchange=e=>{S.timerSec=+e.target.value;saveS()}}
+$("mSet").onclick=extrasSheet;
+/* ---------- rules ---------- */
+function rulesSheet(){const g=G;const chars=g?g.chars:CIT.PRESETS.starter.c.slice(0,8);
+ const U=g?[...new Set(g.cards.filter(n=>CIT.D[n].t==="U"))]:CIT.PRESETS.starter.u;
+ sheet(`<h3>📜 How to play Citadels</h3>
+ <p>Build the most valuable city. The game ends after the round when someone has <b>7 districts</b> (8 with 2–3 players).</p>
+ <h3>Each round</h3><p><b>1. Pick characters.</b> Starting with the crown, everyone secretly picks a character from the pile and passes the rest on. Some are set aside face up or face down. With 2–3 players you each get two characters.</p>
+ <p><b>2. Turns in rank order.</b> Ranks 1, 2, 3… are called. Whoever has that character reveals it and:</p>
+ <ul><li><b>Gathers:</b> take 2 gold, OR draw 2 district cards and keep 1.</li><li><b>Builds:</b> up to 1 district from your hand, paying its cost (no duplicates).</li><li><b>Uses their power</b> once, any time in the turn.</li></ul>
+ <h3>Scoring</h3><ul><li>The cost of every district in your city.</li><li>+3 for having all 5 types (Noble, Religious, Trade, Military, Unique).</li><li>+4 for the first to finish a city, +2 for anyone else who finishes.</li><li>Extra points from Unique districts.</li></ul>
+ <p class="small muted">Ties go to whoever revealed the highest-ranked character in the last round.</p>
+ <h3>Characters in this game</h3>${chars.map(c=>{const x=CIT.CH[c];return `<p><b>${x.e} ${x.r}. ${x.n}</b> — ${esc(x.t)}</p>`}).join("")}
+ <h3>District types</h3><p><span class="dc tN">Noble</span> <span class="dc tR">Religious</span> <span class="dc tT">Trade</span> <span class="dc tM">Military</span> <span class="dc tU">Unique</span></p>
+ <h3>Unique districts in this game</h3>${U.map(n=>`<p class="small">${dHelp(n)}</p>`).join("")}
+ <h3>Tips</h3><ul><li>Watch which characters are face up — they're out of play this round.</li><li>The Assassin and Thief love targeting whoever looks rich or close to finishing.</li><li>Keep a cheap district handy: finishing first is worth 4 points.</li><li>Tap any district or character for its details.</li></ul>`)}
+$("mRules").onclick=rulesSheet;$("tRules").onclick=rulesSheet;
+/* ---------- state ---------- */
+let G=null,MODE=null,VIEW=-1,lastHuman=-1,coverFor=-1,botT=null,timerT=null,decStart=0,decKey="";
+const NET={on:false,gid:null,uid:null,db:null,cfg:null,v:0,ts:0,seats:{},here:{},tv:false};
+/* ---------- local setup ---------- */
+let seats=LS.get("cit_seats",[{name:"You",bot:0},{name:"Rowan",bot:1},{name:"Ivy",bot:1},{name:"Bram",bot:1}]);
+const BOTN=["Rowan","Ivy","Bram","Elsa","Tobin","Mira","Hugo","Wren"];
+function presetOpts(sel){return Object.keys(CIT.PRESETS).map(k=>`<option value="${k}">${CIT.PRESETS[k].n}</option>`).join("")}
+function presetInfo(k,n){const p=CIT.PRESETS[k];return "Characters: "+p.c.map((c,i)=>CIT.CH[c].e+" "+CIT.CH[c].n+(i===8?" (only with 3 or 8 players)":"")).join(" · ")+"<br>Unique districts: "+p.u.join(", ")}
+function drawSeats(){$("pList").innerHTML=seats.map((s,i)=>`<div class="prow"><span>${s.bot?"🤖":"🙂"}</span><input type="text" maxlength="14" value="${esc(s.name)}" data-i="${i}"><button data-tog="${i}">${s.bot?"Computer":"Person"}</button><button data-del="${i}">✕</button></div>`).join("");
+ $("pList").querySelectorAll("input").forEach(e=>e.oninput=()=>{seats[e.dataset.i].name=e.value});
+ $("pList").querySelectorAll("[data-tog]").forEach(e=>e.onclick=()=>{const s=seats[e.dataset.tog];s.bot=s.bot?0:1;drawSeats()});
+ $("pList").querySelectorAll("[data-del]").forEach(e=>e.onclick=()=>{if(seats.length>2){seats.splice(+e.dataset.del,1);drawSeats()}});
+ $("addH").disabled=$("addB").disabled=seats.length>=8}
+$("addH").onclick=()=>{seats.push({name:"Player "+(seats.length+1),bot:0});drawSeats()};
+$("addB").onclick=()=>{seats.push({name:BOTN.find(n=>!seats.some(s=>s.name===n))||"Bot",bot:1});drawSeats()};
+$("preset").innerHTML=presetOpts();$("preset").value=LS.get("cit_preset","starter");
+const pInfo=()=>{$("presetInfo").innerHTML=presetInfo($("preset").value)};$("preset").onchange=pInfo;pInfo();
+$("mLocal").onclick=()=>{drawSeats();show("setup")};$("backMenu1").onclick=()=>show("menu");
+$("startLocal").onclick=()=>{seats.forEach((s,i)=>{if(!s.name.trim())s.name=(s.bot?"Bot ":"Player ")+(i+1)});LS.set("cit_seats",seats);LS.set("cit_preset",$("preset").value);
+ G=CIT.newGame({players:seats.map(s=>({name:s.name.trim(),bot:s.bot})),preset:$("preset").value,seed:(Math.random()*2**31)|0});MODE="local";lastHuman=-1;saveLocal();show("game");render()};
+function saveLocal(){if(MODE==="local")LS.set("cit_local",G)}
+if(LS.get("cit_local",null)&&LS.get("cit_local",{}).ph!=="over")$("mResume").classList.remove("hidden");
+$("mResume").onclick=()=>{G=LS.get("cit_local",null);if(!G)return;MODE="local";lastHuman=-1;show("game");render()};
+$("tSnd").onclick=()=>{S.sound=!S.sound;saveS();$("tSnd").textContent=S.sound?"🔊":"🔇"};
+$("tMenu").onclick=()=>{sheet(`<h3>Menu</h3><button class="btn sec" id="xSet">⚙️ Extras</button>${MODE==="local"?'<button class="btn sec" id="xNew">🔄 New game</button>':""}<button class="btn sec" id="xQuit">🏠 Main menu</button>`);
+ $("xSet").onclick=extrasSheet;if($("xNew"))$("xNew").onclick=()=>{$("sheet").classList.add("hidden");drawSeats();show("setup")};
+ $("xQuit").onclick=()=>{$("sheet").classList.add("hidden");leaveGame()}};
+function leaveGame(){clearTimeout(botT);clearTimeout(timerT);if(NET.on)netStop();MODE=null;G=null;document.title="Citadels";
+ if(LS.get("cit_local",null)&&LS.get("cit_local",{}).ph!=="over")$("mResume").classList.remove("hidden");show("menu")}
+/* ---------- render ---------- */
+function humans(){return G.P.map((P,i)=>P.bot?-1:i).filter(i=>i>=0)}
+function viewerFor(d){if(MODE==="online")return NET.me;if(MODE==="tv")return -1;const hs=humans();if(hs.length===1)return hs[0];if(hs.length===0)return -1;
+ if(d.who>=0&&!G.P[d.who].bot)return d.who;return -1}
+function render(){if(!G)return;const g=G,d=CIT.dec(g);
+ // pass & play cover
+ if(MODE==="local"){const hs=humans();if(hs.length>1&&d.who>=0&&!g.P[d.who].bot&&d.who!==lastHuman){coverFor=d.who;$("coverName").textContent="Pass to "+g.P[d.who].name;$("cover").classList.remove("hidden");VIEW=-1}
+  else if(coverFor<0)$("cover").classList.add("hidden")}
+ if(!$("cover").classList.contains("hidden"))VIEW=-1;else VIEW=viewerFor(d);
+ const v=VIEW;
+ $("tInfo").innerHTML=`Round ${g.round} · 👑 ${esc(g.P[g.crown].name)} · 🃏 ${g.deck.length}`+(MODE==="online"?' · <span class="online">🌐</span>':"");
+ $("tSnd").textContent=S.sound?"🔊":"🔇";
+ const key=g.round+"|"+g.ph+"|"+(g.T?g.T.p+":"+g.T.r:"")+"|"+d.who+"|"+d.kind+"|"+(g.sel?g.sel.i:"")+"|"+(NET.v||g.log.length);
+ if(key!==decKey){decKey=key;decStart=Date.now()}
+ renderTrack(g,v);renderPanel(g,d,v);renderHand(g,v);renderPlayers(g,v,d);renderLog(g,v);
+ schedule(g,d)}
+function renderTrack(g,v){let h="";for(let r=1;r<=g.max;r++){const c=CIT.charOf(g,r),x=CIT.CH[c],up=g.ph!=="over"&&g.sel.up.includes(c),own=CIT.owner(g,r);
+  const mine=v>=0&&own===v;const revealed=g.rev&&g.rev.includes(r);const cur=g.ph==="turn"&&g.T&&g.T.r===r;
+  let mk="";if(g.killed===r)mk+="🗡️";if(g.robbed===r)mk+="🦹";if(g.bew===r)mk+="🧙‍♀️";if(g.warr&&g.warr.r.includes(r))mk+="⚖️";if(g.threat&&g.threat.r.includes(r))mk+="💌";
+  const who=(revealed||g.ph==="over")&&own>=0?g.P[own].name:(mine?"You":(up?"out":""));
+  h+=`<div class="rk${up?" out":""}${cur?" cur":""}${mine?" mine":""}" data-ch="${c}"><span class="mk">${mk}</span><span class="e">${x.e}</span><span class="n">${r}. ${x.n}</span><span class="who">${esc(who)||"&nbsp;"}</span></div>`}
+ $("track").innerHTML=h}
+function roleList(g,p,v){const out=[];for(let r=1;r<=g.max;r++)if(CIT.owner(g,r)===p){const c=p===v||g.ph==="over"||(g.rev||[]).includes(r)?CIT.charOf(g,r):null;out.push(c?CIT.CH[c].e+" "+CIT.CH[c].n:"❔ hidden")}return out}
+function renderPlayers(g,v,d){const sc=S.live||g.ph==="over"?CIT.score(g):null;
+ $("players").innerHTML=g.P.map((P,p)=>{const turn=d.who===p||(g.T&&g.T.p===p&&g.ph==="turn");let pts="";
+  if(sc){let t=sc.rows[p].total;if(p!==v&&g.ph!=="over"&&sc.rows[p].notes.some(n=>n.startsWith("Secret Vault")))t-=3;pts=`<span class="sc">★ ${t}</span>`}
+  const here=(MODE==="online"||MODE==="tv")&&!P.bot?`<span class="dot${NET.here[P.id]?"":" off"}"></span>`:"";
+  const roles=g.ph==="sel"?"":roleList(g,p,v).join(" · ");
+  return `<div class="pl${turn?" turn":""}${p===v?" me":""}"><div class="hd">${here}${g.crown===p?"👑":""}<span class="nm">${esc(P.name)}${P.bot?" 🤖":""}${p===v&&P.name!=="You"?" (you)":""}</span>${CIT.done(g,p)?"🏁":""}
+   <span class="st"><span>💰${P.gold}</span><span>🃏${P.hand.length}</span>${pts}</span></div>
+   ${roles?`<div class="chs">${roles}</div>`:""}
+   <div class="city">${P.city.map(cd=>dchip(g,cd,cd.i!=null&&CIT.nm(g,cd.i)==="Museum"&&P.mus.length?" +"+P.mus.length:"")).join("")||'<span class="small muted">No districts yet</span>'}</div>
+   <div class="small muted">${CIT.csize(g,p)}/${g.target} districts</div></div>`}).join("")}
+function renderHand(g,v){if(v<0){$("handWrap").classList.add("hidden");return}$("handWrap").classList.remove("hidden");const P=g.P[v];
+ $("hand").innerHTML=P.hand.map(i=>{const d=CIT.dd(g,i);return `<div class="hc t${d.t}" style="border-top-color:var(--${d.t})" data-d="${esc(d.n)}"><span class="c">${d.c>99?"—":CIT.buildCost(g,v,i)}</span><div class="e">${d.e}</div><h4>${esc(d.n)}</h4><div class="ty">${TYPES[d.t]}</div>${S.helper&&d.x?`<p>${esc(d.x)}</p>`:""}</div>`}).join("")||'<span class="muted small">No cards in hand</span>'}
+function renderLog(g,v){const L=g.log.filter(l=>l.p==null||l.p===v).slice(-(renderLog.all?160:8));$("log").innerHTML=L.map(l=>`<div class="${l.p!=null?"pv":""}">${esc(l.t)}</div>`).join("");$("log").scrollTop=1e6}
+$("logMore").onclick=()=>{renderLog.all=!renderLog.all;$("logMore").textContent=renderLog.all?"Less":"More";render()};
+const KIND_TXT={sel:"choosing a character",gather:"gathering",keep:"choosing a card",main:"taking their turn",theater:"deciding on the Theater",adv:"passing the crown",conf:"deciding on a warrant",bribe:"deciding on a bribe",reveal:"deciding on a threat"};
+function renderPanel(g,d,v){let h="";
+ if(g.ph==="over"){h=overHTML(g);$("panel").innerHTML=h;wireOver();return}
+ const mine=d.who===v&&v>=0;
+ if(g.peek&&v>=0&&g.peek[v])h+=`<div class="peek">👁️ You saw <b>${esc(g.peek[v].from)}</b>'s hand: ${g.peek[v].cards.map(i=>CIT.dd(g,i).e+" "+esc(CIT.nm(g,i))).join(", ")||"(empty)"}</div>`;
+ if(!mine){const P=g.P[d.who];h+=`<div class="panel"><h3>${d.who>=0?"⏳ "+esc(P.name)+(P.bot?" 🤖":"")+" is "+(KIND_TXT[d.kind]||"deciding")+"…":""}</h3>`;
+  if(g.ph==="turn"&&g.T){const x=CIT.CH[g.T.c];h+=`<div class="help">${x.e} <b>${x.n}</b>${S.helper?" — "+esc(x.t):""}</div>`}
+  if(g.ph==="sel"&&g.sel.up.length)h+=`<div class="help">Face up (out this round): ${g.sel.up.map(c=>CIT.CH[c].e+" "+CIT.CH[c].n).join(", ")}</div>`;
+  if(MODE==="online"&&!g.P[d.who].bot&&d.who>=0)h+=`<button class="btn sm sec" id="nudge">📲 Nudge ${esc(P.name)}</button>`;
+  if(MODE==="local"&&humans().length===0)h+=`<p class="muted small">Computer-only game.</p>`;
+  h+=timerHTML(g,d)+`</div>`;$("panel").innerHTML=h;if($("nudge"))$("nudge").onclick=()=>nudge(P.name);return}
+ h+=`<div class="panel">`;
+ if(d.kind==="sel"){const st=g.sel.steps[g.sel.i];h+=`<h3>${st.a==="pick"?"👤 Choose your character":"🂠 Discard one face down"}</h3>`;
+  const mineR=[];for(let r=1;r<=g.max;r++)if(CIT.owner(g,r)===v)mineR.push(CIT.charOf(g,r));
+  if(mineR.length)h+=`<div class="help">You already have: ${mineR.map(c=>CIT.CH[c].e+" "+CIT.CH[c].n).join(", ")}</div>`;
+  if(g.sel.up.length)h+=`<div class="help">Face up (out this round): ${g.sel.up.map(c=>CIT.CH[c].e+" "+CIT.CH[c].n).join(", ")}</div>`;
+  h+=`<div class="chars">${d.opts.map(o=>{const x=CIT.CH[o.c];return `<button class="chc" data-o="${o.id}"><span class="r">${x.r}</span><div class="e">${x.e}</div><h4>${x.n}</h4>${S.helper?`<p>${esc(x.t)}</p>`:""}</button>`}).join("")}</div>`}
+ else{if(g.ph==="turn"&&g.T&&g.T.p===v){const x=CIT.CH[g.T.c];h+=`<h3>${x.e} ${g.T.r}. ${x.n}${g.T.resume?" (bewitched)":""}</h3>${S.helper?`<div class="help">${esc(x.t)}</div>`:""}`;
+   if(S.helper){const left=[];for(let r=g.rk+1;r<=g.max;r++){if(g.sel.up.includes(CIT.charOf(g,r)))continue;left.push(CIT.CH[CIT.charOf(g,r)].e)}if(left.length)h+=`<div class="help">Still to come: ${left.join(" ")}</div>`}}
+  if(d.text&&!(d.kind==="main"&&d.text==="Your turn"))h+=`<div style="font-weight:700;margin:4px 0 8px">${esc(d.text)}</div>`;
+  const ab=d.opts.filter(o=>o.ab),bd=d.opts.filter(o=>o.b),rest=d.opts.filter(o=>!o.ab&&!o.b);
+  if(ab.length)h+=`<div class="grp">Powers</div><div class="opts">${ab.map(optB).join("")}</div>`;
+  if(bd.length)h+=`<div class="grp">Build</div><div class="opts">${bd.map(optB).join("")}</div>`;
+  if(rest.length)h+=`${ab.length||bd.length?'<div class="grp">&nbsp;</div>':""}<div class="opts">${rest.map(optB).join("")}</div>`}
+ h+=timerHTML(g,d)+`</div>`;$("panel").innerHTML=h;
+ $("panel").querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>choose(b.dataset.o))}
+function optB(o){const cls=o.id==="end"?" end":o.id==="x"?" x":o.b?" b":"";return `<button class="opt${cls}" data-o="${esc(o.id)}">${esc(o.label)}</button>`}
+/* ---------- timer ---------- */
+function timerOn(){return MODE==="online"?(NET.cfg&&NET.cfg.timer>0):S.timer}
+function timerLen(){return MODE==="online"?NET.cfg.timer:S.timerSec}
+function timerHTML(g,d){if(!timerOn()||d.who<0||G.P[d.who].bot||g.ph==="over")return"";const left=deadline()-Date.now();const pct=Math.max(0,Math.min(100,left/(timerLen()*1000)*100));
+ return `<div class="timer"><i style="width:${pct}%"></i></div><div class="small muted">⏱ ${fmtT(Math.max(0,left))} left</div>`}
+function fmtT(ms){const s=Math.ceil(ms/1000);if(s>=3600)return Math.round(s/3600)+" h";if(s>=120)return Math.round(s/60)+" min";return s+" s"}
+function deadline(){return (MODE==="online"?NET.ts:decStart||Date.now())+timerLen()*1000}
+/* ---------- moves ---------- */
+function choose(id){SFX.tap();if(MODE==="online"){netMove(id,NET.me);return}
+ const d=CIT.dec(G);if(d.who<0)return;if(!CIT.act(G,id)){SFX.bad();return}afterMove(d,id)}
+function afterMove(d,id){if(id.startsWith("b:")||id.startsWith("wz3:b"))SFX.build();else if(id.startsWith("gt:g")||id.startsWith("in"))SFX.coin();
+ if(MODE==="local"){const nd=CIT.dec(G);if(d.who>=0&&!G.P[d.who].bot)lastHuman=d.who;if(nd.who>=0&&!G.P[nd.who].bot&&nd.who!==d.who&&humans().length>1)lastHuman=-1;saveLocal()}
+ if(G.ph==="over")SFX.win();render()}
+$("coverGo").onclick=()=>{const d=CIT.dec(G);lastHuman=d.who;coverFor=-1;$("cover").classList.add("hidden");render()};
+function schedule(g,d){clearTimeout(botT);clearTimeout(timerT);
+ if(g.ph==="over"||d.who<0)return;
+ if(MODE==="local"){if(g.P[d.who].bot){botT=setTimeout(()=>{if(G!==g)return;const dd=CIT.dec(G);if(dd.who!==d.who)return;const id=CIT.bot(G);CIT.act(G,id);afterMove(dd,id)},FAST?5:(d.kind==="main"?650:450)+Math.random()*350);return}
+  if(S.timer){const ms=deadline()-Date.now();timerT=setTimeout(()=>{if(G!==g)return;const id=CIT.bot(G);const dd=CIT.dec(G);if(dd.who!==d.who)return;tip("⏱ Time's up — the computer played for "+esc(G.P[d.who].name));CIT.act(G,id);afterMove(dd,id)},Math.max(0,Math.min(ms,1000)));
+   if(ms>1000){clearTimeout(timerT);timerT=setTimeout(()=>render(),1000)}}return}
+ if(MODE==="online"||MODE==="tv")netSchedule(g,d)}
+/* ---------- game over ---------- */
+function overHTML(g){const sc=g.final||CIT.score(g),w=sc.order[0];
+ let h=`<div class="panel" style="text-align:center"><div class="crest">🏆</div><h3 style="font-size:24px">${esc(g.P[w].name)} wins!</h3></div><div class="card"><table class="sc"><tr><th>Player</th><th>City</th><th>5 types</th><th>Finish</th><th>Extra</th><th>Total</th></tr>`;
+ sc.order.forEach(p=>{const r=sc.rows[p];h+=`<tr class="${p===w?"win":""}"><td>${r.place}. ${esc(r.name)}</td><td>${r.base}</td><td>${r.types||"–"}</td><td>${r.fin||"–"}</td><td>${r.extra||"–"}${r.notes.length?`<div class="small muted">${esc(r.notes.join(", "))}</div>`:""}</td><td><b>${r.total}</b></td></tr>`});
+ h+=`</table><p class="small muted">Ties go to the highest character revealed in the last round.</p></div>`;
+ if(S.recap&&g.hist.length){h+=`<div class="card"><h3>📜 Recap</h3><p class="small muted">Each round: characters picked (🗡️ killed, 🦹 robbed), then districts and gold at round end.</p><table class="sc"><tr><th>Round</th>${g.P.map(P=>`<th>${esc(P.name)}</th>`).join("")}</tr>`;
+  g.hist.forEach(H=>{h+=`<tr><td>${H.round}</td>${g.P.map((P,p)=>{const rs=Object.keys(H.own).filter(r=>H.own[r]===p).map(Number);return `<td class="small">${rs.map(r=>{const c=g.chars[r-1];return CIT.CH[c].e+(H.killed===r?"🗡️":"")+(H.robbed===r?"🦹":"")}).join(" ")}<div class="muted">${H.size[p]}🏠 ${H.gold[p]}💰</div></td>`}).join("")}</tr>`});h+=`</table>`;
+  const st=[];const cnt={};g.hist.forEach(H=>Object.keys(H.own).forEach(r=>{const c=g.chars[r-1];cnt[c]=(cnt[c]||0)+1}));const fav=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+  if(fav)st.push("Most picked character: "+CIT.CH[fav].e+" "+CIT.CH[fav].n+" ("+cnt[fav]+"×)");
+  const big=g.P.map((P,p)=>({p,v:P.city.reduce((a,cd)=>Math.max(a,CIT.dcost(g,cd)),0)})).sort((a,b)=>b.v-a.v)[0];if(big)st.push("Priciest district: "+esc(g.P[big.p].name)+" ("+big.v+")");
+  const kills=g.hist.filter(H=>H.killed).length,robs=g.hist.filter(H=>H.robbed).length;st.push(kills+" assassination"+(kills===1?"":"s")+", "+robs+" robber"+(robs===1?"y":"ies"));
+  h+=`<p class="small">${st.join("<br>")}</p></div>`}
+ if(MODE==="local")h+=`<button class="btn" id="again">🔄 Rematch</button>`;else if(MODE==="online"&&NET.isHost)h+=`<button class="btn" id="again">🔄 Rematch (same seats)</button>`;
+ h+=`<button class="btn sec" id="toMenu">Main menu</button>`;return h}
+function wireOver(){if($("again"))$("again").onclick=()=>{if(MODE==="local"){G=CIT.newGame({players:G.P.map(P=>({name:P.name,bot:P.bot})),preset:G.preset,seed:(Math.random()*2**31)|0});lastHuman=-1;saveLocal();render()}else netRematch()};
+ $("toMenu").onclick=leaveGame}
+/* ================= ONLINE ================= */
+const FBV="10.12.2",FBJS=["app","auth","database"].map(x=>`https://www.gstatic.com/firebasejs/${FBV}/firebase-${x}-compat.js`);
+const CFG={apiKey:"AIzaSyDnpQSau4WYf-v8MO2MwZxY0MtEkaqe0-s",authDomain:"nb-game-night.firebaseapp.com",databaseURL:"https://nb-game-night-default-rtdb.firebaseio.com",projectId:"nb-game-night",storageBucket:"nb-game-night.firebasestorage.app",messagingSenderId:"945812072823",appId:"1:945812072823:web:cbd8adb267291cbc9a9972"};
+function loadS(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error("load"));document.head.appendChild(s)})}
+let fbP=null;
+function fb(){if(!fbP)fbP=(async()=>{const mock=QS.get("fbmock");if(mock)await loadS(mock);else for(const s of FBJS)await loadS(s);
+ const fz=window.firebase;if(!fz.apps.length)fz.initializeApp(CFG);const auth=fz.auth();if(!auth.currentUser)await auth.signInAnonymously();NET.uid=auth.currentUser.uid;NET.db=fz.database();return NET.db})().catch(e=>{fbP=null;throw e});return fbP}
+const ref=p=>NET.db.ref("online/"+p);
+function gidNew(){const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<6;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
+function gameURL(gid){return location.origin+location.pathname+"?g="+gid+(QS.get("fbmock")?"&fbmock="+encodeURIComponent(QS.get("fbmock")):"")}
+async function txn(r,fn){if(r.transaction){const res=await r.transaction(fn);return res&&res.committed}return false}
+function myName(){return ($("myName").value||LS.get("cit_name","")).trim()}
+/* lobby */
+let lobOff=null;
+async function openLobby(){show("lobby");$("myName").value=LS.get("cit_name","");$("gMax").innerHTML=[2,3,4,5,6,7,8].map(n=>`<option ${n===5?"selected":""}>${n}</option>`).join("");
+ $("gPreset").innerHTML=presetOpts();$("gPreset").value=LS.get("cit_preset","starter");
+ $("nameCard").classList.toggle("hidden",NET.tv);$("lobSub").textContent=NET.tv?"This TV hosts the table — players join from their phones":"Create a game and share the link";
+ try{await fb()}catch(e){$("lobList").innerHTML=`<p class="muted">Online play needs the Game Night website (it can't connect from here). <a style="color:var(--gold)" href="https://amartin1983.github.io/citadels/">Open it there ›</a></p>`;return}
+ const L=ref("lobby");const cb=s=>drawLobby(s.val()||{});L.on("value",cb);lobOff=()=>L.off("value",cb)}
+function drawLobby(all){const now=Date.now();const list=Object.keys(all).map(k=>Object.assign({id:k},all[k])).filter(x=>now-(x.created||0)<3*864e5&&x.status!=="over").sort((a,b)=>b.created-a.created);
+ $("lobList").innerHTML=list.map(x=>{const mine=x.host===NET.uid;const seated=x.who&&x.who[NET.uid];return `<div class="lob"><div class="grow"><b>${esc(x.name)}</b><div class="small muted">${esc(x.hostName||"")} · ${x.n||0}/${x.max} seats · ${esc((CIT.PRESETS[x.preset]||{}).n||"")} · ${x.status==="playing"?"in progress":"waiting"}</div></div>
+  ${x.status==="open"||seated||mine||NET.tv?`<button class="btn sm" data-j="${x.id}">${seated||mine?"Open":NET.tv?"Show":"Join"}</button>`:""}${mine?`<button class="btn sm sec" data-del="${x.id}">✕</button>`:""}</div>`}).join("")||'<p class="muted">No games yet — create one!</p>';
+ $("lobList").querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{saveName();goRoom(b.dataset.j)});
+ $("lobList").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{ref("lobby/"+b.dataset.del).remove();ref("g/"+b.dataset.del).remove()})}
+function saveName(){const n=myName();if(n)LS.set("cit_name",n)}
+$("mOnline").onclick=()=>{NET.tv=false;document.body.classList.remove("tv");openLobby()};
+$("mTV").onclick=()=>{NET.tv=true;document.body.classList.add("tv");openLobby()};
+$("backMenu2").onclick=()=>{if(lobOff)lobOff();show("menu")};
+$("gCreate").onclick=async()=>{const nm=myName();if(!nm&&!NET.tv){tip("Type your name first");$("myName").focus();return}saveName();
+ await fb();const gid=gidNew(),max=+$("gMax").value,preset=$("gPreset").value;LS.set("cit_preset",preset);
+ const cfg={name:$("gName").value.trim()||(NET.tv?"TV game":nm+"'s game"),host:NET.uid,max,preset,bots:$("gBots").checked?1:0,timer:+$("gTimer").value,created:Date.now(),tv:NET.tv?1:0};
+ await ref("g/"+gid+"/cfg").set(cfg);
+ if(!NET.tv)await ref("g/"+gid+"/seats/"+NET.uid).set({name:nm,t:Date.now()});
+ await ref("lobby/"+gid).set({name:cfg.name,host:NET.uid,hostName:NET.tv?"📺 TV":nm,created:cfg.created,status:"open",max,preset,n:NET.tv?0:1,who:NET.tv?{}:{[NET.uid]:1}});
+ goRoom(gid)};
+/* room + game sync */
+let offs=[];
+async function goRoom(gid){if(lobOff){lobOff();lobOff=null}await fb();netStop();NET.on=true;NET.gid=gid;NET.seats={};NET.cfg=null;NET.v=0;NET.me=-1;NET.here={};
+ history.replaceState(null,"","?g="+gid+(NET.tv?"&tv=1":"")+(QS.get("fbmock")?"&fbmock="+encodeURIComponent(QS.get("fbmock")):"")+(FAST?"&fast=1":""));
+ const on=(p,cb)=>{const r=ref("g/"+gid+"/"+p);r.on("value",cb);offs.push(()=>r.off("value",cb))};
+ on("cfg",s=>{NET.cfg=s.val();if(!NET.cfg){tip("That game was deleted.");leaveGame();return}NET.isHost=NET.cfg.host===NET.uid;drawRoom()});
+ on("seats",s=>{NET.seats=s.val()||{};drawRoom()});
+ on("here",s=>{NET.here=s.val()||{};if(G)render();else drawRoom()});
+ on("st",s=>{const v=s.val();if(!v){if(G){G=null}show("room");drawRoom();return}onState(v)});
+ if(!NET.tv){const hr=ref("g/"+gid+"/here/"+NET.uid);hr.set(Date.now());try{hr.onDisconnect().remove()}catch(e){}NET.hb=setInterval(()=>hr.set(Date.now()),25000)}
+ show("room");drawRoom()}
+function netStop(){offs.forEach(f=>f());offs=[];clearInterval(NET.hb);if(NET.on&&NET.gid&&NET.uid&&!NET.tv){try{ref("g/"+NET.gid+"/here/"+NET.uid).remove()}catch(e){}}NET.on=false}
+function seatList(){return Object.keys(NET.seats).map(u=>Object.assign({uid:u},NET.seats[u])).sort((a,b)=>a.t-b.t)}
+function drawRoom(){if(!NET.cfg||G)return;const c=NET.cfg,ss=seatList(),seated=!!NET.seats[NET.uid],url=gameURL(NET.gid);
+ $("rmName").textContent=c.name;$("rmInfo").textContent=(CIT.PRESETS[c.preset]||{}).n+(c.timer?" · ⏱ "+fmtT(c.timer*1000):"");
+ $("rmLink").textContent=url;drawQR($("rmQR"),url);
+ $("rmJoin").classList.toggle("hidden",seated||NET.tv||ss.length>=c.max);$("rmMyName").value=LS.get("cit_name","");
+ const bots=c.botN||0;
+ $("rmSeats").innerHTML=ss.map(s=>`<div class="seat"><span class="dot${NET.here[s.uid]?"":" off"}"></span><b class="grow">${esc(s.name)}</b>${s.uid===c.host?"<span class='small muted'>host</span>":""}${s.uid===NET.uid?"<span class='small'>(you)</span>":""}</div>`).join("")+
+  Array.from({length:bots},(_,i)=>`<div class="seat">🤖 <b class="grow">${BOTN[i]} (computer)</b></div>`).join("");
+ const total=ss.length+bots;$("rmCount").textContent=total+"/"+c.max;
+ $("rmHostRow").classList.toggle("hidden",!NET.isHost);$("rmAddBot").disabled=total>=c.max;$("rmDelBot").disabled=!bots;
+ $("rmStart").classList.toggle("hidden",!NET.isHost);$("rmStart").disabled=(c.bots?Math.max(total,c.max):total)<2;
+ $("rmStart").textContent=c.bots&&total<c.max?`Start (fill ${c.max-total} with computers)`:"Start game";
+ $("rmWait").textContent=NET.isHost?"Start whenever you're ready.":"Waiting for the host to start…"}
+$("rmAddBot").onclick=()=>ref("g/"+NET.gid+"/cfg/botN").set((NET.cfg.botN||0)+1);
+$("rmDelBot").onclick=()=>ref("g/"+NET.gid+"/cfg/botN").set(Math.max(0,(NET.cfg.botN||0)-1));
+$("rmJoinBtn").onclick=async()=>{const n=$("rmMyName").value.trim();if(!n){tip("Type your name");return}LS.set("cit_name",n);
+ if(seatList().length+(NET.cfg.botN||0)>=NET.cfg.max){tip("The game is full");return}
+ await ref("g/"+NET.gid+"/seats/"+NET.uid).set({name:n,t:Date.now()});await ref("lobby/"+NET.gid+"/who/"+NET.uid).set(1);await ref("lobby/"+NET.gid+"/n").set(seatList().length+1)};
+$("rmLeave").onclick=async()=>{if(NET.seats[NET.uid]&&!G){await ref("g/"+NET.gid+"/seats/"+NET.uid).remove();ref("lobby/"+NET.gid+"/who/"+NET.uid).remove();ref("lobby/"+NET.gid+"/n").set(Math.max(0,seatList().length-1))}leaveGame()};
+$("rmShare").onclick=()=>shareLink("Join my Citadels game!");$("rmCopy").onclick=()=>{try{navigator.clipboard.writeText(gameURL(NET.gid));tip("Link copied")}catch(e){}};
+function shareLink(text){const url=gameURL(NET.gid);if(navigator.share)navigator.share({title:"Citadels",text,url}).catch(()=>{});else{try{navigator.clipboard.writeText(text+" "+url);tip("Link copied")}catch(e){}}}
+function nudge(name){shareLink("🏰 "+name+", it's your turn in Citadels!")}
+let qrLib=null;async function drawQR(el,url){if(el.dataset.u===url)return;el.dataset.u=url;try{if(!window.qrcode){if(!qrLib)qrLib=loadS("https://unpkg.com/qrcode-generator@1.4.4/qrcode.js");await qrLib}const q=qrcode(0,"M");q.addData(url);q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){el.innerHTML='<p class="small" style="color:#333">QR unavailable</p>'}}
+$("rmStart").onclick=async()=>{const c=NET.cfg,ss=seatList();let bots=c.botN||0;if(c.bots)bots=Math.max(bots,c.max-ss.length);if(ss.length+bots<2){tip("Need at least 2 players");return}
+ const players=ss.map(s=>({name:s.name,id:s.uid,bot:0})).concat(Array.from({length:bots},(_,i)=>({name:BOTN[i],bot:1})));
+ for(let i=players.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[players[i],players[j]]=[players[j],players[i]]}
+ const g=CIT.newGame({players,preset:c.preset,seed:(Math.random()*2**31)|0});
+ await ref("g/"+NET.gid+"/st").set({v:1,ts:Date.now(),s:JSON.stringify(g)});await ref("lobby/"+NET.gid+"/status").set("playing")};
+async function netRematch(){const g0=G;const players=g0.P.map(P=>({name:P.name,id:P.id,bot:P.bot}));const g=CIT.newGame({players,preset:g0.preset,seed:(Math.random()*2**31)|0});
+ await ref("g/"+NET.gid+"/st").set({v:(NET.v||0)+1,ts:Date.now(),s:JSON.stringify(g)});await ref("lobby/"+NET.gid+"/status").set("playing")}
+let prevWho=-2,flashT=null;
+function onState(v){if(v.v<NET.v&&v.v!==1)return;const first=!G;NET.v=v.v;NET.ts=v.ts||Date.now();
+ try{G=JSON.parse(v.s)}catch(e){return}
+ MODE=NET.tv?"tv":"online";NET.me=G.P.findIndex(P=>P.id===NET.uid);
+ if($("game").classList.contains("hidden"))show("game");
+ const d=CIT.dec(G);
+ if(MODE==="online"&&d.who===NET.me&&NET.me>=0&&prevWho!==NET.me&&!first)yourTurn();
+ if(MODE==="online"&&d.who!==NET.me)stopFlash();
+ prevWho=d.who;
+ if(G.ph==="over"&&NET.isHost)ref("lobby/"+NET.gid+"/status").set("over");
+ $("tvQR").innerHTML=NET.tv?`<div class="card" style="text-align:center"><div class="small muted">Join from your phone</div><div class="qr" id="tvq"></div></div>`:"";if(NET.tv)drawQR($("tvq"),gameURL(NET.gid));
+ render()}
+function yourTurn(){SFX.turn();try{navigator.vibrate&&navigator.vibrate([120,80,120])}catch(e){}
+ stopFlash();let on=false;flashT=setInterval(()=>{document.title=(on=!on)?"🔔 Your turn!":"Citadels"},1000)}
+function stopFlash(){clearInterval(flashT);flashT=null;document.title="Citadels"}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&flashT)setTimeout(stopFlash,4000)});
+async function netMove(id,who){const r=ref("g/"+NET.gid+"/st"),expect=NET.v;let ok=false;
+ const done=await txn(r,cur=>{if(!cur||cur.v!==expect)return;const g=JSON.parse(cur.s);const d=CIT.dec(g);if(d.who!==who)return;if(!CIT.act(g,id))return;ok=true;return{v:cur.v+1,ts:Date.now(),s:JSON.stringify(g)}});
+ if(!done&&who===NET.me)tip("That move didn't go through — the table changed. Try again.");
+ if(done&&(id.startsWith("b:")||id.startsWith("wz3:b")))SFX.build()}
+let netTimer=null;
+function netSchedule(g,d){clearTimeout(netTimer);if(d.who<0)return;const P=g.P[d.who];const v=NET.v;
+ const runner=NET.isHost||!NET.here[NET.cfg.host];
+ if(P.bot){const delay=FAST?20:(runner?700+Math.random()*500:4000+Math.random()*2000);netTimer=setTimeout(()=>{if(NET.v!==v||!G)return;netMove(CIT.bot(G),d.who)},delay);return}
+ if(NET.cfg.timer>0){const ms=deadline()-Date.now();
+  if(ms<=0){netTimer=setTimeout(()=>{if(NET.v!==v||!G)return;netMove(CIT.bot(G),d.who)},d.who===NET.me?0:(runner?1500:6000));return}
+  netTimer=setTimeout(()=>render(),Math.min(ms,1000))}}
+/* ---------- boot ---------- */
+if(QS.get("g")){NET.tv=QS.has("tv");if(NET.tv)document.body.classList.add("tv");goRoom(QS.get("g").toUpperCase()).catch(()=>{tip("Couldn't connect");show("menu")})}
+else if(QS.has("tv")){NET.tv=true;document.body.classList.add("tv");openLobby()}
+window.__cit={get G(){return G},CIT,choose,get NET(){return NET},get MODE(){return MODE}};
+</script>
+</body></html>
