@@ -134,6 +134,7 @@ body.tv .chip{width:64px;height:64px}body.tv #market{max-width:min(600px,calc((1
   <button class="btn sec" id="mTV">📺 Show on a TV</button>
   <button class="btn sec hidden" id="mResume">↩ Resume local game</button>
   <button class="btn sec" id="mRules">📜 How to play</button>
+  <button class="btn sec" id="mTheme">🎨 Look</button>
   <button class="btn sec" id="mSet">⚙️ Extras</button>
  </section>
  <section id="setup" class="hidden">
@@ -335,7 +336,7 @@ function setH(el,h){if(el.__h===h)return false;el.__h=h;el.innerHTML=h;return tr
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const QS=new URLSearchParams(location.search),FAST=QS.has("fast");
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const S=Object.assign({sound:true,anim:true,helper:true,timer:false,timerSec:90,recap:true},LS.get("spl_set",{}));
+const S=Object.assign({theme:"jeweler",sound:true,anim:true,helper:true,timer:false,timerSec:90,recap:true},LS.get("spl_set",{}));
 const saveS=()=>LS.set("spl_set",S);
 const COL=SPL.COL,ALL=SPL.ALL;
 /* ---------- art ---------- */
@@ -350,8 +351,148 @@ const GEMC={W:["#ffffff","#dfe6f3","#9aa7c0"],B:["#8fc0ff","#2f6fd6","#0d2c66"],
   `<ellipse cx="16" cy="16" rx="12" ry="13" fill="url(#gl${c})" stroke="#000" stroke-width="1"/><ellipse cx="16" cy="16" rx="6" ry="7" fill="${a}" opacity=".25"/><path d="M8 9c3-3 9-4 13-1" stroke="#fff" stroke-width="1.6" fill="none" opacity=".45" stroke-linecap="round"/>`;
  h+=`<symbol id="gem${c}" viewBox="0 0 32 32">${shape}<path d="M9 8l3 1" stroke="#fff" stroke-width="1.5" opacity=".9" stroke-linecap="round"/></symbol>`}
  $("gemdefs").innerHTML=h})();
-const gem=(c,cls)=>`<span class="gem${cls?" "+cls:""}"><svg viewBox="0 0 32 32"><use href="#gem${c}"/></svg></span>`;
-$("crest").innerHTML=$("crest2").innerHTML="WBGRK".split("").map(c=>`<svg viewBox="0 0 32 32"><use href="#gem${c}"/></svg>`).join("");
+const gemJ=(c,cls)=>`<span class="gem${cls?" "+cls:""}"><svg viewBox="0 0 32 32"><use href="#gem${c}"/></svg></span>`;
+const VENICE=()=>S.theme==="venice";
+const gem=(c,cls)=>VENICE()?VEN.gem(c,cls):gemJ(c,cls);
+/* ===== Venetian Gilded Age theme (all code-drawn) ===== */
+const VEN=(function(){
+ const PAL={W:["#ffffff","#e9eef8","#b7c2d8","#7d8aa6"],B:["#cfe3ff","#4f8ff2","#1b4fb3","#0a2560"],G:["#d4ffe6","#36c87a","#0f8a48","#064522"],R:["#ffd2d8","#ef3b55","#a3112a","#4f0412"],K:["#c9c3d6","#5d566b","#2a2533","#09070c"],Y:["#fff7cf","#f6d36b","#c8962a","#6e4a0b"]};
+ const SKY={W:["#2b3550","#8a93b8","#f1d6b8"],B:["#0e1f45","#2f5ea8","#f0b98a"],G:["#10281f","#3e7a5b","#f2cf8f"],R:["#2a0f1c","#9b3346","#f6b07a"],K:["#0b0a12","#3a3350","#c99b7a"]};
+ /* brilliant-cut gem */
+ function gemSVG(c){if(c==="Y")return coinFace();const p=PAL[c];const n=8,R=29,r=14,cx=32,cy=32;let f="";
+  const pt=(rad,a)=>[cx+rad*Math.cos(a),cy+rad*Math.sin(a)];
+  for(let i=0;i<n;i++){const a0=(i/n)*2*Math.PI-Math.PI/2,a1=((i+1)/n)*2*Math.PI-Math.PI/2,am=(a0+a1)/2;
+   const G0=pt(R,a0),G1=pt(R,a1),T0=pt(r,a0+Math.PI/n),Tm=pt(R*.78,am),Tp=pt(r,a0-Math.PI/n);
+   const shade=(Math.cos(am+2.3)+1)/2;const col=shade>.6?p[0]:shade>.35?p[1]:shade>.15?p[2]:p[3];const col2=shade>.5?p[1]:p[2];
+   f+=`<polygon points="${G0} ${Tm} ${T0}" fill="${col}"/><polygon points="${Tm} ${G1} ${T0}" fill="${col2}"/><polygon points="${Tp} ${G0} ${T0}" fill="${shade>.45?p[1]:p[3]}" opacity=".9"/>`}
+  const tab=[];for(let i=0;i<n;i++){const a=(i/n)*2*Math.PI-Math.PI/2+Math.PI/n;tab.push(pt(r,a).join(","))}
+  return `<svg viewBox="0 0 64 64"><defs><radialGradient id="vt${c}" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="${p[0]}"/><stop offset=".6" stop-color="${p[1]}"/><stop offset="1" stop-color="${p[2]}"/></radialGradient></defs>
+   <circle cx="32" cy="33" r="30" fill="#000" opacity=".25"/>${f}<polygon points="${tab.join(" ")}" fill="url(#vt${c})" stroke="${p[0]}" stroke-width=".6" opacity=".95"/>
+   <circle cx="32" cy="32" r="29" fill="none" stroke="${p[3]}" stroke-width="1.2"/><path d="M20 18l6 3-5 1z" fill="#fff" opacity=".85"/><circle cx="24" cy="21" r="1.6" fill="#fff"/></svg>`}
+ function coinFace(){return `<svg viewBox="0 0 64 64"><defs><radialGradient id="vcoin" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#fff7cf"/><stop offset=".45" stop-color="#f2c75a"/><stop offset="1" stop-color="#8a5c0e"/></radialGradient></defs>
+  <circle cx="32" cy="32" r="30" fill="url(#vcoin)" stroke="#6e4a0b" stroke-width="1.5"/><circle cx="32" cy="32" r="24" fill="none" stroke="#a8741c" stroke-width="1.2" stroke-dasharray="2 2"/>
+  <path d="M32 17l3.2 7.2 7.8.7-5.9 5.1 1.8 7.6L32 33.6l-6.9 4 1.8-7.6-5.9-5.1 7.8-.7z" fill="#fff1b8" stroke="#8a5c0e" stroke-width=".8"/><path d="M22 44h20" stroke="#8a5c0e" stroke-width="1.5"/><text x="32" y="52" text-anchor="middle" font-family="Georgia,serif" font-size="7" fill="#6e4a0b" font-weight="700">DUCAT</text><path d="M14 18a22 22 0 0110-6" stroke="#fff" stroke-width="2" fill="none" opacity=".6" stroke-linecap="round"/></svg>`}
+ const gem=(c,cls)=>`<span class="gem vgem${cls?" "+cls:""}">${gemSVG(c)}<i class="tw"></i></span>`;
+ /* scenes */
+ function skyDefs(id,c){const s=SKY[c];return `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s[0]}"/><stop offset=".55" stop-color="${s[1]}"/><stop offset="1" stop-color="${s[2]}"/></linearGradient>`}
+ function stars(n,seed){let h="";for(let k=0;k<n;k++){const x=(seed*37+k*53)%100,y=(seed*11+k*29)%30;h+=`<circle cx="${x}" cy="${y}" r="${k%3?.4:.7}" fill="#fff" opacity="${.4+((k*7)%5)/10}"/>`}return h}
+ function scene(l,c,ci){const v=ci%3,id="vs"+ci,p=PAL[c],L1=l===1,g=`<g transform="translate(${l===2?72:74} ${l===3?10:8}) scale(.32)">${gemSVG(c).replace(/^<svg[^>]*>|<\/svg>$/g,"").replace(/id="vt/g,'id="vt'+ci).replace(/url\(#vt/g,"url(#vt"+ci)}</g>`;
+  let body="";
+  if(l===1){const sun=`<circle cx="${20+v*25}" cy="44" r="9" fill="#ffd89a" opacity=".9"/>`;
+   if(v===0)body=`${sun}<path d="M0 52L18 30l12 12 14-20 18 22 14-10 24 18V80H0z" fill="#6b6280"/><path d="M0 60L22 42l16 10 20-14 20 14 22-8V80H0z" fill="#4a4258"/>
+    <path d="M44 80V62a8 8 0 0116 0v18z" fill="#120e16"/><path d="M42 62h20M44 62l-3 18M60 62l3 18" stroke="#6b4a2b" stroke-width="2.2"/><circle cx="52" cy="57" r="2.2" fill="#ffcf6a"/><circle cx="52" cy="57" r="6" fill="#ffcf6a" opacity=".25"/>
+    <path d="M20 80l8-10M30 80l6-10" stroke="#5a4636" stroke-width="1.2"/><rect x="18" y="66" width="14" height="6" rx="1" fill="#6b4a2b"/><path d="M21 66l2-4h8l2 4" fill="${p[1]}"/>`;
+   else if(v===1)body=`${sun}<path d="M0 50l20-18 16 12 20-22 22 18 22-12V80H0z" fill="#6a6290"/><path d="M0 64c18-6 34 4 50 0s34-8 50-2V80H0z" fill="#2e5a6e"/><path d="M6 70c10-2 20 2 30 0M50 72c10-2 22 1 34-1" stroke="#9fd3e6" stroke-width=".8" opacity=".7"/>
+    <path d="M30 66c4-6 10-6 14 0" fill="#5a4636"/><circle cx="37" cy="62" r="2.6" fill="#e0b48a"/><path d="M36 64l-6 6" stroke="#5a4636" stroke-width="1.5"/><ellipse cx="28" cy="71" rx="5" ry="1.6" fill="#8a6a3a"/>`;
+   else body=`<path d="M0 40l14-6 10 6 16-10 14 8V80H0z" fill="#7a7090"/><path d="M54 80V30l20-6 26 10V80z" fill="#5a5070"/><path d="M58 36l8 4-4 10-8-6zM70 46l10 2-6 12-8-4zM62 58l9 2-3 9-8-3z" fill="${p[1]}" opacity=".85"/><path d="M58 36l8 4-4 10-8-6z" fill="#fff" opacity=".25"/>
+    <path d="M10 80l10-16M14 66l10-4" stroke="#6b4a2b" stroke-width="2.4"/><path d="M22 60l8 2-5 4z" fill="#b9c3d6"/><path d="M0 80V70c20-4 40 0 54 0V80z" fill="#221d2c"/>`}
+  else if(l===2){const water=`<rect y="54" width="100" height="26" fill="url(#w${id})"/><path d="M4 62h18M30 66h26M64 60h22M10 72h30M58 74h24" stroke="#fff" stroke-width=".7" opacity=".45"><animate attributeName="opacity" values=".2;.6;.2" dur="3s" repeatCount="indefinite"/></path>`;
+   if(v===0)body=`${water}<path d="M0 54V22h8v-6h6v6h10v32z" fill="#7a4a3a"/><path d="M76 54V18h10v-8l4-4 4 4v8h6v36z" fill="#8a5a3a"/>${[[4,28],[16,30],[4,40],[16,42],[80,26],[90,26],[80,38],[90,38]].map(q=>`<rect x="${q[0]}" y="${q[1]}" width="4" height="6" rx="2" fill="#ffcf6a" opacity=".85"/>`).join("")}
+    <path d="M30 62c10 4 30 4 42 0l-2 3c-12 3-26 3-38 0z" fill="#111"/><path d="M70 62l5-7" stroke="#111" stroke-width="1.5"/><path d="M28 62l-2-4" stroke="#111" stroke-width="1.5"/><path d="M56 61l-4-14" stroke="#3a2a1a" stroke-width="1"/><circle cx="54" cy="49" r="2" fill="#2a1d10"/><path d="M52 51l2 8 3-8z" fill="#2a1d10"/>
+    <path d="M30 66c10 3 30 3 42 0" stroke="#000" opacity=".3" stroke-width="2"/>`;
+   else if(v===1)body=`${water}<circle cx="26" cy="30" r="10" fill="#ffd89a" opacity=".85"/><path d="M26 54h52l-6 9H32z" fill="#4a2a16"/><path d="M52 14v40M40 20v34M64 22v32" stroke="#2a1d10" stroke-width="1.6"/>
+    <path d="M53 16c10 4 12 14 10 22H53z" fill="#f3e6c8"/><path d="M41 22c-8 4-10 12-8 20h8z" fill="#efe0be"/><path d="M65 24c8 3 9 10 7 16h-7z" fill="#e8d6ae"/><path d="M52 14l6 3-6 2z" fill="${p[1]}"/><path d="M26 63h52" stroke="#000" opacity=".35" stroke-width="2"/>`;
+   else body=`${water}<path d="M0 54V34h20V54z" fill="#8a6a4a"/><path d="M80 54V30h20v24z" fill="#7a5a3a"/><path d="M14 54c0-22 72-22 72 0" fill="none" stroke="#d9c6a1" stroke-width="7"/><path d="M14 54c0-22 72-22 72 0" fill="none" stroke="#a8916a" stroke-width="1"/>
+    <path d="M36 34h28v-6H36z" fill="#d9c6a1"/><path d="M38 28h24l-12-7z" fill="#9b3a2e"/>${[40,46,52,58].map(x=>`<rect x="${x}" y="29" width="2.5" height="4" fill="#5a4636"/>`).join("")}<path d="M20 64c14 4 46 4 60 0" stroke="#000" opacity=".3" stroke-width="3"/>`}
+  else{const moon=`<circle cx="${18+v*30}" cy="16" r="6" fill="#fff4d6"/><circle cx="${20+v*30}" cy="14" r="6" fill="url(#s${id})"/>`;
+   if(v===0)body=`${stars(14,ci)}${moon}<path d="M10 80V48h80v32z" fill="#cdb48a"/><path d="M14 48c0-12 16-12 16 0M40 48c0-16 20-16 20 0M70 48c0-12 16-12 16 0" fill="#9b7d4a" stroke="#6e5530"/><path d="M50 30v-6M48 26h4" stroke="#e8c46a" stroke-width="1.5"/>
+    ${[18,30,44,56,70,82].map(x=>`<path d="M${x} 80V62a4 4 0 018 0v18z" fill="#3a2a1a"/><path d="M${x+1} 66a3 3 0 016 0v3h-6z" fill="#ffcf6a" opacity=".7"/>`).join("")}<path d="M10 56h80" stroke="#e8c46a" stroke-width="1"/>`;
+   else if(v===1)body=`${stars(12,ci)}${moon}<path d="M6 80V40h88v40z" fill="#e8d6c0"/><path d="M6 40h88v4H6z" fill="#c9a46a"/>${Array.from({length:8},(_,k)=>`<path d="M${10+k*11} 80V58a5 5 0 0110 0v22z" fill="#5a4636"/>`).join("")}
+    ${Array.from({length:7},(_,k)=>`<rect x="${12+k*12}" y="46" width="5" height="8" rx="2.5" fill="#ffcf6a" opacity=".85"/>`).join("")}<path d="M6 40l6-6h76l6 6" fill="#b88a5a"/>`;
+   else body=`${stars(16,ci)}${moon}<path d="M60 80V22h12v58z" fill="#b5643a"/><path d="M58 22h16l-8-14z" fill="#3f6a5a"/><rect x="62" y="30" width="8" height="10" fill="#2a1d10"/><circle cx="66" cy="35" r="2" fill="#ffcf6a"/>
+    <path d="M0 80V56h50v24z" fill="#d6c2a0"/><path d="M8 56c0-14 34-14 34 0" fill="#c9a46a"/><path d="M24 44v-6" stroke="#e8c46a" stroke-width="1.5"/>${[6,16,26,36].map(x=>`<rect x="${x}" y="62" width="5" height="9" rx="2.5" fill="#ffcf6a" opacity=".8"/>`).join("")}`}
+  return `<svg viewBox="0 0 100 80" preserveAspectRatio="xMidYMid slice"><defs>${skyDefs("s"+id,c)}<linearGradient id="w${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${SKY[c][1]}"/><stop offset="1" stop-color="#0b1a26"/></linearGradient>
+   <linearGradient id="d${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9cc3e8" stop-opacity=".75"/><stop offset=".6" stop-color="#ffd9a8" stop-opacity=".6"/><stop offset="1" stop-color="#ffb070" stop-opacity=".5"/></linearGradient><radialGradient id="vig${id}" cx="50%" cy="45%" r="70%"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient></defs>
+   <rect width="100" height="80" fill="url(#s${id})"/>${L1?`<rect width="100" height="80" fill="url(#d${id})"/>`:""}${body}${g}<rect width="100" height="80" fill="url(#vig${id})"/></svg>`}
+ function card(g,ci,extra,cls){const C=SPL.CD[ci];const cost=SPL.COL.split("").filter(k=>C.c[k]).map(k=>`<span class="vpip">${gemSVG(k)}<b>${C.c[k]}</b></span>`).join("");
+  return `<div class="sc vsc lv${C.l}${cls||""}" data-ci="${ci}"><div class="vframe"><div class="art">${scene(C.l,C.b,ci)}</div></div><div class="vtop">${C.p?`<span class="vseal">${C.p}</span>`:"<span></span>"}<span class="bg vbg">${gemSVG(C.b)}</span></div><div class="cost vcost">${cost}</div>${extra||""}</div>`}
+ function back(l,hidden){return `<div class="deck vdeck l${l}">${mask(l)}<div class="dots">${"✦".repeat(l)}</div>${hidden?'<div class="cnt">reserved</div>':""}</div>`}
+ function mask(l){const col=["","#2f7a4a","#b8862b","#2f5ea8"][l];return `<svg class="vmask" viewBox="0 0 60 40"><path d="M4 14c8-8 18-6 26 2 8-8 18-10 26-2-2 12-10 18-18 18-4 0-6-4-8-6-2 2-4 6-8 6-8 0-16-6-18-18z" fill="#f3e6c8" stroke="#e8c46a" stroke-width="1.5"/><path d="M12 18c3-3 8-3 11 0-3 3-8 3-11 0zM37 18c3-3 8-3 11 0-3 3-8 3-11 0z" fill="#1a120a"/><path d="M30 16c2-8 6-12 12-14" stroke="${col}" stroke-width="2" fill="none"/><path d="M30 16c-2-8-6-12-12-14" stroke="${col}" stroke-width="2" fill="none"/><circle cx="30" cy="26" r="1.8" fill="${col}"/></svg>`}
+ /* nobles: cameo portraits */
+ const DRESS=["#7a1f2e","#1f4d6b","#3f5a2a","#5a2a6b","#8a5a1e","#0f3a3a","#6b1f4a","#2a2a5a","#7a3a1a","#1a1a1a"];
+ const HATS=[
+  c=>`<path d="M14 16c0-9 12-12 16-12s12 3 14 10l-4 4H16z" fill="${c}" stroke="#e8c46a"/><path d="M30 4c6 0 10 2 12 6" stroke="#e8c46a" fill="none"/>`, // doge corno
+  c=>`<path d="M10 16c4-8 26-10 34-2l-2 3H12z" fill="${c}"/><path d="M38 12c6-8 14-6 16-2-6 0-10 2-14 6" fill="#f3e6c8" stroke="#ccc"/>`, // plumed beret
+  c=>`<path d="M17 15l3-8 4 5 4-7 4 7 4-5 3 8z" fill="#e8c46a" stroke="#8a5c0e"/><circle cx="28" cy="9" r="1.6" fill="#d8283f"/>`, // tiara
+  c=>`<path d="M14 22c4-4 10-4 14 0 4-4 10-4 14 0-2 5-6 7-10 6-2-1-3-2-4-3-1 1-2 2-4 3-4 1-8-1-10-6z" fill="#f3e6c8" stroke="#e8c46a"/><path d="M18 22c2-2 5-2 7 0M31 22c2-2 5-2 7 0" stroke="#1a120a" stroke-width="2"/><path d="M28 8c-3 4-6 6-12 8" stroke="#e8c46a"/>`, // carnival mask
+  c=>`<path d="M12 14c0-6 32-6 32 0v3H12z" fill="#1a1a1a"/><path d="M14 14c4-8 24-8 28 0" fill="#2a2a2a"/>`, // flat cap
+ ];
+ function bust(i){const d=DRESS[i%10],hat=HATS[i%5](["#a8172a","#1f3a6b","#e8c46a","#5a2a6b","#1a1a1a"][i%5]);const skin=["#f0caa0","#e0b48a","#c8966a","#f6d8b8","#d9a77a"][i%5];const fem=i%2===1;
+  return `<svg class="vbust" viewBox="0 0 56 60"><defs><radialGradient id="cam${i}" cx="50%" cy="40%" r="65%"><stop offset="0" stop-color="#4a1520"/><stop offset="1" stop-color="#1a0508"/></radialGradient></defs>
+   <ellipse cx="28" cy="30" rx="26" ry="29" fill="url(#cam${i})" stroke="#e8c46a" stroke-width="2.5"/><ellipse cx="28" cy="30" rx="22.5" ry="25.5" fill="none" stroke="#b8862b" stroke-width=".8" stroke-dasharray="1.5 1.5"/>
+   <clipPath id="cc${i}"><ellipse cx="28" cy="30" rx="22" ry="25"/></clipPath><g clip-path="url(#cc${i})">
+   <path d="M4 60c0-14 10-20 24-20s24 6 24 20z" fill="${d}"/><path d="M14 44c4 4 9 6 14 6s10-2 14-6" fill="none" stroke="#f3e6c8" stroke-width="${fem?1.5:4}" stroke-dasharray="${fem?"0":"2 1"}"/>
+   ${fem?`<path d="M16 26c0-10 6-15 12-15s12 5 12 15c0 8-2 14-4 18H20c-2-4-4-10-4-18z" fill="#6b3a1a"/>`:""}
+   <ellipse cx="28" cy="27" rx="8.5" ry="10" fill="${skin}"/><path d="M24 26h2M30 26h2" stroke="#2a1d10" stroke-width="1.3" stroke-linecap="round"/><path d="M26 32c1.5 1 2.5 1 4 0" stroke="#8a3a2a" stroke-width="1" fill="none"/>
+   ${!fem&&i%3===0?`<path d="M22 32c2 6 10 6 12 0-2 4-10 4-12 0z" fill="#4a2a1a"/>`:""}${fem?`<circle cx="28" cy="46" r="1.6" fill="#f3e6c8"/><circle cx="24" cy="45" r="1.2" fill="#f3e6c8"/><circle cx="32" cy="45" r="1.2" fill="#f3e6c8"/>`:""}
+   <g transform="translate(0 6)">${hat}</g></g></svg>`}
+ function noble(i,cls){const r=SPL.NOBLES[i];return `<div class="nb vnb${cls||""}" data-noble="${i}" title="${SPL.NOBLE_NAMES[i]}">${bust(i)}<span class="pt vpt">3</span><div class="req">${SPL.COL.split("").filter(k=>r[k]).map(k=>`<span class="vpip sm">${gemSVG(k)}<b>${r[k]}</b></span>`).join("")}</div><div class="vname">${SPL.NOBLE_NAMES[i]}</div></div>`}
+ function city(i,cls){const T=SPL.CITIES[i];let req=SPL.COL.split("").filter(k=>T.r&&T.r[k]).map(k=>`<span class="vpip sm">${gemSVG(k)}<b>${T.r[k]}</b></span>`).join("");(T.any||[]).forEach(n=>req+=`<span class="vpip sm any"><b>${n}</b></span>`);
+  return `<div class="city vcity${cls||""}" data-city="${i}"><svg class="vsky" viewBox="0 0 100 60" preserveAspectRatio="none"><rect width="100" height="60" fill="#2a1d30"/><path d="M0 60V40h10v-8h6v8h10V28l6-8 6 8v12h12V34h8v-6l4-4 4 4v6h8v26z" fill="#120a16"/></svg><div class="row" style="gap:4px;position:relative"><b>${T.p}</b><span class="nm">${SPL.CITY_NAMES[i]}</span></div><div class="req" style="position:relative">${req}</div></div>`}
+ const CSS=`
+ body.th-venice{background:#1a1414 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .012' numOctaves='5' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .93 0 0 0 0 .9 0 0 0 0 .86 0 0 0 -2.2 1.35'/%3E%3C/filter%3E%3Crect width='600' height='600' fill='%23d9d2c6'/%3E%3Crect width='600' height='600' filter='url(%23m)' opacity='.55'/%3E%3C/svg%3E");color:#2a1d10}
+ body.th-venice::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,rgba(255,240,210,.35),transparent 60%),radial-gradient(ellipse at 50% 120%,rgba(60,20,20,.35),transparent 60%);z-index:-1}
+ body.th-venice{--cream:#2a1d10;--muted:#6b5a45;--line:rgba(140,100,40,.35);--gold:#9a6b14}
+ body.th-venice .top{background:linear-gradient(180deg,#3a0e18,#28080f);border-bottom:2px solid #c9982e;color:#f6e7c4}
+ body.th-venice .top b{color:#f2cf6a;text-shadow:0 1px 0 #000}body.th-venice .top .ib{background:#4a1520;color:#f6e7c4;border-color:#c9982e}
+ body.th-venice .top #tInfo{color:#f6e7c4}
+ body.th-venice .card,body.th-venice .me,body.th-venice .op,body.th-venice .panel,body.th-venice .supply{background:linear-gradient(180deg,rgba(255,250,238,.9),rgba(240,228,204,.88));border:2px solid transparent;border-image:linear-gradient(135deg,#f7dc8a,#9a6b14 30%,#f7dc8a 50%,#9a6b14 70%,#f7dc8a) 1;border-radius:0;box-shadow:0 6px 18px rgba(60,30,10,.25)}
+ body.th-venice .me.turn,body.th-venice .op.turn{box-shadow:0 0 0 3px rgba(201,152,46,.6),0 6px 18px rgba(60,30,10,.25)}
+ body.th-venice .panel h3,body.th-venice .card h3{color:#7a1020}
+ body.th-venice .title h1{background:linear-gradient(#7a1020,#3a0810);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 2px 0 rgba(232,196,106,.8))}
+ body.th-venice .title .sub{color:#5a4636}
+ body.th-venice .btn.sec{background:linear-gradient(#5a1a26,#3a0e18);color:#f6e7c4;border:1px solid #c9982e;box-shadow:0 3px 0 #1a0508}
+ body.th-venice .opt{background:#fff8e6;border:1px solid #c9982e}
+ body.th-venice .log{color:#5a4636}body.th-venice .pts{color:#7a1020}body.th-venice .pts small{color:#6b5a45}
+ body.th-venice .pc{background:rgba(120,80,30,.08)}body.th-venice .op .mini>span{background:rgba(120,80,30,.1)}
+ body.th-venice .lvlbl{color:#7a1020}
+ .vgem{position:relative}.vgem svg{filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
+ .vgem .tw{position:absolute;width:40%;height:40%;left:18%;top:12%;background:radial-gradient(circle,#fff 0 12%,transparent 13%),linear-gradient(90deg,transparent 45%,#fff 50%,transparent 55%),linear-gradient(0deg,transparent 45%,#fff 50%,transparent 55%);opacity:0;animation:vtw 4.2s infinite;pointer-events:none}
+ @keyframes vtw{0%,82%,100%{opacity:0;transform:scale(.4) rotate(0)}88%{opacity:1;transform:scale(1) rotate(45deg)}}
+ body.th-venice .chip{background:radial-gradient(circle at 38% 32%,#fff7cf,#f2c75a 45%,#8a5c0e);box-shadow:0 3px 0 #5a3a08,0 6px 10px rgba(60,30,10,.35),inset 0 0 0 3px rgba(255,255,255,.35)}
+ body.th-venice .chip::before{inset:2px;border:3px dotted rgba(110,74,11,.55)}
+ body.th-venice .chip .gem{width:34px;height:34px}
+ body.th-venice .chip .n{background:#3a0e18;color:#f6e7c4;border-color:#e8c46a}
+ body.th-venice .chip.sel{box-shadow:0 0 0 3px #7a1020,0 8px 16px rgba(60,30,10,.4)}
+ .vsc{background:linear-gradient(135deg,#f7dc8a,#9a6b14 25%,#f2cf6a 45%,#8a5c0e 70%,#f7dc8a)!important;padding:3px;box-shadow:0 3px 6px rgba(40,20,5,.45)!important}
+ .vsc .vframe{position:absolute;inset:3px;border-radius:6px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.5),inset 0 0 8px rgba(0,0,0,.5)}
+ .vsc .art{inset:0!important;top:0!important}
+ .vsc::after{content:"";position:absolute;inset:0;border-radius:9px;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.45) 45%,transparent 60%);background-size:250% 100%;background-position:150% 0;animation:vshine 7s infinite;pointer-events:none}
+ @keyframes vshine{0%,70%{background-position:150% 0}100%{background-position:-60% 0}}
+ .vsc .vtop{position:absolute;left:5px;right:5px;top:5px;display:flex;justify-content:space-between;align-items:flex-start}
+ .vseal{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#e0475e,#7a1020 70%);color:#f6e7c4;font:800 14px/22px Georgia,serif;text-align:center;box-shadow:0 1px 2px #000,inset 0 0 0 1.5px rgba(255,220,180,.4)}
+ .vsc .vbg{width:22px;height:22px}.vsc .vbg svg{width:100%;height:100%;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}
+ .vsc .vcost{left:5px!important;bottom:5px!important;gap:1px!important}
+ .vpip{position:relative;width:17px;height:17px;display:inline-flex;align-items:center;justify-content:center}.vpip svg{position:absolute;inset:0;width:100%;height:100%}
+ .vpip b{position:relative;font:800 10.5px/1 system-ui;color:#fff;text-shadow:0 0 2px #000,0 0 3px #000}
+ .vpip.sm{width:14px;height:14px}.vpip.sm b{font-size:9.5px}.vpip.any{border-radius:50%;background:conic-gradient(#eef2fa,#4f8ff2,#36c87a,#ef3b55,#5d566b,#eef2fa)}
+ .bigcard .vpip{width:26px;height:26px}.bigcard .vpip b{font-size:14px}.bigcard .vseal{width:34px;height:34px;font-size:20px;line-height:34px}.bigcard .vsc .vbg{width:34px;height:34px}
+ .vsc.can{box-shadow:0 0 0 3px #36c87a,0 0 16px rgba(54,200,122,.7)!important}
+ .vdeck{background:radial-gradient(circle at 50% 40%,#6a1a2a,#2a0810)!important;box-shadow:0 2px 0 rgba(0,0,0,.45),3px 3px 0 -1px rgba(0,0,0,.3),0 0 0 2px #c9982e inset!important}
+ .vdeck.l1{background:radial-gradient(circle at 50% 40%,#2f6a46,#0f2a1a)!important}.vdeck.l3{background:radial-gradient(circle at 50% 40%,#2f4f8a,#0e1a3a)!important}
+ .vdeck .vmask{width:70%;filter:drop-shadow(0 2px 2px #000)}.vdeck .dots{color:#f2cf6a}
+ .vnb{background:radial-gradient(circle at 50% 35%,#fff8e6,#e6d2a6)!important;box-shadow:0 2px 4px rgba(40,20,5,.4),0 0 0 2px #c9982e inset!important;width:66px!important;height:78px!important}
+ .vnb .vbust{position:absolute;left:5px;top:3px;width:56px;height:60px}
+ .vnb .vpt{left:auto!important;right:3px!important;top:2px!important;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#e0475e,#7a1020 70%);color:#f6e7c4!important;font:800 12px/18px Georgia,serif!important;text-align:center;text-shadow:none!important}
+ .vnb .req{left:2px!important;bottom:13px!important}
+ .vnb .vname{position:absolute;left:0;right:0;bottom:1px;text-align:center;font:italic 700 9px Georgia,serif;color:#5a1a26}
+ .vcity{background:#2a1d30!important;color:#f6e7c4!important;box-shadow:0 0 0 2px #c9982e inset!important}.vcity .vsky{position:absolute;inset:0;width:100%;height:100%;opacity:.9}.vcity b{color:#f2cf6a!important}
+ body.th-venice .nb.close{box-shadow:0 0 0 3px #36c87a inset,0 0 12px rgba(54,200,122,.6)!important}
+ body.th-venice .sheet .in{background:#f6ecd6;color:#2a1d10;border-top-color:#c9982e}body.th-venice .sheet h3{color:#7a1020}
+ body.th-venice .cover{background:radial-gradient(circle at 50% 30%,#5a1a26,#1a0508)}body.th-venice .cover h2{color:#f2cf6a}body.th-venice .cover .muted{color:#e6d2b0}
+ body.th-venice input[type=text],body.th-venice select{background:#fffaf0;color:#2a1d10}
+ body.th-venice .slot{border-color:rgba(122,16,32,.35)}
+ body.th-venice .deck .cnt{color:#f6e7c4}
+ body.th-venice table.st td,body.th-venice table.st th{border-color:rgba(140,100,40,.3)}
+ body.th-venice .win{color:#7a1020}
+ body.th-venice .tip{background:#3a0e18;color:#f6e7c4}
+ body.th-venice .homepill{background:rgba(58,14,24,.85);color:#f6e7c4;border-color:#c9982e}
+ body.th-venice .lob,body.th-venice .seat{background:rgba(255,250,238,.7)}
+ `;
+ return{gem,card,back,noble,city,CSS,gemSVG}})();
+
+(function(){const st=document.createElement("style");st.textContent=VEN.CSS;document.head.appendChild(st)})();
+function applyTheme(){document.body.classList.toggle("th-venice",VENICE());$("crest").innerHTML=$("crest2").innerHTML="WBGRK".split("").map(c=>VENICE()?`<span style="display:inline-block;width:38px;height:38px">${VEN.gemSVG(c)}</span>`:`<svg viewBox="0 0 32 32"><use href="#gem${c}"/></svg>`).join("");if($("mTheme"))$("mTheme").textContent="🎨 Look: "+(VENICE()?"Venetian Gilded Age":"Jeweler (classic)")}
 const ARTS={
  1:(c,i)=>{const col=GEMC[c][1];const v=i%3;return `<svg viewBox="0 0 60 60" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9e6c9"/><stop offset="1" stop-color="#9db58a"/></linearGradient></defs><rect width="60" height="60" fill="url(#sk)"/>
   <path d="M0 42 Q15 ${30+v*3} 30 40 T60 ${36-v*2} V60H0z" fill="#6b7f52"/><path d="M0 50 Q20 44 40 52 T60 48V60H0z" fill="#4b5d39"/>
@@ -366,14 +507,14 @@ const ARTS={
    v===1?`<rect x="12" y="22" width="36" height="22" fill="#cbb88f" stroke="#8a7650"/><path d="M10 22l20-10 20 10z" fill="#9b3a2e"/><rect x="18" y="28" width="6" height="8" fill="${col}" opacity=".8"/><rect x="36" y="28" width="6" height="8" fill="${col}" opacity=".8"/>`:
    `<path d="M20 44V20h20v24" fill="#d8c9a6" stroke="#8a7650"/><path d="M18 20l12-9 12 9z" fill="#3f5f8f"/><path d="M28 44v-8h4v8" fill="#5a4636"/><circle cx="30" cy="28" r="4" fill="none" stroke="${col}" stroke-width="2"/>`}
   <g transform="translate(40 4) scale(.5)"><use href="#gem${c}" width="32" height="32"/></g></svg>`}};
-function cardHTML(g,ci,extra,cls){const C=SPL.CD[ci];const cost=COL.split("").filter(k=>C.c[k]).map(k=>`<span class="pip c-${k}">${C.c[k]}</span>`).join("");
+function cardHTML(g,ci,extra,cls){if(VENICE())return VEN.card(g,ci,extra,cls);const C=SPL.CD[ci];const cost=COL.split("").filter(k=>C.c[k]).map(k=>`<span class="pip c-${k}">${C.c[k]}</span>`).join("");
  return `<div class="sc lv${C.l}${cls||""}" data-ci="${ci}"><div class="art">${ARTS[C.l](C.b,ci)}</div><div class="band"><span class="pt">${C.p||""}</span><span class="bg">${gem(C.b)}</span></div><div class="cost">${cost}</div>${extra||""}</div>`}
-function backHTML(l,hidden){return `<div class="deck l${l}"><div class="dots">${"●".repeat(l)}</div>${hidden?'<div class="cnt">reserved</div>':""}</div>`}
+function backHTML(l,hidden){if(VENICE())return VEN.back(l,hidden);return `<div class="deck l${l}"><div class="dots">${"●".repeat(l)}</div>${hidden?'<div class="cnt">reserved</div>':""}</div>`}
 const BUST=`<svg class="bust" viewBox="0 0 40 40"><path d="M20 6c5 0 8 4 8 9s-3 9-8 9-8-4-8-9 3-9 8-9z" fill="#6b4a2b"/><path d="M6 40c0-9 6-14 14-14s14 5 14 14z" fill="#7a1f2e"/><path d="M13 9c2-5 12-5 14 0l-1 3H14z" fill="#3a2414"/><path d="M14 30l6 4 6-4" stroke="#e8c46a" stroke-width="1.5" fill="none"/><circle cx="20" cy="35" r="1.6" fill="#e8c46a"/></svg>`;
 const BUST2=`<svg class="bust" viewBox="0 0 40 40"><path d="M20 7c5 0 8 4 8 9s-3 8-8 8-8-3-8-8 3-9 8-9z" fill="#e0b48a"/><path d="M11 13c0-7 18-7 18 0v6c-2-3-4-5-9-5s-7 2-9 5z" fill="#c8862f"/><path d="M6 40c0-9 6-14 14-14s14 5 14 14z" fill="#1f4d6b"/><path d="M14 6l2-3 4 2 4-2 2 3z" fill="#e8c46a"/><circle cx="20" cy="30" r="2" fill="#e8c46a"/></svg>`;
-function nobleHTML(i,cls){const r=SPL.NOBLES[i];return `<div class="nb${cls||""}" data-noble="${i}" title="${esc(SPL.NOBLE_NAMES[i])}">${i%2?BUST2:BUST}<span class="pt">3</span><div class="req">${COL.split("").filter(k=>r[k]).map(k=>`<span class="pip c-${k}">${r[k]}</span>`).join("")}</div></div>`}
+function nobleHTML(i,cls){if(VENICE())return VEN.noble(i,cls);const r=SPL.NOBLES[i];return `<div class="nb${cls||""}" data-noble="${i}" title="${esc(SPL.NOBLE_NAMES[i])}">${i%2?BUST2:BUST}<span class="pt">3</span><div class="req">${COL.split("").filter(k=>r[k]).map(k=>`<span class="pip c-${k}">${r[k]}</span>`).join("")}</div></div>`}
 function cityReq(i){const T=SPL.CITIES[i];let s=COL.split("").filter(k=>T.r&&T.r[k]).map(k=>`<span class="pip c-${k}">${T.r[k]}</span>`).join("");(T.any||[]).forEach(n=>s+=`<span class="pip" style="background:linear-gradient(135deg,#eee,#2f6fd6,#1fa35a,#d8283f,#2b2833)">${n}</span>`);return s}
-function cityHTML(i,cls){const T=SPL.CITIES[i];return `<div class="city${cls||""}" data-city="${i}"><div class="row" style="gap:4px"><b>${T.p}</b><span class="nm">🏰 ${esc(SPL.CITY_NAMES[i])}</span></div><div class="req">${cityReq(i)}</div></div>`}
+function cityHTML(i,cls){if(VENICE())return VEN.city(i,cls);const T=SPL.CITIES[i];return `<div class="city${cls||""}" data-city="${i}"><div class="row" style="gap:4px"><b>${T.p}</b><span class="nm">🏰 ${esc(SPL.CITY_NAMES[i])}</span></div><div class="req">${cityReq(i)}</div></div>`}
 /* ---------- sound ---------- */
 let AC=null;function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
 function tone(f,t0,d,type,gn){if(FAST||!S.sound)return;const c=ac();if(!c)return;const o=c.createOscillator(),v=c.createGain();o.type=type||"triangle";o.frequency.value=f;const t=c.currentTime+t0;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(gn||.1,t+.005);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.05)}
@@ -388,10 +529,13 @@ $("sheet").addEventListener("click",e=>{if(e.target.id==="sheet"||e.target.datas
 function fmtT(ms){const s=Math.ceil(ms/1000);if(s>=3600)return Math.round(s/3600)+" h";if(s>=120)return Math.round(s/60)+" min";return s+" s"}
 /* ---------- extras & options ---------- */
 function extrasSheet(){const tg=(k,l,s)=>`<label class="tg"><span>${l}${s?`<br><span class="small muted">${s}</span>`:""}</span><input type="checkbox" class="sw" data-s="${k}" ${S[k]?"checked":""}></label>`;
- sheet(`<h3>⚙️ Extras</h3>${tg("helper","Smart helper","Glows on cards you can buy, shows what you're short, and nobles you're close to")}${tg("anim","Animations","Gems fly, cards slide, nobles visit")}${tg("sound","Sound")}${tg("timer","Turn timer (this device)","Off by default. When time runs out, the computer plays for you.")}
+ sheet(`<h3>⚙️ Extras</h3><div class="row" style="padding:6px 0"><span class="grow">🎨 Look<br><span class="small muted">Just for this device</span></span><select id="tTheme" style="width:auto"><option value="jeweler" ${S.theme==="jeweler"?"selected":""}>Jeweler (classic)</option><option value="venice" ${S.theme==="venice"?"selected":""}>Venetian Gilded Age</option></select></div>${tg("helper","Smart helper","Glows on cards you can buy, shows what you're short, and nobles you're close to")}${tg("anim","Animations","Gems fly, cards slide, nobles visit")}${tg("sound","Sound")}${tg("timer","Turn timer (this device)","Off by default. When time runs out, the computer plays for you.")}
  <div class="row" style="padding:6px 0"><span class="grow">Timer length</span><select id="tSec" style="width:auto">${[30,60,90,120,180].map(s=>`<option ${S.timerSec==s?"selected":""} value="${s}">${s} s</option>`).join("")}</select></div>
  ${tg("recap","Recap + stats","Points race chart and a breakdown at the end")}<p class="small muted">Online games use the timer set when the game was created.</p>`);
- $("sheetIn").querySelectorAll("[data-s]").forEach(i=>i.onchange=()=>{S[i.dataset.s]=i.checked;saveS();if(G)render()});$("tSec").onchange=e=>{S.timerSec=+e.target.value;saveS()}}
+ $("sheetIn").querySelectorAll("[data-s]").forEach(i=>i.onchange=()=>{S[i.dataset.s]=i.checked;saveS();if(G)render()});$("tSec").onchange=e=>{S.timerSec=+e.target.value;saveS()};$("tTheme").onchange=e=>{setTheme(e.target.value)}}
+function setTheme(t){S.theme=t;saveS();applyTheme();["nobles","market","supply","panel","meBox","opps"].forEach(id=>{$(id).__h=null});if(G)render()}
+$("mTheme").onclick=()=>setTheme(VENICE()?"jeweler":"venice");
+applyTheme();
 $("mSet").onclick=extrasSheet;
 let GO=Object.assign({target:15,cities:false,sudden:false,openRes:false,allNobles:false},LS.get("spl_opts",{}));
 function optsHTML(pre){const tg=(k,l,s)=>`<label class="tg"><span>${l}${s?`<br><span class="small muted">${s}</span>`:""}</span><input type="checkbox" class="sw" data-o="${pre}${k}" ${GO[k]?"checked":""}></label>`;
@@ -465,7 +609,7 @@ function renderNobles(g,v){let h="";const b=v>=0?SPL.bonus(g,v):null;
  else h=g.nobles.map(i=>{let cls="";if(b&&S.helper){const r=SPL.NOBLES[i];const left=Object.keys(r).reduce((s,c)=>s+Math.max(0,r[c]-b[c]),0);if(left<=2)cls=" close"}return nobleHTML(i,cls)}).join("");
  setH($("nobles"),h||'<span class="small muted">All nobles have found their patrons.</span>')}
 function renderMarket(g,v,d){let h="";const mine=d.who===v&&v>=0&&d.kind==="play";
- for(const l of [3,2,1]){h+=`<div class="mkt"><div class="deck l${l}${g.decks[l].length?"":" empty"}" data-deck="${l}"><div class="dots">${"●".repeat(l)}</div><div class="cnt">${g.decks[l].length}</div></div>`;
+ for(const l of [3,2,1]){h+=`<div class="mkt">`+(VENICE()?VEN.back(l).replace('class="deck vdeck l'+l+'"','class="deck vdeck l'+l+(g.decks[l].length?"":" empty")+'" data-deck="'+l+'"').replace('</div></div>','</div><div class="cnt">'+g.decks[l].length+'</div></div>'):`<div class="deck l${l}${g.decks[l].length?"":" empty"}" data-deck="${l}"><div class="dots">${"●".repeat(l)}</div><div class="cnt">${g.decks[l].length}</div></div>`);
   g.mkt[l].forEach((ci,k)=>{if(ci==null){h+=`<div class="slot"></div>`;return}let cls="",ex="";
    if(v>=0&&S.helper){const nd=SPL.need(g,v,ci);if(nd.ok)cls=" can";else{const sb=SPL.shortBy(g,v,ci);ex=`<span class="need">−${sb.tot}</span>`}}
    h+=cardHTML(g,ci,ex,cls).replace('data-ci=','data-l="'+l+'" data-k="'+k+'" data-ci=')});h+=`</div>`}
