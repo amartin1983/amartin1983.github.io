@@ -293,11 +293,11 @@ function startRound(g){
   pool.push(...aside);shuf(g,pool);
   for(let k=0;k<n;k++)sel.steps.push({p:(g.crown+k)%n,a:"pick",last:k===n-1&&(n===7||n===8)});
  }else if(n===2){const c=g.crown,o=1-c;sel.steps=[{p:c,a:"pick"},{p:o,a:"pick"},{p:o,a:"disc"},{p:c,a:"pick"},{p:c,a:"disc"},{p:o,a:"pick"},{p:o,a:"disc"}]}
- else{const A=g.crown,B=(A+1)%3,C=(A+2)%3;sel.steps=[{p:A,a:"pick"},{p:B,a:"pick"},{p:C,a:"pick"},{p:C,a:"disc"},{p:A,a:"pick"},{p:B,a:"pick"},{p:C,a:"pick"}]}
+ else{const A=g.crown,B=(A+1)%3,C=(A+2)%3;sel.steps=[{p:A,a:"pick"},{p:B,a:"pick"},{p:C,a:"pick"},{p:C,a:"rdisc"},{p:A,a:"pick"},{p:B,a:"pick"},{p:C,a:"pick"}]}
  g.sel=sel;
  log(g,"Round "+g.round+" — "+g.P[g.crown].name+" has the crown."+(sel.up.length?" Face up out: "+sel.up.map(cname).join(", ")+".":""));
  prepStep(g)}
-function prepStep(g){const s=g.sel,st=s.steps[s.i];if(st&&st.last&&s.down.length){s.pool.push(s.down.pop())}}
+function prepStep(g){const s=g.sel;let st=s.steps[s.i];while(st&&st.a==="rdisc"){s.down.push(s.pool.splice(ri(g,s.pool.length),1)[0]);log(g,g.P[st.p].name+" discards one character at random, face down.");s.i++;st=s.steps[s.i]}if(st&&st.last&&s.down.length){s.pool.push(s.down.pop())}}
 function selDone(g){const s=g.sel;s.down.push(...s.pool);s.pool=[];
  const th=g.P.findIndex((P,p)=>has(g,p,"Theater"));
  if(th>=0){g.ph="theater";g.thp=th;return}
@@ -327,12 +327,13 @@ function startTurn(g,p,r,resume){
 }
 function adj(g,a,b){return a!==b&&((a+1)%g.n===b||(b+1)%g.n===a)}
 function endTurn(g){const T=g.T,P=g.P[T.p];
- if(!T.bwOnly&&!(T.c==="witch"&&!T.resume)){
+ const paused=T.c==="witch"&&!T.resume;
+ if(!T.bwOnly&&!paused){
   const inc=income(g,T.p,T.c);if(!T.used.inc&&(inc.n>0||T.c==="merchant")&&T.c!=="abbot"){doIncome(g,"auto")}
   if(T.c==="abbot"&&!T.used.inc&&inc.n>0){P.gold+=inc.n;T.used.inc=1;log(g,P.name+" collects "+inc.n+" gold.")}
-  if(T.c==="alchemist"&&T.spent>0){P.gold+=T.spent;log(g,"⚗️ Alchemist gets back "+T.spent+" gold.")}}
- if(has(g,T.p,"Poor House")&&P.gold===0&&!T.bwOnly){P.gold=1;log(g,"🏚️ Poor House: +1 gold.")}
- if(has(g,T.p,"Park")&&P.hand.length===0&&!T.bwOnly){P.hand.push(...draw(g,2));log(g,"🌳 Park: +2 cards.")}
+  if(has(g,T.p,"Poor House")&&P.gold===0){P.gold=1;log(g,"🏚️ Poor House: +1 gold.")}
+  if(T.c==="alchemist"&&T.spent>0){P.gold+=T.spent;log(g,"⚗️ Alchemist gets back "+T.spent+" gold.")}
+  if(has(g,T.p,"Park")&&P.hand.length===0){P.hand.push(...draw(g,2));log(g,"🌳 Park: +2 cards.")}}
  const wasBw=T.bwOnly,r=T.r;g.T=null;
  if(wasBw){const w=owner(g,1);if(w>=0&&g.killed!==1){startTurn(g,w,r,true);return}}
  nextCall(g)}
@@ -379,16 +380,17 @@ function doBuild(g,id){const T=g.T,p=T.p,P=g.P[p],a=id.split(":"),hi=+a[1],i=P.h
  if(how==="g"){P.gold-=c;paid=c}
  else if(how==="td"){const k=+a[3];const cs=takeHand(P,cheapCards(g,p,k,hi));bottom(g,cs);P.gold-=(c-k);paid=c-k;extra=" (paid "+k+" cards)"}
  else if(how==="fw"){const fi=P.city.findIndex(cd=>nm(g,cd.i)==="Framework");bottom(g,[P.city.splice(fi,1)[0].i]);extra=" (tore down the Framework)"}
- else if(how==="nc"){const ci=+a[3];const gone=P.city.splice(ci,1)[0];bottom(g,[gone.i]);extra=" (destroyed "+nm(g,gone.i)+")"}
+ else if(how==="nc"){const ci=+a[3];const gone=P.city.splice(ci,1)[0];museumMove(g,p,-1,gone);bottom(g,[gone.i]);extra=" (destroyed "+nm(g,gone.i)+")"}
  else if(how==="cd"){const q=+a[3],miss=c-P.gold;paid=c;const cs=takeHand(P,cheapCards(g,p,miss,hi));g.P[q].hand.push(...cs);g.P[q].gold-=miss;P.gold=0;extra=" (took "+miss+" gold from "+g.P[q].name+")"}
  const hi2=P.hand.indexOf(i);P.hand.splice(hi2,1);
  const cd={i,art:0};P.city.push(cd);if(counts(g,i)&&!T.wizFree)T.built++;T.wizFree=false;T.spent+=paid;
  log(g,"🏗️ "+P.name+" builds "+d.e+" "+d.n+extra+".");
  let taxed=0;const tc=g.chars.indexOf("taxcollector")>=0?owner(g,9):-2;
- if(g.chars.indexOf("taxcollector")>=0&&tc!==p&&P.gold>0){P.gold--;g.tax++;taxed=1;log(g,"🧾 Tax: 1 gold onto the Tax Collector.")}
+ if(g.chars.indexOf("taxcollector")>=0&&T.c!=="taxcollector"&&P.gold>0){P.gold--;g.tax++;taxed=1;log(g,"🧾 Tax: 1 gold onto the Tax Collector.")}
  checkDone(g,p);
  if(paid>0&&g.warr&&!g.warr.used&&g.warr.s===T.r){const m=owner(g,1);if(m>=0&&m!==p&&g.killed!==1&&!has(g,m,d.n)){g.warr.used=1;g.pend.push({who:m,k:"conf",from:p,ci:P.city.length-1,paid,taxed})}}
 }
+function museumMove(g,from,to,cd){if(nm(g,cd.i)!=="Museum")return;const F=g.P[from];if(!F.mus.length)return;if(to<0)bottom(g,F.mus);else g.P[to].mus.push(...F.mus);F.mus=[]}
 function checkDone(g,p){if(done(g,p)&&g.firstDone<0){g.firstDone=p;log(g,"🏁 "+g.P[p].name+" finishes their city first (+4)! This is the last round.")}}
 /* ---------- decisions ---------- */
 function rankOpts(g,p,from,excl,pre){const o=[];for(let r=from;r<=g.max;r++){if(g.sel.up.map(c=>CH[c].r).includes(r))continue;if(excl&&excl.includes(r))continue;
@@ -420,9 +422,9 @@ function dec(g){
  if(c==="witch"&&!T.resume){const bo=rankOpts(g,p,2,null,"bw:");return{who:p,kind:"main",text:"Bewitch a character (your turn pauses)",opts:bo.length?bo:[{id:"end",label:"End turn"}]}}
  // income
  const inc=income(g,p,c);
- if(CH[c].x&&!T.used.inc&&inc.n>0){if(c==="abbot"){for(let k=inc.n;k>=0;k--)o.push({id:"in:"+k,label:"Collect "+k+" gold"+(inc.n-k?" + "+(inc.n-k)+" cards":""),ab:1})}
+ if(CH[c].x&&!T.used.inc&&inc.n>0&&!T.threat){if(c==="abbot"){for(let k=inc.n;k>=0;k--)o.push({id:"in:"+k,label:"Collect "+k+" gold"+(inc.n-k?" + "+(inc.n-k)+" cards":""),ab:1})}
   else o.push({id:"in",label:inc.cards?"Collect "+inc.n+" cards from districts":"Collect "+(inc.n+(c==="merchant"?1:0))+" gold from districts",ab:1})}
- if(c==="merchant"&&!T.used.inc&&inc.n===0)o.push({id:"in",label:"Collect 1 extra gold",ab:1});
+ if(c==="merchant"&&!T.used.inc&&inc.n===0&&!T.threat)o.push({id:"in",label:"Collect 1 extra gold",ab:1});
  if(!T.used.ab&&!T.threat)abilityOpts(g,o);
  o.push(...buildOpts(g));
  if(!T.threat)distOpts(g,o);
@@ -488,7 +490,7 @@ function doAct(g,id,dc){const a=id.split(":");
  if(g.ph==="sel"){const s=g.sel,st=s.steps[s.i],k=+a[1],c=s.pool.splice(k,1)[0];
   if(a[0]==="pk"){g.own[CH[c].r]=st.p;log(g,g.P[st.p].name+" chooses a character.")}else{s.down.push(c)}
   if(st.last&&s.pool.length){s.down.push(...s.pool);s.pool=[]}
-  s.i++;if(s.i>=s.steps.length)selDone(g);else prepStep(g);return}
+  s.i++;if(s.i<s.steps.length)prepStep(g);if(s.i>=s.steps.length)selDone(g);return}
  if(g.ph==="theater"){if(a[1]!=="no"){const q=+a[1],r=+a[2],p=g.thp;const theirs=Object.keys(g.own).filter(x=>g.own[x]===q).map(Number);if(theirs.length){const tr=theirs[ri(g,theirs.length)];g.own[r]=q;g.own[tr]=p;log(g,"🎭 "+g.P[p].name+" swaps a character with "+g.P[q].name+"!")}}
   else log(g,"🎭 The Theater owner keeps their character.");beginTurns(g);return}
  if(g.ph==="adv"){const q=+a[1];g.crown=q;log(g,"🦅 The advisor crowns "+g.P[q].name+".");g.ph="turn";finishRound(g);return}
@@ -551,15 +553,15 @@ function subAct(g,a,id){const T=g.T,p=T.p,P=g.P[p],s=T.sub;const k=a[0];
  if(k==="em1"){s.q=+a[1];g.crown=s.q;T.used.crown=1;T.used.ab=1;log(g,"🦅 The Emperor crowns "+g.P[s.q].name+".");s.k="emp2";return}
  if(k==="em2"){const Q=g.P[s.q];if(a[1]==="g"){Q.gold--;P.gold++;log(g,"🦅 …and takes 1 gold.")}else if(a[1]==="c"){P.hand.push(Q.hand.splice(ri(g,Q.hand.length),1)[0]);log(g,"🦅 …and takes 1 card.")}T.sub=null;return}
  if(k==="sc"){const keep=s.cards.splice(+a[1],1)[0];P.hand.push(keep);g.deck.push(...s.cards);shuf(g,g.deck);T.sub=null;log(g,"📚 The Scholar keeps one and shuffles the rest back.");return}
- if(k==="wl"){const q=+a[1],ci=+a[2],cost=r8cost(g,q,ci);P.gold-=cost;const cd=g.P[q].city.splice(ci,1)[0];bottom(g,[cd.i]);T.used.ab=1;T.sub=null;log(g,"⚔️ The Warlord destroys "+g.P[q].name+"'s "+nm(g,cd.i)+" for "+cost+" gold.");return}
- if(k==="ms"){const q=+a[1],ci=+a[2],Q=g.P[q],cd=Q.city[ci],cost=dcost(g,cd)+(has(g,q,"Great Wall")&&nm(g,cd.i)!=="Great Wall"?1:0);P.gold-=cost;Q.gold+=cost;Q.city.splice(ci,1);P.city.push(cd);T.used.ab=1;T.sub=null;log(g,"🎖️ The Marshal seizes "+Q.name+"'s "+nm(g,cd.i)+" for "+cost+" gold.");checkDone(g,p);return}
+ if(k==="wl"){const q=+a[1],ci=+a[2],cost=r8cost(g,q,ci);P.gold-=cost;const cd=g.P[q].city.splice(ci,1)[0];museumMove(g,q,-1,cd);bottom(g,[cd.i]);T.used.ab=1;T.sub=null;log(g,"⚔️ The Warlord destroys "+g.P[q].name+"'s "+nm(g,cd.i)+" for "+cost+" gold.");return}
+ if(k==="ms"){const q=+a[1],ci=+a[2],Q=g.P[q],cd=Q.city[ci],cost=dcost(g,cd)+(has(g,q,"Great Wall")&&nm(g,cd.i)!=="Great Wall"?1:0);P.gold-=cost;Q.gold+=cost;Q.city.splice(ci,1);P.city.push(cd);museumMove(g,q,p,cd);T.used.ab=1;T.sub=null;log(g,"🎖️ The Marshal seizes "+Q.name+"'s "+nm(g,cd.i)+" for "+cost+" gold.");checkDone(g,p);return}
  if(k==="dp"){const q=+a[1],ci=+a[2],mi=+a[3],Q=g.P[q],their=Q.city[ci],mine=P.city[mi];const diff=Math.max(0,dcost(g,their)-dcost(g,mine))+(has(g,q,"Great Wall")&&nm(g,their.i)!=="Great Wall"?1:0);
-  P.gold-=diff;Q.gold+=diff;Q.city[ci]=mine;P.city[mi]=their;T.used.ab=1;T.sub=null;log(g,"🤝 The Diplomat trades "+nm(g,mine.i)+" for "+Q.name+"'s "+nm(g,their.i)+(diff?" paying "+diff+" gold":"")+".");return}
+  P.gold-=diff;Q.gold+=diff;Q.city[ci]=mine;P.city[mi]=their;museumMove(g,q,p,their);museumMove(g,p,q,mine);T.used.ab=1;T.sub=null;log(g,"🤝 The Diplomat trades "+nm(g,mine.i)+" for "+Q.name+"'s "+nm(g,their.i)+(diff?" paying "+diff+" gold":"")+".");return}
  if(k==="at"){const cd=P.city[+a[1]];cd.art=1;P.gold--;T.art=(T.art||0)+1;if(T.art>=2)T.used.ab=1;T.sub=null;log(g,"🎨 The Artist beautifies "+nm(g,cd.i)+".");return}
  if(k==="lb"){bottom(g,[P.hand.splice(+a[1],1)[0]]);P.gold+=2;T.used.lab=1;T.sub=null;log(g,"🧪 Laboratory: discard a card, +2 gold.");return}
  if(k==="mu"){P.mus.push(P.hand.splice(+a[1],1)[0]);T.used.mus=1;T.sub=null;log(g,"🖼️ A card goes under the Museum.");return}
  if(k==="ar"){const q=+a[1],ci=+a[2];const ai=P.city.findIndex(cd=>nm(g,cd.i)==="Armory");const arm=P.city.splice(ai,1)[0];bottom(g,[arm.i]);
-  let tci=ci;if(q===p&&ai<ci)tci--;const cd=g.P[q].city.splice(tci,1)[0];bottom(g,[cd.i]);T.sub=null;log(g,"⚒️ The Armory blows up "+g.P[q].name+"'s "+nm(g,cd.i)+".");return}
+  let tci=ci;if(q===p&&ai<ci)tci--;const cd=g.P[q].city.splice(tci,1)[0];museumMove(g,q,-1,cd);bottom(g,[cd.i]);T.sub=null;log(g,"⚒️ The Armory blows up "+g.P[q].name+"'s "+nm(g,cd.i)+".");return}
 }
 /* ---------- scoring ---------- */
 function score(g){const out=g.P.map((P,p)=>{
@@ -651,7 +653,7 @@ function bot(g){const d=dec(g);if(!d.opts.length)return null;const p=d.who,P=g.P
   // build: most expensive by gold
   const bs=O.filter(o=>o.b);if(bs.length){let b=null,bv=-1e9;bs.forEach(o=>{const i=P.hand[o.hi],d=dd(g,i);let v=d.c+(d.t==="U"?1:0);const how=o.id.split(":")[2];
     if(how==="fw")v-=2.5;if(how==="nc")v-=dcost(g,P.city[+o.id.split(":")[3]])+1;if(how==="td")v+=0.3*(+o.id.split(":")[3])-1;if(how==="cd")v-=1;if(v>bv){bv=v;b=o.id}});if(b&&bv>-1)return b}
-  if(!T.used.ab&&["warlord","diplomat","marshal"].includes(T.c)&&find("ab").length&&!T.r8tried){T.r8tried=1;return"ab"}
+  if(!T.used.ab&&["warlord","diplomat","marshal"].includes(T.c)&&find("ab").length){const c2=JSON.parse(JSON.stringify(g));doAct(c2,"ab");if(bot(c2)!=="x")return"ab"}
   if(find("art").length&&P.gold>=1&&rnd(g)<.7)return"art";
   if(find("lab").length&&P.hand.some(i=>has(g,p,nm(g,i))))return"lab";
   if(find("smi").length&&P.gold>=5&&P.hand.length<=1)return"smi";
@@ -670,6 +672,7 @@ if(typeof module!=="undefined")module.exports=API;else root.CIT=API;
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
+function setH(el,h){if(el.__h===h)return false;el.__h=h;el.innerHTML=h;return true}
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const QS=new URLSearchParams(location.search),FAST=QS.has("fast");
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -713,6 +716,7 @@ function rulesSheet(){const g=G;const chars=g?g.chars:CIT.PRESETS.starter.c.slic
 $("mRules").onclick=rulesSheet;$("tRules").onclick=rulesSheet;
 /* ---------- state ---------- */
 let G=null,MODE=null,VIEW=-1,lastHuman=-1,coverFor=-1,botT=null,timerT=null,decStart=0,decKey="";
+const isHere=u=>{const t=NET.here&&NET.here[u];return !!t&&(t===true||Date.now()-t<75000)};
 const NET={on:false,gid:null,uid:null,db:null,cfg:null,v:0,ts:0,seats:{},here:{},tv:false};
 /* ---------- local setup ---------- */
 let seats=LS.get("cit_seats",[{name:"You",bot:0},{name:"Rowan",bot:1},{name:"Ivy",bot:1},{name:"Bram",bot:1}]);
@@ -735,7 +739,10 @@ function saveLocal(){if(MODE==="local")LS.set("cit_local",G)}
 if(LS.get("cit_local",null)&&LS.get("cit_local",{}).ph!=="over")$("mResume").classList.remove("hidden");
 $("mResume").onclick=()=>{G=LS.get("cit_local",null);if(!G)return;MODE="local";lastHuman=-1;show("game");render()};
 $("tSnd").onclick=()=>{S.sound=!S.sound;saveS();$("tSnd").textContent=S.sound?"🔊":"🔇"};
-$("tMenu").onclick=()=>{sheet(`<h3>Menu</h3><button class="btn sec" id="xSet">⚙️ Extras</button>${MODE==="local"?'<button class="btn sec" id="xNew">🔄 New game</button>':""}<button class="btn sec" id="xQuit">🏠 Main menu</button>`);
+$("tMenu").onclick=()=>{const hostAuto=(MODE==="online"||MODE==="tv")&&NET.isHost&&G?G.P.map((P,i)=>(!P.bot||P.bot===2)&&i!==NET.me?`<button class="btn sec" data-auto="${i}" data-on="${P.bot===2?0:1}">${P.bot===2?"🙋 Give "+esc(P.name)+" their seat back":"🤖 Computer plays for "+esc(P.name)}${isHere(P.id)?"":" (away)"}</button>`:"").join(""):"";
+ sheet(`<h3>Menu</h3>${MODE==="online"||MODE==="tv"?`<button class="btn sec" id="xShare">📲 Share the game link</button>`:""}${hostAuto?`<h3>Host: absent players</h3><p class="small muted">If someone walks away, let the computer take their turns until they're back.</p>${hostAuto}`:""}<button class="btn sec" id="xSet">⚙️ Extras</button>${MODE==="local"?'<button class="btn sec" id="xNew">🔄 New game</button>':""}<button class="btn sec" id="xQuit">🏠 Main menu</button>`);
+ $("sheetIn").querySelectorAll("[data-auto]").forEach(b=>b.onclick=()=>{setAuto(+b.dataset.auto,+b.dataset.on);$("sheet").classList.add("hidden")});
+ if($("xShare"))$("xShare").onclick=()=>shareLink("Come play Citadels!");
  $("xSet").onclick=extrasSheet;if($("xNew"))$("xNew").onclick=()=>{$("sheet").classList.add("hidden");drawSeats();show("setup")};
  $("xQuit").onclick=()=>{$("sheet").classList.add("hidden");leaveGame()}};
 function leaveGame(){clearTimeout(botT);clearTimeout(timerT);if(NET.on)netStop();MODE=null;G=null;document.title="Citadels";
@@ -761,25 +768,37 @@ function renderTrack(g,v){let h="";for(let r=1;r<=g.max;r++){const c=CIT.charOf(
   let mk="";if(g.killed===r)mk+="🗡️";if(g.robbed===r)mk+="🦹";if(g.bew===r)mk+="🧙‍♀️";if(g.warr&&g.warr.r.includes(r))mk+="⚖️";if(g.threat&&g.threat.r.includes(r))mk+="💌";
   const who=(revealed||g.ph==="over")&&own>=0?g.P[own].name:(mine?"You":(up?"out":""));
   h+=`<div class="rk${up?" out":""}${cur?" cur":""}${mine?" mine":""}" data-ch="${c}"><span class="mk">${mk}</span><span class="e">${x.e}</span><span class="n">${r}. ${x.n}</span><span class="who">${esc(who)||"&nbsp;"}</span></div>`}
- $("track").innerHTML=h}
+ setH($("track"),h)}
 function roleList(g,p,v){const out=[];for(let r=1;r<=g.max;r++)if(CIT.owner(g,r)===p){const c=p===v||g.ph==="over"||(g.rev||[]).includes(r)?CIT.charOf(g,r):null;out.push(c?CIT.CH[c].e+" "+CIT.CH[c].n:"❔ hidden")}return out}
 function renderPlayers(g,v,d){const sc=S.live||g.ph==="over"?CIT.score(g):null;
- $("players").innerHTML=g.P.map((P,p)=>{const turn=d.who===p||(g.T&&g.T.p===p&&g.ph==="turn");let pts="";
+ setH($("players"),g.P.map((P,p)=>{const turn=d.who===p||(g.T&&g.T.p===p&&g.ph==="turn");let pts="";
   if(sc){let t=sc.rows[p].total;if(p!==v&&g.ph!=="over"&&sc.rows[p].notes.some(n=>n.startsWith("Secret Vault")))t-=3;pts=`<span class="sc">★ ${t}</span>`}
-  const here=(MODE==="online"||MODE==="tv")&&!P.bot?`<span class="dot${NET.here[P.id]?"":" off"}"></span>`:"";
+  const here=(MODE==="online"||MODE==="tv")&&!P.bot?`<span class="dot${isHere(P.id)?"":" off"}"></span>`:"";
   const roles=g.ph==="sel"?"":roleList(g,p,v).join(" · ");
-  return `<div class="pl${turn?" turn":""}${p===v?" me":""}"><div class="hd">${here}${g.crown===p?"👑":""}<span class="nm">${esc(P.name)}${P.bot?" 🤖":""}${p===v&&P.name!=="You"?" (you)":""}</span>${CIT.done(g,p)?"🏁":""}
+  return `<div class="pl${turn?" turn":""}${p===v?" me":""}"><div class="hd">${here}${g.crown===p?"👑":""}<span class="nm">${esc(P.name)}${P.bot===2?" 🤖 (auto)":P.bot?" 🤖":""}${p===v&&P.name!=="You"?" (you)":""}</span>${CIT.done(g,p)?"🏁":""}
    <span class="st"><span>💰${P.gold}</span><span>🃏${P.hand.length}</span>${pts}</span></div>
    ${roles?`<div class="chs">${roles}</div>`:""}
    <div class="city">${P.city.map(cd=>dchip(g,cd,cd.i!=null&&CIT.nm(g,cd.i)==="Museum"&&P.mus.length?" +"+P.mus.length:"")).join("")||'<span class="small muted">No districts yet</span>'}</div>
-   <div class="small muted">${CIT.csize(g,p)}/${g.target} districts</div></div>`}).join("")}
+   <div class="small muted">${CIT.csize(g,p)}/${g.target} districts</div></div>`}).join(""))}
 function renderHand(g,v){if(v<0){$("handWrap").classList.add("hidden");return}$("handWrap").classList.remove("hidden");const P=g.P[v];
- $("hand").innerHTML=P.hand.map(i=>{const d=CIT.dd(g,i);return `<div class="hc t${d.t}" style="border-top-color:var(--${d.t})" data-d="${esc(d.n)}"><span class="c">${d.c>99?"—":CIT.buildCost(g,v,i)}</span><div class="e">${d.e}</div><h4>${esc(d.n)}</h4><div class="ty">${TYPES[d.t]}</div>${S.helper&&d.x?`<p>${esc(d.x)}</p>`:""}</div>`}).join("")||'<span class="muted small">No cards in hand</span>'}
-function renderLog(g,v){const L=g.log.filter(l=>l.p==null||l.p===v).slice(-(renderLog.all?160:8));$("log").innerHTML=L.map(l=>`<div class="${l.p!=null?"pv":""}">${esc(l.t)}</div>`).join("");$("log").scrollTop=1e6}
+ setH($("hand"),P.hand.map(i=>{const d=CIT.dd(g,i);return `<div class="hc t${d.t}" style="border-top-color:var(--${d.t})" data-d="${esc(d.n)}"><span class="c">${d.c>99?"—":CIT.buildCost(g,v,i)}</span><div class="e">${d.e}</div><h4>${esc(d.n)}</h4><div class="ty">${TYPES[d.t]}</div>${S.helper&&d.x?`<p>${esc(d.x)}</p>`:""}</div>`}).join("")||'<span class="muted small">No cards in hand</span>')}
+function renderLog(g,v){const L=g.log.filter(l=>l.p==null||l.p===v).slice(-(renderLog.all?160:8));if(setH($("log"),L.map(l=>`<div class="${l.p!=null?"pv":""}">${esc(l.t)}</div>`).join("")))$("log").scrollTop=1e6}
 $("logMore").onclick=()=>{renderLog.all=!renderLog.all;$("logMore").textContent=renderLog.all?"Less":"More";render()};
 const KIND_TXT={sel:"choosing a character",gather:"gathering",keep:"choosing a card",main:"taking their turn",theater:"deciding on the Theater",adv:"passing the crown",conf:"deciding on a warrant",bribe:"deciding on a bribe",reveal:"deciding on a threat"};
-function renderPanel(g,d,v){let h="";
- if(g.ph==="over"){h=overHTML(g);$("panel").innerHTML=h;wireOver();return}
+function netBanner(g){if(MODE!=="online"&&MODE!=="tv"){setH($("gBanner"),"");return}let h="";
+ if(MODE==="online"&&NET.me<0&&g.ph!=="over"){const free=g.P.map((P,i)=>({P,i})).filter(x=>!x.P.bot||x.P.bot===2).filter(x=>!isHere(x.P.id));
+  h+=`<div class="banner">👀 You're watching this game.${free.length?" If you're one of these players on a different phone or browser, tap your name to take your seat back:":""}<div class="row" style="margin-top:6px">${free.map(x=>`<button class="btn sm" data-claim="${x.i}">I'm ${esc(x.P.name)}</button>`).join("")}</div></div>`}
+ if(MODE==="online"&&NET.me>=0&&g.P[NET.me].bot===2)h+=`<div class="banner">🤖 The computer is playing your seat. <button class="btn sm" data-back="1">I'm back — let me play</button></div>`;
+if(!setH($("gBanner"),h))return;
+ $("gBanner").querySelectorAll("[data-claim]").forEach(b=>b.onclick=()=>claimSeat(+b.dataset.claim));
+ $("gBanner").querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>setAuto(NET.me,0))}
+async function stEdit(fn){const r=ref("g/"+NET.gid+"/st");return txn(r,cur=>{if(!cur)return;const g=JSON.parse(cur.s);if(fn(g)===false)return;return{v:cur.v+1,ts:cur.ts,s:JSON.stringify(g)}})}
+function claimSeat(i){const n=G.P[i].name;sheet(`<h3>Take ${esc(n)}'s seat?</h3><p>Only do this if you are ${esc(n)} on a new phone or browser. Your hand and characters will show here.</p><button class="btn" id="xClaim">Yes, I'm ${esc(n)}</button>`);$("xClaim").onclick=()=>{$("sheet").classList.add("hidden");doClaim(i,n)}}
+async function doClaim(i,n){const old=G.P[i].id;await stEdit(g=>{const P=g.P[i];if(!P||(P.bot&&P.bot!==2))return false;P.id=NET.uid;if(P.bot===2)P.bot=0});
+ if(old&&NET.cfg&&NET.cfg.host===old){await ref("g/"+NET.gid+"/cfg/host").set(NET.uid);ref("lobby/"+NET.gid+"/host").set(NET.uid)}if(old)ref("g/"+NET.gid+"/seats/"+old).remove();await ref("g/"+NET.gid+"/seats/"+NET.uid).set({name:n,t:Date.now()});tip("Welcome back, "+esc(n)+"!")}
+async function setAuto(i,on){await stEdit(g=>{const P=g.P[i];if(!P||(P.bot&&P.bot!==2))return false;P.bot=on?2:0})}
+function renderPanel(g,d,v){let h="";netBanner(g);
+ if(g.ph==="over"){h=overHTML(g);if(setH($("panel"),h))wireOver();return}
  const mine=d.who===v&&v>=0;
  if(g.peek&&v>=0&&g.peek[v])h+=`<div class="peek">👁️ You saw <b>${esc(g.peek[v].from)}</b>'s hand: ${g.peek[v].cards.map(i=>CIT.dd(g,i).e+" "+esc(CIT.nm(g,i))).join(", ")||"(empty)"}</div>`;
  if(!mine){const P=g.P[d.who];h+=`<div class="panel"><h3>${d.who>=0?"⏳ "+esc(P.name)+(P.bot?" 🤖":"")+" is "+(KIND_TXT[d.kind]||"deciding")+"…":""}</h3>`;
@@ -787,7 +806,7 @@ function renderPanel(g,d,v){let h="";
   if(g.ph==="sel"&&g.sel.up.length)h+=`<div class="help">Face up (out this round): ${g.sel.up.map(c=>CIT.CH[c].e+" "+CIT.CH[c].n).join(", ")}</div>`;
   if(MODE==="online"&&!g.P[d.who].bot&&d.who>=0)h+=`<button class="btn sm sec" id="nudge">📲 Nudge ${esc(P.name)}</button>`;
   if(MODE==="local"&&humans().length===0)h+=`<p class="muted small">Computer-only game.</p>`;
-  h+=timerHTML(g,d)+`</div>`;$("panel").innerHTML=h;if($("nudge"))$("nudge").onclick=()=>nudge(P.name);return}
+  h+=timerHTML(g,d)+`</div>`;if(setH($("panel"),h)&&$("nudge"))$("nudge").onclick=()=>nudge(P.name);updTimer(g,d);return}
  h+=`<div class="panel">`;
  if(d.kind==="sel"){const st=g.sel.steps[g.sel.i];h+=`<h3>${st.a==="pick"?"👤 Choose your character":"🂠 Discard one face down"}</h3>`;
   const mineR=[];for(let r=1;r<=g.max;r++)if(CIT.owner(g,r)===v)mineR.push(CIT.charOf(g,r));
@@ -801,18 +820,19 @@ function renderPanel(g,d,v){let h="";
   if(ab.length)h+=`<div class="grp">Powers</div><div class="opts">${ab.map(optB).join("")}</div>`;
   if(bd.length)h+=`<div class="grp">Build</div><div class="opts">${bd.map(optB).join("")}</div>`;
   if(rest.length)h+=`${ab.length||bd.length?'<div class="grp">&nbsp;</div>':""}<div class="opts">${rest.map(optB).join("")}</div>`}
- h+=timerHTML(g,d)+`</div>`;$("panel").innerHTML=h;
- $("panel").querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>choose(b.dataset.o))}
+ h+=timerHTML(g,d)+`</div>`;if(setH($("panel"),h))$("panel").querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>choose(b.dataset.o));updTimer(g,d)}
+function updTimer(g,d){const e=$("tmr");if(e)e.innerHTML=timerInner(g,d)}
 function optB(o){const cls=o.id==="end"?" end":o.id==="x"?" x":o.b?" b":"";return `<button class="opt${cls}" data-o="${esc(o.id)}">${esc(o.label)}</button>`}
 /* ---------- timer ---------- */
 function timerOn(){return MODE==="online"?(NET.cfg&&NET.cfg.timer>0):S.timer}
 function timerLen(){return MODE==="online"?NET.cfg.timer:S.timerSec}
-function timerHTML(g,d){if(!timerOn()||d.who<0||G.P[d.who].bot||g.ph==="over")return"";const left=deadline()-Date.now();const pct=Math.max(0,Math.min(100,left/(timerLen()*1000)*100));
+function timerHTML(g,d){return '<div id="tmr"></div>'}
+function timerInner(g,d){if(!timerOn()||d.who<0||G.P[d.who].bot||g.ph==="over")return"";const left=deadline()-Date.now();const pct=Math.max(0,Math.min(100,left/(timerLen()*1000)*100));
  return `<div class="timer"><i style="width:${pct}%"></i></div><div class="small muted">⏱ ${fmtT(Math.max(0,left))} left</div>`}
 function fmtT(ms){const s=Math.ceil(ms/1000);if(s>=3600)return Math.round(s/3600)+" h";if(s>=120)return Math.round(s/60)+" min";return s+" s"}
 function deadline(){return (MODE==="online"?NET.ts:decStart||Date.now())+timerLen()*1000}
 /* ---------- moves ---------- */
-function choose(id){SFX.tap();if(MODE==="online"){netMove(id,NET.me);return}
+function choose(id){SFX.tap();if(MODE==="online"){if(NET.pending)return;NET.pending=true;$("panel").style.opacity=".55";netMove(id,NET.me).finally(()=>{NET.pending=false;$("panel").style.opacity=""});return}
  const d=CIT.dec(G);if(d.who<0)return;if(!CIT.act(G,id)){SFX.bad();return}afterMove(d,id)}
 function afterMove(d,id){if(id.startsWith("b:")||id.startsWith("wz3:b"))SFX.build();else if(id.startsWith("gt:g")||id.startsWith("in"))SFX.coin();
  if(MODE==="local"){const nd=CIT.dec(G);if(d.who>=0&&!G.P[d.who].bot)lastHuman=d.who;if(nd.who>=0&&!G.P[nd.who].bot&&nd.who!==d.who&&humans().length>1)lastHuman=-1;saveLocal()}
@@ -859,9 +879,9 @@ async function openLobby(){show("lobby");$("myName").value=LS.get("cit_name","")
  $("nameCard").classList.toggle("hidden",NET.tv);$("lobSub").textContent=NET.tv?"This TV hosts the table — players join from their phones":"Create a game and share the link";
  try{await fb()}catch(e){$("lobList").innerHTML=`<p class="muted">Online play needs the Game Night website (it can't connect from here). <a style="color:var(--gold)" href="https://amartin1983.github.io/citadels/">Open it there ›</a></p>`;return}
  const L=ref("lobby");const cb=s=>drawLobby(s.val()||{});L.on("value",cb);lobOff=()=>L.off("value",cb)}
-function drawLobby(all){const now=Date.now();const list=Object.keys(all).map(k=>Object.assign({id:k},all[k])).filter(x=>now-(x.created||0)<3*864e5&&x.status!=="over").sort((a,b)=>b.created-a.created);
+function drawLobby(all){const now=Date.now();const list=Object.keys(all).map(k=>Object.assign({id:k},all[k])).filter(x=>x.status!=="over"&&now-(x.last||x.created||0)<(x.status==="playing"?14:2)*864e5).sort((a,b)=>b.created-a.created);
  $("lobList").innerHTML=list.map(x=>{const mine=x.host===NET.uid;const seated=x.who&&x.who[NET.uid];return `<div class="lob"><div class="grow"><b>${esc(x.name)}</b><div class="small muted">${esc(x.hostName||"")} · ${x.n||0}/${x.max} seats · ${esc((CIT.PRESETS[x.preset]||{}).n||"")} · ${x.status==="playing"?"in progress":"waiting"}</div></div>
-  ${x.status==="open"||seated||mine||NET.tv?`<button class="btn sm" data-j="${x.id}">${seated||mine?"Open":NET.tv?"Show":"Join"}</button>`:""}${mine?`<button class="btn sm sec" data-del="${x.id}">✕</button>`:""}</div>`}).join("")||'<p class="muted">No games yet — create one!</p>';
+  <button class="btn sm" data-j="${x.id}">${seated||mine?"Open":NET.tv?"Show":x.status==="open"?"Join":"Watch / rejoin"}</button>${mine?`<button class="btn sm sec" data-del="${x.id}">✕</button>`:""}</div>`}).join("")||'<p class="muted">No games yet — create one!</p>';
  $("lobList").querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{saveName();goRoom(b.dataset.j)});
  $("lobList").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{ref("lobby/"+b.dataset.del).remove();ref("g/"+b.dataset.del).remove()})}
 function saveName(){const n=myName();if(n)LS.set("cit_name",n)}
@@ -880,7 +900,7 @@ let offs=[];
 async function goRoom(gid){if(lobOff){lobOff();lobOff=null}await fb();netStop();NET.on=true;NET.gid=gid;NET.seats={};NET.cfg=null;NET.v=0;NET.me=-1;NET.here={};
  history.replaceState(null,"","?g="+gid+(NET.tv?"&tv=1":"")+(QS.get("fbmock")?"&fbmock="+encodeURIComponent(QS.get("fbmock")):"")+(FAST?"&fast=1":""));
  const on=(p,cb)=>{const r=ref("g/"+gid+"/"+p);r.on("value",cb);offs.push(()=>r.off("value",cb))};
- on("cfg",s=>{NET.cfg=s.val();if(!NET.cfg){tip("That game was deleted.");leaveGame();return}NET.isHost=NET.cfg.host===NET.uid;drawRoom()});
+ on("cfg",s=>{NET.cfg=s.val();if(!NET.cfg){tip("That game was deleted.");leaveGame();return}NET.isHost=NET.cfg.host===NET.uid;if(G)render();else drawRoom()});
  on("seats",s=>{NET.seats=s.val()||{};drawRoom()});
  on("here",s=>{NET.here=s.val()||{};if(G)render();else drawRoom()});
  on("st",s=>{const v=s.val();if(!v){if(G){G=null}show("room");drawRoom();return}onState(v)});
@@ -893,12 +913,13 @@ function drawRoom(){if(!NET.cfg||G)return;const c=NET.cfg,ss=seatList(),seated=!
  $("rmLink").textContent=url;drawQR($("rmQR"),url);
  $("rmJoin").classList.toggle("hidden",seated||NET.tv||ss.length>=c.max);$("rmMyName").value=LS.get("cit_name","");
  const bots=c.botN||0;
- $("rmSeats").innerHTML=ss.map(s=>`<div class="seat"><span class="dot${NET.here[s.uid]?"":" off"}"></span><b class="grow">${esc(s.name)}</b>${s.uid===c.host?"<span class='small muted'>host</span>":""}${s.uid===NET.uid?"<span class='small'>(you)</span>":""}</div>`).join("")+
+ $("rmSeats").innerHTML=ss.map(s=>`<div class="seat"><span class="dot${isHere(s.uid)?"":" off"}"></span><b class="grow">${esc(s.name)}</b>${s.uid===c.host?"<span class='small muted'>host</span>":""}${s.uid===NET.uid?"<span class='small'>(you)</span>":""}${NET.isHost&&s.uid!==NET.uid?`<button class="btn sm sec" data-kick="${s.uid}">✕</button>`:""}</div>`).join("")+
   Array.from({length:bots},(_,i)=>`<div class="seat">🤖 <b class="grow">${BOTN[i]} (computer)</b></div>`).join("");
  const total=ss.length+bots;$("rmCount").textContent=total+"/"+c.max;
  $("rmHostRow").classList.toggle("hidden",!NET.isHost);$("rmAddBot").disabled=total>=c.max;$("rmDelBot").disabled=!bots;
  $("rmStart").classList.toggle("hidden",!NET.isHost);$("rmStart").disabled=(c.bots?Math.max(total,c.max):total)<2;
  $("rmStart").textContent=c.bots&&total<c.max?`Start (fill ${c.max-total} with computers)`:"Start game";
+ $("rmSeats").querySelectorAll("[data-kick]").forEach(b=>b.onclick=async()=>{await ref("g/"+NET.gid+"/seats/"+b.dataset.kick).remove();ref("lobby/"+NET.gid+"/who/"+b.dataset.kick).remove();ref("lobby/"+NET.gid+"/n").set(Math.max(0,seatList().length-1))});
  $("rmWait").textContent=NET.isHost?"Start whenever you're ready.":"Waiting for the host to start…"}
 $("rmAddBot").onclick=()=>ref("g/"+NET.gid+"/cfg/botN").set((NET.cfg.botN||0)+1);
 $("rmDelBot").onclick=()=>ref("g/"+NET.gid+"/cfg/botN").set(Math.max(0,(NET.cfg.botN||0)-1));
@@ -926,23 +947,24 @@ function onState(v){if(v.v<NET.v&&v.v!==1)return;const first=!G;NET.v=v.v;NET.ts
  if(MODE==="online"&&d.who===NET.me&&NET.me>=0&&prevWho!==NET.me&&!first)yourTurn();
  if(MODE==="online"&&d.who!==NET.me)stopFlash();
  prevWho=d.who;
- if(G.ph==="over"&&NET.isHost)ref("lobby/"+NET.gid+"/status").set("over");
+ if(G.ph==="over")ref("lobby/"+NET.gid+"/status").set("over");
+ if(NET.isHost&&v.v%10===0)ref("lobby/"+NET.gid+"/last").set(Date.now());
  $("tvQR").innerHTML=NET.tv?`<div class="card" style="text-align:center"><div class="small muted">Join from your phone</div><div class="qr" id="tvq"></div></div>`:"";if(NET.tv)drawQR($("tvq"),gameURL(NET.gid));
  render()}
 function yourTurn(){SFX.turn();try{navigator.vibrate&&navigator.vibrate([120,80,120])}catch(e){}
  stopFlash();let on=false;flashT=setInterval(()=>{document.title=(on=!on)?"🔔 Your turn!":"Citadels"},1000)}
 function stopFlash(){clearInterval(flashT);flashT=null;document.title="Citadels"}
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&flashT)setTimeout(stopFlash,4000)});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){if(flashT)setTimeout(stopFlash,4000);if(G&&(MODE==="online"||MODE==="tv"))render()}});
 async function netMove(id,who){const r=ref("g/"+NET.gid+"/st"),expect=NET.v;let ok=false;
  const done=await txn(r,cur=>{if(!cur||cur.v!==expect)return;const g=JSON.parse(cur.s);const d=CIT.dec(g);if(d.who!==who)return;if(!CIT.act(g,id))return;ok=true;return{v:cur.v+1,ts:Date.now(),s:JSON.stringify(g)}});
  if(!done&&who===NET.me)tip("That move didn't go through — the table changed. Try again.");
  if(done&&(id.startsWith("b:")||id.startsWith("wz3:b")))SFX.build()}
 let netTimer=null;
 function netSchedule(g,d){clearTimeout(netTimer);if(d.who<0)return;const P=g.P[d.who];const v=NET.v;
- const runner=NET.isHost||!NET.here[NET.cfg.host];
- if(P.bot){const delay=FAST?20:(runner?700+Math.random()*500:4000+Math.random()*2000);netTimer=setTimeout(()=>{if(NET.v!==v||!G)return;netMove(CIT.bot(G),d.who)},delay);return}
+ const vis=document.visibilityState!=="hidden";const quick=(NET.isHost?500:1300)+Math.random()*500;
+ if(P.bot){const delay=FAST?20:(vis?quick:9000+Math.random()*4000);netTimer=setTimeout(()=>{if(NET.v!==v||!G)return;netMove(CIT.bot(CIT.clone(G)),d.who)},delay);return}
  if(NET.cfg.timer>0){const ms=deadline()-Date.now();
-  if(ms<=0){netTimer=setTimeout(()=>{if(NET.v!==v||!G)return;netMove(CIT.bot(G),d.who)},d.who===NET.me?0:(runner?1500:6000));return}
+  if(ms<=0){netTimer=setTimeout(()=>{if(NET.v!==v||!G)return;netMove(CIT.bot(CIT.clone(G)),d.who)},d.who===NET.me?0:(vis?quick+800:10000));return}
   netTimer=setTimeout(()=>render(),Math.min(ms,1000))}}
 /* ---------- boot ---------- */
 if(QS.get("g")){NET.tv=QS.has("tv");if(NET.tv)document.body.classList.add("tv");goRoom(QS.get("g").toUpperCase()).catch(()=>{tip("Couldn't connect");show("menu")})}
