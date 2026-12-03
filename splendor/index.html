@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Splendor</title>
+<meta name="theme-color" content="#14100c">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{--bg:#0f1a14;--velvet:#13261c;--velvet2:#1c3426;--gold:#e8c46a;--gold2:#b8862b;--cream:#f8eedb;--muted:#bfb39a;--line:rgba(232,196,106,.22);--ink:#2a1d10;
+ --W:#eef2fa;--B:#2f6fd6;--G:#1fa35a;--R:#d8283f;--K:#2b2833;--Y:#f2c335;--disp:"Cormorant Garamond",Georgia,"Palatino Linotype","Book Antiqua",serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;color:var(--cream);font:15px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;
+ background:radial-gradient(1100px 700px at 50% -15%,#2a4a35,transparent 70%),radial-gradient(900px 500px at 50% 120%,#3a1520,transparent 70%),repeating-linear-gradient(45deg,rgba(255,255,255,.012) 0 2px,transparent 2px 6px),var(--bg)}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px}
+.wrap{max-width:560px;margin:0 auto;padding:12px 10px calc(env(safe-area-inset-bottom) + 90px)}
+h1,h2,h3{font-family:var(--disp);margin:0;font-weight:700}
+.hidden{display:none!important}
+.btn{display:block;width:100%;padding:13px 14px;margin:8px 0;background:linear-gradient(#f7dc8a,#d6a640 55%,#b8862b);color:#2b1a05;font-weight:800;box-shadow:0 3px 0 #6e4f14,inset 0 1px 0 rgba(255,255,255,.6);letter-spacing:.02em}
+.btn.sec{background:linear-gradient(#24402f,#1a3023);color:var(--cream);box-shadow:0 3px 0 #08120c;border:1px solid var(--line)}
+.btn.sm{display:inline-block;width:auto;padding:8px 12px;margin:4px 4px 4px 0;font-size:14px}
+.btn:disabled{opacity:.45}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));border:1px solid var(--line);border-radius:16px;padding:12px;margin:10px 0}
+.muted{color:var(--muted)}.small{font-size:12.5px}
+.title{text-align:center;padding:16px 0 6px}
+.title h1{font-size:46px;letter-spacing:.06em;background:linear-gradient(#fff3c4,#e8c46a 45%,#a8741c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(0,0,0,.6))}
+.title .sub{color:var(--muted);margin-top:4px;font-style:italic;font-family:var(--disp);font-size:17px}
+.crest{display:flex;justify-content:center;gap:6px;margin-bottom:6px}.crest svg{width:38px;height:38px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grow{flex:1}
+input[type=text],select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#0b140f;color:var(--cream);font:inherit}
+label.tg{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}label.tg:last-child{border:0}label.tg span{flex:1}
+.sw{appearance:none;width:44px;height:26px;border-radius:13px;background:#2c3b31;position:relative;transition:.2s;flex:none}.sw:checked{background:#c9982e}.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}.sw:checked::after{left:21px}
+.prow{display:flex;gap:6px;align-items:center;margin:6px 0}.prow input{flex:1}.prow button{padding:10px;background:#1c3426;color:var(--cream);border:1px solid var(--line)}
+.online{display:inline-block;background:#1f4d6b;color:#cfe9ff;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700}
+/* gems */
+.gem{display:inline-block;width:18px;height:18px;vertical-align:-4px}.gem svg{width:100%;height:100%;display:block}
+.chip{position:relative;width:52px;height:52px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+ background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.35),transparent 45%),var(--cc);box-shadow:0 3px 0 rgba(0,0,0,.45),inset 0 0 0 4px rgba(255,255,255,.25),inset 0 0 0 7px rgba(0,0,0,.18)}
+.chip::before{content:"";position:absolute;inset:3px;border-radius:50%;border:2px dashed rgba(255,255,255,.45)}
+.chip .gem{width:28px;height:28px;position:relative;z-index:1}
+.chip .n{position:absolute;bottom:-6px;right:-6px;background:#0b140f;color:var(--cream);border:1px solid var(--gold);border-radius:999px;min-width:22px;height:22px;font-weight:800;font-size:12.5px;display:flex;align-items:center;justify-content:center;z-index:2}
+.chip.sel{transform:translateY(-6px);box-shadow:0 0 0 3px var(--gold),0 8px 16px rgba(0,0,0,.6)}
+.chip.dim{opacity:.35}
+.c-W{--cc:linear-gradient(#ffffff,#c9d1df)}.c-B{--cc:linear-gradient(#4a8af0,#16408c)}.c-G{--cc:linear-gradient(#3bd07f,#0d6a33)}.c-R{--cc:linear-gradient(#ff5468,#8a0f22)}.c-K{--cc:linear-gradient(#55525e,#121116)}.c-Y{--cc:linear-gradient(#ffe48a,#c08a12)}
+.supply{display:flex;justify-content:space-between;gap:4px;padding:10px 4px 12px;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.1));border:1px solid var(--line);border-radius:16px;margin:8px 0}
+/* cards */
+.mkt{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:6px 0}
+.sc{position:relative;aspect-ratio:63/88;border-radius:9px;overflow:hidden;cursor:pointer;background:linear-gradient(160deg,#fbf3df,#ead9b4);color:var(--ink);box-shadow:0 2px 0 rgba(0,0,0,.45),0 0 0 1.5px #b8862b inset;transition:transform .15s}
+.sc:active{transform:scale(.96)}
+.sc .band{position:absolute;left:0;right:0;top:0;height:26%;background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.55));display:flex;align-items:center;justify-content:space-between;padding:0 5px;border-bottom:1px solid rgba(184,134,43,.5)}
+.sc .pt{font:800 22px/1 var(--disp);color:#fff;text-shadow:0 0 2px #000,0 1px 2px #000,0 0 6px rgba(0,0,0,.6)}
+.sc .bg{width:24px;height:24px}
+.sc .art{position:absolute;left:0;right:0;top:26%;bottom:0}
+.sc .art svg{width:100%;height:100%;display:block}
+.sc .cost{position:absolute;left:3px;bottom:3px;display:flex;flex-direction:column-reverse;gap:2px}
+.pip{width:19px;height:19px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 12px/1 system-ui;color:#fff;text-shadow:0 1px 1px #000;box-shadow:0 1px 0 rgba(0,0,0,.4),inset 0 0 0 1.5px rgba(255,255,255,.5);background:var(--cc)}
+.pip.c-W{color:#333;text-shadow:none}.pip.c-Y{color:#3a2600;text-shadow:none}
+.mkt .sc .pip,.resrow .sc .pip,.row .sc .pip{width:15px;height:15px;font-size:10px}.mkt .sc .cost,.resrow .sc .cost{gap:1px;left:2px;bottom:2px}
+.bigcard .pip{width:24px;height:24px;font-size:14px}.bigcard .pt{font-size:34px}.bigcard .bg{width:34px;height:34px}
+.sc.lv1{background:linear-gradient(160deg,#f3f7ea,#d8e6c3)}.sc.lv2{background:linear-gradient(160deg,#fbf3df,#ecd7a4)}.sc.lv3{background:linear-gradient(160deg,#eef2fb,#c8d3ea)}
+.sc.can{box-shadow:0 0 0 2.5px #5be38c inset,0 0 14px rgba(91,227,140,.55)}
+.sc .need{position:absolute;right:3px;bottom:3px;background:rgba(20,10,5,.78);color:#ffe9b0;border-radius:6px;padding:1px 4px;font-size:10px;font-weight:700}
+.deck{position:relative;aspect-ratio:63/88;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;color:#fff;font-weight:800;box-shadow:0 2px 0 rgba(0,0,0,.45),3px 3px 0 -1px rgba(0,0,0,.3),0 0 0 1.5px var(--gold2) inset}
+.deck.l1{background:radial-gradient(circle at 50% 35%,#3f8f4b,#163d1f)}.deck.l2{background:radial-gradient(circle at 50% 35%,#c99a2c,#5d4210)}.deck.l3{background:radial-gradient(circle at 50% 35%,#3b65b8,#142a5c)}
+.deck .dots{font-size:13px;letter-spacing:2px;color:var(--gold)}.deck .cnt{font-size:12px;opacity:.85}.deck.empty{opacity:.3}
+.slot{aspect-ratio:63/88;border-radius:9px;border:1.5px dashed rgba(232,196,106,.3)}
+/* nobles */
+.nobles{display:flex;gap:6px;justify-content:center;margin:4px 0 8px;flex-wrap:wrap}
+.nb{width:62px;height:62px;border-radius:8px;position:relative;background:linear-gradient(160deg,#f6e7c2,#d4b57a);box-shadow:0 2px 0 rgba(0,0,0,.45),0 0 0 1.5px var(--gold2) inset;overflow:hidden;cursor:pointer}
+.nb svg.bust{position:absolute;right:-4px;bottom:-2px;width:46px;height:46px;opacity:.9}
+.nb .pt{position:absolute;right:5px;top:2px;font:800 18px/1 var(--disp);color:#fff;text-shadow:0 1px 2px #000}
+.nb .req{position:absolute;left:3px;bottom:3px;display:flex;flex-direction:column-reverse;gap:1px}
+.nb .req .pip{width:14px;height:14px;font-size:10px;border-radius:3px}
+.nb.close{box-shadow:0 0 0 2.5px #5be38c inset,0 0 12px rgba(91,227,140,.5)}
+.city{width:96px;height:62px;border-radius:8px;position:relative;background:linear-gradient(160deg,#e6dcc8,#b59f78);box-shadow:0 2px 0 rgba(0,0,0,.45),0 0 0 1.5px var(--gold2) inset;overflow:hidden;color:var(--ink);font-size:11px;padding:3px 5px}
+.city b{font:800 20px/1 var(--disp);color:#7a1020}.city .nm{font-family:var(--disp);font-weight:700;font-size:12px}
+.city .req{display:flex;gap:2px;flex-wrap:wrap;margin-top:2px}.city .req .pip{width:15px;height:15px;font-size:10px;border-radius:3px}
+/* players */
+.top{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:5;background:rgba(12,22,16,.92);backdrop-filter:blur(6px);padding:8px 10px;margin:-12px -10px 6px;border-bottom:1px solid var(--line)}
+.top b{font-family:var(--disp);color:var(--gold);font-size:20px;letter-spacing:.05em}
+.top .ib{background:#1c3426;color:var(--cream);padding:7px 10px;border:1px solid var(--line);font-size:15px}
+.me{background:linear-gradient(180deg,#22392b,#18291f);border:1px solid var(--line);border-radius:16px;padding:10px;margin:8px 0}
+.me.turn,.op.turn{border-color:var(--gold);box-shadow:0 0 16px rgba(232,196,106,.25)}
+.me .hd,.op .hd{display:flex;align-items:center;gap:6px}
+.me .nm,.op .nm{font-weight:800}
+.pts{margin-left:auto;font:800 22px/1 var(--disp);color:var(--gold)}.pts small{font:600 11px system-ui;color:var(--muted)}
+.purse{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:8px}
+.pc{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;border-radius:10px;background:rgba(0,0,0,.18)}
+.pc .bon{width:26px;height:34px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;text-shadow:0 1px 1px #000;background:var(--cc);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4)}
+.pc .bon.c-W{color:#333;text-shadow:none}
+.pc .tk{font-size:13px;font-weight:800;display:flex;align-items:center;gap:2px}.pc .tk .gem{width:14px;height:14px}
+.pc .z{opacity:.35}
+.resrow{display:flex;gap:6px;margin-top:8px;align-items:flex-end}.resrow .sc{width:64px;flex:none}
+.op{background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:14px;padding:8px 10px;margin:6px 0;cursor:pointer}
+.op .mini{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap;font-size:12.5px}
+.op .mini>span{display:inline-flex;align-items:center;gap:2px;background:rgba(0,0,0,.25);border-radius:8px;padding:2px 6px}
+.op .mini .gem{width:16px;height:16px}
+.dot{width:8px;height:8px;border-radius:50%;background:#58e08a;display:inline-block}.dot.off{background:#665}
+.panel{background:linear-gradient(180deg,#2c2414,#1c170e);border:1px solid rgba(232,196,106,.45);border-radius:16px;padding:10px 12px;margin:8px 0}
+.panel h3{font-size:19px;color:var(--gold)}
+.panel .help{font-size:13px;color:var(--muted);margin:4px 0}
+.tray{display:flex;align-items:center;gap:6px;min-height:40px;margin-top:6px}.tray .gem{width:26px;height:26px}
+.opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.opt{padding:10px 12px;background:var(--cream);color:var(--ink);font-weight:700;box-shadow:0 2px 0 #9c8a68}
+.log{font-size:12.5px;color:var(--muted);max-height:140px;overflow:auto}.log div{padding:2px 0;border-bottom:1px dotted rgba(255,255,255,.06)}.log .pv{color:#e8d49c}
+.cover{position:fixed;inset:0;z-index:30;background:radial-gradient(circle at 50% 30%,#24402f,#07100b);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+.cover h2{font-size:32px;color:var(--gold);margin:10px 0}
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+.sheet .in{background:#14231a;border-top:2px solid var(--gold);border-radius:18px 18px 0 0;max-width:620px;width:100%;max-height:86vh;overflow:auto;padding:16px 16px calc(env(safe-area-inset-bottom)+20px)}
+.sheet h3{color:var(--gold);margin:10px 0 6px}
+.bigcard{width:150px;margin:6px auto 10px}
+.tip{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;background:var(--cream);color:var(--ink);padding:10px 14px;border-radius:12px;max-width:90%;box-shadow:0 6px 20px #000;font-size:14px}
+.timer{height:6px;background:#08120c;border-radius:3px;overflow:hidden;margin:6px 0}.timer i{display:block;height:100%;background:linear-gradient(90deg,#d8283f,#e8c46a);transition:width .5s linear}
+table.st{width:100%;border-collapse:collapse;font-size:13.5px}table.st th,table.st td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:center}table.st td:first-child,table.st th:first-child{text-align:left}
+.win{color:var(--gold);font-weight:800}
+.lob{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--line);border-radius:12px;margin:6px 0;background:rgba(0,0,0,.2)}
+.qr{background:#fff;border-radius:12px;padding:8px;width:180px;height:180px;margin:8px auto}.qr svg{width:100%;height:100%}
+.seat{display:flex;align-items:center;gap:8px;padding:8px 10px;background:rgba(0,0,0,.2);border-radius:10px;margin:4px 0}
+.banner{background:#1f4d6b;color:#e6f4ff;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:13.5px}
+.fly{position:fixed;z-index:60;pointer-events:none;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .55s}
+.lvlbl{font-size:10px;color:var(--gold);letter-spacing:.1em;text-transform:uppercase;margin:4px 2px -2px}
+/* TV */
+body.tv .wrap{max-width:1400px}body.tv .gridtv{display:grid;grid-template-columns:1.5fr 1fr;gap:18px}
+body.tv .chip{width:64px;height:64px}body.tv #market{max-width:min(600px,calc((100vh - 300px)*1.18));margin:0 auto}body.tv .supply{max-width:600px;margin:8px auto}body.tv .nb{width:84px;height:84px}
+@media(min-width:900px){body:not(.tv) .wrap{max-width:760px}}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="gemdefs"></defs></svg>
+<div class="wrap">
+ <section id="menu">
+  <div class="title"><div class="crest" id="crest"></div><h1>SPLENDOR</h1><div class="sub">Gems, guilds &amp; the favour of nobles · 2–4 players</div></div>
+  <button class="btn" id="mLocal">▶ Play on this device</button>
+  <button class="btn" id="mOnline">🌐 Play online <span class="online">Online</span></button>
+  <button class="btn sec" id="mTV">📺 Show on a TV</button>
+  <button class="btn sec hidden" id="mResume">↩ Resume local game</button>
+  <button class="btn sec" id="mRules">📜 How to play</button>
+  <button class="btn sec" id="mSet">⚙️ Extras</button>
+ </section>
+ <section id="setup" class="hidden">
+  <div class="title"><h1 style="font-size:32px">New game</h1></div>
+  <div class="card"><h3>Players</h3><div id="pList"></div>
+   <div class="row"><button class="btn sm sec" id="addH">+ Person</button><button class="btn sm sec" id="addB">+ Computer</button></div>
+   <p class="muted small">2–4 seats. More than one person on this device = pass &amp; play with a hand-over screen.</p></div>
+  <div class="card"><h3>Game options</h3><div id="optBox"></div></div>
+  <button class="btn" id="startLocal">Start game</button><button class="btn sec" id="backMenu1">Back</button>
+ </section>
+ <section id="lobby" class="hidden">
+  <div class="title"><h1 style="font-size:32px">🌐 Online</h1><div class="sub" id="lobSub">Create a game and share the link</div></div>
+  <div class="card" id="nameCard"><h3>Your name</h3><input type="text" id="myName" maxlength="16" placeholder="Name"></div>
+  <div class="card"><h3>Start a new game</h3>
+   <input type="text" id="gName" maxlength="24" placeholder="Game name" style="margin:6px 0">
+   <div class="row"><span class="grow">Seats</span><select id="gMax" style="width:auto"></select></div>
+   <div id="gOptBox"></div>
+   <label class="tg"><span>Fill empty seats with computer players</span><input type="checkbox" class="sw" id="gBots" checked></label>
+   <div class="row"><span class="grow">Turn timer (auto-plays when it runs out)</span><select id="gTimer" style="width:auto"><option value="0">Off</option><option value="45">45 s</option><option value="90">90 s</option><option value="180">3 min</option><option value="3600">1 hour</option><option value="86400">1 day</option></select></div>
+   <button class="btn" id="gCreate">Create game</button></div>
+  <h3 style="margin:14px 4px 4px">Games waiting &amp; in progress</h3>
+  <div id="lobList"><p class="muted">Loading…</p></div>
+  <button class="btn sec" id="backMenu2">Back</button>
+ </section>
+ <section id="room" class="hidden">
+  <div class="title"><h1 style="font-size:30px" id="rmName">Game</h1><div class="sub"><span class="online">🌐 Online</span> <span id="rmInfo"></span></div></div>
+  <div class="card" style="text-align:center"><div class="qr" id="rmQR"></div><div class="small muted" id="rmLink" style="word-break:break-all"></div>
+   <div class="row" style="justify-content:center"><button class="btn sm" id="rmShare">📲 Share link</button><button class="btn sm sec" id="rmCopy">Copy</button></div></div>
+  <div class="card" id="rmJoin"><h3>Join this game</h3><input type="text" id="rmMyName" maxlength="16" placeholder="Your name" style="margin:6px 0"><button class="btn" id="rmJoinBtn">Join</button></div>
+  <div class="card"><h3>Seats <span id="rmCount" class="muted"></span></h3><div id="rmSeats"></div>
+   <div class="row" id="rmHostRow"><button class="btn sm sec" id="rmAddBot">+ Computer</button><button class="btn sm sec" id="rmDelBot">− Computer</button></div></div>
+  <button class="btn" id="rmStart">Start game</button>
+  <p class="muted small" id="rmWait" style="text-align:center"></p>
+  <button class="btn sec" id="rmLeave">Leave</button>
+ </section>
+ <section id="game" class="hidden">
+  <div class="top"><b>SPLENDOR</b><span id="tInfo" class="small"></span><span class="grow"></span><button class="ib" id="tRules">📜</button><button class="ib" id="tSnd">🔊</button><button class="ib" id="tMenu">☰</button></div>
+  <div id="gBanner"></div>
+  <div class="gridtv"><div>
+   <div class="nobles" id="nobles"></div>
+   <div id="market"></div>
+   <div class="supply" id="supply"></div>
+   <div id="panel"></div>
+   <div id="meBox"></div>
+  </div><div>
+   <div id="opps"></div>
+   <div class="card"><div class="row"><b class="grow">Chronicle</b><button class="btn sm sec" id="logMore">More</button></div><div class="log" id="log"></div></div>
+   <div id="tvQR"></div>
+  </div></div>
+ </section>
+</div>
+<div id="cover" class="cover hidden"><div class="crest" id="crest2"></div><h2 id="coverName"></h2><p class="muted">Hand the device over. Others look away!</p><button class="btn" style="max-width:300px" id="coverGo">I'm ready</button></div>
+<div id="sheet" class="sheet hidden"><div class="in" id="sheetIn"></div></div>
+<div id="tip" class="tip hidden"></div>
+<script>
+(function(root){"use strict";
+const CARDS=[[1,"W",0,0,3,0,0,0],[1,"B",0,0,0,0,0,3],[1,"G",0,0,0,0,3,0],[1,"R",0,3,0,0,0,0],[1,"K",0,0,0,3,0,0],[1,"W",0,0,0,0,2,1],[1,"B",0,1,0,0,0,2],[1,"G",0,2,1,0,0,0],[1,"R",0,0,2,1,0,0],[1,"K",0,0,0,2,1,0],[1,"W",0,0,2,0,0,2],[1,"B",0,0,0,2,0,2],[1,"G",0,0,2,0,2,0],[1,"R",0,2,0,0,2,0],[1,"K",0,2,0,2,0,0],[1,"W",0,0,1,1,1,1],[1,"B",0,1,0,1,1,1],[1,"G",0,1,1,0,1,1],[1,"R",0,1,1,1,0,1],[1,"K",0,1,1,1,1,0],[1,"W",0,3,1,0,0,1],[1,"B",0,0,1,3,1,0],[1,"G",0,1,3,1,0,0],[1,"R",0,1,0,0,1,3],[1,"K",0,0,0,1,3,1],[1,"W",0,0,2,2,0,1],[1,"B",0,1,0,2,2,0],[1,"G",0,0,1,0,2,2],[1,"R",0,2,0,1,0,2],[1,"K",0,2,2,0,1,0],[1,"W",0,0,1,2,1,1],[1,"B",0,1,0,1,2,1],[1,"G",0,1,1,0,1,2],[1,"R",0,2,1,1,0,1],[1,"K",0,1,2,1,1,0],[1,"W",1,0,0,4,0,0],[1,"B",1,0,0,0,4,0],[1,"G",1,0,0,0,0,4],[1,"R",1,4,0,0,0,0],[1,"K",1,0,4,0,0,0],[2,"W",1,0,0,3,2,2],[2,"B",1,0,2,2,3,0],[2,"G",1,2,3,0,0,2],[2,"R",1,2,0,0,2,3],[2,"K",1,3,2,2,0,0],[2,"W",1,2,3,0,3,0],[2,"B",1,0,2,3,0,3],[2,"G",1,3,0,2,3,0],[2,"R",1,0,3,0,2,3],[2,"K",1,3,0,3,0,2],[2,"W",2,0,0,0,5,0],[2,"B",2,0,5,0,0,0],[2,"G",2,0,0,5,0,0],[2,"R",2,0,0,0,0,5],[2,"K",2,5,0,0,0,0],[2,"W",2,0,0,1,4,2],[2,"B",2,2,0,0,1,4],[2,"G",2,4,2,0,0,1],[2,"R",2,1,4,2,0,0],[2,"K",2,0,1,4,2,0],[2,"W",2,0,0,0,5,3],[2,"B",2,5,3,0,0,0],[2,"G",2,0,5,3,0,0],[2,"R",2,3,0,0,0,5],[2,"K",2,0,0,5,3,0],[2,"W",3,6,0,0,0,0],[2,"B",3,0,6,0,0,0],[2,"G",3,0,0,6,0,0],[2,"R",3,0,0,0,6,0],[2,"K",3,0,0,0,0,6],[3,"W",3,0,3,3,5,3],[3,"B",3,3,0,3,3,5],[3,"G",3,5,3,0,3,3],[3,"R",3,3,5,3,0,3],[3,"K",3,3,3,5,3,0],[3,"W",4,0,0,0,0,7],[3,"B",4,7,0,0,0,0],[3,"G",4,0,7,0,0,0],[3,"R",4,0,0,7,0,0],[3,"K",4,0,0,0,7,0],[3,"W",4,3,0,0,3,6],[3,"B",4,6,3,0,0,3],[3,"G",4,3,6,3,0,0],[3,"R",4,0,3,6,3,0],[3,"K",4,0,0,3,6,3],[3,"W",5,3,0,0,0,7],[3,"B",5,7,3,0,0,0],[3,"G",5,0,7,3,0,0],[3,"R",5,0,0,7,3,0],[3,"K",5,0,0,0,7,3]];
+
+/* Splendor engine. Pure functions on JSON state g.
+   SPL.newGame(cfg) ; SPL.dec(g) -> {who,kind,opts:[{id,...}]} ; SPL.act(g,id) ; SPL.bot(g,lvl) ; SPL.score(g) */
+const COL="WBGRK",ALL="WBGRKY";
+const GEM={W:{n:"Diamond",c:"White"},B:{n:"Sapphire",c:"Blue"},G:{n:"Emerald",c:"Green"},R:{n:"Ruby",c:"Red"},K:{n:"Onyx",c:"Black"},Y:{n:"Gold",c:"Gold"}};
+const CD=CARDS.map((a,i)=>({i,l:a[0],b:a[1],p:a[2],c:{W:a[3],B:a[4],G:a[5],R:a[6],K:a[7]}}));
+const NOBLES=[{W:3,B:3,G:3},{B:3,G:3,R:3},{G:3,R:3,K:3},{R:3,K:3,W:3},{K:3,W:3,B:3},{W:4,B:4},{B:4,G:4},{G:4,R:4},{R:4,K:4},{K:4,W:4}];
+const NOBLE_NAMES=["Catherine","Isabella","Lorenzo","Niccolò","Francis","Elisabeth","Henry","Mary","Charles","Suleiman"];
+/* Cities-style tiles. First three are printed in the official rulebook; the rest are our own in the same style. */
+const CITIES=[{p:13,r:{R:4,K:3},o:1},{p:15,any:[5],o:1},{p:14,r:{G:4},any:[4],o:1},
+ {p:13,r:{W:4,B:3}},{p:13,r:{B:4,G:3}},{p:13,r:{G:4,R:3}},{p:13,r:{K:4,W:3}},
+ {p:14,r:{W:4},any:[4]},{p:14,r:{K:4},any:[4]},{p:16},{p:12,r:{W:2,B:2,G:2,R:2,K:2}},{p:11,any:[3,3,3]},{p:17},{p:12,r:{R:3,G:3,B:3}}];
+const CITY_NAMES=["Florence","Venice","Seville","Lisbon","Bruges","Lyon","Pisa","Amboise","Kraków","Madrid","Samarkand","Seoul","Timbuktu","Delhi"];
+function rnd(g){let t=(g.rs=(g.rs+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
+function ri(g,n){return Math.floor(rnd(g)*n)}
+function shuf(g,a){for(let i=a.length-1;i>0;i--){const j=ri(g,i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+function log(g,t,p){g.log.push(p==null?{t}:{t,p});if(g.log.length>200)g.log.splice(0,g.log.length-200)}
+const z=()=>({W:0,B:0,G:0,R:0,K:0,Y:0});
+function bonus(g,p){const b={W:0,B:0,G:0,R:0,K:0};g.P[p].cards.forEach(i=>b[CD[i].b]++);return b}
+function points(g,p){const P=g.P[p];return P.cards.reduce((s,i)=>s+CD[i].p,0)+P.nobles.length*3}
+function ntok(P){return ALL.split("").reduce((s,c)=>s+P.tok[c],0)}
+function newGame(cfg){const n=cfg.players.length,o=Object.assign({target:15,cities:false,sudden:false,openRes:false,allNobles:false},cfg.opts||{});
+ const g={v:1,rs:(cfg.seed>>>0)||((Math.random()*2**31)|0),n,o,P:cfg.players.map(p=>({name:p.name,bot:p.bot||0,id:p.id||null,tok:z(),cards:[],res:[],nobles:[],city:null})),
+  supply:z(),decks:{1:[],2:[],3:[]},mkt:{1:[],2:[],3:[]},nobles:[],cities:[],cur:0,first:0,turn:1,round:1,ph:"play",endTrig:-1,log:[],hist:[],stats:{}};
+ const k={2:4,3:5,4:7}[n]||7;for(const c of COL)g.supply[c]=k;g.supply.Y=5;
+ CD.forEach(c=>g.decks[c.l].push(c.i));[1,2,3].forEach(l=>{shuf(g,g.decks[l]);for(let k2=0;k2<4;k2++)g.mkt[l].push(g.decks[l].shift())});
+ if(o.cities){const ids=shuf(g,CITIES.map((_,i)=>i));g.cities=ids.slice(0,3)}
+ else{const ids=shuf(g,NOBLES.map((_,i)=>i));g.nobles=ids.slice(0,o.allNobles?5:n+1)}
+ g.first=g.cur=ri(g,n);g.stats=g.P.map(()=>({taken:0,gold:0,res:0,buy:[0,0,0,0],fromRes:0}));
+ g.hist.push(g.P.map(()=>0));
+ log(g,"New game · "+n+" players · first to "+o.target+" points"+(o.cities?" · Cities":"")+". "+g.P[g.cur].name+" goes first.");
+ return g}
+/* ---------- affordability ---------- */
+function need(g,p,ci){const b=bonus(g,p),P=g.P[p],c=CD[ci].c;let gold=0;const pay={W:0,B:0,G:0,R:0,K:0,Y:0};
+ for(const k of COL){const req=Math.max(0,c[k]-b[k]);const use=Math.min(req,P.tok[k]);pay[k]=use;gold+=req-use}
+ pay.Y=gold;return{ok:gold<=P.tok.Y,pay,short:gold-P.tok.Y}}
+function shortBy(g,p,ci){const b=bonus(g,p),P=g.P[p],c=CD[ci].c,s={};let tot=0;for(const k of COL){const d=Math.max(0,c[k]-b[k]-P.tok[k]);if(d){s[k]=d;tot+=d}}return{s,tot:Math.max(0,tot-P.tok.Y)}}
+/* ---------- decisions ---------- */
+function dec(g){if(g.ph==="over")return{who:-1,kind:"over",opts:[]};const p=g.cur,P=g.P[p],o=[];
+ if(g.ph==="disc"){const over=ntok(P)-10;ALL.split("").forEach(c=>{if(P.tok[c]>0)o.push({id:"d:"+c,c})});return{who:p,kind:"disc",n:over,opts:o}}
+ if(g.ph==="noble")return{who:p,kind:"noble",opts:g.pendN.map(i=>({id:"n:"+i,i}))};
+ if(g.ph==="city")return{who:p,kind:"city",opts:g.pendC.map(i=>({id:"c:"+i,i}))};
+ // take 3 different (or fewer if fewer colors are available)
+ const av=COL.split("").filter(c=>g.supply[c]>0);const k=Math.min(3,av.length);
+ if(k>0){const combos=[];(function rec(st,arr){if(arr.length===k){combos.push(arr.join(""));return}for(let i=st;i<av.length;i++)rec(i+1,arr.concat(av[i]))})(0,[]);combos.forEach(cb=>o.push({id:"t:"+cb,t:cb}))}
+ COL.split("").forEach(c=>{if(g.supply[c]>=4)o.push({id:"t2:"+c,t:c+c})});
+ // buy
+ [1,2,3].forEach(l=>g.mkt[l].forEach((ci,k2)=>{if(ci!=null&&need(g,p,ci).ok)o.push({id:"b:"+l+":"+k2,ci,buy:1})}));
+ P.res.forEach((r,k2)=>{if(need(g,p,r.c).ok)o.push({id:"bh:"+k2,ci:r.c,buy:1})});
+ // reserve
+ if(P.res.length<3){[1,2,3].forEach(l=>{g.mkt[l].forEach((ci,k2)=>{if(ci!=null)o.push({id:"r:"+l+":"+k2,ci,res:1})});if(g.decks[l].length)o.push({id:"rd:"+l,res:1,deck:l})})}
+ if(!o.length)o.push({id:"pass"});
+ return{who:p,kind:"play",opts:o}}
+function act(g,id){const d=dec(g);if(!d.opts.some(x=>x.id===id))return false;doAct(g,id);return true}
+function refill(g,l,k){g.mkt[l][k]=g.decks[l].length?g.decks[l].shift():null}
+function doAct(g,id){const p=g.cur,P=g.P[p],a=id.split(":"),S=g.stats[p];
+ if(g.ph==="disc"){P.tok[a[1]]--;g.supply[a[1]]++;if(ntok(P)<=10){log(g,P.name+" returns gems to stay at 10.");afterAction(g)}return}
+ if(g.ph==="noble"){takeNoble(g,p,+a[1]);g.ph="play";afterNobles(g);return}
+ if(g.ph==="city"){takeCity(g,p,+a[1]);g.ph="play";endTurn(g);return}
+ if(a[0]==="t"||a[0]==="t2"){const s=a[0]==="t2"?a[1]+a[1]:a[1];for(const c of s){g.supply[c]--;P.tok[c]++}S.taken+=s.length;log(g,P.name+" takes "+s.split("").map(c=>GEM[c].n).join(", ")+".");g.last={p,k:"take",t:s}}
+ else if(a[0]==="b"||a[0]==="bh"){let ci;if(a[0]==="b"){const l=+a[1],k=+a[2];ci=g.mkt[l][k];refill(g,l,k)}else{ci=P.res.splice(+a[1],1)[0].c;S.fromRes++}
+  const nd=need(g,p,ci);for(const c of ALL){P.tok[c]-=nd.pay[c];g.supply[c]+=nd.pay[c]}S.gold+=nd.pay.Y;P.cards.push(ci);S.buy[CD[ci].l]++;
+  const C=CD[ci];log(g,P.name+" buys a level "+C.l+" "+GEM[C.b].n+" card"+(C.p?" (+"+C.p+")":"")+".");g.last={p,k:"buy",ci,pay:nd.pay}}
+ else if(a[0]==="r"||a[0]==="rd"){let ci,hidden=false;if(a[0]==="r"){const l=+a[1],k=+a[2];ci=g.mkt[l][k];refill(g,l,k)}else{ci=g.decks[+a[1]].shift();hidden=true}
+  P.res.push({c:ci,h:hidden});S.res++;let gold=false;if(g.supply.Y>0){g.supply.Y--;P.tok.Y++;gold=true}
+  log(g,P.name+" reserves a level "+CD[ci].l+" card"+(hidden?" from the deck":"")+(gold?" and takes a gold.":"."));g.last={p,k:"res",ci,hidden}}
+ else if(id==="pass"){log(g,P.name+" can't do anything and passes.");g.last={p,k:"pass"}}
+ afterAction(g)}
+function afterAction(g){const P=g.P[g.cur];if(ntok(P)>10){g.ph="disc";return}
+ if(g.o.cities){afterNobles(g);return}
+ const el=g.nobles.filter(i=>{const b=bonus(g,g.cur),r=NOBLES[i];return Object.keys(r).every(c=>b[c]>=r[c])});
+ if(el.length===1){takeNoble(g,g.cur,el[0]);afterNobles(g)}else if(el.length>1){g.ph="noble";g.pendN=el}else afterNobles(g)}
+function takeNoble(g,p,i){g.nobles.splice(g.nobles.indexOf(i),1);g.P[p].nobles.push(i);log(g,"👑 "+NOBLE_NAMES[i]+" visits "+g.P[p].name+" (+3)!");g.lastNoble={p,i}}
+function cityOk(g,p,i){const T=CITIES[i],b=bonus(g,p);if(points(g,p)<T.p)return false;const r=T.r||{};for(const c in r)if(b[c]<r[c])return false;
+ if(T.any){const left=COL.split("").filter(c=>!(c in r)).map(c=>b[c]).sort((x,y)=>y-x);const need2=T.any.slice().sort((x,y)=>y-x);for(let k=0;k<need2.length;k++)if((left[k]||0)<need2[k])return false}return true}
+function afterNobles(g){if(g.o.cities&&!g.P[g.cur].city){const el=g.cities.filter(i=>cityOk(g,g.cur,i));if(el.length===1){takeCity(g,g.cur,el[0])}else if(el.length>1){g.ph="city";g.pendC=el;return}}
+ endTurn(g)}
+function takeCity(g,p,i){g.cities.splice(g.cities.indexOf(i),1);g.P[p].city=i;log(g,"🏰 "+g.P[p].name+" claims "+CITY_NAMES[i]+"! The round will finish.");g.lastCity={p,i};if(g.endTrig<0)g.endTrig=p}
+function endTurn(g){const p=g.cur;
+ g.idle=(g.last&&(g.last.k==="buy"||g.last.k==="res"))?0:(g.idle||0)+1;
+ if(g.idle>=g.n*4&&g.endTrig<0){g.endTrig=p;g.o.sudden=true;log(g,"⏸ Nobody can make progress — the game ends here.")}
+ if(!g.o.cities&&points(g,p)>=g.o.target&&g.endTrig<0){g.endTrig=p;log(g,"🏁 "+g.P[p].name+" reaches "+points(g,p)+" points! "+(g.o.sudden?"The game ends now.":"The round will finish."))}
+ const nx=(p+1)%g.n;g.hist.push(g.P.map((_,q)=>points(g,q)));
+ if(g.endTrig>=0&&(g.o.sudden||nx===g.first)){g.ph="over";g.final=score(g);log(g,"🏆 "+g.P[g.final.order[0]].name+" wins!");return}
+ g.cur=nx;if(nx===g.first){g.round++}g.turn++;g.ph="play"}
+function score(g){const rows=g.P.map((P,p)=>({p,name:P.name,pts:points(g,p),cards:P.cards.length,nobles:P.nobles.length,city:P.city,cardPts:P.cards.reduce((s,i)=>s+CD[i].p,0)}));
+ let pool=rows.slice();if(g.o.cities){const hold=rows.filter(r=>r.city!=null);if(hold.length)pool=hold}
+ const order=rows.slice().sort((a,b)=>{const ia=pool.includes(a)?0:1,ib=pool.includes(b)?0:1;return ia-ib||b.pts-a.pts||a.cards-b.cards}).map(r=>r.p);
+ const w=rows[order[0]];const tied=order.filter(q=>pool.includes(rows[q])&&rows[q].pts===w.pts&&rows[q].cards===w.cards);
+ return{rows,order,tied}}
+/* ---------- bots ---------- */
+function cardValue(g,p,ci,lvl){const C=CD[ci],b=bonus(g,p),P=g.P[p];const ncards=P.cards.length;const early=ncards<8;
+ let v=C.p*(early?3:4.5)+(C.l===1&&!early?-1.5:0);
+ // how much this bonus discounts other cards on the table and in my hand
+ let disc=0;[1,2,3].forEach(l=>g.mkt[l].forEach(x=>{if(x!=null&&x!==ci&&CD[x].c[C.b]>b[C.b])disc+=(CD[x].p+1)*(l===1?.25:l===2?.35:.45)}));
+ P.res.forEach(r=>{if(r.c!==ci&&CD[r.c].c[C.b]>b[C.b])disc+=(CD[r.c].p+1)*.6});
+ v+=Math.min(4,disc*.45)*(early?1.3:.45);
+ if(!g.o.cities)g.nobles.forEach(i=>{const r=NOBLES[i];if(r[C.b]&&b[C.b]<r[C.b]){const left=Object.keys(r).reduce((s2,c)=>s2+Math.max(0,r[c]-b[c]),0);v+=left<=2?4:left<=4?2:left<=6?1:.4}});
+ else g.cities.forEach(i=>{const r=CITIES[i].r||{};if(r[C.b]&&b[C.b]<r[C.b])v+=1});
+ const gap=g.o.target-points(g,p);if(C.p>=gap)v+=25;
+ return v}
+function bestTargets(g,p,lvl){const P=g.P[p],list=[];
+ [1,2,3].forEach(l=>g.mkt[l].forEach(ci=>{if(ci!=null)list.push(ci)}));P.res.forEach(r=>list.push(r.c));
+ return list.map(ci=>{const sb=shortBy(g,p,ci);const turns=Math.ceil(sb.tot/3)+1;return{ci,sb,v:cardValue(g,p,ci,lvl)/turns,turns}}).sort((a,b)=>b.v-a.v)}
+function btvPre(g,p){const P=g.P[p];return 10-ntok(P)}
+function bot(g,lvl){const d=dec(g);if(!d.opts.length)return null;const p=d.who,P=g.P[p],O=d.opts;
+ if(d.kind==="disc"){const ts=bestTargets(g,p,lvl).slice(0,3);const needc={};ts.forEach(t=>{for(const c in t.sb.s)needc[c]=(needc[c]||0)+t.sb.s[c]});
+  let best=O[0].id,bv=1e9;O.forEach(o=>{if(o.c==="Y")return;const v=(needc[o.c]||0)*2-P.tok[o.c]*.1;if(v<bv){bv=v;best=o.id}});return best}
+ if(d.kind==="noble"||d.kind==="city")return O[0].id;
+ if(lvl===0){const b=O.filter(o=>o.buy);if(b.length&&rnd(g)<.85){b.sort((x,y)=>CD[y.ci].p-CD[x.ci].p||rnd(g)-.5);return b[0].id}
+  const t=O.filter(o=>o.id.startsWith("t:"));if(t.length&&ntok(P)<=8)return t[ri(g,t.length)].id;const r=O.filter(o=>o.res&&!o.deck);if(r.length)return r[ri(g,r.length)].id;return O[ri(g,O.length)].id}
+ // sharp
+ const buys=O.filter(o=>o.buy);let bb=null,bv=-1;buys.forEach(o=>{const v=cardValue(g,p,o.ci,lvl)+(o.id.startsWith("bh")?1.5:0)-CD[o.ci].l*.2;if(v>bv){bv=v;bb=o}});
+ const ts=bestTargets(g,p,lvl);const top=ts[0];
+ if(bb&&(!top||top.ci===bb.ci||(bv>=top.v*1.05&&bv>=(P.cards.length<6?1.5:3.2))||(ntok(P)>=9&&bv>1)))return bb.id;
+ // block: an opponent can win next turn with a visible card -> reserve it
+ for(let q=0;q<g.n;q++){if(q===p)continue;const gap=g.o.target-points(g,q);if(gap>5)continue;
+  for(const o of O.filter(x=>x.res&&!x.deck)){if(CD[o.ci].p>=gap&&need(g,q,o.ci).ok)return o.id}}
+ if(bb&&btvPre(g,p)<1)return bb.id;
+ const needc={};ts.slice(0,3).forEach((t,k)=>{for(const c in t.sb.s)needc[c]=(needc[c]||0)+t.sb.s[c]*(k===0?3:1)});
+ const takes=O.filter(o=>o.id.startsWith("t"));const room=10-ntok(P);
+ let bt=null,btv=-1e9;takes.forEach(o=>{let v=0;const cnt={};for(const c of o.t)cnt[c]=(cnt[c]||0)+1;for(const c in cnt)v+=Math.min(cnt[c],needc[c]||0)*2+(needc[c]?0:.15);if(o.t.length>room)v-=(o.t.length-room)*1.6;if(v>btv){btv=v;bt=o}});
+ // reserve a strong target if gems won't help or gold would close the gap
+ if(P.res.length<3&&top&&!P.res.some(r=>r.c===top.ci)&&(btv<1.5||(top.sb.tot<=1&&g.supply.Y>0))){const r=O.find(o=>o.res&&o.ci===top.ci);if(r)return r.id}
+ if(bt&&btv>0)return bt.id;
+ const r=O.filter(o=>o.res&&!o.deck);if(r.length&&P.res.length<3){r.sort((x,y)=>cardValue(g,p,y.ci)-cardValue(g,p,x.ci));return r[0].id}
+ return(bt||O[0]).id}
+
+const API={COL,ALL,GEM,CD,NOBLES,NOBLE_NAMES,CITIES,CITY_NAMES,newGame,dec,act,bot,score,bonus,points,need,shortBy,ntok,cityOk,clone:g=>JSON.parse(JSON.stringify(g))};
+if(typeof module!=="undefined")module.exports=API;else root.SPL=API;
+})(typeof window!=="undefined"?window:globalThis);
+
+</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+function setH(el,h){if(el.__h===h)return false;el.__h=h;el.innerHTML=h;return true}
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const QS=new URLSearchParams(location.search),FAST=QS.has("fast");
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({sound:true,anim:true,helper:true,timer:false,timerSec:90,recap:true},LS.get("spl_set",{}));
+const saveS=()=>LS.set("spl_set",S);
+const COL=SPL.COL,ALL=SPL.ALL;
+/* ---------- art ---------- */
+const GEMC={W:["#ffffff","#dfe6f3","#9aa7c0"],B:["#8fc0ff","#2f6fd6","#0d2c66"],G:["#9df5c0","#1fa35a","#0a4d27"],R:["#ffb0bb","#d8283f","#5e0715"],K:["#a49cb8","#3d3946","#0b0a0e"],Y:["#fff4b8","#f2c335","#8a5c05"]};
+(function defs(){let h="";for(const c of ALL){const [a,b,d]=GEMC[c];
+ h+=`<linearGradient id="gl${c}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".5" stop-color="${b}"/><stop offset="1" stop-color="${d}"/></linearGradient>`;
+ const shape=c==="Y"?`<circle cx="16" cy="16" r="13" fill="url(#gl${c})" stroke="${d}" stroke-width="1.2"/><circle cx="16" cy="16" r="8.5" fill="none" stroke="${a}" stroke-width="1.4" opacity=".8"/><path d="M16 9l2 4.6 5 .4-3.8 3.3 1.2 4.9L16 19.6 11.6 22.2l1.2-4.9L9 14l5-.4z" fill="${a}" opacity=".85"/>`:
+  c==="W"?`<path d="M16 3l11 9-11 17L5 12z" fill="url(#gl${c})" stroke="${d}" stroke-width="1"/><path d="M5 12h22M11 12l5-9 5 9-5 17z" fill="none" stroke="${d}" stroke-width=".8" opacity=".7"/><path d="M11 12l5-9 5 9z" fill="#fff" opacity=".6"/>`:
+  c==="B"?`<path d="M16 3l10 6v14l-10 6-10-6V9z" fill="url(#gl${c})" stroke="${d}" stroke-width="1"/><path d="M16 9l5 3v8l-5 3-5-3v-8z" fill="${a}" opacity=".45"/><path d="M16 3v6M26 9l-5 3M26 23l-5-3M16 29v-6M6 23l5-3M6 9l5 3" stroke="${d}" stroke-width=".8" opacity=".6"/>`:
+  c==="G"?`<path d="M10 3h12l6 6v14l-6 6H10l-6-6V9z" fill="url(#gl${c})" stroke="${d}" stroke-width="1"/><rect x="10" y="9" width="12" height="14" fill="${a}" opacity=".4"/><path d="M10 3l0 6M22 3v6M4 9h6M28 9h-6M4 23h6M28 23h-6M10 29v-6M22 29v-6" stroke="${d}" stroke-width=".8" opacity=".6"/>`:
+  c==="R"?`<path d="M16 4l12 10-12 15L4 14z" fill="url(#gl${c})" stroke="${d}" stroke-width="1"/><path d="M4 14h24M10 14l6-10 6 10-6 15z" fill="none" stroke="${d}" stroke-width=".8" opacity=".6"/><path d="M10 14l6-10 6 10z" fill="${a}" opacity=".5"/>`:
+  `<ellipse cx="16" cy="16" rx="12" ry="13" fill="url(#gl${c})" stroke="#000" stroke-width="1"/><ellipse cx="16" cy="16" rx="6" ry="7" fill="${a}" opacity=".25"/><path d="M8 9c3-3 9-4 13-1" stroke="#fff" stroke-width="1.6" fill="none" opacity=".45" stroke-linecap="round"/>`;
+ h+=`<symbol id="gem${c}" viewBox="0 0 32 32">${shape}<path d="M9 8l3 1" stroke="#fff" stroke-width="1.5" opacity=".9" stroke-linecap="round"/></symbol>`}
+ $("gemdefs").innerHTML=h})();
+const gem=(c,cls)=>`<span class="gem${cls?" "+cls:""}"><svg viewBox="0 0 32 32"><use href="#gem${c}"/></svg></span>`;
+$("crest").innerHTML=$("crest2").innerHTML="WBGRK".split("").map(c=>`<svg viewBox="0 0 32 32"><use href="#gem${c}"/></svg>`).join("");
+const ARTS={
+ 1:(c,i)=>{const col=GEMC[c][1];const v=i%3;return `<svg viewBox="0 0 60 60" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9e6c9"/><stop offset="1" stop-color="#9db58a"/></linearGradient></defs><rect width="60" height="60" fill="url(#sk)"/>
+  <path d="M0 42 Q15 ${30+v*3} 30 40 T60 ${36-v*2} V60H0z" fill="#6b7f52"/><path d="M0 50 Q20 44 40 52 T60 48V60H0z" fill="#4b5d39"/>
+  ${v===0?`<path d="M30 24l9 18H21z" fill="#5a4636"/><path d="M27 42v-6a3 3 0 016 0v6" fill="#20160e"/>`:v===1?`<rect x="18" y="34" width="20" height="9" rx="2" fill="#6b4a2b"/><circle cx="22" cy="44" r="3" fill="#2a1d10"/><circle cx="34" cy="44" r="3" fill="#2a1d10"/>`:`<path d="M22 44l14-16" stroke="#5a3a1f" stroke-width="3"/><path d="M33 26l7 3-3 3z" fill="#888"/>`}
+  <g transform="translate(36 30) scale(.55)"><use href="#gem${c}" width="32" height="32"/></g></svg>`},
+ 2:(c,i)=>{const v=i%3;return `<svg viewBox="0 0 60 60" preserveAspectRatio="xMidYMid slice"><rect width="60" height="60" fill="#f1dfb0"/><rect y="38" width="60" height="22" fill="${v===1?"#c9a46a":"#6f9fc4"}"/>
+  ${v===1?`<path d="M8 40c6-6 14-6 20 0" stroke="#7a5a2e" stroke-width="2" fill="none"/><ellipse cx="20" cy="36" rx="8" ry="4" fill="#8a6a3a"/><path d="M14 32v-8M26 32v-8" stroke="#5a3a1f" stroke-width="2"/><path d="M30 44h22" stroke="#7a5a2e" stroke-width="1.5"/>`:
+   `<path d="M14 40h30l-5 8H19z" fill="#6b3f1f"/><path d="M28 14v26" stroke="#3b2414" stroke-width="2"/><path d="M29 15l14 20H29z" fill="#fbf3df" stroke="#a8875a"/><path d="M27 18L16 34h11z" fill="#efe2c3" stroke="#a8875a"/>`}
+  <g transform="translate(36 6) scale(.5)"><use href="#gem${c}" width="32" height="32"/></g></svg>`},
+ 3:(c,i)=>{const v=i%3;const col=GEMC[c][1];return `<svg viewBox="0 0 60 60" preserveAspectRatio="xMidYMid slice"><rect width="60" height="60" fill="#e9e3f3"/><rect y="44" width="60" height="16" fill="#b9a98a"/>
+  ${v===0?`<path d="M14 44V24l16-12 16 12v20z" fill="#d8c9a6" stroke="#8a7650"/><path d="M26 44V32a4 4 0 018 0v12" fill="#5a4636"/><circle cx="30" cy="22" r="3" fill="${col}"/>`:
+   v===1?`<rect x="12" y="22" width="36" height="22" fill="#cbb88f" stroke="#8a7650"/><path d="M10 22l20-10 20 10z" fill="#9b3a2e"/><rect x="18" y="28" width="6" height="8" fill="${col}" opacity=".8"/><rect x="36" y="28" width="6" height="8" fill="${col}" opacity=".8"/>`:
+   `<path d="M20 44V20h20v24" fill="#d8c9a6" stroke="#8a7650"/><path d="M18 20l12-9 12 9z" fill="#3f5f8f"/><path d="M28 44v-8h4v8" fill="#5a4636"/><circle cx="30" cy="28" r="4" fill="none" stroke="${col}" stroke-width="2"/>`}
+  <g transform="translate(40 4) scale(.5)"><use href="#gem${c}" width="32" height="32"/></g></svg>`}};
+function cardHTML(g,ci,extra,cls){const C=SPL.CD[ci];const cost=COL.split("").filter(k=>C.c[k]).map(k=>`<span class="pip c-${k}">${C.c[k]}</span>`).join("");
+ return `<div class="sc lv${C.l}${cls||""}" data-ci="${ci}"><div class="art">${ARTS[C.l](C.b,ci)}</div><div class="band"><span class="pt">${C.p||""}</span><span class="bg">${gem(C.b)}</span></div><div class="cost">${cost}</div>${extra||""}</div>`}
+function backHTML(l,hidden){return `<div class="deck l${l}"><div class="dots">${"●".repeat(l)}</div>${hidden?'<div class="cnt">reserved</div>':""}</div>`}
+const BUST=`<svg class="bust" viewBox="0 0 40 40"><path d="M20 6c5 0 8 4 8 9s-3 9-8 9-8-4-8-9 3-9 8-9z" fill="#6b4a2b"/><path d="M6 40c0-9 6-14 14-14s14 5 14 14z" fill="#7a1f2e"/><path d="M13 9c2-5 12-5 14 0l-1 3H14z" fill="#3a2414"/><path d="M14 30l6 4 6-4" stroke="#e8c46a" stroke-width="1.5" fill="none"/><circle cx="20" cy="35" r="1.6" fill="#e8c46a"/></svg>`;
+const BUST2=`<svg class="bust" viewBox="0 0 40 40"><path d="M20 7c5 0 8 4 8 9s-3 8-8 8-8-3-8-8 3-9 8-9z" fill="#e0b48a"/><path d="M11 13c0-7 18-7 18 0v6c-2-3-4-5-9-5s-7 2-9 5z" fill="#c8862f"/><path d="M6 40c0-9 6-14 14-14s14 5 14 14z" fill="#1f4d6b"/><path d="M14 6l2-3 4 2 4-2 2 3z" fill="#e8c46a"/><circle cx="20" cy="30" r="2" fill="#e8c46a"/></svg>`;
+function nobleHTML(i,cls){const r=SPL.NOBLES[i];return `<div class="nb${cls||""}" data-noble="${i}" title="${esc(SPL.NOBLE_NAMES[i])}">${i%2?BUST2:BUST}<span class="pt">3</span><div class="req">${COL.split("").filter(k=>r[k]).map(k=>`<span class="pip c-${k}">${r[k]}</span>`).join("")}</div></div>`}
+function cityReq(i){const T=SPL.CITIES[i];let s=COL.split("").filter(k=>T.r&&T.r[k]).map(k=>`<span class="pip c-${k}">${T.r[k]}</span>`).join("");(T.any||[]).forEach(n=>s+=`<span class="pip" style="background:linear-gradient(135deg,#eee,#2f6fd6,#1fa35a,#d8283f,#2b2833)">${n}</span>`);return s}
+function cityHTML(i,cls){const T=SPL.CITIES[i];return `<div class="city${cls||""}" data-city="${i}"><div class="row" style="gap:4px"><b>${T.p}</b><span class="nm">🏰 ${esc(SPL.CITY_NAMES[i])}</span></div><div class="req">${cityReq(i)}</div></div>`}
+/* ---------- sound ---------- */
+let AC=null;function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
+function tone(f,t0,d,type,gn){if(FAST||!S.sound)return;const c=ac();if(!c)return;const o=c.createOscillator(),v=c.createGain();o.type=type||"triangle";o.frequency.value=f;const t=c.currentTime+t0;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(gn||.1,t+.005);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.05)}
+const SFX={tap(){tone(900,0,.04,"sine",.06)},clink(n){for(let k=0;k<(n||1);k++){tone(2400+k*180,k*.07,.09,"square",.03);tone(3200+k*150,k*.07+.02,.12,"sine",.05)}},
+ card(){tone(320,0,.08,"triangle",.07);tone(480,.05,.12,"triangle",.06)},noble(){[523,659,784,1046].forEach((f,i)=>tone(f,i*.11,.4,"triangle",.09))},turn(){[784,988].forEach((f,i)=>tone(f,i*.12,.3,"sine",.1))},bad(){tone(180,0,.3,"sawtooth",.06)},win(){[523,659,784,1046,1318].forEach((f,i)=>tone(f,i*.12,.5))}};
+/* ---------- helpers ---------- */
+function show(id){["menu","setup","lobby","room","game"].forEach(s=>$(s).classList.toggle("hidden",s!==id));window.scrollTo(0,0)}
+function tip(t){const e=$("tip");e.innerHTML=t;e.classList.remove("hidden");clearTimeout(tip.t);tip.t=setTimeout(()=>e.classList.add("hidden"),3200)}
+function sheet(h){$("sheetIn").innerHTML=h+'<button class="btn sec" data-close="1">Close</button>';$("sheet").classList.remove("hidden")}
+const closeSheet=()=>$("sheet").classList.add("hidden");
+$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet"||e.target.dataset.close)closeSheet()});
+function fmtT(ms){const s=Math.ceil(ms/1000);if(s>=3600)return Math.round(s/3600)+" h";if(s>=120)return Math.round(s/60)+" min";return s+" s"}
+/* ---------- extras & options ---------- */
+function extrasSheet(){const tg=(k,l,s)=>`<label class="tg"><span>${l}${s?`<br><span class="small muted">${s}</span>`:""}</span><input type="checkbox" class="sw" data-s="${k}" ${S[k]?"checked":""}></label>`;
+ sheet(`<h3>⚙️ Extras</h3>${tg("helper","Smart helper","Glows on cards you can buy, shows what you're short, and nobles you're close to")}${tg("anim","Animations","Gems fly, cards slide, nobles visit")}${tg("sound","Sound")}${tg("timer","Turn timer (this device)","Off by default. When time runs out, the computer plays for you.")}
+ <div class="row" style="padding:6px 0"><span class="grow">Timer length</span><select id="tSec" style="width:auto">${[30,60,90,120,180].map(s=>`<option ${S.timerSec==s?"selected":""} value="${s}">${s} s</option>`).join("")}</select></div>
+ ${tg("recap","Recap + stats","Points race chart and a breakdown at the end")}<p class="small muted">Online games use the timer set when the game was created.</p>`);
+ $("sheetIn").querySelectorAll("[data-s]").forEach(i=>i.onchange=()=>{S[i.dataset.s]=i.checked;saveS();if(G)render()});$("tSec").onchange=e=>{S.timerSec=+e.target.value;saveS()}}
+$("mSet").onclick=extrasSheet;
+let GO=Object.assign({target:15,cities:false,sudden:false,openRes:false,allNobles:false},LS.get("spl_opts",{}));
+function optsHTML(pre){const tg=(k,l,s)=>`<label class="tg"><span>${l}${s?`<br><span class="small muted">${s}</span>`:""}</span><input type="checkbox" class="sw" data-o="${pre}${k}" ${GO[k]?"checked":""}></label>`;
+ return `<div class="row" style="padding:6px 0"><span class="grow">Points to win<br><span class="small muted">15 is the official game</span></span><select data-o="${pre}target" style="width:auto">${[12,15,18,21].map(n=>`<option ${GO.target==n?"selected":""}>${n}</option>`).join("")}</select></div>
+ ${tg("cities","🏰 Cities expansion","City tiles replace nobles. Claim one to end the game; best city-holder wins.")}
+ ${tg("allNobles","All 5 nobles in play","House rule: always 5 nobles, whatever the player count")}
+ ${tg("openRes","Open reserves","House rule: cards reserved from the deck are shown to everyone")}
+ ${tg("sudden","Sudden death","House rule: the game ends the moment someone reaches the target")}`}
+function wireOpts(box){box.querySelectorAll("[data-o]").forEach(i=>i.onchange=()=>{const k=i.dataset.o.replace(/^[a-z]+_/,"");GO[k]=i.type==="checkbox"?i.checked:+i.value;LS.set("spl_opts",GO)})}
+function optSummary(o){const a=[];if(o.target!==15)a.push("to "+o.target);if(o.cities)a.push("Cities");if(o.allNobles)a.push("5 nobles");if(o.openRes)a.push("open reserves");if(o.sudden)a.push("sudden death");return a.length?a.join(" · "):"Official rules"}
+/* ---------- rules ---------- */
+function rulesSheet(){sheet(`<h3>📜 How to play Splendor</h3>
+ <p>You're a Renaissance gem merchant. Collect gems, buy development cards, and win the favour of nobles. First to <b>15 prestige points</b> triggers the end; the round finishes so everyone has the same number of turns.</p>
+ <h3>On your turn, do ONE thing</h3><ul>
+ <li><b>Take 3 different gems</b> ${["W","B","G","R","K"].map(c=>gem(c)).join("")}</li>
+ <li><b>Take 2 of the same gem</b> — only if that pile has 4 or more.</li>
+ <li><b>Reserve a card</b> (from the table, or blind from a deck) and take a gold ${gem("Y")} joker. You can hold 3 reserved cards.</li>
+ <li><b>Buy a card</b> from the table or from your reserves. Spend the gems shown; gold can stand in for any gem.</li></ul>
+ <h3>Cards are discounts</h3><p>Every card you own gives a permanent gem of its colour (top right). Those count toward every future purchase — big cards get cheap fast.</p>
+ <h3>Nobles</h3><p>At the end of your turn, if your cards (not gems) meet a noble's requirement, they visit you: +3 points. Only one per turn.</p>
+ <h3>Limits</h3><ul><li>You can't end your turn with more than 10 gems — return extras.</li><li>Ties: fewest development cards wins.</li></ul>
+ <h3>🏰 Cities expansion</h3><p>Nobles are replaced by 3 city tiles. Claim a city when you have its points AND its card colours; the round finishes. If several players claimed one, the highest score among them wins. <span class="muted">The first three city tiles are printed in the official rulebook; the others are our own tiles in the same style.</span></p>
+ <h3>Tips</h3><ul><li>Early on, cheap cards that discount the colours you'll need are worth more than points.</li><li>Watch the nobles — two or three cards in the right colours is a free 3 points.</li><li>Reserving takes the gold joker and blocks a card an opponent wants.</li></ul>`)}
+$("mRules").onclick=rulesSheet;$("tRules").onclick=rulesSheet;
+/* ---------- state ---------- */
+let G=null,MODE=null,VIEW=-1,lastHuman=-1,coverFor=-1,botT=null,timerT=null,decStart=0,decKey="",SEL=[];
+const isHere=u=>{const t=NET.here&&NET.here[u];return !!t&&(t===true||Date.now()-t<75000)};
+const NET={on:false,gid:null,uid:null,db:null,cfg:null,v:0,ts:0,seats:{},here:{},tv:false};
+const botLvl=P=>P.bot===3?0:1;
+function botMove(g){const d=SPL.dec(g);return SPL.bot(SPL.clone(g),botLvl(g.P[d.who]))}
+/* ---------- local setup ---------- */
+let seats=LS.get("spl_seats",[{name:"You",bot:0},{name:"Lorenzo",bot:1}]);
+const BOTN=["Lorenzo","Isabella","Cosimo","Beatrice"];
+function drawSeats(){$("pList").innerHTML=seats.map((s,i)=>`<div class="prow"><span>${s.bot?"🤖":"🙂"}</span><input type="text" maxlength="14" value="${esc(s.name)}" data-i="${i}"><button data-tog="${i}">${s.bot===3?"Computer · easy":s.bot?"Computer · sharp":"Person"}</button><button data-del="${i}">✕</button></div>`).join("");
+ $("pList").querySelectorAll("input").forEach(e=>e.oninput=()=>{seats[e.dataset.i].name=e.value});
+ $("pList").querySelectorAll("[data-tog]").forEach(e=>e.onclick=()=>{const s=seats[e.dataset.tog];s.bot=s.bot===0?1:s.bot===1?3:0;drawSeats()});
+ $("pList").querySelectorAll("[data-del]").forEach(e=>e.onclick=()=>{if(seats.length>2){seats.splice(+e.dataset.del,1);drawSeats()}});
+ $("addH").disabled=$("addB").disabled=seats.length>=4;$("optBox").innerHTML=optsHTML("l_");wireOpts($("optBox"))}
+$("addH").onclick=()=>{seats.push({name:"Player "+(seats.length+1),bot:0});drawSeats()};
+$("addB").onclick=()=>{seats.push({name:BOTN.find(n=>!seats.some(s=>s.name===n))||"Bot",bot:1});drawSeats()};
+$("mLocal").onclick=()=>{drawSeats();show("setup")};$("backMenu1").onclick=()=>show("menu");
+$("startLocal").onclick=()=>{seats.forEach((s,i)=>{if(!s.name.trim())s.name=(s.bot?"Bot ":"Player ")+(i+1)});LS.set("spl_seats",seats);
+ G=SPL.newGame({players:seats.map(s=>({name:s.name.trim(),bot:s.bot})),opts:GO,seed:(Math.random()*2**31)|0});MODE="local";lastHuman=-1;PREV=null;saveLocal();show("game");render()};
+function saveLocal(){if(MODE==="local")LS.set("spl_local",G)}
+if(LS.get("spl_local",null)&&LS.get("spl_local",{}).ph!=="over")$("mResume").classList.remove("hidden");
+$("mResume").onclick=()=>{G=LS.get("spl_local",null);if(!G)return;MODE="local";lastHuman=-1;PREV=null;show("game");render()};
+$("tSnd").onclick=()=>{S.sound=!S.sound;saveS();$("tSnd").textContent=S.sound?"🔊":"🔇"};
+$("tMenu").onclick=()=>{const hostAuto=(MODE==="online"||MODE==="tv")&&NET.isHost&&G?G.P.map((P,i)=>(!P.bot||P.bot===2)&&i!==NET.me?`<button class="btn sec" data-auto="${i}" data-on="${P.bot===2?0:1}">${P.bot===2?"🙋 Give "+esc(P.name)+" their seat back":"🤖 Computer plays for "+esc(P.name)}${isHere(P.id)?"":" (away)"}</button>`:"").join(""):"";
+ sheet(`<h3>Menu</h3>${MODE==="online"||MODE==="tv"?`<button class="btn sec" id="xShare">📲 Share the game link</button>`:""}${hostAuto?`<h3>Host: absent players</h3><p class="small muted">If someone walks away, let the computer take their turns until they're back.</p>${hostAuto}`:""}<button class="btn sec" id="xSet">⚙️ Extras</button>${MODE==="local"?'<button class="btn sec" id="xNew">🔄 New game</button>':""}<button class="btn sec" id="xQuit">🏠 Main menu</button>`);
+ $("sheetIn").querySelectorAll("[data-auto]").forEach(b=>b.onclick=()=>{setAuto(+b.dataset.auto,+b.dataset.on);closeSheet()});
+ if($("xShare"))$("xShare").onclick=()=>shareLink("Come play Splendor!");
+ $("xSet").onclick=extrasSheet;if($("xNew"))$("xNew").onclick=()=>{closeSheet();drawSeats();show("setup")};
+ $("xQuit").onclick=()=>{closeSheet();leaveGame()}};
+function leaveGame(){clearTimeout(botT);clearTimeout(timerT);if(NET.on)netStop();MODE=null;G=null;document.title="Splendor";
+ if(LS.get("spl_local",null)&&LS.get("spl_local",{}).ph!=="over")$("mResume").classList.remove("hidden");show("menu")}
+/* ---------- render ---------- */
+function humans(){return G.P.map((P,i)=>P.bot?-1:i).filter(i=>i>=0)}
+function viewerFor(d){if(MODE==="online")return NET.me;if(MODE==="tv")return -1;const hs=humans();if(hs.length===1)return hs[0];if(hs.length===0)return -1;if(d.who>=0&&!G.P[d.who].bot)return d.who;return lastHuman}
+let PREV=null;
+function render(){if(!G)return;const g=G,d=SPL.dec(g);
+ if(MODE==="local"){const hs=humans();if(hs.length>1&&d.who>=0&&!g.P[d.who].bot&&d.who!==lastHuman){coverFor=d.who;$("coverName").textContent="Pass to "+g.P[d.who].name;$("cover").classList.remove("hidden")}else if(coverFor<0)$("cover").classList.add("hidden")}
+ VIEW=!$("cover").classList.contains("hidden")?-1:viewerFor(d);const v=VIEW;
+ const key=g.turn+"|"+g.ph+"|"+d.who+"|"+(NET.v||g.log.length);if(key!==decKey){decKey=key;decStart=Date.now();SEL=[]}
+ const rects=S.anim&&PREV&&!FAST?snapRects():null;
+ $("tInfo").innerHTML=`Round ${g.round} · to ${g.o.target}${g.o.cities?" · 🏰":""}`+(MODE==="online"?' <span class="online">🌐</span>':"");$("tSnd").textContent=S.sound?"🔊":"🔇";
+ renderNobles(g,v);renderMarket(g,v,d);renderSupply(g,v,d);renderPanel(g,d,v);renderMe(g,v,d);renderOpps(g,v,d);renderLog(g,v);
+ if(rects)animate(PREV,g,rects);sounds(PREV,g);PREV=SPL.clone(g);
+ schedule(g,d)}
+function renderNobles(g,v){let h="";const b=v>=0?SPL.bonus(g,v):null;
+ if(g.o.cities)h=g.cities.map(i=>cityHTML(i)).join("")+g.P.filter(P=>P.city!=null).map(P=>cityHTML(P.city," taken")).join("");
+ else h=g.nobles.map(i=>{let cls="";if(b&&S.helper){const r=SPL.NOBLES[i];const left=Object.keys(r).reduce((s,c)=>s+Math.max(0,r[c]-b[c]),0);if(left<=2)cls=" close"}return nobleHTML(i,cls)}).join("");
+ setH($("nobles"),h||'<span class="small muted">All nobles have found their patrons.</span>')}
+function renderMarket(g,v,d){let h="";const mine=d.who===v&&v>=0&&d.kind==="play";
+ for(const l of [3,2,1]){h+=`<div class="mkt"><div class="deck l${l}${g.decks[l].length?"":" empty"}" data-deck="${l}"><div class="dots">${"●".repeat(l)}</div><div class="cnt">${g.decks[l].length}</div></div>`;
+  g.mkt[l].forEach((ci,k)=>{if(ci==null){h+=`<div class="slot"></div>`;return}let cls="",ex="";
+   if(v>=0&&S.helper){const nd=SPL.need(g,v,ci);if(nd.ok)cls=" can";else{const sb=SPL.shortBy(g,v,ci);ex=`<span class="need">−${sb.tot}</span>`}}
+   h+=cardHTML(g,ci,ex,cls).replace('data-ci=','data-l="'+l+'" data-k="'+k+'" data-ci=')});h+=`</div>`}
+ if(setH($("market"),h)){$("market").querySelectorAll("[data-ci]").forEach(e=>e.onclick=()=>cardSheet(+e.dataset.ci,"m",+e.dataset.l,+e.dataset.k));$("market").querySelectorAll("[data-deck]").forEach(e=>e.onclick=()=>deckSheet(+e.dataset.deck))}}
+function renderSupply(g,v,d){const mine=d.who===v&&v>=0&&d.kind==="play";
+ const h=ALL.split("").map(c=>{const sel=SEL.filter(x=>x===c).length;const can=mine&&c!=="Y"&&g.supply[c]>0;return `<div class="chip c-${c}${sel?" sel":""}${!g.supply[c]?" dim":""}" data-sup="${c}">${gem(c)}<span class="n">${g.supply[c]-sel}</span></div>`}).join("");
+ if(setH($("supply"),h))$("supply").querySelectorAll("[data-sup]").forEach(e=>e.onclick=()=>tapGem(e.dataset.sup))}
+function purse(g,p){const P=g.P[p],b=SPL.bonus(g,p);return `<div class="purse">${ALL.split("").map(c=>`<div class="pc">${c==="Y"?`<div class="bon" style="background:none;box-shadow:none"></div>`:`<div class="bon c-${c}${b[c]?"":" z"}">${b[c]}</div>`}<div class="tk${P.tok[c]?"":" z"}">${gem(c)}${P.tok[c]}</div></div>`).join("")}</div>`}
+function renderMe(g,v,d){if(v<0){setH($("meBox"),"");return}const P=g.P[v];const turn=d.who===v;
+ const res=P.res.map((r,k)=>cardHTML(g,r.c,"","").replace('data-ci=','data-rk="'+k+'" data-ci=')).join("");
+ const nob=P.nobles.map(i=>nobleHTML(i)).join("")+(P.city!=null?cityHTML(P.city):"");
+ const h=`<div class="me${turn?" turn":""}" data-pl="${v}"><div class="hd"><span class="nm">${esc(P.name)}${P.name==="You"?"":" (you)"}</span><span class="small muted">· ${P.cards.length} cards · ${SPL.ntok(P)}/10 gems</span><span class="pts">${SPL.points(g,v)}<small> pts</small></span></div>
+  ${purse(g,v)}${res||nob?`<div class="resrow">${res}${res?'<span class="small muted" style="align-self:center">reserved</span>':""}<span class="grow"></span>${nob?`<div class="nobles" style="margin:0">${nob}</div>`:""}</div>`:""}</div>`;
+ if(setH($("meBox"),h))$("meBox").querySelectorAll("[data-rk]").forEach(e=>e.onclick=()=>cardSheet(+e.dataset.ci,"r",+e.dataset.rk))}
+function renderOpps(g,v,d){const h=g.P.map((P,p)=>{if(p===v)return"";const b=SPL.bonus(g,p);const here=(MODE==="online"||MODE==="tv")&&!P.bot?`<span class="dot${isHere(P.id)?"":" off"}"></span>`:"";
+  const turn=d.who===p;return `<div class="op${turn?" turn":""}" data-pl="${p}" data-op="${p}"><div class="hd">${here}<span class="nm">${esc(P.name)}${P.bot===2?" 🤖 (auto)":P.bot?" 🤖":""}</span>${p===g.first?'<span class="small muted">· 1st</span>':""}${turn?'<span class="small" style="color:var(--gold)">· thinking…</span>':""}<span class="pts">${SPL.points(g,p)}<small> pts</small></span></div>
+  <div class="mini">${COL.split("").map(c=>`<span>${gem(c)}<b>${b[c]}</b>${P.tok[c]?`<span class="muted">+${P.tok[c]}</span>`:""}</span>`).join("")}${P.tok.Y?`<span>${gem("Y")}${P.tok.Y}</span>`:""}<span>📜 ${P.res.length}</span>${P.nobles.length?`<span>👑 ${P.nobles.length}</span>`:""}${P.city!=null?"<span>🏰</span>":""}</div></div>`}).join("");
+ if(setH($("opps"),h))$("opps").querySelectorAll("[data-op]").forEach(e=>e.onclick=()=>oppSheet(+e.dataset.op))}
+function oppSheet(p){const g=G,P=g.P[p];const res=P.res.map(r=>r.h&&!g.o.openRes&&p!==VIEW&&g.ph!=="over"?backHTML(SPL.CD[r.c].l,true):cardHTML(g,r.c)).join("");
+ sheet(`<h3>${esc(P.name)} · ${SPL.points(g,p)} pts</h3>${purse(g,p)}<h3>Reserved</h3><div class="row" style="gap:6px">${res?res.replace(/class="(sc|deck)/g,'style="width:80px" class="$1'):'<span class="muted small">None</span>'}</div>
+ ${P.nobles.length||P.city!=null?`<h3>Patrons</h3><div class="nobles" style="justify-content:flex-start">${P.nobles.map(i=>nobleHTML(i)).join("")}${P.city!=null?cityHTML(P.city):""}</div>`:""}
+ <h3>Cards (${P.cards.length})</h3><div class="row" style="gap:4px">${P.cards.map(ci=>`<div style="width:46px">${cardHTML(g,ci)}</div>`).join("")||'<span class="muted small">None yet</span>'}</div>`)}
+const YOUV={takes:"take",buys:"buy",reserves:"reserve",returns:"return",reaches:"reach",claims:"claim",passes:"pass",wins:"win",goes:"go","can't":"can't"};
+const youFix=t=>t.replace(/(^|[.!] )You (\w+)/g,(m,a,w)=>a+"You "+(YOUV[w]||w)).replace(/You goes first/,"You go first");
+function renderLog(g,v){const L=g.log.slice(-(renderLog.all?200:7));if(setH($("log"),L.map(l=>`<div>${esc(youFix(l.t))}</div>`).join("")))$("log").scrollTop=1e6}
+$("logMore").onclick=()=>{renderLog.all=!renderLog.all;$("logMore").textContent=renderLog.all?"Less":"More";render()};
+/* ---------- action panel ---------- */
+const KIND_TXT={play:"is thinking",disc:"is returning gems",noble:"is choosing a noble",city:"is choosing a city"};
+function renderPanel(g,d,v){netBanner(g);let h="";
+ if(g.ph==="over"){h=overHTML(g);if(setH($("panel"),h))wireOver();return}
+ const mine=d.who===v&&v>=0;
+ if(!mine){const P=g.P[d.who];h=`<div class="panel"><h3>⏳ ${esc(P.name)}${P.bot?" 🤖":""} ${KIND_TXT[d.kind]||"is deciding"}…</h3>`;
+  if(MODE==="online"&&!P.bot)h+=`<button class="btn sm sec" id="nudge">📲 Nudge ${esc(P.name)}</button>`;
+  h+=`<div id="tmr"></div></div>`;if(setH($("panel"),h)&&$("nudge"))$("nudge").onclick=()=>nudge(P.name);updTimer(g,d);return}
+ h=`<div class="panel">`;
+ if(d.kind==="play"){const t=selId(g);h+=`<h3>Your turn</h3>`;
+  if(!SEL.length)h+=`<div class="help">Tap gems to take · tap a card to buy or reserve${g.P[v].res.length?" · tap your reserved cards to buy them":""}.</div>`;
+  else h+=`<div class="tray">${SEL.map(c=>gem(c)).join("")}<span class="grow"></span><button class="opt" id="clrSel">Clear</button><button class="btn sm" id="takeSel" ${t?"":"disabled"}>Take</button></div><div class="help">${t?"Ready to take.":selHint(g)}</div>`}
+ else if(d.kind==="disc"){h+=`<h3>Too many gems</h3><div class="help">You can hold 10. Return ${d.n} — tap a gem below.</div><div class="opts">${d.opts.map(o=>`<button class="opt" data-o="${o.id}">${gem(o.c)} Return</button>`).join("")}</div>`}
+ else if(d.kind==="noble"){h+=`<h3>👑 Two nobles want to visit!</h3><div class="help">Pick one (the other may come later).</div><div class="nobles">${d.opts.map(o=>`<div data-o="${o.id}">${nobleHTML(o.i)}<div class="small" style="text-align:center">${esc(SPL.NOBLE_NAMES[o.i])}</div></div>`).join("")}</div>`}
+ else if(d.kind==="city"){h+=`<h3>🏰 Claim a city</h3><div class="nobles">${d.opts.map(o=>`<div data-o="${o.id}">${cityHTML(o.i)}</div>`).join("")}</div>`}
+ h+=`<div id="tmr"></div></div>`;
+ if(setH($("panel"),h)){$("panel").querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>choose(b.dataset.o));
+  if($("clrSel"))$("clrSel").onclick=()=>{SEL=[];render()};if($("takeSel"))$("takeSel").onclick=()=>{const id=selId(G);if(id){SEL=[];choose(id)}}}
+ updTimer(g,d)}
+function selId(g){if(!SEL.length)return null;const d=SPL.dec(g);let id;if(SEL.length===2&&SEL[0]===SEL[1])id="t2:"+SEL[0];else id="t:"+COL.split("").filter(c=>SEL.includes(c)).join("");return d.opts.some(o=>o.id===id)?id:null}
+function selHint(g){const avail=COL.split("").filter(c=>g.supply[c]>0).length;if(SEL.length===1)return avail<2?"":"Pick two more different gems — or the same one again for a pair (pile needs 4+).";if(SEL.length===2&&SEL[0]!==SEL[1])return avail>2?"Pick one more different gem.":"";return ""}
+function tapGem(c){const g=G,d=SPL.dec(g);if(d.who!==VIEW||d.kind!=="play"||c==="Y"){if(c==="Y"&&d.who===VIEW)tip("Gold only comes from reserving a card.");return}
+ SFX.tap();const n=SEL.filter(x=>x===c).length;
+ if(n){if(SEL.length===1&&g.supply[c]>=4){SEL.push(c)}else{SEL.splice(SEL.indexOf(c),1)}}
+ else{if(SEL.length===2&&SEL[0]===SEL[1])SEL=[c];else if(SEL.length<3&&g.supply[c]>0)SEL.push(c)}
+ render()}
+function cardSheet(ci,where,a,b){const g=G,d=SPL.dec(g),v=VIEW,C=SPL.CD[ci];const mine=d.who===v&&v>=0&&d.kind==="play";
+ let ids={buy:null,res:null};if(mine){if(where==="m"){ids.buy=d.opts.find(o=>o.id==="b:"+a+":"+b);ids.res=d.opts.find(o=>o.id==="r:"+a+":"+b)}else ids.buy=d.opts.find(o=>o.id==="bh:"+a)}
+ let info="";if(v>=0){const nd=SPL.need(g,v,ci);if(nd.ok){const pay=ALL.split("").filter(k=>nd.pay[k]).map(k=>gem(k)+"×"+nd.pay[k]).join(" ");info=pay?"You'd pay: "+pay:"Free with your cards' discounts!"}else{const sb=SPL.shortBy(g,v,ci);info="Short by "+sb.tot+": "+Object.keys(sb.s).map(k=>gem(k)+"×"+sb.s[k]).join(" ")+(g.P[v].tok.Y?" (after using your gold)":"")}}
+ sheet(`<div class="bigcard">${cardHTML(g,ci)}</div><p style="text-align:center">Level ${C.l} · gives ${gem(C.b)} ${SPL.GEM[C.b].n}${C.p?" · <b>"+C.p+" points</b>":""}</p><p class="small" style="text-align:center">${info}</p>
+ ${mine?`${ids.buy?`<button class="btn" id="xBuy">💰 Buy it</button>`:""}${ids.res?`<button class="btn sec" id="xRes">📜 Reserve it${g.supply.Y?" + take a gold":""}</button>`:""}${!ids.buy&&!ids.res&&where==="m"?'<p class="muted small" style="text-align:center">You already hold 3 reserved cards.</p>':""}`:'<p class="muted small" style="text-align:center">Not your turn.</p>'}`);
+ if($("xBuy"))$("xBuy").onclick=()=>{closeSheet();choose(ids.buy.id)};if($("xRes"))$("xRes").onclick=()=>{closeSheet();choose(ids.res.id)}}
+function deckSheet(l){const g=G,d=SPL.dec(g);const o=d.who===VIEW&&d.kind==="play"&&d.opts.find(x=>x.id==="rd:"+l);
+ sheet(`<div class="bigcard">${backHTML(l)}</div><p style="text-align:center">Level ${l} deck · ${g.decks[l].length} cards left</p>${o?`<button class="btn" id="xRd">📜 Reserve the top card blind${g.supply.Y?" + take a gold":""}</button>`:""}`);if($("xRd"))$("xRd").onclick=()=>{closeSheet();choose("rd:"+l)}}
+/* ---------- timer ---------- */
+function timerOn(){return MODE==="online"||MODE==="tv"?(NET.cfg&&NET.cfg.timer>0):S.timer}
+function timerLen(){return MODE==="online"||MODE==="tv"?NET.cfg.timer:S.timerSec}
+function deadline(){return (MODE==="online"||MODE==="tv"?NET.ts:decStart||Date.now())+timerLen()*1000}
+function updTimer(g,d){const e=$("tmr");if(!e)return;if(!timerOn()||d.who<0||G.P[d.who].bot||g.ph==="over"){e.innerHTML="";return}const left=deadline()-Date.now();const pct=Math.max(0,Math.min(100,left/(timerLen()*1000)*100));
+ e.innerHTML=`<div class="timer"><i style="width:${pct}%"></i></div><div class="small muted">⏱ ${fmtT(Math.max(0,left))} left</div>`}
+/* ---------- moves ---------- */
+function choose(id){if(MODE==="online"){if(NET.pending)return;NET.pending=true;$("panel").style.opacity=".55";netMove(id,NET.me).finally(()=>{NET.pending=false;$("panel").style.opacity=""});return}
+ const d=SPL.dec(G);if(d.who<0)return;if(!SPL.act(G,id)){SFX.bad();return}afterMove(d)}
+function afterMove(d){if(MODE==="local"){const nd=SPL.dec(G);if(d.who>=0&&!G.P[d.who].bot)lastHuman=d.who;if(nd.who>=0&&!G.P[nd.who].bot&&nd.who!==d.who&&humans().length>1)lastHuman=-1;saveLocal()}render()}
+$("coverGo").onclick=()=>{const d=SPL.dec(G);lastHuman=d.who;coverFor=-1;$("cover").classList.add("hidden");render()};
+function schedule(g,d){clearTimeout(botT);clearTimeout(timerT);if(g.ph==="over"||d.who<0)return;
+ if(MODE==="local"){if(g.P[d.who].bot){botT=setTimeout(()=>{if(G!==g)return;const dd=SPL.dec(G);if(dd.who!==d.who)return;const id=botMove(G);SPL.act(G,id);afterMove(dd)},FAST?5:(d.kind==="play"?900:500)+Math.random()*400);return}
+  if(S.timer){const ms=deadline()-Date.now();if(ms<=0){timerT=setTimeout(()=>{if(G!==g)return;const dd=SPL.dec(G);if(dd.who!==d.who)return;tip("⏱ Time's up — the computer played for "+esc(G.P[d.who].name));SPL.act(G,botMove(G));afterMove(dd)},50)}else timerT=setTimeout(()=>{updTimer(G,SPL.dec(G));schedule(G,SPL.dec(G))},Math.min(ms,1000))}return}
+ if(MODE==="online"||MODE==="tv")netSchedule(g,d)}
+/* ---------- animations & sounds ---------- */
+function snapRects(){const r={sup:{},card:{},pl:{},noble:{}};document.querySelectorAll("[data-sup]").forEach(e=>r.sup[e.dataset.sup]=e.getBoundingClientRect());
+ document.querySelectorAll("#market [data-ci]").forEach(e=>r.card[e.dataset.ci]=e.getBoundingClientRect());document.querySelectorAll("#market [data-deck]").forEach(e=>r.card["d"+e.dataset.deck]=e.getBoundingClientRect());
+ document.querySelectorAll("[data-pl]").forEach(e=>r.pl[e.dataset.pl]=e.getBoundingClientRect());document.querySelectorAll("#nobles [data-noble]").forEach(e=>r.noble[e.dataset.noble]=e.getBoundingClientRect());return r}
+function flyEl(html,from,to,delay,w){if(!from||!to)return;const el=document.createElement("div");el.className="fly";el.innerHTML=html;const W=w||from.width;el.style.width=W+"px";el.style.left=from.left+"px";el.style.top=from.top+"px";document.body.appendChild(el);
+ const tx=to.left+to.width/2-from.left-W/2,ty=to.top+Math.min(40,to.height/2)-from.top-(from.height/2);
+ setTimeout(()=>{el.style.transform=`translate(${tx}px,${ty}px) scale(.55)`;el.style.opacity=".2"},20+(delay||0));setTimeout(()=>el.remove(),650+(delay||0))}
+function animate(a,b,R){try{const p=a.cur;const P0=a.P[p],P1=b.P[p];if(!P0||!P1)return;const tgt=R.pl[p];let k=0;
+ for(const c of ALL){const dt=P1.tok[c]-P0.tok[c];if(dt>0)for(let i=0;i<Math.min(dt,3);i++)flyEl(`<div class="chip c-${c}" style="width:40px;height:40px">${gem(c)}</div>`,R.sup[c],tgt,(k++)*70,40);
+  if(dt<0)for(let i=0;i<Math.min(-dt,3);i++){const sup=document.querySelector(`[data-sup="${c}"]`);flyEl(`<div class="chip c-${c}" style="width:40px;height:40px">${gem(c)}</div>`,tgt,sup&&sup.getBoundingClientRect(),(k++)*60,40)}}
+ const newC=P1.cards.filter(x=>!P0.cards.includes(x)).concat(P1.res.map(r=>r.c).filter(x=>!P0.res.some(r=>r.c===x)));
+ newC.forEach(ci=>{const from=R.card[ci]||R.card["d"+SPL.CD[ci].l]||null;if(from)flyEl(cardHTML(b,ci),from,tgt,0)});
+ P1.nobles.filter(i=>!P0.nobles.includes(i)).forEach(i=>flyEl(nobleHTML(i),R.noble[i],tgt,250,62))}catch(e){}}
+function sounds(a,b){if(!a||!b||a===b)return;try{const p=a.cur,P0=a.P[p],P1=b.P[p];if(!P0||!P1)return;const got=ALL.split("").reduce((s,c)=>s+Math.max(0,P1.tok[c]-P0.tok[c]),0);
+ if(P1.nobles.length>P0.nobles.length||(P1.city!=null&&P0.city==null))SFX.noble();else if(P1.cards.length>P0.cards.length)SFX.card();else if(P1.res.length>P0.res.length)SFX.card();else if(got)SFX.clink(got);
+ if(b.ph==="over"&&a.ph!=="over")setTimeout(()=>SFX.win(),400)}catch(e){}}
+/* ---------- game over ---------- */
+function raceChart(g){const H=g.hist,n=g.P.length,W=320,Ht=150,max=Math.max(g.o.target,...H.flat());const xs=i=>10+i*(W-20)/Math.max(1,H.length-1),ys=v=>Ht-12-v*(Ht-24)/max;
+ const cols=["#e8c46a","#5bb0ff","#5be38c","#ff6b81"];let s=`<svg viewBox="0 0 ${W} ${Ht}" style="width:100%;height:auto;background:rgba(0,0,0,.2);border-radius:12px"><line x1="10" x2="${W-10}" y1="${ys(g.o.target)}" y2="${ys(g.o.target)}" stroke="#e8c46a" stroke-dasharray="4 4" opacity=".5"/><text x="${W-12}" y="${ys(g.o.target)-3}" fill="#e8c46a" font-size="10" text-anchor="end">${g.o.target}</text>`;
+ for(let p=0;p<n;p++){s+=`<polyline fill="none" stroke="${cols[p]}" stroke-width="2.5" stroke-linejoin="round" points="${H.map((r,i)=>xs(i)+","+ys(r[p])).join(" ")}"/>`}
+ s+=`</svg><div class="row small" style="justify-content:center;margin-top:4px">${g.P.map((P,p)=>`<span style="color:${cols[p]}">● ${esc(P.name)}</span>`).join("")}</div>`;return s}
+function overHTML(g){const sc=g.final||SPL.score(g),w=sc.order[0];
+ let h=`<div class="panel" style="text-align:center"><div class="crest">${gem("Y")}${gem("Y")}${gem("Y")}</div><h3 style="font-size:26px">${sc.tied.length>1?"A shared victory!":g.P[w].name==="You"?"You win!":esc(g.P[w].name)+" wins!"}</h3></div><div class="card"><table class="st"><tr><th>Merchant</th><th>Cards</th><th>Nobles</th><th>Points</th></tr>`;
+ sc.order.forEach((p,k)=>{const r=sc.rows[p];h+=`<tr class="${k===0?"win":""}"><td>${k+1}. ${esc(r.name)}${r.city!=null?" 🏰":""}</td><td>${r.cards}</td><td>${r.nobles||"–"}</td><td><b>${r.pts}</b></td></tr>`});
+ h+=`</table><p class="small muted">${g.o.cities?"City holders rank first. ":""}Ties go to the fewest development cards.</p></div>`;
+ if(S.recap){h+=`<div class="card"><h3>📈 The race</h3>${raceChart(g)}<table class="st" style="margin-top:8px"><tr><th></th>${g.P.map(P=>`<th>${esc(P.name)}</th>`).join("")}</tr>
+  <tr><td>Gems taken</td>${g.stats.map(s=>`<td>${s.taken}</td>`).join("")}</tr><tr><td>Gold used</td>${g.stats.map(s=>`<td>${s.gold}</td>`).join("")}</tr>
+  <tr><td>Reserves</td>${g.stats.map(s=>`<td>${s.res}</td>`).join("")}</tr><tr><td>Cards L1 / L2 / L3</td>${g.stats.map(s=>`<td>${s.buy[1]}/${s.buy[2]}/${s.buy[3]}</td>`).join("")}</tr></table></div>`}
+ if(MODE==="local")h+=`<button class="btn" id="again">🔄 Rematch</button>`;else if((MODE==="online"||MODE==="tv")&&NET.isHost)h+=`<button class="btn" id="again">🔄 Rematch (same seats)</button>`;
+ h+=`<button class="btn sec" id="toMenu">Main menu</button>`;return h}
+function wireOver(){if($("again"))$("again").onclick=()=>{if(MODE==="local"){G=SPL.newGame({players:G.P.map(P=>({name:P.name,bot:P.bot})),opts:G.o,seed:(Math.random()*2**31)|0});lastHuman=-1;PREV=null;saveLocal();render()}else netRematch()};$("toMenu").onclick=leaveGame}
+function netBanner(g){if(MODE!=="online"&&MODE!=="tv"){setH($("gBanner"),"");return}let h="";
+ if(MODE==="online"&&NET.me<0&&g.ph!=="over"){const free=g.P.map((P,i)=>({P,i})).filter(x=>!x.P.bot||x.P.bot===2).filter(x=>!isHere(x.P.id));
+  h+=`<div class="banner">👀 You're watching this game.${free.length?" If you're one of these players on a different phone or browser, tap your name to take your seat back:":""}<div class="row" style="margin-top:6px">${free.map(x=>`<button class="btn sm" data-claim="${x.i}">I'm ${esc(x.P.name)}</button>`).join("")}</div></div>`}
+ if(MODE==="online"&&NET.me>=0&&g.P[NET.me].bot===2)h+=`<div class="banner">🤖 The computer is playing your seat. <button class="btn sm" data-back="1">I'm back — let me play</button></div>`;
+if(!setH($("gBanner"),h))return;
+ $("gBanner").querySelectorAll("[data-claim]").forEach(b=>b.onclick=()=>claimSeat(+b.dataset.claim));
+ $("gBanner").querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>setAuto(NET.me,0))}
+async function stEdit(fn){const r=ref("g/"+NET.gid+"/st");return txn(r,cur=>{if(!cur)return;const g=JSON.parse(cur.s);if(fn(g)===false)return;return{v:cur.v+1,ts:cur.ts,s:JSON.stringify(g)}})}
+function claimSeat(i){const n=G.P[i].name;sheet(`<h3>Take ${esc(n)}'s seat?</h3><p>Only do this if you are ${esc(n)} on a new phone or browser. Your hand and characters will show here.</p><button class="btn" id="xClaim">Yes, I'm ${esc(n)}</button>`);$("xClaim").onclick=()=>{$("sheet").classList.add("hidden");doClaim(i,n)}}
+async function doClaim(i,n){const old=G.P[i].id;await stEdit(g=>{const P=g.P[i];if(!P||(P.bot&&P.bot!==2))return false;P.id=NET.uid;if(P.bot===2)P.bot=0});
+ if(old&&NET.cfg&&NET.cfg.host===old){await ref("g/"+NET.gid+"/cfg/host").set(NET.uid);ref("lobby/"+NET.gid+"/host").set(NET.uid)}if(old)ref("g/"+NET.gid+"/seats/"+old).remove();await ref("g/"+NET.gid+"/seats/"+NET.uid).set({name:n,t:Date.now()});tip("Welcome back, "+esc(n)+"!")}
+async function setAuto(i,on){await stEdit(g=>{const P=g.P[i];if(!P||(P.bot&&P.bot!==2))return false;P.bot=on?2:0})}
+
+/* ================= ONLINE ================= */
+const FBV="10.12.2",FBJS=["app","auth","database"].map(x=>`https://www.gstatic.com/firebasejs/${FBV}/firebase-${x}-compat.js`);
+const CFG={apiKey:"AIzaSyDnpQSau4WYf-v8MO2MwZxY0MtEkaqe0-s",authDomain:"nb-game-night.firebaseapp.com",databaseURL:"https://nb-game-night-default-rtdb.firebaseio.com",projectId:"nb-game-night",storageBucket:"nb-game-night.firebasestorage.app",messagingSenderId:"945812072823",appId:"1:945812072823:web:cbd8adb267291cbc9a9972"};
+function loadS(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error("load"));document.head.appendChild(s)})}
+let fbP=null;
+function fb(){if(!fbP)fbP=(async()=>{const mock=QS.get("fbmock");if(mock)await loadS(mock);else for(const s of FBJS)await loadS(s);
+ const fz=window.firebase;if(!fz.apps.length)fz.initializeApp(CFG);const auth=fz.auth();if(!auth.currentUser)await auth.signInAnonymously();NET.uid=auth.currentUser.uid;NET.db=fz.database();return NET.db})().catch(e=>{fbP=null;throw e});return fbP}
+const ref=p=>NET.db.ref("online/splendor/"+p);
+function gidNew(){const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<6;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
+function gameURL(gid){return location.origin+location.pathname+"?g="+gid+(QS.get("fbmock")?"&fbmock="+encodeURIComponent(QS.get("fbmock")):"")}
+async function txn(r,fn){if(r.transaction){const res=await r.transaction(fn);return res&&res.committed}return false}
+function myName(){return ($("myName").value||LS.get("cit_name","")).trim()}
+/* lobby */
+let lobOff=null;
+async function openLobby(){show("lobby");$("myName").value=LS.get("cit_name","");$("gMax").innerHTML=[2,3,4].map(n=>`<option ${n===4?"selected":""}>${n}</option>`).join("");
+ $("gOptBox").innerHTML=optsHTML("o_");wireOpts($("gOptBox"));
+ $("nameCard").classList.toggle("hidden",NET.tv);$("lobSub").textContent=NET.tv?"This TV hosts the table — players join from their phones":"Create a game and share the link";
+ try{await fb()}catch(e){$("lobList").innerHTML=`<p class="muted">Online play needs the Game Night website (it can't connect from here). <a style="color:var(--gold)" href="https://amartin1983.github.io/citadels/">Open it there ›</a></p>`;return}
+ const L=ref("lobby");const cb=s=>drawLobby(s.val()||{});L.on("value",cb);lobOff=()=>L.off("value",cb)}
+function drawLobby(all){const now=Date.now();const list=Object.keys(all).map(k=>Object.assign({id:k},all[k])).filter(x=>x.status!=="over"&&now-(x.last||x.created||0)<(x.status==="playing"?14:2)*864e5).sort((a,b)=>b.created-a.created);
+ $("lobList").innerHTML=list.map(x=>{const mine=x.host===NET.uid;const seated=x.who&&x.who[NET.uid];return `<div class="lob"><div class="grow"><b>${esc(x.name)}</b><div class="small muted">${esc(x.hostName||"")} · ${x.n||0}/${x.max} seats · ${esc(optSummary(x.o||{}))} · ${x.status==="playing"?"in progress":"waiting"}</div></div>
+  <button class="btn sm" data-j="${x.id}">${seated||mine?"Open":NET.tv?"Show":x.status==="open"?"Join":"Watch / rejoin"}</button>${mine?`<button class="btn sm sec" data-del="${x.id}">✕</button>`:""}</div>`}).join("")||'<p class="muted">No games yet — create one!</p>';
+ $("lobList").querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{saveName();goRoom(b.dataset.j)});
+ $("lobList").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{ref("lobby/"+b.dataset.del).remove();ref("g/"+b.dataset.del).remove()})}
+function saveName(){const n=myName();if(n)LS.set("cit_name",n)}
+$("mOnline").onclick=()=>{NET.tv=false;document.body.classList.remove("tv");openLobby()};
+$("mTV").onclick=()=>{NET.tv=true;document.body.classList.add("tv");openLobby()};
+$("backMenu2").onclick=()=>{if(lobOff)lobOff();show("menu")};
+$("gCreate").onclick=async()=>{const nm=myName();if(!nm&&!NET.tv){tip("Type your name first");$("myName").focus();return}saveName();
+ await fb();const gid=gidNew(),max=+$("gMax").value,opts=Object.assign({},GO);
+ const cfg={name:$("gName").value.trim()||(NET.tv?"TV game":nm+"'s game"),host:NET.uid,max,opts,bots:$("gBots").checked?1:0,timer:+$("gTimer").value,created:Date.now(),tv:NET.tv?1:0};
+ await ref("g/"+gid+"/cfg").set(cfg);
+ if(!NET.tv)await ref("g/"+gid+"/seats/"+NET.uid).set({name:nm,t:Date.now()});
+ await ref("lobby/"+gid).set({name:cfg.name,host:NET.uid,hostName:NET.tv?"📺 TV":nm,created:cfg.created,status:"open",max,o:opts,n:NET.tv?0:1,who:NET.tv?{}:{[NET.uid]:1}});
+ goRoom(gid)};
+/* room + game sync */
+let offs=[];
+async function goRoom(gid){if(lobOff){lobOff();lobOff=null}await fb();netStop();NET.on=true;NET.gid=gid;NET.seats={};NET.cfg=null;NET.v=0;NET.me=-1;NET.here={};
+ history.replaceState(null,"","?g="+gid+(NET.tv?"&tv=1":"")+(QS.get("fbmock")?"&fbmock="+encodeURIComponent(QS.get("fbmock")):"")+(FAST?"&fast=1":""));
+ const on=(p,cb)=>{const r=ref("g/"+gid+"/"+p);r.on("value",cb);offs.push(()=>r.off("value",cb))};
+ on("cfg",s=>{NET.cfg=s.val();if(!NET.cfg){tip("That game was deleted.");leaveGame();return}NET.isHost=NET.cfg.host===NET.uid;if(G)render();else drawRoom()});
+ on("seats",s=>{NET.seats=s.val()||{};drawRoom()});
+ on("here",s=>{NET.here=s.val()||{};if(G)render();else drawRoom()});
+ on("st",s=>{const v=s.val();if(!v){if(G){G=null}show("room");drawRoom();return}onState(v)});
+ if(!NET.tv){const hr=ref("g/"+gid+"/here/"+NET.uid);hr.set(Date.now());try{hr.onDisconnect().remove()}catch(e){}NET.hb=setInterval(()=>hr.set(Date.now()),25000)}
+ show("room");drawRoom()}
+function netStop(){offs.forEach(f=>f());offs=[];clearInterval(NET.hb);if(NET.on&&NET.gid&&NET.uid&&!NET.tv){try{ref("g/"+NET.gid+"/here/"+NET.uid).remove()}catch(e){}}NET.on=false}
+function seatList(){return Object.keys(NET.seats).map(u=>Object.assign({uid:u},NET.seats[u])).sort((a,b)=>a.t-b.t)}
+function drawRoom(){if(!NET.cfg||G)return;const c=NET.cfg,ss=seatList(),seated=!!NET.seats[NET.uid],url=gameURL(NET.gid);
+ $("rmName").textContent=c.name;$("rmInfo").textContent=optSummary(c.opts||{})+(c.timer?" · ⏱ "+fmtT(c.timer*1000):"");
+ $("rmLink").textContent=url;drawQR($("rmQR"),url);
+ $("rmJoin").classList.toggle("hidden",seated||NET.tv||ss.length>=c.max);$("rmMyName").value=LS.get("cit_name","");
+ const bots=c.botN||0;
+ $("rmSeats").innerHTML=ss.map(s=>`<div class="seat"><span class="dot${isHere(s.uid)?"":" off"}"></span><b class="grow">${esc(s.name)}</b>${s.uid===c.host?"<span class='small muted'>host</span>":""}${s.uid===NET.uid?"<span class='small'>(you)</span>":""}${NET.isHost&&s.uid!==NET.uid?`<button class="btn sm sec" data-kick="${s.uid}">✕</button>`:""}</div>`).join("")+
+  Array.from({length:bots},(_,i)=>`<div class="seat">🤖 <b class="grow">${BOTN[i]} (computer)</b></div>`).join("");
+ const total=ss.length+bots;$("rmCount").textContent=total+"/"+c.max;
+ $("rmHostRow").classList.toggle("hidden",!NET.isHost);$("rmAddBot").disabled=total>=c.max;$("rmDelBot").disabled=!bots;
+ $("rmStart").classList.toggle("hidden",!NET.isHost);$("rmStart").disabled=(c.bots?Math.max(total,c.max):total)<2;
+ $("rmStart").textContent=c.bots&&total<c.max?`Start (fill ${c.max-total} with computers)`:"Start game";
+ $("rmSeats").querySelectorAll("[data-kick]").forEach(b=>b.onclick=async()=>{await ref("g/"+NET.gid+"/seats/"+b.dataset.kick).remove();ref("lobby/"+NET.gid+"/who/"+b.dataset.kick).remove();ref("lobby/"+NET.gid+"/n").set(Math.max(0,seatList().length-1))});
+ $("rmWait").textContent=NET.isHost?"Start whenever you're ready.":"Waiting for the host to start…"}
+$("rmAddBot").onclick=()=>ref("g/"+NET.gid+"/cfg/botN").set((NET.cfg.botN||0)+1);
+$("rmDelBot").onclick=()=>ref("g/"+NET.gid+"/cfg/botN").set(Math.max(0,(NET.cfg.botN||0)-1));
+$("rmJoinBtn").onclick=async()=>{const n=$("rmMyName").value.trim();if(!n){tip("Type your name");return}LS.set("cit_name",n);
+ if(seatList().length+(NET.cfg.botN||0)>=NET.cfg.max){tip("The game is full");return}
+ await ref("g/"+NET.gid+"/seats/"+NET.uid).set({name:n,t:Date.now()});await ref("lobby/"+NET.gid+"/who/"+NET.uid).set(1);await ref("lobby/"+NET.gid+"/n").set(seatList().length+1)};
+$("rmLeave").onclick=async()=>{if(NET.seats[NET.uid]&&!G){await ref("g/"+NET.gid+"/seats/"+NET.uid).remove();ref("lobby/"+NET.gid+"/who/"+NET.uid).remove();ref("lobby/"+NET.gid+"/n").set(Math.max(0,seatList().length-1))}leaveGame()};
+$("rmShare").onclick=()=>shareLink("Join my Splendor game!");$("rmCopy").onclick=()=>{try{navigator.clipboard.writeText(gameURL(NET.gid));tip("Link copied")}catch(e){}};
+function shareLink(text){const url=gameURL(NET.gid);if(navigator.share)navigator.share({title:"Splendor",text,url}).catch(()=>{});else{try{navigator.clipboard.writeText(text+" "+url);tip("Link copied")}catch(e){}}}
+function nudge(name){shareLink("💎 "+name+", it's your turn in Splendor!")}
+let qrLib=null;async function drawQR(el,url){if(el.dataset.u===url)return;el.dataset.u=url;try{if(!window.qrcode){if(!qrLib)qrLib=loadS("https://unpkg.com/qrcode-generator@1.4.4/qrcode.js");await qrLib}const q=qrcode(0,"M");q.addData(url);q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){el.innerHTML='<p class="small" style="color:#333">QR unavailable</p>'}}
+$("rmStart").onclick=async()=>{const c=NET.cfg,ss=seatList();let bots=c.botN||0;if(c.bots)bots=Math.max(bots,c.max-ss.length);if(ss.length+bots<2){tip("Need at least 2 players");return}
+ const players=ss.map(s=>({name:s.name,id:s.uid,bot:0})).concat(Array.from({length:bots},(_,i)=>({name:BOTN[i],bot:1})));
+ for(let i=players.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[players[i],players[j]]=[players[j],players[i]]}
+ const g=SPL.newGame({players,opts:c.opts,seed:(Math.random()*2**31)|0});
+ await ref("g/"+NET.gid+"/st").set({v:1,ts:Date.now(),s:JSON.stringify(g)});await ref("lobby/"+NET.gid+"/status").set("playing")};
+async function netRematch(){const g0=G;const players=g0.P.map(P=>({name:P.name,id:P.id,bot:P.bot}));const g=SPL.newGame({players,opts:g0.o,seed:(Math.random()*2**31)|0});
+ await ref("g/"+NET.gid+"/st").set({v:(NET.v||0)+1,ts:Date.now(),s:JSON.stringify(g)});await ref("lobby/"+NET.gid+"/status").set("playing")}
+let prevWho=-2,flashT=null;
+function onState(v){if(v.v<NET.v&&v.v!==1)return;const first=!G;NET.v=v.v;NET.ts=v.ts||Date.now();
+ try{G=JSON.parse(v.s)}catch(e){return}
+ MODE=NET.tv?"tv":"online";NET.me=G.P.findIndex(P=>P.id===NET.uid);
+ if($("game").classList.contains("hidden"))show("game");
+ const d=SPL.dec(G);
+ if(MODE==="online"&&d.who===NET.me&&NET.me>=0&&prevWho!==NET.me&&!first)yourTurn();
+ if(MODE==="online"&&d.who!==NET.me)stopFlash();
+ prevWho=d.who;
+ if(G.ph==="over")ref("lobby/"+NET.gid+"/status").set("over");
+ if(NET.isHost&&v.v%10===0)ref("lobby/"+NET.gid+"/last").set(Date.now());
+ $("tvQR").innerHTML=NET.tv?`<div class="card" style="text-align:center"><div class="small muted">Join from your phone</div><div class="qr" id="tvq"></div></div>`:"";if(NET.tv)drawQR($("tvq"),gameURL(NET.gid));
+ render()}
+function yourTurn(){SFX.turn();try{navigator.vibrate&&navigator.vibrate([120,80,120])}catch(e){}
+ stopFlash();let on=false;flashT=setInterval(()=>{document.title=(on=!on)?"🔔 Your turn!":"Splendor"},1000)}
+function stopFlash(){clearInterval(flashT);flashT=null;document.title="Splendor"}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){if(flashT)setTimeout(stopFlash,4000);if(G&&(MODE==="online"||MODE==="tv"))render()}});
+async function netMove(id,who){const r=ref("g/"+NET.gid+"/st"),expect=NET.v;let ok=false;
+ const done=await txn(r,cur=>{if(!cur||cur.v!==expect)return;const g=JSON.parse(cur.s);const d=SPL.dec(g);if(d.who!==who)return;if(!SPL.act(g,id))return;ok=true;return{v:cur.v+1,ts:Date.now(),s:JSON.stringify(g)}});
+ if(!done&&who===NET.me)tip("That move didn't go through — the table changed. Try again.");
+ }
+let netTimer=null;
+function netSchedule(g,d){clearTimeout(netTimer);if(d.who<0)return;const P=g.P[d.who];const v=NET.v;
+ const vis=document.visibilityState!=="hidden";const quick=(NET.isHost?500:1300)+Math.random()*500;
+ if(P.bot){const delay=FAST?20:(vis?quick:9000+Math.random()*4000);netTimer=setTimeout(()=>{if(NET.v!==v||!G)return;netMove(botMove(G),d.who)},delay);return}
+ if(NET.cfg.timer>0){const ms=deadline()-Date.now();
+  if(ms<=0){netTimer=setTimeout(()=>{if(NET.v!==v||!G)return;netMove(botMove(G),d.who)},d.who===NET.me?0:(vis?quick+800:10000));return}
+  netTimer=setTimeout(()=>render(),Math.min(ms,1000))}}
+/* ---------- boot ---------- */
+if(QS.get("g")){NET.tv=QS.has("tv");if(NET.tv)document.body.classList.add("tv");goRoom(QS.get("g").toUpperCase()).catch(()=>{tip("Couldn't connect");show("menu")})}
+else if(QS.has("tv")){NET.tv=true;document.body.classList.add("tv");openLobby()}
+window.__spl={get G(){return G},SPL,choose,get NET(){return NET},get MODE(){return MODE}};
+
+</script>
+</body></html>
