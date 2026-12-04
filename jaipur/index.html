@@ -88,8 +88,8 @@ table.st{width:100%;border-collapse:collapse;font-size:13.5px}table.st th,table.
 .rp{position:relative}.rp .bd{position:absolute;left:50%;top:-9px;transform:translateX(-50%);font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px;white-space:nowrap;z-index:2;box-shadow:0 1px 0 rgba(0,0,0,.4)}
 .rp .bd.gave{background:var(--teal);color:#04211f}.rp .bd.new{background:var(--gold);color:#2b1405}
 .rpcap{display:flex;align-items:center;gap:8px;margin:6px 0 2px;background:rgba(0,0,0,.4);border:1.5px solid var(--gold);border-radius:12px;padding:8px 10px;font-size:14px;cursor:pointer;animation:rpin .25s ease-out}
-.rpcap b{color:var(--gold)}.rpcap .mini{display:inline-flex;flex:none}.rpcap .mini .jc{width:24px;margin-right:2px;cursor:pointer}.rpcap .x{margin-left:auto;color:var(--muted);font-size:13px;flex:none}
-.rpcap .tok{width:24px;height:24px;font-size:11px}
+.rpcap{flex-wrap:wrap}.rpcap>span:nth-child(2){flex:1 1 170px}.rpcap b{color:var(--gold)}.rpcap .mini{display:inline-flex;flex:none}.rpcap .mini .jc{width:24px;margin-right:2px;cursor:pointer}.rpcap .x{margin-left:auto;color:var(--muted);font-size:13px;flex:none}
+.rpcap .tok{width:24px;height:24px;font-size:11px}.rpcap .mini.ov .jc{margin-right:-12px}.rpcap .mini.ov .jc:last-child{margin-right:4px}.rpcap .mini .mini{display:inline-flex}.rpcap .tks.ov .tok{margin-right:-8px}.rpcap .tks.ov .tok:last-child{margin-right:2px}
 @keyframes rpin{from{transform:translateY(-6px);opacity:0}to{transform:none;opacity:1}}
 /* TV */
 body.tv .wrap{max-width:1300px}body.tv .gridtv{display:grid;grid-template-columns:1.4fr 1fr;gap:18px}body.tv .mkt{max-width:640px;margin:6px auto}body.tv .tok{width:38px;height:38px;font-size:17px}
@@ -522,7 +522,7 @@ function makeReplay(a,b,v){if(!S.replay||!b.lastMv||b.ph!=="play"){if(b.ph!=="pl
  else if(mv.a==="sell"){sold=a.P[i].hand[mv.h[0]];toks=b.P[i].goods.slice(a.P[i].goods.length);const r=JP.tot(toks);cap=`sold ${mv.h.length} ${T[sold].n} for ₹${r}${mv.h.length>=3?" + a bonus token":""}`}
  RP={nm,badge,took,sold,n:mv.h?mv.h.length:0,toks,bonus:mv.a==="sell"&&mv.h.length>=3,cap}}
 function clearReplay(){if(RP){RP=null;render()}}
-function replayCap(){if(!RP)return"";const mini=RP.sold?`${[...Array(Math.min(RP.n,3))].map(()=>`<span class="jc">${face(RP.sold)}</span>`).join("")}<span style="color:var(--muted)">→</span>${RP.toks.map(v=>`<span class="tok" style="--c:${tokC(RP.sold)}">${v}</span>`).join("")}${RP.bonus?'<span class="bt">?</span>':""}`:RP.took.slice(0,4).map(t=>`<span class="jc">${face(t)}</span>`).join("");
+function replayCap(){if(!RP)return"";const ov=n=>n>3?" ov":"";const mini=RP.sold?`<span class="mini${ov(RP.n)}">${[...Array(RP.n)].map(()=>`<span class="jc">${face(RP.sold)}</span>`).join("")}</span><span style="color:var(--muted)">→</span><span class="mini tks${RP.toks.length>4?" ov":""}">${RP.toks.map(v=>`<span class="tok" style="--c:${tokC(RP.sold)}">${v}</span>`).join("")}</span>${RP.bonus?'<span class="bt">?</span>':""}`:`<span class="mini${ov(RP.took.length)}">${RP.took.map(t=>`<span class="jc">${face(t)}</span>`).join("")}</span>`;
  return `<div class="rpcap" id="rpCap" role="button" aria-label="Close"><span class="mini">${mini}</span><span><b>${esc(RP.nm)}</b> ${esc(RP.cap)}</span><span class="x">✕</span></div>`}
 function renderMarket(g,v,d){const mine=d.who===v&&v>=0&&g.ph==="play";const nk=g.round+"|"+g.moves,popNew=nk!==NEWK;NEWK=nk;const fresh=new Set(popNew?(g.fresh||[]):[]);
  const h=`<div class="mkt">${[0,1,2,3,4].map(k=>{const t=g.market[k];if(t==null)return'<div class="slot"></div>';
