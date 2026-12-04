@@ -31,9 +31,9 @@ label.tg{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1p
 .prow{display:flex;gap:6px;align-items:center;margin:6px 0}.prow input{flex:1;min-width:0}.prow button{padding:10px 8px;background:var(--rose2);color:var(--cream);border:1px solid var(--line);font-size:13px}
 .online{display:inline-block;background:#1f6b66;color:#d6fffb;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700}
 /* cards */
-.jc{position:relative;aspect-ratio:64/88;border-radius:8px;cursor:pointer;transition:transform .15s,box-shadow .15s;filter:drop-shadow(0 2px 0 rgba(0,0,0,.45))}
+.jc{position:relative;aspect-ratio:64/88;border-radius:8px;cursor:pointer;filter:drop-shadow(0 2px 0 rgba(0,0,0,.45))}
 .jc svg{width:100%;height:100%;display:block}
-.jc.sel{transform:translateY(-8px);filter:drop-shadow(0 0 0 #000) drop-shadow(0 8px 12px rgba(0,0,0,.6));outline:3px solid var(--teal);outline-offset:1px;border-radius:8px}
+.jc.sel{outline:3px solid var(--teal);outline-offset:2px;border-radius:8px;box-shadow:0 0 0 6px rgba(43,179,168,.25)}
 .jc.dis{cursor:default}
 .jc.new{animation:pop .45s ease-out}
 @keyframes pop{from{transform:scale(.6) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
@@ -85,6 +85,12 @@ table.st{width:100%;border-collapse:collapse;font-size:13.5px}table.st th,table.
 .banner{background:#1f6b66;color:#e6fffd;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:13.5px}
 .fly{position:fixed;z-index:60;pointer-events:none;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .55s}
 .gmax{display:none!important}
+.rp{position:relative}.rp .bd{position:absolute;left:50%;top:-9px;transform:translateX(-50%);font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px;white-space:nowrap;z-index:2;box-shadow:0 1px 0 rgba(0,0,0,.4)}
+.rp .bd.gave{background:var(--teal);color:#04211f}.rp .bd.new{background:var(--gold);color:#2b1405}
+.rpcap{display:flex;align-items:center;gap:8px;margin:6px 0 2px;background:rgba(0,0,0,.4);border:1.5px solid var(--gold);border-radius:12px;padding:8px 10px;font-size:14px;cursor:pointer;animation:rpin .25s ease-out}
+.rpcap b{color:var(--gold)}.rpcap .mini{display:inline-flex;flex:none}.rpcap .mini .jc{width:24px;margin-right:2px;cursor:pointer}.rpcap .x{margin-left:auto;color:var(--muted);font-size:13px;flex:none}
+.rpcap .tok{width:24px;height:24px;font-size:11px}
+@keyframes rpin{from{transform:translateY(-6px);opacity:0}to{transform:none;opacity:1}}
 /* TV */
 body.tv .wrap{max-width:1300px}body.tv .gridtv{display:grid;grid-template-columns:1.4fr 1fr;gap:18px}body.tv .mkt{max-width:640px;margin:6px auto}body.tv .tok{width:38px;height:38px;font-size:17px}
 @media(min-width:900px){body:not(.tv) .wrap{max-width:720px}}
@@ -375,7 +381,7 @@ function setH(el,h){if(el.__h===h)return false;el.__h=h;el.innerHTML=h;return tr
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const QS=new URLSearchParams(location.search),FAST=QS.has("fast");
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const S=Object.assign({sound:true,anim:true,counts:true,undo:true,recap:true,bazaar:false,timer:false,timerSec:90},LS.get("jp2_set",{}));
+const S=Object.assign({replay:true,sound:true,anim:true,counts:true,undo:true,recap:true,bazaar:false,timer:false,timerSec:90},LS.get("jp2_set",{}));
 const saveS=()=>LS.set("jp2_set",S);
 const T=JP.T,GOODS=JP.GOODS;
 /* ---------- hand-drawn art (Angel's picks, Dec 4 2026: Diamonds A, Gold A, Silver A, Cloth B, Spice A, Leather B, Camel A, Seal B) ---------- */
@@ -420,6 +426,7 @@ const lvlName=b=>b===4?"Maharaja":b===3?"easy":"normal";
 /* ---------- extras ---------- */
 function extrasSheet(){const tg=(k,l,s)=>`<label class="tg"><span>${l}${s?`<br><span class="small muted">${s}</span>`:""}</span><input type="checkbox" class="sw" data-s="${k}" ${S[k]?"checked":""}></label>`;
  sheet(`<h3>⚙️ Extras</h3><p class="small muted">Just for this device.</p>
+ ${tg("replay","Show the other player's move","After their turn, the market shows what they took and gave, with a caption. Tap to clear.")}
  ${tg("anim","Motion","Cards slide into hands, tokens fly when you sell")}
  ${tg("counts","Table counts","Cards left in the deck and tokens left for each good")}
  ${tg("undo","Undo vs the computer","Take back your last move when you're playing the computer")}
@@ -475,7 +482,7 @@ function leaveGame(){clearTimeout(botT);clearTimeout(timerT);if(NET.on)netStop()
 /* ---------- view helpers ---------- */
 function humans(){return G.P.map((P,i)=>P.bot?-1:i).filter(i=>i>=0)}
 function viewerFor(d){if(MODE==="online")return NET.me;if(MODE==="tv")return -1;const hs=humans();if(hs.length===1)return hs[0];if(hs.length===0)return -1;if(d.who>=0&&!G.P[d.who].bot)return d.who;return lastHuman}
-let PREV=null,CB=null,CBk="";
+let PREV=null,CB=null,CBk="",RP=null,RPk="",NEWK="";
 function coachGet(g){const k=g.round+"|"+g.moves+"|"+g.cur+"|"+(NET.v||0);if(k!==CBk){CBk=k;CB=JP.coach(g)}return CB}
 function coachPanel(who,best,alt,close,canShow){const li=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
   return`<div class="cpanel"><div class="ch">🎓 Coach for ${esc(who)}</div><div class="mv">🥇 ${esc(best.t)}</div>${li(best.why)}
@@ -490,6 +497,7 @@ function render(){if(!G)return;const g=G,d=JP.dec(g);
  CB=v>=0&&d.who===v&&g.ph==="play"&&g.P[v].coach?coachGet(g):null;
  const key=g.round+"|"+g.moves+"|"+g.ph+"|"+d.who;if(key!==decKey){decKey=key;decStart=Date.now();SEL={m:[],h:[],c:0}}
  const rects=S.anim&&PREV&&!FAST?snapRects():null;
+ makeReplay(PREV,g,v);
  $("tInfo").innerHTML=`Round ${g.round} · ${g.P.map(P=>esc(P.name.split(" ")[0])+" "+"★".repeat(P.seals)+"☆".repeat(2-P.seals)).join(" · ")}`+(MODE==="online"?' <span class="online">🌐</span>':"");$("tSnd").textContent=S.sound?"🔊":"🔇";
  renderOpps(g,v,d);renderBoard(g);renderMarket(g,v,d);renderPanel(g,d,v);renderMe(g,v,d);renderLog(g);
  if(rects)animate(PREV,g,rects);sounds(PREV,g);PREV=JP.clone(g);
@@ -502,11 +510,26 @@ function renderOpps(g,v,d){const list=g.P.map((P,p)=>({P,p})).filter(x=>x.p!==v)
 function renderBoard(g){const h=`<div class="board">${GOODS.map(t=>{const a=g.tokens[t];return `<div class="tc" data-tok="${t}">${ico(t)}<span class="tok" style="--c:${tokC(t)}">${a.length?a[0]:"–"}</span>${a.length>1?`<span class="tok sm" style="--c:${tokC(t)};opacity:.7">${a[1]}</span>`:'<span class="tok sm z" style="--c:#555"></span>'}${S.counts?`<span class="nx">${a.length} left</span>`:""}</div>`}).join("")}</div>
  <div class="bon"><span>Bonus 3 <span class="bt">${g.bonus[3].length}</span></span><span>4 <span class="bt">${g.bonus[4].length}</span></span><span>5+ <span class="bt">${g.bonus[5].length}</span></span>${S.counts?`<span>Deck ${g.deck.length}</span>`:""}<span>${ico("K")} most: +5</span></div>`;
  setH($("board"),h)}
-function renderMarket(g,v,d){const mine=d.who===v&&v>=0&&g.ph==="play";const fresh=new Set(g.fresh||[]);
+/* ---------- what the other player just did (market replay) ---------- */
+function makeReplay(a,b,v){if(!S.replay||!b.lastMv||b.ph!=="play"){if(b.ph!=="play")RP=null;return}const k=b.round+"|"+b.moves;if(k===RPk)return;RPk=k;RP=null;
+ const L=b.lastMv,i=L.i,mv=L.mv;if(i===v&&MODE!=="tv")return;if(!a||a.round!==b.round||a.moves!==b.moves-1)return;
+ const P=b.P[i],nm=P.name,badge={};let took=[],gave=[],cap="",sold=null,toks=[];
+ (b.fresh||[]).forEach(x=>badge[x]="new");
+ if(mv.a==="take"){took=[a.market[mv.m]];cap=`took the ${T[took[0]].n}`}
+ else if(mv.a==="camels"){took=a.market.filter(t=>t==="K");cap=`took all ${took.length} camel${took.length>1?"s":""}`}
+ else if(mv.a==="swap"){took=mv.m.map(x=>a.market[x]);gave=mv.h.map(x=>a.P[i].hand[x]).concat(Array(mv.c).fill("K"));const n=gave.length;for(let x=b.market.length-n;x<b.market.length;x++)badge[x]="gave";
+  const cnt=arr=>{const c={};arr.forEach(t=>c[t]=(c[t]||0)+1);return Object.keys(c).map(t=>(c[t]>1?c[t]+" ":"")+(t==="K"&&c[t]>1?"Camels":T[t].n)).join(", ")};cap=`took ${cnt(took)} · gave ${cnt(gave)}`}
+ else if(mv.a==="sell"){sold=a.P[i].hand[mv.h[0]];toks=b.P[i].goods.slice(a.P[i].goods.length);const r=JP.tot(toks);cap=`sold ${mv.h.length} ${T[sold].n} for ₹${r}${mv.h.length>=3?" + a bonus token":""}`}
+ RP={nm,badge,took,sold,n:mv.h?mv.h.length:0,toks,bonus:mv.a==="sell"&&mv.h.length>=3,cap}}
+function clearReplay(){if(RP){RP=null;render()}}
+function replayCap(){if(!RP)return"";const mini=RP.sold?`${[...Array(Math.min(RP.n,3))].map(()=>`<span class="jc">${face(RP.sold)}</span>`).join("")}<span style="color:var(--muted)">→</span>${RP.toks.map(v=>`<span class="tok" style="--c:${tokC(RP.sold)}">${v}</span>`).join("")}${RP.bonus?'<span class="bt">?</span>':""}`:RP.took.slice(0,4).map(t=>`<span class="jc">${face(t)}</span>`).join("");
+ return `<div class="rpcap" id="rpCap" role="button" aria-label="Close"><span class="mini">${mini}</span><span><b>${esc(RP.nm)}</b> ${esc(RP.cap)}</span><span class="x">✕</span></div>`}
+function renderMarket(g,v,d){const mine=d.who===v&&v>=0&&g.ph==="play";const nk=g.round+"|"+g.moves,popNew=nk!==NEWK;NEWK=nk;const fresh=new Set(popNew?(g.fresh||[]):[]);
  const h=`<div class="mkt">${[0,1,2,3,4].map(k=>{const t=g.market[k];if(t==null)return'<div class="slot"></div>';
   const cls=(SEL.m.includes(k)?" sel":"")+(CB&&CB.glow.m.includes(k)&&!SEL.m.length?" cglow":"")+(mine?"":" dis")+(fresh.has(k)&&S.anim?" new":"");
-  return `<div class="jc${cls}" data-m="${k}" role="button" aria-label="${T[t].n} in the market">${face(t)}</div>`}).join("")}</div>`;
- if(setH($("market"),h))$("market").querySelectorAll("[data-m]").forEach(e=>e.onclick=()=>tapM(+e.dataset.m))}
+  const bd=RP&&RP.badge[k]?`<span class="bd ${RP.badge[k]}">${RP.badge[k]==="gave"?esc(RP.nm.split(" ")[0])+" gave":"new"}</span>`:"";
+  return `<div class="${bd?"rp":""}" style="position:relative"><div class="jc${cls}" data-m="${k}" role="button" aria-label="${T[t].n} in the market">${face(t)}</div>${bd}</div>`}).join("")}</div>${replayCap()}`;
+ if(setH($("market"),h)){$("market").querySelectorAll("[data-m]").forEach(e=>e.onclick=()=>tapM(+e.dataset.m));if($("rpCap"))$("rpCap").onclick=clearReplay}}
 function renderMe(g,v,d){if(v<0){setH($("meBox"),"");if(MODE==="tv")setH($("tvSide"),"");return}const P=g.P[v],turn=d.who===v&&g.ph==="play";
  const hand=P.hand.map((t,k)=>`<div class="jc${SEL.h.includes(k)?" sel":""}${CB&&CB.glow.h.includes(k)&&!SEL.h.length?" cglow":""}${turn?"":" dis"}" data-h="${k}" role="button" aria-label="Your ${T[t].n}">${face(t)}</div>`).join("");
  const herd=P.herd?`<div class="herd jc dis" data-herd="1">${face("K")}<span class="cnt">${P.herd}</span></div>`:"";
@@ -526,10 +549,10 @@ function mvLabel(g,mv){const P=g.P[g.cur];if(mv.a==="camels"){const n=g.market.f
  if(mv.a==="take")return "Take the "+T[g.market[mv.m]].n;
  if(mv.a==="sell"){const t=P.hand[mv.h[0]],n=mv.h.length;let r=0;for(let k=0;k<n;k++)r+=g.tokens[t][k]||0;return `Sell ${n} ${T[t].n} for ₹${r}${n>=3?" + a bonus":""}`}
  return `Swap ${mv.m.length} card${mv.m.length>1?"s":""}`}
-function tapM(k){const g=G,d=JP.dec(g);if(d.who!==VIEW||g.ph!=="play")return;SFX.tap();
+function tapM(k){const g=G,d=JP.dec(g);RP=null;if(d.who!==VIEW||g.ph!=="play"){render();return}SFX.tap();
  if(g.market[k]==="K"){const all=g.market.map((t,j)=>t==="K"?j:-1).filter(j=>j>=0);if(SEL.m.some(x=>g.market[x]==="K"))SEL.m=[];else SEL={m:[k],h:[],c:0};render();return}
  if(SEL.m.some(x=>g.market[x]==="K"))SEL.m=[];const i=SEL.m.indexOf(k);if(i>=0)SEL.m.splice(i,1);else SEL.m.push(k);render()}
-function tapH(k){const g=G,d=JP.dec(g);if(d.who!==VIEW||g.ph!=="play")return;SFX.tap();if(SEL.m.some(x=>g.market[x]==="K"))SEL.m=[];const i=SEL.h.indexOf(k);if(i>=0)SEL.h.splice(i,1);else SEL.h.push(k);render()}
+function tapH(k){const g=G,d=JP.dec(g);RP=null;if(d.who!==VIEW||g.ph!=="play"){render();return}SFX.tap();if(SEL.m.some(x=>g.market[x]==="K"))SEL.m=[];const i=SEL.h.indexOf(k);if(i>=0)SEL.h.splice(i,1);else SEL.h.push(k);render()}
 /* ---------- action panel ---------- */
 function renderPanel(g,d,v){netBanner(g);let h="";
  if(g.ph==="over"){h=overHTML(g);if(setH($("panel"),h))wireOver();return}
@@ -541,16 +564,16 @@ function renderPanel(g,d,v){netBanner(g);let h="";
  const P=g.P[v],mv=selMove(g),why=mv?JP.why(g,v,JP.idOf(mv)):"",K=g.market.filter(x=>x==="K").length;
  h=CB?coachPanel(P.name,CB.best,CB.alt,CB.close,true):"";
  h+=`<div class="panel"><h3>Your turn</h3>`;
- if(g.last)h+=`<div class="help">${esc(g.last.by)} ${esc(g.last.txt)}.</div>`;
+ if(g.last&&!RP)h+=`<div class="help">${esc(g.last.by)} ${esc(g.last.txt)}.</div>`;
  if(!mv)h+=`<div class="help">Tap a market card to take it · tap camels to take them all · pick 2+ market cards plus cards from your hand to swap · tap your own cards to sell.</div>`;
- if(mv&&mv.a==="swap"&&P.herd)h+=`<div class="step"><span class="small">Pay with camels</span><button id="cMinus" aria-label="Fewer camels">−</button><b>${SEL.c}</b><button id="cPlus" aria-label="More camels">+</button></div>`;
+ if(mv&&mv.a==="swap"&&P.herd)h+=`<div class="step"><span class="small">Pay with camels</span><button id="cMinus" aria-label="Fewer camels">−</button><b>${SEL.c}</b><button id="cPlus" aria-label="More camels">+</button></div>${(()=>{const fill=Math.min(P.herd,mv.m.length-mv.h.length);return fill>SEL.c?` <button class="btn sm tq" id="cMax">${ico("K")} Pay the rest with camels (${fill})</button>`:""})()}`;
  if(mv&&mv.a==="swap"){const need=mv.m.length-mv.h.length-mv.c;if(need>0)h+=`<div class="help">Give back ${need} more: tap cards in your hand${P.herd?" or add camels":""}.</div>`}
  if(mv)h+=`<button class="btn" id="doMv" ${why?"disabled":""}>${esc(mvLabel(g,mv))}</button>${why?`<div class="why">${esc(why)}</div>`:""}`;
  h+=`<div class="row">${K&&!(mv&&mv.a==="camels")?`<button class="btn sm sec" id="takeK">${ico("K")} Take all ${K} camels</button>`:""}${SEL.m.length||SEL.h.length||SEL.c?`<button class="btn sm sec" id="clr">Clear</button>`:""}${canUndo()?`<button class="btn sm sec" id="undo">↶ Undo</button>`:""}</div>`;
  h+=`<div id="tmr"></div></div>`;
  if(setH($("panel"),h)){const on=(id,f)=>{if($(id))$(id).onclick=f};
   on("doMv",()=>{const m=selMove(G);if(m)choose(JP.idOf(m))});on("takeK",()=>choose("k"));on("clr",()=>{SEL={m:[],h:[],c:0};render()});on("undo",doUndo);
-  on("cMinus",()=>{SEL.c=Math.max(0,SEL.c-1);render()});on("cPlus",()=>{SEL.c=Math.min(G.P[VIEW].herd,SEL.c+1);render()});
+  on("cMinus",()=>{SEL.c=Math.max(0,SEL.c-1);render()});on("cPlus",()=>{SEL.c=Math.min(G.P[VIEW].herd,SEL.c+1);render()});on("cMax",()=>{SEL.c=Math.min(G.P[VIEW].herd,Math.max(0,SEL.m.length-SEL.h.length));render()});
   $("panel").querySelectorAll('[data-act="cshow"]').forEach(b=>b.onclick=coachShow);$("panel").querySelectorAll('[data-act="coff"]').forEach(b=>b.onclick=coachOff)}
  updTimer(g,d)}
 function coachShow(){if(!CB)return;const mv=CB.mv;SEL=mv.a==="take"?{m:[mv.m],h:[],c:0}:mv.a==="camels"?{m:[G.market.indexOf("K")],h:[],c:0}:mv.a==="sell"?{m:[],h:mv.h.slice(),c:0}:{m:mv.m.slice(),h:mv.h.slice(),c:mv.c};render()}
