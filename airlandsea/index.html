@@ -108,6 +108,22 @@ footer{text-align:center;margin-top:20px}footer a{color:#5b5236;font-weight:900}
 #toast.hide{opacity:0;pointer-events:none}
 @media (min-width:900px){#app{max-width:1180px}.gw{display:grid;grid-template-columns:1.5fr 1fr;gap:20px;align-items:start}.c{max-width:150px;font-size:12px}.c .n{font-size:15px}.c .k{font-size:11px}.th{min-height:440px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+.cpanel{margin:10px 0 0;padding:10px 12px;border-radius:14px;background:rgba(255,215,90,.10);border:2px solid rgba(255,215,90,.5);text-align:left}
+.cpanel .ch{display:flex;align-items:center;gap:8px;font-weight:900;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#ffd75a}
+.cpanel .mv{font-weight:900;font-size:16px;margin:6px 0 2px}
+.cpanel ul{margin:2px 0 0 18px;padding:0;font-size:14px;line-height:1.35}
+.cpanel li{margin:2px 0}
+.cpanel .alt{opacity:.85;margin-top:8px;padding-top:8px;border-top:1px dashed rgba(255,215,90,.4)}
+.cpanel .alt .mv{font-size:14px}
+.cpanel .r2{display:flex;gap:8px;margin-top:10px}.cpanel .r2 .btn{flex:1}
+.cglow{outline:3px solid #ffd75a!important;outline-offset:1px;box-shadow:0 0 14px 3px rgba(255,215,90,.75)!important;animation:cglow 1.4s ease-in-out infinite}
+@keyframes cglow{50%{box-shadow:0 0 3px 0 rgba(255,215,90,.35)!important}}
+.cbadge{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;background:#ffd75a;color:#3a2a00;font:900 11px/1.5 system-ui,sans-serif;vertical-align:middle}
+.ctog{display:flex;gap:8px;flex-wrap:wrap}.ctog button{flex:1;min-width:120px}
+.cwarn{margin:8px 0 0;font-size:13px;color:#ffd75a;font-weight:800}
+.cpanel .btn{margin:0;padding:10px 8px;font-size:14px}
+.cpanel{background:rgba(255,248,220,.85);border-color:#c9a227}.cpanel .ch,.cwarn{color:#8a5a00}.cbadge{background:#f2c94c}
 </style>
 </head>
 <body>
@@ -299,14 +315,62 @@ function aiPick(g,me,level){const D=E.decision(g);if(!D||D.who!==me)return null;
    return best.o.k}
  return scored.length?scored[0].o.k:D.list[0].k}
 
+
+/* ================= 🎓 COACH =================
+   Fair: before scoring, the opponent's hand, their face-down cards and the deck are
+   re-dealt at random from the cards this player can't see (6 different guesses, averaged). */
+let CS={c1:false,c2:false},CCache={k:"",v:null};
+const coachOn=i=>!!(G&&G.coach&&G.coach[i]&&human(i));
+function cRng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function cDet(g,me,R,keepTop){const h=clone(g),o=1-me,known=new Set(h.hands[me]);
+  T3.forEach(t=>[0,1].forEach(p=>h.st[t][p].forEach(c=>{if(c.up||p===me)known.add(c.id)})));(h.disc||[]).forEach(id=>known.add(id));
+  const fx=keepTop&&h.deck.length?1:0;if(fx)known.add(h.deck[0]);
+  const pool=IDS.filter(x=>!known.has(x));for(let i=pool.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  let k=0;h.hands[o]=h.hands[o].map(x=>pool[k++]||x);T3.forEach(t=>h.st[t][o].forEach(c=>{if(!c.up)c.id=pool[k++]||c.id}));for(let j=fx;j<h.deck.length;j++)h.deck[j]=pool[k++]||h.deck[j];return h}
+function cWd(me){const g=G,left=g.hands[me].length,cost=withdrawVP(me),opp=g.vp[1-me];if(S.beginner||left<1)return null;
+  const def=T3.map(t=>E.total(g,t,1-me)-E.total(g,t,me)).filter(d=>d>0||(d===0&&g.first!==me)).sort((a,b)=>a-b);
+  const need=def.length>=2?def[0]+def[1]:0,pot=(left-1)*3.2+(g.hands[1-me].length?0:2),lose=def.length>=2&&need>pot-g.hands[1-me].length*1.5;
+  if(lose&&(cost<=3||(opp+6>=12&&opp+cost<12)||need>pot+6))return{cost,def:def.length,need};return null}
+function cKey(o){return o.d?"d"+o.d.id+(o.d.up?"u":"f"):o.k}
+function cWhy(o,me,res){const r=[],d=[],held=res.held,t=o.d&&o.d.t;
+  if(o.d){const c=C[o.d.id];
+    if(o.d.up)r.push(c.d?`${c.n} (${c.s}) matches ${TN[t]}, so its ability fires: ${c.d}`:`${c.n} (${c.s}) matches ${TN[t]}: full strength, no ability needed.`);
+    else r.push(`Face down it counts as 2 in any theater, and keeps your ${c.n} a secret.`);
+    r.push(`${TN[t]}: you'd have ${res.mine} vs their ${res.theirs}${res.ctrl===me?" (yours)":res.ctrl==null?"":" (still theirs)"}.`)}
+  else r.push("The best result of this ability for you right now.");
+  r.push(`You'd likely hold ${held} of 3 theaters after this.`);
+  if(o.d&&o.d.up&&C[o.d.id].s>=5)r.push("A strong card: it's hard for them to beat here.");
+  if(o.d&&res.ctrl!=null&&res.ctrl!==me)d.push(`Downside: ${TN[t]} still isn't yours.`);
+  else if(G.hands[me].length<=2&&held<2)d.push("Downside: few cards left and you're behind. Watch the withdraw cost.");
+  return r.slice(0,3).concat(d)}
+function coachPick(D){const me=D.who,k=[G.battle,G.log.length,D.kind,me,G.hands[me].join()].join("|");if(CCache.k===k)return CCache.v;
+  const R=cRng(G.battle*7919+G.log.length*31+me),dets=[...Array(6)].map(()=>cDet(G,me,R,D.kind==="reinf"));
+  const sc=D.list.filter(o=>!o.w).map(o=>{let v=0,held=0,mine=0,theirs=0,ctrl=null;dets.forEach((g0,n)=>{const h=clone(g0);E.act(h,me,o.k);settle(h);v+=evalFor(h,me);
+      if(h.phase==="play"||h.phase==="battleEnd"||h.phase==="over"){held+=T3.filter(t=>E.ctrl(h,t)===me).length;if(n===0&&o.d){mine=E.total(h,o.d.t,me);theirs=E.total(h,o.d.t,1-me);ctrl=E.ctrl(h,o.d.t)}}});
+    return{o,v:v/dets.length,res:{held:Math.round(held/dets.length),mine,theirs,ctrl}}}).sort((a,b)=>b.v-a.v);
+  const seen=new Set(),uniq=sc.filter(x=>{const q=cKey(x.o);if(seen.has(q))return false;seen.add(q);return true});
+  let best=uniq[0],alt=uniq[1],out;const W=D.kind==="turn"?cWd(me):null;
+  const mk=x=>({t:esc(label(G,x.o,me)),why:cWhy(x.o,me,x.res)});
+  if(W){const wv={t:`🏳️ Withdraw now (they score ${W.cost})`,why:[`You're behind in ${W.def} theaters and can't realistically catch up.`,`Withdrawing now gives them ${W.cost}. Losing the battle gives them 6.`,"Saving points matters more than this one battle."]};
+    out={best:wv,alt:best?mk(best):null,close:false,k:"w",id:null}}
+  else out={best:mk(best),alt:alt?mk(alt):null,close:!!alt&&best.v-alt.v<1,k:best.o.k,id:best.o.d?best.o.d.id:null};
+  CCache={k,v:out};return out}
+
+function coachPanel(who,best,alt,close,canShow){const li=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+  return`<div class="cpanel"><div class="ch">🎓 Coach for ${esc(who)}</div>
+   <div class="mv">🥇 ${best.t}</div>${li(best.why)}
+   ${alt?`<div class="alt"><div class="mv">🥈 ${alt.t}</div>${li(alt.why)}</div>`:""}
+   ${close?`<p class="hint" style="margin:6px 0 0">Close call: both are good moves.</p>`:""}
+   <div class="r2">${canShow?`<button class="btn sm go" data-act="cshow">👉 Show me</button>`:""}<button class="btn sm" data-act="coff">I've got it from here</button></div></div>`}
+
 /* ================= STATE / FLOW ================= */
-let screen="menu",G=null,err="",homeArmed=0,sel=null,viewer=null,covered=false,P=null,seenK="",aiT=null;
+let CMV=null,screen="menu",G=null,err="",homeArmed=0,sel=null,viewer=null,covered=false,P=null,seenK="",aiT=null;
 const saveGame=()=>{if(G&&G.phase!=="over")store.set("als_game",G);else store.del("als_game")};
 function names(){const a=(S.n1||"").trim().slice(0,14)||"Player 1",b=S.mode==="ai"?(S.level==="easy"?"Recruit AI":"General AI"):((S.n2||"").trim().slice(0,14)||"Player 2");return[a,b]}
 function newMatch(nm,mode){mode=mode||S.mode;const n=nm||names();if(norm(n[0])===norm(n[1]))n[1]+=" 2";
- G={mode,level:S.level,names:n,vp:[0,0],first:Math.random()<.5?0:1,order:shuffle(T3.slice()),battle:1,hist:[],log:[],stats:[0,1].map(()=>({up:0,down:0,flips:0,wd:0,won:0})),t0:Date.now()};
+ G={mode,level:S.level,names:n,coach:[mode!=="tv"&&!!CS.c1,mode==="pp"&&!!CS.c2],vp:[0,0],first:Math.random()<.5?0:1,order:shuffle(T3.slice()),battle:1,hist:[],log:[],stats:[0,1].map(()=>({up:0,down:0,flips:0,wd:0,won:0})),t0:Date.now()};
  E.deal(G);E.log(G,`— Battle 1 — ${G.names[G.first]} is 1st player. Theaters: ${G.order.map(t=>TN[t]).join(" · ")}`);
- screen="game";sel=null;viewer=G.mode==="ai"?0:null;covered=G.mode==="pp";P=null;saveGame();SFX.bugle();render();schedule();return true}
+ screen="game";sel=null;viewer=G.mode==="ai"?0:null;covered=G.mode==="pp";P=null;const cw=G.names.filter((x,k)=>G.coach[k]);if(cw.length){E.log(G,`🎓 Coach is on for ${cw.join(" and ")}`);toast(`🎓 Coach is on for ${cw.join(" and ")}`)}saveGame();SFX.bugle();render();schedule();return true}
 const dec=()=>G&&E.decision(G);
 function human(i){return!(G.mode==="ai"&&i===1)}
 function doAct(who,key){if(!G)return false;const ok=E.act(G,who,key);if(!ok)return false;sel=null;fx();if(G.mode==="pp"){const D=dec();if(D&&D.who!==viewer){covered=true;viewer=null}}
@@ -342,6 +406,9 @@ function vMenu(){const saved=store.get("als_game",null);
  <div class="panel"><h3>Commanders</h3><input type="text" data-set="n1" placeholder="Your name" value="${esc(S.n1)}" maxlength="14">
   ${S.mode==="ai"?`<div class="seg" style="margin-top:8px"><button class="opt ${S.level==="easy"?"on":""}" data-act="set" data-k="level" data-v="easy">🪖 Recruit<small>Easy</small></button><button class="opt ${S.level==="sharp"?"on":""}" data-act="set" data-k="level" data-v="sharp">🎖️ General<small>Sharp</small></button></div>`
    :`<input type="text" data-set="n2" placeholder="Second player" value="${esc(S.n2)}" maxlength="14" style="margin-top:8px">${S.mode==="tv"?`<p class="small" style="margin:6px 0 0">Or tap 📱 Remote, pick 👥 Lobby, and let the two phones join.</p>`:""}`}</div>
+ ${S.mode!=="tv"?`<div class="panel"><h3>🎓 First time playing?</h3><p class="small" style="margin-top:0">Coach mode suggests the best move and a runner-up on each turn, and explains why. It can only be turned on here, before the war.</p>
+  <div class="ctog"><button class="opt ${CS.c1?"on":""}" data-act="c1">${CS.c1?"🎓 Coach on":"Coach off"}: ${S.mode==="ai"?"you":esc(S.n1||"Player 1")}</button>${S.mode==="pp"?`<button class="opt ${CS.c2?"on":""}" data-act="c2">${CS.c2?"🎓 Coach on":"Coach off"}: ${esc(S.n2||"Player 2")}</button>`:""}</div>
+  ${CS.c1||(S.mode==="pp"&&CS.c2)?`<p class="cwarn">⚠️ Heads up: ${S.mode==="ai"?"a 🎓 badge marks your name":"your opponent will be told. A 🎓 badge shows next to your name"} for the whole war. If you turn Coach off mid-game, it stays off.</p>`:""}</div>`:""}
  <div class="panel"><h3>Extras</h3>
   <div class="swtch"><span>🧭 Ability helper<small>Highlights where a card can go and walks you through its ability</small></span>${sw("helper",S.helper)}</div>
   <div class="swtch"><span>📊 Live theater totals<small>Strength per side and who's holding each theater</small></span>${sw("totals",S.totals)}</div>
@@ -362,34 +429,35 @@ function vRules(){return`<div class="top"><button class="ib" data-act="home">‹
  <h3>The 18 cards</h3><div class="ref">${IDS.map(id=>`<div style="--cc:var(--${C[id].t})"><b>${TI[C[id].t]} ${C[id].s} ${C[id].n}</b>${C[id].k?` ${C[id].k==="in"?"⚡":"♾️"} ${esc(C[id].d)}`:" (no ability)"}</div>`).join("")}</div></div>
  <button class="btn" data-act="home">Got it</button>`}
 function topBar(){return`<div class="top"><button class="ib ${homeArmed>Date.now()?"arm":""}" data-act="quit">${homeArmed>Date.now()?"Tap again to quit":"✕"}</button><span class="t">${G.phase==="play"?`Battle ${G.battle}`:"Air, Land &amp; Sea"}</span><button class="ib" data-act="rules2">📜</button><button class="ib" data-act="snd">${S.sound?"🔊":"🔇"}</button><button class="ib" data-act="fs">⛶</button></div>`}
-function scoreBar(){const D=dec();return`<div class="score">${[0,1].map(i=>`<div class="sc ${i?"r":""} ${D&&D.who===i?"turn":""}">${i?"":`<span class="cm ${G.first===i?"c1":"c2"}">${G.first===i?"1st":"2nd"}</span> `}${esc(G.names[i])} <b>${G.vp[i]}</b>${i?` <span class="cm ${G.first===i?"c1":"c2"}">${G.first===i?"1st":"2nd"}</span>`:""}<div class="small">🂠 ${G.hands[i].length} in hand${G.air[i]===2?" · 🪂 Air Drop":""}</div></div>`).join(`<div class="vs">of ${S.beginner?3:12}</div>`)}</div>`}
+function scoreBar(){const D=dec();return`<div class="score">${[0,1].map(i=>`<div class="sc ${i?"r":""} ${D&&D.who===i?"turn":""}">${i?"":`<span class="cm ${G.first===i?"c1":"c2"}">${G.first===i?"1st":"2nd"}</span> `}${esc(G.names[i])}${G.coach&&G.coach[i]?`<span class="cbadge">🎓 Coach</span>`:""} <b>${G.vp[i]}</b>${i?` <span class="cm ${G.first===i?"c1":"c2"}">${G.first===i?"1st":"2nd"}</span>`:""}<div class="small">🂠 ${G.hands[i].length} in hand${G.air[i]===2?" · 🪂 Air Drop":""}</div></div>`).join(`<div class="vs">of ${S.beginner?3:12}</div>`)}</div>`}
 function board(D,canAct){const me=viewer,hl={};let tg={};
  if(canAct&&D&&D.kind==="turn"&&sel){D.list.filter(o=>o.d&&o.d.id===sel).forEach(o=>{hl[o.d.t]=hl[o.d.t]||{};hl[o.d.t][o.d.up?"up":"down"]=o.k})}
  if(canAct&&D&&D.kind!=="turn")D.list.forEach(o=>{if(o.f)tg[o.f.t+o.f.o]=o.k});
  const col=t=>{const rows=[1,0].map(ow=>{const s=G.st[t][ow];return`<div class="stk ${ow===1?"top":""}">${s.map((c,i)=>{const isTop=i===s.length-1,st=E.str(G,t,ow,i),k=isTop&&tg[t+ow];
     const fresh=G.fx&&G.fx.t===t&&G.fx.p===ow&&isTop&&Date.now()-G.fx.at<1500;
-    return cardH(c.id,{down:!c.up,s:st,mine:!c.up&&me===ow,cls:`p${ow} ${k?"tgt":""} ${c.up&&st>C[c.id].s?"boost":""} ${fresh?"new":""}`,attr:k?`data-act="opt" data-k="${k}" role="button"`:""})}).join("")}</div>`});
+    return cardH(c.id,{down:!c.up,s:st,mine:!c.up&&me===ow,cls:`p${ow} ${k?"tgt":""} ${k&&CMV&&CMV.k===k?"cglow":""} ${c.up&&st>C[c.id].s?"boost":""} ${fresh?"new":""}`,attr:k?`data-act="opt" data-k="${k}" role="button"`:""})}).join("")}</div>`});
    const a=E.total(G,t,0),b=E.total(G,t,1),cw=E.ctrl(G,t),H=hl[t];
    const tl=(i,v)=>`<div class="tot ${cw===i?"w":""}"><span>${esc(G.names[i])}</span><b>${v}</b></div>`;
    return`<div class="th ${H?"hl":""}">${rows[0]}<div class="mid">${S.totals?tl(1,b):""}<div class="thh ${t}">${TI[t]} ${TN[t].toUpperCase()}</div>${S.totals?tl(0,a)+`${a===b?`<div class="ctl">tie → 1st player</div>`:""}`:""}
-    ${H?`${H.up?`<button class="tbtn" data-act="opt" data-k="${H.up}">Play face up</button>`:""}${H.down?`<button class="tbtn fd" data-act="opt" data-k="${H.down}">Face down (2)</button>`:""}`:""}</div>${rows[1]}</div>`};
+    ${H?`${H.up?`<button class="tbtn ${CMV&&CMV.k===H.up?"cglow":""}" data-act="opt" data-k="${H.up}">Play face up</button>`:""}${H.down?`<button class="tbtn fd ${CMV&&CMV.k===H.down?"cglow":""}" data-act="opt" data-k="${H.down}">Face down (2)</button>`:""}`:""}</div>${rows[1]}</div>`};
  return`<div class="board">${G.order.map(col).join("")}</div>`}
 function promptH(D,canAct){if(!D)return"";const who=G.names[D.who];
  if(D.kind==="turn"){if(!canAct)return`<div class="prompt">${G.mode==="tv"?`🎖️ <b>${esc(who)}</b>'s move${phoneOf(who)?" (on their phone)":""}`:`🤖 <b>${esc(who)}</b> is thinking...`}</div>`;
    return`<div class="prompt">🎖️ <b>${esc(who)}</b>: ${sel?(S.helper?"tap a highlighted button in a theater":"pick a theater"):"pick a card from your hand"}</div>`}
  let x=`<div class="prompt">⚡ <b>${esc(who)}</b>: ${kindTxt[D.kind]||D.kind}</div>`;
  if(canAct&&D.kind==="reinf"&&G.deck.length)x+=`<div style="max-width:160px;margin:6px auto">${cardH(G.deck[0])}</div>`;
- if(canAct&&D.kind!=="turn"){const nf=D.list.filter(o=>!o.f);if(nf.length||!S.helper)x+=`<div class="olist">${(S.helper?nf:D.list).map(o=>`<button data-act="opt" data-k="${o.k}">${esc(label(G,o,D.who))}</button>`).join("")}</div>`;if(S.helper&&D.list.some(o=>o.f))x+=`<p class="small" style="text-align:center">Tap a glowing card on the board.</p>`}
+ if(canAct&&D.kind!=="turn"){const nf=D.list.filter(o=>!o.f);if(nf.length||!S.helper)x+=`<div class="olist">${(S.helper?nf:D.list).map(o=>`<button class="${CMV&&CMV.k===o.k?"cglow":""}" data-act="opt" data-k="${o.k}">${esc(label(G,o,D.who))}</button>`).join("")}</div>`;if(S.helper&&D.list.some(o=>o.f))x+=`<p class="small" style="text-align:center">Tap a glowing card on the board.</p>`}
  return x}
 function advisor(D){if(!S.advisor||!D||D.kind!=="turn"||S.beginner)return"";const p=D.who,c=withdrawVP(p),held=T3.filter(t=>E.ctrl(G,t)===p).length;
  return`<div class="adv">🏳️ Withdraw now: ${esc(G.names[1-p])} scores <b>${c}</b>. Lose the battle: they score <b>6</b>. You hold ${held} of 3 theaters right now.</div>`}
 function vGame(){if(G.phase!=="play")return vEnd();const D=dec();
  const canAct=!!D&&((G.mode==="ai"&&D.who===0)||(G.mode==="pp"&&!covered&&viewer===D.who));
- let hand="";if(viewer!=null&&(G.mode==="ai"||!covered)){const h=G.hands[viewer];hand=`<div class="panel"><h3>${esc(G.names[viewer])}'s hand</h3><div class="hand">${h.map(id=>cardH(id,{cls:sel===id?"sel":"",attr:canAct&&D.kind==="turn"?`data-act="pick" data-id="${id}" role="button"`:""})).join("")||`<p class="small">Empty</p>`}</div>
-   ${canAct&&D.kind==="turn"?`<button class="btn rd" data-act="opt" data-k="w">🏳️ Withdraw</button>`:""}</div>`}
+ const CB=canAct&&coachOn(D.who)?coachPick(D):null;CMV=CB;
+ let hand="";if(viewer!=null&&(G.mode==="ai"||!covered)){const h=G.hands[viewer];hand=`<div class="panel"><h3>${esc(G.names[viewer])}'s hand</h3><div class="hand">${h.map(id=>cardH(id,{cls:(sel===id?"sel ":"")+(CB&&CB.id===id&&sel!==id?"cglow":""),attr:canAct&&D.kind==="turn"?`data-act="pick" data-id="${id}" role="button"`:""})).join("")||`<p class="small">Empty</p>`}</div>
+   ${canAct&&D.kind==="turn"?`<button class="btn rd ${CB&&CB.k==="w"?"cglow":""}" data-act="opt" data-k="w">🏳️ Withdraw</button>`:""}</div>`}
  let tv="";if(G.mode==="tv"&&D&&!phoneOf(G.names[D.who]))tv=`<button class="btn" data-act="priv" data-i="${D.who}">🤫 ${esc(G.names[D.who])}: play this turn here</button>`;
  const tip=S.tips&&canAct&&D.kind==="turn"&&G.turnNo<=2?`<div class="tip">Playing face down hides a card (strength 2) in ANY theater. Face up must match the theater, but fires its ability.</div>`:"";
- return`${topBar()}${scoreBar()}<div class="gw"><div>${promptH(D,canAct)}${board(D,canAct)}</div><div>${canAct?advisor(D):""}${tip}${tv}${hand}<div class="panel"><h3>Field report</h3><ul class="log">${G.log.slice(-10).reverse().map(l=>`<li>${esc(l)}</li>`).join("")}</ul></div></div></div>`}
+ return`${topBar()}${scoreBar()}<div class="gw"><div>${promptH(D,canAct)}${board(D,canAct)}</div><div>${CB?coachPanel(G.names[D.who],CB.best,CB.alt,CB.close,CB.k!=="w"):""}${canAct?advisor(D):""}${tip}${tv}${hand}<div class="panel"><h3>Field report</h3><ul class="log">${G.log.slice(-10).reverse().map(l=>`<li>${esc(l)}</li>`).join("")}</ul></div></div></div>`}
 function vEnd(){const r=G.res,over=G.phase==="over",w=G.names[r.w];let h=`${topBar()}<div class="res"><div class="stamp">${r.how==="withdraw"?"RETREAT":"VICTORY"}</div><div class="big">${esc(w)} ${over?"wins the war!":"wins battle "+r.n}</div>
   <p class="small">${r.how==="withdraw"?`${esc(G.names[r.by])} withdrew with ${r.left} card${r.left===1?"":"s"} left: +${r.vp}`:`Held ${r.ctrl.filter(x=>x===r.w).length} of 3 theaters: +${r.vp}`}</p></div>${scoreBar()}`;
  if(r.how==="battle")h+=`<div class="panel"><h3>Theaters</h3><table class="sb"><tr><th></th>${r.order.map(t=>`<th>${TI[t]} ${TN[t]}</th>`).join("")}</tr>${[0,1].map(p=>`<tr><td>${esc(G.names[p])}</td>${r.order.map(t=>{const i=T3.indexOf(t);return`<td style="${r.ctrl[i]===p?"color:var(--olive);text-decoration:underline":""}">${r.tot[i][p]}</td>`}).join("")}</tr>`).join("")}</table></div>`;
@@ -400,7 +468,7 @@ function vEnd(){const r=G.res,over=G.phase==="over",w=G.names[r.w];let h=`${topB
   ${A.length?`<div class="panel"><h3>Stats</h3>${A.map(a=>`<div style="font-weight:800;padding:3px 0">${a}</div>`).join("")}<div style="font-weight:800;padding:3px 0">⏱ ${Math.max(1,Math.round((Date.now()-G.t0)/60000))} minutes</div></div>`:""}
   <button class="btn" data-act="again">🎖️ Rematch</button><button class="btn ghost" data-act="home">Change settings</button>`;return h}
 function vCover(){if(!G||G.mode!=="pp"||!covered||G.phase!=="play")return"";const D=dec();if(!D)return"";
- return`<div id="cover"><div class="in cov"><div class="ic">🤫</div><div class="big">Pass to ${esc(G.names[D.who])}</div><p class="small">${D.kind==="turn"?"Your move.":"Your card ability: "+esc(kindTxt[D.kind]||"")}</p><button class="btn" data-ca="go">I'm ${esc(G.names[D.who])}. Show my hand</button></div></div>`}
+ return`<div id="cover"><div class="in cov"><div class="ic">🤫</div><div class="big">Pass to ${esc(G.names[D.who])}</div>${G.coach&&G.coach[D.who]?`<p class="cwarn">🎓 ${esc(G.names[D.who])} is playing with Coach on.</p>`:""}<p class="small">${D.kind==="turn"?"Your move.":"Your card ability: "+esc(kindTxt[D.kind]||"")}</p><button class="btn" data-ca="go">I'm ${esc(G.names[D.who])}. Show my hand</button></div></div>`}
 /* TV fallback: play a no-phone player's decision privately here */
 function vPriv(){if(!P||!G)return"";const D=dec();if(!D||D.who!==P.i||G.phase!=="play"){return""}
  if(P.step==="cover")return`<div id="priv"><div class="in cov"><div class="ic">🤫</div><div class="big">Pass to ${esc(G.names[P.i])}</div><button class="btn" data-pa="open">I'm ${esc(G.names[P.i])}</button><button class="btn ghost" data-pa="close">Cancel</button></div></div>`;
@@ -427,6 +495,9 @@ const ACT={
  fs(){fs()},snd(){S.sound=!S.sound;save();render()},
  pick(b){const id=b.dataset.id;sel=sel===id?null:id;SFX.tap();render()},
  opt(b){const D=dec();if(D)doAct(D.who,b.dataset.k)},
+ c1(){CS.c1=!CS.c1;render()},c2(){CS.c2=!CS.c2;render()},
+ cshow(){if(CMV&&CMV.id){sel=CMV.id;render()}else toast("Tap the glowing option")},
+ coff(){const D=dec();if(!D)return;const k=D.who;G.coach[k]=false;if(k===0)CS.c1=false;else CS.c2=false;E.log(G,`${G.names[k]} turned Coach off`);saveGame();toast(`Coach is off for ${G.names[k]} for the rest of the war`);render()},
  nextb(){nextBattle()},priv(b){P={i:+b.dataset.i,step:"cover"};render()}
 };
 app.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;if(b.dataset.act!=="pick")SFX.tap();ACT[b.dataset.act]&&ACT[b.dataset.act](b)});
