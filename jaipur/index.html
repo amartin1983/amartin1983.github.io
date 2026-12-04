@@ -119,6 +119,20 @@ input[type=text]{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--lin
 .tvnote{text-align:center;color:var(--muted);font-weight:800;padding:14px;border:1px dashed var(--line);border-radius:14px;margin-top:10px}
 @media (min-width:700px){.cd .e{font-size:36px}.cd .n{font-size:13px}.hand .cd .e{font-size:28px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.cpanel{margin:10px 0 0;padding:10px 12px;border-radius:14px;background:rgba(255,215,90,.10);border:2px solid rgba(255,215,90,.5);text-align:left}
+.cpanel .ch{display:flex;align-items:center;gap:8px;font-weight:900;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#ffd75a}
+.cpanel .mv{font-weight:900;font-size:16px;margin:6px 0 2px}
+.cpanel ul{margin:2px 0 0 18px;padding:0;font-size:14px;line-height:1.35}
+.cpanel li{margin:2px 0}
+.cpanel .alt{opacity:.85;margin-top:8px;padding-top:8px;border-top:1px dashed rgba(255,215,90,.4)}
+.cpanel .alt .mv{font-size:14px}
+.cpanel .r2{display:flex;gap:8px;margin-top:10px}.cpanel .r2 .btn{flex:1}
+.cglow{outline:3px solid #ffd75a!important;outline-offset:1px;box-shadow:0 0 14px 3px rgba(255,215,90,.75)!important;animation:cglow 1.4s ease-in-out infinite}
+@keyframes cglow{50%{box-shadow:0 0 3px 0 rgba(255,215,90,.35)!important}}
+.cbadge{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;background:#ffd75a;color:#3a2a00;font:900 11px/1.5 system-ui,sans-serif;vertical-align:middle}
+.ctog{display:flex;gap:8px;flex-wrap:wrap}.ctog button{flex:1;min-width:120px}
+.cwarn{margin:8px 0 0;font-size:13px;color:#ffd75a;font-weight:800}
 </style>
 </head>
 <body>
@@ -141,7 +155,7 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 
 /* ---------- settings + state ---------- */
 const S=Object.assign({n1:"",n2:"",mode:"pass",level:"normal",sound:true},ls.get("jp-set",{}));
-let G=ls.get("jp-save",null),screen=G&&G.players?"game":"setup",SEL={m:[],h:[],c:0},modal=null,FAST=false,aiTimer=null,peek=false;
+let COACH_MV=null,G=ls.get("jp-save",null),screen=G&&G.players?"game":"setup",SEL={m:[],h:[],c:0},modal=null,FAST=false,aiTimer=null,peek=false;
 const saveSet=()=>ls.set("jp-set",{n1:S.n1,n2:S.n2,mode:S.mode,level:S.level,sound:S.sound});
 const save=()=>ls.set("jp-save",G);
 
@@ -157,7 +171,7 @@ const SFX={tap(){tone(660,.06,"triangle",.06)},take(){tone(520,.1,"triangle",.1)
 function newMatch(){
   const a=(S.n1||"").trim()||"Player 1",b=S.mode==="ai"?"Computer":((S.n2||"").trim()||"Player 2");
   if(S.mode!=="ai"&&a.toLowerCase()===b.toLowerCase())return "Pick two different names.";
-  G={mode:S.mode,level:S.level,round:0,players:[mkP(a,false),mkP(b,S.mode==="ai")],starter:Math.random()<.5?0:1,history:[]};
+  G={mode:S.mode,level:S.level,round:0,players:[mkP(a,false),mkP(b,S.mode==="ai")],starter:Math.random()<.5?0:1,history:[],coach:[S.mode!=="tv"&&!!S.c1,S.mode==="pass"&&!!S.c2]};
   newRound();return null}
 function mkP(name,ai){return{name,ai,seals:0,hand:[],herd:0,goods:[],bonus:[]}}
 function newRound(){
@@ -254,6 +268,56 @@ function aiPick(i){const ms=movesFor(i);if(!ms.length)return null;const sc=ms.ma
 function aiTurn(){clearTimeout(aiTimer);if(!G||G.phase!=="turn")return;const p=G.players[G.cur];if(!p.ai)return;
   aiTimer=setTimeout(()=>{if(!G||G.phase!=="turn"||!G.players[G.cur].ai)return;const mv=aiPick(G.cur);if(mv)apply(G.cur,mv);render();if(G&&G.phase==="turn"&&G.players[G.cur].ai)aiTurn()},FAST?0:1100)}
 
+
+/* ---------- 🎓 coach (uses only what the player can see: own hand, market, tokens, herds) ---------- */
+const coachOn=i=>!!(G&&G.coach&&G.coach[i]&&!G.players[i].ai);
+function cKey(i,mv){const p=G.players[i];if(mv.a==="take")return"t"+G.market[mv.m];if(mv.a==="camels")return"k";if(mv.a==="sell")return"s"+p.hand[mv.h[0]]+mv.h.length;return"w"+mv.m.map(x=>G.market[x]).sort().join("")}
+function cName(i,mv){const p=G.players[i];
+  if(mv.a==="take"){const t=G.market[mv.m];return`Take 1 ${T[t].n} ${T[t].i}`}
+  if(mv.a==="camels"){const n=G.market.filter(x=>x==="K").length;return`Take all ${n} camel${n>1?"s":""} 🐪`}
+  if(mv.a==="sell"){const t=p.hand[mv.h[0]];return`Sell ${mv.h.length} ${T[t].n} ${T[t].i}`}
+  const took=mv.m.map(x=>G.market[x]),gave=mv.h.map(x=>p.hand[x]).concat(Array(mv.c).fill("K"));return`Swap: give ${fmt(gave)} for ${fmt(took)}`}
+function cWhy(i,mv){const p=G.players[i],o=G.players[1-i],r=[],d=[],cnt=(h,t)=>h.filter(x=>x===t).length,O=esc(o.name);
+  const bk=n=>n>=5?5:n>=4?4:n>=3?3:0,rng={3:"1–3",4:"4–6",5:"8–10"};
+  const lo=mk=>{let b=null,v=0;mk.forEach(t=>{if(t!=="K"&&cardVal(t)>v){v=cardVal(t);b=t}});return v>=4?b:null};
+  if(mv.a==="sell"){const t=p.hand[mv.h[0]],n=mv.h.length;let g=0;for(let k=0;k<n;k++)g+=nextVal(t,k);const k5=bk(n),left=G.tokens[t].length;
+    r.push(`Cashes in ${n} ${T[t].n} for ${g} rupees right now.`);
+    if(k5&&G.bonus[k5].length)r.push(`Selling ${n} at once also earns a secret bonus token worth ${rng[k5]}.`);
+    if(left<=n+1)r.push(`Only ${left} ${T[t].n} token${left>1?"s":""} left. Whoever sells first gets them.`);
+    if(handN(i)>=6)r.push("Your hand is nearly full (7 max), so this frees up room.");
+    const rest=cnt(p.hand,t)-n;if(rest>0)r.push(`Keeps ${rest} ${T[t].n} to build toward another sale.`);
+    if(n<=2&&!PRECIOUS.includes(t))d.push("Downside: a small sale. Waiting for 3+ cards earns a bonus token.")}
+  else if(mv.a==="take"){const t=G.market[mv.m],c=cnt(p.hand,t)+1;
+    r.push(c>=3?`Gives you ${c} ${T[t].n}: enough to sell for a bonus token.`:c===2?`Gives you a pair of ${T[t].n} to build on.`:`Starts a set of ${T[t].n}.`);
+    if(PRECIOUS.includes(t))r.push(`${T[t].n} are worth the most (top token: ${G.tokens[t][0]||0} rupees).`);
+    const b=lo(G.market.filter((x,k)=>k!==mv.m));if(b)d.push(`Downside: leaves ${T[b].n} ${T[b].i} in the market for ${O}.`);
+    else if(handN(i)>=6)d.push("Downside: your hand will be nearly full after this.")}
+  else if(mv.a==="camels"){const n=G.market.filter(x=>x==="K").length;
+    r.push(`Grabs ${n} camel${n>1?"s":""} in one turn. Camels don't count toward your 7-card limit.`);
+    if(p.herd+n>o.herd)r.push(`Puts you ahead in camels (${p.herd+n} vs ${o.herd}). Most camels gets +5 at the end of the round.`);
+    if(handN(i)>=7)r.push("Your hand is full, so this is a safe way to use the turn.");
+    r.push("Camels pay for swaps later, so you can keep your goods.");
+    d.push(`Downside: ${n} new card${n>1?"s":""} get drawn into the market, and ${O} picks next.`)}
+  else{const took=mv.m.map(x=>G.market[x]),gave=mv.h.map(x=>p.hand[x]),h2=p.hand.filter((x,k)=>!mv.h.includes(k)).concat(took);
+    r.push(`Gets ${took.length} goods in a single turn.`);
+    [...new Set(took)].forEach(t=>{const c=cnt(h2,t);if(c>=2)r.push(`You'd hold ${c} ${T[t].n}${c>=3?": ready to sell for a bonus":""}.`)});
+    if(mv.c)r.push(`Pays with ${mv.c} camel${mv.c>1?"s":""}, so you keep your goods.`);
+    if(gave.length)r.push(`Gives up your least useful card${gave.length>1?"s":""} (${fmt(gave)}).`);
+    const b=lo(G.market.filter((x,k)=>!mv.m.includes(k)).concat(gave));if(b)d.push(`Downside: puts ${T[b].n} ${T[b].i} where ${O} can take it.`)}
+  return r.slice(0,3).concat(d)}
+function coachPick(i){const ms=movesFor(i);if(!ms.length)return null;const sc=ms.map(mv=>({mv,s:scoreMove(i,mv)})).sort((a,b)=>b.s-a.s);
+  const b=sc[0],k=cKey(i,b.mv),a=sc.find(x=>cKey(i,x.mv)!==k),glow={m:new Set(),h:new Set()};
+  if(b.mv.a==="camels")G.market.forEach((t,j)=>{if(t==="K")glow.m.add(j)});else(b.mv.a==="take"?[b.mv.m]:b.mv.m||[]).forEach(j=>glow.m.add(j));(b.mv.h||[]).forEach(j=>glow.h.add(j));
+  return{mv:b.mv,best:{t:cName(i,b.mv),why:cWhy(i,b.mv)},alt:a?{t:cName(i,a.mv),why:cWhy(i,a.mv)}:null,close:!!a&&b.s-a.s<.5,glow}}
+function coachSel(mv){if(mv.a==="take")return{m:[mv.m],h:[],c:0};if(mv.a==="camels")return{m:[G.market.indexOf("K")],h:[],c:0};if(mv.a==="sell")return{m:[],h:mv.h.slice(),c:0};return{m:mv.m.slice(),h:mv.h.slice(),c:mv.c}}
+
+function coachPanel(who,best,alt,close,canShow){const li=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+  return`<div class="cpanel"><div class="ch">🎓 Coach for ${esc(who)}</div>
+   <div class="mv">🥇 ${best.t}</div>${li(best.why)}
+   ${alt?`<div class="alt"><div class="mv">🥈 ${alt.t}</div>${li(alt.why)}</div>`:""}
+   ${close?`<p class="hint" style="margin:6px 0 0">Close call: both are good moves.</p>`:""}
+   <div class="r2">${canShow?`<button class="btn sm go" data-act="cshow">👉 Show me</button>`:""}<button class="btn sm" data-act="coff">I've got it from here</button></div></div>`}
+
 /* ---------- selection (local device) ---------- */
 function canSee(i){if(G.mode==="tv")return peek&&i===G.cur;if(G.mode==="ai")return !G.players[i].ai;return i===G.cur&&!G.cover}
 function selMove(){const i=G.cur,m=SEL.m,h=SEL.h,c=SEL.c;
@@ -282,17 +346,21 @@ function setupView(){const m=S.mode;return`${/github\.io$/.test(location.hostnam
   <div class="box"><h3>Players</h3><div class="lbl">${m==="ai"?"Your name":"Player 1"}</div><input type="text" id="n1" maxlength="16" placeholder="Angel" value="${esc(S.n1)}">
    ${m==="ai"?`<div class="lbl">Computer</div><div class="seg" style="--n:2"><button data-level="easy" aria-pressed="${S.level==="easy"}">😊 Easy</button><button data-level="normal" aria-pressed="${S.level==="normal"}">🧠 Sharp</button></div>`
    :`<div class="lbl">Player 2</div><input type="text" id="n2" maxlength="16" placeholder="Maria" value="${esc(S.n2)}">`}</div>
+  ${m!=="tv"?`<div class="box"><h3>🎓 First time playing?</h3><p class="hint" style="margin-top:0">Coach mode suggests the best move and a runner-up on each turn, and explains why. It can only be turned on here, before the match.</p>
+   <div class="ctog"><button class="btn" data-act="c1" aria-pressed="${!!S.c1}">${S.c1?"🎓 Coach on":"Coach off"}: ${m==="ai"?"you":esc(S.n1||"Player 1")}</button>${m==="pass"?`<button class="btn" data-act="c2" aria-pressed="${!!S.c2}">${S.c2?"🎓 Coach on":"Coach off"}: ${esc(S.n2||"Player 2")}</button>`:""}</div>
+   ${S.c1||(m==="pass"&&S.c2)?`<p class="cwarn">⚠️ Heads up: ${m==="ai"?"a 🎓 badge marks your name":"your opponent will be told. A 🎓 badge shows next to your name"} for the whole match. If you turn Coach off mid-game, it stays off.</p>`:""}</div>`:""}
   <div class="box"><button class="ib" data-act="sound" style="float:right">${S.sound?"🔊":"🔇"}</button><h3>Best of 3 rounds</h3><p class="hint" style="margin:0">Win a round to earn a Seal of Excellence. Two seals wins the match.</p></div>
   <button class="btn go block" data-act="start">Start the match</button><p class="err" id="err"></p>
   <button class="btn block" data-act="rules" style="margin-top:10px">📜 How to play</button>`}
 function playerBar(i){const p=G.players[i],turn=G.phase==="turn"&&G.cur===i,sum=p.goods.reduce((a,b)=>a+b,0);
-  return`<div class="pl ${turn?"turn":""}"><div class="sp" style="min-width:0"><div class="nm">${turn?"▶ ":""}${esc(p.name)}${p.ai?" 🤖":""}<small>${turn?(p.ai?"thinking…":"your turn"):"&nbsp;"}</small></div></div>
+  return`<div class="pl ${turn?"turn":""}"><div class="sp" style="min-width:0"><div class="nm">${turn?"▶ ":""}${esc(p.name)}${p.ai?" 🤖":""}${G.coach&&G.coach[i]?`<span class="cbadge">🎓 Coach</span>`:""}<small>${turn?(p.ai?"thinking…":"your turn"):"&nbsp;"}</small></div></div>
    <div class="seals" title="Seals of Excellence">${[0,1].map(k=>`<i class="seal ${p.seals>k?"on":""}"></i>`).join("")}</div>
    <div class="stat"><b>${handN(i)}</b>hand</div><div class="stat"><b>${p.herd}</b>🐪</div><div class="stat"><b>${sum}</b>₹</div><div class="stat"><b>${p.bonus.length}</b>bonus</div></div>`}
 function gameView(){const i=G.cur,me=G.mode==="ai"?G.players.findIndex(p=>!p.ai):i,p=G.players[me],see=canSee(me)&&G.phase==="turn";
   const myTurn=G.phase==="turn"&&!G.players[i].ai&&(G.mode!=="tv"||peek);
+  const CB=myTurn&&me===i&&canSee(i)&&coachOn(i)?coachPick(i):null;COACH_MV=CB&&CB.mv;
   const toks=GOODS.map(t=>{const a=G.tokens[t];return`<div class="tk ${a.length?"":"empty"}" style="--c:${T[t].c}"><span class="coin">${a.length?a[0]:"–"}</span>${T[t].i} ×${a.length}</div>`}).join("");
-  const mk=G.market.map((t,k)=>card(t,`data-m="${k}" ${myTurn?"":"disabled"}`,(SEL.m.includes(k)?"sel ":"")+((G.fresh||[]).includes(k)?"new":""))).join("");
+  const mk=G.market.map((t,k)=>card(t,`data-m="${k}" ${myTurn?"":"disabled"}`,(SEL.m.includes(k)?"sel ":"")+((G.fresh||[]).includes(k)?"new ":"")+(CB&&CB.glow.m.has(k)?"cglow":""))).join("");
   let h="";
   h+=`<div class="top"><span class="t">Jaipur</span><span class="hint" style="margin:0">Round ${G.round}</span><span class="sp"></span><button class="ib" data-act="rules" aria-label="How to play">📜</button><button class="ib" data-act="sound" aria-label="Sound">${S.sound?"🔊":"🔇"}</button><button class="ib" data-act="menu" aria-label="Menu">☰</button></div>`;
   const opp=G.mode==="ai"?1-me:G.mode==="pass"?1-i:1;
@@ -305,12 +373,13 @@ function gameView(){const i=G.cur,me=G.mode==="ai"?G.players.findIndex(p=>!p.ai)
   if(G.mode!=="tv")h+=`<div style="height:8px"></div>`+playerBar(me);
   else h+=`<div style="height:8px"></div>`;
   if(see||G.mode==="ai"){
-    const hand=p.hand.map((t,k)=>card(t,`data-h="${k}" ${myTurn&&me===i?"":"disabled"}`,SEL.h.includes(k)?"sel":"")).join("");
+    const hand=p.hand.map((t,k)=>card(t,`data-h="${k}" ${myTurn&&me===i?"":"disabled"}`,(SEL.h.includes(k)?"sel ":"")+(CB&&CB.glow.h.has(k)?"cglow":""))).join("");
     h+=`<div class="box" style="margin-bottom:0"><div class="row" style="margin-bottom:8px"><h3 style="margin:0">${G.mode==="tv"?esc(p.name)+"'s hand":"Your hand"}</h3><span class="sp"></span><span class="hint" style="margin:0">${handN(me)}/7</span></div>
      <div class="hand">${hand||`<span class="hint">No goods in hand.</span>`}</div>
      <div class="herd"><span class="big">🐪</span><b>Herd: ${p.herd}</b><span class="sp"></span>${myTurn&&me===i&&SEL.m.length&&G.market[SEL.m[0]]!=="K"?`<span class="hint" style="margin:0">use</span><button class="mini" data-act="c-" ${SEL.c?"":"disabled"}>−</button><b>${SEL.c}</b><button class="mini" data-act="c+" ${SEL.c<p.herd?"":"disabled"}>+</button>`:""}</div>
      ${p.bonus.length?`<p class="hint">Your bonus tokens: ${p.bonus.map(v=>`<b style="color:var(--gold)">${v}</b>`).join(", ")} (secret)</p>`:""}</div>`;
     if(myTurn&&me===i){const mv=selMove(),why=mv?check(i,mv):"";
+      if(CB)h+=coachPanel(G.players[i].name,CB.best,CB.alt,CB.close,true);
       h+=`<div class="act"><div class="what">${!mv?"Tap market cards to take, or your cards to sell.":why?`⚠️ ${esc(why)}`:"&nbsp;"}</div>
         <div class="row"><button class="btn" data-act="clear" ${SEL.m.length||SEL.h.length||SEL.c?"":"disabled"}>Clear</button><button class="btn go sp" data-act="do" ${mv&&!why?"":"disabled"}>${mv?selLabel(mv):"Pick cards"}</button></div>
         ${G.mode==="tv"?`<button class="btn block sm" data-act="unpeek" style="margin-top:8px">Hide hand</button>`:""}</div>`}
@@ -320,7 +389,7 @@ function overlay(){let h="";
   if(G.phase==="turn"&&G.mode==="pass"&&G.cover){const n=G.players[G.cur].name;
     h+=`<div class="cover"><div class="in"><div style="font-size:54px">🐪</div><div class="big">${esc(n)}'s turn</div>
      ${G.last?`<div class="lastm"><b>${esc(G.last.by)}</b> ${esc(G.last.txt)}</div>`:`<div class="lastm">Round ${G.round}. ${esc(n)} goes first.</div>`}
-     <p class="hint">Hand the device to ${esc(n)}. Only ${esc(n)} should look.</p><button class="btn go block" data-act="reveal">I'm ${esc(n)}, show my hand</button></div></div>`}
+     ${G.coach&&G.coach[G.cur]?`<p class="cwarn">🎓 ${esc(n)} is playing with Coach on.</p>`:""}<p class="hint">Hand the device to ${esc(n)}. Only ${esc(n)} should look.</p><button class="btn go block" data-act="reveal">I'm ${esc(n)}, show my hand</button></div></div>`}
   if(G.phase==="round"||G.phase==="match"){const r=G.result,P=G.players,w=r.winner;
     h+=`<div class="modal-bg"></div><div class="modal" role="dialog"><h2>${G.phase==="match"?`🏆 ${esc(P[w].name)} wins the match!`:w>=0?`${esc(P[w].name)} wins round ${G.round}`:`Round ${G.round} is a tie`}</h2>
      <p>${esc(r.reason)} ${r.tie?esc(r.tie):""}</p>
@@ -364,7 +433,10 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act],[data
     SFX.tap();render();return}
   if(b.dataset.h!=null){const k=+b.dataset.h;if(SEL.m.length&&G.market[SEL.m[0]]==="K")SEL.m=[];SEL.h=SEL.h.includes(k)?SEL.h.filter(x=>x!==k):SEL.h.concat(k);SFX.tap();render();return}
   const a=b.dataset.act;
-  if(a==="start"){saveSet();const err=newMatch();if(err){$("#err").textContent=err;return}screen="game";peek=false;render()}
+  if(a==="start"){saveSet();const err=newMatch();if(err){$("#err").textContent=err;return}screen="game";peek=false;render();const cw=G.players.filter((q,k)=>G.coach[k]).map(q=>q.name);if(cw.length)toast(`🎓 Coach is on for ${cw.join(" and ")}`)}
+  else if(a==="c1"){S.c1=!S.c1;SFX.tap();render()}else if(a==="c2"){S.c2=!S.c2;SFX.tap();render()}
+  else if(a==="cshow"){if(COACH_MV){SEL=coachSel(COACH_MV);SFX.tap();render()}}
+  else if(a==="coff"){const k=G.cur;G.coach[k]=false;if(k===0)S.c1=false;else S.c2=false;save();toast(`Coach is off for ${G.players[k].name} for the rest of the match`);render()}
   else if(a==="sound"){S.sound=!S.sound;saveSet();render()}
   else if(a==="rules"){modal="rules";render()}
   else if(a==="menu"){modal="menu";render()}
