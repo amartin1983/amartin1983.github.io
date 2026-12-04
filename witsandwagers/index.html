@@ -208,6 +208,21 @@ footer a{color:var(--gold)}
   .timer div{font-size:48px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.cpanel{margin:10px 0 0;padding:10px 12px;border-radius:14px;background:rgba(255,215,90,.10);border:2px solid rgba(255,215,90,.5);text-align:left}
+.cpanel .ch{display:flex;align-items:center;gap:8px;font-weight:900;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#ffd75a}
+.cpanel .mv{font-weight:900;font-size:16px;margin:6px 0 2px}
+.cpanel ul{margin:2px 0 0 18px;padding:0;font-size:14px;line-height:1.35}
+.cpanel li{margin:2px 0}
+.cpanel .alt{opacity:.85;margin-top:8px;padding-top:8px;border-top:1px dashed rgba(255,215,90,.4)}
+.cpanel .alt .mv{font-size:14px}
+.cpanel .r2{display:flex;gap:8px;margin-top:10px}.cpanel .r2 .btn{flex:1}
+.cglow{outline:3px solid #ffd75a!important;outline-offset:1px;box-shadow:0 0 14px 3px rgba(255,215,90,.75)!important;animation:cglow 1.4s ease-in-out infinite}
+@keyframes cglow{50%{box-shadow:0 0 3px 0 rgba(255,215,90,.35)!important}}
+.cbadge{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;background:#ffd75a;color:#3a2a00;font:900 11px/1.5 system-ui,sans-serif;vertical-align:middle}
+.ctog{display:flex;gap:8px;flex-wrap:wrap}.ctog button{flex:1;min-width:120px}
+.cwarn{margin:8px 0 0;font-size:13px;color:#ffd75a;font-weight:800}
+.cpanel{color:#fff;margin:0 0 12px}.cpanel .btn{margin:0;padding:10px 8px;font-size:14px}.cchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.cchips button{border:2px solid rgba(255,255,255,.3);background:rgba(0,0,0,.25);color:inherit;border-radius:999px;padding:6px 12px;font:800 14px system-ui,sans-serif}.cchips button.on{background:#ffd75a;color:#3a2a00;border-color:#ffd75a}.slot.cglow{outline-offset:-3px}
 </style>
 </head>
 <body>
@@ -294,7 +309,7 @@ function parseTeams(txt){return String(txt||"").split("\n").map(l=>l.trim()).fil
 const oddsTxt=o=>o+":1";
 
 /* ================= GAME STATE ================= */
-let seenQ="",seenB="",screen="menu",G=null,err="",customOpen=false,homeArmed=0,entry=null,betSel=0,betMk=0,timerIv=null,animIv=null,lastTok=new Set(),prevScore=[];
+let CMV=null,seenQ="",seenB="",screen="menu",G=null,err="",customOpen=false,homeArmed=0,entry=null,betSel=0,betMk=0,timerIv=null,animIv=null,lastTok=new Set(),prevScore=[];
 const saveGame=()=>{if(G&&G.phase!=="over")store.set("ww_game",G);else store.del("ww_game")};
 
 function pool(){let p=[];if(!S.onlyMine)p=QS.filter(q=>S.cats[q.c]&&(!S.easy||q.e));
@@ -305,17 +320,17 @@ function totalRounds(){return S.mode==="party"?Math.min(+S.rounds||5,10):+S.roun
 
 function entsFromSettings(){
   if(S.mode==="teams"){const t=parseTeams(S.teams).filter(x=>x.name);if(t.length<2)return"Add at least two teams (one per line, like  Martins: Angel, Ignacio).";
-    if(t.length>12)return"12 teams max.";return t.map((x,i)=>({name:x.name,members:x.members,score:0,color:COLORS[i%COLORS.length]}))}
+    if(t.length>12)return"12 teams max.";return t.map((x,i)=>({name:x.name,members:x.members,score:0,color:COLORS[i%COLORS.length],coach:CS.has(x.name.toLowerCase())}))}
   const n=names(S.names).map(x=>x.slice(0,20));if(n.length<2)return"Add at least two players, separated by commas.";if(n.length>12)return"12 players max.";
   const seen=new Set();for(const x of n){const k=x.toLowerCase();if(seen.has(k))return`Two players are named "${x}". Use different names.`;seen.add(k)}
-  return n.map((x,i)=>({name:x,members:[],score:0,color:COLORS[i%COLORS.length]}))}
+  return n.map((x,i)=>({name:x,members:[],score:0,color:COLORS[i%COLORS.length],coach:S.mode!=="party"&&CS.has(x.toLowerCase())}))}
 
 function newGame(){const ents=entsFromSettings();if(typeof ents==="string"){err=ents;render();return false}
   const total=totalRounds(),deck=buildDeck(total);
   if(deck.length<total){err=`Only ${deck.length} question${deck.length===1?"":"s"} available. Turn on more categories${S.easy?" or turn off Easier questions":""}.`;render();return false}
   err="";G={ents,total,deck,round:0,party:S.mode==="party",allin:S.allin&&S.mode!=="party",tv:S.device==="tv",hist:[],
     stats:ents.map(()=>({wins:0,staked:0,best:0,low:0})),phase:"guess"};prevScore=ents.map(()=>0);lastTok=new Set();
-  screen="game";nextRound();wake();return true}
+  if(G.tv||G.party)G.ents.forEach(e=>e.coach=false);screen="game";nextRound();wake();{const cw=G.ents.filter(e=>e.coach).map(e=>e.name);if(cw.length)setTimeout(()=>toast(`🎓 Coach is on for <b>${esc(cw.join(" and "))}</b>`),300)}return true}
 
 function nextRound(){G.round++;G.q=G.deck[G.round-1];G.final=G.allin&&G.round===G.total&&G.total>1;
   G.guesses=G.ents.map(()=>null);G.slots=[];G.bets=G.ents.map(()=>[{s:null,c:0},{s:null,c:0}]);G.done=G.ents.map(()=>false);G.res=null;G.anim=false;G.timeUp=false;
@@ -388,6 +403,8 @@ function vMenu(){const p=pool().length,resume=store.get("ww_game",null);
   if(S.mode==="teams")people=`<label class="f">One team per line: <b>Team name: players</b></label><textarea data-set="teams" rows="4" placeholder="Martins: Angel, Ignacio&#10;Garcias: Mom, Dad">${esc(S.teams)}</textarea>
     <p class="small">Each team agrees on one guess and shares one pile of chips.</p>`;
   else people=`<label class="f">Players, separated by commas</label><input type="text" data-set="names" value="${esc(S.names)}" placeholder="Angel, Ignacio, Mom, Dad">`;
+  if(S.mode!=="party"&&S.device!=="tv"){const L=(S.mode==="teams"?parseTeams(S.teams).filter(x=>x.name).map(x=>x.name):names(S.names).map(x=>x.slice(0,20)));const on=L.filter(x=>CS.has(x.toLowerCase()));
+    if(L.length)people+=`<label class="f" style="margin-top:10px">🎓 First time playing? Tap a ${S.mode==="teams"?"team":"name"} for Coach mode (betting advice and why). Only before the game.</label><div class="cchips">${L.map(x=>`<button class="${CS.has(x.toLowerCase())?"on":""}" data-act="ctog" data-n="${esc(x.toLowerCase())}">${CS.has(x.toLowerCase())?"🎓 ":""}${esc(x)}</button>`).join("")}</div>${on.length?`<p class="cwarn">⚠️ Everyone will be told: a 🎓 badge shows next to ${on.length>1?"those names":"that name"} for the whole game. If Coach is turned off mid-game, it stays off.</p>`:""}`}
   const toggles=CK.map(k=>`<button class="tg ${S.cats[k]?"on":""}" data-act="cat" data-k="${k}">${CATS[k].emo} ${esc(CATS[k].name)}<small>${QS.filter(q=>q.c===k&&(!S.easy||q.e)).length}</small></button>`).join("")+
     `<button class="tg ${S.cats.custom?"on":""}" data-act="cat" data-k="custom">✏️ My questions<small>${CUSTOM.length}</small></button>`;
   const list=CUSTOM.map((c,i)=>`<li><span>${esc(c.q)} <b style="color:var(--gold)">${esc(fmt(c.a,c.u))}</b></span><button data-act="delq" data-i="${i}">✕</button></li>`).join("");
@@ -435,7 +452,7 @@ function vRules(){return`<div class="top"><button class="homeb" data-act="home">
   <button class="btn" data-act="home">Got it</button>`}
 
 function scoresHTML(){return`<div class="scores">${G.ents.map((e,i)=>{const bumped=G.phase==="reveal"&&!G.anim&&G.res&&G.res.deltas[i]>0;
-  return`<div class="sc"><i class="dot" style="--c:${e.color}"></i><span>${esc(e.name)}</span><b class="${bumped?"bump":""}">${G.party||G.phase!=="reveal"||!G.anim?e.score:prevScore[i]}</b></div>`}).join("")}</div>`}
+  return`<div class="sc"><i class="dot" style="--c:${e.color}"></i><span>${esc(e.name)}${e.coach?"🎓":""}</span><b class="${bumped?"bump":""}">${G.party||G.phase!=="reveal"||!G.anim?e.score:prevScore[i]}</b></div>`}).join("")}</div>`}
 function topBar(){return`<div class="top"><button class="homeb ${homeArmed>Date.now()?"armed":""}" data-act="quit">${homeArmed>Date.now()?"Tap again to quit":"✕"}</button><button class="homeb" data-act="fs" title="Full screen">⛶</button>${scoresHTML()}</div>`}
 function qHead(){const c=CATS[G.q.c]||{name:"My questions",emo:"✏️"};
   return`<div class="qhead"><span>${c.emo} ${esc(c.name)}</span><span>${G.final?`<span class="final-b">🔥 ALL-IN FINAL</span> `:""}Q ${G.round} of ${G.total}</span></div>`}
@@ -470,7 +487,7 @@ function boardHTML(clickable){const R=G.res,done=G.phase==="reveal"&&!G.anim;con
   const slotList=[{k:-1}].concat(G.slots.map((s,k)=>({k})));
   const out=slotList.map(({k},idx)=>{const s=k>=0?G.slots[k]:null;const toks=[];
     G.bets.forEach((bs,i)=>bs.forEach((b,m)=>{if(b.s===k){const key=i+"-"+m+"-"+k+"-"+b.c;now.add(key);toks.push(`<span class="tok ${lastTok.has(key)?"":"drop"}" style="--c:${G.ents[i].color}" title="${esc(G.ents[i].name)}">${esc(G.ents[i].name.trim()[0].toUpperCase())}${b.c?`<i>+${b.c}</i>`:""}</span>`)}}));
-    const cls=done?(R.w===k?"win":"lose"):"";const sel=clickable&&G.bets[betSel]&&G.bets[betSel][betMk].s===k?"sel":"";
+    const cls=(done?(R.w===k?"win":"lose"):"")+(clickable&&G.ents[betSel]&&G.ents[betSel].coach&&CMV&&CMV.best.k===k?" cglow":"");const sel=clickable&&G.bets[betSel]&&G.bets[betSel][betMk].s===k?"sel":"";
     const pay=done&&R.w===k?G.bets.reduce((t,bs)=>t+bs.filter(b=>b.s===k).length,0):0;
     return`<button class="slot ${k===-1?"th":""} ${cls} ${sel}" style="--i:${idx}" ${clickable?`data-act="slot" data-s="${k}"`:"disabled"}>
       <span class="od">${oddsTxt(k===-1?6:s.odds)}</span>
@@ -479,17 +496,46 @@ function boardHTML(clickable){const R=G.res,done=G.phase==="reveal"&&!G.anim;con
       <span class="toks">${toks.join("")}</span>${done&&R.w===k?`<span class="pay">WINNER${G.final?" ×2":""}</span>`:""}</button>`}).join("");
   setTimeout(()=>{lastTok=now},0);return`<div class="board">${out}</div>`}
 
+
+/* ---- 🎓 coach: never knows the answer; it reads the spread of everyone's guesses ---- */
+let CS=new Set();
+let toastT=null;function toast(h){let t=document.getElementById("ctoast");if(!t){t=document.createElement("div");t.id="ctoast";t.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99;background:#ffd75a;color:#3a2a00;font:800 15px system-ui,sans-serif;padding:10px 16px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.4);max-width:90vw;text-align:center";document.body.appendChild(t)}t.innerHTML=h;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2800)}
+function cPhi(x){const t=1/(1+.2316419*Math.abs(x)),d=.3989423*Math.exp(-x*x/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p}
+function coachBet(i){const sl=G.slots;if(!sl.length)return null;const vs=sl.map(s=>s.v),useLog=vs.every(v=>v>0)&&Math.max(...vs)/Math.min(...vs)>3,tr=v=>useLog?Math.log(v):v;
+  const xs=vs.map(tr),srt=xs.slice().sort((a,b)=>a-b),m=srt.length%2?srt[srt.length>>1]:(srt[srt.length/2-1]+srt[srt.length/2])/2;
+  const mean=xs.reduce((a,b)=>a+b,0)/xs.length,sd=Math.sqrt(xs.reduce((a,b)=>a+(b-mean)**2,0)/xs.length),s0=Math.max(sd*.85,useLog?.25:Math.abs(m)*.1+1);
+  const cdf=x=>cPhi((x-m)/s0),P=k=>k===-1?cdf(xs[0]):cdf(k+1<xs.length?xs[k+1]:Infinity)-cdf(xs[k]);
+  const opts=[-1].concat(sl.map((_,k)=>k)).map(k=>({k,p:P(k),o:odds(k)})).map(x=>Object.assign(x,{ev:x.p*x.o}));
+  const byP=opts.slice().sort((a,b)=>b.p-a.p),byEV=opts.slice().sort((a,b)=>b.ev-a.ev);
+  const best=byP[0].ev>=byEV[0].ev*.8?byP[0]:byEV[0],alt=byEV.find(x=>x.k!==best.k)||byP.find(x=>x.k!==best.k);
+  const nm=x=>x.k===-1?"All guesses too high":fmt(sl[x.k].v,G.q.u),pc=x=>Math.round(x.p*100);
+  const why=(x,first)=>{const r=[];r.push(`About a ${pc(x)}% chance to be the closest without going over.`);
+    r.push(`Pays ${oddsTxt(x.o)}: an average of ${x.ev.toFixed(1)} chips back per chip bet.`);
+    if(x.k!==-1&&first&&x===byP[0])r.push("It sits in the middle of everyone's guesses, where the answer usually lands.");
+    if(x.o>=4)r.push("A long shot with a big payout: good for your second free chip.");
+    if(G.final)r.push("Final question: winning bets pay double.");
+    if(first&&G.ents[i].score>0&&x.p>=.35)r.push(`Worth stacking some of your ${G.ents[i].score} chips on.`);
+    if(x.p<.2)r.push("Downside: more likely to miss than hit.");return r.slice(0,4)};
+  return{best:{t:esc(nm(best)),why:why(best,true),k:best.k},alt:alt?{t:esc(nm(alt)),why:why(alt,false),k:alt.k}:null,close:!!alt&&Math.abs(best.ev-alt.ev)<.3}}
+
+function coachPanel(who,best,alt,close,canShow){const li=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+  return`<div class="cpanel"><div class="ch">🎓 Coach for ${esc(who)}</div>
+   <div class="mv">🥇 ${best.t}</div>${li(best.why)}
+   ${alt?`<div class="alt"><div class="mv">🥈 ${alt.t}</div>${li(alt.why)}</div>`:""}
+   ${close?`<p class="hint" style="margin:6px 0 0">Close call: both are good moves.</p>`:""}
+   <div class="r2">${canShow?`<button class="btn sm go" data-act="cshow">👉 Show me</button>`:""}<button class="btn sm" data-act="coff">I've got it from here</button></div></div>`}
 function betPanel(){const i=betSel,e=G.ents[i];if(!e)return"";
+  const CB=e.coach?coachBet(i):null;CMV=CB;
   const tabs=G.ents.map((x,j)=>`<button class="etab ${j===i?"on":""}" data-act="bsel" data-i="${j}"><i class="dot" style="--c:${x.color}"></i>${esc(x.name)} <span class="small">${x.score}</span>${G.done[j]?`<span class="ok">✓</span>`:""}</button>`).join("");
   const mk=[0,1].map(m=>{const b=G.bets[i][m],where=b.s==null?"Tap a guess on the board":b.s===-1?"All guesses too high (6:1)":`${fmt(G.slots[b.s].v,G.q.u)} (${oddsTxt(odds(b.s))})`;
     return`<div class="mk ${betMk===m?"on":""}" data-act="bmk" data-m="${m}"><span class="tok" style="--c:${e.color};width:30px;height:30px">${m+1}</span>
       <span class="where">${esc(where)}<small>${b.s==null?"Free chip":b.c?`+${b.c} of your chips`:"Free chip, nothing stacked"}</small></span>
       <span class="step">${b.s!=null&&e.score>0?`<button data-act="bc" data-m="${m}" data-d="-1" aria-label="Fewer chips">−</button><b>${b.c}</b><button data-act="bc" data-m="${m}" data-d="1" aria-label="More chips">+</button><button class="all" data-act="bc" data-m="${m}" data-d="all">All</button>`:b.s!=null?`<button class="all" data-act="bclr" data-m="${m}">Remove</button>`:""}</span></div>`}).join("");
-  return`<div class="panel"><h3>${G.tv?"Bet here for anyone without a phone":"Place your bets"}</h3><div class="etabs">${tabs}</div>${mk}
+  return`${CB?coachPanel(e.name,CB.best,CB.alt,CB.close,true):""}<div class="panel"><h3>${G.tv?"Bet here for anyone without a phone":"Place your bets"}</h3><div class="etabs">${tabs}</div>${mk}
     <p class="small" style="margin:4px 0 0">${e.score?`${esc(e.name)} has <b>${e.score}</b> chips to stack.`:"No chips to stack yet. The 2 free chips can still win big."}</p>
     <button class="btn ghost" style="margin-bottom:0" data-act="bdone">✅ ${esc(e.name)} is done betting</button></div>`}
 
-function vBet(){const nDone=G.done.filter(Boolean).length,placed=G.bets.filter(bs=>bs.some(b=>b.s!=null)).length;
+function vBet(){CMV=G.ents[betSel]&&G.ents[betSel].coach?coachBet(betSel):null;const nDone=G.done.filter(Boolean).length,placed=G.bets.filter(bs=>bs.some(b=>b.s!=null)).length;
   return`${topBar()}${qHead()}<div class="stage bet"><div>${qCard()}<p class="hint">${G.tv?"Bet on your phones. ":""}Which guess is closest <b>without going over</b>?</p>${boardHTML(true)}</div>
   <div>${betPanel()}<button class="btn coral" data-act="reveal">Reveal the answer! <span style="font-size:15px">(${nDone||placed} of ${G.ents.length} ${nDone?"done":"bet"})</span></button>
   <button class="mini" data-act="editg">↩ Change guesses</button></div></div>`}
@@ -564,11 +610,15 @@ const ACT={
   bdone(){doneBet(betSel);const nx=G.done.findIndex(x=>!x);if(nx>=0){betSel=nx;betMk=0;render()}},
   reveal(){reveal()},
   editg(){G.bets=G.ents.map(()=>[{s:null,c:0},{s:null,c:0}]);G.done=G.ents.map(()=>false);G.timeUp=false;setPhase("guess")},
-  next(){next()}
+  next(){next()},
+  ctog(b){const k=b.dataset.n;if(CS.has(k))CS.delete(k);else CS.add(k);render()},
+  cshow(){if(!CMV)return;bet(betSel,0,CMV.best.k);if(CMV.alt)bet(betSel,1,CMV.alt.k)},
+  coff(){const e=G.ents[betSel];if(!e)return;e.coach=false;CS.delete(e.name.toLowerCase());saveGame();toast(`Coach is off for <b>${esc(e.name)}</b> for the rest of the game`);render()}
 };
 app.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;const k=b.dataset.act;
   if(!["k","slot","bc","sound","quit"].includes(k))SFX.tap();if(ACT[k])ACT[k](b)});
 app.addEventListener("input",e=>{const t=e.target;if(t.dataset.set){S[t.dataset.set]=t.value;save()}});
+app.addEventListener("change",e=>{if(["names","teams"].includes(e.target.dataset.set)&&screen==="menu")render()});
 app.addEventListener("toggle",e=>{if(e.target.id==="cdet")customOpen=e.target.open},true);
 app.addEventListener("keydown",e=>{if(e.key==="Enter"&&["cq","ca","cu"].includes(e.target.id))ACT.addq()});
 document.addEventListener("keydown",e=>{if(!entry||entry.step!=="pad"||e.target.tagName==="INPUT")return;

@@ -100,6 +100,21 @@ body.tv .gridtv{display:grid;grid-template-columns:2fr 1fr;gap:16px}
 body.tv .pl{font-size:17px}body.tv .dc{font-size:15px}
 @media(min-width:900px){body:not(.tv) .wrap{max-width:720px}}
 .homepill{display:none;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(0,0,0,.28);border:2px solid rgba(255,255,255,.22);color:inherit;font:800 14px/1 system-ui,sans-serif;text-decoration:none;margin:4px 0 2px}body.site .homepill{display:inline-flex}
+
+.cpanel{margin:10px 0 0;padding:10px 12px;border-radius:14px;background:rgba(255,215,90,.10);border:2px solid rgba(255,215,90,.5);text-align:left}
+.cpanel .ch{display:flex;align-items:center;gap:8px;font-weight:900;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#ffd75a}
+.cpanel .mv{font-weight:900;font-size:16px;margin:6px 0 2px}
+.cpanel ul{margin:2px 0 0 18px;padding:0;font-size:14px;line-height:1.35}
+.cpanel li{margin:2px 0}
+.cpanel .alt{opacity:.85;margin-top:8px;padding-top:8px;border-top:1px dashed rgba(255,215,90,.4)}
+.cpanel .alt .mv{font-size:14px}
+.cpanel .r2{display:flex;gap:8px;margin-top:10px}.cpanel .r2 .btn{flex:1}
+.cglow{outline:3px solid #ffd75a!important;outline-offset:1px;box-shadow:0 0 14px 3px rgba(255,215,90,.75)!important;animation:cglow 1.4s ease-in-out infinite}
+@keyframes cglow{50%{box-shadow:0 0 3px 0 rgba(255,215,90,.35)!important}}
+.cbadge{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;background:#ffd75a;color:#3a2a00;font:900 11px/1.5 system-ui,sans-serif;vertical-align:middle}
+.ctog{display:flex;gap:8px;flex-wrap:wrap}.ctog button{flex:1;min-width:120px}
+.cwarn{margin:8px 0 0;font-size:13px;color:#ffd75a;font-weight:800}
+.cpanel{margin:0 0 10px}.cpanel .btn{margin:0}
 </style></head>
 <body>
 <div class="wrap">
@@ -119,7 +134,7 @@ body.tv .pl{font-size:17px}body.tv .dc{font-size:15px}
  <section id="setup" class="hidden">
   <a class="homepill" href="../">🏠 Game Night</a>
   <div class="title"><h1 style="font-size:30px">New game</h1></div>
-  <div class="card"><h3>Players</h3><div id="pList"></div>
+  <div class="card"><h3>Players</h3><div id="pList"></div><div id="coachNote"></div>
    <div class="row"><button class="btn sm sec" id="addH">+ Person</button><button class="btn sm sec" id="addB">+ Computer</button></div>
    <p class="muted small">2–8 seats. More than one person on this device = pass &amp; play with a hand-over screen.</p></div>
   <div class="card"><h3>Cards</h3><select id="preset"></select><div id="presetInfo" class="small muted" style="margin-top:6px"></div></div>
@@ -274,7 +289,7 @@ function others(g,p){const o=[];for(let i=0;i<g.n;i++)if(i!==p)o.push(i);return 
 function done(g,p){return csize(g,p)>=g.target}
 function newGame(cfg){
  const n=cfg.players.length,g={v:1,rs:(cfg.seed>>>0)||((Math.random()*2**31)|0),n,preset:cfg.preset||"starter",opts:cfg.opts||{},
-  P:cfg.players.map(p=>({name:p.name,bot:p.bot||0,gold:2,hand:[],city:[],mus:[],id:p.id||null})),
+  P:cfg.players.map(p=>({name:p.name,bot:p.bot||0,coach:!!p.coach&&!p.bot,gold:2,hand:[],city:[],mus:[],id:p.id||null})),
   cards:[],deck:[],crown:0,round:0,log:[],ph:"sel",tax:0,firstDone:-1,hist:[],lastRev:{}};
  const pr=PRESETS[g.preset]||PRESETS.starter;let cs=pr.c.slice();
  if(n===2&&cs[3]==="emperor")cs[3]="king";
@@ -287,6 +302,7 @@ function newGame(cfg){
  g.crown=ri(g,n);
  for(let p=0;p<n;p++)g.P[p].hand=draw(g,4);
  log(g,"New game: "+pr.n+" · "+n+" players · first to "+g.target+" districts ends it.");
+ {const cw=g.P.filter(P=>P.coach).map(P=>P.name);if(cw.length)log(g,"🎓 Coach is on for "+cw.join(" and ")+".")}
  startRound(g);return g}
 /* ---------- selection ---------- */
 function startRound(g){
@@ -592,7 +608,7 @@ function score(g){const out=g.P.map((P,p)=>{
  best.p=p;best.name=P.name;best.tie=g.lastRev[p]||0;return best});
  const rank=out.slice().sort((a,b)=>b.total-a.total||b.tie-a.tie);rank.forEach((r,k)=>r.place=k+1);return{rows:out,order:rank.map(r=>r.p)}}
 /* ---------- bots ---------- */
-function charScore(g,p,c){const P=g.P[p],x=CH[c].x;let s=1+rnd(g)*1.6;
+function charScore(g,p,c,det){const P=g.P[p],x=CH[c].x;let s=1+(det?.8:rnd(g)*1.6);
  if(x){const inc=income(g,p,c).n;s+=inc*1.4}
  const r=CH[c].r;const lead=Math.max(...g.P.map((Q,q)=>q===p?0:csize(g,q)));
  if(c==="assassin"||c==="witch"||c==="magistrate")s+=2.2;
@@ -666,9 +682,42 @@ function bot(g){const d=dec(g);if(!d.opts.length)return null;const p=d.who,P=g.P
   if(find("end").length)return"end";return any()}
  }
  if(O.some(o=>o.id==="x"))return"x";return any()}
+
+/* ---------- 🎓 coach: uses only what this player can see (own hand + characters, public cities and gold) ---------- */
+function coach(g){const d=dec(g);if(d.who<0||!d.opts.length)return null;const p=d.who,P=g.P[p],O=d.opts;let best,alt;
+ const T=g.T,TG=["kill","rob","war1","war2","thr1","thr2"];
+ if(d.kind==="sel"){const pick=g.sel.steps[g.sel.i].a==="pick";const sc=O.map(o=>({o,v:charScore(g,p,o.c,1)})).sort((a,b)=>pick?b.v-a.v:a.v-b.v);best=sc[0].o;alt=sc[1]&&sc[1].o}
+ else if(TG.includes(d.kind)){const r=O.filter(o=>o.r).sort((a,b)=>(WT[b.r]||1)-(WT[a.r]||1));best=r[0]||O[0];alt=r[1]||null}
+ else{const id=bot(JSON.parse(JSON.stringify(g)));best=O.find(o=>o.id===id)||O[0];
+  const rest=O.filter(o=>o!==best&&o.id!=="x");const pre=best.id.split(":")[0];
+  alt=(best.b?rest.find(o=>o.id==="end")||rest.find(o=>o.b):null)||rest.find(o=>o.id.split(":")[0]===pre)||rest.find(o=>o.b)||rest.find(o=>o.ab)||rest[0]||null}
+ const pts=i=>dd(g,i).c+(dd(g,i).t==="U"?" (plus its special effect)":"");
+ const why=o=>{const r=[],w=[];
+  if(d.kind==="sel"){const c=o.c,x=CH[c];
+   if(g.sel.steps[g.sel.i].a!=="pick")return["It's the character that would help you least, so it's the safest one to throw away."];
+   r.push(x.t);if(x.x){const n=income(g,p,c).n;if(n)r.push("Earns you "+n+" extra gold from your districts.")}
+   if(c==="architect"&&P.gold>=4)r.push("You have "+P.gold+" gold: you could build up to 3 districts.");
+   if(c==="magician"&&P.hand.length<=1)r.push("Your hand is almost empty: swap hands with someone who has more.");
+   if(CH[c].r===8&&Math.max(...g.P.map((Q,q)=>q===p?0:csize(g,q)))>=g.target-2)r.push("Someone is close to finishing: knock down one of their districts.");
+   if(c==="bishop"&&csize(g,p)>=g.target-2)r.push("Protects your city now that you're close to the end.");
+   if((WT[CH[c].r]||1)>=2)w.push("Downside: it's a popular pick, so the Assassin or Thief may aim at it.")}
+  else if(TG.includes(d.kind)){const x=o.r?CH[charOf(g,o.r)]:null;
+   if(x)r.push("The "+x.n+" is one of the most-picked characters, so this guess is the most likely to hit someone.");
+   r.push("You can't see who has it: it's a smart guess, not a sure thing.")}
+  else if(o.id==="gt:g"){r.push("Gold is what you need to build the districts in your hand.");if(P.hand.length>=2)r.push("You already hold "+P.hand.length+" cards to choose from.")}
+  else if(o.id==="gt:c"){r.push(P.hand.length?"Few of your cards are worth building right now: look for better ones.":"Your hand is empty: you need districts to build.");if(P.gold>=4)r.push("You have "+P.gold+" gold already, enough to build what you draw.")}
+  else if(d.kind==="keep"&&o.i!=null){const c=dd(g,o.i).c;r.push("Costs "+c+": "+(c<=P.gold+2?"you can afford it soon.":"a big district worth more points later."));if(!has(g,p,nm(g,o.i)))r.push("You don't have a "+nm(g,o.i)+" yet (no duplicates allowed in your city).")}
+  else if(o.b&&o.hi!=null){const i=P.hand[o.hi];r.push("Build "+nm(g,i)+": worth "+pts(i)+" point"+(dd(g,i).c>1?"s":"")+" at the end.");r.push("The most valuable district you can afford right now.");if(csize(g,p)+1>=g.target)r.push("That's district number "+g.target+": it ends the game!")}
+  else if(o.id==="in"||o.id.startsWith("in:")){r.push("Collect your character's income now: you'll want it for building this turn.")}
+  else if(o.ab&&T){const x=CH[T.c];r.push("Use your "+x.n+" power: "+x.t)}
+  else if(o.id==="end"){r.push("Nothing else is worth doing: keep your gold for next round.")}
+  else r.push("The strongest option the computer would pick here.");
+  return r.slice(0,3).concat(w)};
+ const T2=o=>o.label?o.label.replace(/^\d+\. /,""):o.id;
+ return{best:{id:best.id,t:T2(best),why:why(best)},alt:alt?{id:alt.id,t:T2(alt),why:why(alt)}:null,close:false}}
 /* ---------- public view helpers ---------- */
 function visibleRole(g,viewer,r){const p=owner(g,r);if(p<0)return null;if(p===viewer)return charOf(g,r);if(g.rev&&g.rev.includes(r))return charOf(g,r);if(g.ph==="over")return charOf(g,r);return null}
-const API={CH,D,T_NAME,PRESETS,newGame,dec,act,bot,score,income,csize,has,done,charOf,owner,nm,dd,dcost,buildCost,cname,protectedP,visibleRole,
+const API={CH,D,T_NAME,PRESETS,newGame,dec,act,bot,coach,score,income,csize,has,done,charOf,owner,nm,dd,dcost,buildCost,cname,protectedP,visibleRole,
  clone:g=>JSON.parse(JSON.stringify(g))};
 if(typeof module!=="undefined")module.exports=API;else root.CIT=API;
 })(typeof window!=="undefined"?window:globalThis);
@@ -729,18 +778,20 @@ let seats=LS.get("cit_seats",[{name:"You",bot:0},{name:"Rowan",bot:1},{name:"Ivy
 const BOTN=["Rowan","Ivy","Bram","Elsa","Tobin","Mira","Hugo","Wren"];
 function presetOpts(sel){return Object.keys(CIT.PRESETS).map(k=>`<option value="${k}">${CIT.PRESETS[k].n}</option>`).join("")}
 function presetInfo(k,n){const p=CIT.PRESETS[k];return "Characters: "+p.c.map((c,i)=>CIT.CH[c].e+" "+CIT.CH[c].n+(i===8?" (only with 3 or 8 players)":"")).join(" · ")+"<br>Unique districts: "+p.u.join(", ")}
-function drawSeats(){$("pList").innerHTML=seats.map((s,i)=>`<div class="prow"><span>${s.bot?"🤖":"🙂"}</span><input type="text" maxlength="14" value="${esc(s.name)}" data-i="${i}"><button data-tog="${i}">${s.bot?"Computer":"Person"}</button><button data-del="${i}">✕</button></div>`).join("");
+function drawSeats(){$("pList").innerHTML=seats.map((s,i)=>`<div class="prow"><span>${s.bot?"🤖":"🙂"}</span><input type="text" maxlength="14" value="${esc(s.name)}" data-i="${i}"><button data-tog="${i}">${s.bot?"Computer":"Person"}</button>${s.bot?"":`<button data-coach="${i}" title="Coach mode" style="${s.coach?"background:#ffd75a;color:#3a2a00":""}">🎓${s.coach?" On":""}</button>`}<button data-del="${i}">✕</button></div>`).join("");
  $("pList").querySelectorAll("input").forEach(e=>e.oninput=()=>{seats[e.dataset.i].name=e.value});
  $("pList").querySelectorAll("[data-tog]").forEach(e=>e.onclick=()=>{const s=seats[e.dataset.tog];s.bot=s.bot?0:1;drawSeats()});
+ $("pList").querySelectorAll("[data-coach]").forEach(e=>e.onclick=()=>{const s=seats[e.dataset.coach];s.coach=!s.coach;drawSeats()});
+ if($("coachNote"))$("coachNote").innerHTML=seats.some(s=>s.coach&&!s.bot)?`<p class="cwarn">⚠️ 🎓 Coach mode suggests the best move and why. Everyone will be told: a 🎓 badge shows next to that name for the whole game. If it's turned off mid-game, it stays off.</p>`:`<p class="small muted">🎓 First time playing? Tap 🎓 next to a person for Coach mode: the best move and why, each turn. Only before the game starts.</p>`;
  $("pList").querySelectorAll("[data-del]").forEach(e=>e.onclick=()=>{if(seats.length>2){seats.splice(+e.dataset.del,1);drawSeats()}});
  $("addH").disabled=$("addB").disabled=seats.length>=8}
 $("addH").onclick=()=>{seats.push({name:"Player "+(seats.length+1),bot:0});drawSeats()};
 $("addB").onclick=()=>{seats.push({name:BOTN.find(n=>!seats.some(s=>s.name===n))||"Bot",bot:1});drawSeats()};
 $("preset").innerHTML=presetOpts();$("preset").value=LS.get("cit_preset","starter");
 const pInfo=()=>{$("presetInfo").innerHTML=presetInfo($("preset").value)};$("preset").onchange=pInfo;pInfo();
-$("mLocal").onclick=()=>{drawSeats();show("setup")};$("backMenu1").onclick=()=>show("menu");
+$("mLocal").onclick=()=>{seats.forEach(s=>s.coach=false);drawSeats();show("setup")};$("backMenu1").onclick=()=>show("menu");
 $("startLocal").onclick=()=>{seats.forEach((s,i)=>{if(!s.name.trim())s.name=(s.bot?"Bot ":"Player ")+(i+1)});LS.set("cit_seats",seats);LS.set("cit_preset",$("preset").value);
- G=CIT.newGame({players:seats.map(s=>({name:s.name.trim(),bot:s.bot})),preset:$("preset").value,seed:(Math.random()*2**31)|0});MODE="local";lastHuman=-1;saveLocal();show("game");render()};
+ G=CIT.newGame({players:seats.map(s=>({name:s.name.trim(),bot:s.bot,coach:!!s.coach})),preset:$("preset").value,seed:(Math.random()*2**31)|0});MODE="local";lastHuman=-1;{const cw=G.P.filter(P=>P.coach).map(P=>P.name);if(cw.length)tip("🎓 Coach is on for "+esc(cw.join(" and ")))}saveLocal();show("game");render()};
 function saveLocal(){if(MODE==="local")LS.set("cit_local",G)}
 if(LS.get("cit_local",null)&&LS.get("cit_local",{}).ph!=="over")$("mResume").classList.remove("hidden");
 $("mResume").onclick=()=>{G=LS.get("cit_local",null);if(!G)return;MODE="local";lastHuman=-1;show("game");render()};
@@ -755,11 +806,23 @@ function leaveGame(){clearTimeout(botT);clearTimeout(timerT);if(NET.on)netStop()
  if(LS.get("cit_local",null)&&LS.get("cit_local",{}).ph!=="over")$("mResume").classList.remove("hidden");show("menu")}
 /* ---------- render ---------- */
 function humans(){return G.P.map((P,i)=>P.bot?-1:i).filter(i=>i>=0)}
+let CB=null,CBk="";
+function coachGet(g){const k=decKey+"|"+g.log.length;if(k!==CBk){CBk=k;CB=CIT.coach(g)}return CB}
+
+function coachPanel(who,best,alt,close,canShow){const li=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+  return`<div class="cpanel"><div class="ch">🎓 Coach for ${esc(who)}</div>
+   <div class="mv">🥇 ${best.t}</div>${li(best.why)}
+   ${alt?`<div class="alt"><div class="mv">🥈 ${alt.t}</div>${li(alt.why)}</div>`:""}
+   ${close?`<p class="hint" style="margin:6px 0 0">Close call: both are good moves.</p>`:""}
+   <div class="r2">${canShow?`<button class="btn sm go" data-act="cshow">👉 Show me</button>`:""}<button class="btn sm" data-act="coff">I've got it from here</button></div></div>`}
+function coachOff(){const v=VIEW;if(v<0)return;const nm=G.P[v].name;
+ if(MODE==="online"){stEdit(g=>{g.P[v].coach=false;g.log.push({t:nm+" turned Coach off."})})}else{G.P[v].coach=false;G.log.push({t:nm+" turned Coach off."});saveLocal();render()}
+ tip("Coach is off for "+esc(nm)+" for the rest of the game")}
 function viewerFor(d){if(MODE==="online")return NET.me;if(MODE==="tv")return -1;const hs=humans();if(hs.length===1)return hs[0];if(hs.length===0)return -1;
  if(d.who>=0&&!G.P[d.who].bot)return d.who;return -1}
 function render(){if(!G)return;const g=G,d=CIT.dec(g);
  // pass & play cover
- if(MODE==="local"){const hs=humans();if(hs.length>1&&d.who>=0&&!g.P[d.who].bot&&d.who!==lastHuman){coverFor=d.who;$("coverName").textContent="Pass to "+g.P[d.who].name;$("cover").classList.remove("hidden");VIEW=-1}
+ if(MODE==="local"){const hs=humans();if(hs.length>1&&d.who>=0&&!g.P[d.who].bot&&d.who!==lastHuman){coverFor=d.who;$("coverName").textContent="Pass to "+g.P[d.who].name+(g.P[d.who].coach?" (🎓 Coach on)":"");$("cover").classList.remove("hidden");VIEW=-1}
   else if(coverFor<0)$("cover").classList.add("hidden")}
  if(!$("cover").classList.contains("hidden"))VIEW=-1;else VIEW=viewerFor(d);
  const v=VIEW;
@@ -767,6 +830,7 @@ function render(){if(!G)return;const g=G,d=CIT.dec(g);
  $("tSnd").textContent=S.sound?"🔊":"🔇";
  const key=g.round+"|"+g.ph+"|"+(g.T?g.T.p+":"+g.T.r:"")+"|"+d.who+"|"+d.kind+"|"+(g.sel?g.sel.i:"")+"|"+(NET.v||g.log.length);
  if(key!==decKey){decKey=key;decStart=Date.now()}
+ CB=v>=0&&d.who===v&&g.ph!=="over"&&g.P[v].coach?coachGet(g):null;
  renderTrack(g,v);renderPanel(g,d,v);renderHand(g,v);renderPlayers(g,v,d);renderLog(g,v);
  schedule(g,d)}
 function renderTrack(g,v){let h="";for(let r=1;r<=g.max;r++){const c=CIT.charOf(g,r),x=CIT.CH[c],up=g.ph!=="over"&&g.sel.up.includes(c),own=CIT.owner(g,r);
@@ -781,7 +845,7 @@ function renderPlayers(g,v,d){const sc=S.live||g.ph==="over"?CIT.score(g):null;
   if(sc){let t=sc.rows[p].total;if(p!==v&&g.ph!=="over"&&sc.rows[p].notes.some(n=>n.startsWith("Secret Vault")))t-=3;pts=`<span class="sc">★ ${t}</span>`}
   const here=(MODE==="online"||MODE==="tv")&&!P.bot?`<span class="dot${isHere(P.id)?"":" off"}"></span>`:"";
   const roles=g.ph==="sel"?"":roleList(g,p,v).join(" · ");
-  return `<div class="pl${turn?" turn":""}${p===v?" me":""}"><div class="hd">${here}${g.crown===p?"👑":""}<span class="nm">${esc(P.name)}${P.bot===2?" 🤖 (auto)":P.bot?" 🤖":""}${p===v&&P.name!=="You"?" (you)":""}</span>${CIT.done(g,p)?"🏁":""}
+  return `<div class="pl${turn?" turn":""}${p===v?" me":""}"><div class="hd">${here}${g.crown===p?"👑":""}<span class="nm">${esc(P.name)}${P.bot===2?" 🤖 (auto)":P.bot?" 🤖":""}${p===v&&P.name!=="You"?" (you)":""}${P.coach?`<span class="cbadge">🎓</span>`:""}</span>${CIT.done(g,p)?"🏁":""}
    <span class="st"><span>💰${P.gold}</span><span>🃏${P.hand.length}</span>${pts}</span></div>
    ${roles?`<div class="chs">${roles}</div>`:""}
    <div class="city">${P.city.map(cd=>dchip(g,cd,cd.i!=null&&CIT.nm(g,cd.i)==="Museum"&&P.mus.length?" +"+P.mus.length:"")).join("")||'<span class="small muted">No districts yet</span>'}</div>
@@ -813,12 +877,13 @@ function renderPanel(g,d,v){let h="";netBanner(g);
   if(MODE==="online"&&!g.P[d.who].bot&&d.who>=0)h+=`<button class="btn sm sec" id="nudge">📲 Nudge ${esc(P.name)}</button>`;
   if(MODE==="local"&&humans().length===0)h+=`<p class="muted small">Computer-only game.</p>`;
   h+=timerHTML(g,d)+`</div>`;if(setH($("panel"),h)&&$("nudge"))$("nudge").onclick=()=>nudge(P.name);updTimer(g,d);return}
+ if(CB)h+=coachPanel(g.P[v].name,CB.best,CB.alt,CB.close,false);
  h+=`<div class="panel">`;
  if(d.kind==="sel"){const st=g.sel.steps[g.sel.i];h+=`<h3>${st.a==="pick"?"👤 Choose your character":"🂠 Discard one face down"}</h3>`;
   const mineR=[];for(let r=1;r<=g.max;r++)if(CIT.owner(g,r)===v)mineR.push(CIT.charOf(g,r));
   if(mineR.length)h+=`<div class="help">You already have: ${mineR.map(c=>CIT.CH[c].e+" "+CIT.CH[c].n).join(", ")}</div>`;
   if(g.sel.up.length)h+=`<div class="help">Face up (out this round): ${g.sel.up.map(c=>CIT.CH[c].e+" "+CIT.CH[c].n).join(", ")}</div>`;
-  h+=`<div class="chars">${d.opts.map(o=>{const x=CIT.CH[o.c];return `<button class="chc" data-o="${o.id}"><span class="r">${x.r}</span><div class="e">${x.e}</div><h4>${x.n}</h4>${S.helper?`<p>${esc(x.t)}</p>`:""}</button>`}).join("")}</div>`}
+  h+=`<div class="chars">${d.opts.map(o=>{const x=CIT.CH[o.c];return `<button class="chc${CB&&CB.best.id===o.id?" cglow":""}" data-o="${o.id}"><span class="r">${x.r}</span><div class="e">${x.e}</div><h4>${x.n}</h4>${S.helper?`<p>${esc(x.t)}</p>`:""}</button>`}).join("")}</div>`}
  else{if(g.ph==="turn"&&g.T&&g.T.p===v){const x=CIT.CH[g.T.c];h+=`<h3>${x.e} ${g.T.r}. ${x.n}${g.T.resume?" (bewitched)":""}</h3>${S.helper?`<div class="help">${esc(x.t)}</div>`:""}`;
    if(S.helper){const left=[];for(let r=g.rk+1;r<=g.max;r++){if(g.sel.up.includes(CIT.charOf(g,r)))continue;left.push(CIT.CH[CIT.charOf(g,r)].e)}if(left.length)h+=`<div class="help">Still to come: ${left.join(" ")}</div>`}}
   if(d.text&&!(d.kind==="main"&&d.text==="Your turn"))h+=`<div style="font-weight:700;margin:4px 0 8px">${esc(d.text)}</div>`;
@@ -826,9 +891,9 @@ function renderPanel(g,d,v){let h="";netBanner(g);
   if(ab.length)h+=`<div class="grp">Powers</div><div class="opts">${ab.map(optB).join("")}</div>`;
   if(bd.length)h+=`<div class="grp">Build</div><div class="opts">${bd.map(optB).join("")}</div>`;
   if(rest.length)h+=`${ab.length||bd.length?'<div class="grp">&nbsp;</div>':""}<div class="opts">${rest.map(optB).join("")}</div>`}
- h+=timerHTML(g,d)+`</div>`;if(setH($("panel"),h))$("panel").querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>choose(b.dataset.o));updTimer(g,d)}
+ h+=timerHTML(g,d)+`</div>`;if(setH($("panel"),h)){$("panel").querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>choose(b.dataset.o));$("panel").querySelectorAll('[data-act="coff"]').forEach(b=>b.onclick=coachOff)}updTimer(g,d)}
 function updTimer(g,d){const e=$("tmr");if(e)e.innerHTML=timerInner(g,d)}
-function optB(o){const cls=o.id==="end"?" end":o.id==="x"?" x":o.b?" b":"";return `<button class="opt${cls}" data-o="${esc(o.id)}">${esc(o.label)}</button>`}
+function optB(o){const cls=(o.id==="end"?" end":o.id==="x"?" x":o.b?" b":"")+(CB&&CB.best.id===o.id?" cglow":"");return `<button class="opt${cls}" data-o="${esc(o.id)}">${esc(o.label)}</button>`}
 /* ---------- timer ---------- */
 function timerOn(){return MODE==="online"?(NET.cfg&&NET.cfg.timer>0):S.timer}
 function timerLen(){return MODE==="online"?NET.cfg.timer:S.timerSec}
@@ -864,7 +929,7 @@ function overHTML(g){const sc=g.final||CIT.score(g),w=sc.order[0];
   h+=`<p class="small">${st.join("<br>")}</p></div>`}
  if(MODE==="local")h+=`<button class="btn" id="again">🔄 Rematch</button>`;else if(MODE==="online"&&NET.isHost)h+=`<button class="btn" id="again">🔄 Rematch (same seats)</button>`;
  h+=`<button class="btn sec" id="toMenu">Main menu</button>`;return h}
-function wireOver(){if($("again"))$("again").onclick=()=>{if(MODE==="local"){G=CIT.newGame({players:G.P.map(P=>({name:P.name,bot:P.bot})),preset:G.preset,seed:(Math.random()*2**31)|0});lastHuman=-1;saveLocal();render()}else netRematch()};
+function wireOver(){if($("again"))$("again").onclick=()=>{if(MODE==="local"){G=CIT.newGame({players:G.P.map(P=>({name:P.name,bot:P.bot,coach:P.coach})),preset:G.preset,seed:(Math.random()*2**31)|0});lastHuman=-1;saveLocal();render()}else netRematch()};
  $("toMenu").onclick=leaveGame}
 /* ================= ONLINE ================= */
 const FBV="10.12.2",FBJS=["app","auth","database"].map(x=>`https://www.gstatic.com/firebasejs/${FBV}/firebase-${x}-compat.js`);
@@ -919,13 +984,15 @@ function drawRoom(){if(!NET.cfg||G)return;const c=NET.cfg,ss=seatList(),seated=!
  $("rmLink").textContent=url;drawQR($("rmQR"),url);
  $("rmJoin").classList.toggle("hidden",seated||NET.tv||ss.length>=c.max);$("rmMyName").value=LS.get("cit_name","");
  const bots=c.botN||0;
- $("rmSeats").innerHTML=ss.map(s=>`<div class="seat"><span class="dot${isHere(s.uid)?"":" off"}"></span><b class="grow">${esc(s.name)}</b>${s.uid===c.host?"<span class='small muted'>host</span>":""}${s.uid===NET.uid?"<span class='small'>(you)</span>":""}${NET.isHost&&s.uid!==NET.uid?`<button class="btn sm sec" data-kick="${s.uid}">✕</button>`:""}</div>`).join("")+
+ $("rmSeats").innerHTML=ss.map(s=>`<div class="seat"><span class="dot${isHere(s.uid)?"":" off"}"></span><b class="grow">${esc(s.name)}</b>${s.uid===c.host?"<span class='small muted'>host</span>":""}${s.coach?"<span class='cbadge'>🎓 Coach</span>":""}${s.uid===NET.uid?"<span class='small'>(you)</span>":""}${NET.isHost&&s.uid!==NET.uid?`<button class="btn sm sec" data-kick="${s.uid}">✕</button>`:""}</div>`).join("")+
   Array.from({length:bots},(_,i)=>`<div class="seat">🤖 <b class="grow">${BOTN[i]} (computer)</b></div>`).join("");
  const total=ss.length+bots;$("rmCount").textContent=total+"/"+c.max;
  $("rmHostRow").classList.toggle("hidden",!NET.isHost);$("rmAddBot").disabled=total>=c.max;$("rmDelBot").disabled=!bots;
  $("rmStart").classList.toggle("hidden",!NET.isHost);$("rmStart").disabled=(c.bots?Math.max(total,c.max):total)<2;
  $("rmStart").textContent=c.bots&&total<c.max?`Start (fill ${c.max-total} with computers)`:"Start game";
  $("rmSeats").querySelectorAll("[data-kick]").forEach(b=>b.onclick=async()=>{await ref("g/"+NET.gid+"/seats/"+b.dataset.kick).remove();ref("lobby/"+NET.gid+"/who/"+b.dataset.kick).remove();ref("lobby/"+NET.gid+"/n").set(Math.max(0,seatList().length-1))});
+ if(seated&&!NET.tv){const on=!!NET.seats[NET.uid].coach;$("rmSeats").insertAdjacentHTML("beforeend",`<div class="seat" style="flex-wrap:wrap"><button class="btn sm ${on?"":"sec"}" id="rmCoach">${on?"🎓 Coach on":"🎓 First time? Coach me"}</button><span class="small muted grow">Best move + why, each turn. Only before the game starts.</span>${on?`<p class="cwarn" style="width:100%">⚠️ Everyone will be told: a 🎓 badge shows next to your name for the whole game. If you turn it off mid-game, it stays off.</p>`:""}</div>`);
+  $("rmCoach").onclick=()=>ref("g/"+NET.gid+"/seats/"+NET.uid+"/coach").set(!on)}
  $("rmWait").textContent=NET.isHost?"Start whenever you're ready.":"Waiting for the host to start…"}
 $("rmAddBot").onclick=()=>ref("g/"+NET.gid+"/cfg/botN").set((NET.cfg.botN||0)+1);
 $("rmDelBot").onclick=()=>ref("g/"+NET.gid+"/cfg/botN").set(Math.max(0,(NET.cfg.botN||0)-1));
@@ -938,7 +1005,7 @@ function shareLink(text){const url=gameURL(NET.gid);if(navigator.share)navigator
 function nudge(name){shareLink("🏰 "+name+", it's your turn in Citadels!")}
 let qrLib=null;async function drawQR(el,url){if(el.dataset.u===url)return;el.dataset.u=url;try{if(!window.qrcode){if(!qrLib)qrLib=loadS("https://unpkg.com/qrcode-generator@1.4.4/qrcode.js");await qrLib}const q=qrcode(0,"M");q.addData(url);q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){el.innerHTML='<p class="small" style="color:#333">QR unavailable</p>'}}
 $("rmStart").onclick=async()=>{const c=NET.cfg,ss=seatList();let bots=c.botN||0;if(c.bots)bots=Math.max(bots,c.max-ss.length);if(ss.length+bots<2){tip("Need at least 2 players");return}
- const players=ss.map(s=>({name:s.name,id:s.uid,bot:0})).concat(Array.from({length:bots},(_,i)=>({name:BOTN[i],bot:1})));
+ const players=ss.map(s=>({name:s.name,id:s.uid,bot:0,coach:!!s.coach})).concat(Array.from({length:bots},(_,i)=>({name:BOTN[i],bot:1})));
  for(let i=players.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[players[i],players[j]]=[players[j],players[i]]}
  const g=CIT.newGame({players,preset:c.preset,seed:(Math.random()*2**31)|0});
  await ref("g/"+NET.gid+"/st").set({v:1,ts:Date.now(),s:JSON.stringify(g)});await ref("lobby/"+NET.gid+"/status").set("playing")};

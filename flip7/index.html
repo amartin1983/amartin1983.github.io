@@ -179,6 +179,21 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:24px}foote
   .stamp{font-size:90px}.stamp.f7{font-size:100px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.cpanel{margin:10px 0 0;padding:10px 12px;border-radius:14px;background:rgba(255,215,90,.10);border:2px solid rgba(255,215,90,.5);text-align:left}
+.cpanel .ch{display:flex;align-items:center;gap:8px;font-weight:900;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#ffd75a}
+.cpanel .mv{font-weight:900;font-size:16px;margin:6px 0 2px}
+.cpanel ul{margin:2px 0 0 18px;padding:0;font-size:14px;line-height:1.35}
+.cpanel li{margin:2px 0}
+.cpanel .alt{opacity:.85;margin-top:8px;padding-top:8px;border-top:1px dashed rgba(255,215,90,.4)}
+.cpanel .alt .mv{font-size:14px}
+.cpanel .r2{display:flex;gap:8px;margin-top:10px}.cpanel .r2 .btn{flex:1}
+.cglow{outline:3px solid #ffd75a!important;outline-offset:1px;box-shadow:0 0 14px 3px rgba(255,215,90,.75)!important;animation:cglow 1.4s ease-in-out infinite}
+@keyframes cglow{50%{box-shadow:0 0 3px 0 rgba(255,215,90,.35)!important}}
+.cbadge{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;background:#ffd75a;color:#3a2a00;font:900 11px/1.5 system-ui,sans-serif;vertical-align:middle}
+.ctog{display:flex;gap:8px;flex-wrap:wrap}.ctog button{flex:1;min-width:120px}
+.cwarn{margin:8px 0 0;font-size:13px;color:#ffd75a;font-weight:800}
+.cpanel{color:#fff}.cpanel .btn{margin:0;padding:10px 8px;font-size:14px}.cchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.cchips button{border:2px solid rgba(255,255,255,.3);background:rgba(0,0,0,.25);color:inherit;border-radius:999px;padding:6px 12px;font:800 14px system-ui,sans-serif}.cchips button.on{background:#ffd75a;color:#3a2a00;border-color:#ffd75a}
 </style>
 </head>
 <body>
@@ -284,10 +299,10 @@ function newGame(){const n=names(S.names).map(x=>x.slice(0,16));
   if(n.length<2){err="Add at least two players, separated by commas.";render();return false}
   if(n.length>18){err="18 players max (one deck).";render();return false}
   const seen=new Set();for(const x of n){if(seen.has(x.toLowerCase())){err=`Two players are named "${x}". Use different names.`;render();return false}seen.add(x.toLowerCase())}
-  err="";G={players:n.map((name,i)=>({name,total:0,color:COLORS[i%COLORS.length]})),target:+S.target||200,round:0,dealer:window.__f7dealer!=null?window.__f7dealer:Math.floor(Math.random()*n.length),
+  err="";G={players:n.map((name,i)=>({name,total:0,color:COLORS[i%COLORS.length],coach:CS.has(name.toLowerCase())})),target:+S.target||200,round:0,dealer:window.__f7dealer!=null?window.__f7dealer:Math.floor(Math.random()*n.length),
     pile:window.__f7deck?window.__f7deck.map(c=>Object.assign({id:++CID},c)).reverse():makeDeck(),disc:[],R:[],steps:[],def:{},f3n:0,cur:-1,choice:null,phase:"deal",after:null,roundOver:false,spot:null,fx:null,hist:[],seen:{},
     stats:n.map(()=>({busts:0,f7:0,best:0,nerve:0,frozeOthers:0,saves:0,stays:0}))};
-  screen="game";wake();window.scrollTo(0,0);startRound();return true}
+  screen="game";wake();window.scrollTo(0,0);{const cw=G.players.filter(p=>p.coach).map(p=>p.name);if(cw.length)setTimeout(()=>toast(`🎓 Coach is on for <b>${esc(cw.join(" and "))}</b>`),400)}startRound();return true}
 
 function startRound(){G.round++;G.dealer=(G.dealer+1)%G.players.length;G.R=G.players.map(()=>({nums:[],mods:[],x2:false,sc:false,st:"active",f7:false,used:[]}));
   G.roundOver=false;G.def={};G.choice=null;G.spot=null;G.fx=null;G.cur=-1;G.phase="deal";G.after="deal";G.table=[];
@@ -385,7 +400,8 @@ function vMenu(){const resume=store.get("f7_game",null);
   <div class="fan">${[12,7,3,9,0,5].map((v,i)=>`<span class="cd" style="--c:${NC[v]};transform:rotate(${(i-2.5)*9}deg) translateY(${Math.abs(i-2.5)*5}px)">${v}</span>`).join("")}</div>
   <p class="sub">Flip cards. Don't flip the same number twice. Know when to stop.</p>
   ${resume&&resume.players?`<button class="btn" style="background:var(--teal);box-shadow:0 5px 0 #1f7c8c" data-act="resume">▶ Resume game (round ${resume.round})</button>`:""}
-  <div class="panel"><h3>Players</h3><label class="f">Names, separated by commas (2–18)</label><input type="text" data-set="names" value="${esc(S.names)}" placeholder="Angel, Ignacio, Mom, Dad"></div>
+  <div class="panel"><h3>Players</h3><label class="f">Names, separated by commas (2–18)</label><input type="text" data-set="names" value="${esc(S.names)}" placeholder="Angel, Ignacio, Mom, Dad">
+    ${(()=>{const L=names(S.names).map(x=>x.slice(0,16));if(!L.length)return"";const on=L.filter(x=>CS.has(x.toLowerCase()));return`<label class="f" style="margin-top:10px">🎓 First time playing? Tap a name for Coach mode (best move and why, each turn). Only before the game.</label><div class="cchips">${L.map(x=>`<button class="${CS.has(x.toLowerCase())?"on":""}" data-act="ctog" data-n="${esc(x.toLowerCase())}">${CS.has(x.toLowerCase())?"🎓 ":""}${esc(x)}</button>`).join("")}</div>${on.length?`<p class="cwarn">⚠️ Everyone will be told: a 🎓 badge shows next to ${on.length>1?"those names":"that name"} for the whole game. If Coach is turned off mid-game, it stays off.</p>`:""}`})()}</div>
   <div class="panel"><h3>Race to</h3><div class="seg">${opt("target",100,"100","Quick",S.target)}${opt("target",200,"200","Classic",S.target)}${opt("target",300,"300","Long",S.target)}</div></div>
   <div class="panel"><h3>Options</h3>
     ${sw("odds","📊 Bust-odds meter","Shows your chance of busting on the next card.")}
@@ -417,7 +433,7 @@ function rowHTML(i){const pl=G.players[i],r=G.R[i],turn=G.phase==="turn"&&G.cur=
   const cards=r.nums.map(c=>miniCard(c,G.spot&&G.spot.id===c.id&&lastSpot!==c.id)).join("")+(r.bustCard?`<span class="cd" style="--c:#e5484d;border-color:#e5484d;opacity:.9">${r.bustCard.v}</span>`:"")+r.mods.map(c=>miniCard(c,G.spot&&G.spot.id===c.id&&lastSpot!==c.id)).join("")+(r.x2?miniCard({k:"x2"}):"")+(r.sc?miniCard({k:"a",a:"sc"}):"");
   const pts=roundPts(i),pct=Math.min(100,pl.total/G.target*100);
   return`<div class="prow ${turn?"turn":""} ${chooser?"chooser":""} ${r.st} ${r.f7?"f7":""} ${fx==="bust"?"shake":""}" style="--c:${pl.color}">
-   <div class="pn"><i class="dot"></i><span class="nm">${esc(pl.name)}</span>${stl?`<span class="st ${stl[0]}">${stl[1]}</span>`:""}</div>
+   <div class="pn"><i class="dot"></i><span class="nm">${esc(pl.name)}</span>${pl.coach?`<span class="cbadge">🎓</span>`:""}${stl?`<span class="st ${stl[0]}">${stl[1]}</span>`:""}</div>
    <div class="tot">${pl.total}<small>of ${G.target}</small></div>
    <div class="line">${cards}${r.nums.length||r.mods.length||r.x2?`<span class="rp ${r.st==="bust"?"zero":""}">${r.st==="bust"?roundPtsRaw(i):"= "+pts}</span>`:""}</div>
    <div class="bar"><i style="width:${pct}%"></i></div></div>`}
@@ -445,10 +461,12 @@ function actionHTML(){let h="";const n=G.players;
     h+=`<p class="hint">You have <b>${roundPts(i)}</b> this round${G.R[i].nums.length?` · ${G.R[i].nums.length} of 7 numbers`:""}.</p>`;
     h+=`<div class="spot"><div class="big"><div class="back" style="transform:none">7</div></div></div>`+meterHTML(i);
     if(S.kids){const k=kidsTip(i);h+=`<div class="tip ${k.w?"warn":""}">${k.t}</div>`}
-    h+=`<div class="row2"><button class="btn hit" data-act="hit">Hit</button><button class="btn stay" data-act="stay" ${canStay(i)?"":"disabled"}>Stay</button></div>`}
+    const CB=pl.coach?coachPick():null;
+    h+=`<div class="row2"><button class="btn hit ${CB&&CB.best.k==="hit"?"cglow":""}" data-act="hit">Hit</button><button class="btn stay ${CB&&CB.best.k==="stay"?"cglow":""}" data-act="stay" ${canStay(i)?"":"disabled"}>Stay</button></div>`;
+    if(CB)h+=coachPanel(pl.name,CB.best,CB.alt,CB.close,false)}
   else if(G.phase==="choose"&&G.choice){const{c,p,opts}=G.choice;
     h+=`<div class="who" style="color:${n[p].color}">${esc(n[p].name)} drew ${esc(ANAME[c.a])}!</div><p class="hint">${c.a==="sc"?"You already have one. Give it to another player:":c.a==="fz"?"Who gets frozen? (You can pick yourself to bank your points.)":"Who has to flip three cards?"}</p>${spotHTML()}
-      <div class="picks">${opts.map(t=>`<button class="btn" style="background:${n[t].color};box-shadow:0 4px 0 rgba(0,0,0,.35)" data-act="pick" data-i="${t}">${esc(n[t].name)}${t===p?" (me)":""}</button>`).join("")}</div>`}
+      ${(()=>{const CB=n[p].coach?coachPick():null;return`<div class="picks">${opts.map(t=>`<button class="btn ${CB&&CB.best.k==="pick:"+t?"cglow":""}" style="background:${n[t].color};box-shadow:0 4px 0 rgba(0,0,0,.35)" data-act="pick" data-i="${t}">${esc(n[t].name)}${t===p?" (me)":""}</button>`).join("")}</div>${CB?coachPanel(n[p].name,CB.best,CB.alt,CB.close,false):""}`})()}`}
   else{const s=G.spot;h+=`<div class="who">${G.sus!=null?`💓 ${esc(n[G.sus].name)} is flipping...`:s?`${esc(n[s.p].name)} flips...`:"Dealing..."}</div><p class="hint">${G.after==="deal"?"Everyone gets one card.":"&nbsp;"}</p>${spotHTML()}`}
   return`<div class="act">${h}</div>`}
 
@@ -497,6 +515,43 @@ function render(){let h;if(screen==="rules")h=vRules();else if(screen==="game"&&
   const y=window.scrollY;app.innerHTML=h;window.scrollTo(0,y);
   if(G&&G.spot)setTimeout(()=>{if(G&&G.spot)lastSpot=G.spot.id},0)}
 
+
+/* ================= 🎓 COACH ================= */
+let CS=new Set();
+function cEV(i){const r=G.R[i],pts=roundPts(i),pile=G.pile.length?G.pile:G.disc,N=pile.length||1,have=new Set(r.nums.map(c=>c.v)),mult=r.x2?2:1,num=r.nums.reduce((a,c)=>a+c.v,0);
+  let bust=0,sum=0,safe=0;for(const c of pile){if(c.k==="n"){if(have.has(c.v)){bust++;continue}safe++;sum+=c.v*mult+(r.nums.length===6?15:0)}else if(c.k==="m"){safe++;sum+=c.v}else if(c.k==="x2"){safe++;sum+=r.x2?0:num}else safe++}
+  const q=r.sc?0:bust/N,ev=(pts*(N-(r.sc?0:bust))+sum)/N;return{q,ev,avg:safe?sum/safe:0,pts}}
+function coachPick(){const n=G.players;
+  if(G.phase==="turn"){const i=G.cur,r=G.R[i],e=cEV(i),pc=Math.round(e.q*100),lead=Math.max(...n.map((p,k)=>k===i?0:p.total)),win=n[i].total+e.pts>=G.target&&n[i].total+e.pts>lead;
+    const hitW=[],stayW=[];
+    if(!r.nums.length)hitW.push("You have no numbers yet, so you can't bust.");
+    else if(r.sc)hitW.push("Your Second Chance saves you from one bust.");
+    else hitW.push(`Bust chance is only ${pc}%.`);
+    if(r.nums.length===6)hitW.push("One more new number is a Flip 7: +15 and the round ends!");
+    hitW.push(`A safe card adds about ${Math.round(e.avg)} points on average.`);
+    if(r.nums.length&&!r.sc)hitW.push(`Downside: a ${pc}% chance to lose your ${e.pts} points.`);
+    stayW.push(`Banks your ${e.pts} points for sure.`);
+    if(win)stayW.push(`That gets you to ${n[i].total+e.pts}: enough to win the game!`);
+    else if(r.nums.length)stayW.push(`A bust (${pc}% chance) would cost all ${e.pts}; a safe card only adds about ${Math.round(e.avg)}.`);
+    stayW.push("Downside: everyone else can keep flipping and catch up.");
+    const behind=lead-n[i].total>G.target*.3,hitBest=!canStay(i)||!r.nums.length||(!win&&(e.ev+(behind?2:0)+.5>=e.pts));
+    const H={t:"Hit",why:hitW,k:"hit"},St={t:"Stay",why:stayW,k:"stay"};
+    return hitBest?{best:H,alt:canStay(i)?St:null,close:Math.abs(e.ev-e.pts)<1.5}:{best:St,alt:H,close:Math.abs(e.ev-e.pts)<1.5}}
+  if(G.phase==="choose"&&G.choice){const{c,p,opts}=G.choice,score=t=>n[t].total+roundPts(t);let order,why;
+    if(c.a==="fz"){const me=cEV(p);order=opts.filter(t=>t!==p).sort((a,b)=>score(b)-score(a));if(opts.includes(p)&&((me.q>=.3&&me.pts>=15)||!order.length))order=[p].concat(order);else if(opts.includes(p))order.push(p);
+      why=t=>t===p?[`Banks your own ${roundPts(p)} points before you bust (${Math.round(me.q*100)}% risk).`]:[`${esc(n[t].name)} is the biggest threat: ${score(t)} with this round.`,"Freezing them stops them from adding more."]}
+    else if(c.a==="f3"){order=opts.filter(t=>t!==p).sort((a,b)=>riskFor(b)-riskFor(a));if(!order.length)order=opts.slice();
+      why=t=>[`${esc(n[t].name)} has the highest chance to bust (${Math.round(riskFor(t)*100)}% per card).`,"Three forced cards make a bust likely."]}
+    else{order=opts.slice().sort((a,b)=>n[a].total-n[b].total);why=t=>[`${esc(n[t].name)} has the lowest score (${n[t].total}), so helping them hurts you least.`]}
+    const b=order[0],a=order[1];return{best:{t:esc(n[b].name)+(b===p?" (me)":""),why:why(b),k:"pick:"+b},alt:a!=null?{t:esc(n[a].name)+(a===p?" (me)":""),why:why(a),k:"pick:"+a}:null,close:false}}
+  return null}
+
+function coachPanel(who,best,alt,close,canShow){const li=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+  return`<div class="cpanel"><div class="ch">🎓 Coach for ${esc(who)}</div>
+   <div class="mv">🥇 ${best.t}</div>${li(best.why)}
+   ${alt?`<div class="alt"><div class="mv">🥈 ${alt.t}</div>${li(alt.why)}</div>`:""}
+   ${close?`<p class="hint" style="margin:6px 0 0">Close call: both are good moves.</p>`:""}
+   <div class="r2">${canShow?`<button class="btn sm go" data-act="cshow">👉 Show me</button>`:""}<button class="btn sm" data-act="coff">I've got it from here</button></div></div>`}
 /* ================= ACTIONS ================= */
 const ACT={
   set(b){S[b.dataset.k]=+b.dataset.v;save();render()},
@@ -510,10 +565,13 @@ const ACT={
   fs(){fs()},
   hit(){ac();hit()},stay(){stay()},
   pick(b){choose(+b.dataset.i)},
-  next(){nextRound()}
+  next(){nextRound()},
+  ctog(b){const k=b.dataset.n;if(CS.has(k))CS.delete(k);else CS.add(k);render()},
+  coff(){const i=G.phase==="choose"&&G.choice?G.choice.p:G.cur;if(i<0)return;const pl=G.players[i];pl.coach=false;CS.delete(pl.name.toLowerCase());toast(`Coach is off for <b>${esc(pl.name)}</b> for the rest of the game`);render()}
 };
 app.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;const k=b.dataset.act;if(!["hit","stay","tog"].includes(k))SFX.tap();if(ACT[k])ACT[k](b)});
 app.addEventListener("input",e=>{const t=e.target;if(t.dataset.set){S[t.dataset.set]=t.value;save()}});
+app.addEventListener("change",e=>{if(e.target.dataset.set==="names"&&screen==="menu")render()});
 app.addEventListener("toggle",e=>{if(e.target.id==="trk")store.set("f7_trk",e.target.open)},true);
 document.addEventListener("keydown",e=>{if(screen!=="game"||!G||e.target.tagName==="INPUT")return;if(G.phase==="turn"){if(e.key==="h"||e.key===" "){ACT.hit();e.preventDefault()}else if(e.key==="s")ACT.stay()}else if(G.phase==="roundEnd"&&e.key==="Enter")nextRound()});
 window.__f7={get G(){return G},get S(){return S},get screen(){return screen},get busy(){return pumping},ACT,hit,stay,choose,canStay,riskFor,roundPts,nextRound,newGame,render,cardLabel,kidsTip,
