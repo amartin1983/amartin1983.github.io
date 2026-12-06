@@ -91,6 +91,8 @@ table.st{width:100%;border-collapse:collapse;font-size:13.5px}table.st th,table.
 .rpcap{flex-wrap:wrap}.rpcap>span:nth-child(2){flex:1 1 170px}.rpcap b{color:var(--gold)}.rpcap .mini{display:inline-flex;flex:none}.rpcap .mini .jc{width:24px;margin-right:2px;cursor:pointer}.rpcap .x{margin-left:auto;color:var(--muted);font-size:13px;flex:none}
 .rpcap .tok{width:24px;height:24px;font-size:11px}.rpcap .mini.ov .jc{margin-right:-12px}.rpcap .mini.ov .jc:last-child{margin-right:4px}.rpcap .mini .mini{display:inline-flex}.rpcap .tks.ov .tok{margin-right:-8px}.rpcap .tks.ov .tok:last-child{margin-right:2px}
 @keyframes rpin{from{transform:translateY(-6px);opacity:0}to{transform:none;opacity:1}}
+/* compact layout (Dec 6) */.wrap{padding-top:8px}.top{padding:5px 10px;margin:-8px -10px 4px}.top b{font-size:17px}#tInfo{font-size:12px}.top .ib{padding:5px 8px;font-size:14px}.op{padding:6px 10px;margin:4px 0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.op .hd{flex:1 1 100%}.op .stat{margin-top:2px;font-size:12px}.op .seals .ico{width:18px;height:18px}.board{padding:4px;gap:2px;margin:4px 0;border-radius:12px}.tc{gap:1px}.tc .ico{width:18px;height:18px}.tok{width:26px;height:26px;font-size:12px}.tok.sm{width:18px;height:18px;font-size:9px}.tc .nx{font-size:10px}.bon{margin:0 0 4px;font-size:11px;gap:4px}.bon span{padding:1px 6px}.bt{width:18px;height:18px;font-size:10px}.mkt{max-width:320px;margin:4px auto;gap:5px}.rpcap{padding:4px 8px;font-size:13px;margin:4px 0}.panel{padding:6px 10px;margin:4px 0}.panel h3{font-size:16px}.panel .help{font-size:12px;margin:2px 0}.panel .btn.sm{padding:6px 10px;font-size:13px;margin:2px 4px 2px 0}.me{padding:6px 10px;margin:4px 0}.me .stat{font-size:12px;margin-top:2px}.hand{margin-top:4px}
+.sellall{display:flex;align-items:center;gap:6px}
 /* TV */
 body.tv .wrap{max-width:1300px}body.tv .gridtv{display:grid;grid-template-columns:1.4fr 1fr;gap:18px}body.tv .mkt{max-width:640px;margin:6px auto}body.tv .tok{width:38px;height:38px;font-size:17px}
 @media(min-width:900px){body:not(.tv) .wrap{max-width:720px}}
@@ -537,7 +539,7 @@ function renderMe(g,v,d){if(v<0){setH($("meBox"),"");if(MODE==="tv")setH($("tvSi
   <div class="stat"><span>${P.hand.length}/7 in hand</span><span>₹ ${rup(P)} in goods tokens</span><span><span class="bt">?</span> ${P.bonus.length} bonus</span></div>
   <div class="hand">${hand}${herd}${!P.hand.length&&!P.herd?'<span class="small muted">No cards yet.</span>':""}</div></div>`;
  if(setH($("meBox"),h))$("meBox").querySelectorAll("[data-h]").forEach(e=>e.onclick=()=>tapH(+e.dataset.h))}
-function renderLog(g){const L=(g.log||[]).slice(0,renderLog.all?60:6);setH($("log"),L.map(l=>`<div>${esc(l)}</div>`).join("")||'<div>The market opens…</div>')}
+function renderLog(g){const L=(g.log||[]).slice(0,renderLog.all?60:2);setH($("log"),L.map(l=>`<div>${esc(l)}</div>`).join("")||'<div>The market opens…</div>')}
 $("logMore").onclick=()=>{renderLog.all=!renderLog.all;$("logMore").textContent=renderLog.all?"Less":"More";render()};
 /* ---------- selecting a move ---------- */
 function selMove(g){const m=SEL.m,h=SEL.h,c=SEL.c;
@@ -568,14 +570,18 @@ function renderPanel(g,d,v){netBanner(g);let h="";
  if(!mv)h+=`<div class="help">Tap a market card to take it · tap camels to take them all · pick 2+ market cards plus cards from your hand to swap · tap your own cards to sell.</div>`;
  if(mv&&mv.a==="swap"&&P.herd)h+=`<div class="step"><span class="small">Pay with camels</span><button id="cMinus" aria-label="Fewer camels">−</button><b>${SEL.c}</b><button id="cPlus" aria-label="More camels">+</button></div>${(()=>{const fill=Math.min(P.herd,mv.m.length-mv.h.length);return fill>SEL.c?` <button class="btn sm tq" id="cMax">${ico("K")} Pay the rest with camels (${fill})</button>`:""})()}`;
  if(mv&&mv.a==="swap"){const need=mv.m.length-mv.h.length-mv.c;if(need>0)h+=`<div class="help">Give back ${need} more: tap cards in your hand${P.herd?" or add camels":""}.</div>`}
- if(mv)h+=`<button class="btn" id="doMv" ${why?"disabled":""}>${esc(mvLabel(g,mv))}</button>${why?`<div class="why">${esc(why)}</div>`:""}`;
- h+=`<div class="row">${K&&!(mv&&mv.a==="camels")?`<button class="btn sm sec" id="takeK">${ico("K")} Take all ${K} camels</button>`:""}${SEL.m.length||SEL.h.length||SEL.c?`<button class="btn sm sec" id="clr">Clear</button>`:""}${canUndo()?`<button class="btn sm sec" id="undo">↶ Undo</button>`:""}</div>`;
+ const sa=sellAll(g,P);if(sa)h+=`<button class="btn tq sellall" id="sellAll">${ico(sa.t)} ${esc(mvLabel(g,sa.mv).replace(/^Sell /,"Sell all "))}</button>`;
+ if(mv&&!(sa&&why))h+=`<button class="btn" id="doMv" ${why?"disabled":""}>${esc(mvLabel(g,mv))}</button>${why?`<div class="why">${esc(why)}</div>`:""}`;
+ h+=`<div class="row">${K&&!(mv&&mv.a==="camels")?`<button class="btn sm sec" id="takeK">${ico("K")} ${K>1?"Take all "+K+" camels":"Take the camel"}</button>`:""}${SEL.m.length||SEL.h.length||SEL.c?`<button class="btn sm sec" id="clr">Clear</button>`:""}${canUndo()?`<button class="btn sm sec" id="undo">↶ Undo</button>`:""}</div>`;
  h+=`<div id="tmr"></div></div>`;
  if(setH($("panel"),h)){const on=(id,f)=>{if($(id))$(id).onclick=f};
-  on("doMv",()=>{const m=selMove(G);if(m)choose(JP.idOf(m))});on("takeK",()=>choose("k"));on("clr",()=>{SEL={m:[],h:[],c:0};render()});on("undo",doUndo);
+  on("doMv",()=>{const m=selMove(G);if(m)choose(JP.idOf(m))});on("sellAll",()=>{const sa=sellAll(G,G.P[VIEW]);if(sa)choose(JP.idOf(sa.mv))});on("takeK",()=>choose("k"));on("clr",()=>{SEL={m:[],h:[],c:0};render()});on("undo",doUndo);
   on("cMinus",()=>{SEL.c=Math.max(0,SEL.c-1);render()});on("cPlus",()=>{SEL.c=Math.min(G.P[VIEW].herd,SEL.c+1);render()});on("cMax",()=>{SEL.c=Math.min(G.P[VIEW].herd,Math.max(0,SEL.m.length-SEL.h.length));render()});
   $("panel").querySelectorAll('[data-act="cshow"]').forEach(b=>b.onclick=coachShow);$("panel").querySelectorAll('[data-act="coff"]').forEach(b=>b.onclick=coachOff)}
  updTimer(g,d)}
+/* tapped one or more of a kind in your hand (nothing from the market): offer to sell every card of that kind */
+function sellAll(g,P){if(SEL.m.length||SEL.c||!SEL.h.length)return null;const t=P.hand[SEL.h[0]];if(!SEL.h.every(k=>P.hand[k]===t))return null;
+ const all=P.hand.map((x,k)=>x===t?k:-1).filter(k=>k>=0);if(all.length<=SEL.h.length)return null;const mv={a:"sell",h:all};if(JP.why(g,g.cur,JP.idOf(mv)))return null;return{t,mv}}
 function coachShow(){if(!CB)return;const mv=CB.mv;SEL=mv.a==="take"?{m:[mv.m],h:[],c:0}:mv.a==="camels"?{m:[G.market.indexOf("K")],h:[],c:0}:mv.a==="sell"?{m:[],h:mv.h.slice(),c:0}:{m:mv.m.slice(),h:mv.h.slice(),c:mv.c};render()}
 function coachOff(){const v=VIEW;if(v<0)return;const nm=G.P[v].name;
  if(MODE==="online"){stEdit(g=>{g.P[v].coach=false;g.log.unshift(nm+" turned Coach off.")})}else{G.P[v].coach=false;G.log.unshift(nm+" turned Coach off.");saveLocal();render()}
