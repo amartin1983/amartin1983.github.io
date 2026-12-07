@@ -1164,7 +1164,7 @@ function settingsModal(){
       <div class="vol">${ico("i-sound")}<input type="range" id="vol" min="0" max="100" step="5" value="${volume}" aria-label="Volume" ${soundOn?"":"disabled"}><span class="num" id="volnum">${volume}</span></div>
       <button class="btn" data-act="testsound" ${soundOn?"":"disabled"}>Play a test sound</button></div>
     <div class="setrow"><div class="eyebrow">Live sync</div>
-      <button class="togrow" data-act="sync" aria-pressed="${syncOn}"><span class="sw"></span><span class="grow"><b>Link devices on the same code</b><br><span class="small muted">${!room?"Not available here. Sync works when this page is opened on claude.ai while signed in.":syncOn?(n?`Linked with ${n} other device${n>1?"s":""} on code ${esc(G.code)}.`:`Waiting for other devices on code ${esc(G.code)}.`):"Off. Each device keeps its own covers."}</span></span></button></div>
+      <button class="togrow" data-act="sync" aria-pressed="${syncOn}"><span class="sw"></span><span class="grow"><b>Link devices on the same code</b><br><span class="small muted">${!room?"Not available here. Sync works on the Game Night website and on claude.ai while signed in.":syncOn?(n?`Linked with ${n} other device${n>1?"s":""} on code ${esc(G.code)}.`:`Waiting for other devices on code ${esc(G.code)}.`):"Off. Each device keeps its own covers."}</span></span></button></div>
     <button class="btn" data-act="closesettings">Done</button></div>`;
 }
 function overlays(){
@@ -1480,6 +1480,32 @@ render();
   }
   if(roomNs) joinRoom();
 })();
+</script>
+<script>/* Website live sync (Dec 7): a Firebase stand-in for claude.ai's "room" feature, so linked devices share one board. */
+(function(){if(!(/github\.io$/.test(location.hostname)||/[?&]fbmock=/.test(location.search)))return;
+const V="10.12.2",JS=["app","auth","database"].map(x=>`https://www.gstatic.com/firebasejs/${V}/firebase-${x}-compat.js`);
+const CFG={apiKey:"AIzaSyDnpQSau4WYf-v8MO2MwZxY0MtEkaqe0-s",authDomain:"nb-game-night.firebaseapp.com",databaseURL:"https://nb-game-night-default-rtdb.firebaseio.com",projectId:"nb-game-night",storageBucket:"nb-game-night.firebasestorage.app",messagingSenderId:"945812072823",appId:"1:945812072823:web:cbd8adb267291cbc9a9972"};
+const load=src=>new Promise((ok,no)=>{const e=document.createElement("script");e.src=src;e.onload=ok;e.onerror=no;document.head.appendChild(e)});
+let dbP=null;const TAB=Math.random().toString(36).slice(2,8);
+function db(){if(dbP)return dbP;dbP=(async()=>{const m=(location.search.match(/[?&]fbmock=([^&]+)/)||[])[1];if(m)await load(decodeURIComponent(m));else for(const u of JS)await load(u);
+ const fz=window.firebase;if(!fz.apps.length)fz.initializeApp(CFG);const a=fz.auth();if(!a.currentUser)await a.signInAnonymously();return{d:fz.database(),uid:a.currentUser.uid}})().catch(e=>{dbP=null;throw e});return dbP}
+const clean=n=>String(n).toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,40);
+const FBROOM={async join(name){const {d,uid}=await db();const ts=Date.now();const base=d.ref("online/cn/"+clean(name));const me=uid+"_"+TAB;const pref=base.child("p/"+me);
+ let peers={},pcbs=[],ecbs={},offs=[];const since=Date.now()-2000;
+ pref.onDisconnect().remove();await pref.set({uid,at:ts});
+ const pv=base.child("p");const onP=snap=>{peers=snap.val()||{};pcbs.forEach(f=>{try{f()}catch(e){}})};pv.on("value",onP);offs.push(()=>pv.off("value",onP));
+ const ev=base.child("ev");const onE=snap=>{const v=snap.val()||{};if(!(v.t>=since))return;const L=ecbs[v.n]||[];L.forEach(f=>{try{f({isMe:v.uid===uid,sameTab:v.from===me,data:v.d})}catch(e){}})};ev.on("child_added",onE);offs.push(()=>ev.off("child_added",onE));
+ // tidy: drop very old events in this room
+ base.child("ev").once("value").then(s=>{const v=s.val()||{};Object.keys(v).forEach(k=>{if(!(v[k].t>Date.now()-36e5))base.child("ev/"+k).remove()})}).catch(()=>{});
+ return{presence(o){return pref.set({uid,at:Date.now(),st:o&&o.st?o.st:null,pr:o||null})},
+  peers(){return Object.entries(peers).map(([k,v])=>({peer:k,isMe:v.uid===uid,sameTab:k===me,presence:v.pr||{st:v.st}}))},
+  onPeers(cb,err){pcbs.push(cb);setTimeout(cb,0);return()=>{pcbs=pcbs.filter(f=>f!==cb)}},
+  on(n,cb,err){(ecbs[n]=ecbs[n]||[]).push(cb);return()=>{ecbs[n]=ecbs[n].filter(f=>f!==cb)}},
+  emit(n,data){return base.child("ev/"+Date.now().toString(36)+"-"+TAB+Math.random().toString(36).slice(2,5)).set({n,d:data,uid,from:me,t:Date.now()})},
+  async leave(){offs.forEach(f=>f());pref.onDisconnect().cancel();await pref.remove()}}}};
+const go=()=>{if(typeof roomNs!=="undefined"&&!roomNs){roomNs=FBROOM;joinRoom().then(()=>{try{render()}catch(e){}})}};
+if(document.readyState==="complete")setTimeout(go,300);else window.addEventListener("load",()=>setTimeout(go,300));
+window.__cnFB=FBROOM;})();
 </script>
 <script>(function(){if(/github\.io$/.test(location.hostname)||/[?&]peerhost=/.test(location.search)){var s=document.createElement("script");s.src="../remote/gn-remote.js";document.head.appendChild(s)}})()</script>
 <script>/* 🎓 tips for first-timers (party games): best-move coaching doesn't fit these, so they get tips */
