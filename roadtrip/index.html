@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f2125">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Road Trip">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Road Trip Games</title>
+<style>
+:root{--asph:#26282c;--asph2:#33363b;--line:#f2c230;--grn:#0f6b3b;--grn2:#0b5530;--blu:#1f4fa3;--brn:#6b4423;--yel:#f6c419;--red:#c8262d;--txt:#f3f1ea;--mut:#a9adb5;--card:#30333a;--plate:#fbfbf7}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--asph);color:var(--txt);font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);min-height:100vh;background:
+ linear-gradient(90deg,transparent calc(50% - 3px),rgba(242,194,48,.10) calc(50% - 3px),rgba(242,194,48,.10) calc(50% + 3px),transparent calc(50% + 3px)) 0 0/100% 60px,
+ radial-gradient(circle at 20% 30%,rgba(255,255,255,.025) 1px,transparent 1.5px) 0 0/7px 7px,var(--asph)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.wrap{max-width:760px;margin:0 auto;padding:10px 12px 90px}
+.homepill{display:none;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.2);color:inherit;font:800 14px/1 system-ui,sans-serif;text-decoration:none;margin:4px 0 6px}body.site .homepill{display:inline-flex}
+.top{display:flex;align-items:center;gap:8px;margin:4px 0 10px}
+.top h1{flex:1;margin:0;font-size:20px;font-weight:900;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:42px;height:42px;border-radius:12px;background:var(--card);display:inline-grid;place-items:center;font-size:19px;flex:none;border:1px solid rgba(255,255,255,.08)}
+.sign{background:var(--grn);border:3px solid #fff;outline:2px solid var(--grn);border-radius:12px;color:#fff;font-weight:800;text-align:center;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.hero{padding:14px 12px 12px;margin:6px 4px 12px;position:relative}
+.hero .t{font:900 34px/1 "Arial Narrow","Roboto Condensed",system-ui,sans-serif;letter-spacing:1px}
+.hero .s{font-size:14px;opacity:.9;margin-top:6px;font-weight:600}
+.shield{display:inline-grid;place-items:center;width:44px;height:46px;background:var(--blu);color:#fff;font-weight:900;font-size:17px;border:2px solid #fff;border-radius:6px 6px 22px 22px;outline:2px solid var(--blu);vertical-align:middle}
+.shield b{display:block;background:var(--red);width:100%;font-size:8px;letter-spacing:.5px;border-radius:4px 4px 0 0;margin-top:-1px;padding:1px 0}
+.tripbar{display:flex;gap:8px;align-items:center;background:var(--card);border-radius:14px;padding:9px 10px;margin-bottom:12px;border:1px solid rgba(255,255,255,.08)}
+.tripbar .nm{flex:1;min-width:0}.tripbar .nm b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tripbar .nm span{font-size:13px;color:var(--mut)}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border-radius:999px;background:var(--asph2);font-size:13px;font-weight:700;border:1px solid rgba(255,255,255,.1);white-space:nowrap}
+.pill.on{background:#1d5d3a;border-color:#3fbf73}
+.grid6{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(min-width:640px){.grid6{grid-template-columns:1fr 1fr 1fr}}
+.tile{position:relative;min-height:150px;padding:12px 10px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;border-radius:14px;color:#fff;font-weight:800;border:3px solid #fff;box-shadow:0 5px 0 rgba(0,0,0,.4)}
+.tile .ic{font-size:34px;line-height:1}.tile .nm{font-size:17px;line-height:1.1}.tile .sub{font-size:12px;font-weight:600;opacity:.88}
+.tile.g{background:var(--grn);outline:2px solid var(--grn)}.tile.b{background:var(--blu);outline:2px solid var(--blu)}.tile.br{background:var(--brn);outline:2px solid var(--brn)}
+.tile.p{background:var(--plate);color:#1b2a52;border-color:#1b2a52;outline:none}
+.tile.p .stripe{position:absolute;left:0;right:0;top:0;height:20px;background:linear-gradient(90deg,#c8262d,#1f4fa3);border-radius:10px 10px 0 0;font-size:11px;color:#fff;line-height:20px;letter-spacing:2px}
+.tile.p .bolt{position:absolute;width:8px;height:8px;border-radius:50%;background:#bfc3c8;top:26px}
+.tile.y{background:transparent;border:0;box-shadow:none;color:#111}
+.tile.y .dia{position:absolute;inset:4px 14%;background:var(--yel);border:3px solid #111;outline:3px solid var(--yel);transform:rotate(45deg);border-radius:12px;box-shadow:4px 4px 0 rgba(0,0,0,.4)}
+.tile.y>*:not(.dia){position:relative}
+.tile .badge{position:absolute;top:-8px;right:-8px;background:var(--red);color:#fff;border-radius:999px;font-size:12px;padding:3px 8px;border:2px solid #fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 16px;border-radius:14px;background:var(--card);font-weight:800;border:1px solid rgba(255,255,255,.12);min-height:46px}
+.btn.pri{background:var(--yel);color:#1a1a1a;border-color:#ffe07a;box-shadow:0 4px 0 #a37f05}
+.btn.grn{background:var(--grn);color:#fff;border:2px solid #fff;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.btn.blk{width:100%}.btn.sm{padding:8px 12px;min-height:38px;font-size:14px;border-radius:11px}
+.btn:disabled{opacity:.4}
+.panel{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px;border:1px solid rgba(255,255,255,.08)}
+.panel h3{margin:0 0 10px;font-size:16px}
+.muted{color:var(--mut)}.small{font-size:13px}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{padding:8px 12px;border-radius:999px;background:var(--asph2);font-weight:700;font-size:14px;border:2px solid transparent}
+.chip.on{background:#174f33;border-color:#43c07a}
+input[type=text]{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:#1c1e21;color:var(--txt);font:inherit;font-size:16px}
+.tabs{display:flex;gap:6px;background:var(--asph2);padding:4px;border-radius:14px;margin-bottom:12px}
+.tabs button{flex:1;padding:9px 6px;border-radius:10px;font-weight:800;font-size:14px}.tabs button.on{background:var(--yel);color:#111}
+/* plates */
+.usmap{display:grid;grid-template-columns:repeat(11,1fr);gap:3px;margin:4px 0 8px}
+.pt{aspect-ratio:1/.78;border-radius:5px;background:#3b3f46;border:1px solid rgba(255,255,255,.12);display:grid;place-items:center;font-weight:900;font-size:clamp(9px,2.9vw,15px);color:#cfd3da;position:relative;padding:0}
+.pt.f{background:var(--plate);color:#1b2a52;border:1.5px solid #1b2a52;box-shadow:inset 0 3px 0 var(--pc,#1f4fa3)}
+.pt.f::after{content:"";position:absolute;top:3px;right:3px;width:3px;height:3px;border-radius:50%;background:#9aa}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
+.pl{border-radius:7px;background:#3b3f46;border:1px solid rgba(255,255,255,.12);padding:7px 6px;text-align:center;font-weight:800;font-size:13px;color:#cfd3da;line-height:1.1}
+.pl small{display:block;font-weight:600;font-size:10.5px;opacity:.8;margin-top:2px}
+.pl.f{background:var(--plate);color:#1b2a52;border:1.5px solid #1b2a52;box-shadow:inset 0 4px 0 var(--pc,#1f4fa3)}
+.prog{height:10px;background:#1c1e21;border-radius:99px;overflow:hidden}.prog i{display:block;height:100%;background:linear-gradient(90deg,#43c07a,#f6c419);border-radius:99px}
+.lb{display:flex;flex-direction:column;gap:6px}.lb div{display:flex;align-items:center;gap:8px;font-weight:700}.lb div span:last-child{margin-left:auto}
+/* alphabet */
+.acard{background:var(--card);border-radius:16px;padding:12px;margin-bottom:10px;display:flex;gap:12px;align-items:center;border:1px solid rgba(255,255,255,.08)}
+.aletter{width:84px;height:84px;flex:none;display:grid;place-items:center;font:900 52px/1 "Arial Narrow",system-ui,sans-serif}
+.aletter.done{font-size:30px}
+.astrip{display:flex;flex-wrap:wrap;gap:2px;margin-top:6px}.astrip i{font-style:normal;font-size:10.5px;width:15px;text-align:center;border-radius:3px;background:#1c1e21;color:#777;font-weight:800}.astrip i.d{background:#43c07a;color:#0b2;color:#06210f}
+/* spy */
+.bigq{font-size:24px;font-weight:900;text-align:center;line-height:1.25;margin:6px 0 12px}
+.diaw{width:180px;height:180px;margin:10px auto 18px;position:relative;display:grid;place-items:center}
+.diaw::before{content:"";position:absolute;inset:26px;background:var(--yel);border:4px solid #111;outline:4px solid var(--yel);transform:rotate(45deg);border-radius:16px}
+.diaw span{position:relative;font-size:56px}
+.diaw b{position:absolute;bottom:52px;color:#111;font-weight:900;font-size:13px;max-width:100px;text-align:center;line-height:1.1}
+.score{display:flex;gap:6px;flex-wrap:wrap}
+/* tq */
+.counter{font:900 72px/1 "Arial Narrow",system-ui,sans-serif;text-align:center}
+.peek{user-select:none;-webkit-user-select:none;padding:30px 14px;text-align:center;border-radius:16px;background:var(--blu);border:3px solid #fff;outline:2px solid var(--blu);font-weight:900;font-size:20px;touch-action:none}
+.peek.show{background:#fff;color:var(--blu);font-size:30px}
+/* wyr */
+.wyr{display:flex;flex-direction:column;gap:8px}
+.opt{border-radius:16px;padding:18px 14px;font-weight:900;font-size:20px;text-align:center;border:3px solid #fff;line-height:1.2}
+.opt.a{background:var(--blu);outline:2px solid var(--blu)}.opt.b{background:#b8461d;outline:2px solid #b8461d}
+.or{text-align:center;font-weight:900;color:var(--yel);letter-spacing:2px}
+.vrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)}.vrow b{flex:1}
+.vb{width:46px;height:40px;border-radius:10px;background:var(--asph2);font-weight:900}.vb.on.a{background:var(--blu)}.vb.on.b{background:#b8461d}
+.bar{height:30px;border-radius:9px;overflow:hidden;display:flex;font-weight:900;font-size:13px}.bar i{display:grid;place-items:center;font-style:normal;min-width:0;overflow:hidden;white-space:nowrap}
+/* bingo */
+.bingo{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:var(--brn);padding:8px;border-radius:14px;border:3px solid #fff;outline:2px solid var(--brn)}
+.bh{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);text-align:center;font:900 22px/1 "Arial Narrow",system-ui,sans-serif;color:#fff;padding:2px 0 4px}
+.bc{aspect-ratio:1;background:#f8f2e4;color:#3a2714;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:clamp(9px,2.5vw,12px);font-weight:800;line-height:1.05;padding:3px;text-align:center;position:relative;overflow:hidden}
+.bc .e{font-size:clamp(20px,6vw,30px);line-height:1.1}
+.bc.m{background:radial-gradient(circle,rgba(214,40,48,.42) 0 58%,rgba(170,20,30,.75) 59% 64%,transparent 65%),#f8f2e4}
+.bc.win{box-shadow:0 0 0 3px var(--yel) inset}
+/* misc */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;z-index:40}
+.sheet>div{background:#2a2d33;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:16px 14px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto;border-top:3px solid var(--yel)}
+.sheet h3{margin:0 0 10px;font-size:19px}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#111;color:#fff;padding:11px 16px;border-radius:14px;font-weight:700;z-index:60;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92%;text-align:center;border:2px solid var(--yel)}
+.boom{position:fixed;inset:0;pointer-events:none;z-index:70;overflow:hidden}.boom i{position:absolute;top:-40px;font-style:normal;font-size:28px;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.bd{display:flex;gap:8px;align-items:center;background:var(--asph2);border-radius:12px;padding:8px;opacity:.4}.bd.on{opacity:1;background:#1d4a33}.bd span{font-size:24px}.bd b{display:block;font-size:13.5px}.bd small{font-size:11.5px;color:var(--mut)}
+.pe{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--asph2);font-size:17px;flex:none}
+table.st{width:100%;border-collapse:collapse;font-size:14px}table.st th,table.st td{padding:6px 4px;text-align:center;border-bottom:1px solid rgba(255,255,255,.07)}table.st th{color:var(--mut);font-size:12px}table.st td:first-child,table.st th:first-child{text-align:left}
+.code{font:900 44px/1 ui-monospace,Menlo,monospace;letter-spacing:8px;text-align:center;background:var(--plate);color:#1b2a52;border-radius:12px;padding:14px 0;border:3px solid #1b2a52;box-shadow:inset 0 8px 0 var(--red)}
+.hint{font-size:13px;color:var(--mut);margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+/* Road Trip data. Add new entries at the END of each list. */
+const US=[["AK","Alaska",0,0],["ME","Maine",10,0],["WI","Wisconsin",5,1],["VT","Vermont",9,1],["NH","New Hampshire",10,1],
+["WA","Washington",0,2],["ID","Idaho",1,2],["MT","Montana",2,2],["ND","North Dakota",3,2],["MN","Minnesota",4,2],["IL","Illinois",5,2],["MI","Michigan",6,2],["NY","New York",8,2],["MA","Massachusetts",9,2],
+["OR","Oregon",0,3],["NV","Nevada",1,3],["WY","Wyoming",2,3],["SD","South Dakota",3,3],["IA","Iowa",4,3],["IN","Indiana",5,3],["OH","Ohio",6,3],["PA","Pennsylvania",7,3],["NJ","New Jersey",8,3],["CT","Connecticut",9,3],["RI","Rhode Island",10,3],
+["CA","California",0,4],["UT","Utah",1,4],["CO","Colorado",2,4],["NE","Nebraska",3,4],["MO","Missouri",4,4],["KY","Kentucky",5,4],["WV","West Virginia",6,4],["VA","Virginia",7,4],["MD","Maryland",8,4],["DE","Delaware",9,4],
+["AZ","Arizona",1,5],["NM","New Mexico",2,5],["KS","Kansas",3,5],["AR","Arkansas",4,5],["TN","Tennessee",5,5],["NC","North Carolina",6,5],["SC","South Carolina",7,5],["DC","Washington D.C.",8,5],
+["OK","Oklahoma",3,6],["LA","Louisiana",4,6],["MS","Mississippi",5,6],["AL","Alabama",6,6],["GA","Georgia",7,6],
+["HI","Hawaii",0,7],["TX","Texas",3,7],["FL","Florida",8,7]];
+const CA=[["BC","British Columbia"],["AB","Alberta"],["SK","Saskatchewan"],["MB","Manitoba"],["ON","Ontario"],["QC","Quebec"],["NB","New Brunswick"],["NS","Nova Scotia"],["PE","Prince Edward Island"],["NL","Newfoundland & Labrador"],["YT","Yukon"],["NT","Northwest Territories"],["NU","Nunavut"]];
+const MX=[["BC","Baja California"],["BS","Baja California Sur"],["SO","Sonora"],["CH","Chihuahua"],["CO","Coahuila"],["NL","Nuevo León"],["TM","Tamaulipas"],["SI","Sinaloa"],["DG","Durango"],["ZA","Zacatecas"],["SL","San Luis Potosí"],["NA","Nayarit"],["JA","Jalisco"],["AG","Aguascalientes"],["GT","Guanajuato"],["QT","Querétaro"],["HG","Hidalgo"],["CL","Colima"],["MI","Michoacán"],["EM","Estado de México"],["CX","Ciudad de México"],["MO","Morelos"],["TL","Tlaxcala"],["PU","Puebla"],["VE","Veracruz"],["GR","Guerrero"],["OA","Oaxaca"],["TB","Tabasco"],["CS","Chiapas"],["CM","Campeche"],["YU","Yucatán"],["QR","Quintana Roo"]];
+const NEIGHBORS={WA:"OR ID",OR:"WA ID NV CA",CA:"OR NV AZ",NV:"OR ID UT AZ CA",AZ:"CA NV UT NM",UT:"ID WY CO NV AZ",ID:"WA OR NV UT WY MT"};
+
+/* Would You Rather: [deck, option A, option B]  k = kids, f = family, g = grown-ups */
+const WYR=[
+["k","Have a pet dragon","Have a pet unicorn"],["k","Be able to fly","Be invisible"],["k","Eat pizza for every meal","Eat ice cream for every meal"],["k","Live in a treehouse","Live in a castle"],["k","Talk to animals","Speak every language"],["k","Have a slide in your house","Have a trampoline floor"],["k","Be a dinosaur for a day","Be a shark for a day"],["k","Never have homework","Never have to go to bed"],["k","Have super speed","Super strength"],["k","Be as small as a mouse","As big as a giraffe"],
+["k","Have hair made of spaghetti","Fingers made of crayons"],["k","Live on the moon","Live under the sea"],["k","Only walk backwards","Only hop on one foot"],["k","Have a robot best friend","A talking dog best friend"],["k","Swim in a pool of Jell-O","Jump in a pile of marshmallows"],["k","Have a magic backpack that makes snacks","A magic hat that makes toys"],["k","Be a pirate","Be a ninja"],["k","Burp bubbles","Sneeze glitter"],["k","Have a car that flies","A bike that swims"],["k","Ride an elephant","Ride a giant turtle"],
+["k","Always smell like cookies","Always smell like flowers"],["k","Have a tail","Have wings that are too small to fly"],["k","Be the funniest kid in school","The fastest kid in school"],["k","Live in a giant shoe","Live in a giant pumpkin"],["k","Turn everything you touch into chocolate","Into Lego"],["k","Have a pet penguin","A pet monkey"],["k","Only eat green food","Only eat orange food"],["k","Be a superhero","Be a wizard"],["k","Go to the zoo","Go to the water park"],["k","Have your own roller coaster","Your own movie theater"],
+["k","Sing everything you say","Dance everywhere you go"],["k","Have a dog the size of a horse","A horse the size of a dog"],["k","Have snow every day","Summer every day"],["k","Be able to breathe underwater","Jump as high as a house"],["k","Have a cookie jar that never empties","A juice box that never empties"],["k","Be a famous YouTuber","Be a famous astronaut"],["k","Never get a cold","Never get a scraped knee"],["k","Have a clubhouse in the backyard","A secret room in your house"],["k","Be a cat","Be a dog"],["k","Go camping","Go to the beach"],
+["f","Always be 10 minutes late","Always be 20 minutes early"],["f","Never use a phone again","Never watch TV again"],["f","Know how every movie ends","Never be able to finish a movie"],["f","Have free gas for life","Free groceries for life"],["f","Be famous","Be rich but unknown"],["f","Have a rewind button for your life","A pause button"],["f","Live without music","Live without movies"],["f","Explore space","Explore the deep ocean"],["f","Go on a road trip with no music","With no snacks"],["f","Be stuck in traffic for 3 hours","Be stuck on a delayed plane for 6"],
+["f","Only travel by train","Only travel by boat"],["f","Visit the past","Visit the future"],["f","Have a personal chef","A personal driver"],["f","Never have to sleep","Never have to eat"],["f","Live in the city","Live in the country"],["f","Win an Olympic medal","Win an Oscar"],["f","Always know when someone is lying","Always get away with lying"],["f","Read minds","See one day into the future"],["f","Have unlimited vacation days","A four-day work week forever"],["f","Lose your phone","Lose your wallet"],
+["f","Give up tacos","Give up burgers"],["f","Be the best player on a losing team","The worst player on a winning team"],["f","Drive a convertible","Drive a monster truck"],["f","Always have to say what you're thinking","Never speak again"],["f","Only listen to one song forever","Never hear the same song twice"],["f","Have a house on the beach","A cabin in the mountains"],["f","Be a great singer","A great dancer"],["f","Go 100 years back","100 years forward"],["f","Live in a world with no coffee","No chocolate"],["f","Be the funniest person in the room","The smartest"],
+["f","Have to sneeze but can't","Have an itch you can't scratch"],["f","Only use the car's GPS","Only use paper maps"],["f","Find $500 on the ground","Have your best friend find $5,000"],["f","Have a theme park in your backyard","A water park in your backyard"],["f","Be a contestant on a game show","A judge on a talent show"],["f","Eat the same breakfast forever","The same dinner forever"],["f","Teleport anywhere","Pause time"],["f","Have every red light turn green","Never wait in line again"],["f","Sleep in a hammock every night","Sleep on a waterbed every night"],["f","Speak to the President","Meet a famous athlete"],
+["f","Lose your sense of taste","Your sense of smell"],["f","Always have a full tank of gas","A full phone battery"],["f","Get a dog","Get a cat"],["f","Know the date you'll die","How you'll die"],["f","Have hiccups for a day","Brain freeze for an hour"],["f","Be able to cook any meal","Fix any car"],["f","Live without A/C","Live without heat"],["f","Spend a week in a jungle","A week in Antarctica"],["f","Have a house with a secret passage","A house with a pool"],["f","Be a kid again for a week","Be 80 for a week"],
+["g","Never drink coffee again","Never drink alcohol again"],["g","Have a boss you hate and great pay","A boss you love and okay pay"],["g","Work from home forever","Never work from home again"],["g","Re-live high school","Re-live your first job"],["g","Have your browser history made public","Your texts made public"],["g","Pay off your house","Take a year-long trip around the world"],["g","Retire at 50 with a little","At 70 with a lot"],["g","Win the lottery","Live twice as long"],["g","Have a messy but fun roommate","A clean but boring one"],["g","Only have dinner parties","Only go out to eat"],
+["g","Have your in-laws live with you for a month","Do your taxes by hand every year"],["g","Give up social media","Give up streaming"],["g","Always be overdressed","Always be underdressed"],["g","Know what your partner is thinking","Have them know what you're thinking"],["g","Fight 100 duck-sized horses","One horse-sized duck"],["g","Have a reality show about your life","Write a tell-all book"],["g","Be stuck in an elevator with your ex","With your boss"],["g","Accidentally reply-all","Accidentally text the wrong person"],["g","Do karaoke in front of 1,000 strangers","In front of everyone you work with"],["g","Get a tattoo of your ex's name","Of your boss's face"],
+["g","Have a car that always smells like fast food","A car with a broken radio"],["g","Give up your phone for a month","Give up your car for a month"],["g","Know all the gossip","Be the gossip"],["g","Go to bed at 8 pm","Wake up at 4 am"],["g","Have a free house cleaner","A free personal trainer"],["g","Be stuck at a wedding with no food","With no music"],["g","Never be cold again","Never be hot again"],["g","Plan a wedding","Plan a funeral"],["g","Win an argument every time","Never have to argue again"],["g","Live next to an airport","Next to a train track"],
+["g","Lose all your photos","Lose all your contacts"],["g","Be famous for something embarrassing","Unknown for something great"],["g","Have to drive a minivan forever","A stick shift forever"],["g","Get the middle seat on every flight","The seat by the bathroom"],["g","Have unlimited tacos","Unlimited sushi"],["g","Host Thanksgiving every year","Never host anything ever"],["g","Find out your life is a TV show","Find out you're a robot"],["g","Get a raise","Get an extra week off"],["g","Tell the truth for a day","Lie for a day and never get caught"],["g","Go back to your 21st birthday","Your wedding day"],
+["g","Never be able to use a GPS","Never be able to use a calculator"],["g","Get stuck in a long meeting","Stuck in a long line at the DMV"],["g","Be a famous chef","A famous musician"],["g","Live in a tiny house","A huge haunted mansion"],["g","Only be able to whisper","Only be able to shout"],["g","Have a personal assistant","A personal stylist"],["g","Give a toast at a stranger's wedding","Sing at a stranger's funeral"],["g","Have to watch only reruns","Only new shows you've never heard of"],["g","Never use a microwave again","Never use a dishwasher again"],["g","Always win at cards","Always win at board games"]];
+
+/* 20 Questions secrets: [category, level 1 easy / 2 medium / 3 hard, answer] */
+const TQ_CATS={an:["🐾","Animals"],fd:["🍔","Food"],pl:["🗺️","Places"],ho:["🏠","Things at home"],jb:["👷","Jobs"],sp:["⚽","Sports & games"],ve:["🚙","Things that go"],na:["🌋","Nature"]};
+const TQ=[
+["an",1,"Dog"],["an",1,"Cat"],["an",1,"Elephant"],["an",1,"Giraffe"],["an",1,"Lion"],["an",1,"Fish"],["an",1,"Cow"],["an",1,"Horse"],["an",1,"Penguin"],["an",1,"Monkey"],["an",1,"Duck"],["an",1,"Frog"],["an",1,"Bear"],["an",1,"Pig"],["an",1,"Shark"],
+["an",2,"Octopus"],["an",2,"Kangaroo"],["an",2,"Owl"],["an",2,"Bat"],["an",2,"Turtle"],["an",2,"Camel"],["an",2,"Zebra"],["an",2,"Flamingo"],["an",2,"Squirrel"],["an",2,"Bee"],["an",2,"Snake"],["an",2,"Dolphin"],
+["an",3,"Platypus"],["an",3,"Armadillo"],["an",3,"Narwhal"],["an",3,"Sloth"],["an",3,"Chameleon"],["an",3,"Jellyfish"],["an",3,"Porcupine"],["an",3,"Hummingbird"],["an",3,"Axolotl"],
+["fd",1,"Pizza"],["fd",1,"Banana"],["fd",1,"Ice cream"],["fd",1,"Apple"],["fd",1,"Hot dog"],["fd",1,"Cookie"],["fd",1,"Pancakes"],["fd",1,"Carrot"],["fd",1,"Cheese"],["fd",1,"Egg"],["fd",1,"Popcorn"],
+["fd",2,"Taco"],["fd",2,"Sushi"],["fd",2,"Watermelon"],["fd",2,"Spaghetti"],["fd",2,"Burrito"],["fd",2,"Pickle"],["fd",2,"Cereal"],["fd",2,"Peanut butter"],["fd",2,"Corn on the cob"],["fd",2,"French fries"],
+["fd",3,"Avocado"],["fd",3,"Tamale"],["fd",3,"Artichoke"],["fd",3,"Pho"],["fd",3,"Croissant"],["fd",3,"Pomegranate"],["fd",3,"Churro"],["fd",3,"Ketchup"],["fd",3,"Mole"],
+["pl",1,"Beach"],["pl",1,"School"],["pl",1,"Zoo"],["pl",1,"Park"],["pl",1,"Grocery store"],["pl",1,"Library"],["pl",1,"Farm"],["pl",1,"Hospital"],
+["pl",2,"Airport"],["pl",2,"Disneyland"],["pl",2,"Movie theater"],["pl",2,"Gas station"],["pl",2,"Las Vegas"],["pl",2,"New York City"],["pl",2,"The Grand Canyon"],["pl",2,"Mexico"],["pl",2,"The moon"],
+["pl",3,"Mount Everest"],["pl",3,"The Eiffel Tower"],["pl",3,"Yosemite"],["pl",3,"The Golden Gate Bridge"],["pl",3,"Hawaii"],["pl",3,"Antarctica"],["pl",3,"The White House"],["pl",3,"Egypt's pyramids"],["pl",3,"Lake Tahoe"],["pl",3,"New Orleans"],
+["ho",1,"Bed"],["ho",1,"Toothbrush"],["ho",1,"TV"],["ho",1,"Spoon"],["ho",1,"Pillow"],["ho",1,"Fridge"],["ho",1,"Chair"],["ho",1,"Door"],["ho",1,"Lamp"],["ho",1,"Towel"],
+["ho",2,"Microwave"],["ho",2,"Vacuum"],["ho",2,"Remote control"],["ho",2,"Washing machine"],["ho",2,"Toaster"],["ho",2,"Mirror"],["ho",2,"Couch"],["ho",2,"Bathtub"],
+["ho",3,"Smoke detector"],["ho",3,"Thermostat"],["ho",3,"Ceiling fan"],["ho",3,"Doorbell"],["ho",3,"Garbage disposal"],["ho",3,"Light switch"],["ho",3,"Junk drawer"],
+["jb",1,"Teacher"],["jb",1,"Doctor"],["jb",1,"Firefighter"],["jb",1,"Police officer"],["jb",1,"Chef"],["jb",1,"Farmer"],["jb",1,"Dentist"],
+["jb",2,"Pilot"],["jb",2,"Mail carrier"],["jb",2,"Astronaut"],["jb",2,"Mechanic"],["jb",2,"Lifeguard"],["jb",2,"Barber"],["jb",2,"Veterinarian"],["jb",2,"Plumber"],
+["jb",3,"Lawyer"],["jb",3,"Architect"],["jb",3,"Real estate agent"],["jb",3,"Electrician"],["jb",3,"Zookeeper"],["jb",3,"Judge"],["jb",3,"Weather forecaster"],["jb",3,"eBay seller"],
+["sp",1,"Soccer"],["sp",1,"Basketball"],["sp",1,"Baseball"],["sp",1,"Swimming"],["sp",1,"Hide and seek"],["sp",1,"Tag"],
+["sp",2,"Football"],["sp",2,"Bowling"],["sp",2,"Wrestling"],["sp",2,"Tennis"],["sp",2,"Skateboarding"],["sp",2,"Chess"],["sp",2,"Softball"],["sp",2,"Golf"],
+["sp",3,"Hockey"],["sp",3,"Surfing"],["sp",3,"Volleyball"],["sp",3,"Poker"],["sp",3,"Lotería"],["sp",3,"Werewolf"],["sp",3,"Boxing"],["sp",3,"Pickleball"],
+["ve",1,"Car"],["ve",1,"Bus"],["ve",1,"Airplane"],["ve",1,"Bike"],["ve",1,"Train"],["ve",1,"Boat"],["ve",1,"Fire truck"],
+["ve",2,"Helicopter"],["ve",2,"Motorcycle"],["ve",2,"Scooter"],["ve",2,"Tractor"],["ve",2,"Ambulance"],["ve",2,"School bus"],["ve",2,"Minivan"],["ve",2,"Rocket"],
+["ve",3,"Hot air balloon"],["ve",3,"Submarine"],["ve",3,"Cable car"],["ve",3,"Golf cart"],["ve",3,"Monster truck"],["ve",3,"Skateboard"],["ve",3,"Tow truck"],["ve",3,"Cruise ship"],
+["na",1,"Sun"],["na",1,"Rain"],["na",1,"Tree"],["na",1,"Flower"],["na",1,"Moon"],["na",1,"Snow"],["na",1,"Rainbow"],
+["na",2,"Volcano"],["na",2,"Waterfall"],["na",2,"Cactus"],["na",2,"Lightning"],["na",2,"Desert"],["na",2,"Cloud"],["na",2,"Ocean"],["na",2,"Mountain"],
+["na",3,"Tornado"],["na",3,"Earthquake"],["na",3,"Glacier"],["na",3,"Redwood tree"],["na",3,"Coral reef"],["na",3,"Northern lights"],["na",3,"Fog"],["na",3,"Avalanche"]];
+
+/* Car Bingo + I Spy "Spot it" items: [emoji, name, kid-friendly(1/0), rarity 1 common / 2 / 3 rare] */
+const SPOT=[
+["🐄","Cow",1,1],["🐴","Horse",1,2],["🐑","Sheep",1,2],["🐕","Dog in a car",1,2],["🦅","Bird on a wire",1,1],["🌉","Bridge",1,1],["🚚","Big rig truck",1,1],["🚌","Bus",1,1],["🚓","Police car",1,2],["🚑","Ambulance",1,2],
+["🚒","Fire truck",1,3],["🏍️","Motorcycle",1,1],["🚲","Bicycle",1,2],["🚐","RV or camper",1,1],["🚜","Tractor",1,2],["🚂","Train",1,2],["✈️","Airplane",1,2],["🚁","Helicopter",1,3],["⛽","Gas station",1,1],["🍔","Fast food sign",1,1],
+["🛑","Stop sign",1,1],["🚦","Red light",1,1],["🚧","Road work cone",1,1],["🏁","Checkered flag",1,3],["🇺🇸","American flag",1,1],["🌵","Cactus",1,2],["🌲","Pine tree",1,1],["🌊","Lake or river",1,1],["⛰️","Mountain",1,1],["🌾","Field of crops",1,1],
+["🏠","Red barn",1,2],["⛪","Church",1,1],["🏫","School",1,1],["🏥","Hospital sign",1,2],["🗼","Water tower",1,1],["📡","Cell tower",1,1],["⚡","Power lines",1,1],["🌬️","Wind turbine",1,2],["🛻","Pickup truck",1,1],["🚙","Car pulling a trailer",1,2],
+["🔴","Red car",1,1],["🟡","Yellow car",1,2],["🟢","Green car",1,2],["⚪","White car",1,1],["🟣","Purple car",1,3],["🚕","Taxi",1,3],["🚗","Convertible",1,3],["🛞","Tire on the road",1,2],["🦌","Deer crossing sign",1,2],["🐄","Cattle truck",0,3],
+["🍦","Ice cream shop",1,2],["🏨","Hotel",1,1],["🎡","Billboard with a face",1,1],["🎪","Billboard with an animal",1,2],["⛺","Campground sign",1,2],["🛣️","Exit sign",1,1],["🔢","Mile marker",1,1],["⬆️","Speed limit sign",1,1],["🅿️","Rest area",1,2],["🌁","Tunnel",1,3],
+["🚨","Car pulled over",0,2],["🧳","Car top carrier",1,2],["🚛","Car carrier truck",1,2],["🚤","Boat on a trailer",1,2],["🛳️","Big boat",1,3],["🐎","Horse trailer",1,3],["🌻","Sunflowers",1,3],["🍊","Fruit stand",1,2],["🏴","Pirate flag",1,3],["🎈","Balloon",1,3],
+["🐿️","Squirrel",1,2],["🦆","Ducks",1,2],["🦬","Bison or buffalo",1,3],["🐐","Goat",1,3],["🛸","Weird roadside statue",1,3],["🏞️","State welcome sign",1,2],["🏟️","Stadium",1,3],["🎓","College sign",1,2],["🍽️","Diner",1,2],["🏪","Truck stop",1,1],
+["💨","Car with a loud exhaust",0,1],["😴","Someone sleeping in a car",1,2],["🎶","Someone singing in a car",1,3],["👋","Someone who waves back",1,2],["🧢","Person in a hat",1,1],["🐕‍🦺","Dog with head out the window",1,3],["🎃","Pumpkin patch",1,3],["🏔️","Snow",1,3],["🌈","Rainbow",1,3],["🛑","Toll booth",1,2]];
+
+/* I Spy clue starters (classic mode) */
+const SPY_TYPES=[["🎨","a color","I spy with my little eye something that is…",["red","blue","green","yellow","white","black","orange","brown","silver","gray"]],
+["🔤","a letter","I spy with my little eye something that starts with…",null],
+["🔺","a shape","I spy with my little eye something that is shaped like a…",["circle","square","triangle","rectangle","star","arrow"]],
+["🔊","a sound","I spy with my little eye something that goes…",["beep","vroom","moo","whoosh","honk","tweet"]]];
+
+const BADGES=[
+["first","🚗","First plate","Spot your first license plate"],["ten","🔟","Ten states","10 states spotted on one trip"],["half","🌗","Halfway there","25 states spotted"],["fifty","🏆","All 50","Every state on one trip"],["aloha","🌺","Aloha!","Spot a Hawaii plate"],["north","🐻","Way up north","Spot an Alaska plate"],
+["coast","🌊","Coast to coast","California plus an East Coast plate"],["canada","🍁","Oh Canada","Any Canadian plate"],["mexico","🇲🇽","¡Hola!","Any Mexican plate"],["dc","🏛️","Capital idea","A Washington D.C. plate"],
+["abc","🔤","A to Z","Finish the Alphabet Game"],["abcfast","⏱️","Speed reader","Finish A–Z in under 20 minutes"],["bingo","🎉","BINGO!","Get a bingo"],["black","⬛","Blackout","Mark a whole bingo card"],
+["wyr","🤔","Decider","Answer 25 Would You Rathers"],["tq","🕵️","Sharp guesser","Win 5 games of 20 Questions"],["spy","👀","Eagle eye","Win 10 I Spy points"],["miles","🛣️","Road warrior","Play all 6 games on one trip"]];
+
+</script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s),esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const QS=new URLSearchParams(location.search),SITE=/github\.io$/.test(location.hostname);if(SITE)document.body.classList.add("site");
+const EMO=["😎","🤠","🦄","🐶","🐱","🦊","🐸","🐼","🦁","🐵","🐙","🦖","🚀","⭐","🌮","🍕"];
+const PCOL=["#c8262d","#1f4fa3","#0f8a4a","#d98d0a","#7b3fb0","#0d8c94","#b8461d","#4a5560"];
+const LET="ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+const GAMES=[["plates","p","🚘","License Plates","Spot plates from every state"],["alpha","g","🔤","Alphabet Game","A to Z on signs and trucks"],["spy","y","👀","I Spy","Classic + spot-it challenges"],["tq","b","❓","20 Questions","The phone picks the secret"],["wyr","g","🤔","Would You Rather","Kids, family & grown-up decks"],["bingo","br","🎯","Car Bingo","Spot 5 in a row"]];
+/* ---------- storage ---------- */
+const LS="rt_v1";let DB;
+function load(){try{DB=JSON.parse(localStorage.getItem(LS))}catch(e){}if(!DB||!DB.trips)DB={trips:{},cur:null,voice:false,sound:true,ages:{k:true,f:true,g:true},me:{}};DB.me=DB.me||{};DB.ages=DB.ages||{k:true,f:true,g:true}}
+function save(){try{localStorage.setItem(LS,JSON.stringify(DB))}catch(e){}}
+load();
+const uid=()=>Math.random().toString(36).slice(2,9);
+function blankTrip(name,players){return{id:uid(),name:name||"Road trip",created:Date.now(),players:players||[{n:"Me",e:"😎"}],plates:{},alpha:{qxz:true,team:false,runs:{},best:null,fin:0},spy:{scores:{},turn:0,pts:0},tq:{wins:{},turn:0,played:0},wyr:{decks:"",i:0,seed:Math.floor(Math.random()*1e9),votes:{},answered:0},bingo:{cards:{},wins:{},black:{},gen:1},played:{},badges:{}}}
+function norm(t){const b=blankTrip();for(const k in b){if(t[k]==null)t[k]=b[k];else if(typeof b[k]==="object"&&!Array.isArray(b[k]))for(const j in b[k])if(t[k][j]==null)t[k][j]=b[k][j]}
+ if(!Array.isArray(t.players))t.players=Object.values(t.players||{});if(!t.players.length)t.players=[{n:"Me",e:"😎"}];return t}
+const T=()=>DB.trips[DB.cur];
+function me(){const t=T();const m=DB.me[t.id];return m!=null&&m<t.players.length?m:0}
+/* path set: local + remote */
+function put(path,val){const t=T();const ks=path.split("/");let o=t;for(let i=0;i<ks.length-1;i++){if(o[ks[i]]==null||typeof o[ks[i]]!=="object")o[ks[i]]={};o=o[ks[i]]}
+ if(val==null)delete o[ks[ks.length-1]];else o[ks[ks.length-1]]=val;save();if(NET.ref&&t.code===NET.code)NET.ref.child("trip/"+path).set(val==null?null:val).catch(()=>{});}
+function played(g){if(!T().played[g])put("played/"+g,Date.now())}
+/* ---------- sound / voice / fx ---------- */
+let AC=null;function beep(f=660,d=.12,type="sine",v=.15){if(!DB.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);const t=AC.currentTime;g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d)}catch(e){}}
+function ding(){beep(880,.12);setTimeout(()=>beep(1320,.18),90)}
+function honk(){beep(330,.18,"square",.08);setTimeout(()=>beep(330,.25,"square",.08),220)}
+function say(txt){if(!DB.voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt.replace(/[^\p{L}\p{N}\s.,!?'’…-]/gu,""));u.rate=.98;speechSynthesis.speak(u)}catch(e){}}
+const TQUE=[];let tBusy=0;function toast(m,ms=2200){TQUE.push([m,ms]);if(!tBusy)tNext()}function tNext(){const x=TQUE.shift();if(!x){tBusy=0;return}tBusy=1;const d=document.createElement("div");d.className="toast";d.textContent=x[0];document.body.appendChild(d);setTimeout(()=>{d.remove();tNext()},Math.min(x[1],TQUE.length?1400:x[1]))}
+function boom(set="🎉🚗⭐🎊🛣️"){const b=document.createElement("div");b.className="boom";const a=[...set];for(let i=0;i<26;i++){const x=document.createElement("i");x.textContent=a[i%a.length];x.style.left=Math.random()*100+"%";x.style.animationDelay=Math.random()*.6+"s";b.appendChild(x)}document.body.appendChild(b);setTimeout(()=>b.remove(),2800)}
+/* ---------- seeded rng ---------- */
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuf(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+/* ---------- UI state ---------- */
+let UI={s:T()?"home":"setup",sheet:null,pTab:"US",spyTab:"classic",spy:{step:0},tq:{cat:"rand",lvl:0,step:0},bTab:null,setup:null};
+const P=i=>T().players[i]||{n:"?",e:"❔"};
+const pname=i=>`${P(i).e} ${esc(P(i).n)}`;
+function render(){const a=$("#app");a.innerHTML=(VIEWS[UI.s]||VIEWS.home)();sheetR();if(UI.s==="alpha")tickOn();else tickOff()}
+function go(s){UI.s=s;window.scrollTo(0,0);render()}
+function topbar(title,back="home"){return`<div class="top"><button class="ib" onclick="go('${back}')" aria-label="Back">‹</button><h1>${title}</h1>${netPill()}<button class="ib" onclick="openSheet('settings')" aria-label="Settings">⚙️</button></div>`}
+function netPill(){const t=T();if(!t||!t.code)return"";return`<button class="pill ${NET.live?"on":""}" onclick="openSheet('share')">🔗 ${t.code}${NET.live?` · ${NET.phones}📱`:" · offline"}</button>`}
+function openSheet(n,data){UI.sheet={n,data};sheetR()}
+function closeSheet(){UI.sheet=null;sheetR()}
+function sheetR(){let s=$("#sheet");if(!UI.sheet){if(s)s.remove();return}if(!s){s=document.createElement("div");s.id="sheet";s.className="sheet";s.onclick=e=>{if(e.target===s)closeSheet()};document.body.appendChild(s)}s.innerHTML=`<div>${SHEETS[UI.sheet.n](UI.sheet.data)}</div>`}
+/* ---------- badges ---------- */
+const EAST="ME NH VT MA RI CT NY NJ DE MD VA NC SC GA FL DC PA".split(" ");
+function badgeCheck(){const t=T(),pl=t.plates,us=Object.keys(pl).filter(k=>k.startsWith("US-")),has=k=>!!pl[k];const B={};
+ B.first=Object.keys(pl).length>0;B.ten=us.length>=10;B.half=us.length>=25;B.fifty=US.every(s=>s[0]==="DC"||has("US-"+s[0]));B.aloha=has("US-HI");B.north=has("US-AK");
+ B.coast=has("US-CA")&&EAST.some(s=>has("US-"+s));B.canada=Object.keys(pl).some(k=>k.startsWith("CA-"));B.mexico=Object.keys(pl).some(k=>k.startsWith("MX-"));B.dc=has("US-DC");
+ B.abc=(t.alpha.fin||0)>0;B.abcfast=!!(t.alpha.best&&t.alpha.best.ms<20*60000);B.bingo=Object.values(t.bingo.wins||{}).some(v=>v>0);B.black=Object.values(t.bingo.black||{}).some(v=>v>0);
+ B.wyr=(t.wyr.answered||0)>=25;B.tq=Object.values(t.tq.wins||{}).some(v=>v>=5);B.spy=Object.values(t.spy.scores||{}).some(v=>v>=10);B.miles=GAMES.every(g=>t.played[g[0]]);
+ for(const b of BADGES)if(B[b[0]]&&!t.badges[b[0]]){put("badges/"+b[0],Date.now());setTimeout(()=>{toast(`${b[1]} Badge: ${b[2]}`,2800);ding()},400)}}
+/* ---------- views ---------- */
+const VIEWS={};
+VIEWS.setup=()=>{const s=UI.setup||(UI.setup={name:"",players:[{n:"",e:"😎"},{n:"",e:"🤠"}]});
+ return`<a class="homepill" href="../">🏠 Game Night</a>
+ <div class="sign hero"><div class="t">ROAD TRIP</div><div class="s">Car games for the whole crew · works offline</div></div>
+ <div class="panel"><h3>🛣️ Name this trip</h3><input type="text" id="tn" placeholder="e.g. New Orleans 2027" value="${esc(s.name)}" oninput="UI.setup.name=this.value"></div>
+ <div class="panel"><h3>🚗 Who's in the car?</h3>${s.players.map((p,i)=>`<div class="row" style="margin-bottom:8px;flex-wrap:nowrap"><button class="pe" onclick="UI.setup.players[${i}].e=EMO[(EMO.indexOf(UI.setup.players[${i}].e)+1)%EMO.length];render()">${p.e}</button><input type="text" placeholder="Player ${i+1}" value="${esc(p.n)}" oninput="UI.setup.players[${i}].n=this.value">${s.players.length>1?`<button class="ib" onclick="UI.setup.players.splice(${i},1);render()">✕</button>`:""}</div>`).join("")}
+ ${s.players.length<10?`<button class="btn sm" onclick="UI.setup.players.push({n:'',e:EMO[UI.setup.players.length%EMO.length]});render()">＋ Add a rider</button>`:""}
+ <div class="hint">Tap an emoji to change it. One phone is all you need — pass it around. Want everyone on their own phone? Make a trip code after this.</div></div>
+ <button class="btn pri blk" onclick="startTrip()">Let's roll 🚗</button>
+ ${Object.keys(DB.trips).length?`<p style="text-align:center"><button class="btn sm" onclick="go('home')">Cancel</button></p>`:`<p style="text-align:center"><button class="btn sm" onclick="openSheet('join')">🔗 Join a trip with a code</button></p>`}`};
+function startTrip(){const s=UI.setup;const ps=s.players.map((p,i)=>({n:(p.n||"").trim()||`Player ${i+1}`,e:p.e}));const t=blankTrip((s.name||"").trim()||"Road trip",ps);DB.trips[t.id]=t;DB.cur=t.id;DB.me[t.id]=0;UI.setup=null;save();go("home")}
+VIEWS.home=()=>{const t=T();if(!t)return VIEWS.setup();const n=t.players.length,us=Object.keys(t.plates).filter(k=>k.startsWith("US-")).length,bc=Object.keys(t.badges).length;
+ const sub={plates:`${us}/51 states`,alpha:t.alpha.best?`Best ${fmt(t.alpha.best.ms)}`:"Race to Z",spy:"Classic + Spot it",tq:"8 categories",wyr:`${t.wyr.answered||0} answered`,bingo:"5 in a row wins"};
+ return`<a class="homepill" href="../">🏠 Game Night</a>
+ <div class="sign hero"><div class="t"><span class="shield"><b>TRIP</b>${n}</span> ROAD TRIP</div><div class="s">${esc(t.name)}</div></div>
+ <div class="tripbar"><div class="nm"><b>${t.players.map(p=>p.e).join(" ")}</b><span>${t.players.map(p=>esc(p.n)).join(", ")}</span></div><button class="btn sm" onclick="openSheet('players')">Edit</button></div>
+ <div class="row" style="margin-bottom:12px">${t.code?netPill():`<button class="pill" onclick="openSheet('share')">🔗 Play on everyone's phone</button>`}<button class="pill" onclick="go('stats')">🏆 Stats & badges · ${bc}/${BADGES.length}</button><button class="pill" onclick="openSheet('trips')">🗺️ Trips</button><button class="pill" onclick="openSheet('settings')">⚙️</button></div>
+ <div class="grid6">${GAMES.map(g=>`<button class="tile ${g[1]}" onclick="go('${g[0]}')">${g[1]==="p"?`<span class="stripe">ROAD TRIP</span><i class="bolt" style="left:12px"></i><i class="bolt" style="right:12px"></i><div style="height:10px"></div>`:""}${g[1]==="y"?`<i class="dia"></i>`:""}<span class="ic">${g[2]}</span><span class="nm">${g[3]}</span><span class="sub">${sub[g[0]]}</span></button>`).join("")}</div>
+ <p class="hint" style="text-align:center;margin-top:16px">Drivers: eyes on the road. Let a passenger hold the phone. ${DB.voice?"🔊 Read-aloud is on.":"Turn on 🔊 read-aloud in ⚙️ so everyone can play by ear."}</p>`};
+/* ---------- License plates ---------- */
+const plateList=c=>c==="US"?US.map(s=>[s[0],s[1]]):c==="CA"?CA:MX;
+VIEWS.plates=()=>{const t=T(),tab=UI.pTab,found=k=>t.plates[tab+"-"+k];const L=plateList(tab),fc=L.filter(s=>found(s[0])).length;
+ const pc=k=>{const f=found(k);return f&&f.by!=null&&f.by>=0?PCOL[f.by%PCOL.length]:"#5a6270"};
+ const cnt={};for(const k in t.plates){const b=t.plates[k].by;cnt[b]=(cnt[b]||0)+1}
+ let body="";if(tab==="US"){const cells=[];for(let r=0;r<8;r++)for(let c=0;c<11;c++){const s=US.find(x=>x[2]===c&&x[3]===r);cells.push(s?`<button class="pt ${found(s[0])?"f":""}" style="--pc:${pc(s[0])}" onclick="plateTap('US','${s[0]}')" aria-label="${s[1]}">${s[0]}</button>`:"<span></span>")}body=`<div class="usmap">${cells.join("")}</div>`}
+ else body=`<div class="plist">${L.map(s=>`<button class="pl ${found(s[0])?"f":""}" style="--pc:${pc(s[0])}" onclick="plateTap('${tab}','${s[0]}')">${s[0]}<small>${esc(s[1])}</small></button>`).join("")}</div>`;
+ const recent=Object.entries(t.plates).sort((a,b)=>b[1].ts-a[1].ts).slice(0,6);
+ return topbar("🚘 License Plates")+`<div class="tabs">${[["US","🇺🇸 USA"],["CA","🇨🇦 Canada"],["MX","🇲🇽 México"]].map(x=>`<button class="${tab===x[0]?"on":""}" onclick="UI.pTab='${x[0]}';render()">${x[1]}</button>`).join("")}</div>
+ <div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:6px"><b style="font-size:20px">${fc} <span class="muted" style="font-size:15px">of ${L.length}</span></b><span class="small muted">Tap a plate when you spot it</span></div><div class="prog"><i style="width:${fc/L.length*100}%"></i></div></div>
+ ${body}
+ ${tab==="US"?`<div class="hint" style="margin-top:0">Tiles are laid out roughly like the map. ${L.length-fc} to go!</div>`:""}
+ ${t.players.length>1?`<div class="panel" style="margin-top:12px"><h3>Who's spotted the most</h3><div class="lb">${t.players.map((p,i)=>[i,cnt[i]||0]).sort((a,b)=>b[1]-a[1]).map(([i,c])=>`<div><span class="pe" style="background:${PCOL[i%PCOL.length]}">${p_e(i)}</span>${esc(P(i).n)}<span>${c}</span></div>`).join("")}${cnt[-1]?`<div><span class="pe">🚗</span>Spotted together<span>${cnt[-1]}</span></div>`:""}</div></div>`:""}
+ ${recent.length?`<div class="panel"><h3>Latest spots</h3><div class="plist">${recent.map(([k,v])=>`<div class="pl f" style="--pc:${v.by>=0?PCOL[v.by%PCOL.length]:"#5a6270"}">${k.slice(3)}<small>${esc(plateName(k))}</small><small>${v.by>=0?esc(P(v.by).n)+" · ":""}${ago(v.ts)}</small></div>`).join("")}</div></div>`:""}`};
+const p_e=i=>P(i).e;
+function plateName(k){const [c,a]=[k.slice(0,2),k.slice(3)];const s=plateList(c).find(x=>x[0]===a);return s?s[1]:a}
+function ago(ts){const m=Math.round((Date.now()-ts)/60000);return m<1?"just now":m<60?m+" min ago":m<1440?Math.round(m/60)+" hr ago":Math.round(m/1440)+" days ago"}
+function plateTap(c,a){const k=c+"-"+a,f=T().plates[k];if(f){openSheet("plate",k);return}
+ if(T().players.length===1){markPlate(k,0);return}openSheet("plate",k)}
+function markPlate(k,by){put("plates/"+k,{by,ts:Date.now()});played("plates");ding();closeSheet();say(plateName(k)+"!");render();badgeCheck()}
+/* ---------- Alphabet ---------- */
+const HARD={Q:1,X:1,Z:1};
+let TICK=null;function tickOn(){if(!TICK)TICK=setInterval(()=>{document.querySelectorAll("[data-clock]").forEach(e=>{const s=+e.dataset.clock;e.textContent=fmt(Date.now()-s)})},1000)}function tickOff(){clearInterval(TICK);TICK=null}
+function fmt(ms){const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(x).padStart(2,"0")}
+VIEWS.alpha=()=>{const t=T(),A=t.alpha,keys=A.team?["t"]:t.players.map((_,i)=>String(i));const running=keys.some(k=>A.runs[k]);
+ const card=k=>{const r=A.runs[k]||{i:0},done=r.i>=26,L=done?"🏁":LET[r.i],who=k==="t"?"🚗 Team car":pname(+k);
+  return`<div class="acard"><div class="aletter sign ${done?"done":""}">${L}</div><div style="flex:1;min-width:0"><b>${who}</b><div class="small muted">${done?`Finished in ${fmt(r.end-r.start)}`:r.start?`<span data-clock="${r.start}">${fmt(Date.now()-r.start)}</span> · ${r.i}/26${HARD[L]&&A.qxz?" · "+L+" can be anywhere in a word":""}`:"Ready"}</div>
+  <div class="astrip">${LET.map((l,j)=>`<i class="${j<r.i?"d":""}">${l}</i>`).join("")}</div>
+  ${running&&!done?`<div class="row" style="margin-top:8px"><button class="btn grn sm" style="flex:1" onclick="alphaHit('${k}')">Found ${L}! ✓</button><button class="btn sm" onclick="alphaUndo('${k}')" ${r.i?"":"disabled"}>↶</button></div>`:""}</div></div>`};
+ return topbar("🔤 Alphabet Game")+`<div class="panel"><div class="small">Find the letters <b>A to Z in order</b> on signs, trucks, billboards and buildings — not license plates. Call it out, then tap.</div>
+ <div class="chips" style="margin-top:10px"><button class="chip ${A.qxz?"on":""}" onclick="put('alpha/qxz',!T().alpha.qxz);render()">Q, X, Z anywhere in a word</button><button class="chip ${A.team?"on":""}" ${running?"disabled":""} onclick="put('alpha/team',!T().alpha.team);render()">🚗 Whole car as one team</button></div></div>
+ ${keys.map(card).join("")}
+ <div class="row">${running?`<button class="btn sm" onclick="if(confirm('Start a new race?'))alphaNew()">↺ New race</button>`:`<button class="btn pri blk" onclick="alphaStart()">🏁 Start the race</button>`}</div>
+ ${A.best?`<p class="hint">🏆 Trip record: ${fmt(A.best.ms)} by ${A.best.k==="t"?"the whole car":esc(P(+A.best.k).n)}</p>`:""}`};
+function alphaStart(){const t=T(),now=Date.now(),keys=t.alpha.team?["t"]:t.players.map((_,i)=>String(i));const runs={};keys.forEach(k=>runs[k]={i:0,start:now});put("alpha/runs",runs);played("alpha");honk();say("Go! Find the letter A.");render()}
+function alphaNew(){put("alpha/runs",{});render()}
+function alphaHit(k){const r=Object.assign({},T().alpha.runs[k]);r.i++;if(r.i>=26){r.end=Date.now();const ms=r.end-r.start,b=T().alpha.best;put("alpha/fin",(T().alpha.fin||0)+1);if(!b||ms<b.ms)put("alpha/best",{ms,k});boom("🔤🏁🎉");ding();say((k==="t"?"The car":P(+k).n)+" finished A to Z!")}else{beep(700+r.i*12,.08);say(LET[r.i])}
+ put("alpha/runs/"+k,r);render();badgeCheck()}
+function alphaUndo(k){const r=Object.assign({},T().alpha.runs[k]);if(r.i>0){r.i--;delete r.end;put("alpha/runs/"+k,r);render()}}
+/* ---------- I Spy ---------- */
+VIEWS.spy=()=>{const t=T(),n=t.players.length,S=UI.spy,tab=UI.spyTab;
+ const scores=`<div class="panel"><h3>Points</h3><div class="score">${t.players.map((p,i)=>`<span class="pill">${p.e} ${esc(p.n)} · <b>${t.spy.scores[i]||0}</b></span>`).join("")}</div></div>`;
+ let body="";
+ if(tab==="classic"){const spy=(t.spy.turn||0)%n;
+  if(!S.step)body=`<div class="panel" style="text-align:center"><div class="muted small">The spy is</div><div style="font-size:28px;font-weight:900;margin:4px 0 8px">${pname(spy)}</div><div class="small">Quietly pick something everyone can see for a while — inside the car is great. What kind of clue?</div></div>
+   <div class="grid6" style="grid-template-columns:1fr 1fr">${SPY_TYPES.map((s,i)=>`<button class="tile g" style="min-height:96px" onclick="UI.spy={step:1,type:${i}};render()"><span class="ic">${s[0]}</span><span class="nm">${s[1]}</span></button>`).join("")}</div>`;
+  else if(S.step===1){const s=SPY_TYPES[S.type],vals=s[3]||LET;body=`<div class="panel"><h3>${s[0]} Pick ${s[1]}</h3><div class="chips">${vals.map(v=>`<button class="chip" onclick="spyPick('${v}')">${v}</button>`).join("")}</div></div><button class="btn sm" onclick="UI.spy={step:0};render()">‹ Back</button>`}
+  else{const s=SPY_TYPES[S.type];body=`<div class="diaw"><span>👀</span></div><div class="bigq">${s[2]} <span style="color:var(--yel)">${esc(S.val)}${s[1]==="a sound"?"":""}</span></div>
+   <div class="panel"><h3>Who guessed it?</h3><div class="row">${t.players.map((p,i)=>i===spy?"":`<button class="btn sm grn" onclick="spyWin(${i},${spy})">${p.e} ${esc(p.n)}</button>`).join("")}<button class="btn sm" onclick="spyWin(${spy},${spy},1)">🕵️ Nobody — spy wins</button></div><div class="hint">Stuck? The spy can give a hint: "It's inside the car" or "It's on the left."</div></div>
+   <button class="btn sm" onclick="say('${esc(s[2]+" "+S.val).replace(/'/g,"\\'")}')">🔊 Say it again</button>`}}
+ else{const it=S.spot!=null?SPOT[S.spot]:null;
+  body=it?`<div class="diaw"><span>${it[0]}</span><b>${esc(it[1])}</b></div><div class="bigq">First to spot: <span style="color:var(--yel)">${esc(it[1])}</span></div>
+   <div class="panel"><h3>Who saw it first?</h3><div class="row">${t.players.map((p,i)=>`<button class="btn sm grn" onclick="spotWin(${i})">${p.e} ${esc(p.n)}</button>`).join("")}</div></div><button class="btn sm" onclick="spotNext()">⏭ Skip this one</button>`
+  :`<div class="panel" style="text-align:center"><div style="font-size:44px">👀</div><b>Spot it!</b><div class="small muted" style="margin:6px 0 12px">The phone calls out something to find. First to see it and shout gets the point.</div><button class="btn pri" onclick="spotNext()">Call one out</button></div>`}
+ return topbar("👀 I Spy")+`<div class="tabs"><button class="${tab==="classic"?"on":""}" onclick="UI.spyTab='classic';render()">🕵️ Classic</button><button class="${tab==="spot"?"on":""}" onclick="UI.spyTab='spot';render()">⚡ Spot it</button></div>`+body+scores};
+function spyPick(v){const s=SPY_TYPES[UI.spy.type];UI.spy.step=2;UI.spy.val=v;played("spy");say(s[2]+" "+v);render()}
+function spyWin(i,spy,nobody){put("spy/scores/"+i,(T().spy.scores[i]||0)+1);put("spy/turn",(T().spy.turn||0)+1);UI.spy={step:0};ding();toast(nobody?`${P(i).n} stumped everyone! +1`:`${P(i).n} got it! +1`);render();badgeCheck()}
+function spotNext(){const kids=DB.ages.k&&!DB.ages.f&&!DB.ages.g;const pool=SPOT.map((s,i)=>i).filter(i=>!kids||SPOT[i][2]);let i;do{i=pool[Math.floor(Math.random()*pool.length)]}while(i===UI.spy.spot&&pool.length>1);UI.spy.spot=i;played("spy");honk();say("First to spot "+SPOT[i][1]);render()}
+function spotWin(i){put("spy/scores/"+i,(T().spy.scores[i]||0)+1);ding();toast(`${P(i).n} +1!`);spotNext();badgeCheck()}
+/* ---------- 20 Questions ---------- */
+const LVL=[["Any","0"],["Easy","1"],["Medium","2"],["Hard","3"]];
+function defLvl(){return DB.ages.k&&!DB.ages.g?1:0}
+VIEWS.tq=()=>{const t=T(),n=t.players.length,Q=UI.tq,ans=(t.tq.turn||0)%n;let body="";
+ if(Q.step===0)body=`<div class="panel"><h3>Category</h3><div class="chips"><button class="chip ${Q.cat==="rand"?"on":""}" onclick="UI.tq.cat='rand';render()">🎲 Surprise me</button>${Object.entries(TQ_CATS).map(([k,v])=>`<button class="chip ${Q.cat===k?"on":""}" onclick="UI.tq.cat='${k}';render()">${v[0]} ${v[1]}</button>`).join("")}</div>
+  <h3 style="margin-top:14px">How hard</h3><div class="chips">${LVL.map(l=>`<button class="chip ${String(Q.lvl||0)===l[1]?"on":""}" onclick="UI.tq.lvl=${l[1]};render()">${l[0]}</button>`).join("")}</div></div>
+  <div class="panel" style="text-align:center"><div class="muted small">The phone picks a secret. Answering questions this round:</div><div style="font-size:26px;font-weight:900;margin:6px 0 12px">${pname(ans)}</div><button class="btn pri blk" onclick="tqDeal()">Pick a secret ›</button><div class="hint">Everyone else asks yes-or-no questions. 20 tries to guess it!</div></div>`;
+ else if(Q.step===1)body=`<div class="panel" style="text-align:center"><div class="small muted">Pass the phone to</div><div style="font-size:26px;font-weight:900;margin:4px 0 10px">${pname(ans)}</div><div class="small">Everyone else, no peeking! The category is <b>${TQ_CATS[Q.sec[0]][0]} ${TQ_CATS[Q.sec[0]][1]}</b>.</div></div>
+  <div class="peek" id="peek" onpointerdown="peek(1)" onpointerup="peek(0)" onpointerleave="peek(0)" oncontextmenu="return false">Hold here to see the secret</div>
+  <div class="row" style="margin-top:12px"><button class="btn sm" onclick="tqDeal()">🔄 Different secret</button><button class="btn grn" style="flex:1" onclick="UI.tq.step=2;UI.tq.n=0;UI.tq.log=[];say('Category: '+TQ_CATS[UI.tq.sec[0]][1]+'. Ask away!');render()">Got it — start asking ›</button></div>`;
+ else if(Q.step===2){const left=20-Q.n;body=`<div class="panel" style="text-align:center"><div class="small muted">${TQ_CATS[Q.sec[0]][0]} ${TQ_CATS[Q.sec[0]][1]} · ${pname(ans)} answers</div><div class="counter" style="color:${left<=5?"#ff6b5e":"#fff"}">${left}</div><div class="small muted">questions left</div>
+  <div class="row" style="margin-top:12px;justify-content:center">${[["👍 Yes","Y"],["👎 No","N"],["🤷 Kinda","S"]].map(b=>`<button class="btn" style="flex:1" onclick="tqAsk('${b[1]}')">${b[0]}</button>`).join("")}</div>
+  <div style="margin-top:8px;font-size:18px;letter-spacing:2px">${(Q.log||[]).map(x=>x==="Y"?"🟢":x==="N"?"🔴":"🟡").join("")}</div></div>
+  <div class="peek" style="padding:14px;font-size:15px" onpointerdown="peek(1)" onpointerup="peek(0)" onpointerleave="peek(0)" id="peek">Answerer: hold to check the secret</div>
+  <div class="panel" style="margin-top:12px"><h3>Somebody guessed it!</h3><div class="row">${t.players.map((p,i)=>i===ans?"":`<button class="btn sm grn" onclick="tqEnd(${i})">${p.e} ${esc(p.n)}</button>`).join("")}</div><button class="btn sm" style="margin-top:8px" onclick="if(confirm('Give up and show the answer?'))tqEnd(-1)">🏳️ We give up</button></div>`}
+ else body=`<div class="panel" style="text-align:center"><div class="small muted">The secret was</div><div style="font-size:34px;font-weight:900;margin:6px 0">${esc(Q.sec[2])}</div><div>${Q.win>=0?`🎉 ${pname(Q.win)} guessed it in ${Q.n} question${Q.n===1?"":"s"}!`:`🕵️ ${pname(Q.turnAns)} stumped everyone!`}</div><button class="btn pri blk" style="margin-top:14px" onclick="UI.tq.step=0;render()">Next round ›</button></div>`;
+ const sc=`<div class="panel"><h3>Wins this trip</h3><div class="score">${t.players.map((p,i)=>`<span class="pill">${p.e} ${esc(p.n)} · <b>${t.tq.wins[i]||0}</b></span>`).join("")}</div></div>`;
+ return topbar("❓ 20 Questions")+body+sc};
+function tqDeal(){const Q=UI.tq;if(Q.lvl==null)Q.lvl=defLvl();const pool=TQ.filter(x=>(Q.cat==="rand"||x[0]===Q.cat)&&(!Q.lvl||x[1]===Q.lvl));const used=Q.used||(Q.used={});let c=pool.filter(x=>!used[x[2]]);if(!c.length){Q.used={};c=pool}Q.sec=c[Math.floor(Math.random()*c.length)];Q.used[Q.sec[2]]=1;Q.step=1;played("tq");render()}
+function peek(on){const e=$("#peek");if(!e)return;e.classList.toggle("show",!!on);e.textContent=on?UI.tq.sec[2]:(UI.tq.step===1?"Hold here to see the secret":"Answerer: hold to check the secret")}
+function tqAsk(a){const Q=UI.tq;Q.n++;Q.log.push(a);beep(a==="Y"?760:a==="N"?300:520,.1);if(Q.n>=20){tqEnd(-1);return}render()}
+function tqEnd(w){const t=T(),Q=UI.tq,ans=(t.tq.turn||0)%t.players.length;Q.win=w;const k=w>=0?w:ans;put("tq/wins/"+k,(t.tq.wins[k]||0)+1);put("tq/turn",(t.tq.turn||0)+1);put("tq/played",(t.tq.played||0)+1);Q.step=3;Q.turnAns=ans;
+ // the turn already advanced; show result with the answerer from before
+ render();ding();if(w>=0)boom("❓🎉⭐");say("The secret was "+Q.sec[2]);badgeCheck()}
+/* ---------- Would You Rather ---------- */
+function wyrDecks(){const d=T().wyr.decks;if(d)return d;return(DB.ages.k?"k":"")+(DB.ages.f||(!DB.ages.k&&!DB.ages.g)?"f":"")+(DB.ages.g?"g":"")}
+function wyrList(){const d=wyrDecks();const idx=WYR.map((w,i)=>i).filter(i=>d.includes(WYR[i][0]));return shuf(idx,rng(T().wyr.seed+d.length*7+(d.includes("k")?1:0)+(d.includes("g")?2:0)))}
+VIEWS.wyr=()=>{const t=T(),W=t.wyr,L=wyrList();if(!L.length)return topbar("🤔 Would You Rather")+`<p>Pick a deck.</p>`;const q=WYR[L[W.i%L.length]],v=W.votes||{},n=t.players.length,nv=Object.keys(v).length,show=UI.wyrShow||nv>=n;
+ const D=wyrDecks();const deckChip=(k,l)=>`<button class="chip ${D.includes(k)?"on":""}" onclick="wyrDeck('${k}')">${l}</button>`;
+ const a=Object.keys(v).filter(k=>v[k]==="A"),b=Object.keys(v).filter(k=>v[k]==="B");
+ return topbar("🤔 Would You Rather")+`<div class="chips" style="margin-bottom:12px">${deckChip("k","🧒 Kids")}${deckChip("f","👨‍👩‍👧 Family")}${deckChip("g","🍷 Grown-ups")}</div>
+ <div class="small muted" style="text-align:center;margin-bottom:6px">Card ${W.i%L.length+1} of ${L.length}</div>
+ <div class="wyr"><div class="small" style="text-align:center;font-weight:800;letter-spacing:1px">WOULD YOU RATHER…</div><div class="opt a">${esc(q[1])}</div><div class="or">— OR —</div><div class="opt b">${esc(q[2])}</div></div>
+ <div class="panel" style="margin-top:12px"><h3>Votes ${nv}/${n}</h3>${t.players.map((p,i)=>`<div class="vrow"><span class="pe">${p.e}</span><b>${esc(p.n)}${t.code&&i===me()?" (you)":""}</b><button class="vb a ${v[i]==="A"?"on":""}" onclick="wyrVote(${i},'A')">A</button><button class="vb b ${v[i]==="B"?"on":""}" onclick="wyrVote(${i},'B')">B</button></div>`).join("")}
+ ${show?`<div class="bar" style="margin-top:12px">${a.length?`<i style="flex:${a.length};background:var(--blu)">A · ${a.length}</i>`:""}${b.length?`<i style="flex:${b.length};background:#b8461d">B · ${b.length}</i>`:""}${!nv?`<i style="flex:1;background:var(--asph2)">No votes</i>`:""}</div><div class="hint">${a.length===b.length&&nv?"It's a tie! Time to argue it out.":a.length&&!b.length||b.length&&!a.length?"Everyone agrees! 🤝":"Ask the odd one out to explain."}</div>`:`<button class="btn sm" style="margin-top:10px" onclick="UI.wyrShow=1;render()">Show results now</button>`}</div>
+ <div class="row"><button class="btn sm" onclick="if(!DB.voice)toast('Turn on 🔊 read-aloud in ⚙️ first');wyrSay()">🔊 Read it</button><button class="btn pri" style="flex:1" onclick="wyrNext()">Next card ›</button></div>`};
+function wyrDeck(k){let d=wyrDecks();d=d.includes(k)?d.replace(k,""):d+k;if(!d)return toast("Keep at least one deck");put("wyr/decks","kfg".split("").filter(c=>d.includes(c)).join(""));put("wyr/i",0);put("wyr/votes",null);UI.wyrShow=0;render();wyrSay()}
+function wyrVote(i,c){put("wyr/votes/"+i,T().wyr.votes&&T().wyr.votes[i]===c?null:c);played("wyr");beep(c==="A"?600:500,.07);render()}
+function wyrNext(){const W=T().wyr;if(Object.keys(W.votes||{}).length)put("wyr/answered",(W.answered||0)+1);put("wyr/i",(W.i||0)+1);put("wyr/votes",null);UI.wyrShow=0;played("wyr");render();wyrSay();badgeCheck()}
+function wyrSay(){const L=wyrList(),q=WYR[L[T().wyr.i%L.length]];if(q)say("Would you rather "+q[1]+", or "+q[2]+"?")}
+/* ---------- Car Bingo ---------- */
+function bingoCard(pi){const t=T(),kids=DB.ages.k&&!DB.ages.g&&!DB.ages.f;const r=rng((t.bingo.gen||1)*7919+pi*104729+(t.created%100000));
+ const ok=SPOT.map((s,i)=>i).filter(i=>!kids||SPOT[i][2]),by=x=>shuf(ok.filter(i=>SPOT[i][3]===x),r);const pick=[...by(1).slice(0,12),...by(2).slice(0,8),...by(3).slice(0,4)];const s=shuf(pick,r);s.splice(12,0,-1);return s}
+const LINES=(()=>{const L=[];for(let i=0;i<5;i++){L.push([0,1,2,3,4].map(j=>i*5+j));L.push([0,1,2,3,4].map(j=>j*5+i))}L.push([0,6,12,18,24],[4,8,12,16,20]);return L})();
+function marks(pi){const c=T().bingo.cards[pi];return(c&&c.g===T().bingo.gen&&c.m)||"0000000000001000000000000"}
+VIEWS.bingo=()=>{const t=T();let pi=UI.bTab;if(pi==null||pi>=t.players.length)pi=UI.bTab=me();const card=bingoCard(pi),m=marks(pi);const won=LINES.filter(l=>l.every(i=>m[i]==="1"));const winSet=new Set(won.flat());
+ return topbar("🎯 Car Bingo")+(t.players.length>1?`<div class="chips" style="margin-bottom:10px">${t.players.map((p,i)=>`<button class="chip ${i===pi?"on":""}" onclick="UI.bTab=${i};render()">${p.e} ${esc(p.n)} · ${marks(i).split("1").length-2}</button>`).join("")}</div>`:"")+
+ `<div class="bingo"><div class="bh"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>${card.map((x,i)=>x<0?`<div class="bc m ${winSet.has(i)?"win":""}"><span class="e">🚗</span>FREE</div>`:`<button class="bc ${m[i]==="1"?"m":""} ${winSet.has(i)?"win":""}" onclick="bingoTap(${pi},${i})"><span class="e">${SPOT[x][0]}</span>${esc(SPOT[x][1])}</button>`).join("")}</div>
+ <div class="panel" style="margin-top:12px">${won.length?`<b>🎉 BINGO${won.length>1?" ×"+won.length:""}!</b> Keep going for a blackout.`:`Get 5 in a row — across, down or corner to corner.`}<div class="hint">Everyone gets their own card. ${t.code?"On your own phone you'll see your card first.":"Pass the phone or switch cards above."}</div>
+ <button class="btn sm" style="margin-top:10px" onclick="if(confirm('Deal new cards for everyone?')){put('bingo/gen',(T().bingo.gen||1)+1);put('bingo/cards',null);render()}">🔄 New cards for everyone</button></div>
+ <div class="panel"><h3>Bingos this trip</h3><div class="score">${t.players.map((p,i)=>`<span class="pill">${p.e} ${esc(p.n)} · <b>${t.bingo.wins[i]||0}</b></span>`).join("")}</div></div>`};
+function bingoTap(pi,i){const t=T();let m=marks(pi).split("");const before=LINES.filter(l=>l.every(j=>m[j]==="1")).length;m[i]=m[i]==="1"?"0":"1";const after=LINES.filter(l=>l.every(j=>m[j]==="1")).length;m=m.join("");
+ const c=t.bingo.cards[pi]&&t.bingo.cards[pi].g===t.bingo.gen?t.bingo.cards[pi]:{g:t.bingo.gen,won:0,bl:0};c.m=m;played("bingo");
+ if(after>before&&!c.won){c.won=1;put("bingo/wins/"+pi,(t.bingo.wins[pi]||0)+1);boom("🎯🎉🚗⭐");honk();say("Bingo! "+P(pi).n+" got bingo!")}else beep(m[i]==="1"?720:420,.07);
+ if(!m.includes("0")&&!c.bl){c.bl=1;put("bingo/black/"+pi,(t.bingo.black[pi]||0)+1);boom("⬛🎉🏆");toast("BLACKOUT! "+P(pi).n+" found everything!")}
+ put("bingo/cards/"+pi,c);render();badgeCheck()}
+/* ---------- Stats ---------- */
+VIEWS.stats=()=>{const t=T(),cnt={};for(const k in t.plates){const b=t.plates[k].by;cnt[b]=(cnt[b]||0)+1}const cc=c=>Object.keys(t.plates).filter(k=>k.startsWith(c+"-")).length;
+ return topbar("🏆 Trip stats")+`<div class="panel"><h3>${esc(t.name)}</h3><div class="small muted">Started ${new Date(t.created).toLocaleDateString()} · ${t.players.length} rider${t.players.length>1?"s":""}</div>
+ <div class="row" style="margin-top:10px"><span class="pill">🇺🇸 ${cc("US")}/51</span><span class="pill">🇨🇦 ${cc("CA")}/13</span><span class="pill">🇲🇽 ${cc("MX")}/32</span><span class="pill">🔤 ${t.alpha.best?fmt(t.alpha.best.ms):"—"}</span><span class="pill">🤔 ${t.wyr.answered||0}</span></div></div>
+ <div class="panel"><h3>Leaderboard</h3><table class="st"><tr><th>Rider</th><th>🚘</th><th>👀</th><th>❓</th><th>🎯</th></tr>${t.players.map((p,i)=>`<tr><td>${p.e} ${esc(p.n)}</td><td>${cnt[i]||0}</td><td>${t.spy.scores[i]||0}</td><td>${t.tq.wins[i]||0}</td><td>${t.bingo.wins[i]||0}</td></tr>`).join("")}</table><div class="hint">🚘 plates spotted · 👀 I Spy points · ❓ 20 Questions wins · 🎯 bingos</div></div>
+ <div class="panel"><h3>Badges ${Object.keys(t.badges).length}/${BADGES.length}</h3><div class="badges">${BADGES.map(b=>`<div class="bd ${t.badges[b[0]]?"on":""}"><span>${b[1]}</span><div><b>${b[2]}</b><small>${b[3]}</small></div></div>`).join("")}</div></div>
+ <div class="panel"><h3>Games played</h3><div class="row">${GAMES.map(g=>`<span class="pill" style="opacity:${t.played[g[0]]?1:.4}">${g[2]} ${g[3]}</span>`).join("")}</div></div>
+ <button class="btn blk" onclick="openSheet('trips')">🗺️ All trips</button>`};
+/* ---------- sheets ---------- */
+const SHEETS={};
+SHEETS.plate=k=>{const t=T(),f=t.plates[k];const nm=plateName(k);
+ if(f)return`<h3>🚘 ${esc(nm)}</h3><p>Spotted ${f.by>=0?"by <b>"+pname(f.by)+"</b> ":"together "}${ago(f.ts)}.</p><div class="row"><button class="btn" onclick="put('plates/${k}',null);closeSheet();render()">Unmark</button><button class="btn pri" style="flex:1" onclick="closeSheet()">Keep it</button></div>`;
+ return`<h3>🚘 ${esc(nm)}! Who spotted it?</h3><div class="row">${t.players.map((p,i)=>`<button class="btn grn" onclick="markPlate('${k}',${i})">${p.e} ${esc(p.n)}</button>`).join("")}<button class="btn" onclick="markPlate('${k}',-1)">🚗 Together</button></div><p><button class="btn sm" onclick="closeSheet()">Cancel</button></p>`};
+SHEETS.settings=()=>`<h3>⚙️ Settings</h3>
+ <div class="chips" style="margin-bottom:12px"><button class="chip ${DB.voice?"on":""}" onclick="DB.voice=!DB.voice;save();sheetR();render();if(DB.voice)say('Read-aloud is on.')">🔊 Read prompts aloud</button><button class="chip ${DB.sound?"on":""}" onclick="DB.sound=!DB.sound;save();sheetR()">🔔 Sounds</button></div>
+ <b>Who's riding?</b><div class="small muted" style="margin:2px 0 8px">Sets the starting Would You Rather decks, 20 Questions level and bingo items.</div>
+ <div class="chips">${[["k","🧒 Little kids"],["f","🧑 Teens"],["g","🧔 Adults"]].map(([k,l])=>`<button class="chip ${DB.ages[k]?"on":""}" onclick="DB.ages['${k}']=!DB.ages['${k}'];if(!DB.ages.k&&!DB.ages.f&&!DB.ages.g)DB.ages.f=true;save();sheetR();render()">${l}</button>`).join("")}</div>
+ ${T()&&T().code?`<p class="small">You are: <b>${pname(me())}</b> <button class="btn sm" onclick="openSheet('whoami')">Change</button></p>`:""}
+ <p style="margin-top:14px"><button class="btn blk" onclick="closeSheet()">Done</button></p>`;
+SHEETS.players=()=>{const t=T();return`<h3>🚗 Riders</h3>${t.players.map((p,i)=>`<div class="row" style="margin-bottom:8px;flex-wrap:nowrap"><button class="pe" onclick="put('players/${i}/e',EMO[(EMO.indexOf(T().players[${i}].e)+1)%EMO.length]);sheetR();render()">${p.e}</button><input type="text" value="${esc(p.n)}" onchange="put('players/${i}/n',this.value.trim()||'Player ${i+1}');render()"></div>`).join("")}
+ ${t.players.length<10?`<button class="btn sm" onclick="put('players/'+T().players.length,{n:'Player '+(T().players.length+1),e:EMO[T().players.length%EMO.length]});sheetR();render()">＋ Add a rider</button>`:""}
+ <div class="hint">Riders can't be removed mid-trip (their scores stay). Start a new trip for a new crew.</div><p><button class="btn blk" onclick="closeSheet()">Done</button></p>`};
+SHEETS.trips=()=>`<h3>🗺️ Trips</h3>${Object.values(DB.trips).sort((a,b)=>b.created-a.created).map(t=>`<div class="vrow"><b>${t.id===DB.cur?"▶ ":""}${esc(t.name)}<div class="small muted">${new Date(t.created).toLocaleDateString()} · ${Object.keys(t.plates||{}).length} plates · ${Object.keys(t.badges||{}).length} badges${t.code?" · 🔗"+t.code:""}</div></b>${t.id===DB.cur?"":`<button class="btn sm" onclick="switchTrip('${t.id}')">Open</button>`}<button class="btn sm" onclick="delTrip('${t.id}')">🗑</button></div>`).join("")}
+ <div class="row" style="margin-top:12px"><button class="btn pri" style="flex:1" onclick="closeSheet();UI.setup={name:'',players:T()?T().players.map(p=>({n:p.n,e:p.e})):[{n:'',e:'😎'}]};go('setup')">＋ New trip</button><button class="btn" onclick="openSheet('join')">🔗 Join</button></div>
+ <div class="hint">Trips are saved on this phone. Same crew? A new trip copies the riders.</div>`;
+function switchTrip(id){netOff();DB.cur=id;save();closeSheet();go("home");netOn()}
+function delTrip(id){if(!confirm("Delete this trip and its scores from this phone?"))return;if(id===DB.cur)netOff();delete DB.trips[id];if(DB.cur===id)DB.cur=Object.keys(DB.trips)[0]||null;save();closeSheet();go(DB.cur?"home":"setup");if(DB.cur)netOn()}
+SHEETS.share=()=>{const t=T();if(t&&t.code)return`<h3>🔗 Everyone's phones</h3><div class="code">${t.code}</div><p class="small" style="text-align:center">${NET.live?`🟢 Connected · ${NET.phones} phone${NET.phones===1?"":"s"} here`:"⚪ No signal right now — everything still works and syncs when you're back."}</p>
+ <p class="small">Others open <b>Road Trip</b> on Game Night, tap <b>🔗 Join a trip</b> and type <b>${t.code}</b>. Plates, letters, votes, bingo and scores stay in sync.</p>
+ <p class="small">You are: <b>${pname(me())}</b> <button class="btn sm" onclick="openSheet('whoami')">Change</button></p>
+ <div class="row"><button class="btn" onclick="if(confirm('Stop syncing this trip on this phone?')){netOff();put('code',null);delete T().code;save();closeSheet();render()}">Stop syncing</button><button class="btn pri" style="flex:1" onclick="closeSheet()">Done</button></div>`;
+ return`<h3>🔗 Play on everyone's phone</h3><p class="small">Make a trip code and everyone joins from their own phone: the license plates, alphabet race, votes and bingo cards stay in sync. Needs signal to connect; if it drops, keep playing and it catches up later.</p>
+ <button class="btn pri blk" onclick="makeCode()">Make a trip code</button><p style="text-align:center"><button class="btn sm" onclick="openSheet('join')">I have a code</button></p>`};
+SHEETS.join=()=>`<h3>🔗 Join a trip</h3><input type="text" id="jc" maxlength="4" placeholder="ABCD" style="text-transform:uppercase;font:900 30px ui-monospace,monospace;text-align:center;letter-spacing:8px"><p class="small muted" id="jmsg">Type the 4-letter code from the trip's phone.</p><div class="row"><button class="btn" onclick="closeSheet()">Cancel</button><button class="btn pri" style="flex:1" onclick="joinCode($('#jc').value)">Join</button></div>`;
+SHEETS.whoami=()=>{const t=T();return`<h3>Which rider are you?</h3><div class="row">${t.players.map((p,i)=>`<button class="btn ${i===me()?"grn":""}" onclick="DB.me[T().id]=${i};save();UI.bTab=null;closeSheet();render()">${p.e} ${esc(p.n)}</button>`).join("")}</div><div class="hint">Not listed? Tap ＋ below to add yourself.</div><p><button class="btn sm" onclick="put('players/'+T().players.length,{n:'Player '+(T().players.length+1),e:EMO[T().players.length%EMO.length]});DB.me[T().id]=T().players.length-1;save();openSheet('players')">＋ Add me</button></p>`};
+/* ---------- online ---------- */
+const FBV="10.12.2",FBJS=["app","auth","database"].map(x=>`https://www.gstatic.com/firebasejs/${FBV}/firebase-${x}-compat.js`);
+const CFG={apiKey:"AIzaSyDnpQSau4WYf-v8MO2MwZxY0MtEkaqe0-s",authDomain:"nb-game-night.firebaseapp.com",databaseURL:"https://nb-game-night-default-rtdb.firebaseio.com",projectId:"nb-game-night",storageBucket:"nb-game-night.firebasestorage.app",messagingSenderId:"945812072823",appId:"1:945812072823:web:cbd8adb267291cbc9a9972"};
+const NET={db:null,ref:null,code:null,live:false,phones:1,uid:null};
+function loadS(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error("load"));document.head.appendChild(s)})}
+let fbP=null;function fb(){if(!fbP)fbP=(async()=>{const mock=QS.get("fbmock");if(mock)await loadS(mock);else for(const s of FBJS)await loadS(s);
+ const fz=window.firebase;if(!fz.apps.length)fz.initializeApp(CFG);const auth=fz.auth();if(!auth.currentUser)await auth.signInAnonymously();NET.uid=auth.currentUser.uid;NET.db=fz.database();return NET.db})().catch(e=>{fbP=null;throw e});return fbP}
+const strip=t=>{const o=JSON.parse(JSON.stringify(t));delete o.code;return o};
+async function makeCode(){const t=T();toast("Connecting…");try{const db=await fb();let code;for(let k=0;k<8;k++){code=Array.from({length:4},()=>"ABCDEFGHJKLMNPQRSTUVWXYZ"[Math.floor(Math.random()*24)]).join("");const s=await db.ref("online/roadtrip/"+code+"/trip/id").once("value");if(!s.exists())break}
+ await db.ref("online/roadtrip/"+code+"/trip").set(strip(t));t.code=code;save();netOn();openSheet("share")}catch(e){toast("Couldn't connect — check your signal and try again.")}}
+async function joinCode(c){c=String(c||"").trim().toUpperCase();if(c.length!==4){$("#jmsg").textContent="Codes are 4 letters.";return}$("#jmsg").textContent="Connecting…";
+ try{const db=await fb();const s=await db.ref("online/roadtrip/"+c+"/trip").once("value");if(!s.exists()){$("#jmsg").textContent="No trip with that code. Check the letters?";return}
+  const t=norm(s.val());t.code=c;const old=Object.values(DB.trips).find(x=>x.code===c);if(old)delete DB.trips[old.id];netOff();DB.trips[t.id]=t;DB.cur=t.id;save();UI.setup=null;netOn();openSheet("whoami");go("home")}catch(e){$("#jmsg").textContent="Couldn't connect — check your signal."}}
+let liveRef=null,connCb=null;
+async function netOn(){const t=T();if(!t||!t.code)return;try{const db=await fb();if(T()!==t)return;NET.code=t.code;NET.ref=db.ref("online/roadtrip/"+t.code);
+ NET.ref.child("trip").on("value",s=>{const v=s.val();if(!v||T().code!==NET.code)return;const keep=T().code;const nt=norm(v);nt.code=keep;DB.trips[DB.cur]=nt;save();if(!UI.sheet||UI.sheet.n==="share")render();else{const a=$("#app");a.innerHTML=(VIEWS[UI.s]||VIEWS.home)()}});
+ liveRef=NET.ref.child("live/"+NET.uid);liveRef.onDisconnect().remove();liveRef.set({n:P(me()).n,ts:Date.now()});
+ NET.ref.child("live").on("value",s=>{NET.phones=Math.max(1,Object.keys(s.val()||{}).length);render()});
+ db.ref(".info/connected").on("value",s=>{NET.live=!!s.val();if(NET.live&&liveRef)liveRef.set({n:P(me()).n,ts:Date.now()});render()})}catch(e){NET.live=false}}
+function netOff(){if(NET.ref){try{NET.ref.child("trip").off();NET.ref.child("live").off();if(liveRef)liveRef.remove()}catch(e){}}NET.ref=null;NET.code=null;NET.live=false;NET.phones=1;liveRef=null}
+/* ---------- boot ---------- */
+if(QS.get("join")&&!Object.values(DB.trips).some(t=>t.code===QS.get("join").toUpperCase())){UI.s=T()?"home":"setup";setTimeout(()=>{openSheet("join");$("#jc").value=QS.get("join")},50)}
+render();netOn();
+try{if("serviceWorker" in navigator&&SITE)navigator.serviceWorker.register("sw.js")}catch(e){}
+window.__rt={DB,UI,T,go,put,render};
+</script>
+<script>/* gn-fullscreen v1: ⤢ button in the game's top bar (or a small corner button) */(function(){if(window.__gnfs)return;window.__gnfs=1;
+var d=document,de=d.documentElement,can=!!(d.fullscreenEnabled||d.webkitFullscreenEnabled),ios=/iPhone|iPod/.test(navigator.userAgent),site=/github\.io$/.test(location.hostname);
+var standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;
+if(standalone||(!can&&!(ios&&site)))return;
+var IN='<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" style="vertical-align:-.12em"><path d="M14 3h7v7M10 21H3v-7M21 3l-7 7M3 21l7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var OUT='<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" style="vertical-align:-.12em"><path d="M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function isFs(){return !!(d.fullscreenElement||d.webkitFullscreenElement)}
+function tipIOS(){var t=d.getElementById("gnfsTip");if(t){t.remove();return}t=d.createElement("div");t.id="gnfsTip";t.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999;max-width:330px;background:#1d1d1f;color:#fff;padding:12px 14px;border-radius:14px;font:600 14px/1.35 system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.4)";
+ t.innerHTML="iPhone doesn't allow full screen in the browser. For no bars: in Safari tap <b>Share</b> → <b>Add to Home Screen</b>, then open Game Night from your home screen.<div style='text-align:right;margin-top:6px;opacity:.7'>tap to close</div>";t.onclick=function(){t.remove()};d.body.appendChild(t)}
+function toggle(){if(!can){tipIOS();return}try{if(isFs()){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{var r=(de.requestFullscreen||de.webkitRequestFullscreen).call(de);if(r&&r.catch)r.catch(function(){})}}catch(e){}}
+function paint(b){var f=isFs();b.innerHTML=f?OUT:IN;b.title=f?"Exit full screen":"Full screen";b.setAttribute("aria-label",b.title)}
+function mk(cls){var b=d.createElement("button");b.type="button";b.className=cls;b.setAttribute("data-gnfs","1");b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();toggle()});paint(b);return b}
+var fl=null;function floatBtn(){if(fl)return fl;fl=mk("gnfs-float");fl.style.cssText="position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:9998;width:40px;height:40px;border-radius:12px;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:19px;display:none;align-items:center;justify-content:center;cursor:pointer;opacity:.75;backdrop-filter:blur(4px)";d.body.appendChild(fl);return fl}
+function vis(e){if(!e||!e.getClientRects().length)return false;var r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.top<140&&r.bottom>0}
+function place(){if(!d.body)return;var c=[].slice.call(d.querySelectorAll('#tMenu,.top .ib,header .ib,.ib[data-act="menu"],.ib[data-act="snd"],.ib[data-act="sound"],.ib[data-act="rules"],.ib[data-act="rules2"],.ib')).filter(function(e){return !e.hasAttribute("data-gnfs")&&vis(e)});
+ var a=c[0],f=floatBtn();
+ if(a){var p=a.parentNode,mine=p.querySelector('[data-gnfs]');if(!mine){var menu=p.querySelector('#tMenu,[data-act="menu"]')||null;var cls=(a.className||"").replace(/\b(on|active|sel)\b/g,"").trim();mine=mk(cls);if(menu&&menu.parentNode===p)p.insertBefore(mine,menu);else p.appendChild(mine)}f.style.display="none"}
+ else f.style.display="flex"}
+function repaint(){[].forEach.call(d.querySelectorAll('[data-gnfs]'),paint)}
+d.addEventListener("fullscreenchange",repaint);d.addEventListener("webkitfullscreenchange",repaint);
+setInterval(place,700);if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",place);else place()})();</script>
+</body>
+</html>
