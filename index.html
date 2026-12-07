@@ -55,6 +55,16 @@ h1 span{color:var(--gold)}
 .tag{font-size:18px;color:var(--muted);margin:0 auto;max-width:400px}
 .tag b{color:var(--cream)}
 
+/* hero refresh (Dec 7) */
+h1 .shine{background:linear-gradient(100deg,#f4c24a 20%,#fff3c4 40%,#f4c24a 60%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 4px 0 #6b3f1f) drop-shadow(0 8px 14px rgba(0,0,0,.45));animation:shine 5s ease-in-out infinite}
+@keyframes shine{0%,30%{background-position:100% 0}70%,100%{background-position:0 0}}
+.hstats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px auto 0;max-width:460px}
+.hstats a{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.16);color:var(--cream);font:800 13.5px/1 system-ui,sans-serif;text-decoration:none;transition:transform .15s}
+.hstats a b{color:var(--gold);font-size:15px}.hstats a:active{transform:scale(.95)}
+.cont{margin:14px auto 0;max-width:460px;text-align:left;background:rgba(255,246,228,.1);border:1px dashed rgba(244,194,74,.6);border-radius:16px;padding:10px 12px}
+.cont .h{font:800 11.5px/1 system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+.cont .r{display:flex;gap:8px;flex-wrap:wrap}.cont a{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:12px;background:var(--cream);color:var(--ink);font:800 13.5px/1 system-ui,sans-serif;text-decoration:none;box-shadow:0 3px 0 #d8c7a2}
+.hidden{display:none!important}
 /* floating pieces */
 .pieces{position:relative;height:96px;margin:6px auto 0;max-width:420px}
 .piece{position:absolute;filter:drop-shadow(0 6px 6px rgba(0,0,0,.35));animation:bob 4.5s ease-in-out infinite}
@@ -329,9 +339,11 @@ body.v-list .row{display:contents}
 <body>
 <main>
   <header class="hero">
-    <div class="badge"><i></i>The table is open</div>
-    <h1>Game<br><span>Night</span></h1>
-    <p class="tag">Pull up a chair. Grab a snack. <b>Angel's table is set</b> with five games your crew will be talking about all week.</p>
+    <div class="badge"><i></i><span id="hiGreet">The table is open</span></div>
+    <h1>Game<br><span class="shine">Night</span></h1>
+    <p class="tag">Pull up a chair. Grab a snack. <b>Angel's table is set</b> with <b id="hiCount">a stack of games</b> your crew will be talking about all week.</p>
+    <div class="hstats" id="hiStats"></div>
+    <div class="cont hidden" id="hiCont"></div>
 
     <div class="pieces" aria-hidden="true">
       <!-- die -->
@@ -641,13 +653,32 @@ body.v-list .row{display:contents}
 
   <div class="section">How it works</div>
   <div class="steps">
-    <div class="step" style="--c:#e5534b;--r:-1.5deg"><div class="n">1</div><b>Pick a game</b><span>Tap any card above</span></div>
-    <div class="step" style="--c:#3d7be0;--r:1deg"><div class="n">2</div><b>Gather the crew</b><span>One phone runs the table</span></div>
-    <div class="step" style="--c:#e0a21b;--r:-.5deg"><div class="n">3</div><b>Save it</b><span>Add to Home Screen for next time</span></div>
+    <div class="step" style="--c:#e5534b;--r:-1.5deg"><div class="n">1</div><b>Pick a game</b><span>Tap a card, filter by how many are playing, or let the 🎲 pick</span></div>
+    <div class="step" style="--c:#3d7be0;--r:1deg"><div class="n">2</div><b>Play your way</b><span>Pass one phone around, play 🌐 online from your own phones, or take on the computer</span></div>
+    <div class="step" style="--c:#e0a21b;--r:-.5deg"><div class="n">3</div><b>Big screen</b><span>Open the 📺 TV page on a TV and use phones as remotes</span></div>
   </div>
 
-  <footer><span class="dice">⚀ ⚂ ⚄</span>📺 Playing on a TV? Bookmark <a href="tv/" style="color:var(--gold);font-weight:800">amartin1983.github.io/tv</a> on the TV, then pick games from your phone.<br>Hosted by Angel · Made with Claude</footer>
+  <footer><span class="dice">⚀ ⚂ ⚄</span>📺 TV page: <a href="tv/" style="color:var(--gold);font-weight:800">amartin1983.github.io/tv</a> · 📲 Add this page to your Home Screen to keep the table one tap away.<br><span id="ftCount"></span>Hosted by Angel · Made with Claude</footer>
 </main>
+<script>
+(()=>{const cards=[...document.querySelectorAll("a.game")].filter(c=>!c.dataset.clone);const n=cards.length;
+ const online=cards.filter(c=>c.querySelector(".onl")).length;
+ const secs=[...document.querySelectorAll(".section")];const inSec=t=>{const s=secs.find(x=>x.textContent.includes(t));if(!s)return 0;let k=0,e=s.nextElementSibling;while(e&&!e.classList.contains("section")){k+=e.matches("a.game")?1:e.querySelectorAll?e.querySelectorAll("a.game").length:0;e=e.nextElementSibling}return k};
+ const h=new Date().getHours();document.getElementById("hiGreet").textContent=h<5?"Late-night table is open":h<12?"Good morning · table's open":h<17?"Good afternoon · table's open":"Good evening · table's open";
+ document.getElementById("hiCount").textContent=n+" games";document.getElementById("ftCount").textContent=n+" games on the table · ";
+ const go=t=>`href="#" data-sec="${t}"`;
+ document.getElementById("hiStats").innerHTML=[["🎉","Party","Party"],["👥","2-player","2-player"],["🧍","Solo","Solo"],["🌐","Online",null]].map(([i,l,sec])=>{const k=sec?inSec(sec):online;return k?`<a ${go(sec||"online")}>${i} <b>${k}</b> ${l}</a>`:""}).join("");
+ document.getElementById("hiStats").addEventListener("click",e=>{const a=e.target.closest("[data-sec]");if(!a)return;e.preventDefault();const t=a.dataset.sec;
+  if(t==="online"){const c=cards.find(c=>c.querySelector(".onl"));if(c)c.scrollIntoView({behavior:"smooth",block:"center"});return}
+  const s=secs.find(x=>x.textContent.includes(t));if(s)s.scrollIntoView({behavior:"smooth",block:"start"})});
+ // continue where you left off (games that save on this device)
+ const SAVES=[["friday/","fri_game","Friday"],["onirim/","oni_game","Onirim"],["gentlerain/","agr_game","A Gentle Rain"],["nana/","nana_local","Nana"],["jaipur/","jp2_local","Jaipur"],["splendor/","spl_local","Splendor"],["citadels/","cit_local","Citadels"]];
+ const live=SAVES.filter(([u,k])=>{try{const v=JSON.parse(localStorage.getItem(k)||"null");return v&&!v.over&&v.ph!=="over"}catch(e){return false}});
+ if(live.length){const el=document.getElementById("hiCont");el.innerHTML=`<div class="h">▶ Pick up where you left off</div><div class="r">${live.map(([u,k,nm])=>`<a href="${u}">${nm}</a>`).join("")}</div>`;el.classList.remove("hidden")}
+ // NEW ribbons: only games added in the last 7 days
+ const ADDED={"nana/":"2026-12-04","friday/":"2026-12-06","onirim/":"2026-12-06","gentlerain/":"2026-12-06"};
+ const now=Date.now();cards.forEach(c=>{const r=c.querySelector(".ribbon");if(!r)return;const d=ADDED[c.getAttribute("href")];if(!d||now-Date.parse(d)>7*864e5)r.remove()})})();
+</script>
 <script>
 (()=>{const b=document.getElementById("pick");if(!b)return;let AC=null,busy=false;
 const tick=(f,d)=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}};
