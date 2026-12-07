@@ -326,7 +326,7 @@ function toggleMute(){MUTED=!MUTED;ls.set('ptp_muted',MUTED);if(!MUTED)sfx('tap'
 const muteBtn=()=>`<button class="btn btn-ghost btn-sm" aria-label="${MUTED?'Turn sound on':'Mute sound'}" onclick="toggleMute()">${MUTED?'Sound off':'Sound on'}</button>`;
 let seen=ls.get('ptp_seen',[]);
 let S=ls.get('ptp_game',null);
-let UI={screen:'home',names:['','',''],mode:'std',err:'',confirm:null,hideAns:false,flipKey:null};
+let UI={screen:'home',names:['','',''],mode:'std',err:'',confirm:null,hideAns:true,flipKey:null};
 function save(){if(S&&!S.committed)ls.set('ptp_game',S);else ls.del('ptp_game');ls.set('ptp_seen',seen)}
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600)}
 function unseenCount(){return mixPool().filter(i=>!seen.includes(DECK[i].a)).length}
@@ -334,7 +334,7 @@ function drawCard(){return drawFrom(S.used)}
 const n=()=>S.players.length;
 function nextNR(i){let j=i;do{j=(j+1)%n()}while(j===S.reader);return j}
 function dealRound(){const need=S.players.reduce((a,p)=>a+p.count,0),per=Math.max(8,Math.ceil(need/4));const pool=shuffle(TYPES.flatMap(t=>Array(per).fill(t)));S.players.forEach(p=>{p.tiles=pool.splice(0,p.count).map(t=>({type:t,down:false}))})}
-function newMovie(){S.card=drawCard();S.read=['genre'];S.current='genre';S.guessed=[];S.chooser=nextNR(S.reader);S.phase='choose';S.movieNo++;UI.confirm=null;UI.hideAns=false}
+function newMovie(){S.card=drawCard();S.read=['genre'];S.current='genre';S.guessed=[];S.chooser=nextNR(S.reader);S.phase='choose';S.movieNo++;UI.confirm=null;UI.hideAns=true}
 function act(a,x,y){
  const P=S&&S.players;
  if(S&&['pick','swap2','guess','nextClue','nobody','tie','next','retire'].includes(a))snap();
@@ -440,7 +440,7 @@ function actionHTML(){
 function screenReader(){const m=DECK[S.card],cur=S.current;
  const trail=S.read.filter(x=>x!==cur).map(x=>`<div class="row"><span class="pill t-${x}">${LABEL[x]}</span><span>${esc(m[KEY[x]])}</span></div>`).join('');
  return `<div class="top"><div style="display:flex;align-items:center;gap:8px">${logo(34)}<span class="brand">Pass the Popcorn</span></div><div style="display:flex;align-items:center;gap:10px"><span class="muted" style="font-size:14px">Round ${S.round} · ${esc(S.players[S.reader].name)} reads</span>${UNDO.length?`<button class="btn btn-ghost btn-sm" onclick="act('undo')">↶ Undo</button>`:''}${muteBtn()}${document.fullscreenEnabled?`<button class="btn btn-ghost btn-sm" aria-label="Fullscreen" onclick="try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}">⛶</button>`:''}<button class="btn btn-ghost btn-sm" onclick="act('quit')">Menu</button></div></div>
- <div class="grid"><div><div class="answer"><span>Answer · <b>${UI.hideAns?'••••••••':esc(m.a)}</b> <span class="muted" style="font-size:12px">${RATING[m.a]||''}</span></span><span><button class="link" onclick="act('cardMenu')">Flag / retire</button><button class="link" onclick="act('hideAns')">${UI.hideAns?'Show':'Hide'}</button></span></div>${cardMenuHTML(m.a,'group')}
+ <div class="grid"><div><div class="answer"><span>Answer · ${UI.hideAns?`<b style="cursor:pointer" onclick="act('hideAns')">••••••••</b>`:`<b>${esc(m.a)}</b> <span class="muted" style="font-size:12px">${RATING[m.a]||''}</span>`}</span><span><button class="link" onclick="act('cardMenu')">Flag / retire</button><button class="link" onclick="act('hideAns')">${UI.hideAns?'👁 Show':'Hide'}</button></span></div>${cardMenuHTML(m.a,'group')}
  <div class="clue" key="${cur}"><span class="pill">${LABEL[cur]}${cur==='genre'?'':' clue'}</span><div class="txt">${esc(m[KEY[cur]])}</div></div>
  ${trail?`<div class="trail">${trail}</div>`:''}
  <div class="card panel">${actionHTML()}</div></div>
