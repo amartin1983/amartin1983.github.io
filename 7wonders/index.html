@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>7 Wonders</title>
+<meta name="theme-color" content="#2a1d10">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{--bg:#e8d9b8;--paper:#fbf3e0;--ink:#2a1d10;--ink2:#5b4630;--gold:#c9952a;--gold2:#8a6410;--line:#d2bd8e;--muted:#6f5e44;--red:#b8352a;--night:#2a1d10;--disp:"Trajan Pro","Cinzel",Georgia,"Times New Roman",serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;color:var(--ink);font:15px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;
+ background:radial-gradient(1000px 500px at 50% -10%,#f6ead0,transparent 70%),repeating-linear-gradient(115deg,rgba(120,90,40,.05) 0 2px,transparent 2px 23px),var(--bg)}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px}
+.wrap{max-width:560px;margin:0 auto;padding:12px 10px calc(env(safe-area-inset-bottom) + 90px)}
+h1,h2,h3{font-family:var(--disp);margin:0;font-weight:700;letter-spacing:.04em}
+.hidden{display:none!important}
+.btn{display:block;width:100%;padding:13px 14px;margin:8px 0;background:linear-gradient(#e0ad3e,#c9952a 55%,#a57819);color:#2a1d10;font-weight:800;box-shadow:0 3px 0 #6e4f0e,inset 0 1px 0 rgba(255,255,255,.45)}
+.btn.sec{background:var(--paper);color:var(--ink);box-shadow:0 3px 0 #bfa774;border:1px solid var(--line)}
+.btn.dk{background:linear-gradient(#4a3520,#2a1d10);color:#f5e6c4;box-shadow:0 3px 0 #120b04}
+.btn.sm{display:inline-block;width:auto;padding:8px 12px;margin:4px 4px 4px 0;font-size:14px}
+.btn:disabled{opacity:.45}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px;margin:10px 0;box-shadow:0 2px 0 rgba(120,90,40,.12)}
+.muted{color:var(--muted)}.small{font-size:12.5px}
+.title{text-align:center;padding:12px 0 6px}
+.title h1{font-size:44px;letter-spacing:.08em;color:var(--ink);line-height:1}.title h1 b{display:block;font-size:76px;color:var(--gold2);line-height:.9;text-shadow:0 2px 0 #f6e2a8}
+.title .sub{color:var(--muted);margin-top:6px;font-style:italic;font-family:Georgia,serif;font-size:16px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grow{flex:1}
+input[type=text],select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit}
+label.tg{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}label.tg:last-child{border:0}label.tg span{flex:1}
+.sw{appearance:none;width:44px;height:26px;border-radius:13px;background:#cbb98f;position:relative;transition:.2s;flex:none}.sw:checked{background:var(--gold2)}.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}.sw:checked::after{left:21px}
+.prow{display:flex;gap:6px;align-items:center;margin:6px 0}.prow input{flex:1;min-width:0}.prow button{padding:10px 8px;background:#fff;color:var(--ink);border:1px solid var(--line);font-size:13px}
+.seg{display:flex;gap:6px;margin:6px 0}.seg button{flex:1;padding:10px 6px;background:#fff;border:1.5px solid var(--line);color:var(--ink);font-weight:700}.seg button.on{background:var(--night);color:#f5e6c4;border-color:var(--night)}
+.online{display:inline-block;background:var(--night);color:#f5e6c4;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700}
+/* icons */
+.ic{display:inline-block;vertical-align:middle;flex:none}
+.nic{position:relative;display:inline-flex;align-items:center;justify-content:center}.nic b{position:absolute;font:900 11px/1 system-ui,sans-serif;color:#2a1d10;text-shadow:0 0 2px #fff,0 0 2px #fff}
+.alt{display:inline-flex;align-items:center;background:rgba(255,255,255,.55);border-radius:6px;padding:0 2px}.alt i{font-style:normal;font-size:10px;margin:0 -1px;color:#3a2c14}
+.tr{display:inline-flex;align-items:center;gap:1px;background:rgba(255,255,255,.6);border-radius:6px;padding:1px 3px}.tr>b{font:900 11px system-ui;margin-left:2px}
+.cic{display:inline-block;border-radius:2px;border:1px solid rgba(0,0,0,.35);vertical-align:middle}
+.pw{display:inline-block;font:800 9.5px/1.1 system-ui;background:#fff6dc;border:1px solid #b99a52;border-radius:5px;padding:2px 4px;color:#4a3410;text-align:center}
+/* cards */
+.cd{position:relative;aspect-ratio:57/88;border-radius:8px;background:linear-gradient(var(--tc),var(--td));padding:3px;box-shadow:0 2px 0 rgba(60,40,10,.35);overflow:hidden;display:flex;flex-direction:column;color:#fff}
+.cd .eb{min-height:24%;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:1px;background:linear-gradient(rgba(255,255,255,.28),rgba(255,255,255,.08));border-radius:5px;padding:2px}
+.cd .cs{position:absolute;left:3px;top:27%;display:flex;flex-direction:column;gap:1px;z-index:2;background:rgba(255,248,230,.85);border-radius:0 6px 6px 0;padding:2px 2px}.cd .cs:empty{display:none}
+.cd .ar{flex:1;margin:3px 0;border-radius:4px;overflow:hidden;border:1px solid rgba(0,0,0,.25)}.cd .ar svg{width:100%;height:100%;display:block}
+.cd .nm{font:800 10.5px/1.05 var(--disp);text-align:center;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.5);padding:1px 0 2px;letter-spacing:.02em}
+.cd .chn{position:absolute;right:3px;top:28%;display:flex;flex-direction:column;align-items:flex-end;gap:1px}.cd .chn span{font:700 8px/1.1 system-ui;background:rgba(255,248,230,.9);color:#3a2c14;border-radius:4px;padding:1px 3px;max-width:56px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd .ag{position:absolute;right:4px;top:27%;font:900 8px system-ui;color:rgba(255,255,255,.8)}
+.cd.tap{cursor:pointer}.cd.tap:active{transform:scale(.96)}
+.cd.no{filter:saturate(.45) brightness(.92)}
+.cd.sel{outline:3px solid var(--gold);outline-offset:2px;transform:translateY(-6px)}
+.cw{display:flex;flex-direction:column;gap:3px}.pr{border-radius:6px;background:#3a2a14;color:#ffe7a8;font:800 11px/1.2 system-ui;text-align:center;padding:3px 1px}
+.pr.ok{background:#1f6034;color:#e8ffe9}.pr.x{background:#7a2a20;color:#ffd9d2}
+.hand{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.hand.c7{grid-template-columns:repeat(4,1fr)}
+/* tucked cards */
+.tb{display:flex;align-items:center;gap:4px;height:22px;margin-top:-4px;border-radius:5px 5px 0 0;background:linear-gradient(var(--tc),var(--td));padding:0 4px;box-shadow:0 -1px 0 rgba(0,0,0,.25);overflow:hidden}
+.tb:first-child{margin-top:0}.tb .tbe{display:flex;align-items:center;gap:1px;flex:none}.tb .tbn{font:800 9.5px/1 system-ui;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 0 rgba(0,0,0,.4)}
+.city{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:6px 0 0;align-items:end}
+.city .col{display:flex;flex-direction:column}
+.city .col .hd{font:800 10px system-ui;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:0 0 2px 2px}
+/* wonder board */
+.wb{position:relative;border-radius:12px;overflow:hidden;border:2px solid #6e5626;box-shadow:0 3px 0 rgba(60,40,10,.35);background:#fff6e0;aspect-ratio:400/190}
+.wb .wsc{position:absolute;inset:0;width:100%;height:100%}
+.wb .wres{position:absolute;left:6px;top:6px;background:rgba(255,248,230,.92);border:2px solid #6e5626;border-radius:8px;padding:2px}
+.wb .wnm{position:absolute;left:0;right:0;top:4px;text-align:center;font:800 18px/1 var(--disp);color:#2a1d10;letter-spacing:.12em;text-shadow:0 1px 0 #fff8}.wb .wnm small{display:block;font:600 10px system-ui;letter-spacing:.02em;margin-top:2px;opacity:.8}
+.wb .wst{position:absolute;left:6px;right:6px;bottom:6px;display:grid;gap:5px}
+.wb .ws{position:relative;background:rgba(255,248,230,.93);border:1.5px solid #8a6a2a;border-radius:7px;min-height:48px;padding:3px 3px 3px 22px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px}
+.wb .ws .wc{position:absolute;left:2px;top:2px;bottom:2px;display:flex;flex-direction:column;justify-content:center;gap:0}
+.wb .ws.done{background:linear-gradient(#f5d77c,#e0b347);border-color:#7a5c12}
+.wb .ws .tuck{position:absolute;right:2px;top:-10px;background:#4a3520;color:#f5e6c4;font:900 9px/1 system-ui;padding:3px 5px;border-radius:4px}
+.wb.mini{aspect-ratio:400/150}.wb.mini .wnm{font-size:12px}.wb.mini .wnm small{display:none}.wb.mini .ws{min-height:24px;padding:2px 2px 2px 14px}.wb.mini .ws .we{transform:scale(.7)}
+/* top / panels */
+.top{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:5;background:rgba(42,29,16,.96);color:#f5e6c4;backdrop-filter:blur(6px);padding:8px 10px;margin:-12px -10px 8px}
+.top b{font-family:var(--disp);font-size:15px;white-space:nowrap;letter-spacing:.1em;color:#f3c75a}
+.top .ib{background:#4a3520;color:#f5e6c4;padding:7px 10px;font-size:15px}
+.ageb{display:inline-flex;align-items:center;gap:4px;background:#f3c75a;color:#2a1d10;border-radius:999px;padding:2px 9px;font:900 12px system-ui}
+.nbrs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.nb{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:6px;cursor:pointer}
+.nb .hd,.op .hd{display:flex;align-items:center;gap:4px;font-weight:800;font-size:13px}
+.st{display:flex;gap:6px;align-items:center;font:800 12.5px system-ui;flex-wrap:wrap}.st span{display:inline-flex;align-items:center;gap:2px}
+.mini-city{display:flex;gap:2px;margin-top:4px;align-items:flex-end;flex-wrap:wrap}.mini-city .mc{display:flex;flex-direction:column}.mini-city .mc i{display:block;width:13px;height:5px;border-radius:2px 2px 0 0;margin-top:-1px;border:1px solid rgba(0,0,0,.3)}
+.ops{display:flex;gap:6px;overflow-x:auto;margin:8px 0 0;padding-bottom:2px}.op{flex:none;min-width:130px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:6px 8px;cursor:pointer}
+.dot{width:8px;height:8px;border-radius:50%;background:#2f9e5f;display:inline-block}.dot.off{background:#b9ae95}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:#fff;border:1px solid var(--line);font:700 12.5px system-ui;margin:2px}
+.chip.ok{background:#e2f1e2;border-color:#7fb58a}.chip.wait{background:#fff4d6;border-color:#e0b347}
+.panel{background:#fffaf0;border:2px solid var(--gold);border-radius:16px;padding:10px 12px;margin:10px 0}
+.panel h3{font-size:18px;color:var(--gold2)}.panel .help{font-size:13.5px;color:var(--muted);margin:4px 0}
+.lbl{font:800 12px system-ui;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:12px 2px 4px;display:flex;align-items:center;gap:6px}
+.last{display:flex;gap:6px;overflow-x:auto;padding:2px 0}.last .it{flex:none;width:64px;text-align:center}.last .it .who{font:700 10.5px/1.1 system-ui;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.last .it .cd{width:64px}.last .sold{width:64px;aspect-ratio:57/88;border-radius:8px;background:repeating-linear-gradient(45deg,#d9c79c 0 6px,#cdb986 6px 12px);display:flex;align-items:center;justify-content:center;font:800 11px system-ui;color:#5b4630;text-align:center;border:1px solid #b99a52}
+.log{font-size:12.5px;color:var(--muted);max-height:140px;overflow:auto}.log div{padding:2px 0;border-bottom:1px dotted var(--line)}
+.cover{position:fixed;inset:0;z-index:30;background:radial-gradient(circle at 50% 30%,#5a4022,#1a1108);color:#f5e6c4;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+.cover h2{font-size:30px;margin:10px 0;color:#f3c75a}
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(20,12,4,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet .in{background:var(--paper);border-top:3px solid var(--gold);border-radius:18px 18px 0 0;max-width:620px;width:100%;max-height:88vh;overflow:auto;padding:16px 16px calc(env(safe-area-inset-bottom) + 20px)}
+.sheet h3{color:var(--gold2);margin:10px 0 6px}
+.tip{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;background:var(--night);color:#f5e6c4;padding:10px 14px;border-radius:12px;max-width:90%;box-shadow:0 6px 20px rgba(0,0,0,.35);font-size:14px}
+.timer{height:6px;background:#e2d3ae;border-radius:3px;overflow:hidden;margin:6px 0}.timer i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--gold));transition:width .5s linear}
+.acts .btn{display:flex;align-items:center;gap:8px;text-align:left}.acts .btn small{display:block;font-weight:600;font-size:12px;opacity:.85}
+.pick{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:start}
+table.sc{width:100%;border-collapse:collapse;font-size:13.5px;background:#fffaf0}table.sc th,table.sc td{padding:5px 3px;border:1px solid var(--line);text-align:center}table.sc td:first-child,table.sc th:first-child{text-align:left}
+table.sc tr.tot td{font-weight:900;background:#f6e3ae}
+.win{color:var(--red);font-weight:800}
+.lob{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--line);border-radius:12px;margin:6px 0;background:#fff}
+.qr{background:#fff;border-radius:12px;padding:8px;width:180px;height:180px;margin:8px auto}.qr svg{width:100%;height:100%}
+.seat{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#fff;border-radius:10px;margin:4px 0;border:1px solid var(--line)}
+.banner{background:var(--night);color:#f5e6c4;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:13.5px}
+.war{display:flex;gap:6px;flex-wrap:wrap}.war .tk{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font:900 12px system-ui;color:#fff}
+.tk.v1{background:#c47a2c}.tk.v3{background:#8e9296}.tk.v5{background:#d9a521;color:#2a1d10}.tk.d{background:#4c4f55}
+.homepill{display:none;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;background:var(--paper);border:2px solid var(--line);color:inherit;font:800 14px/1 system-ui,sans-serif;text-decoration:none;margin:4px 0 2px}body.site .homepill{display:inline-flex}
+.hero{display:flex;justify-content:center;gap:0;margin:6px 0}.hero .cd{width:62px;margin:0 -8px}.hero .cd:nth-child(1){transform:rotate(-14deg) translateY(10px)}.hero .cd:nth-child(2){transform:rotate(-5deg)}.hero .cd:nth-child(3){transform:rotate(5deg)}.hero .cd:nth-child(4){transform:rotate(14deg) translateY(10px)}
+/* coach */
+.cpanel{margin:0 0 10px;padding:10px 12px;border-radius:14px;background:#fff4c9;border:2px solid #e3b93a;text-align:left}
+.cpanel .ch{display:flex;align-items:center;gap:8px;font-weight:900;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#8a6500}
+.cpanel .mv{font-weight:900;font-size:16px;margin:6px 0 2px}
+.cpanel ul{margin:2px 0 0 18px;padding:0;font-size:14px;line-height:1.35}
+.cpanel .r2{display:flex;gap:8px;margin-top:10px}.cpanel .r2 .btn{flex:1;margin:0}
+.cglow{outline:3px solid #e3b93a!important;outline-offset:2px;animation:cglow 1.4s ease-in-out infinite}
+@keyframes cglow{50%{outline-color:rgba(227,185,58,.3)}}
+.cbadge{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;background:#e3b93a;color:#3a2a00;font:900 11px/1.5 system-ui,sans-serif;vertical-align:middle}
+.cwarn{margin:8px 0 0;font-size:13px;color:#8a6500;font-weight:800}
+.new{animation:pop .45s ease-out}@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+/* TV */
+body.tv .wrap{max-width:1400px}body.tv .tvg{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+body.tv .tvc{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:8px}
+@media(min-width:900px){body:not(.tv) .wrap{max-width:760px}.hand{grid-template-columns:repeat(7,1fr)}}
+</style></head>
+<body>
+<div class="wrap">
+ <section id="menu">
+  <a class="homepill" href="../">🏠 Game Night</a>
+  <div class="title"><div class="hero" id="hero"></div><h1><b>7</b>WONDERS</h1><div class="sub">Draft cards · raise your city · build a wonder · 2–7 players</div></div>
+  <button class="btn" id="mLocal">▶ Play on this device</button>
+  <button class="btn dk" id="mOnline">🌐 Play online <span class="online" style="background:#f3c75a;color:#2a1d10">Online</span></button>
+  <button class="btn sec" id="mTV">📺 Show on a TV</button>
+  <button class="btn sec hidden" id="mResume">↩ Resume game on this device</button>
+  <button class="btn sec" id="mRules">📜 How to play</button>
+  <button class="btn sec" id="mSet">⚙️ Extras</button>
+ </section>
+ <section id="setup" class="hidden">
+  <a class="homepill" href="../">🏠 Game Night</a>
+  <div class="title"><h1 style="font-size:30px">New game</h1><div class="sub">Three Ages, six cards each</div></div>
+  <div class="card"><h3>Players</h3><div id="pList"></div>
+   <div class="row"><button class="btn sm sec" id="addP">+ Player</button><button class="btn sm sec" id="delP">− Player</button></div><div id="coachNote"></div>
+   <p class="muted small">Tap the button next to a name to switch between a person and the computer (Normal, Sharp or Easy). Two or more people = pass &amp; play with a hand-over screen. With 2 players, a shared <b>Free City</b> joins the table (official 2-player rules).</p></div>
+  <div class="card"><h3>Wonder boards</h3><div class="seg" id="sideSeg"><button data-s="A">Side A</button><button data-s="B">Side B</button><button data-s="mix">Mixed</button></div>
+   <p class="small muted" id="sideTxt"></p></div>
+  <button class="btn" id="startLocal">Start the game</button><button class="btn sec" id="backMenu1">Back</button>
+ </section>
+ <section id="lobby" class="hidden">
+  <a class="homepill" href="../">🏠 Game Night</a>
+  <div class="title"><h1 style="font-size:30px">🌐 Online</h1><div class="sub" id="lobSub">Create a game and share the link</div></div>
+  <div class="card" id="nameCard"><h3>Your name</h3><input type="text" id="myName" maxlength="16" placeholder="Name"></div>
+  <div class="card"><h3>Start a new game</h3>
+   <input type="text" id="gName" maxlength="24" placeholder="Game name" style="margin:6px 0">
+   <div class="row"><span class="grow">Seats</span><select id="gMax" style="width:auto"></select></div>
+   <div class="row" style="margin-top:6px"><span class="grow">Wonder boards</span><select id="gSide" style="width:auto"><option value="A">Side A</option><option value="B">Side B</option><option value="mix">Mixed</option></select></div>
+   <label class="tg"><span>If nobody joins, play the computer<br><span class="small muted">The host can fill empty seats with computers</span></span><input type="checkbox" class="sw" id="gBots"></label>
+   <div class="row"><span class="grow">Computer level</span><select id="gLvl" style="width:auto"><option value="1">Normal</option><option value="4">Sharp</option><option value="3">Easy</option></select></div>
+   <div class="row"><span class="grow">Turn timer (auto-picks when it runs out)</span><select id="gTimer" style="width:auto"><option value="0">Off</option><option value="45">45 s</option><option value="90">90 s</option><option value="3600">1 hour</option><option value="86400">1 day</option></select></div>
+   <button class="btn" id="gCreate">Create game</button></div>
+  <h3 style="margin:14px 4px 4px">Games waiting &amp; in progress</h3>
+  <div id="lobList"><p class="muted">Loading…</p></div>
+  <button class="btn sec" id="backMenu2">Back</button>
+ </section>
+ <section id="room" class="hidden">
+  <a class="homepill" href="../">🏠 Game Night</a>
+  <div class="title"><h1 style="font-size:28px" id="rmName">Game</h1><div class="sub"><span class="online">🌐 Online</span> <span id="rmInfo"></span></div></div>
+  <div class="card" style="text-align:center"><div class="qr" id="rmQR"></div><div class="small muted" id="rmLink" style="word-break:break-all"></div>
+   <div class="row" style="justify-content:center"><button class="btn sm" id="rmShare">📲 Share link</button><button class="btn sm sec" id="rmCopy">Copy</button></div></div>
+  <div class="card" id="rmJoin"><h3>Join this game</h3><input type="text" id="rmMyName" maxlength="16" placeholder="Your name" style="margin:6px 0"><button class="btn" id="rmJoinBtn">Join</button></div>
+  <div class="card"><h3>Seats <span id="rmCount" class="muted"></span></h3><div id="rmSeats"></div>
+   <div class="row" id="rmHostRow"><button class="btn sm sec" id="rmAddBot">+ Computer</button><button class="btn sm sec" id="rmDelBot">− Computer</button></div></div>
+  <button class="btn" id="rmStart">Start game</button>
+  <p class="muted small" id="rmWait" style="text-align:center"></p>
+  <button class="btn sec" id="rmLeave">Leave</button>
+ </section>
+ <section id="game" class="hidden">
+  <div class="top"><b>7 WONDERS</b><span id="tInfo"></span><span class="grow"></span><button class="ib" id="tRules" aria-label="How to play">📜</button><button class="ib" id="tSnd" aria-label="Sound">🔊</button><button class="ib" id="tMenu" aria-label="Menu">☰</button></div>
+  <div id="gBanner"></div>
+  <div id="tvBox"></div>
+  <div id="nbBox"></div>
+  <div id="lastBox"></div>
+  <div id="panel"></div>
+  <div id="handBox"></div>
+  <div id="meBox"></div>
+  <div class="card"><div class="row"><b class="grow">Chronicle</b><button class="btn sm sec" id="logMore">More</button></div><div class="log" id="log"></div></div>
+  <div id="tvQR"></div>
+ </section>
+</div>
+<div id="cover" class="cover hidden"><h2 id="coverName"></h2><p style="opacity:.8">Hand the device over. Others look away!</p><button class="btn" style="max-width:300px" id="coverGo">I'm ready</button></div>
+<div id="sheet" class="sheet hidden"><div class="in" id="sheetIn"></div></div>
+<div id="tip" class="tip hidden"></div>
+<script>
+/* ===== 7 Wonders engine (pure). First-edition base game (2010) card list and wonder boards.
+   Resources: W wood, S stone, C clay, O ore (raw) · G glass, L loom/cloth, P papyrus (manufactured).
+   Players 3-7; 2 players uses the official Free City variant (a third, shared city). ===== */
+const SW=(()=>{
+const RAW="WSCO",MAN="GLP";
+/* card: n name, t type, c cost ("$1" = coins), e effect, f free-from, pc player counts */
+const T={br:"Raw material",gr:"Manufactured good",bl:"Civilian",ye:"Commercial",re:"Military",gn:"Scientific",pu:"Guild"};
+const A1=[
+ ["Lumber Yard","br","",{p:["W"]},0,[3,4]],["Stone Pit","br","",{p:["S"]},0,[3,5]],["Clay Pool","br","",{p:["C"]},0,[3,5]],["Ore Vein","br","",{p:["O"]},0,[3,4]],
+ ["Tree Farm","br","$1",{p:["WC"]},0,[6]],["Excavation","br","$1",{p:["SC"]},0,[4]],["Clay Pit","br","$1",{p:["CO"]},0,[3]],["Timber Yard","br","$1",{p:["SW"]},0,[3]],["Forest Cave","br","$1",{p:["WO"]},0,[5]],["Mine","br","$1",{p:["SO"]},0,[6]],
+ ["Loom","gr","",{p:["L"]},0,[3,6]],["Glassworks","gr","",{p:["G"]},0,[3,6]],["Press","gr","",{p:["P"]},0,[3,6]],
+ ["Pawnshop","bl","",{vp:3},0,[4,7]],["Baths","bl","S",{vp:3},0,[3,7]],["Altar","bl","",{vp:2},0,[3,5]],["Theater","bl","",{vp:2},0,[3,6]],
+ ["Tavern","ye","",{coin:5},0,[4,5,7]],["East Trading Post","ye","",{tr:"R"},0,[3,7]],["West Trading Post","ye","",{tr:"L"},0,[3,7]],["Marketplace","ye","",{tm:1},0,[3,6]],
+ ["Stockade","re","W",{sh:1},0,[3,7]],["Barracks","re","O",{sh:1},0,[3,5]],["Guard Tower","re","C",{sh:1},0,[3,4]],
+ ["Apothecary","gn","L",{sc:"c"},0,[3,5]],["Workshop","gn","G",{sc:"g"},0,[3,7]],["Scriptorium","gn","P",{sc:"t"},0,[3,4]]];
+const A2=[
+ ["Sawmill","br","$1",{p:["W","W"]},0,[3,4]],["Quarry","br","$1",{p:["S","S"]},0,[3,4]],["Brickyard","br","$1",{p:["C","C"]},0,[3,4]],["Foundry","br","$1",{p:["O","O"]},0,[3,4]],
+ ["Loom","gr","",{p:["L"]},0,[3,5]],["Glassworks","gr","",{p:["G"]},0,[3,5]],["Press","gr","",{p:["P"]},0,[3,5]],
+ ["Aqueduct","bl","SSS",{vp:5},"Baths",[3,7]],["Temple","bl","WCG",{vp:3},"Altar",[3,6]],["Statue","bl","OOW",{vp:4},"Theater",[3,7]],["Courthouse","bl","CCL",{vp:4},"Scriptorium",[3,5]],
+ ["Forum","ye","CC",{p:["GLP"],nt:1},"East Trading Post|West Trading Post",[3,6,7]],["Caravansery","ye","WW",{p:["WSCO"],nt:1},"Marketplace",[3,5,6]],["Vineyard","ye","",{cnt:"br",cw:1,nb:1},0,[3,6]],["Bazar","ye","",{cnt:"gr",cw:2,nb:1},0,[4,7]],
+ ["Walls","re","SSS",{sh:2},0,[3,7]],["Training Ground","re","OOW",{sh:2},0,[4,6,7]],["Stables","re","COW",{sh:2},"Apothecary",[3,5]],["Archery Range","re","WWO",{sh:2},"Workshop",[3,6]],
+ ["Dispensary","gn","OOG",{sc:"c"},"Apothecary",[3,4]],["Laboratory","gn","CCP",{sc:"g"},"Workshop",[3,5]],["Library","gn","SSL",{sc:"t"},"Scriptorium",[3,6]],["School","gn","WP",{sc:"t"},0,[3,7]]];
+const A3=[
+ ["Pantheon","bl","CCOPLG",{vp:7},"Temple",[3,6]],["Gardens","bl","CCW",{vp:5},"Statue",[3,4]],["Town Hall","bl","SSOG",{vp:6},0,[3,5,6]],["Palace","bl","WSCOGLP",{vp:8},0,[3,7]],["Senate","bl","WWSO",{vp:6},"Library",[3,5]],
+ ["Haven","ye","WOL",{cnt:"br",cw:1,vw:1},"Forum",[3,4]],["Lighthouse","ye","SG",{cnt:"ye",cw:1,vw:1},"Caravansery",[3,6]],["Chamber of Commerce","ye","CCP",{cnt:"gr",cw:2,vw:2},0,[4,6]],["Arena","ye","SSO",{cnt:"wo",cw:3,vw:1},"Dispensary",[3,5,7]],
+ ["Fortifications","re","OOOS",{sh:3},"Walls",[3,7]],["Circus","re","SSSO",{sh:3},"Training Ground",[4,5,6]],["Arsenal","re","WWOL",{sh:3},0,[3,4,7]],["Siege Workshop","re","CCCW",{sh:3},"Laboratory",[3,5]],
+ ["Lodge","gn","CCPL",{sc:"c"},"Dispensary",[3,6]],["Observatory","gn","OOGL",{sc:"g"},"Laboratory",[3,7]],["University","gn","WWPG",{sc:"t"},"Library",[3,4]],["Academy","gn","SSSG",{sc:"c"},"School",[3,7]],["Study","gn","WPL",{sc:"g"},"School",[3,5]]];
+const GU=[
+ ["Workers Guild","pu","OOCSW",{gu:"br",gv:1,nb:1}],["Craftsmen Guild","pu","OOSS",{gu:"gr",gv:2,nb:1}],["Traders Guild","pu","LPG",{gu:"ye",gv:1,nb:1}],
+ ["Philosophers Guild","pu","CCCLP",{gu:"gn",gv:1,nb:1}],["Spies Guild","pu","CCCG",{gu:"re",gv:1,nb:1}],["Strategists Guild","pu","OOSL",{gu:"def",gv:1,nb:1}],
+ ["Shipowners Guild","pu","WWWPG",{gu:"ship",gv:1}],["Scientists Guild","pu","WWOOP",{sc:"*"}],["Magistrates Guild","pu","WWWSL",{gu:"bl",gv:1,nb:1}],["Builders Guild","pu","SSCCG",{gu:"wo",gv:1,nb:1,self:1}]];
+/* all card definitions, numbered */
+const D=[];const mk=(a,age)=>a.forEach(x=>D.push({n:x[0],t:x[1],c:x[2],e:x[3],f:x[4]?x[4].split("|"):[],pc:x[5]||[],age}));
+mk(A1,1);mk(A2,2);mk(A3,3);GU.forEach(x=>D.push({n:x[0],t:x[1],c:x[2],e:x[3],f:[],pc:[],age:3}));
+D.forEach((d,i)=>{d.id=i;d.ch=[]});D.forEach(d=>d.f.forEach(fn=>{D.filter(x=>x.n===fn&&x.age===d.age-1).forEach(x=>{if(!x.ch.includes(d.n))x.ch.push(d.n)})}));
+/* wonders: r starting resource; A/B stages [cost, effect] */
+const W=[
+ {n:"Rhodos",w:"The Colossus",r:"O",A:[["WW",{vp:3}],["CCC",{sh:2}],["OOOO",{vp:7}]],B:[["SSS",{sh:1,vp:3,coin:3}],["OOOO",{sh:1,vp:4,coin:4}]]},
+ {n:"Alexandria",w:"The Lighthouse",r:"G",A:[["SS",{vp:3}],["OO",{p:["WSCO"],nt:1}],["GG",{vp:7}]],B:[["CC",{p:["WSCO"],nt:1}],["WW",{p:["GLP"],nt:1}],["SSS",{vp:7}]]},
+ {n:"Ephesos",w:"The Temple of Artemis",r:"P",A:[["SS",{vp:3}],["WW",{coin:9}],["PP",{vp:7}]],B:[["SS",{vp:2,coin:4}],["WW",{vp:3,coin:4}],["PLG",{vp:5,coin:4}]]},
+ {n:"Babylon",w:"The Hanging Gardens",r:"C",A:[["CC",{vp:3}],["WWW",{sc:"*"}],["CCCC",{vp:7}]],B:[["CL",{vp:3}],["WWG",{sev:1}],["CCCP",{sc:"*"}]]},
+ {n:"Olympia",w:"The Statue of Zeus",r:"W",A:[["WW",{vp:3}],["SS",{oly:1}],["OO",{vp:7}]],B:[["WW",{tr:"LR"}],["SS",{vp:5}],["LOO",{cg:1}]]},
+ {n:"Halikarnassos",w:"The Mausoleum",r:"L",A:[["CC",{vp:3}],["OOO",{hal:1}],["LL",{vp:7}]],B:[["OO",{vp:2,hal:1}],["CCC",{vp:1,hal:1}],["GPL",{hal:1}]]},
+ {n:"Gizah",w:"The Pyramids",r:"S",A:[["SS",{vp:3}],["WWW",{vp:5}],["SSSS",{vp:7}]],B:[["WW",{vp:3}],["SSS",{vp:5}],["CCC",{vp:5}],["SSSSP",{vp:7}]]}];
+const MIL=[0,1,3,5];
+/* ---------- rng ---------- */
+function rnd(g){let a=g.rs|0;a=a+0x6D2B79F5|0;g.rs=a;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
+function shuffle(g,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd(g)*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const clone=g=>JSON.parse(JSON.stringify(g));
+/* ---------- setup ---------- */
+function deckFor(g,age,n){const ids=D.filter(d=>d.age===age&&d.t!=="pu").flatMap(d=>d.pc.filter(k=>k<=n).map(()=>d.id));
+ if(age===3){const gu=shuffle(g,D.filter(d=>d.t==="pu").map(d=>d.id)).slice(0,n+2);ids.push(...gu)}return shuffle(g,ids)}
+function newGame(cfg){const o=Object.assign({sides:"A",wonders:"random"},cfg.opts||{});let pl=cfg.players.slice(0,7);const two=pl.length===2;
+ if(two)pl=pl.concat([{name:"Free City",bot:1,fc:1}]);const n=pl.length;
+ const g={o,n,two,rs:(cfg.seed>>>0)||7,age:1,turn:1,ph:"pick",pend:{},disc:[],log:[],moves:0,hist:[],P:[],res:null,hal:null,sev:null};
+ const ws=shuffle(g,W.map((_,i)=>i));
+ g.P=pl.map((p,i)=>{const side=o.sides==="B"?"B":o.sides==="mix"?(rnd(g)<.5?"A":"B"):"A";const w=(cfg.wonders&&cfg.wonders[i]!=null)?cfg.wonders[i]:ws[i];
+  return{name:p.name,bot:p.bot||0,id:p.id||null,coach:!!p.coach&&!p.bot,fc:!!p.fc,w,side,built:[],st:0,stc:[],coins:3,mil:[],hand:[],oly:0}});
+ deal(g);g.log.unshift("Age I begins. Pass to the left.");
+ const cw=g.P.filter(P=>P.coach).map(P=>P.name);if(cw.length)g.log.unshift("🎓 Coach is on for "+cw.join(" and "));
+ return g}
+function deal(g){const deck=deckFor(g,g.age,g.two?3:g.n);g.P.forEach(P=>{P.hand=deck.splice(0,7)})}
+/* ---------- helpers ---------- */
+const L=(g,i)=>(i-1+g.n)%g.n,R=(g,i)=>(i+1)%g.n;
+const wd=P=>W[P.w],stages=P=>W[P.w][P.side];
+const has=(P,name)=>P.built.some(id=>D[id].n===name);
+const cnt=(P,t)=>P.built.filter(id=>D[id].t===t).length;
+function shields(P){let s=P.built.reduce((a,id)=>a+(D[id].e.sh||0),0);stages(P).slice(0,P.st).forEach(x=>s+=x[1].sh||0);return s}
+/* production units: {o:options,tr:tradable} */
+function units(P){const u=[{o:wd(P).r,tr:1}];P.built.forEach(id=>{const e=D[id].e;if(e.p)e.p.forEach(o=>u.push({o,tr:!e.nt}))});
+ stages(P).slice(0,P.st).forEach(x=>{if(x[1].p)x[1].p.forEach(o=>u.push({o,tr:0}))});return u}
+function prices(g,i){const P=g.P[i];let rawL=2,rawR=2,man=2;
+ P.built.forEach(id=>{const e=D[id].e;if(e.tr){if(e.tr.includes("L"))rawL=1;if(e.tr.includes("R"))rawR=1}if(e.tm)man=1});
+ stages(P).slice(0,P.st).forEach(x=>{const e=x[1];if(e.tr){rawL=1;rawR=1}});return{rawL,rawR,man}}
+/* cheapest way to pay cost string; returns {L,R} coins to neighbours or null */
+function pay(g,i,cost){const P=g.P[i];let need=cost.replace(/\$\d+/,"").split("");if(!need.length)return{L:0,R:0};
+ const own=units(P);const pure=own.filter(u=>u.o.length===1),multi=own.filter(u=>u.o.length>1);
+ pure.forEach(u=>{const k=need.indexOf(u.o);if(k>=0)need.splice(k,1)});if(!need.length)return{L:0,R:0};
+ const pr=prices(g,i);const src=multi.map(u=>({o:u.o,c:0,s:""}));
+ [[L(g,i),"L",pr.rawL],[R(g,i),"R",pr.rawR]].forEach(([q,s,raw])=>units(g.P[q]).filter(u=>u.tr).forEach(u=>{const rawO=[...u.o].filter(x=>RAW.includes(x)).join(""),manO=[...u.o].filter(x=>MAN.includes(x)).join("");
+  if(rawO)src.push({o:rawO,c:raw,s});if(manO)src.push({o:manO,c:pr.man,s})}));
+ need.sort((a,b)=>src.filter(x=>x.o.includes(a)).length-src.filter(x=>x.o.includes(b)).length);
+ let best=null;const used=new Array(src.length).fill(false);
+ (function go(k,l,r){if(best&&l+r>=best.L+best.R)return;if(k===need.length){best={L:l,R:r};return}
+  const seen=new Set();for(let j=0;j<src.length;j++){if(used[j]||!src[j].o.includes(need[k]))continue;const key=src[j].o+src[j].c+src[j].s;if(seen.has(key))continue;seen.add(key);
+   used[j]=true;go(k+1,l+(src[j].s==="L"?src[j].c:0),r+(src[j].s==="R"?src[j].c:0));used[j]=false}})(0,0,0);
+ return best}
+const coinCost=c=>{const m=/\$(\d+)/.exec(c);return m?+m[1]:0};
+/* can seat i build card id? returns {ok, free, L, R, bank, why} */
+function canBuild(g,i,id){const P=g.P[i],d=D[id];if(has(P,d.n))return{ok:false,why:"You already built "+d.n};
+ if(d.f.some(f=>has(P,f)))return{ok:true,free:1,L:0,R:0,bank:0,chain:1};
+ const bank=coinCost(d.c);const p=pay(g,i,d.c);if(!p)return{ok:false,why:"Can't get "+need(d.c)};
+ const tot=bank+p.L+p.R;if(tot>P.coins)return{ok:false,why:"Costs "+tot+" coins, you have "+P.coins};
+ return{ok:true,free:bank+p.L+p.R===0?1:0,L:p.L,R:p.R,bank}}
+function canStage(g,i){const P=g.P[i],s=stages(P);if(P.st>=s.length)return{ok:false,why:"Wonder finished"};
+ const p=pay(g,i,s[P.st][0]);if(!p)return{ok:false,why:"Can't get "+need(s[P.st][0])};const tot=p.L+p.R;if(tot>P.coins)return{ok:false,why:"Costs "+tot+" coins, you have "+P.coins};
+ return{ok:true,L:p.L,R:p.R,bank:0}}
+const RN={W:"wood",S:"stone",C:"clay",O:"ore",G:"glass",L:"cloth",P:"papyrus"};
+function need(c){const m={};c.replace(/\$\d+/,"").split("").forEach(x=>m[x]=(m[x]||0)+1);return Object.keys(m).map(k=>m[k]+" "+RN[k]).join(", ")}
+/* ---------- decisions ---------- */
+/* which seats still have to choose */
+function waiting(g){if(g.ph==="over")return[];if(g.ph==="sev")return g.sev.slice(0,1);if(g.ph==="hal")return g.hal.slice(0,1);return g.P.map((_,i)=>i).filter(i=>g.pend[i]==null)}
+/* who physically chooses for a seat (Free City is run by one of the two players, alternating each turn) */
+function owner(g,i){return g.P[i].fc?ctl(g):i}
+function ctl(g){return (g.turn+g.age)%2}
+function opts(g,i){const P=g.P[i],o=[];
+ if(g.ph==="hal"){g.disc.forEach((id,k)=>{if(!has(P,D[id].n))o.push({id:"h:"+k,card:id})});o.push({id:"h:x"});return o}
+ const hand=g.ph==="sev"?P.hand.slice(0,1):P.hand;
+ hand.forEach((id,k)=>{const b=canBuild(g,i,id);o.push(Object.assign({id:"b:"+k,card:id,kind:"b"},b));
+  if(!b.free&&P.oly!==g.age&&olyOn(P)&&!has(P,D[id].n))o.push({id:"f:"+k,card:id,kind:"f",ok:true,free:1,L:0,R:0,bank:0});
+  const s=canStage(g,i);o.push(Object.assign({id:"w:"+k,card:id,kind:"w"},s));
+  o.push({id:"s:"+k,card:id,kind:"s",ok:true})});
+ if(P.fc){const real=o.filter(x=>x.kind!=="s"&&x.ok);if(real.length)o.forEach(x=>{if(x.kind==="s"){x.ok=false;x.why="The Free City only discards when it can't build"}})}
+ return o}
+const olyOn=P=>wd(P).n==="Olympia"&&P.side==="A"&&P.st>=2;
+function dec(g){const w=waiting(g);if(!w.length)return{who:-1,kind:"over",multi:[],opts:[]};const i=w[0];return{who:owner(g,i),seat:i,multi:w,kind:g.ph,opts:opts(g,i).filter(o=>o.ok!==false)}}
+function act(g,i,id){const w=waiting(g);if(!w.includes(i))return false;const o=opts(g,i).find(x=>x.id===id);if(!o||o.ok===false)return false;g.moves++;
+ if(g.ph==="hal"){g.hal.shift();if(id!=="h:x"){const k=+id.split(":")[1],cid=g.disc.splice(k,1)[0];g.P[i].built.push(cid);onBuilt(g,i,cid,[]);g.log.unshift(g.P[i].name+" built "+D[cid].n+" from the discard pile (Halikarnassos)")}
+  else g.log.unshift(g.P[i].name+" took nothing from the discard pile");afterHal(g);return true}
+ if(g.ph==="sev"){g.sev.shift();g.pend={};g.pend[i]=id;apply(g,[i]);g.pend={};if(!g.sev.length)endAge(g);return true}
+ g.pend[i]=id;if(waiting(g).length===0)resolve(g);return true}
+/* ---------- resolving a turn ---------- */
+function apply(g,seats){const inc=g.P.map(()=>0),recs=[];
+ seats.forEach(i=>{const P=g.P[i],id=g.pend[i];const k=+id.split(":")[1],cid=P.hand[k],kind=id[0];let r={i,kind,card:cid};
+  if(kind==="b"||kind==="f"){const b=kind==="f"?{L:0,R:0,bank:0}:canBuild(g,i,cid);P.coins-=b.L+b.R+b.bank;inc[L(g,i)]+=b.L;inc[R(g,i)]+=b.R;P.built.push(cid);if(kind==="f")P.oly=g.age;r.L=b.L;r.R=b.R;r.bank=b.bank;r.chain=b.chain}
+  else if(kind==="w"){const s=canStage(g,i);P.coins-=s.L+s.R;inc[L(g,i)]+=s.L;inc[R(g,i)]+=s.R;P.stc.push(g.age);P.st++;r.L=s.L;r.R=s.R;r.stage=P.st}
+  else{P.coins+=3;g.disc.push(cid)}
+  P.hand.splice(k,1);recs.push(r)});
+ recs.forEach(r=>{if(r.kind==="b"||r.kind==="f")onBuilt(g,r.i,r.card,recs);else if(r.kind==="w")onStage(g,r.i)});
+ inc.forEach((c,i)=>g.P[i].coins+=c);
+ recs.forEach(r=>g.log.unshift(line(g,r)));return recs}
+function line(g,r){const P=g.P[r.i],nm=P.name,c=D[r.card].n;const pay=(r.L||r.R)?" (paid "+[r.L?r.L+" to "+g.P[L(g,r.i)].name:"",r.R?r.R+" to "+g.P[R(g,r.i)].name:""].filter(Boolean).join(", ")+")":"";
+ if(r.kind==="b")return nm+" built "+c+(r.chain?" free (chain)":"")+pay;if(r.kind==="f")return nm+" built "+c+" free (Olympia)";if(r.kind==="w")return nm+" built wonder stage "+r.stage+pay;return nm+" sold a card for 3 coins"}
+function onBuilt(g,i,cid){const P=g.P[i],e=D[cid].e;if(e.coin)P.coins+=e.coin;
+ if(e.cw&&!e.vw){/* Vineyard / Bazar: self + neighbours */P.coins+=e.cw*(cnt(P,e.cnt)+cnt(g.P[L(g,i)],e.cnt)+cnt(g.P[R(g,i)],e.cnt))}
+ if(e.vw){P.coins+=e.cw*(e.cnt==="wo"?P.st:cnt(P,e.cnt))}}
+function onStage(g,i){const P=g.P[i],e=stages(P)[P.st-1][1];if(e.coin)P.coins+=e.coin;if(e.hal){g.halQ=g.halQ||[];g.halQ.push(i)}}
+function resolve(g){const seats=g.P.map((_,i)=>i);const recs=apply(g,seats);g.last={age:g.age,turn:g.turn,recs:recs.map(r=>({i:r.i,kind:r.kind,card:r.kind==="s"?null:r.card,L:r.L||0,R:r.R||0,stage:r.stage||0}))};g.pend={};
+ if(g.turn===6){/* Babylon B: play the 7th card */const sv=g.P.map((P,i)=>i).filter(i=>{const P=g.P[i];return wd(P).n==="Babylon"&&P.side==="B"&&P.st>=2&&P.hand.length});
+  if(sv.length){g.ph="sev";g.sev=sv;return}endAge(g);return}
+ if(g.halQ&&g.halQ.length){g.hal=g.halQ.splice(0).filter(i=>g.disc.length);if(g.hal.length){g.ph="hal";g.afterHal="pass";return}}
+ pass(g)}
+function afterHal(g){if(g.hal.length)return;g.ph="pick";if(g.afterHal==="age")nextAge(g);else pass(g)}
+function pass(g){const hs=g.P.map(P=>P.hand);const left=g.age!==2;g.P.forEach((P,i)=>{P.hand=hs[left?R(g,i):L(g,i)]});g.turn++;g.ph="pick"}
+function endAge(g){g.ph="pick";g.P.forEach(P=>{P.hand.forEach(id=>g.disc.push(id));P.hand=[]});
+ /* military */const sh=g.P.map(shields),res=[];
+ g.P.forEach((P,i)=>{[L(g,i),R(g,i)].forEach(q=>{if(g.n===2&&q===L(g,i)&&L(g,i)===R(g,i))return;if(sh[i]>sh[q]){P.mil.push(MIL[g.age])}else if(sh[i]<sh[q])P.mil.push(-1)})});
+ g.war={age:g.age,sh};g.log.unshift("⚔️ End of Age "+["","I","II","III"][g.age]+": military conflicts resolved");
+ if(g.halQ&&g.halQ.length){g.hal=g.halQ.splice(0).filter(i=>g.disc.length);if(g.hal.length){g.ph="hal";g.afterHal="age";return}}
+ nextAge(g)}
+function nextAge(g){if(g.age===3){finish(g);return}g.age++;g.turn=1;g.ph="pick";deal(g);g.P.forEach(P=>P.oly=P.oly===g.age-1?P.oly:P.oly);
+ g.log.unshift("Age "+["","I","II","III"][g.age]+" begins. Pass to the "+(g.age===2?"right":"left")+".")}
+/* ---------- scoring ---------- */
+function sciCount(P,extra){const c={c:0,g:0,t:0};let wild=0;P.built.concat(extra||[]).forEach(id=>{const s=D[id].e.sc;if(s==="*")wild++;else if(s)c[s]++});stages(P).slice(0,P.st).forEach(x=>{if(x[1].sc)wild++});return{c,wild}}
+function sciScore(c,wild){if(!wild)return c.c*c.c+c.g*c.g+c.t*c.t+7*Math.min(c.c,c.g,c.t);let b=0;for(const k of["c","g","t"]){const d=Object.assign({},c);d[k]++;b=Math.max(b,sciScore(d,wild-1))}return b}
+function guildVP(g,i,id){const P=g.P[i],e=D[id].e,nb=[g.P[L(g,i)],g.P[R(g,i)]];
+ if(e.gu==="ship")return cnt(P,"br")+cnt(P,"gr")+cnt(P,"pu");
+ if(e.gu==="def")return nb.reduce((a,Q)=>a+Q.mil.filter(x=>x<0).length,0);
+ if(e.gu==="wo")return nb.reduce((a,Q)=>a+Q.st,0)+P.st;
+ if(e.gu)return e.gv*nb.reduce((a,Q)=>a+cnt(Q,e.gu),0);return 0}
+function score(g,i){const P=g.P[i];const s={mil:P.mil.reduce((a,b)=>a+b,0),coin:Math.floor(P.coins/3),won:0,civ:0,com:0,gu:0,sci:0};
+ stages(P).slice(0,P.st).forEach(x=>s.won+=x[1].vp||0);
+ P.built.forEach(id=>{const d=D[id],e=d.e;if(d.t==="bl")s.civ+=e.vp;if(d.t==="ye"&&e.vw)s.com+=e.vw*(e.cnt==="wo"?P.st:cnt(P,e.cnt));if(d.t==="pu"&&!e.sc)s.gu+=guildVP(g,i,id)});
+ let extra=[];const cg=stages(P).slice(0,P.st).some(x=>x[1].cg);
+ if(cg){/* Olympia B: copy a neighbour's guild */let best=0,bid=null;[L(g,i),R(g,i)].forEach(q=>g.P[q].built.filter(id=>D[id].t==="pu").forEach(id=>{if(has(P,D[id].n))return;const v=D[id].e.sc?sciScore(sciCount(P,[id]).c,sciCount(P,[id]).wild)-sciScore(sciCount(P).c,sciCount(P).wild):guildVP(g,i,id);if(v>best){best=v;bid=id}}));
+  if(bid!=null){if(D[bid].e.sc)extra=[bid];else s.gu+=best;s.copy=D[bid].n}}
+ const sc=sciCount(P,extra);s.sci=sciScore(sc.c,sc.wild);s.tot=s.mil+s.coin+s.won+s.civ+s.com+s.gu+s.sci;return s}
+function finish(g){g.ph="over";g.scores=g.P.map((_,i)=>score(g,i));const real=g.P.map((P,i)=>i).filter(i=>!g.P[i].fc);
+ real.sort((a,b)=>g.scores[b].tot-g.scores[a].tot||g.P[b].coins-g.P[a].coins);g.rank=real;g.winner=real[0];
+ g.log.unshift("🏆 "+g.P[g.winner].name+" wins with "+g.scores[g.winner].tot+" points")}
+/* ---------- computer & coach ---------- */
+function evalOpt(g,i,o){const P=g.P[i],age=g.age,why=[];let v=0;const d=o.card!=null?D[o.card]:null;const late=g.turn>=5&&age===3;
+ if(o.kind==="s"){v=1+(P.coins<3?1:0);why.push("+3 coins"+(P.coins<3?" when you're short":""));return{v,why}}
+ if(o.kind==="h"){if(o.id==="h:x")return{v:0,why:["Nothing worth taking"]};const e=evalCard(g,i,o.card,age);return{v:e.v+1,why:["Free card from the discard pile"].concat(e.why)}}
+ if(o.kind==="w"){const e=stages(P)[P.st][1];v=1.6;if(e.vp){v+=e.vp;why.push("+"+e.vp+" points")}if(e.sh){v+=milGain(g,i,e.sh);why.push("+"+e.sh+" shields")}if(e.coin){v+=e.coin/3+(age<3?e.coin/4:0);why.push("+"+e.coin+" coins")}
+  if(e.p){v+=age===1?4:age===2?2.5:.5;why.push("a free resource every turn")}if(e.sc){v+=6;why.push("a science symbol of your choice")}if(e.oly){v+=age===1?6:age===2?4:2;why.push("build one card free each Age")}
+  if(e.hal){v+=4;why.push("build a free card from the discard pile")}if(e.sev){v+=age===1?4:age===2?3:2;why.push("play your 7th card each Age")}if(e.tr){v+=age===1?3:1.5;why.push("cheaper raw materials from both neighbours")}if(e.cg){v+=5;why.push("copy a neighbour's guild at the end")}
+  why.push("hides "+D[o.card].n+" from the next player");v-=(o.L+o.R)/3;if(o.L+o.R)why.push("costs "+(o.L+o.R)+" coins");return{v,why}}
+ const e=evalCard(g,i,o.card,age);v=e.v;const cost=(o.L||0)+(o.R||0)+(o.bank||0);if(cost){v-=cost/3+.15*(o.L+o.R);e.why.push("costs "+cost+" coin"+(cost>1?"s":""))}else if(o.chain)e.why.push("free thanks to your chain");if(o.kind==="f")e.why.push("free with Olympia's power");
+ return{v,why:e.why}}
+function milGain(g,i,add){const sh=g.P.map(shields),me=sh[i],w=MIL[g.age]+1;let v=.3;[L(g,i),R(g,i)].forEach(q=>{const t=sh[q];if(me<=t&&me+add>t)v+=w*(me<t?1:.8);else if(me+add===t&&me<t)v+=1});return v}
+function evalCard(g,i,id,age){const P=g.P[i],d=D[id],e=d.e,why=[];let v=0;
+ if(d.t==="bl"){v=e.vp;why.push("+"+e.vp+" points")}
+ if(e.p){const own=units(P);let fresh=0;e.p.forEach(o=>{if(![...o].some(x=>own.some(u=>u.o===x)))fresh++});v+=(age===1?2.4:age===2?1.6:.2)*e.p.length+(age<3?fresh*1.2:0);why.push(fresh?"a resource you don't have yet":"more "+[...e.p[0]].map(x=>RN[x]).join("/"))}
+ if(e.sh){v+=milGain(g,i,e.sh);why.push("+"+e.sh+" shield"+(e.sh>1?"s":"")+" vs your neighbours")}
+ if(e.sc){const a=sciCount(P),b=sciCount(P,[id]);const gain=sciScore(b.c,b.wild)-sciScore(a.c,a.wild);v+=gain+(age===1?2.2:age===2?1.4:0);why.push("+"+gain+" science points now")}
+ if(e.coin){v+=e.coin/3+(age<3?.8:0);why.push("+"+e.coin+" coins")}
+ if(e.tr||e.tm){v+=age===1?2.4:age===2?1.2:.2;why.push("cheaper trading")}
+ if(e.cw&&!e.vw){const c=e.cw*(cnt(P,e.cnt)+cnt(g.P[L(g,i)],e.cnt)+cnt(g.P[R(g,i)],e.cnt));v+=c/3+.5;why.push("+"+c+" coins")}
+ if(e.vw){const k=e.cnt==="wo"?P.st:cnt(P,e.cnt)+(e.cnt===d.t?1:0);v+=e.vw*k+e.cw*k/3;why.push("+"+(e.vw*k)+" points and "+(e.cw*k)+" coins")}
+ if(d.t==="pu"&&!e.sc){const pv=guildVP(g,i,id);v+=pv+(e.gu==="wo"||e.gu==="def"?1:.5);why.push("about "+pv+" points")}
+ if(d.ch.length&&age<3){v+=age===1?1:.8;why.push("chains to "+d.ch.slice(0,2).join(" & ")+" for free")}
+ return{v,why}}
+function ranked(g,i){const os=g.ph==="hal"?opts(g,i).map(o=>Object.assign({kind:"h"},o)):opts(g,i).filter(o=>o.ok);return os.map(o=>Object.assign({},o,evalOpt(g,i,o))).sort((a,b)=>b.v-a.v)}
+function bot(g,i){const r=ranked(g,i);if(!r.length)return null;const lvl=g.P[i].bot;const noise=lvl===3?2.5:lvl===4?.15:.8;
+ const k=r.map(o=>({o,v:o.v+(rnd(g)-.5)*noise})).sort((a,b)=>b.v-a.v);return k[0].o.id}
+function advice(g,i){const r=ranked(g,i);if(!r.length)return null;const b=r[0];return{id:b.id,why:b.why,card:b.card,kind:b.kind}}
+return{D,W,T,RN,newGame,dec,act,opts,waiting,owner,ctl,bot,advice,clone,score,shields,units,prices,canBuild,canStage,L,R,cnt,stages,sciCount,MIL}})();
+if(typeof module!=="undefined")module.exports=SW;
+
+</script>
+<script>
+"use strict";
+if(/github\.io$/.test(location.hostname))document.body.classList.add("site");
+const $=id=>document.getElementById(id);
+function setH(el,h){if(el.__h===h)return false;el.__h=h;el.innerHTML=h;return true}
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const QS=new URLSearchParams(location.search),FAST=QS.has("fast");
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({sound:true,anim:true,prices:true,last:true,timer:false,timerSec:60,recap:true},LS.get("w7_set",{}));
+const saveS=()=>LS.set("w7_set",S);
+/* ===== 7 Wonders art (our own drawings, in the style of the physical cards) ===== */
+const TC={br:"#8b5a2b",gr:"#8e9296",bl:"#2f6db3",ye:"#d9a521",re:"#c23b2e",gn:"#2d8a55",pu:"#6b3f9e"};
+const TCD={br:"#5e3b1a",gr:"#5f6266",bl:"#1d4a80",ye:"#9c7410",re:"#86251c",gn:"#1c5e39",pu:"#472870"};
+function ic(k,s){s=s||18;const v=`viewBox="0 0 24 24" width="${s}" height="${s}"`;const S=x=>`<svg ${v} class="ic" aria-hidden="true">${x}</svg>`;
+ switch(k){
+ case"W":return S('<rect x="3" y="7" width="18" height="10" rx="5" fill="#9a6a3a" stroke="#4d3016" stroke-width="1.4"/><ellipse cx="18" cy="12" rx="3" ry="5" fill="#d9b483" stroke="#4d3016" stroke-width="1.2"/><circle cx="18" cy="12" r="1.4" fill="#9a6a3a"/><path d="M6 10h7M7 14h6" stroke="#5e3b1a" stroke-width="1"/>');
+ case"S":return S('<path d="M3 18l3-9 6-3 7 3 2 9z" fill="#a9aeb3" stroke="#3d4247" stroke-width="1.4"/><path d="M6 9l5 3 8-3M11 12v6" stroke="#5f6469" stroke-width="1.1" fill="none"/>');
+ case"C":return S('<rect x="3" y="5" width="18" height="14" rx="1.5" fill="#c96a3b" stroke="#6b2d12" stroke-width="1.4"/><path d="M3 12h18M10 5v7M15 12v7M6 12v7" stroke="#7d3416" stroke-width="1.1"/>');
+ case"O":return S('<path d="M4 17l2-8 5-4 7 2 3 7-4 5H8z" fill="#4c4f55" stroke="#1d1f22" stroke-width="1.4"/><path d="M9 9l3 2 4-2M12 11l-1 5" stroke="#7d828a" stroke-width="1.1" fill="none"/><circle cx="15" cy="14" r="1.3" fill="#c9a24a"/>');
+ case"G":return S('<path d="M9 3h6v4l3 5v8a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-8l3-5z" fill="#7fc4e6" stroke="#1f5f80" stroke-width="1.4"/><path d="M8 13h8" stroke="#fff" stroke-width="1.4" opacity=".7"/>');
+ case"L":return S('<path d="M4 5h16v14H4z" fill="#9b6fc4" stroke="#43226b" stroke-width="1.4"/><path d="M4 9h16M4 13h16M4 17h16M8 5v14M12 5v14M16 5v14" stroke="#cdb3e6" stroke-width="1"/>');
+ case"P":return S('<path d="M6 4h12v16H6z" fill="#efe1b0" stroke="#7a6326" stroke-width="1.4"/><ellipse cx="6" cy="12" rx="2" ry="8" fill="#d9c27d" stroke="#7a6326" stroke-width="1.2"/><ellipse cx="18" cy="12" rx="2" ry="8" fill="#d9c27d" stroke="#7a6326" stroke-width="1.2"/><path d="M10 8h5M10 11h5M10 14h4" stroke="#7a6326" stroke-width="1"/>');
+ case"$":return S('<circle cx="12" cy="12" r="9.5" fill="#f0c246" stroke="#8a6410" stroke-width="1.6"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#c7951c" stroke-width="1"/>');
+ case"sh":return S('<path d="M12 2l8 3v6c0 5-3.6 9-8 11-4.4-2-8-6-8-11V5z" fill="#d23e30" stroke="#6e1810" stroke-width="1.5"/><path d="M12 5v14M7 9h10" stroke="#f3c2b9" stroke-width="1.4"/>');
+ case"vp":return S('<path d="M12 21c-5-2-8-6-8-11" fill="none" stroke="#2d7a3e" stroke-width="2"/><path d="M12 21c5-2 8-6 8-11" fill="none" stroke="#2d7a3e" stroke-width="2"/>'+[0,1,2,3].map(k=>`<ellipse cx="${5+k*.4}" cy="${16-k*3.2}" rx="2.2" ry="1.1" transform="rotate(-40 ${5+k*.4} ${16-k*3.2})" fill="#4caa5c"/><ellipse cx="${19-k*.4}" cy="${16-k*3.2}" rx="2.2" ry="1.1" transform="rotate(40 ${19-k*.4} ${16-k*3.2})" fill="#4caa5c"/>`).join(""));
+ case"c":return S('<circle cx="12" cy="12" r="10" fill="#f3ecd6" stroke="#2d8a55" stroke-width="1.6"/><path d="M12 5l-5 13M12 5l5 13M8.6 14h6.8" stroke="#2b2b2b" stroke-width="1.7" fill="none"/><circle cx="12" cy="5" r="1.5" fill="#2b2b2b"/>');
+ case"g":return S('<circle cx="12" cy="12" r="10" fill="#f3ecd6" stroke="#2d8a55" stroke-width="1.6"/><g fill="#2b2b2b">'+[0,45,90,135,180,225,270,315].map(a=>`<rect x="11" y="4.2" width="2" height="3" transform="rotate(${a} 12 12)"/>`).join("")+'</g><circle cx="12" cy="12" r="5" fill="#2b2b2b"/><circle cx="12" cy="12" r="2" fill="#f3ecd6"/>');
+ case"t":return S('<circle cx="12" cy="12" r="10" fill="#f3ecd6" stroke="#2d8a55" stroke-width="1.6"/><rect x="7" y="6" width="10" height="12" rx="1.5" fill="#2b2b2b"/><path d="M9 9h6M9 12h6M9 15h4" stroke="#f3ecd6" stroke-width="1.2"/>');
+ case"*":return S('<circle cx="12" cy="12" r="10" fill="#f3ecd6" stroke="#2d8a55" stroke-width="1.6"/><path d="M12 5v3M12 16v3M5 12h3M16 12h3M7 7l2 2M15 15l2 2M17 7l-2 2M9 15l-2 2" stroke="#2b2b2b" stroke-width="1.8"/><circle cx="12" cy="12" r="2.4" fill="#2b2b2b"/>');
+ case"wo":return S('<path d="M3 20h18M5 20l2-5h10l2 5M8 15l2-5h4l2 5M10 10l2-5 2 5" fill="#e4c98a" stroke="#6b5220" stroke-width="1.4"/>');
+ case"def":return S('<circle cx="12" cy="12" r="9.5" fill="#6b6f75" stroke="#2c2f33" stroke-width="1.5"/><path d="M8 8l8 8M16 8l-8 8" stroke="#fff" stroke-width="2.2"/>');
+ case"L<":return S('<path d="M15 5l-7 7 7 7" fill="none" stroke="#3a2c14" stroke-width="2.6" stroke-linecap="round"/>');
+ case">R":return S('<path d="M9 5l7 7-7 7" fill="none" stroke="#3a2c14" stroke-width="2.6" stroke-linecap="round"/>');
+ }return""}
+const cardIc=(t,s)=>`<span class="cic" style="background:${TC[t]};width:${s||12}px;height:${(s||12)*1.35}px"></span>`;
+/* number on an icon (coins, points) */
+function nic(k,n,s){return `<span class="nic">${ic(k,s||20)}<b>${n}</b></span>`}
+function resIcons(o,s){if(o.length>1)return `<span class="alt">${[...o].map(x=>ic(x,s)).join('<i>/</i>')}</span>`;return ic(o,s)}
+/* effect banner of a card */
+function effH(d,s){const e=d.e;s=s||18;let h="";
+ if(e.p)h+=e.p.map(o=>resIcons(o,s)).join(e.p.length>1&&e.p[0].length===1?"":"");
+ if(e.vp)h+=nic("vp",e.vp,s+4);
+ if(e.sh)h+=Array.from({length:e.sh},()=>ic("sh",s)).join("");
+ if(e.sc)h+=ic(e.sc,s+2);
+ if(e.coin)h+=nic("$",e.coin,s+2);
+ if(e.tr)h+=`<span class="tr">${e.tr==="L"?ic("L<",s-4):""}${["W","S","C","O"].map(x=>ic(x,s-6)).join("")}${e.tr==="R"?ic(">R",s-4):""}<b>1</b></span>`;
+ if(e.tm)h+=`<span class="tr">${ic("L<",s-4)}${["G","L","P"].map(x=>ic(x,s-6)).join("")}${ic(">R",s-4)}<b>1</b></span>`;
+ if(e.cw&&!e.vw)h+=`<span class="tr">${e.nb?ic("L<",s-6):""}${cardIc(e.cnt,10)}${e.nb?ic(">R",s-6):""}${nic("$",e.cw,s)}</span>`;
+ if(e.vw)h+=`<span class="tr">${e.cnt==="wo"?ic("wo",s):cardIc(e.cnt,10)}${nic("$",e.cw,s)}${nic("vp",e.vw,s+2)}</span>`;
+ if(e.gu){const what=e.gu==="def"?ic("def",s-2):e.gu==="wo"?ic("wo",s):e.gu==="ship"?cardIc("br",9)+cardIc("gr",9)+cardIc("pu",9):cardIc(e.gu,10);
+  h+=`<span class="tr">${e.nb?ic("L<",s-6):""}${what}${e.nb?ic(">R",s-6):""}${nic("vp",e.gv,s+2)}</span>`}
+ return h}
+function costH(c,s){if(!c)return"";const m=/\$(\d+)/.exec(c);if(m)return nic("$",m[1],s||15);return c.split("").map(x=>ic(x,s||14)).join("")}
+/* card art: simple scene silhouettes by type */
+const SCN={br:'<path d="M0 60 L18 34 L30 46 L44 26 L60 60Z" fill="#b8865a"/><path d="M8 60l6-12 6 12zM40 60l6-14 7 14z" fill="#6f8f3c"/>',
+ gr:'<rect x="14" y="30" width="32" height="26" fill="#a3a7ab"/><path d="M12 30 L30 18 L48 30Z" fill="#7c8085"/><rect x="26" y="42" width="8" height="14" fill="#55595d"/>',
+ bl:'<rect x="10" y="50" width="40" height="5" fill="#cfd8e6"/><path d="M10 30h40l-20-12z" fill="#e8eef6"/>'+[14,22,30,38,46].map(x=>`<rect x="${x-2}" y="31" width="4" height="19" fill="#e8eef6"/>`).join(""),
+ ye:'<path d="M8 56h44v-18l-22-14-22 14z" fill="#f2d58a"/><rect x="24" y="42" width="12" height="14" fill="#b88a20"/><circle cx="44" cy="30" r="6" fill="#f0c246" stroke="#9c7410"/>',
+ re:'<path d="M8 56V30h8v-6h6v6h16v-6h6v6h8v26z" fill="#b5a089"/><path d="M26 56v-10a4 4 0 0 1 8 0v10z" fill="#5a3a22"/><path d="M30 12v14M30 12l10 4-10 4" stroke="#c23b2e" stroke-width="2" fill="#c23b2e"/>',
+ gn:'<rect x="12" y="34" width="36" height="22" fill="#d9ccaa"/><circle cx="30" cy="26" r="11" fill="none" stroke="#7b6a3f" stroke-width="2"/><path d="M19 26h22M30 15v22" stroke="#7b6a3f" stroke-width="1.4"/>',
+ pu:'<path d="M14 56V26l16-10 16 10v30z" fill="#cbb6e3"/><path d="M22 56V40h16v16" fill="#6b3f9e"/><circle cx="30" cy="30" r="4" fill="#f0c246"/>'};
+function cardH(id,cls,attr,opt){const d=SW.D[id];opt=opt||{};const t=d.t;
+ return `<div class="cd ${t}${cls||""}"${attr||""} style="--tc:${TC[t]};--td:${TCD[t]}"><div class="eb">${effH(d,opt.big?20:15)}</div>
+ <div class="cs">${costH(d.c,opt.big?16:12)}</div><div class="ar"><svg viewBox="0 0 60 60" preserveAspectRatio="xMidYMax slice"><rect width="60" height="60" fill="#f6ecd3"/>${SCN[t]}</svg></div>
+ <div class="nm">${esc(d.n)}</div>${d.f.length||d.ch.length?`<div class="chn">${d.f.length?`<span title="Free if you built ${esc(d.f.join(" or "))}">🔗${esc(d.f.map(x=>x.split(" ")[0]).join("/"))}</span>`:""}${d.ch.length?`<span>➜${esc(d.ch.map(x=>x.split(" ")[0]).join(", "))}</span>`:""}</div>`:""}
+ <div class="ag">${["","I","II","III"][d.age]}</div></div>`}
+/* a built card tucked under: only the banner shows, like on the table */
+function tabH(id,small){const d=SW.D[id];return `<div class="tb" style="--tc:${TC[d.t]};--td:${TCD[d.t]}" title="${esc(d.n)}"><span class="tbe">${effH(d,small?12:14)}</span><span class="tbn">${esc(d.n)}</span></div>`}
+/* wonder boards: our own illustrated skylines */
+const WART=[
+ /* Rhodos */'<path d="M0 150h400v30H0z" fill="#3d7fa8"/><path d="M170 150l10-40h40l10 40z" fill="#b59a66"/><g fill="#c9a764" stroke="#6e5626" stroke-width="2"><path d="M185 110l-6-55 8-18h26l8 18-6 55z"/><circle cx="200" cy="28" r="10"/><path d="M213 45l30-30" stroke-width="7"/></g><path d="M240 10l8-8 6 10z" fill="#f2b234"/>',
+ /* Alexandria */'<path d="M0 150h400v30H0z" fill="#2f7bb0"/><g fill="#e9dfc6" stroke="#7a6a45" stroke-width="2"><path d="M160 150v-40h80v40zM172 110V70h56v40zM184 70V40h32v30z"/></g><circle cx="200" cy="30" r="10" fill="#ffd45e"/><path d="M200 30L330 0M200 30L70 0" stroke="#ffe8a0" stroke-width="5" opacity=".7"/>',
+ /* Ephesos */'<path d="M0 150h400v30H0z" fill="#6f9b4a"/><g fill="#efe7d4" stroke="#7a6a45" stroke-width="2"><path d="M120 150v-8h160v8zM130 142v-6h140v6zM126 72h148l-74-30z"/>'+[140,158,176,194,212,230,248,262].map(x=>`<rect x="${x}" y="74" width="10" height="62"/>`).join("")+'</g>',
+ /* Babylon */'<path d="M0 150h400v30H0z" fill="#b99a5e"/><g stroke="#6d5426" stroke-width="2"><path d="M120 150v-30h160v30z" fill="#d6bb82"/><path d="M140 120V95h120v25z" fill="#dcc48f"/><path d="M160 95V70h80v25z" fill="#e2cc9b"/></g><g fill="#3f8c3a">'+[[130,118],[170,118],[230,118],[270,118],[150,93],[200,93],[250,93],[175,68],[225,68]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9"/>`).join("")+'</g>',
+ /* Olympia */'<path d="M0 150h400v30H0z" fill="#7a9a52"/><g fill="#e6dbbf" stroke="#7a6a45" stroke-width="2"><path d="M140 150v-80h120v80z"/><path d="M132 70h136l-68-26z"/></g><g fill="#d8b34e" stroke="#7a5c12" stroke-width="2"><circle cx="200" cy="92" r="9"/><path d="M186 140v-30q14-12 28 0v30z"/><path d="M214 108l18-22" stroke-width="4"/></g>',
+ /* Halikarnassos */'<path d="M0 150h400v30H0z" fill="#9aa06a"/><g fill="#e6dcc4" stroke="#7a6a45" stroke-width="2"><path d="M140 150v-40h120v40z"/>'+[150,170,190,210,230,250].map(x=>`<rect x="${x-4}" y="74" width="8" height="36"/>`).join("")+'<path d="M144 74h112l-56-34z"/></g><path d="M196 40h8v-10h-8z" fill="#c9a764"/>',
+ /* Gizah */'<path d="M0 150h400v30H0z" fill="#d9b56e"/><path d="M110 150l90-110 90 110z" fill="#e7c98a" stroke="#8a6a2a" stroke-width="2"/><path d="M200 40l90 110h-40z" fill="#c9a764"/><path d="M40 150l45-55 45 55z" fill="#dfc180" stroke="#8a6a2a" stroke-width="2"/><path d="M290 150l35-42 35 42z" fill="#dfc180" stroke="#8a6a2a" stroke-width="2"/>'];
+const SKY=["#9fd0ef","#a6d4ee","#bfe0f0","#f1d4a0","#c7e2f2","#d9e6f0","#f3d9a4"];
+function stEffH(e){let h="";if(e.vp)h+=nic("vp",e.vp,22);if(e.sh)h+=Array.from({length:e.sh},()=>ic("sh",16)).join("");if(e.coin)h+=nic("$",e.coin,19);
+ if(e.p)h+=e.p.map(o=>resIcons(o,13)).join("");if(e.sc)h+=ic("*",19);if(e.tr)h+=`<span class="tr">${ic("L<",12)}${ic("W",10)}${ic("S",10)}${ic("C",10)}${ic("O",10)}${ic(">R",12)}<b>1</b></span>`;
+ if(e.oly)h+=`<span class="pw">1 free build / Age</span>`;if(e.hal)h+=`<span class="pw">Build from discard</span>`;if(e.sev)h+=`<span class="pw">Play 7th card</span>`;if(e.cg)h+=`<span class="pw">Copy a guild</span>`;return h}
+function boardH(g,i,opt){opt=opt||{};const P=g.P[i],w=SW.W[P.w],st=w[P.side];
+ return `<div class="wb${opt.mini?" mini":""}" style="--sky:${SKY[P.w]}"><svg class="wsc" viewBox="0 0 400 180" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="sk${i}${opt.mini?"m":""}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${SKY[P.w]}"/><stop offset="1" stop-color="#fff6e0"/></linearGradient></defs><rect width="400" height="180" fill="url(#sk${i}${opt.mini?"m":""})"/>${WART[P.w]}</svg>
+ <div class="wres">${ic(w.r,opt.mini?16:22)}</div><div class="wnm">${esc(w.n)}<small>${esc(w.w)} · side ${P.side}</small></div>
+ <div class="wst" style="grid-template-columns:repeat(${st.length},1fr)">${st.map((s,k)=>`<div class="ws${k<P.st?" done":""}"><div class="wc">${costH(s[0],opt.mini?10:13)}</div><div class="we">${stEffH(s[1])}</div>${k<P.st?`<div class="tuck">${["","I","II","III"][P.stc[k]]||""}</div>`:""}</div>`).join("")}</div></div>`}
+
+$("hero").innerHTML=[SW.D.findIndex(d=>d.n==="Palace"),SW.D.findIndex(d=>d.n==="Arsenal"),SW.D.findIndex(d=>d.n==="Academy"),SW.D.findIndex(d=>d.n==="Lighthouse")].map(id=>cardH(id)).join("");
+const AGE=["","I","II","III"];
+/* ---------- sound ---------- */
+let AC=null;function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
+function tone(f,t0,d,type,gn){if(FAST||!S.sound)return;const c=ac();if(!c)return;const o=c.createOscillator(),v=c.createGain();o.type=type||"triangle";o.frequency.value=f;const t=c.currentTime+t0;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(gn||.1,t+.005);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.05)}
+const SFX={tap(){tone(880,0,.04,"sine",.05)},pick(){tone(520,0,.08,"triangle",.08);tone(780,.05,.08,"sine",.05)},
+ reveal(){[392,523,659].forEach((f,i)=>tone(f,i*.07,.25,"triangle",.07))},coin(){tone(1320,0,.06,"square",.03);tone(1760,.05,.08,"sine",.04)},
+ war(){[196,196,262].forEach((f,i)=>tone(f,i*.16,.22,"sawtooth",.05))},win(){[523,659,784,1046,784,1046].forEach((f,i)=>tone(f,i*.13,.35,"triangle",.08))},
+ turn(){[784,988].forEach((f,i)=>tone(f,i*.12,.3,"sine",.1))},bad(){tone(180,0,.3,"sawtooth",.05)}};
+/* ---------- helpers ---------- */
+function show(id){["menu","setup","lobby","room","game"].forEach(s=>$(s).classList.toggle("hidden",s!==id));window.scrollTo(0,0)}
+function tip(t){const e=$("tip");e.innerHTML=t;e.classList.remove("hidden");clearTimeout(tip.t);tip.t=setTimeout(()=>e.classList.add("hidden"),3400)}
+function sheet(h){$("sheetIn").innerHTML=h+'<button class="btn sec" data-close="1">Close</button>';$("sheet").classList.remove("hidden")}
+const closeSheet=()=>$("sheet").classList.add("hidden");
+$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet"||e.target.dataset.close)closeSheet()});
+function fmtT(ms){const s=Math.ceil(ms/1000);if(s>=3600)return Math.round(s/3600)+" h";if(s>=120)return Math.round(s/60)+" min";return s+" s"}
+const lvlName=b=>b===4?"Sharp":b===3?"Easy":"Normal";
+/* ---------- extras ---------- */
+function extrasSheet(){const tg=(k,l,s)=>`<label class="tg"><span>${l}${s?`<br><span class="small muted">${s}</span>`:""}</span><input type="checkbox" class="sw" data-s="${k}" ${S[k]?"checked":""}></label>`;
+ sheet(`<h3>⚙️ Extras</h3><p class="small muted">Just for this device.</p>
+ ${tg("prices","Price tags on your hand","Each card shows Free, what it costs, or why you can't build it")}
+ ${tg("last","Reveal strip","See what every city played last turn, like flipping the cards over together")}
+ ${tg("anim","Motion","New cards pop in")}
+ ${tg("recap","Score sheet","The end-of-game score pad and all-time wins on this device")}
+ ${tg("sound","Sound","Picks, coins and battle horns")}
+ ${tg("timer","Turn timer (this device)","The computer picks for you when it runs out")}
+ <div class="row" style="padding:6px 0"><span class="grow">Timer length</span><select id="tSec" style="width:auto">${[30,60,90,180].map(s=>`<option ${S.timerSec==s?"selected":""} value="${s}">${s} s</option>`).join("")}</select></div>
+ <p class="small muted">Online games use the timer set when the game was created. 🎓 Coach is picked per player before the game starts.</p>`);
+ $("sheetIn").querySelectorAll("[data-s]").forEach(i=>i.onchange=()=>{S[i.dataset.s]=i.checked;saveS();if(G)render()});$("tSec").onchange=e=>{S.timerSec=+e.target.value;saveS()}}
+$("mSet").onclick=extrasSheet;
+/* ---------- rules ---------- */
+function rulesSheet(){sheet(`<h3>📜 How to play 7 Wonders</h3>
+ <p>Lead one of seven ancient cities over three <b>Ages</b>. Each Age, everyone gets 7 cards. Everyone picks one card <b>at the same time</b>, plays it, then passes the rest along (left in Ages I and III, right in Age II). After 6 picks the last card is discarded.</p>
+ <h3>With the card you pick, do one thing</h3><ul>
+ <li><b>Build it</b> into your city. Pay its cost: resources from your city, plus coins shown on the card.</li>
+ <li><b>Build a wonder stage</b>: tuck the card under your board and pay the stage's cost. Stages go left to right.</li>
+ <li><b>Sell it</b> for 3 coins.</li></ul>
+ <h3>Resources and trading</h3><p>Brown cards make raw materials (${ic("W")} ${ic("S")} ${ic("C")} ${ic("O")}), grey cards make goods (${ic("G")} ${ic("L")} ${ic("P")}). Your board makes one resource too. Missing something? Buy it from a <b>neighbour</b> for 2 coins each (yellow cards make it 1). Resources are never used up: they come back every turn. This app works out the cheapest way to pay for you.</p>
+ <h3>Chains</h3><p>Some cards are free if you already built the card named on them (🔗). Example: Baths → Aqueduct.</p>
+ <h3>The card colours</h3><ul><li>🟫 Raw materials · ⬜ Manufactured goods</li><li>🟦 Civilian: points</li><li>🟨 Commercial: coins, cheaper trade, points</li><li>🟥 Military: shields</li><li>🟩 Science: compass, gear or tablet</li><li>🟪 Guilds (Age III): points for what you and your neighbours built</li></ul>
+ <h3>Military</h3><p>At the end of each Age, compare shields with each neighbour. More shields: win +1 / +3 / +5 points (Age I / II / III). Fewer: −1. A tie: nothing.</p>
+ <h3>Science</h3><p>Each set of the same symbol scores its count squared (3 gears = 9). Each set of all three different symbols adds 7 more.</p>
+ <h3>Scoring</h3><p>Military + coins (1 point per 3) + wonder + blue + yellow + guilds + science. Most points wins; a tie goes to the most coins.</p>
+ <h3>2 players</h3><p>A third city, the <b>Free City</b>, sits between you. Each turn one of you also picks a card for it (you take turns). The Free City only sells a card when it can't build anything. It can't win, but it trades, fights and passes cards like everyone else.</p>
+ <h3>Tips</h3><ul><li>Age I: get the resources you'll need. Two of a kind is cheaper than buying.</li><li>Watch your neighbours' shields before each Age ends.</li><li>Pick a card just to stop your neighbour getting it (build it into your wonder or sell it).</li></ul>`)}
+$("mRules").onclick=rulesSheet;$("tRules").onclick=rulesSheet;
+/* ---------- state ---------- */
+let G=null,MODE=null,VIEW=-1,lastHuman=-1,coverFor=-1,botT=null,timerT=null,decStart=0,decKey="",GLOW="",SEL=-1,PREV=null;
+const isHere=u=>{const t=NET.here&&NET.here[u];return !!t&&(t===true||Date.now()-t<75000)};
+const NET={on:false,gid:null,uid:null,db:null,cfg:null,v:0,ts:0,seats:{},here:{},tv:false};
+function botMove(g,i){return SW.bot(SW.clone(g),i)}
+/* ---------- local setup ---------- */
+let seats=LS.get("w7_seats",[{name:"You",bot:0},{name:"Cleo",bot:1},{name:"Darius",bot:1},{name:"Hypatia",bot:1}]);
+let OPT=Object.assign({sides:"A"},LS.get("w7_opts",{}));
+const BOTN=["Cleo","Darius","Hypatia","Ramses","Zenobia","Pericles","Nefertiti"];
+function drawSeats(){$("pList").innerHTML=seats.map((s,i)=>`<div class="prow"><span>${s.bot?"🤖":"🙂"}</span><input type="text" maxlength="14" value="${esc(s.name)}" data-i="${i}"><button data-tog="${i}">${s.bot?"Computer · "+lvlName(s.bot):"Person"}</button>${s.bot?"":`<button data-coach="${i}" style="${s.coach?"background:#e3b93a;color:#3a2a00":""}">🎓${s.coach?" On":""}</button>`}</div>`).join("");
+ $("pList").querySelectorAll("input").forEach(e=>e.oninput=()=>{seats[e.dataset.i].name=e.value});
+ $("pList").querySelectorAll("[data-tog]").forEach(e=>e.onclick=()=>{const s=seats[e.dataset.tog];s.bot=s.bot===0?1:s.bot===1?4:s.bot===4?3:0;if(s.bot){s.coach=false;if(!BOTN.includes(s.name))s.name=BOTN.find(n=>!seats.some(x=>x.name===n))||"Cleo"}if(!s.bot&&BOTN.includes(s.name))s.name="Player "+(+e.dataset.tog+1);drawSeats()});
+ $("pList").querySelectorAll("[data-coach]").forEach(e=>e.onclick=()=>{const s=seats[e.dataset.coach];s.coach=!s.coach;drawSeats()});
+ $("addP").disabled=seats.length>=7;$("delP").disabled=seats.length<=2;
+ $("coachNote").innerHTML=seats.some(s=>s.coach&&!s.bot)?`<p class="cwarn">⚠️ 🎓 Coach suggests a pick each turn and says why. Everyone will be told: a 🎓 badge shows next to that name for the whole game. If it's turned off mid-game, it stays off.</p>`:`<p class="small muted">🎓 New to 7 Wonders? Tap 🎓 next to a person for the Coach: the best pick and why, each turn. Only before the game starts.</p>`;
+ drawSide()}
+function drawSide(){$("sideSeg").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.s===OPT.sides));
+ $("sideTxt").textContent=OPT.sides==="A"?"Side A: the classic boards. Best for learning.":OPT.sides==="B"?"Side B: stronger, stranger powers.":"Each city gets side A or B at random."}
+$("sideSeg").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;OPT.sides=b.dataset.s;drawSide()};
+$("addP").onclick=()=>{if(seats.length>=7)return;seats.push({name:BOTN.find(n=>!seats.some(x=>x.name===n))||"Cleo",bot:1});drawSeats()};
+$("delP").onclick=()=>{if(seats.length<=2)return;seats.pop();drawSeats()};
+$("mLocal").onclick=()=>{seats.forEach(s=>s.coach=false);drawSeats();show("setup")};$("backMenu1").onclick=()=>show("menu");
+$("startLocal").onclick=()=>{seats.forEach((s,i)=>{if(!s.name.trim())s.name=(s.bot?BOTN[i]:"Player "+(i+1))});const nm=seats.map(s=>s.name.trim().toLowerCase());if(new Set(nm).size<nm.length){tip("Pick different names for everyone");return}
+ LS.set("w7_seats",seats.map(s=>({name:s.name,bot:s.bot})));LS.set("w7_opts",OPT);
+ G=SW.newGame({players:seats.map(s=>({name:s.name.trim(),bot:s.bot,coach:!!s.coach})),opts:{sides:OPT.sides},seed:(Math.random()*2**31)|0});MODE="local";lastHuman=-1;PREV=null;SEL=-1;
+ const cw=G.P.filter(P=>P.coach).map(P=>P.name);if(cw.length)tip("🎓 Coach is on for "+esc(cw.join(" and ")));saveLocal();show("game");render()};
+function saveLocal(){if(MODE==="local")LS.set("w7_local",G)}
+if(LS.get("w7_local",null)&&LS.get("w7_local",{}).ph!=="over")$("mResume").classList.remove("hidden");
+$("mResume").onclick=()=>{G=LS.get("w7_local",null);if(!G)return;MODE="local";lastHuman=-1;PREV=null;SEL=-1;show("game");render()};
+$("tSnd").onclick=()=>{S.sound=!S.sound;saveS();$("tSnd").textContent=S.sound?"🔊":"🔇"};
+$("tMenu").onclick=()=>{const hostAuto=(MODE==="online"||MODE==="tv")&&NET.isHost&&G?G.P.map((P,i)=>(!P.bot||P.bot===2)&&!P.fc&&i!==NET.me?`<button class="btn sec" data-auto="${i}" data-on="${P.bot===2?0:1}">${P.bot===2?"🙋 Give "+esc(P.name)+" their seat back":"🤖 Computer plays for "+esc(P.name)}</button>`:"").join(""):"";
+ sheet(`<h3>Menu</h3>${MODE==="online"||MODE==="tv"?`<button class="btn sec" id="xShare">📲 Share the game link</button>`:""}${hostAuto?`<h3>Host: absent players</h3><p class="small muted">If someone walks away, let the computer pick for them until they're back.</p>${hostAuto}`:""}<button class="btn sec" id="xDisc">🗑 Look at the discard pile</button><button class="btn sec" id="xSet">⚙️ Extras</button>${MODE==="local"?`<button class="btn sec" id="xNew">🔄 New game</button>`:""}<button class="btn sec" id="xQuit">🚪 Leave to the main menu</button>`);
+ $("sheetIn").querySelectorAll("[data-auto]").forEach(b=>b.onclick=()=>{setAuto(+b.dataset.auto,+b.dataset.on);closeSheet()});
+ if($("xShare"))$("xShare").onclick=()=>shareLink("Come play 7 Wonders!");
+ $("xDisc").onclick=()=>sheet(`<h3>🗑 Discard pile (${G.disc.length})</h3><div class="hand">${G.disc.map(id=>cardH(id)).join("")||'<p class="muted">Empty.</p>'}</div>`);
+ $("xSet").onclick=extrasSheet;if($("xNew"))$("xNew").onclick=()=>{closeSheet();seats.forEach(s=>s.coach=false);drawSeats();show("setup")};
+ $("xQuit").onclick=()=>{closeSheet();leaveGame()}};
+function leaveGame(){clearTimeout(botT);clearTimeout(timerT);if(NET.on)netStop();MODE=null;G=null;document.title="7 Wonders";
+ if(LS.get("w7_local",null)&&LS.get("w7_local",{}).ph!=="over")$("mResume").classList.remove("hidden");show("menu")}
+/* ---------- who acts ---------- */
+const isBotSeat=(g,i)=>!!g.P[SW.owner(g,i)].bot;
+function humans(){return G.P.map((P,i)=>P.bot||P.fc?-1:i).filter(i=>i>=0)}
+/* the seat a viewer should pick for right now: their own first, then the Free City */
+function actSeat(g,v){if(v<0)return -1;const w=SW.waiting(g).filter(i=>SW.owner(g,i)===v);if(!w.length)return -1;return w.includes(v)?v:w[0]}
+function nextHuman(g){const w=SW.waiting(g).filter(i=>!isBotSeat(g,i));return w.length?SW.owner(g,w[0]):-1}
+function viewerFor(g){if(MODE==="online")return NET.me;if(MODE==="tv")return -1;const hs=humans();if(hs.length===1)return hs[0];if(hs.length===0)return -1;const n=nextHuman(g);return n>=0?n:lastHuman}
+let HB=null,HBk="";
+function helpGet(g,seat){const k=g.moves+"|"+seat+"|"+(NET.v||0);if(k!==HBk){HBk=k;HB=SW.advice(SW.clone(g),seat)}return HB}
+const nmS=(g,p)=>esc(g.P[p].name);
+/* ---------- render ---------- */
+function render(){if(!G)return;const g=G;
+ if(MODE==="local"){const hs=humans(),nh=nextHuman(g);if(hs.length>1&&nh>=0&&nh!==lastHuman){coverFor=nh;$("coverName").textContent="Pass to "+g.P[nh].name+(g.P[nh].coach?" (🎓 coach on)":"");$("cover").classList.remove("hidden")}else if(coverFor<0)$("cover").classList.add("hidden")}else $("cover").classList.add("hidden");
+ VIEW=!$("cover").classList.contains("hidden")?-1:viewerFor(g);const v=VIEW,seat=actSeat(g,v);
+ HB=seat>=0&&g.P[v].coach?helpGet(g,seat):null;
+ const key=g.moves+"|"+g.ph+"|"+g.age+"|"+g.turn+"|"+seat;if(key!==decKey){if(decKey.split("|").slice(2,4).join()!==[g.age,g.turn].join())decStart=Date.now();decKey=key;GLOW="";SEL=-1}
+ $("tInfo").innerHTML=`<span class="ageb">Age ${AGE[g.age]}</span> <span class="small">${g.ph==="over"?"Final":"Turn "+g.turn+"/6 "+(g.age===2?"⟵":"⟶")}</span>`+(MODE==="online"?' <span class="online">🌐</span>':"");$("tSnd").textContent=S.sound?"🔊":"🔇";
+ if(MODE==="tv"){renderTV(g);setH($("nbBox"),"");setH($("meBox"),"");setH($("handBox"),"")}else{setH($("tvBox"),"");renderNbrs(g,v);renderMe(g,v)}
+ renderLast(g,v);renderPanel(g,v,seat);renderHand(g,v,seat);renderLog(g);
+ sounds(PREV,g);PREV=SW.clone(g);
+ schedule(g)}
+/* status line for a city */
+function statH(g,i){const P=g.P[i],sh=SW.shields(P),mil=P.mil.reduce((a,b)=>a+b,0);
+ return `<div class="st"><span>${ic("$",15)}${P.coins}</span><span>${ic("sh",14)}${sh}</span><span title="Military points">⚔️${mil>=0?"+":""}${mil}</span><span>${ic("wo",15)}${P.st}/${SW.stages(P).length}</span></div>`}
+function miniCity(P){const by={};P.built.forEach(id=>{const t=SW.D[id].t;(by[t]=by[t]||[]).push(id)});
+ return `<div class="mini-city">${["br","gr","bl","ye","re","gn","pu"].filter(t=>by[t]).map(t=>`<div class="mc" title="${by[t].length}">${by[t].map(()=>`<i style="background:${TC[t]}"></i>`).join("")}</div>`).join("")||'<span class="small muted">No buildings yet</span>'}</div>`}
+/* what a neighbour can sell you */
+function sellsH(g,i){const u=SW.units(g.P[i]).filter(x=>x.tr);return u.map(x=>resIcons(x.o,13)).join("")}
+function renderNbrs(g,v){if(v<0){setH($("nbBox"),"");return}const l=SW.L(g,v),r=SW.R(g,v);const pr=SW.prices(g,v);
+ const nb=(i,side)=>{const P=g.P[i];const here=(MODE==="online")&&!P.bot&&!P.fc?`<span class="dot${isHere(P.id)?"":" off"}"></span>`:"";const wt=SW.waiting(g).includes(i)&&g.ph==="pick";
+  return `<div class="nb" data-city="${i}"><div class="hd">${side==="L"?ic("L<",14):""}${here}<span class="grow" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(P.name)}${P.fc?" 🏙":P.bot===2?" 🤖":P.bot?" 🤖":""}</span>${P.coach?'<span class="cbadge">🎓</span>':""}${side==="R"?ic(">R",14):""}</div>
+  <div class="small muted" style="margin:1px 0 3px">${esc(SW.W[P.w].n)} ${P.side} · ${g.ph==="pick"?(wt?"choosing…":"✓ ready"):""}</div>${statH(g,i)}
+  <div class="small" style="margin-top:3px;display:flex;align-items:center;gap:2px;flex-wrap:wrap">Sells ${sellsH(g,i)} <span class="muted">· raw ${side==="L"?pr.rawL:pr.rawR}🪙 goods ${pr.man}🪙</span></div>${miniCity(P)}</div>`};
+ let h=`<div class="nbrs">${nb(l,"L")}${nb(r,"R")}</div>`;
+ const others=g.P.map((_,i)=>i).filter(i=>i!==v&&i!==l&&i!==r);
+ if(others.length)h+=`<div class="ops">${others.map(i=>{const P=g.P[i];return `<div class="op" data-city="${i}"><div class="hd">${esc(P.name)}${P.fc?" 🏙":P.bot?" 🤖":""}${P.coach?'<span class="cbadge">🎓</span>':""}</div><div class="small muted">${esc(SW.W[P.w].n)} ${P.side}</div>${statH(g,i)}${miniCity(P)}</div>`}).join("")}</div>`;
+ setH($("nbBox"),h)}
+function cityH(g,i){const P=g.P[i];const by={};P.built.forEach(id=>{const t=SW.D[id].t;(by[t]=by[t]||[]).push(id)});
+ const col=(ts,hd)=>{const ids=ts.flatMap(t=>by[t]||[]);return `<div class="col"><div class="hd">${hd}</div>${ids.map(id=>tabH(id)).join("")||'<div class="small muted" style="padding:2px">—</div>'}</div>`};
+ return `<div class="city">${col(["br","gr"],"Resources")}${col(["bl","ye","pu"],"City")}${col(["re","gn"],"Army &amp; science")}</div>`}
+function renderMe(g,v){if(v<0){setH($("meBox"),"");return}const P=g.P[v];
+ setH($("meBox"),`<div class="lbl">Your city · ${esc(P.name)}${P.coach?'<span class="cbadge">🎓 Coach</span>':""}<span class="grow"></span></div><div class="card" style="padding:8px">${statH(g,v)}${cityH(g,v)}<div style="margin-top:8px">${boardH(g,v)}</div></div>`)}
+function renderTV(g){const h=`<div class="tvg">${g.P.map((P,i)=>{const wt=SW.waiting(g).includes(i);return `<div class="tvc"><div class="row"><b style="font-family:var(--disp);font-size:18px">${esc(P.name)}${P.fc?" 🏙":P.bot?" 🤖":""}</b>${P.coach?'<span class="cbadge">🎓</span>':""}<span class="grow"></span>${g.ph!=="over"?`<span class="chip ${wt?"wait":"ok"}">${wt?"choosing…":"✓ ready"}</span>`:""}</div>${statH(g,i)}${cityH(g,i)}<div style="margin-top:6px">${boardH(g,i,{mini:1})}</div></div>`}).join("")}</div>`;setH($("tvBox"),h)}
+/* the reveal strip */
+function renderLast(g,v){const L=g.last;if(!S.last||!L||g.ph==="over"){setH($("lastBox"),"");return}
+ const order=v>=0?g.P.map((_,k)=>(v+k)%g.n):g.P.map((_,k)=>k);
+ const it=i=>{const r=L.recs.find(x=>x.i===i);if(!r)return"";const nm=i===v?"You":g.P[i].name;let face;
+  if(r.kind==="s")face=`<div class="sold">sold<br>+3🪙</div>`;else if(r.kind==="w")face=`<div class="sold" style="background:linear-gradient(#f5d77c,#e0b347)">${ic("wo",26)}<br>stage ${r.stage}</div>`;else face=cardH(r.card,S.anim&&FRESH?" new":"");
+  return `<div class="it">${face}<div class="who">${esc(nm)}</div></div>`};
+ setH($("lastBox"),`<div class="lbl">Revealed · Age ${AGE[L.age]} turn ${L.turn}</div><div class="last">${order.map(it).join("")}</div>`)}
+let FRESH=false;
+function priceTag(o){if(!S.prices)return"";if(!o.ok)return `<div class="pr x">✗ can't build</div>`;if(o.chain)return `<div class="pr ok">🔗 free</div>`;const c=(o.L||0)+(o.R||0)+(o.bank||0);return c?`<div class="pr">${c}🪙</div>`:`<div class="pr ok">free</div>`}
+function renderHand(g,v,seat){if(seat<0||MODE==="tv"){setH($("handBox"),"");return}const P=g.P[seat];const os=SW.opts(g,seat);
+ let h=`<div class="lbl">${g.ph==="hal"?"Discard pile · pick one to build free":seat!==v?"🏙 Free City's hand":"Your hand"} <span style="font-weight:600;text-transform:none;letter-spacing:0">· tap a card</span></div>`;
+ if(g.ph==="hal"){h+=`<div class="hand">${os.filter(o=>o.card!=null).map(o=>`<div data-hal="${o.id}" class="cdw">${cardH(o.card," tap")}</div>`).join("")}</div><button class="btn sec" data-mv="h:x">Take nothing</button>`;setH($("handBox"),h);return}
+ const hand=g.ph==="sev"?P.hand.slice(0,1):P.hand;
+ h+=`<div class="hand">${hand.map((id,k)=>{const b=os.find(o=>o.id==="b:"+k),f=os.find(o=>o.id==="f:"+k);const best=b.ok?b:f||b;const glow=GLOW&&GLOW.split(":")[1]==k?" cglow":"";
+  return `<div class="cw" data-k="${k}" role="button" aria-label="${esc(SW.D[id].n)}">${cardH(id,` tap${best.ok?"":" no"}${SEL===k?" sel":""}${glow}`)}${priceTag(best)}</div>`}).join("")}</div>`;
+ setH($("handBox"),h)}
+document.addEventListener("click",e=>{const c=e.target.closest("[data-city]");if(c&&G){citySheet(+c.dataset.city);return}
+ const k=e.target.closest("[data-k]");if(k&&G){SFX.tap();SEL=+k.dataset.k;render();pickSheet(+k.dataset.k);return}
+ const hl=e.target.closest("[data-hal]");if(hl&&G){SFX.tap();choose(hl.dataset.hal);return}
+ const m=e.target.closest("[data-mv]");if(m&&!m.disabled&&G){SFX.tap();closeSheet();choose(m.dataset.mv)}});
+function payTxt(g,seat,o){const p=[];if(o.bank)p.push(o.bank+" to the bank");if(o.L)p.push(o.L+" to "+nmS(g,SW.L(g,seat)));if(o.R)p.push(o.R+" to "+nmS(g,SW.R(g,seat)));return p.length?"Pay "+p.join(" + "):"Free"}
+function pickSheet(k){const g=G,v=VIEW,seat=actSeat(g,v);if(seat<0)return;const P=g.P[seat],id=(g.ph==="sev"?P.hand.slice(0,1):P.hand)[k];if(id==null)return;const os=SW.opts(g,seat);const d=SW.D[id];
+ const b=os.find(o=>o.id==="b:"+k),f=os.find(o=>o.id==="f:"+k),w=os.find(o=>o.id==="w:"+k),s=os.find(o=>o.id==="s:"+k);
+ const stg=SW.stages(P)[P.st];
+ let h=`<div class="pick"><div>${cardH(id,"","",{big:1})}</div><div><h3 style="margin-top:0">${esc(d.n)}</h3><div class="small muted">${esc(SW.T[d.t])} · Age ${AGE[d.age]}</div><div style="margin:6px 0;font-size:13.5px">${cardText(d)}</div></div></div><div class="acts">`;
+ h+=`<button class="btn" data-mv="b:${k}" ${b.ok?"":"disabled"}>🏗 Build it<small>${b.ok?(b.chain?"Free thanks to your chain 🔗":payTxt(g,seat,b)):esc(b.why)}</small></button>`;
+ if(f)h+=`<button class="btn" data-mv="f:${k}">⚡ Build it free (Olympia)<small>Once per Age</small></button>`;
+ h+=`<button class="btn dk" data-mv="w:${k}" ${w.ok?"":"disabled"}>${ic("wo",20)} ${stg?"Wonder stage "+(P.st+1):"Wonder"}<small>${w.ok?payTxt(g,seat,w)+" · gives "+stgTxt(stg[1]):esc(w.why)}</small></button>`;
+ h+=`<button class="btn sec" data-mv="s:${k}" ${s.ok?"":"disabled"}>🪙 Sell it for 3 coins<small>${s.ok?"The card goes to the discard pile":esc(s.why)}</small></button></div>`;
+ sheet(h)}
+function stgTxt(e){const t=[];if(e.vp)t.push(e.vp+" points");if(e.sh)t.push(e.sh+" shield"+(e.sh>1?"s":""));if(e.coin)t.push(e.coin+" coins");if(e.p)t.push("a free resource each turn");if(e.sc)t.push("any science symbol");if(e.oly)t.push("one free build per Age");if(e.hal)t.push("a free card from the discard pile");if(e.sev)t.push("your 7th card each Age");if(e.tr)t.push("raw materials for 1 coin from both neighbours");if(e.cg)t.push("a copy of a neighbour's guild");return t.join(", ")}
+function cardText(d){const e=d.e,R=SW.RN,t=[];
+ if(e.p){t.push((e.nt?"Makes (just for you): ":"Makes: ")+e.p.map(o=>[...o].map(x=>R[x]).join(" or ")).join(" + ")+" each turn")}
+ if(e.vp)t.push(e.vp+" points");if(e.sh)t.push(e.sh+" shield"+(e.sh>1?"s":""));if(e.sc)t.push(e.sc==="*"?"Any one science symbol at the end":"Science: "+({c:"compass",g:"gear",t:"tablet"})[e.sc]);if(e.coin)t.push("Take "+e.coin+" coins now");
+ if(e.tr)t.push("Buy raw materials from your "+(e.tr==="L"?"left":"right")+" neighbour for 1 coin");if(e.tm)t.push("Buy glass, cloth and papyrus from both neighbours for 1 coin");
+ const cn={br:"brown",gr:"grey",ye:"yellow",bl:"blue",re:"red",gn:"green",pu:"purple"};
+ if(e.cw&&!e.vw)t.push("Take "+e.cw+" coin"+(e.cw>1?"s":"")+" for each "+cn[e.cnt]+" card in your city and your neighbours'");
+ if(e.vw)t.push(e.cnt==="wo"?"Take 3 coins per wonder stage now; 1 point each at the end":"Take "+e.cw+" coin"+(e.cw>1?"s":"")+" per "+cn[e.cnt]+" card you have now; "+e.vw+" point"+(e.vw>1?"s":"")+" each at the end");
+ if(e.gu){t.push(e.gu==="def"?"1 point per defeat token your neighbours have":e.gu==="wo"?"1 point per wonder stage you and your neighbours built":e.gu==="ship"?"1 point per brown, grey and purple card you have":e.gv+" point"+(e.gv>1?"s":"")+" per "+cn[e.gu]+" card your neighbours have")}
+ if(d.c)t.push("Cost: "+(/\$/.test(d.c)?d.c.slice(1)+" coin":SW.D&&costWords(d.c)));
+ if(d.f.length)t.push("🔗 Free if you built "+d.f.join(" or "));if(d.ch.length)t.push("➜ Makes "+d.ch.join(" and ")+" free later");
+ return t.map(x=>`<div>• ${esc(x)}</div>`).join("")}
+function costWords(c){const m={};c.split("").forEach(x=>m[x]=(m[x]||0)+1);return Object.keys(m).map(k=>m[k]+" "+SW.RN[k]).join(", ")}
+function citySheet(i){const g=G,P=g.P[i];sheet(`<h3>${esc(P.name)}${P.fc?" · Free City":""}</h3>${statH(g,i)}<div style="margin:8px 0">${boardH(g,i)}</div>${cityH(g,i)}${P.mil.length?`<div class="lbl">Conflict tokens</div><div class="war">${P.mil.map(x=>`<span class="tk ${x<0?"d":"v"+x}">${x>0?"+"+x:x}</span>`).join("")}</div>`:""}`)}
+function renderLog(g){const L=(g.log||[]).slice(0,renderLog.all?80:6);setH($("log"),L.map(l=>`<div>${esc(l)}</div>`).join("")||'<div>The cards are dealt…</div>')}
+$("logMore").onclick=()=>{renderLog.all=!renderLog.all;$("logMore").textContent=renderLog.all?"Less":"More";render()};
+/* ---------- action panel ---------- */
+function waitChips(g){const w=SW.waiting(g);return g.P.map((P,i)=>`<span class="chip ${w.includes(i)?"wait":"ok"}">${w.includes(i)?"⏳":"✓"} ${esc(P.name)}</span>`).join("")}
+function renderPanel(g,v,seat){netBanner(g);let h="";
+ if(g.ph==="over"){h=overHTML(g,v);if(setH($("panel"),h))wireOver();return}
+ const war=g.war&&g.turn===1&&g.ph==="pick"&&g.war.age===g.age-1?warH(g,v):"";
+ if(seat<0){const w=SW.waiting(g);const mine=v>=0&&g.pend[v]!=null&&g.ph==="pick";
+  h=`${war}<div class="panel"><h3>${g.ph==="hal"?"🏛 "+nmS(g,w[0])+" is searching the discard pile…":g.ph==="sev"?"🌿 "+nmS(g,w[0])+" plays their 7th card…":mine?"✓ Picked. Waiting for the others…":"⏳ Everyone is choosing…"}</h3>
+  <div class="row" style="margin-top:6px">${g.ph==="pick"?waitChips(g):""}</div>${mine?`<button class="btn sm sec" data-mv="u">↩ Change my pick</button>`:""}`;
+  const slow=g.P.map((P,i)=>i).filter(i=>w.includes(i)&&!g.P[SW.owner(g,i)].bot);if(MODE==="online"&&slow.length&&!slow.includes(v))h+=`<button class="btn sm sec" id="nudge">📲 Nudge</button>`;
+  h+=`<div id="tmr"></div></div>`;if(setH($("panel"),h)&&$("nudge"))$("nudge").onclick=()=>nudge(g.P[SW.owner(g,slow[0])].name);updTimer(g);return}
+ h=war+(HB?coachPanel(g,v,seat,HB):"");
+ const fcNote=seat!==v?`<div class="help">🏙 You're running the <b>Free City</b> this turn. Pick a card for it. It only sells a card when it can't build.</div>`:"";
+ h+=`<div class="panel"><h3>${g.ph==="hal"?"🏛 Halikarnassos: build a card from the discard pile, free":g.ph==="sev"?"🌿 Babylon: play your 7th card":seat!==v?"🏙 Pick for the Free City":"Your pick"}</h3>${fcNote}
+ <div class="help">${g.ph==="pick"?"Tap a card to build it, put it into your wonder, or sell it. Everyone picks at the same time.":""}</div>${g.ph==="pick"?`<div class="row">${waitChips(g)}</div>`:""}<div id="tmr"></div></div>`;
+ if(setH($("panel"),h)){$("panel").querySelectorAll('[data-act="cshow"]').forEach(b=>b.onclick=()=>{GLOW=HB?HB.id:"";render();const el=document.querySelector(".cglow");if(el)el.scrollIntoView({block:"center",behavior:"smooth"})});$("panel").querySelectorAll('[data-act="coff"]').forEach(b=>b.onclick=coachOff)}
+ updTimer(g)}
+function warH(g,v){if(v<0)return"";const P=g.P[v],a=g.war.age,tk=P.mil.slice(-2);const sh=g.war.sh;const l=SW.L(g,v),r=SW.R(g,v);
+ const res=q=>sh[v]>sh[q]?`beat <b>${nmS(g,q)}</b> (+${SW.MIL[a]})`:sh[v]<sh[q]?`lost to <b>${nmS(g,q)}</b> (−1)`:`tied <b>${nmS(g,q)}</b>`;
+ return `<div class="banner">⚔️ <b>Age ${AGE[a]} battles.</b> Your ${sh[v]} shields ${res(l)}${r!==l?" and "+res(r):""}.</div>`}
+function coachPanel(g,v,seat,hb){const P=g.P[seat];let what="";const k=hb.id.split(":")[1],nm=hb.card!=null?SW.D[hb.card].n:"";
+ if(hb.id==="h:x")what="Take nothing";else if(hb.kind==="h")what="Build "+nm+" from the discard pile";else if(hb.id[0]==="b")what="Build "+nm;else if(hb.id[0]==="f")what="Build "+nm+" free with Olympia";else if(hb.id[0]==="w")what="Use "+nm+" for wonder stage "+(P.st+1);else what="Sell "+nm+" for 3 coins";
+ return `<div class="cpanel"><div class="ch">🎓 Coach for ${nmS(g,v)}${seat!==v?" (Free City)":""}</div><div class="mv">👉 ${esc(what)}</div><ul>${hb.why.slice(0,4).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+ <div class="r2"><button class="btn sm" data-act="cshow">Show me</button><button class="btn sm sec" data-act="coff">I've got it from here</button></div></div>`}
+function coachOff(){const v=VIEW;if(v<0)return;const nm=G.P[v].name;
+ if(MODE==="online"){stEdit(g=>{g.P[v].coach=false;g.log.unshift(nm+" turned the Coach off.")})}else{G.P[v].coach=false;G.log.unshift(nm+" turned the Coach off.");saveLocal();render()}
+ tip("🎓 Coach is off for "+esc(nm)+" for the rest of the game")}
+/* ---------- game over ---------- */
+function saveWins(g){if(MODE==="tv"||g.winner==null)return;const mark="w7_done",done=LS.get(mark,[]),id=g.rs+"|"+g.moves;if(done.includes(id))return;
+ const all=LS.get("w7_wins",{});const k=g.P[g.winner].name.trim().toLowerCase();all[k]=(all[k]||0)+1;LS.set("w7_wins",all);LS.set(mark,done.concat([id]).slice(-60))}
+function overHTML(g,v){saveWins(g);const w=g.winner,me=v===w,sc=g.scores;
+ let h=`<div class="panel" style="text-align:center"><div style="font-size:44px">🏆</div><h3 style="font-size:26px">${me?"You win!":esc(g.P[w].name)+" wins!"}</h3><p class="small muted">${sc[w].tot} points${g.rank[1]!=null&&sc[g.rank[1]].tot===sc[w].tot?" · tie broken by coins":""}</p></div>`;
+ const rows=[["⚔️","mil"],[ic("$",16),"coin"],[ic("wo",16),"won"],[cardIc("bl",11),"civ"],[cardIc("ye",11),"com"],[cardIc("pu",11),"gu"],[cardIc("gn",11),"sci"]];
+ const cols=g.P.map((P,i)=>i);
+ if(S.recap){const all=LS.get("w7_wins",{});
+  h+=`<div class="card" style="overflow-x:auto"><h3>📜 Score pad</h3><table class="sc"><tr><th></th>${cols.map(i=>`<th class="${i===w?"win":""}">${esc(g.P[i].name)}${g.P[i].fc?" 🏙":""}</th>`).join("")}</tr>
+  ${rows.map(([lab,k])=>`<tr><td>${lab}</td>${cols.map(i=>`<td>${sc[i][k]}</td>`).join("")}</tr>`).join("")}<tr class="tot"><td>Σ</td>${cols.map(i=>`<td>${sc[i].tot}</td>`).join("")}</tr></table>
+  ${cols.some(i=>sc[i].copy)?`<p class="small muted">${cols.filter(i=>sc[i].copy).map(i=>esc(g.P[i].name)+" copied the "+esc(sc[i].copy)).join(". ")}.</p>`:""}
+  ${MODE!=="tv"?`<p class="small muted">All-time wins on this device: ${cols.filter(i=>!g.P[i].fc).map(i=>esc(g.P[i].name)+" "+(all[g.P[i].name.trim().toLowerCase()]||0)).join(" · ")}</p>`:""}</div>`}
+ if(MODE==="local")h+=`<button class="btn" id="again">🔄 Play again</button>`;else if((MODE==="online"||MODE==="tv")&&NET.isHost)h+=`<button class="btn" id="again">🔄 Play again (same seats)</button>`;
+ h+=`<button class="btn sec" id="toMenu">Main menu</button>`;return h}
+function wireOver(){if($("again"))$("again").onclick=()=>{if(MODE==="local"){G=SW.newGame({players:G.P.filter(P=>!P.fc).map(P=>({name:P.name,bot:P.bot,coach:P.coach})),opts:G.o,seed:(Math.random()*2**31)|0});lastHuman=-1;PREV=null;saveLocal();render()}else netRematch()};$("toMenu").onclick=leaveGame}
+/* ---------- timer ---------- */
+function timerOn(){return MODE==="online"||MODE==="tv"?(NET.cfg&&NET.cfg.timer>0):S.timer}
+function timerLen(){return MODE==="online"||MODE==="tv"?NET.cfg.timer:S.timerSec}
+function deadline(){return (MODE==="online"||MODE==="tv"?NET.ts:decStart||Date.now())+timerLen()*1000}
+function updTimer(g){const e=$("tmr");if(!e)return;const humWait=SW.waiting(g).some(i=>!isBotSeat(g,i));if(!timerOn()||!humWait||g.ph==="over"){e.innerHTML="";return}const left=deadline()-Date.now();const pct=Math.max(0,Math.min(100,left/(timerLen()*1000)*100));
+ e.innerHTML=`<div class="timer"><i style="width:${pct}%"></i></div><div class="small muted">⏱ ${fmtT(Math.max(0,left))} left</div>`}
+/* ---------- moves ---------- */
+function choose(id){const v=VIEW;
+ if(id==="u"){if(MODE==="online"){stEdit(g=>{if(g.ph!=="pick"||g.pend[NET.me]==null)return false;delete g.pend[NET.me]})}else{delete G.pend[v];render()}return}
+ const seat=actSeat(G,v);if(seat<0)return;
+ if(MODE==="online"){if(NET.pending)return;NET.pending=true;$("panel").style.opacity=".55";netMove(id,seat,NET.me).finally(()=>{NET.pending=false;$("panel").style.opacity=""});return}
+ if(MODE==="tv")return;if(!SW.act(G,seat,id)){SFX.bad();return}SFX.pick();afterMove(v)}
+function afterMove(v){if(MODE==="local"){lastHuman=v;const nh=nextHuman(G);if(nh>=0&&nh!==v&&humans().length>1)lastHuman=-1;saveLocal()}render()}
+$("coverGo").onclick=()=>{lastHuman=nextHuman(G);coverFor=-1;$("cover").classList.add("hidden");render()};
+function schedule(g){clearTimeout(botT);clearTimeout(timerT);if(g.ph==="over")return;
+ if(MODE==="local"){const b=SW.waiting(g).find(i=>isBotSeat(g,i));
+  if(b!=null){botT=setTimeout(()=>{if(G!==g)return;if(!SW.waiting(G).includes(b))return;SW.act(G,b,botMove(G,b));saveLocal();render()},FAST?5:(g.ph==="pick"?250+Math.random()*250:900));return}
+  if(S.timer){const ms=deadline()-Date.now();const hw=SW.waiting(g).filter(i=>!isBotSeat(g,i));if(!hw.length)return;
+   if(ms<=0){timerT=setTimeout(()=>{if(G!==g)return;hw.forEach(i=>{if(SW.waiting(G).includes(i))SW.act(G,i,botMove(G,i))});tip("⏱ Time's up: the computer picked");lastHuman=-1;saveLocal();render()},50)}
+   else timerT=setTimeout(()=>{updTimer(G);schedule(G)},Math.min(ms,1000))}return}
+ if(MODE==="online"||MODE==="tv")netSchedule(g)}
+/* ---------- sounds ---------- */
+function sounds(a,b){FRESH=false;if(!a||!b||a.moves===b.moves)return;try{
+ if(b.ph==="over"&&a.ph!=="over"){SFX.win();return}
+ if(b.age!==a.age){SFX.war();FRESH=true;return}
+ if(b.turn!==a.turn){SFX.reveal();FRESH=true;return}}catch(e){}}
+function netBanner(g){if(MODE!=="online"&&MODE!=="tv"){setH($("gBanner"),"");return}let h="";
+ if(MODE==="online"&&NET.me<0&&g.ph!=="over"){const free=g.P.map((P,i)=>({P,i})).filter(x=>!x.P.bot||x.P.bot===2).filter(x=>!isHere(x.P.id));
+  h+=`<div class="banner">👀 You're watching this game.${free.length?" If you're one of these players on a different phone or browser, tap your name to take your seat back:":""}<div class="row" style="margin-top:6px">${free.map(x=>`<button class="btn sm" data-claim="${x.i}">I'm ${esc(x.P.name)}</button>`).join("")}</div></div>`}
+ if(MODE==="online"&&NET.me>=0&&g.P[NET.me].bot===2)h+=`<div class="banner">🤖 The computer is playing your seat. <button class="btn sm" data-back="1">I'm back — let me play</button></div>`;
+if(!setH($("gBanner"),h))return;
+ $("gBanner").querySelectorAll("[data-claim]").forEach(b=>b.onclick=()=>claimSeat(+b.dataset.claim));
+ $("gBanner").querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>setAuto(NET.me,0))}
+async function stEdit(fn){const r=ref("g/"+NET.gid+"/st");return txn(r,cur=>{if(!cur)return;const g=JSON.parse(cur.s);if(fn(g)===false)return;return{v:cur.v+1,ts:cur.ts,s:JSON.stringify(g)}})}
+function claimSeat(i){const n=G.P[i].name;sheet(`<h3>Take ${esc(n)}'s seat?</h3><p>Only do this if you are ${esc(n)} on a new phone or browser. Your hand and city will show here.</p><button class="btn" id="xClaim">Yes, I'm ${esc(n)}</button>`);$("xClaim").onclick=()=>{$("sheet").classList.add("hidden");doClaim(i,n)}}
+async function doClaim(i,n){const old=G.P[i].id;await stEdit(g=>{const P=g.P[i];if(!P||(P.bot&&P.bot!==2))return false;P.id=NET.uid;if(P.bot===2)P.bot=0});
+ if(old&&NET.cfg&&NET.cfg.host===old){await ref("g/"+NET.gid+"/cfg/host").set(NET.uid);ref("lobby/"+NET.gid+"/host").set(NET.uid)}if(old)ref("g/"+NET.gid+"/seats/"+old).remove();await ref("g/"+NET.gid+"/seats/"+NET.uid).set({name:n,t:Date.now()});tip("Welcome back, "+esc(n)+"!")}
+async function setAuto(i,on){await stEdit(g=>{const P=g.P[i];if(!P||(P.bot&&P.bot!==2))return false;P.bot=on?2:0})}
+
+/* ================= ONLINE ================= */
+const FBV="10.12.2",FBJS=["app","auth","database"].map(x=>`https://www.gstatic.com/firebasejs/${FBV}/firebase-${x}-compat.js`);
+const CFG={apiKey:"AIzaSyDnpQSau4WYf-v8MO2MwZxY0MtEkaqe0-s",authDomain:"nb-game-night.firebaseapp.com",databaseURL:"https://nb-game-night-default-rtdb.firebaseio.com",projectId:"nb-game-night",storageBucket:"nb-game-night.firebasestorage.app",messagingSenderId:"945812072823",appId:"1:945812072823:web:cbd8adb267291cbc9a9972"};
+function loadS(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error("load"));document.head.appendChild(s)})}
+let fbP=null;
+function fb(){if(!fbP)fbP=(async()=>{const mock=QS.get("fbmock");if(mock)await loadS(mock);else for(const s of FBJS)await loadS(s);
+ const fz=window.firebase;if(!fz.apps.length)fz.initializeApp(CFG);const auth=fz.auth();if(!auth.currentUser)await auth.signInAnonymously();NET.uid=auth.currentUser.uid;NET.db=fz.database();return NET.db})().catch(e=>{fbP=null;throw e});return fbP}
+const ref=p=>NET.db.ref("online/w7/"+p);
+function gidNew(){const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<6;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
+function gameURL(gid){return location.origin+location.pathname+"?g="+gid+(QS.get("fbmock")?"&fbmock="+encodeURIComponent(QS.get("fbmock")):"")}
+async function txn(r,fn){if(r.transaction){const res=await r.transaction(fn);return res&&res.committed}return false}
+const SIDEN={A:"Side A",B:"Side B",mix:"Mixed sides"};
+function myName(){return ($("myName").value||LS.get("w7_name","")).trim()}
+/* lobby */
+let lobOff=null;
+async function openLobby(){show("lobby");$("myName").value=LS.get("w7_name","");$("gMax").innerHTML=[2,3,4,5,6,7].map(n=>`<option ${n===4?"selected":""}>${n}</option>`).join("");
+ $("gLvl").value=String(LS.get("w7_lvl",1));$("gSide").value=LS.get("w7_side","A");
+ $("nameCard").classList.toggle("hidden",NET.tv);$("lobSub").textContent=NET.tv?"This TV hosts the table — players join from their phones":"Create a game and share the link";
+ try{await fb()}catch(e){$("lobList").innerHTML=`<p class="muted">Online play needs the Game Night website (it can't connect from here). <a style="color:var(--gold)" href="https://amartin1983.github.io/7wonders/">Open it there ›</a></p>`;return}
+ const L=ref("lobby");const cb=s=>drawLobby(s.val()||{});L.on("value",cb);lobOff=()=>L.off("value",cb)}
+function drawLobby(all){const now=Date.now();const list=Object.keys(all).map(k=>Object.assign({id:k},all[k])).filter(x=>x.status!=="over"&&now-(x.last||x.created||0)<(x.status==="playing"?14:2)*864e5).sort((a,b)=>b.created-a.created);
+ $("lobList").innerHTML=list.map(x=>{const mine=x.host===NET.uid;const seated=x.who&&x.who[NET.uid];return `<div class="lob"><div class="grow"><b>${esc(x.name)}</b><div class="small muted">${esc(x.hostName||"")} · ${x.n||0}/${x.max} seats · ${SIDEN[x.sides]||"Side A"} · ${x.status==="playing"?"in progress":"waiting"}</div></div>
+  <button class="btn sm" data-j="${x.id}">${seated||mine?"Open":NET.tv?"Show":x.status==="open"?"Join":"Watch / rejoin"}</button>${mine?`<button class="btn sm sec" data-del="${x.id}">✕</button>`:""}</div>`}).join("")||'<p class="muted">No games yet — create one!</p>';
+ $("lobList").querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{saveName();goRoom(b.dataset.j)});
+ $("lobList").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{ref("lobby/"+b.dataset.del).remove();ref("g/"+b.dataset.del).remove()})}
+function saveName(){const n=myName();if(n)LS.set("w7_name",n)}
+$("mOnline").onclick=()=>{NET.tv=false;document.body.classList.remove("tv");openLobby()};
+$("mTV").onclick=()=>{NET.tv=true;document.body.classList.add("tv");openLobby()};
+$("backMenu2").onclick=()=>{if(lobOff)lobOff();show("menu")};
+$("gCreate").onclick=async()=>{const nm=myName();if(!nm&&!NET.tv){tip("Type your name first");$("myName").focus();return}saveName();
+ await fb();const gid=gidNew(),max=+$("gMax").value,lvl=+$("gLvl").value,sides=$("gSide").value;LS.set("w7_lvl",lvl);LS.set("w7_side",sides);
+ const cfg={name:$("gName").value.trim()||(NET.tv?"TV game":nm+"'s game"),host:NET.uid,max,lvl,sides,bots:$("gBots").checked?1:0,timer:+$("gTimer").value,created:Date.now(),tv:NET.tv?1:0};
+ await ref("g/"+gid+"/cfg").set(cfg);
+ if(!NET.tv)await ref("g/"+gid+"/seats/"+NET.uid).set({name:nm,t:Date.now()});
+ await ref("lobby/"+gid).set({name:cfg.name,host:NET.uid,hostName:NET.tv?"📺 TV":nm,created:cfg.created,status:"open",max,sides,n:NET.tv?0:1,who:NET.tv?{}:{[NET.uid]:1}});
+ goRoom(gid)};
+/* room + game sync */
+let offs=[];
+async function goRoom(gid){if(lobOff){lobOff();lobOff=null}await fb();netStop();NET.on=true;NET.gid=gid;NET.seats={};NET.cfg=null;NET.v=0;NET.me=-1;NET.here={};
+ history.replaceState(null,"","?g="+gid+(NET.tv?"&tv=1":"")+(QS.get("fbmock")?"&fbmock="+encodeURIComponent(QS.get("fbmock")):"")+(FAST?"&fast=1":""));
+ const on=(p,cb)=>{const r=ref("g/"+gid+"/"+p);r.on("value",cb);offs.push(()=>r.off("value",cb))};
+ on("cfg",s=>{NET.cfg=s.val();if(!NET.cfg){tip("That game was deleted.");leaveGame();return}NET.isHost=NET.cfg.host===NET.uid;if(G)render();else drawRoom()});
+ on("seats",s=>{NET.seats=s.val()||{};drawRoom()});
+ on("here",s=>{NET.here=s.val()||{};if(G)render();else drawRoom()});
+ on("st",s=>{const v=s.val();if(!v){if(G){G=null}show("room");drawRoom();return}onState(v)});
+ if(!NET.tv){const hr=ref("g/"+gid+"/here/"+NET.uid);hr.set(Date.now());try{hr.onDisconnect().remove()}catch(e){}NET.hb=setInterval(()=>hr.set(Date.now()),25000)}
+ show("room");drawRoom()}
+function netStop(){offs.forEach(f=>f());offs=[];clearInterval(NET.hb);if(NET.on&&NET.gid&&NET.uid&&!NET.tv){try{ref("g/"+NET.gid+"/here/"+NET.uid).remove()}catch(e){}}NET.on=false}
+function seatList(){return Object.keys(NET.seats).map(u=>Object.assign({uid:u},NET.seats[u])).sort((a,b)=>a.t-b.t)}
+function drawRoom(){if(!NET.cfg||G)return;const c=NET.cfg,ss=seatList(),seated=!!NET.seats[NET.uid],url=gameURL(NET.gid);
+ $("rmName").textContent=c.name;$("rmInfo").textContent=(SIDEN[c.sides]||"Side A")+(c.timer?" · ⏱ "+fmtT(c.timer*1000):"");
+ $("rmLink").textContent=url;drawQR($("rmQR"),url);
+ $("rmJoin").classList.toggle("hidden",seated||NET.tv||ss.length>=c.max);$("rmMyName").value=LS.get("w7_name","");
+ const bots=c.botN||0;
+ $("rmSeats").innerHTML=ss.map(s=>`<div class="seat"><span class="dot${isHere(s.uid)?"":" off"}"></span><b class="grow">${esc(s.name)}</b>${s.uid===c.host?"<span class='small muted'>host</span>":""}${s.coach?"<span class='cbadge'>🎓 Coach</span>":""}${s.uid===NET.uid?"<span class='small'>(you)</span>":""}${NET.isHost&&s.uid!==NET.uid?`<button class="btn sm sec" data-kick="${s.uid}">✕</button>`:""}</div>`).join("")+
+  Array.from({length:bots},(_,i)=>`<div class="seat">🤖 <b class="grow">${BOTN[i]} (computer)</b></div>`).join("");
+ const total=ss.length+bots;$("rmCount").textContent=total+"/"+c.max;
+ $("rmHostRow").classList.toggle("hidden",!NET.isHost);$("rmAddBot").disabled=total>=c.max;$("rmDelBot").disabled=!bots;
+ $("rmStart").classList.toggle("hidden",!NET.isHost);$("rmStart").disabled=(c.bots?Math.max(total,c.max):total)<2;
+ $("rmStart").textContent=c.bots&&total<c.max?`Start (fill ${c.max-total} with computers)`:"Start game";
+ $("rmSeats").querySelectorAll("[data-kick]").forEach(b=>b.onclick=async()=>{await ref("g/"+NET.gid+"/seats/"+b.dataset.kick).remove();ref("lobby/"+NET.gid+"/who/"+b.dataset.kick).remove();ref("lobby/"+NET.gid+"/n").set(Math.max(0,seatList().length-1))});
+ if(seated&&!NET.tv){const on=!!NET.seats[NET.uid].coach;$("rmSeats").insertAdjacentHTML("beforeend",`<div class="seat" style="flex-wrap:wrap"><button class="btn sm ${on?"":"sec"}" id="rmCoach">${on?"🎓 Coach on":"🎓 First time? Coach me"}</button><span class="small muted grow">Best move + why, each turn. Only before the game starts.</span>${on?`<p class="cwarn" style="width:100%">⚠️ Everyone will be told: a 🎓 badge shows next to your name for the whole game. If you turn it off mid-game, it stays off.</p>`:""}</div>`);
+  $("rmCoach").onclick=()=>ref("g/"+NET.gid+"/seats/"+NET.uid+"/coach").set(!on)}
+ $("rmWait").textContent=NET.isHost?"Start whenever you're ready.":"Waiting for the host to start…"}
+$("rmAddBot").onclick=()=>ref("g/"+NET.gid+"/cfg/botN").set((NET.cfg.botN||0)+1);
+$("rmDelBot").onclick=()=>ref("g/"+NET.gid+"/cfg/botN").set(Math.max(0,(NET.cfg.botN||0)-1));
+$("rmJoinBtn").onclick=async()=>{const n=$("rmMyName").value.trim();if(!n){tip("Type your name");return}LS.set("w7_name",n);
+ if(seatList().length+(NET.cfg.botN||0)>=NET.cfg.max){tip("The game is full");return}
+ await ref("g/"+NET.gid+"/seats/"+NET.uid).set({name:n,t:Date.now()});await ref("lobby/"+NET.gid+"/who/"+NET.uid).set(1);await ref("lobby/"+NET.gid+"/n").set(seatList().length+1)};
+$("rmLeave").onclick=async()=>{if(NET.seats[NET.uid]&&!G){await ref("g/"+NET.gid+"/seats/"+NET.uid).remove();ref("lobby/"+NET.gid+"/who/"+NET.uid).remove();ref("lobby/"+NET.gid+"/n").set(Math.max(0,seatList().length-1))}leaveGame()};
+$("rmShare").onclick=()=>shareLink("Join my 7 Wonders game! 🏛");$("rmCopy").onclick=()=>{try{navigator.clipboard.writeText(gameURL(NET.gid));tip("Link copied")}catch(e){}};
+function shareLink(text){const url=gameURL(NET.gid);if(navigator.share)navigator.share({title:"7 Wonders",text,url}).catch(()=>{});else{try{navigator.clipboard.writeText(text+" "+url);tip("Link copied")}catch(e){}}}
+function nudge(name){shareLink("🏛 "+name+", it's your turn in 7 Wonders!")}
+let qrLib=null;async function drawQR(el,url){if(el.dataset.u===url)return;el.dataset.u=url;try{if(!window.qrcode){if(!qrLib)qrLib=loadS("https://unpkg.com/qrcode-generator@1.4.4/qrcode.js");await qrLib}const q=qrcode(0,"M");q.addData(url);q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){el.innerHTML='<p class="small" style="color:#333">QR unavailable</p>'}}
+$("rmStart").onclick=async()=>{const c=NET.cfg,ss=seatList();let bots=c.botN||0;if(c.bots)bots=Math.max(bots,c.max-ss.length);if(ss.length+bots<2){tip("Need at least 2 players");return}
+ const players=ss.map(s=>({name:s.name,id:s.uid,bot:0,coach:!!s.coach})).concat(Array.from({length:bots},(_,i)=>({name:BOTN[i],bot:c.lvl||1})));
+ for(let i=players.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[players[i],players[j]]=[players[j],players[i]]}
+ const g=SW.newGame({players,opts:{sides:c.sides||"A"},seed:(Math.random()*2**31)|0});
+ await ref("g/"+NET.gid+"/st").set({v:1,ts:Date.now(),s:JSON.stringify(g)});await ref("lobby/"+NET.gid+"/status").set("playing")};
+async function netRematch(){const g0=G;const players=g0.P.filter(P=>!P.fc).map(P=>({name:P.name,id:P.id,bot:P.bot===2?0:P.bot}));const g=SW.newGame({players,opts:g0.o,seed:(Math.random()*2**31)|0});
+ await ref("g/"+NET.gid+"/st").set({v:(NET.v||0)+1,ts:Date.now(),s:JSON.stringify(g)});await ref("lobby/"+NET.gid+"/status").set("playing")}
+let prevWho=-2,flashT=null;
+function onState(v){if(v.v<NET.v&&v.v!==1)return;const first=!G;NET.v=v.v;NET.ts=v.ts||Date.now();
+ try{G=JSON.parse(v.s)}catch(e){return}
+ MODE=NET.tv?"tv":"online";NET.me=G.P.findIndex(P=>P.id===NET.uid);
+ if($("game").classList.contains("hidden"))show("game");
+ const mine=MODE==="online"&&NET.me>=0&&actSeat(G,NET.me)>=0;
+ if(mine&&prevWho!==1&&!first)yourTurn();
+ if(!mine)stopFlash();
+ prevWho=mine?1:0;
+ if(G.ph==="over")ref("lobby/"+NET.gid+"/status").set("over");
+ if(NET.isHost&&v.v%10===0)ref("lobby/"+NET.gid+"/last").set(Date.now());
+ $("tvQR").innerHTML=NET.tv?`<div class="card" style="text-align:center"><div class="small muted">Join from your phone</div><div class="qr" id="tvq"></div></div>`:"";if(NET.tv)drawQR($("tvq"),gameURL(NET.gid));
+ render()}
+function yourTurn(){SFX.turn();try{navigator.vibrate&&navigator.vibrate([120,80,120])}catch(e){}
+ stopFlash();let on=false;flashT=setInterval(()=>{document.title=(on=!on)?"🔔 Your turn!":"7 Wonders"},1000)}
+function stopFlash(){clearInterval(flashT);flashT=null;document.title="7 Wonders"}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){if(flashT)setTimeout(stopFlash,4000);if(G&&(MODE==="online"||MODE==="tv"))render()}});
+async function netMove(id,seat,who){const r=ref("g/"+NET.gid+"/st");let ok=false;
+ const done=await txn(r,cur=>{if(!cur)return;const g=JSON.parse(cur.s);if(SW.owner(g,seat)!==who)return;const k0=g.age+"|"+g.turn+"|"+g.ph;if(!SW.act(g,seat,id))return;ok=true;const k1=g.age+"|"+g.turn+"|"+g.ph;return{v:cur.v+1,ts:k0===k1?(cur.ts||Date.now()):Date.now(),s:JSON.stringify(g)}});
+ if(!done&&who===NET.me)tip("That pick didn't go through. Try again.");
+ if(done&&who===NET.me)SFX.pick()}
+let netTimer=null;
+function netSchedule(g){clearTimeout(netTimer);const w=SW.waiting(g);if(!w.length)return;const v=NET.v;
+ const vis=document.visibilityState!=="hidden";const quick=(NET.isHost?350:1500)+Math.random()*400;
+ const b=w.find(i=>isBotSeat(g,i));
+ if(b!=null&&(NET.isHost||!vis||true)){const delay=FAST?20:(NET.isHost?(vis?quick:4000):9000+Math.random()*4000);netTimer=setTimeout(()=>{if(NET.v!==v||!G)return;netMove(botMove(G,b),b,SW.owner(G,b))},delay);return}
+ if(NET.cfg.timer>0){const ms=deadline()-Date.now();const h=w.filter(i=>!isBotSeat(g,i));
+  if(ms<=0&&h.length){const i=h.includes(actSeat(g,NET.me))?actSeat(g,NET.me):h[0];netTimer=setTimeout(()=>{if(NET.v!==v||!G)return;netMove(botMove(G,i),i,SW.owner(G,i))},SW.owner(g,i)===NET.me?0:(NET.isHost?quick+800:10000));return}
+  netTimer=setTimeout(()=>render(),Math.min(Math.max(ms,200),1000))}}
+/* ---------- boot ---------- */
+if(QS.get("g")){NET.tv=QS.has("tv");if(NET.tv)document.body.classList.add("tv");goRoom(QS.get("g").toUpperCase()).catch(()=>{tip("Couldn't connect");show("menu")})}
+else if(QS.has("tv")){NET.tv=true;document.body.classList.add("tv");openLobby()}
+window.__w7={get G(){return G},SW,choose,get NET(){return NET},get MODE(){return MODE}};
+
+</script>
+</body></html>
