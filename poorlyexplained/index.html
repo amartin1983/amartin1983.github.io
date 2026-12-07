@@ -41,6 +41,7 @@ h2{font:400 30px/1.05 var(--display);margin:10px 0 6px;text-align:center}
 .toggles{display:flex;flex-wrap:wrap;gap:8px}
 .tg{border:2px solid rgba(255,255,255,.16);background:rgba(0,0,0,.22);color:var(--muted);border-radius:999px;padding:8px 12px;font:800 14px/1 var(--body);cursor:pointer;flex:none}
 .tg small{opacity:.7;margin-left:4px}
+body:has([data-act=fs]) .gnfs-float{display:none!important}
 .tg.on{border-color:var(--gold);background:rgba(255,210,63,.18);color:var(--cream)}
 .swtch{display:flex;align-items:center;justify-content:space-between;font-weight:800;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.08)}
 input[type=text]{width:100%;padding:11px 12px;border-radius:12px;border:2px solid rgba(255,255,255,.16);background:rgba(0,0,0,.28);color:var(--cream);font:700 16px var(--body);outline:none}
@@ -154,12 +155,13 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:24px}foote
 {
 /* ================= CARDS / SETTINGS ================= */
 const CATS=PE_CATS,CK=Object.keys(CATS);
-const CARDS=PE_CARDS.map((r,i)=>({id:i,c:r[0],e:r[1],q:r[2],a:r[3],h:r[4]}));
+const CARDS=PE_CARDS.map((r,i)=>({id:i,c:r[0],d:r[1],q:r[2],a:r[3],h:r[4]}));
 const COLORS=["#ff6b5e","#3fb6c9","#ffd23f","#b79cff","#5fd68a","#ff8fd1","#ff9f43","#8fd3ff","#c7f464","#e8e8e8","#d69cff","#ffcc80"];
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const defCats={custom:true};for(const k of CK)defCats[k]=true;
-const DEF={names:"",rounds:2,timer:45,cats:defCats,easy:false,kids:false,voice:true,sound:true,onlyMine:false};
-let S=Object.assign({},DEF,store.get("pe_settings",{}));S.cats=Object.assign({},defCats,S.cats||{});
+const DEF={names:"",rounds:2,timer:45,cats:defCats,diff:{1:true,2:true,3:true},kids:false,voice:true,sound:true,onlyMine:false};
+let S=Object.assign({},DEF,store.get("pe_settings",{}));S.cats=Object.assign({},defCats,S.cats||{});if(!S.diff){S.diff=S.easy?{1:true,2:false,3:false}:{1:true,2:true,3:true}}delete S.easy;
+const DIFF=[[1,"🟢","Easy"],[2,"🟡","Normal"],[3,"🔴","Hard"]];const okD=c=>S.diff[c.d];
 let CUSTOM=store.get("pe_custom",[]);if(!Array.isArray(CUSTOM))CUSTOM=[];
 const save=()=>store.set("pe_settings",S);
 
@@ -212,7 +214,7 @@ function letters(a){return String(a).split(/(\s+)/).map(w=>{const f=w.search(/[A
 /* ================= GAME ================= */
 let seenK="",screen="menu",G=null,err="",homeArmed=0,customOpen=false,timerIv=null,holding=false;
 const saveGame=()=>{if(G&&G.phase!=="over")store.set("pe_game",G);else store.del("pe_game")};
-function pool(){let p=[];if(!S.onlyMine)p=CARDS.filter(c=>S.cats[c.c]&&(!S.easy||c.e));
+function pool(){let p=[];if(!S.onlyMine)p=CARDS.filter(c=>S.cats[c.c]&&okD(c));
   if((S.cats.custom||S.onlyMine)&&CUSTOM.length)p=p.concat(CUSTOM.map((c,i)=>({id:"c"+i,c:"custom",e:1,q:c.q,a:c.a,h:c.h||"Our family"})));return p}
 function buildDeck(n){const by={};for(const q of shuffle(pool()))(by[q.c]=by[q.c]||[]).push(q);const keys=shuffle(Object.keys(by)),out=[];let k=0;
   while(out.length<n&&keys.some(c=>by[c].length)){const c=keys[k++%keys.length];if(by[c].length)out.push(by[c].shift())}return out}
@@ -225,7 +227,7 @@ function newGame(){const n=names(S.names).map(x=>x.slice(0,16));
   const seen=new Set();for(const x of n){if(seen.has(x.toLowerCase())){err=`Two players are named "${x}". Use different names.`;render();return false}seen.add(x.toLowerCase())}
   const order=[];const start=Math.floor(Math.random()*n.length);for(let r=0;r<(+S.rounds||2);r++)for(let k=0;k<n.length;k++)order.push((start+k)%n.length);
   const deck=buildDeck(order.length+10);
-  if(deck.length<order.length){err=`Only ${deck.length} cards available for ${order.length} turns. Turn on more categories${S.easy?" or turn off Easier cards":""}.`;render();return false}
+  if(deck.length<order.length){err=`Only ${deck.length} cards available for ${order.length} turns. Turn on more categories${S.diff[1]&&S.diff[2]&&S.diff[3]?"":" or more levels"}.`;render();return false}
   err="";G={players:n.map((name,i)=>({name,color:COLORS[i%COLORS.length],score:0})),order,deck,turn:-1,phase:"ready",hist:[],
     stats:n.map(()=>({right:0,wrong:0,fast:null,read:0,readGot:0,clean:0}))};
   screen="game";wake();nextCard();return true}
@@ -260,7 +262,7 @@ const SITE=/github\.io$/.test(location.hostname);
 const opt=(key,val,label,small,cur)=>`<button class="opt ${String(cur)===String(val)?"on":""}" data-act="set" data-k="${key}" data-v="${val}">${label}${small?`<small>${small}</small>`:""}</button>`;
 const sw=(k,label,sub)=>`<div class="swtch"><span>${label}${sub?`<br><span class="small">${sub}</span>`:""}</span><button class="tg ${S[k]?"on":""}" data-act="tog" data-k="${k}">${S[k]?"On":"Off"}</button></div>`;
 function vMenu(){const resume=store.get("pe_game",null),p=pool().length;
-  const toggles=CK.map(k=>`<button class="tg ${S.cats[k]?"on":""}" data-act="cat" data-k="${k}">${CATS[k].emo} ${esc(CATS[k].name)}<small>${CARDS.filter(c=>c.c===k&&(!S.easy||c.e)).length}</small></button>`).join("")+
+  const toggles=CK.map(k=>`<button class="tg ${S.cats[k]?"on":""}" data-act="cat" data-k="${k}">${CATS[k].emo} ${esc(CATS[k].name)}<small>${CARDS.filter(c=>c.c===k&&okD(c)).length}</small></button>`).join("")+
     `<button class="tg ${S.cats.custom?"on":""}" data-act="cat" data-k="custom">✏️ Our cards<small>${CUSTOM.length}</small></button>`;
   const list=CUSTOM.map((c,i)=>`<li><span><i>${esc(c.q)}</i> → <b style="color:var(--gold)">${esc(c.a)}</b></span><button data-act="delq" data-i="${i}">✕</button></li>`).join("");
   return`${SITE?`<a href="../" style="position:relative;margin:2px 0 -6px;display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(0,0,0,.28);border:2px solid rgba(255,255,255,.22);color:inherit;font:800 14px/1 system-ui,sans-serif;text-decoration:none">🏠 Game Night</a>`:""}
@@ -268,7 +270,7 @@ function vMenu(){const resume=store.get("pe_game",null),p=pool().length;
   <p class="sub">"A green guy wants everyone out of his swamp." Who's the fastest to yell <b style="color:var(--gold)">Shrek</b>?</p>
   ${resume&&resume.players?`<button class="btn" style="background:var(--teal);box-shadow:0 5px 0 #1f7c8c" data-act="resume">▶ Resume game (card ${resume.turn+1} of ${resume.order.length})</button>`:""}
   <div class="panel"><h3>Players</h3><label class="f">Names, separated by commas (2–12)</label><input type="text" data-set="names" value="${esc(S.names)}" placeholder="Angel, Ignacio, Mom, Dad"></div>
-  <div class="panel"><h3>Cards <span class="small">· ${p} on</span></h3><div class="toggles">${toggles}</div>
+  <div class="panel"><h3>Cards <span class="small">· ${p} on</span></h3><h3 style="margin-top:4px;font-size:15px">Difficulty</h3><div class="toggles" style="margin-bottom:12px">${DIFF.map(([d,e,n])=>`<button class="tg ${S.diff[d]?"on":""}" data-act="diff" data-k="${d}">${e} ${n}<small>${CARDS.filter(c=>c.d===d&&S.cats[c.c]).length}</small></button>`).join("")}</div><h3 style="font-size:15px">Categories</h3><div class="toggles">${toggles}</div>
     <details id="cdet" style="margin-top:12px" ${customOpen?"open":""}><summary>✏️ Write your own cards</summary>
       <div class="addq"><input type="text" id="cq" placeholder="Poorly explained clue (e.g. Dad falls asleep during every movie)" maxlength="160"><input type="text" id="ca" placeholder="Answer (e.g. Movie night at our house)" maxlength="60"><button data-act="addq">Add card</button></div>
       ${CUSTOM.length?`<ul class="clist">${list}</ul><div class="swtch"><span>Only use our cards</span><button class="tg ${S.onlyMine?"on":""}" data-act="tog" data-k="onlyMine">${S.onlyMine?"On":"Off"}</button></div>`:`<p class="small">Saved on this device. Inside jokes welcome.</p>`}
@@ -276,7 +278,6 @@ function vMenu(){const resume=store.get("pe_game",null),p=pool().length;
   <div class="panel"><h3>Game length</h3><div class="seg">${[1,2,3].map(n=>opt("rounds",n,`${n} each`,n===1?"Quick":n===2?"Classic":"Long",S.rounds)).join("")}</div><p class="small" style="margin:8px 0 0">How many cards each player reads.</p>
     <h3 style="margin-top:14px">Time per card</h3><div class="seg">${[0,30,45,60].map(n=>opt("timer",n,n?n+"s":"Off","",S.timer)).join("")}</div></div>
   <div class="panel"><h3>Options</h3>
-    ${sw("easy","🧒 Easier cards","Family pack: cartoons, fairy tales and big hits.")}
     ${sw("kids","🔤 Multiple choice","Shows 4 possible answers under every clue.")}
     ${sw("voice","📣 Read clues out loud","The device reads each clue in a voice.")}
     ${sw("sound","🔊 Sound effects","Plays even on silent/vibrate. Turn your volume up.")}</div>
@@ -296,7 +297,7 @@ function vRules(){return`<div class="top"><button class="homeb" data-act="home">
 
 function topBar(){return`<div class="top"><button class="homeb ${homeArmed>Date.now()?"armed":""}" data-act="quit">${homeArmed>Date.now()?"Tap again to quit":"✕"}</button><button class="homeb" data-act="fs" title="Full screen">⛶</button>
   <div class="scores">${G.players.map((p,i)=>`<div class="sc ${i===G.reader?"rd":""}"><i class="dot" style="--c:${p.color}"></i><span>${i===G.reader?"📖 ":""}${esc(p.name)}</span><b class="${G.phase==="reveal"&&G.res&&(G.res.who===i||(G.res.who!=null&&i===G.reader))?"bump":""}">${p.score}</b></div>`).join("")}</div></div>`}
-function head(){const c=CATS[G.card.c]||{name:"Our cards",emo:"✏️"};return`<div class="qhead"><span>${c.emo} ${esc(c.name)}</span><span>Card ${G.turn+1} of ${G.order.length}</span></div>`}
+function head(){const c=CATS[G.card.c]||{name:"Our cards",emo:"✏️"};return`<div class="qhead"><span>${c.emo} ${esc(c.name)}</span><span>${G.card.d?`${DIFF[G.card.d-1][1]} ${DIFF[G.card.d-1][2]} · `:""}Card ${G.turn+1} of ${G.order.length}</span></div>`}
 function readerLine(){const r=G.players[G.reader];return`<div class="reader"><span class="av" style="--c:${r.color}">${esc(r.name.trim()[0].toUpperCase())}</span><span>${esc(r.name)} is reading</span></div>`}
 
 function vReady(){const r=G.players[G.reader];
@@ -354,6 +355,7 @@ function bindHold(){const b=app.querySelector("[data-hold]"),a=document.getEleme
 const ACT={
   set(b){S[b.dataset.k]=+b.dataset.v;save();render()},
   tog(b){S[b.dataset.k]=!S[b.dataset.k];save();if(b.dataset.k==="sound")unmute();render()},
+  diff(b){const k=b.dataset.k;if(S.diff[k]&&Object.values(S.diff).filter(Boolean).length===1)return;S.diff[k]=!S.diff[k];save();render()},
   cat(b){S.cats[b.dataset.k]=!S.cats[b.dataset.k];save();render()},
   addq(){const q=document.getElementById("cq").value.trim(),a=document.getElementById("ca").value.trim();customOpen=true;
     if(!q||!a){err="Type a clue and its answer.";render();return}err="";CUSTOM.push({q:q.slice(0,160),a:a.slice(0,60)});store.set("pe_custom",CUSTOM);S.cats.custom=true;save();render()},
