@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sushi Go Party!</title>
+<meta name="theme-color" content="#d8392f">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{--bg:#fbe9d4;--paper:#fffaf2;--ink:#3a2420;--muted:#86685c;--line:#ecc9a8;--red:#d8392f;--red2:#a92820;--teal:#2b9a8e;--gold:#f2c14e;--disp:"Arial Rounded MT Bold","Varela Round","Nunito",system-ui,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;color:var(--ink);font:15px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;background:radial-gradient(circle at 20px 20px,rgba(216,57,47,.07) 6px,transparent 7px) 0 0/40px 40px,radial-gradient(900px 500px at 50% -10%,#fff6ea,transparent 70%),var(--bg)}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px}
+.wrap{max-width:560px;margin:0 auto;padding:12px 8px calc(env(safe-area-inset-bottom) + 90px)}
+h1,h2,h3{font-family:var(--disp);margin:0;font-weight:900}
+.hidden{display:none!important}
+.btn{display:block;width:100%;padding:13px 14px;margin:8px 0;background:linear-gradient(#e8574c,#d8392f 55%,#b52c23);color:#fff;font-weight:900;box-shadow:0 4px 0 #7d1b14,inset 0 1px 0 rgba(255,255,255,.4);font-family:var(--disp)}
+.btn.sec{background:var(--paper);color:var(--ink);box-shadow:0 3px 0 #d8b48f;border:1px solid var(--line)}
+.btn.tl{background:linear-gradient(#36b3a5,#2b9a8e);color:#fff;box-shadow:0 4px 0 #17594f}
+.btn.sm{display:inline-block;width:auto;padding:8px 12px;margin:4px 4px 4px 0;font-size:14px}
+.btn:disabled{opacity:.45}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:12px;margin:10px 0;box-shadow:0 2px 0 rgba(120,70,40,.1)}
+.muted{color:var(--muted)}.small{font-size:12.5px}
+.title{text-align:center;padding:12px 0 6px}
+.title h1{font:900 46px/1 var(--disp);color:var(--red);text-shadow:0 3px 0 #7d1b14;letter-spacing:.01em}.title h1 small{display:block;font-size:26px;color:var(--teal);text-shadow:0 2px 0 #17594f}
+.title .sub{color:var(--muted);margin-top:8px;font-weight:700}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grow{flex:1}
+input[type=text],select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit}
+label.tg{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}label.tg:last-child{border:0}label.tg span{flex:1}
+.sw{appearance:none;width:44px;height:26px;border-radius:13px;background:#dcc3a8;position:relative;transition:.2s;flex:none}.sw:checked{background:var(--teal)}.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}.sw:checked::after{left:21px}
+.prow{display:flex;gap:6px;align-items:center;margin:6px 0}.prow input{flex:1;min-width:0}.prow button{padding:10px 8px;background:#fff;color:var(--ink);border:1px solid var(--line);font-size:13px}
+.online{display:inline-block;background:var(--teal);color:#fff;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700}
+.hero{display:flex;justify-content:center;margin:6px 0}.hero .sc{width:64px;margin:0 -6px}.hero .sc:nth-child(1){transform:rotate(-12deg) translateY(6px)}.hero .sc:nth-child(3){transform:rotate(12deg) translateY(6px)}
+/* sushi cards */
+.sc{position:relative;aspect-ratio:57/88;border-radius:9px;background:#fff;border:3px solid #fff;box-shadow:0 2px 0 rgba(90,40,20,.3),0 0 0 1px rgba(0,0,0,.08);overflow:hidden;display:flex;flex-direction:column}
+.sc .bgc{position:absolute;inset:0;background:var(--cc)}
+.sc .bgc::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.35),transparent 55%)}
+.sc svg.chr{position:relative;width:100%;flex:1;min-height:0}
+.sc .nm{position:relative;font:900 9.5px/1.05 var(--disp);color:#fff;text-align:center;padding:1px 2px;text-shadow:0 1px 0 rgba(0,0,0,.35)}
+.sc .hint{position:relative;font:800 8px/1.1 system-ui;color:#3a2420;background:rgba(255,255,255,.88);text-align:center;padding:2px 1px;margin:0 2px 2px;border-radius:5px;min-height:19px;display:flex;align-items:center;justify-content:center}
+.sc .val{position:absolute;top:2px;left:3px;font:900 13px var(--disp);color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.4);z-index:2}
+.sc.tap{cursor:pointer}.sc.tap:active{transform:scale(.96)}
+.sc.sel{outline:3px solid var(--red);outline-offset:2px;transform:translateY(-8px)}.sc.sel2{outline:3px dashed var(--teal);outline-offset:2px;transform:translateY(-8px)}
+.sc.fd{background:#c9a77d}.sc.fd>*{display:none}.sc.fd::after{content:"📦";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px}
+.sc .wsb{position:absolute;top:2px;right:2px;font:900 9px system-ui;background:#8fcf4a;color:#fff;border-radius:5px;padding:1px 3px;z-index:2}
+.hand{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
+.tab{display:flex;flex-wrap:wrap;gap:3px;align-items:flex-end}.tab .sc{width:44px}.tab .sc .hint{display:none}.tab .sc .nm{font-size:7.5px}
+.tab .stk{display:flex;flex-direction:column}.tab .stk .sc+.sc{margin-top:-46px}
+.tab.can .sc{cursor:pointer;outline:2px dashed var(--teal);outline-offset:1px}.tab .sc.pick{outline:3px solid var(--red)!important}
+/* menu board + score track */
+.board{background:linear-gradient(#b5392f,#8f251d);border-radius:16px;padding:7px;box-shadow:0 3px 0 #5f150f}
+.mt{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}.mt .tile{background:var(--cc);border-radius:8px;border:2px solid #fff;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;overflow:hidden;cursor:pointer;position:relative}
+.mt .tile svg{width:100%;flex:1}.mt .tile b{font:900 7px/1 system-ui;color:#fff;background:rgba(0,0,0,.28);width:100%;text-align:center;padding:2px 0}
+.track{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}.pawn{display:inline-flex;align-items:center;gap:4px;background:#fff;border-radius:999px;padding:2px 9px 2px 3px;font:900 12.5px system-ui}.pawn i{width:16px;height:16px;border-radius:50%;background:var(--pc);display:inline-block;border:2px solid rgba(0,0,0,.15)}
+.rnd{display:inline-flex;gap:4px;color:#fff;font:900 12px system-ui;align-items:center}.rnd span{width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.25);display:inline-flex;align-items:center;justify-content:center}.rnd span.on{background:#fff;color:var(--red)}
+.opp{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:6px 8px;margin:6px 0}.opp .hd{display:flex;align-items:center;gap:6px;font-weight:900;font-size:13.5px;margin-bottom:3px}
+/* misc */
+.top{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:5;background:rgba(216,57,47,.97);color:#fff;padding:8px 10px;margin:-12px -8px 8px}
+.top b{font:900 16px var(--disp);white-space:nowrap}
+.top .ib{background:rgba(255,255,255,.18);color:#fff;padding:7px 10px;font-size:15px}
+.pill{display:inline-flex;align-items:center;gap:4px;background:#fff;color:var(--red);border-radius:999px;padding:2px 9px;font:900 12px system-ui}
+.lbl{font:900 12px system-ui;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:12px 2px 4px;display:flex;align-items:center;gap:6px}
+.panel{background:#fffaf2;border:2.5px solid var(--red);border-radius:18px;padding:10px 12px;margin:10px 0}
+.panel h3{font-size:18px;color:var(--red2)}.panel .help{font-size:13.5px;color:var(--muted);margin:4px 0}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:#fff;border:1px solid var(--line);font:700 12.5px system-ui;margin:2px}
+.chip.ok{background:#dff3ef;border-color:#8cc6bd}.chip.wait{background:#fff4d6;border-color:#e0b347}.chip.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.last{display:flex;gap:6px;overflow-x:auto;padding:2px 0}.last .it{flex:none;text-align:center}.last .it .sc{width:50px}.last .it .who{font:800 10.5px system-ui;color:var(--muted);margin-top:3px;max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.last .pair{display:flex;gap:2px}
+.dot{width:8px;height:8px;border-radius:50%;background:#2f9e5f;display:inline-block}.dot.off{background:#b9ae95}
+.log{font-size:12.5px;color:var(--muted);max-height:140px;overflow:auto}.log div{padding:2px 0;border-bottom:1px dotted var(--line)}
+.cover{position:fixed;inset:0;z-index:30;background:radial-gradient(circle at 50% 30%,#e8574c,#7d1b14);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+.cover h2{font-size:30px;margin:10px 0}
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(40,15,10,.5);display:flex;align-items:flex-end;justify-content:center}
+.sheet .in{background:var(--paper);border-top:3px solid var(--red);border-radius:18px 18px 0 0;max-width:620px;width:100%;max-height:88vh;overflow:auto;padding:16px 14px calc(env(safe-area-inset-bottom) + 20px)}
+.sheet h3{color:var(--red2);margin:10px 0 6px}
+.tip{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;background:var(--ink);color:#fff;padding:10px 14px;border-radius:12px;max-width:90%;box-shadow:0 6px 20px rgba(0,0,0,.3);font-size:14px}
+.timer{height:6px;background:#efd8bd;border-radius:3px;overflow:hidden;margin:6px 0}.timer i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--gold));transition:width .5s linear}
+table.scp{width:100%;border-collapse:collapse;font-size:13.5px;background:#fffaf2}table.scp th,table.scp td{padding:5px 3px;border:1px solid var(--line);text-align:center}table.scp td:first-child,table.scp th:first-child{text-align:left}
+table.scp tr.tt td{font-weight:900;background:#ffe0d6}
+.win{color:var(--red);font-weight:900}
+.lob{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--line);border-radius:12px;margin:6px 0;background:#fff}
+.qr{background:#fff;border-radius:12px;padding:8px;width:180px;height:180px;margin:8px auto}.qr svg{width:100%;height:100%}
+.seat{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#fff;border-radius:10px;margin:4px 0;border:1px solid var(--line)}
+.banner{background:var(--ink);color:#fff;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:13.5px}
+.homepill{display:none;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;background:var(--paper);border:2px solid var(--line);color:inherit;font:800 14px/1 system-ui,sans-serif;text-decoration:none;margin:4px 0 2px}body.site .homepill{display:inline-flex}
+.cpanel{margin:0 0 10px;padding:10px 12px;border-radius:14px;background:#fff4c9;border:2px solid #e3b93a;text-align:left}
+.cpanel .ch{display:flex;align-items:center;gap:8px;font-weight:900;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#8a6500}
+.cpanel .mv{font-weight:900;font-size:16px;margin:6px 0 2px}.cpanel ul{margin:2px 0 0 18px;padding:0;font-size:14px;line-height:1.35}
+.cpanel .r2{display:flex;gap:8px;margin-top:10px}.cpanel .r2 .btn{flex:1;margin:0}
+.cbadge{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;background:#e3b93a;color:#3a2a00;font:900 11px/1.5 system-ui,sans-serif;vertical-align:middle}
+.cwarn{margin:8px 0 0;font-size:13px;color:#8a6500;font-weight:800}
+.mopt{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.mopt button{background:#fff;border:2px solid var(--line);padding:8px;text-align:left;font-weight:800}.mopt button.on{border-color:var(--red);background:#fff1ec}
+body.tv .wrap{max-width:1400px}body.tv .mt{grid-template-columns:repeat(8,96px)}body.tv .tvg{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px}body.tv .tab .sc{width:60px}
+@media(min-width:900px){body:not(.tv) .wrap{max-width:720px}.hand{grid-template-columns:repeat(10,1fr)}}
+</style></head>
+<body>
+<div class="wrap">
+ <section id="menu">
+  <a class="homepill" href="../">🏠 Game Night</a>
+  <div class="title"><div class="hero" id="hero"></div><h1>SUSHI GO<small>PARTY!</small></h1><div class="sub">Pick a dish, pass the plate · 2–8 players</div></div>
+  <button class="btn" id="mLocal">▶ Play on this device</button>
+  <button class="btn tl" id="mOnline">🌐 Play online <span class="online" style="background:#fff;color:#2b9a8e">Online</span></button>
+  <button class="btn sec" id="mTV">📺 Show on a TV</button>
+  <button class="btn sec hidden" id="mResume">↩ Resume game on this device</button>
+  <button class="btn sec" id="mRules">📜 How to play</button>
+  <button class="btn sec" id="mSet">⚙️ Extras</button>
+ </section>
+ <section id="setup" class="hidden">
+  <a class="homepill" href="../">🏠 Game Night</a>
+  <div class="title"><h1 style="font-size:30px;text-shadow:none">New game</h1><div class="sub">Three rounds of sushi</div></div>
+  <div class="card"><h3>Players</h3><div id="pList"></div>
+   <div class="row"><button class="btn sm sec" id="addP">+ Player</button><button class="btn sm sec" id="delP">− Player</button></div><div id="coachNote"></div>
+   <p class="muted small">Tap the button next to a name to switch between a person and the computer (Normal, Sharp or Easy). Two or more people = pass &amp; play with a hand-over screen.</p></div>
+  <div class="card"><h3>Tonight's menu</h3><div class="mopt" id="menuOpt"></div><div id="menuPrev" style="margin-top:8px"></div></div>
+  <button class="btn" id="startLocal">Start the game</button><button class="btn sec" id="backMenu1">Back</button>
+ </section>
+ <section id="lobby" class="hidden">
+  <a class="homepill" href="../">🏠 Game Night</a>
+  <div class="title"><h1 style="font-size:30px;text-shadow:none">🌐 Online</h1><div class="sub" id="lobSub">Create a game and share the link</div></div>
+  <div class="card" id="nameCard"><h3>Your name</h3><input type="text" id="myName" maxlength="16" placeholder="Name"></div>
+  <div class="card"><h3>Start a new game</h3>
+   <input type="text" id="gName" maxlength="24" placeholder="Game name" style="margin:6px 0">
+   <div class="row"><span class="grow">Seats</span><select id="gMax" style="width:auto"></select></div>
+   <div class="row" style="margin-top:6px"><span class="grow">Menu</span><select id="gMenu" style="width:auto"></select></div>
+   <label class="tg"><span>If nobody joins, play the computer<br><span class="small muted">The host can fill empty seats with computers</span></span><input type="checkbox" class="sw" id="gBots"></label>
+   <div class="row"><span class="grow">Computer level</span><select id="gLvl" style="width:auto"><option value="1">Normal</option><option value="4">Sharp</option><option value="3">Easy</option></select></div>
+   <div class="row"><span class="grow">Turn timer (auto-picks when it runs out)</span><select id="gTimer" style="width:auto"><option value="0">Off</option><option value="30">30 s</option><option value="60">60 s</option><option value="3600">1 hour</option><option value="86400">1 day</option></select></div>
+   <button class="btn" id="gCreate">Create game</button></div>
+  <h3 style="margin:14px 4px 4px">Games waiting &amp; in progress</h3>
+  <div id="lobList"><p class="muted">Loading…</p></div>
+  <button class="btn sec" id="backMenu2">Back</button>
+ </section>
+ <section id="room" class="hidden">
+  <a class="homepill" href="../">🏠 Game Night</a>
+  <div class="title"><h1 style="font-size:28px;text-shadow:none" id="rmName">Game</h1><div class="sub"><span class="online">🌐 Online</span> <span id="rmInfo"></span></div></div>
+  <div class="card" style="text-align:center"><div class="qr" id="rmQR"></div><div class="small muted" id="rmLink" style="word-break:break-all"></div>
+   <div class="row" style="justify-content:center"><button class="btn sm" id="rmShare">📲 Share link</button><button class="btn sm sec" id="rmCopy">Copy</button></div></div>
+  <div class="card" id="rmJoin"><h3>Join this game</h3><input type="text" id="rmMyName" maxlength="16" placeholder="Your name" style="margin:6px 0"><button class="btn" id="rmJoinBtn">Join</button></div>
+  <div class="card"><h3>Seats <span id="rmCount" class="muted"></span></h3><div id="rmSeats"></div>
+   <div class="row" id="rmHostRow"><button class="btn sm sec" id="rmAddBot">+ Computer</button><button class="btn sm sec" id="rmDelBot">− Computer</button></div></div>
+  <button class="btn" id="rmStart">Start game</button>
+  <p class="muted small" id="rmWait" style="text-align:center"></p>
+  <button class="btn sec" id="rmLeave">Leave</button>
+ </section>
+ <section id="game" class="hidden">
+  <div class="top"><b>Sushi Go Party!</b><span id="tInfo"></span><span class="grow"></span><button class="ib" id="tRules" aria-label="How to play">📜</button><button class="ib" id="tSnd" aria-label="Sound">🔊</button><button class="ib" id="tMenu" aria-label="Menu">☰</button></div>
+  <div id="gBanner"></div>
+  <div id="boardBox"></div>
+  <div id="oppBox"></div>
+  <div id="lastBox"></div>
+  <div id="panel"></div>
+  <div id="handBox"></div>
+  <div id="meBox"></div>
+  <div class="card"><div class="row"><b class="grow">Table talk</b><button class="btn sm sec" id="logMore">More</button></div><div class="log" id="log"></div></div>
+  <div id="tvQR"></div>
+ </section>
+</div>
+<div id="cover" class="cover hidden"><h2 id="coverName"></h2><p style="opacity:.85">Hand the device over. Others look away!</p><button class="btn sec" style="max-width:300px" id="coverGo">I'm ready</button></div>
+<div id="sheet" class="sheet hidden"><div class="in" id="sheetIn"></div></div>
+<div id="tip" class="tip hidden"></div>
+<script>
+/* ===== Sushi Go Party! engine (pure). Card counts per type follow the rulebook (181 cards).
+   Splits inside a type (nigiri kinds, maki/uramaki icons, onigiri shapes, fruit pairs) use the standard deck. ===== */
+const SG=(()=>{
+const TYPES={
+ nigiri:{n:"Nigiri",cat:"nigiri",c:"#f2c14e"},
+ maki:{n:"Maki Roll",cat:"roll",c:"#e2463f"},temaki:{n:"Temaki",cat:"roll",c:"#3f8f6b"},uramaki:{n:"Uramaki",cat:"roll",c:"#58b4c9"},
+ tempura:{n:"Tempura",cat:"app",c:"#b56fc9"},sashimi:{n:"Sashimi",cat:"app",c:"#8fbf3a"},dumpling:{n:"Dumpling",cat:"app",c:"#6a72c9"},eel:{n:"Eel",cat:"app",c:"#d86a9e"},
+ tofu:{n:"Tofu",cat:"app",c:"#9ccf6a"},onigiri:{n:"Onigiri",cat:"app",c:"#e9a2c4"},edamame:{n:"Edamame",cat:"app",c:"#5fae4e"},miso:{n:"Miso Soup",cat:"app",c:"#e69a3a"},
+ chopsticks:{n:"Chopsticks",cat:"spec",c:"#79c7d6"},soy:{n:"Soy Sauce",cat:"spec",c:"#d98a3a"},tea:{n:"Tea",cat:"spec",c:"#a8875a"},menu:{n:"Menu",cat:"spec",c:"#c94a4a"},
+ spoon:{n:"Spoon",cat:"spec",c:"#9aa3ad"},order:{n:"Special Order",cat:"spec",c:"#e8c43f"},takeout:{n:"Takeout Box",cat:"spec",c:"#b89870"},wasabi:{n:"Wasabi",cat:"spec",c:"#8fcf4a"},
+ pudding:{n:"Pudding",cat:"des",c:"#f08aa0"},icecream:{n:"Green Tea Ice Cream",cat:"des",c:"#7ec8a0"},fruit:{n:"Fruit",cat:"des",c:"#f39a3c"}};
+const VARS={nigiri:[["egg",4],["salmon",5],["squid",3]],maki:[[1,4],[2,5],[3,3]],uramaki:[[3,4],[4,4],[5,4]],onigiri:[["circle",2],["triangle",2],["square",2],["rect",2]],
+ fruit:[["WW",2],["PP",2],["OO",2],["WP",3],["WO",3],["PO",3]]};
+const COUNT=t=>t==="nigiri"?12:TYPES[t].cat==="roll"?12:TYPES[t].cat==="app"?8:TYPES[t].cat==="spec"?3:15;
+const NIGV={egg:1,salmon:2,squid:3};
+const MENUS=[
+ {n:"My First Meal",m:["maki","tempura","sashimi","miso","wasabi","tea","icecream"],p:[2,8]},
+ {n:"Sushi Go!",m:["maki","tempura","sashimi","dumpling","chopsticks","wasabi","pudding"],p:[2,8]},
+ {n:"Party Sampler",m:["temaki","tempura","dumpling","tofu","wasabi","menu","icecream"],p:[2,6]},
+ {n:"Master Menu",m:["temaki","onigiri","dumpling","sashimi","spoon","takeout","fruit"],p:[3,8]},
+ {n:"Points Platter",m:["uramaki","onigiri","dumpling","edamame","order","tea","icecream"],p:[3,6]},
+ {n:"Cutthroat Combo",m:["temaki","eel","tofu","miso","spoon","soy","pudding"],p:[3,8]},
+ {n:"Big Banquet",m:["maki","tempura","dumpling","eel","spoon","chopsticks","icecream"],p:[6,8]},
+ {n:"Dinner for Two",m:["uramaki","onigiri","tofu","miso","menu","order","fruit"],p:[2,2]}];
+function allowed(t,n){if((t==="menu"||t==="order")&&n>=7)return false;if((t==="spoon"||t==="edamame")&&n===2)return false;return true}
+function rnd(g){let a=g.rs|0;a=a+0x6D2B79F5|0;g.rs=a;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
+function shuffle(g,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd(g)*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const clone=g=>JSON.parse(JSON.stringify(g));
+const HAND=n=>n<=3?10:n<=5?9:n<=7?8:7;
+const DES=n=>n<=5?[5,3,2]:[7,5,3];
+function cardsOf(t){if(VARS[t])return VARS[t].flatMap(([v,c])=>Array.from({length:c},()=>({t,v})));return Array.from({length:COUNT(t)},()=>({t}))}
+function newGame(cfg){const pl=cfg.players.slice(0,8),n=pl.length;let menu=(cfg.menu||MENUS[0].m).filter(t=>allowed(t,n));
+ const g={n,rs:(cfg.seed>>>0)||7,round:1,turn:1,ph:"pick",pend:{},log:[],moves:0,menu,deck:[],des:[],disc:[],P:[],ura:[8,5,2],o:Object.assign({},cfg.opts||{}),id:0};
+ g.P=pl.map(p=>({name:p.name,bot:p.bot||0,id:p.id||null,coach:!!p.coach&&!p.bot,hand:[],tab:[],dess:[],score:0,rs:[],uraDone:0}));
+ const mk=c=>Object.assign({id:g.id++},c);
+ g.deck=shuffle(g,["nigiri"].concat(menu.filter(t=>TYPES[t].cat!=="des")).flatMap(cardsOf).map(mk));
+ g.des=shuffle(g,menu.filter(t=>TYPES[t].cat==="des").flatMap(cardsOf).map(mk));
+ deal(g);const cw=g.P.filter(P=>P.coach).map(P=>P.name);if(cw.length)g.log.unshift("🎓 Coach is on for "+cw.join(" and "));
+ g.log.unshift("Round 1! Pick a card, pass the rest to the left.");return g}
+function deal(g){if(g.round>1){g.deck=shuffle(g,g.deck.concat(g.disc));g.disc=[]}const k=DES(g.n)[g.round-1];const round=g.deck.splice(0,Math.max(0,HAND(g.n)*g.n-k)).concat(g.des.splice(0,k));if(round.length<HAND(g.n)*g.n)throw new Error('deck short');shuffle(g,round);
+ g.P.forEach(P=>{P.hand=round.splice(0,HAND(g.n));P.tab=[];P.uraDone=0});g.deck=round.concat(g.deck);g.turn=1;g.ura=[8,5,2];g.uraWon=[]}
+const nm=c=>c.t==="nigiri"?({egg:"Egg",salmon:"Salmon",squid:"Squid"})[c.v]+" Nigiri":c.t==="maki"?"Maki ×"+c.v:c.t==="uramaki"?"Uramaki ×"+c.v:c.t==="onigiri"?"Onigiri ("+({circle:"round",triangle:"triangle",square:"square",rect:"rectangle"})[c.v]+")":TYPES[c.t].n;
+/* ---------- picks ---------- */
+/* id: "k" = play hand card k; "k,j" = chopsticks (also play j); suffix "|s:type" = use spoon; "|o:i" special order target (tableau index); "|t:i.j" takeout targets */
+function parse(id){const[a,...rest]=id.split("|");const ks=a.split(",").map(Number);const o={ks};rest.forEach(r=>{const[x,y]=r.split(":");if(x==="s")o.spoon=y;if(x==="o")o.order=y===""?null:+y;if(x==="t")o.take=y?y.split(".").map(Number):[]});return o}
+const hasT=(P,t)=>P.tab.some(c=>c.t===t&&!c.fd);
+function valid(g,i,id){const P=g.P[i],o=parse(id);if(g.ph==="menu"){return g.menuQ[0]&&g.menuQ[0].i===i&&o.ks.length===1&&o.ks[0]>=0&&o.ks[0]<g.menuQ[0].cards.length}
+ if(o.ks.some(k=>!(k>=0&&k<P.hand.length)))return false;if(o.ks.length===2&&(o.ks[0]===o.ks[1]||!hasT(P,"chopsticks")))return false;if(o.ks.length>2)return false;
+ if(o.spoon&&(!hasT(P,"spoon")||!TYPES[o.spoon]))return false;return true}
+function waiting(g){if(g.ph==="over")return[];if(g.ph==="menu")return g.menuQ.length?[g.menuQ[0].i]:[];return g.P.map((_,i)=>i).filter(i=>g.pend[i]==null)}
+function owner(g,i){return i}
+function act(g,i,id){if(!waiting(g).includes(i)||!valid(g,i,id))return false;g.moves++;
+ if(g.ph==="menu"){const q=g.menuQ.shift(),o=parse(id);const c=q.cards.splice(o.ks[0],1)[0];g.deck=shuffle(g,g.deck.concat(q.cards));place(g,i,c,autoArgs(g,i,c));g.log.unshift(g.P[i].name+" ordered "+nm(c)+" from the Menu");if(!g.menuQ.length)afterPlays(g);return true}
+ g.pend[i]=id;if(!waiting(g).length)resolve(g);return true}
+function autoArgs(g,i,c){const P=g.P[i];if(c.t==="order"){let best=null,bv=-1;P.tab.forEach((x,k)=>{if(x.fd||x.t==="order")return;const v=evalCard(g,i,x).v;if(v>bv){bv=v;best=k}});return{order:best}}
+ if(c.t==="takeout")return{take:P.tab.map((x,k)=>({x,k})).filter(o=>!o.x.fd&&deadCard(g,i,o.k)).map(o=>o.k)};return{}}
+/* place a card into a tableau */
+function place(g,i,c,args){const P=g.P[i];args=args||{};
+ if(c.t==="order"){const tg=args.order!=null?P.tab[args.order]:null;if(!tg||tg.fd||tg.t==="order"){g.disc.push(c);g.log.unshift(P.name+"'s Special Order had nothing to copy");return}
+  const cp=Object.assign({},tg,{id:c.id,copy:1,on:0,used:0});delete cp.wasabi;c=cp}
+ if(c.t==="nigiri"){const w=P.tab.find(x=>x.t==="wasabi"&&!x.used&&!x.fd);if(w){w.used=1;c.wasabi=1}}
+ if(TYPES[c.t].cat==="des")P.dess.push(c);else P.tab.push(c);
+ if(c.t==="takeout"&&args.take)args.take.forEach(k=>{const x=P.tab[k];if(x&&x!==c&&!x.fd&&TYPES[x.t].cat!=="des")x.fd=1});
+ if(c.t==="miso")(g.misoT=g.misoT||[]).push({i,id:c.id})}
+function resolve(g){g.last=[];g.misoT=[];g.menuQ=[];g.spoonQ=[];
+ g.P.forEach((P,i)=>{const o=parse(g.pend[i]);const cs=o.ks.map(k=>P.hand[k]);g.last.push(cs.map(c=>({t:c.t,v:c.v})));
+  o.ks.slice().sort((a,b)=>b-a).forEach(k=>P.hand.splice(k,1));
+  if(o.ks.length===2){const ch=P.tab.findIndex(x=>x.t==="chopsticks"&&!x.fd);const c2=P.tab.splice(ch,1)[0];P.hand.push(c2);g.log.unshift(P.name+" used Chopsticks")}
+  if(o.spoon){const sp=P.tab.findIndex(x=>x.t==="spoon"&&!x.fd);g.spoonQ.push({i,t:o.spoon,card:P.tab.splice(sp,1)[0]})}
+  cs.forEach(c=>{if(c.t==="menu"){g.disc.push(c);const cards=g.deck.splice(0,4);if(cards.length)g.menuQ.push({i,cards});return}
+   place(g,i,c,{order:o.order,take:o.take})})});
+ g.pend={};if(g.menuQ.length){g.ph="menu";return}afterPlays(g)}
+function afterPlays(g){g.ph="pick";
+ /* spoons, in seat order */(g.spoonQ||[]).forEach(s=>{const P=g.P[s.i];let got=false;for(let d=1;d<g.n;d++){const q=(s.i+d)%g.n,Q=g.P[q];const k=Q.hand.findIndex(c=>c.t===s.t);if(k>=0){const c=Q.hand.splice(k,1)[0];Q.hand.push(s.card);place(g,s.i,c,autoArgs(g,s.i,c));g.log.unshift(P.name+" used the Spoon: "+Q.name+" handed over "+nm(c));got=true;break}}
+  if(!got){g.disc.push(s.card);g.log.unshift(P.name+"'s Spoon found no "+TYPES[s.t].n)}});g.spoonQ=[];
+ /* miso: more than one this turn = all discarded */if(g.misoT&&g.misoT.length>1){g.misoT.forEach(m=>{const P=g.P[m.i];const k=P.tab.findIndex(x=>x.id===m.id);if(k>=0)g.disc.push(P.tab.splice(k,1)[0])});g.log.unshift("🍜 Too much Miso Soup! All of this turn's miso was discarded")}g.misoT=[];
+ if(g.menu.includes("uramaki"))uraCheck(g);
+ if(g.P[0].hand.length===0){endRound(g);return}
+ const hs=g.P.map(P=>P.hand);g.P.forEach((P,i)=>P.hand=hs[(i-1+g.n)%g.n]);g.turn++}
+const uraIcons=P=>P.tab.filter(c=>c.t==="uramaki"&&!c.fd).reduce((a,c)=>a+c.v,0);
+function uraCheck(g,end){const c=g.P.map((P,i)=>({i,v:P.uraDone?0:uraIcons(P)})).filter(x=>end?x.v>0:x.v>=10).sort((a,b)=>b.v-a.v);
+ let k=0;while(k<c.length&&g.ura.length){const v=c[k].v,grp=c.filter(x=>x.v===v);const pts=g.ura[0];grp.forEach(x=>{const P=g.P[x.i];P.uraDone=1;P.rs.push({t:"uramaki",p:pts});P.uraPts=(P.uraPts||0)+pts;g.log.unshift("🌀 "+P.name+" scored "+pts+" for Uramaki");if(!end){g.disc.push(...P.tab.filter(y=>y.t==="uramaki"));P.tab=P.tab.filter(y=>y.t!=="uramaki")}});g.ura.shift();k+=grp.length}}
+/* ---------- scoring ---------- */
+const DUMP=[0,1,3,6,10,15],ONI=[0,1,4,9,16],FRUIT=[-2,0,1,3,6,10];
+function colours(P){return new Set(P.tab.filter(c=>!c.fd).map(c=>c.t).concat(P.dess.map(c=>c.t))).size}
+function roundScore(g,i,tabOverride){const P=g.P[i],T=(tabOverride||P.tab).filter(c=>!c.fd),fd=(tabOverride||P.tab).filter(c=>c.fd).length,s={};const cnt=t=>T.filter(c=>c.t===t).length;
+ s.nigiri=T.filter(c=>c.t==="nigiri").reduce((a,c)=>a+NIGV[c.v]*(c.wasabi?3:1),0);
+ s.tempura=Math.floor(cnt("tempura")/2)*5;s.sashimi=Math.floor(cnt("sashimi")/3)*10;s.dumpling=DUMP[Math.min(5,cnt("dumpling"))];
+ const e=cnt("eel");s.eel=e===0?0:e===1?-3:7;const tf=cnt("tofu");s.tofu=tf===1?2:tf===2?6:0;
+ const on={};T.filter(c=>c.t==="onigiri").forEach(c=>on[c.v]=(on[c.v]||0)+1);let oc=Object.values(on);s.onigiri=0;while(oc.some(x=>x>0)){s.onigiri+=ONI[oc.filter(x=>x>0).length];oc=oc.map(x=>x-1)}
+ const others=g.P.filter((Q,q)=>q!==i&&Q.tab.some(c=>c.t==="edamame"&&!c.fd)).length;s.edamame=cnt("edamame")*Math.min(4,others);
+ s.miso=cnt("miso")*3;s.takeout=fd*2;
+ const by={};T.forEach(c=>by[c.t]=(by[c.t]||0)+1);P.dess.forEach(c=>by[c.t]=(by[c.t]||0)+1);s.tea=cnt("tea")*Math.max(0,...Object.values(by));
+ return s}
+function rankAward(vals,pts){/* ties split that place's points (rounded down); a tie for first skips second */const out={};const s=vals.filter(x=>x.v>0).sort((a,b)=>b.v-a.v);let k=0,p=0;
+ while(k<s.length&&p<pts.length){const grp=s.filter(x=>x.v===s[k].v);grp.forEach(x=>out[x.i]=Math.floor(pts[p]/grp.length));if(p===0&&grp.length>1)break;p++;k+=grp.length}return out}
+function endRound(g){const R=g.round;const det=g.P.map((_,i)=>roundScore(g,i));
+ if(g.menu.includes("maki")){const v=g.P.map((P,i)=>({i,v:P.tab.filter(c=>c.t==="maki"&&!c.fd).reduce((a,c)=>a+c.v,0)}));const aw=rankAward(v,g.n<=5?[6,3]:[6,4,2]);det.forEach((d,i)=>d.maki=aw[i]||0)}
+ if(g.menu.includes("temaki")){const v=g.P.map((P,i)=>P.tab.filter(c=>c.t==="temaki"&&!c.fd).length);const mx=Math.max(...v),mn=Math.min(...v);det.forEach((d,i)=>{d.temaki=(v[i]===mx&&mx>0?4:0)+(g.n>2&&v[i]===mn&&mx!==mn?-4:0)})}
+ if(g.menu.includes("uramaki")){uraCheck(g,1);det.forEach((d,i)=>{d.uramaki=g.P[i].uraPts||0;g.P[i].uraPts=0})}
+ if(g.menu.includes("soy")){const col=g.P.map(colours);const mx=Math.max(...col);det.forEach((d,i)=>d.soy=g.P[i].tab.filter(c=>c.t==="soy"&&!c.fd).length&&col[i]===mx?4*g.P[i].tab.filter(c=>c.t==="soy"&&!c.fd).length:0)}
+ g.P.forEach((P,i)=>{const t=Object.values(det[i]).reduce((a,b)=>a+(b||0),0);P.score+=t;P.rs[R-1]=t;det[i].tot=t});g.roundDet=g.roundDet||[];g.roundDet.push(det);
+ g.P.forEach(P=>{g.disc.push(...P.tab.filter(c=>!(c.t==="nigiri"&&false)));P.tab=[]});
+ g.log.unshift("🍣 Round "+R+" scored: "+g.P.map((P,i)=>P.name+" +"+det[i].tot).join(", "));
+ if(R===3){finish(g);return}g.round++;deal(g);g.log.unshift("Round "+g.round+"! Pass to the left.")}
+function desScore(g){const out=g.P.map(()=>0);const has=t=>g.menu.includes(t);
+ if(has("pudding")){const v=g.P.map(P=>P.dess.filter(c=>c.t==="pudding").length);const mx=Math.max(...v),mn=Math.min(...v);const top=v.filter(x=>x===mx).length,bot=v.filter(x=>x===mn).length;
+  g.P.forEach((_,i)=>{if(mx===mn)return;if(v[i]===mx)out[i]+=Math.floor(6/top);if(g.n>2&&v[i]===mn)out[i]-=Math.floor(6/bot)})}
+ if(has("icecream"))g.P.forEach((P,i)=>out[i]+=Math.floor(P.dess.filter(c=>c.t==="icecream").length/4)*12);
+ if(has("fruit"))g.P.forEach((P,i)=>{const f={W:0,P:0,O:0};P.dess.filter(c=>c.t==="fruit").forEach(c=>[...c.v].forEach(x=>f[x]++));out[i]+=["W","P","O"].reduce((a,k)=>a+FRUIT[Math.min(5,f[k])],0)});
+ return out}
+function finish(g){g.ph="over";const d=desScore(g);g.P.forEach((P,i)=>{P.des=d[i];P.score+=d[i]});const ord=g.P.map((_,i)=>i).sort((a,b)=>g.P[b].score-g.P[a].score||g.P[b].dess.length-g.P[a].dess.length);g.rank=ord;g.winner=ord[0];
+ g.log.unshift("🏆 "+g.P[g.winner].name+" wins with "+g.P[g.winner].score+" points")}
+/* ---------- computer & coach ---------- */
+function deadCard(g,i,k){const P=g.P[i],c=P.tab[k];if(!c||c.fd)return false;const T=P.tab.filter(x=>!x.fd);const cnt=t=>T.filter(x=>x.t===t).length;const last=P.hand.length<=2;
+ if(c.t==="tempura")return cnt("tempura")%2===1&&last&&T.filter(x=>x.t==="tempura").indexOf(c)===cnt("tempura")-1;
+ if(c.t==="sashimi")return cnt("sashimi")%3!==0&&last&&T.filter(x=>x.t==="sashimi").slice(-(cnt("sashimi")%3)).includes(c);
+ if(c.t==="eel")return cnt("eel")===1;if(c.t==="tofu")return cnt("tofu")>=3;if(c.t==="wasabi")return !c.used;if(c.t==="chopsticks"||c.t==="spoon")return last;return false}
+function totalNow(g,i,tab){const s=roundScore(g,i,tab);return Object.values(s).reduce((a,b)=>a+b,0)}
+function evalCard(g,i,c){const P=g.P[i],left=P.hand.length-1,why=[];const tab=P.tab.slice();let v=0;
+ const T=tab.filter(x=>!x.fd),cnt=t=>T.filter(x=>x.t===t).length;const fut=Math.min(1,left/4);
+ if(TYPES[c.t].cat==="des"){if(c.t==="pudding"){v=2.4+(3-g.round)*.3;why.push("pudding race: most scores 6 at the end")}if(c.t==="icecream"){const n=P.dess.filter(x=>x.t==="icecream").length%4;v=n===3?12:2.5+n*.8;why.push(n===3?"completes 4 ice creams: 12":"4 ice creams score 12")}
+  if(c.t==="fruit"){const f={W:0,P:0,O:0};P.dess.filter(x=>x.t==="fruit").forEach(x=>[...x.v].forEach(y=>f[y]++));const before=["W","P","O"].reduce((a,k)=>a+FRUIT[Math.min(5,f[k])],0);[...c.v].forEach(y=>f[y]++);const after=["W","P","O"].reduce((a,k)=>a+FRUIT[Math.min(5,f[k])],0);v=after-before+.6;why.push("fruit: +"+(after-before)+" at the end")}return{v,why}}
+ const t2=tab.concat([Object.assign({},c)]);if(c.t==="nigiri"&&T.some(x=>x.t==="wasabi"&&!x.used)){t2[t2.length-1].wasabi=1}
+ const d=totalNow(g,i,t2)-totalNow(g,i,tab);v=d;if(d)why.push((d>0?"+":"")+d+" points now");
+ if(c.t==="nigiri"&&t2[t2.length-1].wasabi)why.push("goes on your wasabi: ×3");
+ if(c.t==="tempura"&&cnt("tempura")%2===0){v+=2.5*fut;why.push("half of a 5-point pair")}
+ if(c.t==="sashimi"){const m=cnt("sashimi")%3;if(m<2){v+=(m?4:2.2)*fut*(left>=2-m?1:0);why.push("sashimi: 3 make 10")}}
+ if(c.t==="dumpling"&&fut)v+=.6*fut;
+ if(c.t==="eel"&&cnt("eel")===0){v+=6.5*fut;why.push("one eel is −3, two are 7")}
+ if(c.t==="wasabi"){v+=4*fut;why.push("triples your next nigiri")}
+ if(c.t==="chopsticks"){v+=left>=3?2.6:0;why.push("take two cards on a later turn")}
+ if(c.t==="spoon"){v+=left>=3?2.2:0;why.push("grab a card from another hand later")}
+ if(c.t==="maki"){v+=c.v*1.1;why.push(c.v+" maki icons toward the most")}
+ if(c.t==="temaki"){v+=2.6;why.push("most temaki +4, fewest −4")}
+ if(c.t==="uramaki"&&!P.uraDone){v+=c.v*.9;why.push(c.v+" uramaki toward 10")}
+ if(c.t==="soy"){v+=2.2;why.push("+4 if you have the most colours")}
+ if(c.t==="tea"&&!d)why.push("1 point per card in your biggest colour");
+ if(c.t==="takeout"){const dead=tab.filter((x,k)=>deadCard(g,i,k)).length;v+=dead*2+.3;why.push("flips "+dead+" useless card"+(dead===1?"":"s")+" for 2 each")}
+ if(c.t==="order"){let b=0;T.forEach(x=>{if(x.t!=="order")b=Math.max(b,evalCard(g,i,x).v)});v=b-.3;why.push("copies your best card")}
+ if(c.t==="menu"){v+=2.6;why.push("look at 4 cards from the deck, keep the best")}
+ if(c.t==="edamame"){const o=g.P.filter((Q,q)=>q!==i&&Q.tab.some(x=>x.t==="edamame")).length;v+=Math.min(4,o+1)*.6;why.push("1 point per opponent with edamame")}
+ if(c.t==="miso"){v+=.3;why.push("3 points if nobody else plays miso this turn")}
+ return{v,why}}
+function options(g,i){const P=g.P[i];if(g.ph==="menu"){const q=g.menuQ[0];return q.cards.map((c,k)=>({id:String(k),c,cs:[c]}))}
+ const o=P.hand.map((c,k)=>({id:String(k),cs:[c],ks:[k]}));
+ if(hasT(P,"chopsticks")&&P.hand.length>=2)for(let a=0;a<P.hand.length;a++)for(let b=a+1;b<P.hand.length;b++)o.push({id:a+","+b,cs:[P.hand[a],P.hand[b]],ks:[a,b]});return o}
+function evalOpt(g,i,o){let v=0,why=[];o.cs.forEach(c=>{const e=evalCard(g,i,c);v+=e.v;why=why.concat(e.why.map(w=>(o.cs.length>1?nm(c)+": ":"")+w))});
+ if(o.cs.length>1){v-=2.4;why.push("uses your chopsticks")}
+ /* denial: what the next player wants */const nx=g.P[(i+1)%g.n];return{v,why}}
+function argsFor(g,i,o){let s="";o.cs.forEach(c=>{const a=autoArgs(g,i,c);if(c.t==="order"&&a.order!=null)s+="|o:"+a.order;if(c.t==="takeout")s+="|t:"+(a.take||[]).join(".")});return s}
+function ranked(g,i){return options(g,i).map(o=>{const e=evalOpt(g,i,o);return Object.assign({},o,e,{full:o.id+(g.ph==="menu"?"":argsFor(g,i,o))})}).sort((a,b)=>b.v-a.v)}
+function bot(g,i){const r=ranked(g,i);const lvl=g.P[i].bot;const noise=lvl===3?3:lvl===4?.3:1.1;const q={rs:(g.rs^(i+1)*2654435761^(g.turn*31+g.round)*40503)>>>0};
+ return r.map(o=>({o,v:o.v+(rnd(q)-.5)*noise})).sort((a,b)=>b.v-a.v)[0].o.full}
+function advice(g,i){return ranked(g,i)[0]}
+return{TYPES,VARS,MENUS,NIGV,allowed,newGame,act,waiting,owner,valid,parse,roundScore,desScore,bot,advice,ranked,clone,nm,hasT,HAND,DES,uraIcons,colours,deadCard,evalCard}})();
+if(typeof module!=="undefined")module.exports=SG;
+
+</script>
+<script>
+"use strict";
+if(/github\.io$/.test(location.hostname))document.body.classList.add("site");
+const $=id=>document.getElementById(id);
+function setH(el,h){if(el.__h===h)return false;el.__h=h;el.innerHTML=h;return true}
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const QS=new URLSearchParams(location.search),FAST=QS.has("fast");
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({sound:true,hints:true,live:true,last:true,timer:false,timerSec:45,recap:true},LS.get("sgp_set",{}));
+const saveS=()=>LS.set("sgp_set",S);
+/* ===== Sushi Go Party! art: our own cute food characters in the style of the cards ===== */
+const HOW={nigiri:"Egg 1, salmon 2, squid 3. On wasabi: ×3.",maki:"Most maki icons 6, second 3 (6/4/2 with 6+ players).",temaki:"Most temaki +4, fewest −4.",uramaki:"First to 10 icons 8, then 5, then 2.",
+ tempura:"2 tempura = 5.",sashimi:"3 sashimi = 10.",dumpling:"1/3/6/10/15 for 1–5+.",eel:"1 eel −3, 2 or more 7.",tofu:"1 tofu 2, 2 tofu 6, 3+ = 0.",onigiri:"Sets of different shapes: 1/4/9/16.",
+ edamame:"1 per opponent with edamame (max 4).",miso:"3, unless 2+ miso are played the same turn: all discarded.",chopsticks:"Later: take 2 cards, chopsticks go back to your hand.",soy:"+4 if you have the most colours.",
+ tea:"1 per card in your biggest colour.",menu:"Look at 4 cards from the deck, play 1.",spoon:"Later: name a card, the next player left who has it gives it to you.",order:"Copies a card already in front of you.",
+ takeout:"Flip any of your cards face down: 2 each.",wasabi:"Your next nigiri on it scores ×3.",pudding:"End: most 6, fewest −6.",icecream:"End: every 4 = 12.",fruit:"End, per fruit: 0=−2, 1=0, 2=1, 3=3, 4=6, 5+=10."};
+const SHORT={nigiri:"",maki:"most",temaki:"most +4 · fewest −4",uramaki:"10 icons: 8/5/2",tempura:"×2 = 5",sashimi:"×3 = 10",dumpling:"1 3 6 10 15",eel:"1: −3 · 2+: 7",tofu:"1: 2 · 2: 6 · 3+: 0",onigiri:"1 4 9 16",
+ edamame:"+1 per rival",miso:"3 if alone",chopsticks:"swap for 2",soy:"most colours +4",tea:"biggest colour",menu:"draw 4 play 1",spoon:"take a card",order:"copy a card",takeout:"flip: 2 each",wasabi:"next nigiri ×3",pudding:"most 6 · least −6",icecream:"4 = 12",fruit:"sets of fruit"};
+const face=(x,y,s,mood)=>`<g transform="translate(${x} ${y}) scale(${s||1})"><circle cx="-5" cy="0" r="1.8" fill="#2a1a14"/><circle cx="5" cy="0" r="1.8" fill="#2a1a14"/><circle cx="-4.4" cy="-.6" r=".6" fill="#fff"/><circle cx="5.6" cy="-.6" r=".6" fill="#fff"/><path d="${mood==="o"?"M-1.5 3.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0":"M-2.5 3q2.5 2.5 5 0"}" fill="${mood==="o"?"#2a1a14":"none"}" stroke="#2a1a14" stroke-width="1.1" stroke-linecap="round"/><ellipse cx="-8" cy="3" rx="2.2" ry="1.2" fill="#ff8f9a" opacity=".7"/><ellipse cx="8" cy="3" rx="2.2" ry="1.2" fill="#ff8f9a" opacity=".7"/></g>`;
+function chr(c){const t=c.t,v=c.v;const rice='<ellipse cx="30" cy="44" rx="17" ry="9" fill="#fffaf0" stroke="#e2d6c2"/>';
+ switch(t){
+ case"nigiri":{const top=v==="egg"?"#ffd84d":v==="salmon"?"#ff8a5c":"#f3f0ff";return rice+`<path d="M12 40q18-14 36 0q-4 6-18 6t-18-6z" fill="${top}" stroke="rgba(0,0,0,.15)"/>${v==="salmon"?'<path d="M18 36l6 6M26 33l6 8M34 33l5 7" stroke="#ffc6ad" stroke-width="1.6"/>':v==="squid"?'<path d="M16 40q14-6 28 0" stroke="#d9d2f4" stroke-width="1.5" fill="none"/>':'<rect x="27" y="34" width="5" height="12" fill="#3a3a3a"/>'}`+face(30,42,.8)}
+ case"maki":return Array.from({length:v},(_,k)=>{const x=v===1?30:v===2?20+k*20:14+k*16;return `<g><circle cx="${x}" cy="40" r="${v===3?8.5:11}" fill="#2b3b2b"/><circle cx="${x}" cy="40" r="${v===3?6.5:8.5}" fill="#fffaf0"/><circle cx="${x}" cy="40" r="${v===3?2.5:3.5}" fill="#ff8a5c"/></g>`}).join("")+face(30,24,.9);
+ case"temaki":return'<path d="M18 52L30 18l14 30z" fill="#2b3b2b"/><path d="M22 22q8-8 18 2l-4 8q-6-6-12-2z" fill="#fffaf0"/><circle cx="28" cy="22" r="3" fill="#ff8a5c"/><path d="M33 20l4-6" stroke="#6bc15e" stroke-width="2.5"/>'+face(31,38,.8);
+ case"uramaki":return Array.from({length:Math.min(v,5)},(_,k)=>`<circle cx="${12+k*9}" cy="${42-(k%2)*6}" r="6.5" fill="#fffaf0" stroke="#2b3b2b" stroke-width="2.5"/>`).join("")+`<text x="30" y="24" text-anchor="middle" font-family="Arial Rounded MT Bold,Arial" font-weight="900" font-size="14" fill="#fff" stroke="#1d5560" stroke-width=".8">${v}</text>`;
+ case"tempura":return'<path d="M16 48q-4-16 10-26q14-6 18 6q4 12-10 22z" fill="#f6c45a" stroke="#c98e2a"/><path d="M40 24l8-10" stroke="#ff7a4a" stroke-width="4" stroke-linecap="round"/>'+face(28,36,.85);
+ case"sashimi":return'<rect x="10" y="38" width="40" height="10" rx="4" fill="#fff"/><path d="M12 38q8-12 16 0zM24 38q8-12 16 0zM36 38q6-10 12 0z" fill="#ff7a6a" stroke="#d24a3a"/>'+face(30,30,.8);
+ case"dumpling":return'<path d="M10 44q20-34 40 0z" fill="#fff4e4" stroke="#d8c6a8"/><path d="M18 30q4 4 6 0M26 26q4 4 6 0M34 28q4 4 6 0" stroke="#d8c6a8" fill="none"/>'+face(30,38,.8);
+ case"eel":return rice+'<path d="M10 40q20-16 40 0q-20 6-40 0z" fill="#8a4a2a" stroke="#5a2a14"/><path d="M14 38q16-6 32 0" stroke="#c9763a" stroke-width="1.5" fill="none"/>'+face(30,44,.7,"o");
+ case"tofu":return'<path d="M14 30l16-8 16 8v16l-16 8-16-8z" fill="#fffaf0" stroke="#d8d0b8"/><path d="M14 30l16 8 16-8M30 38v16" stroke="#e8e0c8" fill="none"/>'+face(23,42,.7);
+ case"onigiri":{const sh=v==="circle"?'<circle cx="30" cy="36" r="17" fill="#fffaf0" stroke="#ddd"/>':v==="triangle"?'<path d="M30 14L50 50H10z" fill="#fffaf0" stroke="#ddd"/>':v==="square"?'<rect x="13" y="20" width="34" height="32" rx="5" fill="#fffaf0" stroke="#ddd"/>':'<rect x="8" y="24" width="44" height="26" rx="5" fill="#fffaf0" stroke="#ddd"/>';
+  return sh+`<rect x="${v==="rect"?24:22}" y="40" width="${v==="rect"?12:16}" height="12" fill="#2b3b2b"/>`+face(30,33,.75)}
+ case"edamame":return'<path d="M10 40q20-20 40-4q-4 8-14 6q-10 6-26-2z" fill="#7bc95a" stroke="#4e8f36"/><circle cx="20" cy="38" r="4" fill="#9ee07a"/><circle cx="30" cy="35" r="4" fill="#9ee07a"/><circle cx="40" cy="36" r="4" fill="#9ee07a"/>'+face(30,26,.7);
+ case"miso":return'<path d="M10 32h40q-2 20-20 20t-20-20z" fill="#b94a2a"/><ellipse cx="30" cy="32" rx="20" ry="5" fill="#e8a24a"/><rect x="22" y="30" width="5" height="4" fill="#fffaf0"/><rect x="33" y="31" width="5" height="4" fill="#fffaf0"/>'+face(30,42,.75);
+ case"chopsticks":return'<path d="M14 52L40 12M22 54L46 16" stroke="#c9763a" stroke-width="4" stroke-linecap="round"/>'+face(30,40,.75);
+ case"soy":return'<path d="M22 18h16v6l6 8v20H16V32l6-8z" fill="#5a2a14"/><rect x="24" y="12" width="12" height="7" rx="2" fill="#d8392f"/><rect x="18" y="34" width="24" height="10" fill="#fffaf0"/>'+face(30,39,.6);
+ case"tea":return'<path d="M14 26h32v14a16 12 0 0 1-32 0z" fill="#fffaf0" stroke="#8a6a3a"/><path d="M46 30q8 0 6 8t-8 4" fill="none" stroke="#8a6a3a" stroke-width="2.5"/><path d="M24 18q2-6 0-10M32 18q2-6 0-10" stroke="#fff" stroke-width="2" fill="none" opacity=".8"/>'+face(30,38,.75);
+ case"menu":return'<rect x="14" y="12" width="32" height="40" rx="3" fill="#fffaf0" stroke="#8a2a2a"/><path d="M20 24h20M20 31h20M20 38h14" stroke="#d8392f" stroke-width="2"/>'+face(30,46,.55);
+ case"spoon":return'<ellipse cx="30" cy="24" rx="11" ry="13" fill="#e8ecf0" stroke="#8a929a"/><rect x="27" y="36" width="6" height="18" rx="3" fill="#e8ecf0" stroke="#8a929a"/>'+face(30,24,.75);
+ case"order":return'<circle cx="30" cy="34" r="17" fill="#fffaf0" stroke="#b8940a" stroke-width="2"/><text x="30" y="41" text-anchor="middle" font-family="Arial Rounded MT Bold,Arial" font-weight="900" font-size="18" fill="#b8940a">?</text>';
+ case"takeout":return'<path d="M14 26l4 26h24l4-26z" fill="#fffaf0" stroke="#8a6a3a"/><path d="M14 26l8-10h16l8 10" fill="#efe3cf" stroke="#8a6a3a"/><path d="M24 16q6-8 12 0" fill="none" stroke="#8a6a3a" stroke-width="2"/>'+face(30,38,.75);
+ case"wasabi":return'<path d="M14 48q-2-24 16-30q18 6 16 30z" fill="#8fd04a" stroke="#5a9a2a"/><path d="M30 18q-2-6 2-10" stroke="#5a9a2a" stroke-width="2" fill="none"/>'+face(30,38,.8,"o");
+ case"pudding":return'<path d="M16 50l4-24h20l4 24z" fill="#ffd26a" stroke="#c99a2a"/><path d="M20 26q10-8 20 0z" fill="#8a4a1a"/><ellipse cx="30" cy="51" rx="18" ry="3" fill="#fff"/>'+face(30,40,.75);
+ case"icecream":return'<path d="M22 34l8 22 8-22z" fill="#e8b46a" stroke="#b8843a"/><circle cx="30" cy="28" r="11" fill="#9ed8b0" stroke="#5aa878"/>'+face(30,28,.7);
+ case"fruit":{const col={W:"#ff5a6a",P:"#ffd23a",O:"#ff9a2a"};return[...(v||"WP")].map((f,k)=>`<circle cx="${20+k*20}" cy="36" r="10" fill="${col[f]}" stroke="rgba(0,0,0,.2)"/>${f==="W"?`<path d="M${12+k*20} 36a8 8 0 0 0 16 0" fill="#4caa4c"/>`:f==="P"?`<path d="M${17+k*20} 24l3-6 3 6" fill="#4caa4c"/>`:`<circle cx="${20+k*20}" cy="27" r="1.5" fill="#4caa4c"/>`}`).join("")+face(30,46,.6)}}
+ return""}
+function valTxt(c){if(c.t==="nigiri")return SG.NIGV[c.v];if(c.t==="maki")return"";return""}
+function cardH(c,cls,attr){const T=SG.TYPES[c.t];const hint=S.hints?(c.t==="nigiri"?(c.wasabi?"×3 on wasabi":({egg:"1 point",salmon:"2 points",squid:"3 points"})[c.v]):c.t==="maki"?c.v+" maki":SHORT[c.t]):"";
+ return `<div class="sc${c.fd?" fd":""}${cls||""}"${attr||""} style="--cc:${T.c}"><div class="bgc"></div>${c.t==="nigiri"?`<span class="val">${SG.NIGV[c.v]}</span>`:""}${c.wasabi?'<span class="wsb">×3</span>':""}${c.copy?'<span class="wsb" style="background:#e8c43f">copy</span>':""}<svg class="chr" viewBox="0 6 60 52">${chr(c)}</svg><div class="nm">${esc(T.n)}</div>${hint?`<div class="hint">${esc(hint)}</div>`:""}</div>`}
+function tileH(t){const T=SG.TYPES[t];const v=SG.VARS[t]?SG.VARS[t][SG.VARS[t].length>3?3:1][0]:undefined;return `<div class="tile" data-tile="${t}" style="--cc:${T.c}" role="button" aria-label="${esc(T.n)}"><svg viewBox="0 6 60 52">${chr({t,v})}</svg><b>${esc(T.n.replace("Green Tea ","").replace(" Roll",""))}</b></div>`}
+
+$("hero").innerHTML=[{t:"nigiri",v:"salmon"},{t:"maki",v:2},{t:"tempura"}].map(c=>cardH(c)).join("");
+/* ---------- sound ---------- */
+let AC=null;function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
+function tone(f,t0,d,type,gn){if(FAST||!S.sound)return;const c=ac();if(!c)return;const o=c.createOscillator(),v=c.createGain();o.type=type||"triangle";o.frequency.value=f;const t=c.currentTime+t0;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(gn||.1,t+.005);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.05)}
+const SFX={tap(){tone(990,0,.04,"sine",.05)},pick(){tone(660,0,.07,"sine",.08);tone(990,.05,.07,"sine",.05)},reveal(){[523,784,1046].forEach((f,i)=>tone(f,i*.06,.18,"triangle",.07))},
+ round(){[392,523,659,784].forEach((f,i)=>tone(f,i*.1,.3,"triangle",.08))},win(){[523,659,784,1046,784,1046].forEach((f,i)=>tone(f,i*.12,.35,"triangle",.08))},turn(){[784,988].forEach((f,i)=>tone(f,i*.12,.3,"sine",.1))},bad(){tone(180,0,.3,"sawtooth",.05)}};
+/* ---------- helpers ---------- */
+function show(id){["menu","setup","lobby","room","game"].forEach(s=>$(s).classList.toggle("hidden",s!==id));window.scrollTo(0,0)}
+function tip(t){const e=$("tip");e.innerHTML=t;e.classList.remove("hidden");clearTimeout(tip.t);tip.t=setTimeout(()=>e.classList.add("hidden"),3400)}
+function sheet(h){$("sheetIn").innerHTML=h+'<button class="btn sec" data-close="1">Close</button>';$("sheet").classList.remove("hidden")}
+const closeSheet=()=>$("sheet").classList.add("hidden");
+$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet"||e.target.dataset.close)closeSheet()});
+function fmtT(ms){const s=Math.ceil(ms/1000);if(s>=3600)return Math.round(s/3600)+" h";if(s>=120)return Math.round(s/60)+" min";return s+" s"}
+const lvlName=b=>b===4?"Sharp":b===3?"Easy":"Normal";
+function extrasSheet(){const tg=(k,l,s)=>`<label class="tg"><span>${l}${s?`<br><span class="small muted">${s}</span>`:""}</span><input type="checkbox" class="sw" data-s="${k}" ${S[k]?"checked":""}></label>`;
+ sheet(`<h3>⚙️ Extras</h3><p class="small muted">Just for this device.</p>
+ ${tg("hints","Scoring hints on cards","A short reminder on each card, like the real ones")}
+ ${tg("live","Running round score","Your points so far this round under your table")}
+ ${tg("last","Reveal strip","What everyone picked last turn")}
+ ${tg("recap","Score pad","The end-of-game table and all-time wins on this device")}
+ ${tg("sound","Sound","Chimes and pops")}
+ ${tg("timer","Turn timer (this device)","The computer picks for you when it runs out")}
+ <div class="row" style="padding:6px 0"><span class="grow">Timer length</span><select id="tSec" style="width:auto">${[20,45,90].map(s=>`<option ${S.timerSec==s?"selected":""} value="${s}">${s} s</option>`).join("")}</select></div>
+ <p class="small muted">Online games use the timer set when the game was created. 🎓 Coach is picked per player before the game starts.</p>`);
+ $("sheetIn").querySelectorAll("[data-s]").forEach(i=>i.onchange=()=>{S[i.dataset.s]=i.checked;saveS();if(G)render()});$("tSec").onchange=e=>{S.timerSec=+e.target.value;saveS()}}
+$("mSet").onclick=extrasSheet;
+function rulesSheet(){sheet(`<h3>📜 How to play Sushi Go Party!</h3>
+ <p>Three rounds. Each round everyone gets a hand of cards. Everyone picks <b>one card at the same time</b>, reveals it, then passes the rest of their hand to the <b>left</b>. Keep going until the hands are empty, then score the round.</p>
+ <p>Each game uses a <b>menu</b>: nigiri, 1 kind of roll, 3 appetizers, 2 specials and 1 dessert. Tap a tile on the menu board to see how it scores.</p>
+ <h3>Desserts</h3><p>Desserts stay in front of you for all three rounds and score at the very end.</p>
+ <h3>Specials in short</h3><ul><li><b>Wasabi:</b> your next nigiri goes on it and scores ×3.</li><li><b>Chopsticks:</b> on a later turn, take two cards; chopsticks go back into your hand.</li><li><b>Spoon:</b> on a later turn, name a card; the first player to your left with one hands it over and gets the spoon.</li><li><b>Menu:</b> look at 4 cards from the deck and play one.</li><li><b>Special Order:</b> copies a card you already have.</li><li><b>Takeout Box:</b> flip any of your cards face down; each is worth 2.</li><li><b>Tea / Soy Sauce:</b> points for your biggest colour / most colours.</li></ul>
+ <h3>Hand size</h3><p>2–3 players: 10 cards · 4–5: 9 · 6–7: 8 · 8: 7. Menu and Special Order can't be used with 7–8 players; Spoon and Edamame not with 2.</p>
+ <p class="small muted">Card counts per type follow the real game. The splits inside a type (egg/salmon/squid, maki icons, onigiri shapes, fruit pairs) use the standard deck as best we know it.</p>`)}
+$("mRules").onclick=rulesSheet;$("tRules").onclick=rulesSheet;
+/* ---------- state ---------- */
+let G=null,MODE=null,VIEW=-1,lastHuman=-1,coverFor=-1,botT=null,timerT=null,decStart=0,decKey="",PREV=null;
+let SEL={ks:[],chop:false,spoon:null,order:null,take:[]};
+const isHere=u=>{const t=NET.here&&NET.here[u];return !!t&&(t===true||Date.now()-t<75000)};
+const NET={on:false,gid:null,uid:null,db:null,cfg:null,v:0,ts:0,seats:{},here:{},tv:false};
+function botMove(g,i){return SG.bot(SG.clone(g),i)}
+let seats=LS.get("sgp_seats",[{name:"You",bot:0},{name:"Maki",bot:1},{name:"Tofu",bot:1},{name:"Wasabi",bot:1}]);
+let MENU=LS.get("sgp_menu",0);
+const BOTN=["Maki","Tofu","Wasabi","Dumpling","Edamame","Pudding","Tempura"];
+function drawSeats(){$("pList").innerHTML=seats.map((s,i)=>`<div class="prow"><span>${s.bot?"🤖":"🙂"}</span><input type="text" maxlength="14" value="${esc(s.name)}" data-i="${i}"><button data-tog="${i}">${s.bot?"Computer · "+lvlName(s.bot):"Person"}</button>${s.bot?"":`<button data-coach="${i}" style="${s.coach?"background:#e3b93a;color:#3a2a00":""}">🎓${s.coach?" On":""}</button>`}</div>`).join("");
+ $("pList").querySelectorAll("input").forEach(e=>e.oninput=()=>{seats[e.dataset.i].name=e.value});
+ $("pList").querySelectorAll("[data-tog]").forEach(e=>e.onclick=()=>{const s=seats[e.dataset.tog];s.bot=s.bot===0?1:s.bot===1?4:s.bot===4?3:0;if(s.bot){s.coach=false;if(!BOTN.includes(s.name))s.name=BOTN.find(n=>!seats.some(x=>x.name===n))||"Maki"}if(!s.bot&&BOTN.includes(s.name))s.name="Player "+(+e.dataset.tog+1);drawSeats()});
+ $("pList").querySelectorAll("[data-coach]").forEach(e=>e.onclick=()=>{const s=seats[e.dataset.coach];s.coach=!s.coach;drawSeats()});
+ $("addP").disabled=seats.length>=8;$("delP").disabled=seats.length<=2;
+ $("coachNote").innerHTML=seats.some(s=>s.coach&&!s.bot)?`<p class="cwarn">⚠️ 🎓 Coach suggests a pick each turn and says why. Everyone will be told: a 🎓 badge shows next to that name for the whole game. If it's turned off mid-game, it stays off.</p>`:`<p class="small muted">🎓 New to Sushi Go? Tap 🎓 next to a person for the Coach. Only before the game starts.</p>`;drawMenus()}
+function menusFor(n){return SG.MENUS.map((m,k)=>({m,k})).filter(x=>n>=x.m.p[0]&&n<=x.m.p[1])}
+function drawMenus(){const n=seats.length,ok=menusFor(n);if(!ok.some(x=>x.k===MENU)&&MENU!=="rand")MENU=ok[0].k;
+ $("menuOpt").innerHTML=ok.map(x=>`<button data-menu="${x.k}" class="${MENU===x.k?"on":""}">${esc(x.m.n)}</button>`).join("")+`<button data-menu="rand" class="${MENU==="rand"?"on":""}">🎲 Surprise me</button>`;
+ $("menuPrev").innerHTML=MENU==="rand"?'<p class="small muted">A random legal menu: nigiri, 1 roll, 3 appetizers, 2 specials, 1 dessert.</p>':`<div class="board"><div class="mt">${["nigiri"].concat(SG.MENUS[MENU].m).map(tileH).join("")}</div></div>`;
+ $("menuOpt").querySelectorAll("[data-menu]").forEach(b=>b.onclick=()=>{MENU=b.dataset.menu==="rand"?"rand":+b.dataset.menu;drawMenus()})}
+function randMenu(n){const T=SG.TYPES,pick=(cat,k)=>{const a=Object.keys(T).filter(t=>T[t].cat===cat&&SG.allowed(t,n));for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,k)};return pick("roll",1).concat(pick("app",3),pick("spec",2),pick("des",1))}
+$("addP").onclick=()=>{if(seats.length>=8)return;seats.push({name:BOTN.find(n=>!seats.some(x=>x.name===n))||"Maki",bot:1});drawSeats()};
+$("delP").onclick=()=>{if(seats.length<=2)return;seats.pop();drawSeats()};
+$("mLocal").onclick=()=>{seats.forEach(s=>s.coach=false);drawSeats();show("setup")};$("backMenu1").onclick=()=>show("menu");
+$("startLocal").onclick=()=>{seats.forEach((s,i)=>{if(!s.name.trim())s.name=(s.bot?BOTN[i]:"Player "+(i+1))});const nm=seats.map(s=>s.name.trim().toLowerCase());if(new Set(nm).size<nm.length){tip("Pick different names for everyone");return}
+ LS.set("sgp_seats",seats.map(s=>({name:s.name,bot:s.bot})));LS.set("sgp_menu",MENU);const menu=MENU==="rand"?randMenu(seats.length):SG.MENUS[MENU].m;
+ G=SG.newGame({players:seats.map(s=>({name:s.name.trim(),bot:s.bot,coach:!!s.coach})),menu,seed:(Math.random()*2**31)|0});MODE="local";lastHuman=-1;PREV=null;resetSel();
+ const cw=G.P.filter(P=>P.coach).map(P=>P.name);if(cw.length)tip("🎓 Coach is on for "+esc(cw.join(" and ")));saveLocal();show("game");render()};
+function saveLocal(){if(MODE==="local")LS.set("sgp_local",G)}
+if(LS.get("sgp_local",null)&&LS.get("sgp_local",{}).ph!=="over")$("mResume").classList.remove("hidden");
+$("mResume").onclick=()=>{G=LS.get("sgp_local",null);if(!G)return;MODE="local";lastHuman=-1;PREV=null;resetSel();show("game");render()};
+$("tSnd").onclick=()=>{S.sound=!S.sound;saveS();$("tSnd").textContent=S.sound?"🔊":"🔇"};
+$("tMenu").onclick=()=>{const hostAuto=(MODE==="online"||MODE==="tv")&&NET.isHost&&G?G.P.map((P,i)=>(!P.bot||P.bot===2)&&i!==NET.me?`<button class="btn sec" data-auto="${i}" data-on="${P.bot===2?0:1}">${P.bot===2?"🙋 Give "+esc(P.name)+" their seat back":"🤖 Computer plays for "+esc(P.name)}</button>`:"").join(""):"";
+ sheet(`<h3>Menu</h3>${MODE==="online"||MODE==="tv"?`<button class="btn sec" id="xShare">📲 Share the game link</button>`:""}${hostAuto?`<h3>Host: absent players</h3><p class="small muted">If someone walks away, let the computer pick for them until they're back.</p>${hostAuto}`:""}<button class="btn sec" id="xSet">⚙️ Extras</button>${MODE==="local"?`<button class="btn sec" id="xNew">🔄 New game</button>`:""}<button class="btn sec" id="xQuit">🚪 Leave to the main menu</button>`);
+ $("sheetIn").querySelectorAll("[data-auto]").forEach(b=>b.onclick=()=>{setAuto(+b.dataset.auto,+b.dataset.on);closeSheet()});
+ if($("xShare"))$("xShare").onclick=()=>shareLink("Come play Sushi Go Party!");
+ $("xSet").onclick=extrasSheet;if($("xNew"))$("xNew").onclick=()=>{closeSheet();seats.forEach(s=>s.coach=false);drawSeats();show("setup")};
+ $("xQuit").onclick=()=>{closeSheet();leaveGame()}};
+function leaveGame(){clearTimeout(botT);clearTimeout(timerT);if(NET.on)netStop();MODE=null;G=null;document.title="Sushi Go Party!";
+ if(LS.get("sgp_local",null)&&LS.get("sgp_local",{}).ph!=="over")$("mResume").classList.remove("hidden");show("menu")}
+/* ---------- who acts ---------- */
+const isBotSeat=(g,i)=>!!g.P[i].bot;
+function humans(){return G.P.map((P,i)=>P.bot?-1:i).filter(i=>i>=0)}
+function actSeat(g,v){if(v<0)return -1;return SG.waiting(g).includes(v)?v:-1}
+function nextHuman(g){const w=SG.waiting(g).filter(i=>!isBotSeat(g,i));return w.length?w[0]:-1}
+function viewerFor(g){if(MODE==="online")return NET.me;if(MODE==="tv")return -1;const hs=humans();if(hs.length===1)return hs[0];if(hs.length===0)return -1;const n=nextHuman(g);return n>=0?n:lastHuman}
+let HB=null,HBk="";
+function helpGet(g,seat){const k=g.moves+"|"+g.round+"|"+g.turn+"|"+g.ph+"|"+seat+"|"+(NET.v||0);if(k!==HBk){HBk=k;HB=SG.advice(SG.clone(g),seat)}return HB}
+const nmS=(g,p)=>esc(g.P[p].name);
+function resetSel(){SEL={ks:[],chop:false,spoon:null,order:null,take:[]}}
+const PCOL=["#d8392f","#2b9a8e","#f2a33c","#6a72c9","#d86a9e","#5fae4e","#8a6bd0","#3a8fd0"];
+/* ---------- render ---------- */
+function render(){if(!G)return;const g=G;
+ if(MODE==="local"){const hs=humans(),nh=nextHuman(g);if(hs.length>1&&nh>=0&&nh!==lastHuman){coverFor=nh;$("coverName").textContent="Pass to "+g.P[nh].name+(g.P[nh].coach?" (🎓 coach on)":"");$("cover").classList.remove("hidden")}else if(coverFor<0)$("cover").classList.add("hidden")}else $("cover").classList.add("hidden");
+ VIEW=!$("cover").classList.contains("hidden")?-1:viewerFor(g);const v=VIEW,seat=actSeat(g,v);
+ HB=seat>=0&&g.P[v].coach?helpGet(g,seat):null;
+ const key=g.round+"|"+g.turn+"|"+g.ph+"|"+seat;if(key!==decKey){if(decKey.split("|").slice(0,2).join()!==[g.round,g.turn].join())decStart=Date.now();decKey=key;resetSel()}
+ $("tInfo").innerHTML=`<span class="pill">Round ${Math.min(g.round,3)}${g.ph==="over"?"":" · turn "+g.turn}</span>`+(MODE==="online"?' <span class="online" style="background:#fff;color:#2b9a8e">🌐</span>':"");$("tSnd").textContent=S.sound?"🔊":"🔇";
+ renderBoard(g);renderOpps(g,v);renderLast(g,v);renderPanel(g,v,seat);renderHand(g,v,seat);renderMe(g,v,seat);renderLog(g);
+ sounds(PREV,g);PREV=SG.clone(g);schedule(g)}
+function renderBoard(g){setH($("boardBox"),`<div class="board"><div class="row" style="justify-content:space-between;margin:0 2px 6px"><span class="rnd">Round ${[1,2,3].map(r=>`<span class="${r===g.round?"on":""}">${r}</span>`).join("")}</span><span class="small" style="color:#fff;font-weight:800">${esc(menuName(g))}</span></div><div class="mt">${["nigiri"].concat(g.menu).map(tileH).join("")}</div>
+ <div class="track">${g.P.map((P,i)=>`<span class="pawn" style="--pc:${PCOL[i%8]}"><i></i>${esc(P.name)} ${P.score}</span>`).join("")}</div></div>`)}
+function menuName(g){const m=SG.MENUS.find(x=>x.m.join()===g.menu.join()||x.m.filter(t=>SG.allowed(t,g.n)).join()===g.menu.join());return m?m.n:"Chef's choice"}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-tile]");if(t){const k=t.dataset.tile;sheet(`<div style="display:flex;gap:12px"><div style="width:110px;flex:none">${cardH({t:k,v:(SG.VARS[k]||[[undefined]])[0][0]})}</div><div><h3 style="margin-top:0">${esc(SG.TYPES[k].n)}</h3><p>${esc(HOW[k])}</p></div></div>`)}});
+function renderOpps(g,v){if(MODE==="tv"){setH($("oppBox"),`<div class="tvg">${g.P.map((P,i)=>oppH(g,i)).join("")}</div>`);return}
+ const others=g.P.map((_,i)=>i).filter(i=>i!==v);const order=v>=0?others.sort((a,b)=>((a-v+g.n)%g.n)-((b-v+g.n)%g.n)):others;
+ setH($("oppBox"),order.map(i=>oppH(g,i)).join(""))}
+function oppH(g,i){const P=g.P[i],w=SG.waiting(g).includes(i);const here=MODE==="online"&&!P.bot?`<span class="dot${isHere(P.id)?"":" off"}"></span>`:"";
+ return `<div class="opp"><div class="hd">${here}<span style="width:12px;height:12px;border-radius:50%;background:${PCOL[i%8]}"></span>${esc(P.name)}${P.bot?" 🤖":""}${P.coach?'<span class="cbadge">🎓</span>':""}<span class="grow"></span><span class="small muted">${P.score} pts · ${P.hand.length} in hand${g.ph==="pick"||g.ph==="menu"?(w?" · ⏳":" · ✓"):""}</span></div>${tabH(P,true)}</div>`}
+function tabH(P,mini,pick){const groups=[];P.tab.forEach((c,k)=>{const g=groups.find(x=>x.t===c.t&&!c.fd&&!x.fd);if(g)g.cs.push({c,k});else groups.push({t:c.t,fd:c.fd,cs:[{c,k}]})});
+ const h=groups.map(gr=>`<div class="stk">${gr.cs.map(({c,k})=>cardH(c,(pick&&pick.can(k)?" tap":"")+(pick&&pick.sel(k)?" pick":""),pick&&pick.can(k)?` data-tk="${k}"`:"")).join("")}</div>`).join("")+(P.dess.length?`<div class="stk" title="desserts">${P.dess.map(c=>cardH(c)).join("")}</div>`:"");
+ return `<div class="tab${pick?" can":""}">${h||'<span class="small muted">Nothing yet</span>'}</div>`}
+function renderLast(g,v){if(!S.last||!g.last||g.ph==="over"){setH($("lastBox"),"");return}const order=v>=0?g.P.map((_,k)=>(v+k)%g.n):g.P.map((_,k)=>k);
+ setH($("lastBox"),`<div class="lbl">Revealed last turn</div><div class="last">${order.map(i=>`<div class="it"><div class="pair">${(g.last[i]||[]).map(c=>cardH(c)).join("")}</div><div class="who">${i===v?"You":esc(g.P[i].name)}</div></div>`).join("")}</div>`)}
+function renderHand(g,v,seat){if(seat<0||MODE==="tv"){setH($("handBox"),"");return}const P=g.P[seat];
+ if(g.ph==="menu"){const q=g.menuQ[0];setH($("handBox"),`<div class="lbl">📜 Menu: pick one to play</div><div class="hand">${q.cards.map((c,k)=>cardH(c," tap"+(SEL.ks[0]===k?" sel":""),` data-k="${k}"`)).join("")}</div>`);return}
+ const glow=HB&&GLOWON?HB.id.split(",").map(Number):[];
+ setH($("handBox"),`<div class="lbl">Your hand · tap a card</div><div class="hand">${P.hand.map((c,k)=>cardH(c," tap"+(SEL.ks[0]===k?" sel":SEL.ks[1]===k?" sel2":"")+(glow.includes(k)?" sel2":""),` data-k="${k}" role="button" aria-label="${esc(SG.nm(c))}"`)).join("")}</div>`)}
+let GLOWON=false;
+function renderMe(g,v,seat){if(v<0||MODE==="tv"){setH($("meBox"),"");return}const P=g.P[v];
+ const need=seat>=0&&SEL.ks.length&&(()=>{const c=pickedCards(g,seat);return c.some(x=>x.t==="order")?"order":c.some(x=>x.t==="takeout")?"takeout":null})();
+ const pick=need?{can:k=>!P.tab[k].fd&&(need==="takeout"||P.tab[k].t!=="order"),sel:k=>need==="order"?SEL.order===k:SEL.take.includes(k)}:null;
+ let live="";if(S.live){const s=SG.roundScore(g,v);const t=Object.values(s).reduce((a,b)=>a+b,0);live=`<div class="small" style="margin-top:6px;font-weight:800;color:var(--teal)">This round so far: ${t} (before rolls${g.menu.includes("soy")?", soy":""} and desserts)</div>`}
+ setH($("meBox"),`<div class="lbl">Your table · ${nmS(g,v)}${P.coach?'<span class="cbadge">🎓 Coach</span>':""}<span class="grow"></span>${P.score} pts</div><div class="card" style="padding:8px">${need?`<p class="small" style="margin:0 0 6px;color:var(--red2);font-weight:800">${need==="order"?"Tap the card to copy with Special Order":"Tap cards to flip into the Takeout Box (2 each)"}</p>`:""}${tabH(P,false,pick)}${live}</div>`)}
+function pickedCards(g,seat){const P=g.P[seat];if(g.ph==="menu")return SEL.ks.map(k=>g.menuQ[0].cards[k]);return SEL.ks.map(k=>P.hand[k])}
+document.addEventListener("click",e=>{if(!G)return;const h=e.target.closest("[data-k]");if(h){const k=+h.dataset.k;SFX.tap();GLOWON=false;
+  if(SEL.chop&&SEL.ks.length>=1&&SEL.ks[0]!==k){SEL.ks=[SEL.ks[0],k]}else{SEL.ks=[k];SEL.order=null;SEL.take=[]}render();return}
+ const t=e.target.closest("[data-tk]");if(t){const k=+t.dataset.tk;const cs=pickedCards(G,VIEW);if(cs.some(x=>x.t==="order"))SEL.order=k;else{SEL.take=SEL.take.includes(k)?SEL.take.filter(x=>x!==k):SEL.take.concat([k])}SFX.tap();render();return}
+ const sp=e.target.closest("[data-spoon]");if(sp){SEL.spoon=SEL.spoon===sp.dataset.spoon?null:sp.dataset.spoon;render();return}
+ const m=e.target.closest("[data-mv]");if(m){const a=m.dataset.mv;SFX.tap();
+  if(a==="chop"){SEL.chop=!SEL.chop;if(!SEL.chop)SEL.ks=SEL.ks.slice(0,1);render();return}
+  if(a==="go"){let id=SEL.ks.join(",");if(SEL.spoon)id+="|s:"+SEL.spoon;const cs=pickedCards(G,VIEW);if(cs.some(x=>x.t==="order"))id+="|o:"+(SEL.order==null?"":SEL.order);if(cs.some(x=>x.t==="takeout"))id+="|t:"+SEL.take.join(".");choose(G.ph==="menu"?String(SEL.ks[0]):id);return}
+  if(a==="clear"){resetSel();render();return}}});
+function renderLog(g){const L=(g.log||[]).slice(0,renderLog.all?80:6);setH($("log"),L.map(l=>`<div>${esc(l)}</div>`).join("")||"<div>Itadakimasu!</div>")}
+$("logMore").onclick=()=>{renderLog.all=!renderLog.all;$("logMore").textContent=renderLog.all?"Less":"More";render()};
+/* ---------- panel ---------- */
+function waitChips(g){const w=SG.waiting(g);return g.P.map((P,i)=>`<span class="chip ${w.includes(i)?"wait":"ok"}">${w.includes(i)?"⏳":"✓"} ${esc(P.name)}</span>`).join("")}
+function renderPanel(g,v,seat){netBanner(g);let h="";
+ if(g.ph==="over"){h=overHTML(g,v);if(setH($("panel"),h))wireOver();return}
+ const rd=g.roundDet&&g.turn===1&&g.ph==="pick"&&g.roundDet.length===g.round-1&&g.round>1&&v>=0?`<div class="banner">🍣 Round ${g.round-1} scored: you got <b>${g.roundDet[g.round-2][v].tot}</b> points.</div>`:"";
+ if(seat<0){const mine=v>=0&&g.pend[v]!=null;h=rd+`<div class="panel"><h3>${g.ph==="menu"?"📜 "+nmS(g,SG.waiting(g)[0])+" is ordering from the Menu…":mine?"✓ Picked! Waiting for the others…":"⏳ Everyone is picking…"}</h3><div class="row" style="margin-top:6px">${g.ph==="pick"?waitChips(g):""}</div>`;
+  const slow=SG.waiting(g).filter(i=>!isBotSeat(g,i));if(MODE==="online"&&slow.length&&!slow.includes(v))h+=`<button class="btn sm sec" id="nudge">📲 Nudge</button>`;
+  h+=`<div id="tmr"></div></div>`;if(setH($("panel"),h)&&$("nudge"))$("nudge").onclick=()=>nudge(g.P[slow[0]].name);updTimer(g);return}
+ if(HB){const cs=HB.cs.map(c=>SG.nm(c));h+=`<div class="cpanel"><div class="ch">🎓 Coach for ${nmS(g,v)}</div><div class="mv">👉 ${cs.length>1?"Use chopsticks: "+esc(cs.join(" + ")):"Pick "+esc(cs[0])}</div><ul>${HB.why.slice(0,4).map(x=>`<li>${esc(x)}</li>`).join("")}</ul><div class="r2"><button class="btn sm" data-act="cshow">Show me</button><button class="btn sm sec" data-act="coff">I've got it from here</button></div></div>`}
+ const P=g.P[seat],cs=pickedCards(g,seat);
+ if(g.ph==="menu"){h+=`<div class="panel"><h3>📜 Menu: choose one of these 4</h3><div class="help">The rest go back into the deck.</div><button class="btn" data-mv="go" ${SEL.ks.length?"":"disabled"}>${SEL.ks.length?"Play "+esc(SG.nm(cs[0])):"Tap a card"}</button></div>`}
+ else{const chop=SG.hasT(P,"chopsticks")&&P.hand.length>1,spoon=SG.hasT(P,"spoon");
+  h+=rd+`<div class="panel"><h3>${cs.length?"Pick "+esc(cs.map(SG.nm).join(" + "))+"?":"Your pick"}</h3><div class="help">${cs.length?esc(HOW[cs[0].t]):"Tap a card in your hand. Everyone picks at the same time, then hands pass left."}</div>
+  ${chop?`<button class="btn sm ${SEL.chop?"tl":"sec"}" data-mv="chop">🥢 ${SEL.chop?"Chopsticks on: tap a 2nd card":"Use chopsticks (take 2)"}</button>`:""}
+  ${spoon?`<div class="small" style="margin-top:6px;font-weight:800">🥄 Use your spoon? Name a card:</div><div class="row">${["nigiri"].concat(g.menu).map(t=>`<span class="chip ${SEL.spoon===t?"on":""}" data-spoon="${t}" style="cursor:pointer">${esc(SG.TYPES[t].n)}</span>`).join("")}</div>`:""}
+  <button class="btn" data-mv="go" ${cs.length&&(!SEL.chop||cs.length===2)?"":"disabled"}>🍣 Play it</button>${cs.length?`<button class="btn sm sec" data-mv="clear">Clear</button>`:""}
+  <div class="row">${waitChips(g)}</div><div id="tmr"></div></div>`}
+ if(setH($("panel"),h)){$("panel").querySelectorAll('[data-act="cshow"]').forEach(b=>b.onclick=()=>{if(!HB)return;const ks=HB.id.split(",").map(Number);SEL.ks=ks;SEL.chop=ks.length>1;const p=SG.parse(HB.full);if(p.order!=null)SEL.order=p.order;if(p.take)SEL.take=p.take;render()});$("panel").querySelectorAll('[data-act="coff"]').forEach(b=>b.onclick=coachOff)}
+ updTimer(g)}
+function coachOff(){const v=VIEW;if(v<0)return;const nm=G.P[v].name;
+ if(MODE==="online"){stEdit(g=>{g.P[v].coach=false;g.log.unshift(nm+" turned the Coach off.")})}else{G.P[v].coach=false;G.log.unshift(nm+" turned the Coach off.");saveLocal();render()}
+ tip("🎓 Coach is off for "+esc(nm)+" for the rest of the game")}
+/* ---------- game over ---------- */
+function saveWins(g){if(MODE==="tv"||g.winner==null)return;const mark="sgp_done",done=LS.get(mark,[]),id=g.rs+"|"+g.moves;if(done.includes(id))return;
+ const all=LS.get("sgp_wins",{});const k=g.P[g.winner].name.trim().toLowerCase();all[k]=(all[k]||0)+1;LS.set("sgp_wins",all);LS.set(mark,done.concat([id]).slice(-60))}
+function overHTML(g,v){saveWins(g);const w=g.winner;
+ let h=`<div class="panel" style="text-align:center"><div class="hero">${[{t:"nigiri",v:"squid"},{t:"pudding"},{t:"maki",v:3}].map(c=>cardH(c)).join("")}</div><h3 style="font-size:26px;margin-top:6px">${v===w?"You win!":esc(g.P[w].name)+" wins!"}</h3><p class="small muted">${g.P[w].score} points</p></div>`;
+ if(S.recap){const all=LS.get("sgp_wins",{});const cols=g.P.map((_,i)=>i);
+  h+=`<div class="card" style="overflow-x:auto"><h3>📋 Score pad</h3><table class="scp"><tr><th></th>${cols.map(i=>`<th class="${i===w?"win":""}">${esc(g.P[i].name)}</th>`).join("")}</tr>
+  ${[0,1,2].map(r=>`<tr><td>Round ${r+1}</td>${cols.map(i=>`<td>${g.P[i].rs[r]||0}</td>`).join("")}</tr>`).join("")}<tr><td>Desserts</td>${cols.map(i=>`<td>${g.P[i].des||0}</td>`).join("")}</tr><tr class="tt"><td>Total</td>${cols.map(i=>`<td>${g.P[i].score}</td>`).join("")}</tr></table>
+  ${MODE!=="tv"?`<p class="small muted">All-time wins on this device: ${cols.map(i=>esc(g.P[i].name)+" "+(all[g.P[i].name.trim().toLowerCase()]||0)).join(" · ")}</p>`:""}</div>`}
+ if(MODE==="local")h+=`<button class="btn" id="again">🔄 Play again</button>`;else if((MODE==="online"||MODE==="tv")&&NET.isHost)h+=`<button class="btn" id="again">🔄 Play again (same seats)</button>`;
+ h+=`<button class="btn sec" id="toMenu">Main menu</button>`;return h}
+function wireOver(){if($("again"))$("again").onclick=()=>{if(MODE==="local"){G=SG.newGame({players:G.P.map(P=>({name:P.name,bot:P.bot,coach:P.coach})),menu:G.menu,seed:(Math.random()*2**31)|0});lastHuman=-1;PREV=null;saveLocal();render()}else netRematch()};$("toMenu").onclick=leaveGame}
+/* ---------- timer ---------- */
+function timerOn(){return MODE==="online"||MODE==="tv"?(NET.cfg&&NET.cfg.timer>0):S.timer}
+function timerLen(){return MODE==="online"||MODE==="tv"?NET.cfg.timer:S.timerSec}
+function deadline(){return (MODE==="online"||MODE==="tv"?NET.ts:decStart||Date.now())+timerLen()*1000}
+function updTimer(g){const e=$("tmr");if(!e)return;const humWait=SG.waiting(g).some(i=>!isBotSeat(g,i));if(!timerOn()||!humWait||g.ph==="over"){e.innerHTML="";return}const left=deadline()-Date.now();const pct=Math.max(0,Math.min(100,left/(timerLen()*1000)*100));
+ e.innerHTML=`<div class="timer"><i style="width:${pct}%"></i></div><div class="small muted">⏱ ${fmtT(Math.max(0,left))} left</div>`}
+/* ---------- moves ---------- */
+function choose(id){const v=VIEW;const seat=actSeat(G,v);if(seat<0)return;
+ if(MODE==="online"){if(NET.pending)return;NET.pending=true;$("panel").style.opacity=".55";netMove(id,seat,NET.me).finally(()=>{NET.pending=false;$("panel").style.opacity=""});return}
+ if(MODE==="tv")return;if(!SG.act(G,seat,id)){SFX.bad();tip("That pick isn't possible");return}SFX.pick();resetSel();afterMove(v)}
+function afterMove(v){if(MODE==="local"){lastHuman=v;const nh=nextHuman(G);if(nh>=0&&nh!==v&&humans().length>1)lastHuman=-1;saveLocal()}render()}
+$("coverGo").onclick=()=>{lastHuman=nextHuman(G);coverFor=-1;$("cover").classList.add("hidden");render()};
+function schedule(g){clearTimeout(botT);clearTimeout(timerT);if(g.ph==="over")return;
+ if(MODE==="local"){const b=SG.waiting(g).find(i=>isBotSeat(g,i));
+  if(b!=null){botT=setTimeout(()=>{if(G!==g)return;if(!SG.waiting(G).includes(b))return;SG.act(G,b,botMove(G,b));saveLocal();render()},FAST?5:(g.ph==="menu"?800:180));return}
+  if(S.timer){const ms=deadline()-Date.now();const hw=SG.waiting(g).filter(i=>!isBotSeat(g,i));if(!hw.length)return;
+   if(ms<=0){timerT=setTimeout(()=>{if(G!==g)return;hw.forEach(i=>{if(SG.waiting(G).includes(i))SG.act(G,i,botMove(G,i))});tip("⏱ Time's up: the computer picked for you");lastHuman=-1;resetSel();saveLocal();render()},50)}
+   else timerT=setTimeout(()=>{updTimer(G);schedule(G)},Math.min(ms,1000))}return}
+ if(MODE==="online"||MODE==="tv")netSchedule(g)}
+function sounds(a,b){if(!a||!b||a.moves===b.moves)return;try{if(b.ph==="over"&&a.ph!=="over"){SFX.win();return}if(b.round!==a.round){SFX.round();return}if(b.turn!==a.turn)SFX.reveal()}catch(e){}}
+function netBanner(g){if(MODE!=="online"&&MODE!=="tv"){setH($("gBanner"),"");return}let h="";
+ if(MODE==="online"&&NET.me<0&&g.ph!=="over"){const free=g.P.map((P,i)=>({P,i})).filter(x=>!x.P.bot||x.P.bot===2).filter(x=>!isHere(x.P.id));
+  h+=`<div class="banner">👀 You're watching this game.${free.length?" If you're one of these players on a different phone or browser, tap your name to take your seat back:":""}<div class="row" style="margin-top:6px">${free.map(x=>`<button class="btn sm" data-claim="${x.i}">I'm ${esc(x.P.name)}</button>`).join("")}</div></div>`}
+ if(MODE==="online"&&NET.me>=0&&g.P[NET.me].bot===2)h+=`<div class="banner">🤖 The computer is playing your seat. <button class="btn sm" data-back="1">I'm back — let me play</button></div>`;
+if(!setH($("gBanner"),h))return;
+ $("gBanner").querySelectorAll("[data-claim]").forEach(b=>b.onclick=()=>claimSeat(+b.dataset.claim));
+ $("gBanner").querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>setAuto(NET.me,0))}
+async function stEdit(fn){const r=ref("g/"+NET.gid+"/st");return txn(r,cur=>{if(!cur)return;const g=JSON.parse(cur.s);if(fn(g)===false)return;return{v:cur.v+1,ts:cur.ts,s:JSON.stringify(g)}})}
+function claimSeat(i){const n=G.P[i].name;sheet(`<h3>Take ${esc(n)}'s seat?</h3><p>Only do this if you are ${esc(n)} on a new phone or browser. Your hand and city will show here.</p><button class="btn" id="xClaim">Yes, I'm ${esc(n)}</button>`);$("xClaim").onclick=()=>{$("sheet").classList.add("hidden");doClaim(i,n)}}
+async function doClaim(i,n){const old=G.P[i].id;await stEdit(g=>{const P=g.P[i];if(!P||(P.bot&&P.bot!==2))return false;P.id=NET.uid;if(P.bot===2)P.bot=0});
+ if(old&&NET.cfg&&NET.cfg.host===old){await ref("g/"+NET.gid+"/cfg/host").set(NET.uid);ref("lobby/"+NET.gid+"/host").set(NET.uid)}if(old)ref("g/"+NET.gid+"/seats/"+old).remove();await ref("g/"+NET.gid+"/seats/"+NET.uid).set({name:n,t:Date.now()});tip("Welcome back, "+esc(n)+"!")}
+async function setAuto(i,on){await stEdit(g=>{const P=g.P[i];if(!P||(P.bot&&P.bot!==2))return false;P.bot=on?2:0})}
+
+/* ================= ONLINE ================= */
+const FBV="10.12.2",FBJS=["app","auth","database"].map(x=>`https://www.gstatic.com/firebasejs/${FBV}/firebase-${x}-compat.js`);
+const CFG={apiKey:"AIzaSyDnpQSau4WYf-v8MO2MwZxY0MtEkaqe0-s",authDomain:"nb-game-night.firebaseapp.com",databaseURL:"https://nb-game-night-default-rtdb.firebaseio.com",projectId:"nb-game-night",storageBucket:"nb-game-night.firebasestorage.app",messagingSenderId:"945812072823",appId:"1:945812072823:web:cbd8adb267291cbc9a9972"};
+function loadS(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error("load"));document.head.appendChild(s)})}
+let fbP=null;
+function fb(){if(!fbP)fbP=(async()=>{const mock=QS.get("fbmock");if(mock)await loadS(mock);else for(const s of FBJS)await loadS(s);
+ const fz=window.firebase;if(!fz.apps.length)fz.initializeApp(CFG);const auth=fz.auth();if(!auth.currentUser)await auth.signInAnonymously();NET.uid=auth.currentUser.uid;NET.db=fz.database();return NET.db})().catch(e=>{fbP=null;throw e});return fbP}
+const ref=p=>NET.db.ref("online/sgp/"+p);
+function gidNew(){const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<6;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
+function gameURL(gid){return location.origin+location.pathname+"?g="+gid+(QS.get("fbmock")?"&fbmock="+encodeURIComponent(QS.get("fbmock")):"")}
+async function txn(r,fn){if(r.transaction){const res=await r.transaction(fn);return res&&res.committed}return false}
+function myName(){return ($("myName").value||LS.get("sgp_name","")).trim()}
+/* lobby */
+let lobOff=null;
+async function openLobby(){show("lobby");$("myName").value=LS.get("sgp_name","");$("gMax").innerHTML=[2,3,4,5,6,7,8].map(n=>`<option ${n===4?"selected":""}>${n}</option>`).join("");$("gMenu").innerHTML=SG.MENUS.map((m,k)=>`<option value="${k}">${m.n}</option>`).join("")+`<option value="rand">🎲 Surprise me</option>`;
+ $("gLvl").value=String(LS.get("sgp_lvl",1));
+ $("nameCard").classList.toggle("hidden",NET.tv);$("lobSub").textContent=NET.tv?"This TV hosts the table — players join from their phones":"Create a game and share the link";
+ try{await fb()}catch(e){$("lobList").innerHTML=`<p class="muted">Online play needs the Game Night website (it can't connect from here). <a style="color:var(--gold)" href="https://amartin1983.github.io/sushigo/">Open it there ›</a></p>`;return}
+ const L=ref("lobby");const cb=s=>drawLobby(s.val()||{});L.on("value",cb);lobOff=()=>L.off("value",cb)}
+function drawLobby(all){const now=Date.now();const list=Object.keys(all).map(k=>Object.assign({id:k},all[k])).filter(x=>x.status!=="over"&&now-(x.last||x.created||0)<(x.status==="playing"?14:2)*864e5).sort((a,b)=>b.created-a.created);
+ $("lobList").innerHTML=list.map(x=>{const mine=x.host===NET.uid;const seated=x.who&&x.who[NET.uid];return `<div class="lob"><div class="grow"><b>${esc(x.name)}</b><div class="small muted">${esc(x.hostName||"")} · ${x.n||0}/${x.max} seats · ${x.status==="playing"?"playing":"open"} · ${x.status==="playing"?"in progress":"waiting"}</div></div>
+  <button class="btn sm" data-j="${x.id}">${seated||mine?"Open":NET.tv?"Show":x.status==="open"?"Join":"Watch / rejoin"}</button>${mine?`<button class="btn sm sec" data-del="${x.id}">✕</button>`:""}</div>`}).join("")||'<p class="muted">No games yet — create one!</p>';
+ $("lobList").querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{saveName();goRoom(b.dataset.j)});
+ $("lobList").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{ref("lobby/"+b.dataset.del).remove();ref("g/"+b.dataset.del).remove()})}
+function saveName(){const n=myName();if(n)LS.set("sgp_name",n)}
+$("mOnline").onclick=()=>{NET.tv=false;document.body.classList.remove("tv");openLobby()};
+$("mTV").onclick=()=>{NET.tv=true;document.body.classList.add("tv");openLobby()};
+$("backMenu2").onclick=()=>{if(lobOff)lobOff();show("menu")};
+$("gCreate").onclick=async()=>{const nm=myName();if(!nm&&!NET.tv){tip("Type your name first");$("myName").focus();return}saveName();
+ await fb();const gid=gidNew(),max=+$("gMax").value,lvl=+$("gLvl").value,menu=$("gMenu").value;LS.set("sgp_lvl",lvl);
+ const cfg={name:$("gName").value.trim()||(NET.tv?"TV game":nm+"'s game"),host:NET.uid,max,lvl,menu,bots:$("gBots").checked?1:0,timer:+$("gTimer").value,created:Date.now(),tv:NET.tv?1:0};
+ await ref("g/"+gid+"/cfg").set(cfg);
+ if(!NET.tv)await ref("g/"+gid+"/seats/"+NET.uid).set({name:nm,t:Date.now()});
+ await ref("lobby/"+gid).set({name:cfg.name,host:NET.uid,hostName:NET.tv?"📺 TV":nm,created:cfg.created,status:"open",max,n:NET.tv?0:1,who:NET.tv?{}:{[NET.uid]:1}});
+ goRoom(gid)};
+/* room + game sync */
+let offs=[];
+async function goRoom(gid){if(lobOff){lobOff();lobOff=null}await fb();netStop();NET.on=true;NET.gid=gid;NET.seats={};NET.cfg=null;NET.v=0;NET.me=-1;NET.here={};
+ history.replaceState(null,"","?g="+gid+(NET.tv?"&tv=1":"")+(QS.get("fbmock")?"&fbmock="+encodeURIComponent(QS.get("fbmock")):"")+(FAST?"&fast=1":""));
+ const on=(p,cb)=>{const r=ref("g/"+gid+"/"+p);r.on("value",cb);offs.push(()=>r.off("value",cb))};
+ on("cfg",s=>{NET.cfg=s.val();if(!NET.cfg){tip("That game was deleted.");leaveGame();return}NET.isHost=NET.cfg.host===NET.uid;if(G)render();else drawRoom()});
+ on("seats",s=>{NET.seats=s.val()||{};drawRoom()});
+ on("here",s=>{NET.here=s.val()||{};if(G)render();else drawRoom()});
+ on("st",s=>{const v=s.val();if(!v){if(G){G=null}show("room");drawRoom();return}onState(v)});
+ if(!NET.tv){const hr=ref("g/"+gid+"/here/"+NET.uid);hr.set(Date.now());try{hr.onDisconnect().remove()}catch(e){}NET.hb=setInterval(()=>hr.set(Date.now()),25000)}
+ show("room");drawRoom()}
+function netStop(){offs.forEach(f=>f());offs=[];clearInterval(NET.hb);if(NET.on&&NET.gid&&NET.uid&&!NET.tv){try{ref("g/"+NET.gid+"/here/"+NET.uid).remove()}catch(e){}}NET.on=false}
+function seatList(){return Object.keys(NET.seats).map(u=>Object.assign({uid:u},NET.seats[u])).sort((a,b)=>a.t-b.t)}
+function drawRoom(){if(!NET.cfg||G)return;const c=NET.cfg,ss=seatList(),seated=!!NET.seats[NET.uid],url=gameURL(NET.gid);
+ $("rmName").textContent=c.name;$("rmInfo").textContent=((SG.MENUS[c.menu]||{n:"Surprise menu"}).n)+(c.timer?" · ⏱ "+fmtT(c.timer*1000):"");
+ $("rmLink").textContent=url;drawQR($("rmQR"),url);
+ $("rmJoin").classList.toggle("hidden",seated||NET.tv||ss.length>=c.max);$("rmMyName").value=LS.get("sgp_name","");
+ const bots=c.botN||0;
+ $("rmSeats").innerHTML=ss.map(s=>`<div class="seat"><span class="dot${isHere(s.uid)?"":" off"}"></span><b class="grow">${esc(s.name)}</b>${s.uid===c.host?"<span class='small muted'>host</span>":""}${s.coach?"<span class='cbadge'>🎓 Coach</span>":""}${s.uid===NET.uid?"<span class='small'>(you)</span>":""}${NET.isHost&&s.uid!==NET.uid?`<button class="btn sm sec" data-kick="${s.uid}">✕</button>`:""}</div>`).join("")+
+  Array.from({length:bots},(_,i)=>`<div class="seat">🤖 <b class="grow">${BOTN[i]} (computer)</b></div>`).join("");
+ const total=ss.length+bots;$("rmCount").textContent=total+"/"+c.max;
+ $("rmHostRow").classList.toggle("hidden",!NET.isHost);$("rmAddBot").disabled=total>=c.max;$("rmDelBot").disabled=!bots;
+ $("rmStart").classList.toggle("hidden",!NET.isHost);$("rmStart").disabled=(c.bots?Math.max(total,c.max):total)<2;
+ $("rmStart").textContent=c.bots&&total<c.max?`Start (fill ${c.max-total} with computers)`:"Start game";
+ $("rmSeats").querySelectorAll("[data-kick]").forEach(b=>b.onclick=async()=>{await ref("g/"+NET.gid+"/seats/"+b.dataset.kick).remove();ref("lobby/"+NET.gid+"/who/"+b.dataset.kick).remove();ref("lobby/"+NET.gid+"/n").set(Math.max(0,seatList().length-1))});
+ if(seated&&!NET.tv){const on=!!NET.seats[NET.uid].coach;$("rmSeats").insertAdjacentHTML("beforeend",`<div class="seat" style="flex-wrap:wrap"><button class="btn sm ${on?"":"sec"}" id="rmCoach">${on?"🎓 Coach on":"🎓 First time? Coach me"}</button><span class="small muted grow">Best move + why, each turn. Only before the game starts.</span>${on?`<p class="cwarn" style="width:100%">⚠️ Everyone will be told: a 🎓 badge shows next to your name for the whole game. If you turn it off mid-game, it stays off.</p>`:""}</div>`);
+  $("rmCoach").onclick=()=>ref("g/"+NET.gid+"/seats/"+NET.uid+"/coach").set(!on)}
+ $("rmWait").textContent=NET.isHost?"Start whenever you're ready.":"Waiting for the host to start…"}
+$("rmAddBot").onclick=()=>ref("g/"+NET.gid+"/cfg/botN").set((NET.cfg.botN||0)+1);
+$("rmDelBot").onclick=()=>ref("g/"+NET.gid+"/cfg/botN").set(Math.max(0,(NET.cfg.botN||0)-1));
+$("rmJoinBtn").onclick=async()=>{const n=$("rmMyName").value.trim();if(!n){tip("Type your name");return}LS.set("sgp_name",n);
+ if(seatList().length+(NET.cfg.botN||0)>=NET.cfg.max){tip("The game is full");return}
+ await ref("g/"+NET.gid+"/seats/"+NET.uid).set({name:n,t:Date.now()});await ref("lobby/"+NET.gid+"/who/"+NET.uid).set(1);await ref("lobby/"+NET.gid+"/n").set(seatList().length+1)};
+$("rmLeave").onclick=async()=>{if(NET.seats[NET.uid]&&!G){await ref("g/"+NET.gid+"/seats/"+NET.uid).remove();ref("lobby/"+NET.gid+"/who/"+NET.uid).remove();ref("lobby/"+NET.gid+"/n").set(Math.max(0,seatList().length-1))}leaveGame()};
+$("rmShare").onclick=()=>shareLink("Join my Sushi Go Party! game! 🍣");$("rmCopy").onclick=()=>{try{navigator.clipboard.writeText(gameURL(NET.gid));tip("Link copied")}catch(e){}};
+function shareLink(text){const url=gameURL(NET.gid);if(navigator.share)navigator.share({title:"Sushi Go Party!",text,url}).catch(()=>{});else{try{navigator.clipboard.writeText(text+" "+url);tip("Link copied")}catch(e){}}}
+function nudge(name){shareLink("🍣 "+name+", it's your turn in Sushi Go Party!!")}
+let qrLib=null;async function drawQR(el,url){if(el.dataset.u===url)return;el.dataset.u=url;try{if(!window.qrcode){if(!qrLib)qrLib=loadS("https://unpkg.com/qrcode-generator@1.4.4/qrcode.js");await qrLib}const q=qrcode(0,"M");q.addData(url);q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){el.innerHTML='<p class="small" style="color:#333">QR unavailable</p>'}}
+$("rmStart").onclick=async()=>{const c=NET.cfg,ss=seatList();let bots=c.botN||0;if(c.bots)bots=Math.max(bots,c.max-ss.length);if(ss.length+bots<2){tip("Need at least 2 players");return}
+ const players=ss.map(s=>({name:s.name,id:s.uid,bot:0,coach:!!s.coach})).concat(Array.from({length:bots},(_,i)=>({name:BOTN[i],bot:c.lvl||1})));
+ for(let i=players.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[players[i],players[j]]=[players[j],players[i]]}
+ const g=SG.newGame({players,menu:c.menu==="rand"||c.menu==null?randMenu(players.length):(SG.MENUS[+c.menu].m),seed:(Math.random()*2**31)|0});
+ await ref("g/"+NET.gid+"/st").set({v:1,ts:Date.now(),s:JSON.stringify(g)});await ref("lobby/"+NET.gid+"/status").set("playing")};
+async function netRematch(){const g0=G;const players=g0.P.map(P=>({name:P.name,id:P.id,bot:P.bot===2?0:P.bot}));const g=SG.newGame({players,menu:g0.menu,seed:(Math.random()*2**31)|0});
+ await ref("g/"+NET.gid+"/st").set({v:(NET.v||0)+1,ts:Date.now(),s:JSON.stringify(g)});await ref("lobby/"+NET.gid+"/status").set("playing")}
+let prevWho=-2,flashT=null;
+function onState(v){if(v.v<NET.v&&v.v!==1)return;const first=!G;NET.v=v.v;NET.ts=v.ts||Date.now();
+ try{G=JSON.parse(v.s)}catch(e){return}
+ MODE=NET.tv?"tv":"online";NET.me=G.P.findIndex(P=>P.id===NET.uid);
+ if($("game").classList.contains("hidden"))show("game");
+ const mine=MODE==="online"&&NET.me>=0&&actSeat(G,NET.me)>=0;
+ if(mine&&prevWho!==1&&!first)yourTurn();
+ if(!mine)stopFlash();
+ prevWho=mine?1:0;
+ if(G.ph==="over")ref("lobby/"+NET.gid+"/status").set("over");
+ if(NET.isHost&&v.v%10===0)ref("lobby/"+NET.gid+"/last").set(Date.now());
+ $("tvQR").innerHTML=NET.tv?`<div class="card" style="text-align:center"><div class="small muted">Join from your phone</div><div class="qr" id="tvq"></div></div>`:"";if(NET.tv)drawQR($("tvq"),gameURL(NET.gid));
+ render()}
+function yourTurn(){SFX.turn();try{navigator.vibrate&&navigator.vibrate([120,80,120])}catch(e){}
+ stopFlash();let on=false;flashT=setInterval(()=>{document.title=(on=!on)?"🔔 Your turn!":"Sushi Go Party!"},1000)}
+function stopFlash(){clearInterval(flashT);flashT=null;document.title="Sushi Go Party!"}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){if(flashT)setTimeout(stopFlash,4000);if(G&&(MODE==="online"||MODE==="tv"))render()}});
+async function netMove(id,seat,who){const r=ref("g/"+NET.gid+"/st");let ok=false;
+ const done=await txn(r,cur=>{if(!cur)return;const g=JSON.parse(cur.s);if(SG.owner(g,seat)!==who)return;const k0=g.age+"|"+g.turn+"|"+g.ph;if(!SG.act(g,seat,id))return;ok=true;const k1=g.age+"|"+g.turn+"|"+g.ph;return{v:cur.v+1,ts:k0===k1?(cur.ts||Date.now()):Date.now(),s:JSON.stringify(g)}});
+ if(!done&&who===NET.me)tip("That pick didn't go through. Try again.");
+ if(done&&who===NET.me)SFX.pick()}
+let netTimer=null;
+function netSchedule(g){clearTimeout(netTimer);const w=SG.waiting(g);if(!w.length)return;const v=NET.v;
+ const vis=document.visibilityState!=="hidden";const quick=(NET.isHost?350:1500)+Math.random()*400;
+ const b=w.find(i=>isBotSeat(g,i));
+ if(b!=null&&(NET.isHost||!vis||true)){const delay=FAST?20:(NET.isHost?(vis?quick:4000):9000+Math.random()*4000);netTimer=setTimeout(()=>{if(NET.v!==v||!G)return;netMove(botMove(G,b),b,SG.owner(G,b))},delay);return}
+ if(NET.cfg.timer>0){const ms=deadline()-Date.now();const h=w.filter(i=>!isBotSeat(g,i));
+  if(ms<=0&&h.length){const i=h.includes(actSeat(g,NET.me))?actSeat(g,NET.me):h[0];netTimer=setTimeout(()=>{if(NET.v!==v||!G)return;netMove(botMove(G,i),i,SG.owner(G,i))},SG.owner(g,i)===NET.me?0:(NET.isHost?quick+800:10000));return}
+  netTimer=setTimeout(()=>render(),Math.min(Math.max(ms,200),1000))}}
+/* ---------- boot ---------- */
+if(QS.get("g")){NET.tv=QS.has("tv");if(NET.tv)document.body.classList.add("tv");goRoom(QS.get("g").toUpperCase()).catch(()=>{tip("Couldn't connect");show("menu")})}
+else if(QS.has("tv")){NET.tv=true;document.body.classList.add("tv");openLobby()}
+window.__sg={get G(){return G},SG,choose,get NET(){return NET},get MODE(){return MODE}};
+
+</script>
+</body></html>
