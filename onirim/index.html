@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Onirim</title>
+<meta name="theme-color" content="#141029">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{--ink:#ece8ff;--muted:#a59fd0;--glow:#b8b0ff;--gold:#ffd66b;--line:rgba(184,176,255,.28);--serif:Palatino,"Palatino Linotype","Book Antiqua",Georgia,serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;color:var(--ink);font:15px/1.4 var(--serif);min-height:100vh;
+ background:radial-gradient(600px 300px at 20% 10%,rgba(120,90,200,.35),transparent 70%),radial-gradient(500px 300px at 90% 60%,rgba(60,90,180,.3),transparent 70%),radial-gradient(1px 1px at 12% 30%,#fff,transparent),radial-gradient(1px 1px at 72% 18%,#fff,transparent),radial-gradient(1px 1px at 40% 70%,#fff,transparent),radial-gradient(1px 1px at 85% 85%,#fff,transparent),linear-gradient(180deg,#1b1640,#0b0918)}
+button{font:inherit;cursor:pointer;border:0;border-radius:999px}
+.wrap{max-width:560px;margin:0 auto;padding:8px 10px calc(env(safe-area-inset-bottom) + 170px)}
+h1,h2,h3{margin:0;font-weight:400;font-style:italic}
+.hidden{display:none!important}
+.btn{display:block;width:100%;padding:12px 16px;margin:8px 0;background:rgba(184,176,255,.14);color:var(--ink);border:1px solid rgba(184,176,255,.55);box-shadow:0 0 18px rgba(184,176,255,.18);font-size:16px;font-style:italic}
+.btn.main{background:linear-gradient(180deg,rgba(255,214,107,.3),rgba(255,214,107,.12));border-color:rgba(255,214,107,.8);color:#fff4d2;box-shadow:0 0 22px rgba(255,214,107,.3)}
+.btn.sm{display:inline-block;width:auto;padding:7px 13px;margin:3px 4px 3px 0;font-size:14px}
+.btn:disabled{opacity:.35}
+.card{background:rgba(20,16,44,.6);border:1px solid var(--line);border-radius:18px;padding:12px;margin:10px 0;backdrop-filter:blur(4px)}
+.muted{color:var(--muted)}.small{font-size:13px}
+.title{text-align:center;padding:22px 0 8px}.title h1{font-size:54px;letter-spacing:.06em;color:#fff;text-shadow:0 0 24px rgba(184,176,255,.8)}
+.title .sub{color:var(--muted);font-style:italic;margin-top:2px}
+.fan{display:flex;justify-content:center;margin:8px 0 4px}.fan span{width:62px;margin:0 -8px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}.fan span:nth-child(1){transform:rotate(-12deg) translateY(8px)}.fan span:nth-child(2){transform:rotate(-4deg)}.fan span:nth-child(3){transform:rotate(4deg)}.fan span:nth-child(4){transform:rotate(12deg) translateY(8px)}
+label.tg{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}label.tg:last-child{border:0}label.tg span{flex:1}
+.sw{appearance:none;width:44px;height:26px;border-radius:13px;background:#3a3560;position:relative;transition:.2s;flex:none}.sw:checked{background:#8d83d6}.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}.sw:checked::after{left:21px}
+.seg{display:flex;gap:6px;margin:6px 0}.seg button{flex:1;padding:10px 6px;background:rgba(184,176,255,.1);border:1px solid var(--line);color:var(--ink);font-style:italic}.seg button.on{background:rgba(184,176,255,.35);border-color:var(--glow)}
+.top{display:flex;align-items:center;gap:8px;padding:2px 2px 6px}
+.top h2{font-size:24px;color:#fff;text-shadow:0 0 14px rgba(184,176,255,.7)}
+.top .ib{background:rgba(184,176,255,.12);border:1px solid var(--line);color:#fff;padding:5px 10px;font-size:14px}
+.nc{position:relative;width:100%}.nc svg{width:100%;display:block;filter:drop-shadow(0 3px 6px rgba(0,0,0,.55))}
+.doors{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:2px 0 8px}
+.doors .nc.got svg{filter:drop-shadow(0 0 8px rgba(255,214,107,.6))}
+.piles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:end}
+.pile{text-align:center}.pile .lb{font-size:11.5px;color:var(--muted);margin-top:3px;font-style:italic}.pile .n{position:absolute;bottom:-6px;right:-6px;background:#2b2560;border:1px solid var(--glow);color:#fff;border-radius:999px;font:700 11px/1 system-ui;padding:3px 7px}
+.pile .nc{width:72%;margin:0 auto}.pile.tap .nc{cursor:pointer}
+.pile.tg .nc{outline:2px solid var(--gold);outline-offset:3px;border-radius:8px;animation:pulse 1.2s infinite}
+.limbo{opacity:.55}
+.lab{margin:14px -10px 4px;padding:10px 10px 12px;overflow-x:auto;white-space:nowrap;background:linear-gradient(180deg,transparent,rgba(184,176,255,.08) 40%,transparent);scrollbar-width:none}
+.lab::-webkit-scrollbar{display:none}
+.lab .nc{display:inline-block;width:56px;margin-right:-16px;vertical-align:bottom;transition:transform .2s}
+.lab .nc.cut{margin-left:22px}
+.lab .nc.new{animation:drop .45s ease-out}
+.lab .ph{display:inline-block;width:56px;height:84px;border:1.5px dashed var(--line);border-radius:7px;margin-left:24px;vertical-align:bottom;text-align:center;font-size:11px;color:var(--muted);padding-top:30px;white-space:normal}
+.lab.tg .ph{border-color:var(--gold);color:var(--gold);animation:pulse 1.2s infinite}
+@keyframes drop{from{transform:translateY(-30px) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes pulse{50%{opacity:.55}}
+.run{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--muted);font-style:italic;margin:2px 2px 6px}.run i{width:10px;height:10px;border-radius:50%;display:inline-block;border:1px solid currentColor}
+.msg{min-height:22px;font-style:italic;color:#d8d3ff;margin:4px 2px;font-size:14.5px}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:8;background:linear-gradient(180deg,rgba(11,9,24,0),rgba(11,9,24,.92) 22%,#0b0918);padding:16px 10px calc(env(safe-area-inset-bottom) + 10px)}
+.dock .in{max-width:560px;margin:0 auto}
+.hand{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.hand .nc{cursor:pointer;transition:transform .18s}.hand .nc.sel{transform:translateY(-14px)}.hand .nc.sel svg{filter:drop-shadow(0 0 10px rgba(255,214,107,.85))}
+.hand .nc.no{opacity:.55}
+.hand .nc.new{animation:drop .35s ease-out}
+.acts{display:flex;gap:8px;margin-bottom:8px;min-height:40px}.acts .btn{margin:0;flex:1;padding:9px 6px;font-size:14.5px}
+.modal{position:fixed;inset:0;z-index:30;background:rgba(5,3,14,.78);display:flex;align-items:center;justify-content:center;padding:18px}
+.modal .in{background:linear-gradient(180deg,#221c4d,#130f2b);border:1px solid var(--glow);border-radius:20px;padding:16px;max-width:420px;width:100%;box-shadow:0 0 40px rgba(184,176,255,.25)}
+.modal .one{width:110px;margin:4px auto 10px}
+.five{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}.five .c{text-align:center}.five .c.drop .nc{opacity:.3}
+.five .c .row{display:flex;justify-content:center;gap:2px;margin-top:4px}.five .c button{padding:3px 6px;background:rgba(184,176,255,.15);color:#fff;font-size:12px;border:1px solid var(--line)}
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(5,3,14,.6);display:flex;align-items:flex-end;justify-content:center}
+.sheet .in{background:#16122f;border-top:1px solid var(--glow);border-radius:20px 20px 0 0;max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:16px 16px calc(env(safe-area-inset-bottom) + 20px)}
+.sheet h3{color:#fff;margin:10px 0 6px;font-size:20px}
+.tip{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:50;background:#ece8ff;color:#1b1640;padding:10px 14px;border-radius:14px;max-width:90%;box-shadow:0 6px 24px rgba(0,0,0,.5);font-size:14px}
+table.st{width:100%;border-collapse:collapse}table.st td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}table.st td:last-child{text-align:right}
+.trk{display:grid;grid-template-columns:auto repeat(4,1fr);gap:4px 8px;font-size:13px;align-items:center}.trk b{font-weight:400;font-style:italic}
+.ach{display:inline-block;background:rgba(184,176,255,.12);border:1px solid var(--line);border-radius:999px;padding:4px 10px;margin:3px;font-size:13px}.ach.off{opacity:.35}
+.cpanel{margin:6px 0;padding:10px 12px;border-radius:14px;background:#fff4c9;border:2px solid #e3b93a;color:#3a2a00;font-family:system-ui,sans-serif}
+.cpanel .ch{font-weight:900;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#8a6500}.cpanel .mv{font-weight:900;font-size:15.5px;margin:3px 0 2px}
+.cpanel .r2{display:flex;gap:8px;margin-top:8px}.cpanel button{flex:1;padding:8px;border-radius:10px;font-weight:800;font-family:system-ui;font-style:normal}.cpanel .a{background:#e3b93a;color:#3a2a00}.cpanel .b{background:#fff;border:1px solid #e3b93a;color:#3a2a00}
+.cglow{outline:3px solid #e3b93a!important;outline-offset:3px;border-radius:9px}
+.homepill{display:none;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(184,176,255,.14);border:1px solid var(--line);color:inherit;font:800 14px/1 system-ui,sans-serif;text-decoration:none;margin:4px 0 2px}body.site .homepill{display:inline-flex}
+@media(min-width:820px){.wrap{max-width:900px}.dock .in{max-width:760px}.lab .nc{width:74px;margin-right:-20px}.lab .ph{width:74px;height:110px}.pile .nc{width:60%}}
+</style></head>
+<body>
+<div class="wrap">
+ <section id="menu">
+  <a class="homepill" href="../">🏠 Game Night</a>
+  <div class="title"><div class="fan" id="fan"></div><h1>Onirim</h1><div class="sub">Find the eight doors before the dream fades</div></div>
+  <button class="btn main" id="mNew">Fall asleep</button>
+  <button class="btn hidden" id="mResume">Return to your dream</button>
+  <button class="btn" id="mDaily">🌙 Tonight's dream <span class="small" id="dailyTag"></span></button>
+  <button class="btn" id="mRules">How to play</button>
+  <button class="btn" id="mStats">Dream journal (records)</button>
+  <button class="btn" id="mSet">Extras</button>
+ </section>
+ <section id="setup" class="hidden">
+  <a class="homepill" href="../">🏠 Game Night</a>
+  <div class="title"><h1 style="font-size:36px">A new dream</h1></div>
+  <div class="card"><h3>The dream</h3><div class="seg" id="modeSeg"><button data-m="classic">Classic (10 nightmares)</button><button data-m="gentle">Gentle (7 nightmares)</button></div><p class="small muted" id="modeTxt"></p></div>
+  <div class="card"><label class="tg"><span>🎓 A guide in the dream<br><span class="small muted">Suggests a move each turn. Pick it now: it can't be switched on mid-game, and once you turn it off it stays off. Dreams played with the guide are marked 🎓.</span></span><input type="checkbox" class="sw" id="coachSw"></label></div>
+  <button class="btn main" id="go">Close your eyes</button><button class="btn" id="back1">Back</button>
+ </section>
+ <section id="game" class="hidden">
+  <div class="top"><h2>Onirim</h2><span class="grow" style="flex:1"></span><button class="ib" id="tRules" aria-label="How to play">📜</button><button class="ib" id="tSnd" aria-label="Sound">🔊</button><button class="ib" id="tMenu" aria-label="Menu">☰</button></div>
+  <div class="doors" id="doors"></div>
+  <div class="piles" id="piles"></div>
+  <div class="lab" id="lab"></div>
+  <div class="run" id="run"></div>
+  <div class="msg" id="msg"></div>
+  <div id="coach"></div>
+  <div id="tracker"></div>
+ </section>
+</div>
+<div class="dock hidden" id="dock"><div class="in"><div class="acts" id="acts"></div><div class="hand" id="hand"></div></div></div>
+<div id="modal" class="modal hidden"><div class="in" id="modalIn"></div></div>
+<div id="sheet" class="sheet hidden"><div class="in" id="sheetIn"></div></div>
+<div id="tip" class="tip hidden"></div>
+<script>
+/* Onirim — pure rules engine (base game, solo). ON.newGame(cfg) → g; ON.opts(g) → ids; ON.act(g,id,arg). */
+const ON=(()=>{
+const COL=["red","blue","green","brown"],CN={red:"Observatory",blue:"Aquarium",green:"Garden",brown:"Library"};
+const SUNS={red:9,blue:8,green:7,brown:6};
+const C=[];const add=(o,n)=>{for(let i=0;i<n;i++)C.push(Object.assign({id:C.length},o))};
+COL.forEach(c=>{add({t:"loc",c,s:"sun"},SUNS[c]);add({t:"loc",c,s:"moon"},4);add({t:"loc",c,s:"key"},3)});
+COL.forEach(c=>add({t:"door",c},2));
+add({t:"night"},10);
+const rnd=g=>{g.rs=(g.rs*1103515245+12345)&0x7fffffff;return g.rs/0x80000000};
+const shuf=(g,a)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd(g)*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const clone=g=>JSON.parse(JSON.stringify(g));
+const nm=id=>{const c=C[id];return c.t==="loc"?c.c+" "+c.s:c.t==="door"?c.c+" door":"Nightmare"};
+function newGame(cfg){const g={rs:(cfg.seed>>>0)%2147483647||7,seed:cfg.seed,mode:cfg.mode||"classic",deck:[],hand:[],row:[],cut:0,doors:[],limbo:[],disc:[],ph:"play",pend:null,log:[],moves:0,over:false,won:null,coach:!!cfg.coach,stats:{played:0,discarded:0,prophecies:0,night:0,doorsByRow:0,doorsByKey:0}};
+ let ids=C.map(c=>c.id);if(g.mode==="gentle"){let n=0;ids=ids.filter(id=>C[id].t!=="night"||(n++<7))}
+ g.deck=shuf(g,ids);
+ // opening hand: 5 location cards, doors/nightmares set aside in limbo then shuffled back
+ while(g.hand.length<5){const c=g.deck.pop();if(C[c].t==="loc")g.hand.push(c);else g.limbo.push(c)}
+ g.deck=g.deck.concat(g.limbo);g.limbo=[];shuf(g,g.deck);
+ g.log.unshift("You fall asleep. Find the 8 doors before the dream fades.");return g}
+const top=g=>g.deck[g.deck.length-1];
+function canPlay(g,id){const c=C[id];if(c.t!=="loc")return false;const last=g.row.length?C[g.row[g.row.length-1]]:null;return !last||last.s!==c.s}
+/* streak: how many cards of the last card's colour at the end of the row since the last door-earning triple */
+function streak(g){let n=0;const r=g.row;if(!r.length)return{c:null,n:0};const c=C[r[r.length-1]].c;for(let i=r.length-1;i>=0&&i>=g.cut;i--){if(C[r[i]].c===c)n++;else break}return{c,n:n%3===0&&n>0?3:n%3}}
+function doorsOf(g,c){return g.doors.filter(id=>C[id].c===c).length}
+function opts(g){const o=[];if(g.over)return o;const p=g.pend;
+ if(p){if(p.k==="door"){o.push("dkey");o.push("dlimbo");return o}
+  if(p.k==="night"){if(g.hand.some(id=>C[id].s==="key"))o.push("nkey");if(g.doors.length)o.push("ndoor");o.push("ntop5");o.push("nhand");return o}
+  if(p.k==="proph"){o.push("pdone");return o}
+  if(p.k==="nkey"){g.hand.forEach((id,i)=>{if(C[id].s==="key")o.push("nk:"+i)});return o}
+  if(p.k==="ndoor"){g.doors.forEach((id,i)=>o.push("nd:"+i));return o}}
+ g.hand.forEach((id,i)=>{if(canPlay(g,id))o.push("play:"+i);o.push("disc:"+i)});return o}
+function act(g,id,arg){if(!opts(g).includes(id))return false;g.moves++;const [a,b]=id.split(":");const k=+b;
+ if(a==="play"){const c=g.hand.splice(k,1)[0];g.row.push(c);g.stats.played++;const s=streak(g);
+  if(s.n===3&&g.row.length-g.cut>=3){const d=g.deck.findIndex(x=>C[x].t==="door"&&C[x].c===s.c);g.cut=g.row.length;
+   if(d>=0){const dr=g.deck.splice(d,1)[0];g.doors.push(dr);g.stats.doorsByRow++;shuf(g,g.deck);g.log.unshift("Three "+CN[s.c]+" cards in a row: a "+s.c+" door opens!");if(checkWin(g))return true}
+   else g.log.unshift("Three "+s.c+" in a row, but no "+s.c+" door is left in the deck.")}
+  else g.log.unshift("Played "+nm(c)+".");
+  return refill(g)}
+ if(a==="disc"){const c=g.hand.splice(k,1)[0];g.disc.push(c);g.stats.discarded++;
+  if(C[c].s==="key"){const t=[];for(let i=0;i<5&&g.deck.length;i++)t.push(g.deck.pop());g.pend={k:"proph",cards:t};g.stats.prophecies++;g.log.unshift("Discarded a "+C[c].c+" key: a prophecy shows the next "+t.length+" cards.");return true}
+  g.log.unshift("Discarded "+nm(c)+".");return refill(g)}
+ if(a==="pdone"){const p=g.pend;const order=(arg&&arg.order)||p.cards.slice();const drop=arg&&arg.drop!=null?arg.drop:order[order.length-1];
+  const keep=order.filter(x=>x!==drop);g.disc.push(drop);g.log.unshift("Prophecy: "+nm(drop)+" fades away.");for(let i=keep.length-1;i>=0;i--)g.deck.push(keep[i]);g.pend=null;return refill(g)}
+ if(a==="dkey"){const p=g.pend;const ki=g.hand.findIndex(x=>C[x].s==="key"&&C[x].c===C[p.id].c);if(ki<0)return false;g.disc.push(g.hand.splice(ki,1)[0]);g.doors.push(p.id);g.stats.doorsByKey++;g.log.unshift("Your "+C[p.id].c+" key opens a "+C[p.id].c+" door!");g.pend=null;if(checkWin(g))return true;return refill(g)}
+ if(a==="dlimbo"){g.limbo.push(g.pend.id);g.log.unshift("A "+C[g.pend.id].c+" door drifts into limbo.");g.pend=null;return refill(g)}
+ if(a==="nkey"){g.pend={k:"nkey"};return true}
+ if(a==="nk"){g.disc.push(g.hand.splice(k,1)[0]);endNight(g,"You discard a key to wake from the nightmare.");return refill(g)}
+ if(a==="ndoor"){g.pend={k:"ndoor"};return true}
+ if(a==="nd"){const d=g.doors.splice(k,1)[0];g.limbo.push(d);endNight(g,"The nightmare pushes a "+C[d].c+" door back into limbo.");return refill(g)}
+ if(a==="ntop5"){let shown=[];for(let i=0;i<5&&g.deck.length;i++){const c=g.deck.pop();shown.push(c);if(C[c].t==="loc")g.disc.push(c);else g.limbo.push(c)}g.lastTop5=shown;endNight(g,"The nightmare tears 5 cards from the deck.");return refill(g)}
+ if(a==="nhand"){g.hand.forEach(c=>g.disc.push(c));g.hand=[];endNight(g,"The nightmare scatters your whole hand.");g.redraw=true;return refill(g)}
+ return false}
+function endNight(g,msg){g.disc.push(g.pend.id);g.pend=null;g.stats.night++;g.log.unshift(msg)}
+function checkWin(g){if(g.doors.length>=8){g.over=true;g.won=true;g.ph="over";g.log.unshift("All 8 doors are open. You wake up!");return true}return false}
+function lose(g){g.over=true;g.won=false;g.ph="over";g.log.unshift("The dream fades: the deck ran out.");return true}
+/* draw until 5 cards; doors and nightmares interrupt */
+function refill(g){if(g.over||g.pend)return true;
+ while(g.hand.length<5){if(!g.deck.length){return lose(g)}const c=g.deck.pop();const t=C[c].t;
+  if(t==="loc"){g.hand.push(c);continue}
+  if(g.redraw){g.limbo.push(c);continue}// while redrawing a full hand after a nightmare, doors/nightmares go to limbo
+  if(t==="door"){if(g.hand.some(x=>C[x].s==="key"&&C[x].c===C[c].c)){g.pend={k:"door",id:c};return true}g.limbo.push(c);g.log.unshift("A "+C[c].c+" door appears, but you have no "+C[c].c+" key: it drifts into limbo.");continue}
+  if(t==="night"){g.pend={k:"night",id:c};g.log.unshift("A nightmare!");return true}}
+ g.redraw=false;
+ if(g.limbo.length){g.deck=g.deck.concat(g.limbo);g.limbo=[];shuf(g,g.deck)}
+ if(!g.deck.length&&g.doors.length<8){/* nothing left to draw next turn: you lose when you next need a card */}
+ return true}
+/* ---------- bot / advice ---------- */
+const val={sun:1,moon:2,key:3};
+function botMove(g){const o=opts(g);const p=g.pend;
+ if(p){if(p.k==="door")return{id:"dkey"};
+  if(p.k==="proph"){const cs=p.cards.slice();const score=id=>{const c=C[id];if(c.t==="night")return -10;if(c.t==="door")return doorsOf(g,c.c)<2?8:-5;return 1+(c.s==="key"?1:0)};const order=cs.sort((a,b)=>score(b)-score(a));return{id:"pdone",arg:{order,drop:order[order.length-1]}}}
+  if(p.k==="night"){const keys=g.hand.filter(id=>C[id].s==="key"&&doorsOf(g,C[id].c)>=2);if(keys.length)return{id:"nkey"};const need=COL.filter(c=>doorsOf(g,c)<2);const useful=g.hand.filter(id=>need.includes(C[id].c)).length;if(useful<=2)return{id:"nhand"};if(g.deck.length>14)return{id:"ntop5"};if(o.includes("nkey"))return{id:"nkey"};if(useful<=3)return{id:"nhand"};if(o.includes("ndoor")&&g.deck.length<6)return{id:"ndoor"};return{id:g.deck.length>5?"ntop5":"nhand"}}
+  if(p.k==="nkey"){const i=g.hand.findIndex(id=>C[id].s==="key");return{id:"nk:"+i}}
+  if(p.k==="ndoor")return{id:"nd:0"}}
+ const s=streak(g);let best=null,bs=-1e9;const last=g.row.length?C[g.row[g.row.length-1]]:null;
+ // can the hand finish a run of colour c starting after symbol prev, needing n more cards?
+ const canRun=(hand,c,prev,n)=>{if(n<=0)return true;for(let x=0;x<hand.length;x++){const h=C[hand[x]];if(h.c===c&&h.s!==prev){const rest=hand.slice(0,x).concat(hand.slice(x+1));if(canRun(rest,c,h.s,n-1))return true}}return false};
+ g.hand.forEach((id,i)=>{const c=C[id];const rest=g.hand.filter((_,x)=>x!==i);const need=doorsOf(g,c.c)<2;
+  if(canPlay(g,id)){let sc=-1;
+   if(need){if(s.c===c.c&&s.n>0&&s.n<3){sc=s.n===2?100:(canRun(rest,c.c,c.s,1)?60:20)}
+    else{const k=canRun(rest,c.c,c.s,2)?40:canRun(rest,c.c,c.s,1)?15:3;sc=k}}
+   else sc=1;
+   if(c.s==="key")sc-=need?4:1;
+   // don't break a live run of another colour if we could still extend it
+   if(s.c&&s.c!==c.c&&s.n>0&&doorsOf(g,s.c)<2&&g.hand.some(j=>C[j].c===s.c&&canPlay(g,j)))sc-=25;
+   if(sc>bs){bs=sc;best="play:"+i}}
+  let ds;if(c.s==="key")ds=doorsOf(g,c.c)>=2?30:(g.deck.length<10?2:-30);
+  else if(!need)ds=25;else{const same=g.hand.filter(j=>C[j].c===c.c).length;ds=8-same*3+(c.s==="sun"?2:0)}
+  if(ds>bs){bs=ds;best="disc:"+i}});
+ return{id:best||o[0]}}
+function advice(g){const b=botMove(clone(g));if(!b)return null;const id=b.id;const [a,k]=id.split(":");let t="",why="";const s=streak(g);
+ if(a==="play"){const c=C[g.hand[+k]];t="Play the "+c.c+" "+c.s;why=s.c===c.c&&s.n<3&&s.n>0?`That's ${s.n+1} ${c.c} in a row${s.n+1===3?": a door!":"."}`:doorsOf(g,c.c)<2?`Start a ${c.c} run toward a door.`:"It's the safest card to place."}
+ else if(a==="disc"){const c=C[g.hand[+k]];t="Discard the "+c.c+" "+c.s;why=c.s==="key"?"A key discard gives you a prophecy: see and reorder the next 5 cards.":"It doesn't help your runs right now."}
+ else if(id==="dkey"){t="Use your key to open the door";why="A door now is worth more than a key."}
+ else if(id==="pdone"){t="Put good cards on top, drop the worst";why="I'd drop a nightmare if one is there."}
+ else if(id==="ntop5"){t="Tear off the top 5 cards";why="The deck is still big enough to lose 5."}
+ else if(id==="nhand"){t="Discard your whole hand";why="Your hand isn't worth much."}
+ else if(id==="nkey"||a==="nk"){t="Discard a key";why="Cheapest way out of this nightmare."}
+ else if(id==="ndoor"||a==="nd"){t="Give up a door";why="Every other choice hurts more."}
+ return{id,t,why}}
+function counts(g){const r={};COL.forEach(c=>r[c]={sun:0,moon:0,key:0,door:0});let night=0;g.deck.concat(g.limbo).forEach(id=>{const c=C[id];if(c.t==="loc")r[c.c][c.s]++;else if(c.t==="door")r[c.c].door++;else night++});return{r,night,total:g.deck.length}}
+return{C,COL,CN,newGame,opts,act,clone,canPlay,streak,doorsOf,botMove,advice,counts,nm}})();
+if(typeof module!=="undefined")module.exports=ON;
+
+</script>
+<script>
+"use strict";
+if(/github\.io$/.test(location.hostname))document.body.classList.add("site");
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({sound:true,anim:true,tracker:true,haptics:true},LS.get("oni_set",{}));const saveS=()=>LS.set("oni_set",S);
+const FAST=new URLSearchParams(location.search).has("fast");
+/* ---------- Onirim art: misty painted dream rooms, soft glow symbols ---------- */
+const PAL={red:["#e98a7a","#a8362f","#5a1420"],blue:["#8fc4ee","#2f6fae","#142a57"],green:["#a9d99a","#3f8a4f","#173c25"],brown:["#e7c38f","#9a6a35","#4a2e14"]};
+const SYM={
+ sun:`<circle cx="0" cy="0" r="6.5" fill="#ffd66b"/><g stroke="#ffd66b" stroke-width="2" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>`<path d="M0 -9.5V-12.5" transform="rotate(${a})"/>`).join("")}</g>`,
+ moon:`<path d="M3 -9a10 10 0 1 0 6 16 8 8 0 1 1-6-16z" fill="#e8ecff"/>`,
+ key:`<circle cx="-4" cy="-4" r="5" fill="none" stroke="#ffe39a" stroke-width="2.4"/><path d="M-0.5 -0.5L9 9M5 5l3-3M7.5 7.5l2.5-2.5" stroke="#ffe39a" stroke-width="2.4" stroke-linecap="round"/>`};
+const ROOM={
+ red:`<path d="M10 58a20 20 0 0 1 40 0z" fill="#3d0f18" opacity=".55"/><path d="M30 38l14-16" stroke="#3d0f18" stroke-width="4" stroke-linecap="round" opacity=".6"/><circle cx="46" cy="16" r="1.4" fill="#fff"/><circle cx="16" cy="22" r="1" fill="#fff"/><circle cx="38" cy="10" r=".9" fill="#fff"/>`,
+ blue:`<path d="M14 44c6-6 14-6 18 0-4 6-12 6-18 0zM32 44l6-4v8z" fill="#0f2349" opacity=".55"/><path d="M36 26c4-4 10-4 12 0-2 4-8 4-12 0zM48 26l4-3v6z" fill="#0f2349" opacity=".45"/><circle cx="22" cy="24" r="2" fill="none" stroke="#dff" stroke-opacity=".6"/><circle cx="26" cy="16" r="1.4" fill="none" stroke="#dff" stroke-opacity=".6"/>`,
+ green:`<path d="M30 60V36" stroke="#122e1c" stroke-width="3" opacity=".6"/><circle cx="30" cy="30" r="13" fill="#122e1c" opacity=".5"/><circle cx="20" cy="38" r="7" fill="#122e1c" opacity=".4"/><circle cx="41" cy="37" r="8" fill="#122e1c" opacity=".4"/>`,
+ brown:`<g fill="#3a220e" opacity=".55"><rect x="12" y="22" width="5" height="22"/><rect x="18" y="26" width="4" height="18"/><rect x="23" y="20" width="6" height="24"/><rect x="30" y="24" width="4" height="20" transform="rotate(8 32 34)"/><rect x="39" y="23" width="5" height="21"/><rect x="45" y="27" width="4" height="17"/></g><path d="M10 45h42" stroke="#3a220e" stroke-width="2" opacity=".6"/>`};
+function locCard(c,o){o=o||{};const p=PAL[c.c];const gid="g"+c.id+(o.k||"");
+ return `<svg viewBox="0 0 60 90" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="${gid}" cx=".5" cy=".38" r=".75"><stop offset="0" stop-color="${p[0]}"/><stop offset=".55" stop-color="${p[1]}"/><stop offset="1" stop-color="${p[2]}"/></radialGradient></defs>
+ <rect x="1" y="1" width="58" height="88" rx="6" fill="url(#${gid})" stroke="${p[0]}" stroke-opacity=".7" stroke-width="1.2"/>
+ <g transform="translate(0,14)">${ROOM[c.c]}</g>
+ <path d="M1 70c12-6 22 4 34-1s16-4 24 0v14a6 6 0 0 1-6 6H7a6 6 0 0 1-6-6z" fill="${p[2]}" opacity=".55"/>
+ <circle cx="30" cy="18" r="13" fill="${p[2]}" opacity=".55"/><g transform="translate(30,18)">${SYM[c.s]}</g>
+ <text x="30" y="82" text-anchor="middle" font-family="Palatino,'Palatino Linotype','Book Antiqua',Georgia,serif" font-style="italic" font-size="7.4" fill="#fff" fill-opacity=".9">${ON.CN[c.c]}</text></svg>`}
+function doorCard(c,o){o=o||{};const p=PAL[c.c];const gid="d"+c.id+(o.k||"");
+ return `<svg viewBox="0 0 60 90" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p[1]}"/><stop offset="1" stop-color="${p[2]}"/></linearGradient></defs>
+ <rect x="1" y="1" width="58" height="88" rx="6" fill="#1a1530" stroke="${p[0]}" stroke-width="1.4"/>
+ <path d="M12 82V36a18 18 0 0 1 36 0v46z" fill="url(#${gid})" stroke="${p[0]}" stroke-width="1.6"/>
+ <path d="M30 18v64" stroke="${p[2]}" stroke-width="1.2" opacity=".7"/><circle cx="36" cy="54" r="2" fill="#ffe39a"/>
+ <path d="M12 82V36a18 18 0 0 1 36 0v46" fill="none" stroke="#ffe39a" stroke-opacity=".35" stroke-width="5"/>
+ <text x="30" y="12" text-anchor="middle" font-family="Palatino,Georgia,serif" font-style="italic" font-size="7" fill="${p[0]}">${c.c} door</text></svg>`}
+function nightCard(){return `<svg viewBox="0 0 60 90" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="nm" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="#3b2347"/><stop offset="1" stop-color="#07040c"/></radialGradient></defs>
+ <rect x="1" y="1" width="58" height="88" rx="6" fill="url(#nm)" stroke="#6b3b7a" stroke-width="1.2"/>
+ <path d="M8 80c4-20 6-40 22-48 16 8 18 28 22 48-6-6-10-4-14 0-4-6-12-6-16 0-4-4-8-6-14 0z" fill="#000" opacity=".8"/>
+ <ellipse cx="24" cy="46" rx="3" ry="1.6" fill="#ff5a5a"/><ellipse cx="36" cy="46" rx="3" ry="1.6" fill="#ff5a5a"/>
+ <text x="30" y="14" text-anchor="middle" font-family="Palatino,Georgia,serif" font-style="italic" font-size="7.4" fill="#c79bd8">Nightmare</text></svg>`}
+const BACK=`<svg viewBox="0 0 60 90" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="bk" cx=".5" cy=".5" r=".7"><stop offset="0" stop-color="#3c3577"/><stop offset="1" stop-color="#120f2a"/></radialGradient></defs><rect x="1" y="1" width="58" height="88" rx="6" fill="url(#bk)" stroke="#8d83d6" stroke-opacity=".6"/><path d="M30 45m-2 0a2 2 0 1 1 4 0a5 5 0 1 1-10 0a8 8 0 1 1 16 0a11 11 0 1 1-22 0a14 14 0 1 1 28 0" fill="none" stroke="#b8b0ff" stroke-opacity=".55" stroke-width="1.4"/><circle cx="14" cy="14" r=".9" fill="#fff"/><circle cx="46" cy="20" r="1.1" fill="#fff"/><circle cx="44" cy="76" r=".9" fill="#fff"/><circle cx="12" cy="70" r="1" fill="#fff"/></svg>`;
+function card(id,o){const c=ON.C[id];return c.t==="loc"?locCard(c,o):c.t==="door"?doorCard(c,o):nightCard()}
+function doorSlot(col){const p=PAL[col];return `<svg viewBox="0 0 60 90" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="58" height="88" rx="6" fill="none" stroke="${p[0]}" stroke-opacity=".45" stroke-dasharray="4 3"/><path d="M14 80V38a16 16 0 0 1 32 0v42" fill="none" stroke="${p[0]}" stroke-opacity=".4" stroke-width="1.5"/></svg>`}
+
+const C=ON.C;
+$("fan").innerHTML=[C.find(c=>c.c==="red"&&c.s==="sun").id,C.find(c=>c.c==="blue"&&c.s==="moon").id,C.find(c=>c.t==="door"&&c.c==="green").id,C.find(c=>c.c==="brown"&&c.s==="key").id].map(id=>`<span>${card(id,{k:"f"})}</span>`).join("");
+/* sound: soft chimes and pads */
+let AC=null;function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
+function tone(f,t0,d,type,gn){if(FAST||!S.sound)return;const c=ac();if(!c)return;const o=c.createOscillator(),v=c.createGain();o.type=type||"sine";o.frequency.value=f;const t=c.currentTime+t0;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(gn||.07,t+.02);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.05)}
+const SFX={place(){tone(660,0,.4,"sine",.05);tone(990,.05,.5,"sine",.03)},disc(){tone(330,0,.3,"triangle",.04)},door(){[523,659,784,1046].forEach((f,i)=>tone(f,i*.11,.9,"sine",.06))},
+ night(){tone(110,0,1.1,"sawtooth",.035);tone(116,0,1.1,"sawtooth",.03)},proph(){[880,1175,1320].forEach((f,i)=>tone(f,i*.08,.7,"sine",.04))},win(){[392,523,659,784,1046,1318].forEach((f,i)=>tone(f,i*.13,1.2,"sine",.06))},lose(){[392,330,262,196].forEach((f,i)=>tone(f,i*.18,.8,"triangle",.05))}};
+const buzz=ms=>{if(S.haptics&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}};
+function show(id){["menu","setup","game"].forEach(s=>$(s).classList.toggle("hidden",s!==id));$("dock").classList.toggle("hidden",id!=="game");window.scrollTo(0,0)}
+function tip(t){const e=$("tip");e.innerHTML=t;e.classList.remove("hidden");clearTimeout(tip.t);tip.t=setTimeout(()=>e.classList.add("hidden"),3000)}
+function sheet(h){$("sheetIn").innerHTML=h+'<button class="btn" data-close="1">Close</button>';$("sheet").classList.remove("hidden")}
+const closeSheet=()=>$("sheet").classList.add("hidden");
+$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet"||e.target.dataset.close)closeSheet()});
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const dseed=s=>{let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const CC={red:"#e98a7a",blue:"#8fc4ee",green:"#a9d99a",brown:"#e7c38f"};
+/* extras / rules / records */
+function extrasSheet(){const tg=(k,l,s)=>`<label class="tg"><span>${l}${s?`<br><span class="small muted">${s}</span>`:""}</span><input type="checkbox" class="sw" data-s="${k}" ${S[k]?"checked":""}></label>`;
+ sheet(`<h3>Extras</h3><p class="small muted">Just for this device.</p>${tg("tracker","Dream tracker","What's still in the deck and limbo, by colour and symbol")}${tg("anim","Motion","Cards drift into place")}${tg("sound","Sound","Soft chimes; a low drone for nightmares")}${tg("haptics","Vibration","A tiny buzz on doors and nightmares (Android)")}<p class="small muted">🎓 The guide is picked when a dream starts.</p>`);
+ $("sheetIn").querySelectorAll("[data-s]").forEach(i=>i.onchange=()=>{S[i.dataset.s]=i.checked;saveS();if(G)render()})}
+$("mSet").onclick=extrasSheet;
+function rulesSheet(){sheet(`<h3>How to play Onirim</h3>
+ <p>You're lost in a dream labyrinth. Open all <b>8 doors</b> (two of each colour) before the deck runs out.</p>
+ <h3>Your turn</h3><p>You always hold 5 cards. Either:</p><ul><li><b>Place</b> a card at the end of the labyrinth row. It can't have the same symbol (sun, moon or key) as the card before it.</li><li>or <b>discard</b> a card. Discarding a <b>key</b> gives a <b>prophecy</b>: look at the top 5 cards, throw one away, put the rest back in any order.</li></ul>
+ <p>Then draw back up to 5.</p>
+ <h3>Doors</h3><ul><li><b>Three cards of the same colour in a row</b> in the labyrinth fetch a door of that colour from the deck. (A fourth card of that colour starts a new run.)</li><li>If you <b>draw a door</b> and hold a key of its colour, you may discard the key to open it. Otherwise it drifts into <b>limbo</b>.</li></ul>
+ <h3>Nightmares</h3><p>When you draw one, pick a way out: discard a key, send one of your doors back to limbo, tear the top 5 cards off the deck (doors and nightmares go to limbo), or throw away your whole hand and draw 5 new cards.</p>
+ <h3>Limbo</h3><p>After you refill your hand, limbo is shuffled back into the deck.</p>
+ <h3>Tips</h3><ul><li>Brown is the rarest colour (13 cards); red the most common (16).</li><li>Keys are precious: save them to open doors or for prophecies.</li><li>When a colour's doors are done, its cards make great discards.</li></ul>`)}
+$("mRules").onclick=$("tRules").onclick=rulesSheet;
+const REC=()=>LS.get("oni_rec",{games:[],ach:{}});
+const ACH=[["first","🌙 Lucid","Wake up from any dream"],["classic","🚪 Doorkeeper","Win a classic dream"],["noguide","🧠 Alone in the dark","Win without the guide"],["keys","🗝 Locksmith","Open 4 doors with keys in one dream"],["fast","⏱ Light sleeper","Win with 20+ cards still in the deck"],["daily","✨ Tonight's dreamer","Win tonight's dream"],["night0","😌 Sweet dreams","Win without discarding your hand to a nightmare"],["streak3","🔥 Dream streak","Win 3 dreams in a row"]];
+function statsSheet(){const r=REC();const by=m=>{const gs=r.games.filter(x=>x.mode===m);return `${gs.filter(x=>x.won).length}/${gs.length} won · avg doors ${gs.length?(gs.reduce((a,x)=>a+x.doors,0)/gs.length).toFixed(1):"–"}`};
+ sheet(`<h3>Dream journal</h3><table class="st"><tr><td>Classic</td><td>${by("classic")}</td></tr><tr><td>Gentle</td><td>${by("gentle")}</td></tr></table>
+ <h3>Achievements</h3>${ACH.map(a=>`<span class="ach ${r.ach[a[0]]?"":"off"}">${a[1]}</span>`).join("")}<p class="small muted">${ACH.map(a=>`${a[1].split(" ")[0]} ${esc(a[2])}`).join(" · ")}</p>
+ <h3>Recent dreams</h3>${r.games.slice(-10).reverse().map(x=>`<div class="small">${x.date} · ${x.mode}${x.daily?" · 🌙":""}${x.coach?" · 🎓":""} · ${x.won?"<b>woke up</b>":"faded"} · ${x.doors}/8 doors</div>`).join("")||'<p class="muted">No dreams yet.</p>'}`)}
+$("mStats").onclick=statsSheet;
+function record(g){if(g.recorded)return;g.recorded=true;const r=REC();r.games.push({date:today(),mode:g.mode,won:g.won,doors:g.doors.length,coach:!!g.usedCoach,daily:!!g.daily});r.games=r.games.slice(-300);
+ const gain=[];const set=k=>{if(!r.ach[k]){r.ach[k]=today();gain.push(k)}};
+ if(g.won){set("first");if(g.mode==="classic")set("classic");if(!g.usedCoach)set("noguide");if(g.stats.doorsByKey>=4)set("keys");if(g.deck.length>=20)set("fast");if(g.daily&&g.dailyDate===today())set("daily");if(!g.usedHand)set("night0");const last=r.games.slice(-3);if(last.length===3&&last.every(x=>x.won))set("streak3")}
+ LS.set("oni_rec",r);g.newAch=gain;if(g.daily){const d=LS.get("oni_daily",{});d[g.dailyDate]={won:g.won,doors:g.doors.length};LS.set("oni_daily",d)}}
+/* setup */
+let MODE=LS.get("oni_mode","classic"),DAILY=false;
+function drawSetup(){$("modeSeg").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.m===MODE));$("modeTxt").textContent=MODE==="classic"?"The real game: 10 nightmares in the deck.":"Three nightmares stay out of the deck. A softer dream for learning."}
+$("modeSeg").onclick=e=>{const b=e.target.closest("[data-m]");if(b){MODE=b.dataset.m;drawSetup()}};
+$("mNew").onclick=()=>{DAILY=false;$("coachSw").checked=false;drawSetup();show("setup")};
+$("mDaily").onclick=()=>{const d=LS.get("oni_daily",{})[today()];if(d){tip(`You already dreamed tonight's dream: ${d.won?"you woke up":"it faded"} with ${d.doors}/8 doors.`);return}DAILY=true;$("coachSw").checked=false;drawSetup();show("setup")};
+(function(){const d=LS.get("oni_daily",{})[today()];$("dailyTag").textContent=d?`(${d.won?"won":"played"})`:"(same shuffle for everyone)"})();
+$("back1").onclick=()=>show("menu");
+let G=null,PREV=null,SEL=-1,PROPH=null,GLOW="";
+$("go").onclick=()=>{LS.set("oni_mode",MODE);const seed=DAILY?dseed("onirim-"+today()+"-"+MODE):(Math.random()*2**31)|0;G=ON.newGame({seed,mode:MODE,coach:$("coachSw").checked});G.usedCoach=G.coach;G.daily=DAILY;G.dailyDate=today();PREV=null;SEL=-1;save();show("game");render()};
+function save(){LS.set("oni_game",G&&!G.over?G:null)}
+if(LS.get("oni_game",null))$("mResume").classList.remove("hidden");
+$("mResume").onclick=()=>{G=LS.get("oni_game",null);if(!G)return;PREV=null;show("game");render()};
+$("tSnd").onclick=()=>{S.sound=!S.sound;saveS();$("tSnd").textContent=S.sound?"🔊":"🔇"};
+$("tMenu").onclick=()=>{sheet(`<h3>Menu</h3><button class="btn" id="xSet">Extras</button><button class="btn" id="xNew">New dream</button><button class="btn" id="xQuit">Main menu (your dream is saved)</button>`);$("xSet").onclick=extrasSheet;$("xNew").onclick=()=>{closeSheet();$("mNew").onclick()};$("xQuit").onclick=()=>{closeSheet();leave()}};
+function leave(){save();G=null;$("mResume").classList.toggle("hidden",!LS.get("oni_game",null));$("modal").classList.add("hidden");show("menu")}
+/* render */
+function render(){if(!G)return;const g=G;const newHand=PREV?g.hand.filter(id=>!PREV.hand.includes(id)):[];
+ $("tSnd").textContent=S.sound?"🔊":"🔇";
+ // doors: two slots per colour, filled as you open them
+ $("doors").innerHTML=ON.COL.map(c=>{const got=g.doors.filter(id=>C[id].c===c);return [0,1].map(i=>got[i]!=null?`<div class="nc got">${doorCard(C[got[i]],{k:"s"+i})}</div>`:`<div class="nc">${doorSlot(c)}</div>`).join("")}).join("");
+ const top=g.disc.length?g.disc[g.disc.length-1]:null;const selOk=SEL>=0&&!g.pend&&!g.over;
+ $("piles").innerHTML=`<div class="pile"><div class="nc">${BACK}<span class="n">${g.deck.length}</span></div><div class="lb">Deck</div></div>
+  <div class="pile limbo"><div class="nc">${BACK}<span class="n">${g.limbo.length}</span></div><div class="lb">Limbo</div></div>
+  <div class="pile${selOk?" tap tg":""}" id="discPile"><div class="nc">${top!=null?card(top,{k:"t"}):`<svg viewBox="0 0 60 90"><rect x="1" y="1" width="58" height="88" rx="6" fill="none" stroke="rgba(184,176,255,.3)" stroke-dasharray="4 3"/></svg>`}<span class="n">${g.disc.length}</span></div><div class="lb">Discard</div></div>
+  <div class="pile tap" id="trkPile"><div class="nc" style="display:grid;place-items:center;height:100%"><svg viewBox="0 0 60 90"><rect x="1" y="1" width="58" height="88" rx="6" fill="rgba(184,176,255,.08)" stroke="rgba(184,176,255,.35)"/><text x="30" y="40" text-anchor="middle" font-size="18">🔭</text><text x="30" y="60" text-anchor="middle" font-family="Palatino,Georgia" font-style="italic" font-size="8" fill="#ece8ff">what's left</text></svg></div><div class="lb">Tracker</div></div>`;
+ if($("discPile"))$("discPile").onclick=()=>{if(SEL>=0&&!g.pend)mv("disc:"+SEL)};$("trkPile").onclick=trackerSheet;
+ // labyrinth row
+ const canPlace=selOk&&ON.canPlay(g,g.hand[SEL]);
+ const lab=$("lab");lab.classList.toggle("tg",canPlace);
+ lab.innerHTML=g.row.map((id,i)=>`<div class="nc${i===g.cut&&i>0?" cut":""}${PREV&&i>=PREV.row.length&&S.anim?" new":""}">${card(id,{k:"r"+i})}</div>`).join("")+`<div class="ph" id="labPh">${canPlace?"place<br>here":g.row.length?"":"the labyrinth<br>starts here"}</div>`;
+ lab.scrollLeft=lab.scrollWidth;$("labPh").onclick=()=>{if(canPlace)mv("play:"+SEL)};
+ const s=ON.streak(g);
+ $("run").innerHTML=s.c&&s.n>0&&s.n<3?`<span>${s.c} run</span>${[0,1,2].map(i=>`<i style="color:${CC[s.c]};${i<s.n?`background:${CC[s.c]}`:""}"></i>`).join("")}<span>${3-s.n} more for a door${ON.doorsOf(g,s.c)>=2?" (both "+s.c+" doors already open)":""}</span>`:g.row.length?"Start a run: three of one colour in a row":"";
+ $("msg").textContent=g.over?"":g.pend?"":g.log[0]||"";
+ // hand + actions
+ $("hand").innerHTML=g.hand.map((id,i)=>`<div class="nc${i===SEL?" sel":""}${SEL>=0&&i!==SEL?" no":""}${newHand.includes(id)&&S.anim?" new":""}${GLOW==="play:"+i||GLOW==="disc:"+i?" cglow":""}" data-h="${i}">${card(id,{k:"h"+i})}</div>`).join("");
+ $("hand").querySelectorAll("[data-h]").forEach(e=>e.onclick=()=>{if(G.pend||G.over)return;const i=+e.dataset.h;SEL=SEL===i?-1:i;GLOW="";render()});
+ let a="";if(SEL>=0&&!g.pend&&!g.over){const c=C[g.hand[SEL]];const ok=ON.canPlay(g,g.hand[SEL]);
+  a=`<button class="btn main" data-a="play" ${ok?"":"disabled"}>${ok?"Place in labyrinth":"Same symbol as the last card"}</button><button class="btn" data-a="disc">${c.s==="key"?"Discard → prophecy":"Discard"}</button>`}
+ else if(!g.over&&!g.pend)a=`<div class="small muted" style="padding:10px 2px;font-style:italic">Tap a card in your hand…</div>`;
+ $("acts").innerHTML=a;$("acts").querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>mv((b.dataset.a==="play"?"play:":"disc:")+SEL));
+ coachH(g);trackerH(g);modalH(g);sounds(PREV,g);PREV=ON.clone(g);save();
+ if(g.over)overH(g)}
+function coachH(g){if(!g.coach||g.over){$("coach").innerHTML="";return}const a=ON.advice(g);if(!a){$("coach").innerHTML="";return}
+ $("coach").innerHTML=`<div class="cpanel"><div class="ch">🎓 Your guide</div><div class="mv">👉 ${esc(a.t)}</div><div class="small">${esc(a.why)}</div><div class="r2"><button class="a" id="cShow">Show me</button><button class="b" id="cOff">I've got it from here</button></div></div>`;
+ $("cShow").onclick=()=>{const [x,k]=a.id.split(":");if(x==="play"||x==="disc"){SEL=+k;GLOW=a.id}render()};
+ $("cOff").onclick=()=>{g.coach=false;g.log.unshift("The guide fades away for the rest of this dream.");tip("Your guide is off for the rest of this dream");render()}}
+function trackerH(g){if(!S.tracker||g.over){$("tracker").innerHTML="";return}const k=ON.counts(g);
+ $("tracker").innerHTML=`<div class="card"><div class="small muted" style="margin-bottom:6px">🔭 Still in the deck and limbo · ${k.night} nightmare${k.night===1?"":"s"}</div><div class="trk"><span></span>${ON.COL.map(c=>`<b style="color:${CC[c]}">${c}</b>`).join("")}${["sun","moon","key","door"].map(t=>`<span class="muted">${t==="sun"?"☀️":t==="moon"?"🌙":t==="key"?"🗝":"🚪"}</span>`+ON.COL.map(c=>`<span>${k.r[c][t]}</span>`).join("")).join("")}</div></div>`}
+function trackerSheet(){if(!G)return;const k=ON.counts(G);sheet(`<h3>🔭 What's left</h3><p class="small muted">Cards still in the deck or limbo (never their order). ${k.total} cards in the deck.</p><div class="trk"><span></span>${ON.COL.map(c=>`<b style="color:${CC[c]}">${c}</b>`).join("")}${["sun","moon","key","door"].map(t=>`<span class="muted">${t}</span>`+ON.COL.map(c=>`<span>${k.r[c][t]}</span>`).join("")).join("")}</div><p>Nightmares left: <b>${k.night}</b></p>`)}
+function modalH(g){const m=$("modal"),p=g.pend;if(!p||g.over){m.classList.add("hidden");return}let h="";
+ if(p.k==="door"){const c=C[p.id];h=`<h3 style="text-align:center">A ${c.c} door appears</h3><div class="one">${card(p.id,{k:"m"})}</div><p class="small" style="text-align:center">You hold a ${c.c} key. Discard it to open this door?</p><button class="btn main" data-m="dkey">Use the key</button><button class="btn" data-m="dlimbo">Keep the key (door goes to limbo)</button>`}
+ else if(p.k==="night"){const o=ON.opts(g);h=`<h3 style="text-align:center">A nightmare!</h3><div class="one">${card(p.id,{k:"m"})}</div><p class="small muted" style="text-align:center">Choose how to wake from it:</p>
+  ${o.includes("nkey")?`<button class="btn" data-m="nkey">🗝 Discard a key from your hand</button>`:""}${o.includes("ndoor")?`<button class="btn" data-m="ndoor">🚪 Send one of your doors back to limbo</button>`:""}<button class="btn" data-m="ntop5">📜 Tear the top 5 cards off the deck (${Math.min(5,g.deck.length)})</button><button class="btn" data-m="nhand">✋ Throw away your whole hand and draw 5</button>`}
+ else if(p.k==="nkey"){h=`<h3 style="text-align:center">Which key?</h3><div class="five">${g.hand.map((id,i)=>C[id].s==="key"?`<div class="c" data-m="nk:${i}" style="cursor:pointer">${card(id,{k:"k"+i})}</div>`:"").join("")}</div>`}
+ else if(p.k==="ndoor"){h=`<h3 style="text-align:center">Which door goes back?</h3><div class="five">${g.doors.map((id,i)=>`<div class="c" data-m="nd:${i}" style="cursor:pointer">${card(id,{k:"dd"+i})}</div>`).join("")}</div>`}
+ else if(p.k==="proph"){if(!PROPH||PROPH.key!==p.cards.join())PROPH={key:p.cards.join(),order:p.cards.slice(),drop:null};const o=PROPH.order;
+  h=`<h3 style="text-align:center">✨ A prophecy</h3><p class="small muted" style="text-align:center">The next ${o.length} cards. Left is drawn first. Choose one to throw away.</p><div class="five">${o.map((id,i)=>`<div class="c${PROPH.drop===id?" drop":""}"><div class="nc">${card(id,{k:"p"+i})}</div><div class="row"><button data-p="l:${i}" ${i?"":"disabled"}>◀</button><button data-p="d:${i}">${PROPH.drop===id?"↩":"✕"}</button><button data-p="r:${i}" ${i<o.length-1?"":"disabled"}>▶</button></div></div>`).join("")}</div><button class="btn main" id="pOk" ${PROPH.drop==null?"disabled":""}>${PROPH.drop==null?"Pick a card to throw away":"Done"}</button>`}
+ $("modalIn").innerHTML=h;m.classList.remove("hidden");
+ m.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>mv(b.dataset.m));
+ m.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{const [x,i]=b.dataset.p.split(":");const o=PROPH.order;if(x==="l")[o[+i-1],o[+i]]=[o[+i],o[+i-1]];else if(x==="r")[o[+i+1],o[+i]]=[o[+i],o[+i+1]];else PROPH.drop=PROPH.drop===o[+i]?null:o[+i];modalH(G)});
+ if($("pOk"))$("pOk").onclick=()=>{mv("pdone",{order:PROPH.order.slice(),drop:PROPH.drop});PROPH=null}}
+function overH(g){record(g);$("acts").innerHTML="";const r=REC();
+ sheet(`<div style="text-align:center"><div style="font-size:44px">${g.won?"🌅":"🌫"}</div><h2 style="font-size:30px;color:#fff">${g.won?"You wake up!":"The dream fades…"}</h2><p class="muted">${g.won?"All eight doors are open.":`You opened ${g.doors.length} of 8 doors before the deck ran out.`}</p></div>
+ <table class="st"><tr><td>Doors from runs of three</td><td>${g.stats.doorsByRow}</td></tr><tr><td>Doors opened with keys</td><td>${g.stats.doorsByKey}</td></tr><tr><td>Cards placed / discarded</td><td>${g.stats.played} / ${g.stats.discarded}</td></tr><tr><td>Prophecies</td><td>${g.stats.prophecies}</td></tr><tr><td>Nightmares faced</td><td>${g.stats.night}</td></tr><tr><td>Cards left in the deck</td><td>${g.deck.length}</td></tr></table>
+ ${(g.newAch||[]).length?`<p><b>New:</b> ${g.newAch.map(k=>ACH.find(a=>a[0]===k)[1]).join(", ")}</p>`:""}
+ ${g.daily?`<button class="btn" id="share">📲 Share tonight's dream</button>`:""}<button class="btn main" id="again">Dream again</button><button class="btn" id="toMenu">Main menu</button>`);
+ $("again").onclick=()=>{closeSheet();G=ON.newGame({seed:(Math.random()*2**31)|0,mode:g.mode,coach:g.usedCoach&&g.coach});G.usedCoach=G.coach;PREV=null;SEL=-1;render()};
+ $("toMenu").onclick=()=>{closeSheet();leave()};
+ if($("share"))$("share").onclick=()=>{const t=`🌙 Onirim · tonight's dream (${g.dailyDate}, ${g.mode})\n${g.won?"🌅 Woke up":"🌫 Faded"} · ${g.doors.length}/8 doors · ${g.deck.length} cards left\nhttps://amartin1983.github.io/onirim/`;if(navigator.share)navigator.share({text:t}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(t);tip("Copied!")}}}
+function mv(id,arg){if(!G)return;if(id==="nhand")G.usedHand=true;if(!ON.act(G,id,arg))return;SEL=-1;GLOW="";render()}
+function sounds(a,b){if(!a||!b)return;try{if(b.over&&!a.over){b.won?SFX.win():SFX.lose();return}
+ if(b.doors.length>a.doors.length){SFX.door();buzz(25);return}
+ if(b.pend&&b.pend.k==="night"&&!(a.pend&&a.pend.k==="night")){SFX.night();buzz(40);return}
+ if(b.pend&&b.pend.k==="proph"&&!(a.pend&&a.pend.k==="proph")){SFX.proph();return}
+ if(b.row.length>a.row.length)SFX.place();else if(b.disc.length>a.disc.length)SFX.disc()}catch(e){}}
+window.__oni={get G(){return G},ON,mv};
+</script>
+</body></html>
