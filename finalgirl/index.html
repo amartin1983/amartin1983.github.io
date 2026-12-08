@@ -73,7 +73,11 @@ label.tg{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1p
 /* dice */
 .dice{display:flex;gap:8px;justify-content:center;margin:10px 0;flex-wrap:wrap}
 .die{width:50px;height:50px;border-radius:10px;background:#f2ece2;color:#111;display:flex;align-items:center;justify-content:center;font:900 26px system-ui;box-shadow:0 3px 0 #777;position:relative;animation:roll .5s ease-out}
-.die.s{background:var(--red);color:#fff;box-shadow:0 3px 0 #5a0a0e}.die.p{background:#e6c23a}.die.c{background:#4caf6a;color:#fff}
+.die{background:#c4161f!important;color:#fff;box-shadow:0 3px 0 #5a0a0e!important;padding:0}.die.s{background:#d81e28!important;outline:2px solid #fff;outline-offset:1px}.die.p{background:#a8141c!important}.die.c{outline:3px solid #4caf6a;outline-offset:1px}
+.mp{animation:mpdrop .6s cubic-bezier(.3,1.4,.6,1) both}.nodrop .mp{animation:none}@keyframes mpdrop{from{transform:translateY(-40px);opacity:0}to{transform:none;opacity:1}}.scs{animation:scs .3s ease-out both;transform-box:fill-box;transform-origin:center}@keyframes scs{from{opacity:0;transform:scale(.6)}to{opacity:1}}
+.phs{display:flex;gap:3px;margin:0 0 8px}.phs span{flex:1;min-width:0;text-align:center;font:800 10px system-ui;padding:5px 0;white-space:nowrap;overflow:hidden;border-radius:6px;background:#1e1719;color:#7a6a6c}.phs span.on{background:var(--red);color:#fff}
+.deadp{display:flex;align-items:center;gap:6px;margin:6px 2px;flex-wrap:wrap}.deadp b{font:400 16px var(--disp);color:#c33;letter-spacing:.08em}.deadp i{display:inline-block;width:10px;height:16px;background:#555;border-radius:5px 5px 2px 2px;position:relative}.deadp i:before{content:"";position:absolute;top:-7px;left:1px;width:8px;height:8px;border-radius:50%;background:#555}
+.islots{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:4px}.islots.bp{grid-template-columns:repeat(4,1fr)}.isl{min-height:40px;border:1.5px dashed #4a3a3c;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:3px;font:700 11px system-ui;text-align:center;color:#ddd}.isl.f{border-style:solid;background:#2a1e20}
 .die small{position:absolute;bottom:-17px;left:0;right:0;font:800 10px system-ui;color:var(--muted);text-align:center}
 @keyframes roll{0%{transform:rotate(-200deg) scale(.4);opacity:0}100%{transform:none;opacity:1}}
 .panel{background:linear-gradient(#251a1c,#181213);border:2px solid var(--red);border-radius:14px;padding:10px 12px;margin:10px 0}
@@ -570,14 +574,40 @@ function mapSVG(g,can){const S=FG.SP;const w=600,h=450;
  const tun=g.tunnel?`<line x1="${S[g.tunnel[0]].x}" y1="${S[g.tunnel[0]].y}" x2="${S[g.tunnel[1]].x}" y2="${S[g.tunnel[1]].y}" stroke="#a070d0" stroke-width="3" stroke-dasharray="6 6"/>`:"";
  const sp=S.map((s,i)=>{const c=can.includes(i);const di=FG.SEARCHSP.indexOf(i);const fill=s.exit?"#1f5a2a":di>=0?"#6a3a10":s.lake?"#123a52":"#2a2420";const ring=s.exit?"#4caf6a":di>=0?"#ff9a2a":s.water?"#5aa9e6":"#6a5a4a";
   const vic=FG.vAt(g,i);const deck=di>=0&&g.decks[di].length?`<g transform="translate(${s.x+20} ${s.y-34})"><rect width="18" height="24" rx="3" fill="#2a1a10" stroke="#ff9a2a"/><text x="9" y="16" text-anchor="middle" style="font:12px system-ui;fill:#fff;stroke:none">${g.up[di]?itemIcon(g.decks[di][0]):g.decks[di].length}</text></g>`:"";
-  const vm=vic?`<g transform="translate(${s.x-34} ${s.y+8})">${Array.from({length:Math.min(vic,4)},(_,k)=>`<g transform="translate(${k*9} 0)"><circle cx="4" cy="-6" r="3.4" fill="#f5c518"/><path d="M0 8q0-10 4-10t4 10z" fill="#f5c518"/></g>`).join("")}${vic>4?`<text x="38" y="6" style="font:900 12px system-ui;fill:#f5c518">+${vic-4}</text>`:""}</g>`:"";
+  const sp1=(g.gf===i||g.bf===i);const vm=vic?`<g class="vgrp" transform="translate(${s.x-34} ${s.y+8})">${Array.from({length:Math.min(vic,4)},(_,k)=>{const c=sp1&&k===0?"#4aa3ff":"#f5c518";return `<g transform="translate(${k*9} 0)"><g class="mp" style="animation-delay:${(i*37+k*90)%700}ms"><circle cx="4" cy="-6" r="3.4" fill="${c}"/><path d="M0 8q0-10 4-10t4 10z" fill="${c}"/></g></g>`}).join("")}${vic>4?`<text x="38" y="6" style="font:900 12px system-ui;fill:#f5c518">+${vic-4}</text>`:""}</g>`:"";
   const tr=g.traps[i]?`<text x="${s.x+16}" y="${s.y+28}" style="font:16px system-ui;stroke:none">${g.traps[i]==="bear"?"🪤":"🎆"}</text>`:"";
   const special=(g.damned===i&&vic?`<text x="${s.x-40}" y="${s.y-12}" style="font:12px system-ui;stroke:none">💀</text>`:"")+(g.gf===i&&vic?`<text x="${s.x-40}" y="${s.y-12}" style="font:12px system-ui;stroke:none">💗</text>`:"")+(g.boatAt===i?`<text x="${s.x+18}" y="${s.y+6}" style="font:14px system-ui;stroke:none">🚤</text>`:"");
   return `<g class="sp${c?" can":""}" data-sp="${i}" style="cursor:pointer"><circle class="base" cx="${s.x}" cy="${s.y}" r="${s.lake?34:26}" fill="${fill}" stroke="${ring}" stroke-width="3"/>${s.exit?`<text x="${s.x}" y="${s.y+5}" text-anchor="middle" style="font:900 14px system-ui">EXIT</text>`:""}<text x="${s.x}" y="${s.y+(s.lake?52:44)}" text-anchor="middle">${esc(s.n)}</text>${deck}${vm}${tr}${special}</g>`}).join("");
  const fg=S[g.pos],K=S[g.K.pos];const same=g.pos===g.K.pos;
- const fgM=`<g transform="translate(${fg.x-(same?12:0)} ${fg.y-6})" pointer-events="none"><circle cx="0" cy="-12" r="6" fill="#fff"/><path d="M-7 10q0-16 7-16t7 16z" fill="#fff"/><circle cx="0" cy="-12" r="9" fill="none" stroke="#5aa9e6" stroke-width="2"/></g>`;
+ const fgM=`<g transform="translate(${fg.x-(same?12:0)} ${fg.y-6})" pointer-events="none"><circle cx="0" cy="-12" r="6" fill="#ff5fae"/><path d="M-7 10q0-16 7-16t7 16z" fill="#ff5fae"/><circle cx="0" cy="-12" r="9" fill="none" stroke="#fff" stroke-width="1.5"/></g>`;
  const kM=`<g transform="translate(${K.x+(same?12:0)} ${K.y-6})" pointer-events="none"><rect x="-6" y="-20" width="12" height="13" rx="3" fill="#8a8e92"/><path d="M-9 12q0-18 9-18t9 18z" fill="#d4202a"/><path d="M8 -18l-2 22" stroke="#5a3a1a" stroke-width="2"/><rect x="4" y="-23" width="9" height="5" fill="#8a8e92"/></g>`;
  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Camp Happy Trails map"><rect width="${w}" height="${h}" fill="#08120b"/>${lake}${trees}${edges}${pn}${tun}${sp}${fgM}${kM}</svg>`}
+
+function dieFace(d,succ,partial){/* Final Girl style: red die; success = white star, partial (3-4) = small outline star, blank = number */
+ const star=(r,fill)=>{const p=[];for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr=k%2?r*.45:r;p.push((25+rr*Math.cos(a)).toFixed(1)+","+(25+rr*Math.sin(a)).toFixed(1))}return `<polygon points="${p.join(" ")}" fill="${fill?"#fff":"none"}" stroke="#fff" stroke-width="${fill?0:2.2}" stroke-linejoin="round"/>`};
+ return `<svg viewBox="0 0 50 50" width="100%" height="100%">${succ?star(17,true):partial?star(13,false):""}<text x="${succ||partial?44:25}" y="${succ||partial?46:32}" text-anchor="middle" style="font:900 ${succ||partial?11:20}px system-ui;fill:${succ||partial?"#ffd6d6":"#fff"}">${d}</text></svg>`}
+/* Time + Horror dial like the Final Girl player board */
+function dialSVG(g){const ex=g.o.diff==="extreme";const cx=120,cy=120;const T=Math.max(-1,Math.min(12,g.time));
+ const pol=(r,a)=>[cx+r*Math.cos(a),cy+r*Math.sin(a)];const arc=(r1,r2,a1,a2,f,st)=>{const[x1,y1]=pol(r2,a1),[x2,y2]=pol(r2,a2),[x3,y3]=pol(r1,a2),[x4,y4]=pol(r1,a1);const lg=a2-a1>Math.PI?1:0;return `<path d="M${x1} ${y1}A${r2} ${r2} 0 ${lg} 1 ${x2} ${y2}L${x3} ${y3}A${r1} ${r1} 0 ${lg} 0 ${x4} ${y4}z" fill="${f}" ${st||""}/>`};
+ let o=`<svg viewBox="0 0 240 240" style="width:100%;max-width:260px;display:block;margin:0 auto">`;
+ o+=`<circle cx="${cx}" cy="${cy}" r="116" fill="#1a1416" stroke="#3a2a2c" stroke-width="2"/>`;
+ /* Time ring: 0..12 clockwise from bottom-left */
+ const a0=Math.PI*0.62,span=Math.PI*1.76;
+ for(let i=0;i<=12;i++){const a1=a0+span*i/13,a2=a0+span*(i+1)/13-0.02;const on=i===T;o+=arc(88,112,a1,a2,on?"#4aa3ff":i===0?"#3a1a1c":"#2a2224",on?'stroke="#fff" stroke-width="1.5"':"");const[tx,ty]=pol(100,(a1+a2)/2);o+=`<text x="${tx}" y="${ty+4}" text-anchor="middle" style="font:800 11px system-ui;fill:${on?"#fff":"#9a8a8c"}">${i}</text>`}
+ /* Horror wedges 0..8 */
+ for(let i=0;i<9;i++){const n=ex?(i<=1?3:i<=4?2:1):(i<=2?3:i<=5?2:1);const a1=a0+span*i/9,a2=a0+span*(i+1)/9-0.02;const on=i===g.horror;const col=n===3?"#2f8f4a":n===2?"#b8941c":"#a3222a";o+=arc(44,84,a1,a2,col,on?'stroke="#fff" stroke-width="2.5"':'opacity=".75"');const[tx,ty]=pol(64,(a1+a2)/2);o+=`<text x="${tx}" y="${ty+4}" text-anchor="middle" style="font:900 ${on?13:10}px system-ui;fill:#fff">${on?n+"🎲":i}</text>`}
+ o+=`<circle cx="${cx}" cy="${cy}" r="40" fill="#0d0a0c" stroke="#3a2a2c"/><text x="${cx}" y="${cy-6}" text-anchor="middle" style="font:900 10px system-ui;fill:#9a8a8c;letter-spacing:.1em">HORROR</text><text x="${cx}" y="${cy+14}" text-anchor="middle" style="font:900 22px system-ui;fill:#fff">${g.horror}</text>`;
+ o+=`<text x="${pol(112,a0-0.12)[0]}" y="${pol(112,a0-0.12)[1]+4}" text-anchor="middle" style="font:900 9px system-ui;fill:#4aa3ff">TIME</text>`;
+ return o+"</svg>"}
+/* Setup card mini-map like the real Setup cards */
+function setupCardSVG(key){const S=FG.SP,st=FG.SETUP[key];const vs={};st.v.forEach(([n,c])=>vs[FG.SP.findIndex(x=>x.n===n)]=c);const fg=S.findIndex(x=>x.n===st.fg),k=S.findIndex(x=>x.n===st.k);
+ let o=`<svg viewBox="0 0 640 470" style="width:100%;display:block;border-radius:12px"><rect width="640" height="470" rx="18" fill="#0f3a24"/><rect x="40" y="10" width="590" height="450" rx="14" fill="#123f2a" stroke="#2a6a48" stroke-width="3"/><text x="24" y="235" transform="rotate(-90 24 235)" text-anchor="middle" style="font:900 22px system-ui;fill:#dfe8c8;letter-spacing:.12em">${esc(st.n.toUpperCase())}</text>`;
+ o+='<g transform="translate(34 6)"><path d="M112 200q6-70 100-58q60-40 130-8q40-30 100-2q70 0 96 60q10 70-50 110q-70 40-150 18q-50 6-90-14q-50-6-80-40q-30-30-56-66z" fill="#1d6a9a"/>';
+ S.forEach((s,i)=>{const n=vs[i];o+=`<g class="scs" style="animation-delay:${i*20}ms"><rect x="${s.x-26}" y="${s.y-19}" width="52" height="38" rx="12" fill="${s.lake?"#5ab4e6":"#cfd6d0"}" opacity=".95"/>`;
+  if(i===fg)o+=`<circle cx="${s.x}" cy="${s.y}" r="15" fill="#f0c020"/><circle cx="${s.x}" cy="${s.y-5}" r="4.5" fill="#5a3a00"/><path d="M${s.x-7} ${s.y+9}q0-10 7-10t7 10z" fill="#5a3a00"/>`;
+  else if(i===k)o+=`<circle cx="${s.x}" cy="${s.y}" r="15" fill="#c01a24" stroke="#fff" stroke-width="2"/><text x="${s.x}" y="${s.y+6}" text-anchor="middle" style="font:900 16px system-ui;fill:#fff">K</text>`;
+  else if(n)o+=`<text x="${s.x}" y="${s.y+8}" text-anchor="middle" style="font:900 22px system-ui;fill:#1a1a1a">${n}</text>`;o+="</g>"});
+ return o+"</g></svg>"}
 
 /* ---------- sound ---------- */
 let AC_=null;function ac(){try{if(!AC_)AC_=new(window.AudioContext||window.webkitAudioContext)();if(AC_.state==="suspended")AC_.resume();return AC_}catch(e){return null}}
@@ -591,7 +621,7 @@ function buzz(p){if(S.vibe)try{navigator.vibrate&&navigator.vibrate(p)}catch(e){
 function show(id){["menu","setup","game"].forEach(s=>$(s).classList.toggle("hidden",s!==id));window.scrollTo(0,0)}
 function tip(t){const e=$("tip");e.innerHTML=t;e.classList.remove("hidden");clearTimeout(tip.t);tip.t=setTimeout(()=>e.classList.add("hidden"),3200)}
 function sheet(h){$("sheetIn").innerHTML=h+'<button class="btn sec" data-close="1">Close</button>';$("sheet").classList.remove("hidden")}
-const closeSheet=()=>$("sheet").classList.add("hidden");
+let AFTERCLOSE=null;const closeSheet=()=>{$("sheet").classList.add("hidden");if(AFTERCLOSE){const f=AFTERCLOSE;AFTERCLOSE=null;f()}};
 $("sheet").addEventListener("click",e=>{if(e.target.id==="sheet"||e.target.dataset.close)closeSheet()});
 const A=x=>S.flags?` <span class="approx" title="Our best reading: not published">~</span>`:"";
 /* ---------- extras ---------- */
@@ -622,9 +652,9 @@ $("epicSw").onchange=e=>OPT.epic=e.target.checked;$("coachSw").onchange=e=>OPT.c
 $("mNew").onclick=()=>{OPT.coach=false;drawSetup();show("setup")};$("back1").onclick=()=>show("menu");
 $("startGame").onclick=()=>{LS.set("fg_opt",{girl:OPT.girl,diff:OPT.diff,epic:OPT.epic});G=FG.newGame({girl:OPT.girl,diff:OPT.diff,epic:OPT.epic,coach:OPT.coach,charItem:unlocked(OPT.girl),seed:(Math.random()*2**31)|0});G.coach=OPT.coach;PREVLOG=G.log.length;save();show("game");
  if(OPT.coach)tip("🎓 Coach is on. This film will be marked 🎓 in your records.");render();intro()};
-function intro(){sheet(`<div class="tcard ecard"><div class="k">TONIGHT'S FEATURE</div><h3>${esc(G.setup)}${Object.values(FG.SETUP).some(x=>x.n===G.setup&&x.ours)?A():""}</h3><p>${esc(FG.GIRLS[G.girl].n)} has a bad feeling about tonight. Somewhere in the dark, a hammer drags through the leaves.</p></div>${evCard()}`)}
+function intro(){AFTERCLOSE=()=>{DROP=true;render();setTimeout(()=>{DROP=false},1600)};const sk=Object.keys(FG.SETUP).find(k=>FG.SETUP[k].n===G.setup);sheet(`<div class="tcard ecard"><div class="k">TONIGHT'S FEATURE · SETUP CARD</div><h3>${esc(G.setup)}${Object.values(FG.SETUP).some(x=>x.n===G.setup&&x.ours)?A():""}</h3>${sk?setupCardSVG(sk):""}<p class="small muted">🟡 you · 🔴 K = Hans · numbers = Victims</p><p>${esc(FG.GIRLS[G.girl].n)} has a bad feeling about tonight. Somewhere in the dark, a hammer drags through the leaves.</p></div>${evCard()}`)}
 function evCard(){const e=G.events.length?G.events[G.events.length-1]:null;const last=G.log.find(l=>l.startsWith("📰"));if(!last)return"";const n=last.replace("📰 Event: ","");const k=Object.keys(FG.EV).find(x=>FG.EV[x].n===n);return k?`<div class="tcard ecard"><div class="k">EVENT</div><h3>${esc(n)}</h3><p>${esc(FG.EV[k].txt)}</p></div>`:""}
-let G=null,PREVLOG=0,GLOW="",SELCONV=[];
+let G=null,PREVLOG=0,GLOW="",SELCONV=[],DROP=false;
 function save(){if(G)LS.set("fg_game",G)}
 if(LS.get("fg_game",null)&&LS.get("fg_game",{}).ph!=="over")$("mResume").classList.remove("hidden");
 $("mResume").onclick=()=>{G=LS.get("fg_game",null);if(!G)return;show("game");render()};
@@ -639,6 +669,7 @@ function decksSheet(){const g=G;sheet(`<h3>🗂 Decks</h3><p>Terror deck: <b>${g
 function render(){if(!G)return;const g=G;
  $("tInfo").innerHTML=`<span class="pill">Turn ${g.turn}</span> <span class="small muted">${g.ph==="action"?"Action":g.ph==="plan"?"Planning":g.ph==="killer"?"Hans":"The End"}</span>`;$("tSnd").textContent=S.sound?"🔊":"🔇";
  renderKiller(g);renderMap(g);renderPanel(g);renderPlayer(g);renderHand(g);renderLog(g);save();effects(g)}
+function phaseStrip(g){const P=[["action","Action"],["plan","Plan"],["killer","Killer"],["terror","Terror"],["panic","Panic"],["up","Upkeep"]];const cur=g.ph==="killer"?["killer","terror","panic","up"]:[g.ph];return `<div class="phs">${P.map(([k,l])=>`<span class="${cur.includes(k)?"on":""}">${l}</span>`).join("")}</div>`}
 function renderKiller(g){const K=g.K;const pips=Array.from({length:K.max},(_,i)=>`<span class="pip${i<K.hp?"":" x"}"></span>`).join("")+` <span class="ftok${K.ftok==="white"?" w":""}" title="Final Health token"></span>`;
  const bl=FG.BL.map((b,i)=>`<div class="${i===K.bl?"on":""}">${i}<i>⚔${b[0]} 👣${b[1]}</i></div>`).join("");
  setH($("killerBox"),`<div class="kb"><div class="por">${hansArt()}</div><div><div class="nm">HANS <small>the Butcher</small></div><div class="pips">${pips}</div></div>
@@ -647,7 +678,7 @@ function renderKiller(g){const K=g.K;const pips=Array.from({length:K.max},(_,i)=
  <div class="slot${K.finRev?" rev":""}" data-info="fin">${K.finRev?`<b>${esc(FG.FIN[K.fin].n)}</b>${esc(FG.FIN[K.fin].txt)}`:`<b>Finale</b>face down · ${g.terror.length} Terror card${g.terror.length===1?"":"s"} left`}</div>
  ${K.minors.map(m=>`<div class="slot rev"><b>${m.id==="rage"?"Unholy Rage":"Unholy Speed"}</b>${"🩸".repeat(m.hp)} health</div>`).join("")}</div></div></div>`)}
 function renderMap(g){const p=g.pend;let can=[];if(p&&p.type==="move")can=FG.legal(g).filter(x=>x.startsWith("mv:")).map(x=>+x.slice(3));if(p&&p.type==="kmove")can=FG.legal(g).filter(x=>x.startsWith("km:")).map(x=>+x.slice(3));if(p&&p.type==="place")can=p.spaces;if(p&&p.type==="choose"&&p.kind==="boat")can=p.opts;
- setH($("mapBox"),`<div class="mapw">${mapSVG(g,can)}</div><div class="small muted" style="margin:4px 2px">🟢 Exits · 🟠 Search spaces · 🔵 lakeshore · small numbers = panic rolls</div>`)}
+ setH($("mapBox"),`${phaseStrip(g)}<div class="mapw${DROP?"":" nodrop"}">${mapSVG(g,can)}</div><div class="deadp"><b>DEAD</b>${Array.from({length:Math.min(g.stats.dead,20)},()=>"<i></i>").join("")}${g.stats.dead?"":'<span class="small muted">no one… yet</span>'}${g.stats.dead>20?` +${g.stats.dead-20}`:""}</div><div class="small muted" style="margin:4px 2px">🟢 Exits · 🟠 Search spaces · 🔵 lakeshore · small numbers = panic rolls</div>`)}
 document.addEventListener("click",e=>{if(!G)return;const sp=e.target.closest("[data-sp]");if(sp){const s=+sp.dataset.sp;const p=G.pend;
   if(p&&p.type==="move")return go("mv:"+s);if(p&&p.type==="kmove")return go("km:"+s);if(p&&p.type==="place")return go("pl:"+s);if(p&&p.type==="choose"&&p.kind==="boat"){const i=p.opts.indexOf(s);if(i>=0)return go("ch:"+i)}
   spaceInfo(s);return}
@@ -662,15 +693,15 @@ function renderPlayer(g){const Gl=FG.GIRLS[g.girl];const hearts=Array.from({leng
  const itm=id=>`<span class="itm" data-item="${id}">${itemIcon(id)} ${esc(FG.IT[id].n)}${id==="bow"&&g.uses.bow!=null?` (${g.uses.bow})`:id==="lid"&&g.uses.lid!=null?` (${g.uses.lid})`:""}</span>`;
  const slots=Gl.slots.map((r,i)=>`<span class="sv${g.slotUsed&&g.slotUsed[i]?" on":""}" title="${esc(FG.SLOTTXT[r]||r)}">${{heal:"❤",hor:"😨",time:"⏱",time2:"⏱²",move:"👣",card2:"🃏",plan:"📝"}[r]||"⚡"}</span>`).join("");
  setH($("playerBox"),`<div class="pb"><div class="row"><b style="font:400 20px var(--disp);letter-spacing:.06em">${esc(Gl.n.toUpperCase())}</b>${g.coach?'<span class="cbadge">🎓</span>':""}<span class="grow"></span><span class="hp">${hearts}</span></div>
- <div class="small muted" style="font-weight:800;letter-spacing:.08em;margin-top:6px">HORROR · you roll ${FG.diceN(g)} ${FG.diceN(g)===1?"die":"dice"}${g.gf!=null&&g.gf===g.pos?" (Girlfriend +1)":""}${A()}</div><div class="hor">${hor}</div>
- <div class="small muted" style="font-weight:800;letter-spacing:.08em;margin-top:6px">TIME ${g.time}${g.bank?` · +${g.bank} banked`:""}${g.xdice?` · 🎲 +${g.xdice} dice next roll`:""}${g.s34p?" · 3s & 4s succeed this phase":g.s34n?" · 3s & 4s succeed next roll":""}</div><div class="tt">${tt}</div>
- <div class="hands"><div class="hand-s"><div class="small muted">✋ Hands</div>${g.hands.map(itm).join("")||'<span class="small muted">empty</span>'}</div><div class="hand-s" style="grid-column:span 1"><div class="small muted">🔪 Weapon</div>${FG.weapon(g,"furious")?esc(FG.weapon(g,"furious").n)+" +"+FG.weapon(g,"furious").dmg:'<span class="small muted">none</span>'}</div><div class="pack"><div class="small muted">🎒 Backpack</div>${g.pack.map(itm).join("")||'<span class="small muted">empty</span>'}</div></div>
+ <div style="margin-top:6px">${dialSVG(g)}</div><div class="small muted" style="font-weight:800;letter-spacing:.08em;text-align:center">HORROR ${g.horror} · you roll ${FG.diceN(g)} ${FG.diceN(g)===1?"die":"dice"}${g.gf!=null&&g.gf===g.pos?" (Girlfriend +1)":""} · TIME ${g.time}${g.bank?` · +${g.bank} banked`:""}${g.xdice?` · 🎲 +${g.xdice} dice next roll`:""}${g.s34p?" · 3s & 4s succeed this phase":g.s34n?" · 3s & 4s succeed next roll":""}</div>
+ <div class="small muted" style="font-weight:800;letter-spacing:.08em;margin-top:8px">ITEMS IN HAND${FG.weapon(g,"furious")?` · 🔪 ${esc(FG.weapon(g,"furious").n)} +${FG.weapon(g,"furious").dmg}`:""}</div><div class="islots">${(()=>{const c=[];g.hands.forEach(id=>{c.push(`<div class="isl f">${itm(id)}</div>`);if((FG.IT[id].h||0)>1)c.push(`<div class="isl f" style="opacity:.45">${itemIcon(id)}</div>`)});while(c.length<2)c.push('<div class="isl">✋</div>');return c.slice(0,2).join("")})()}</div>
+ <div class="small muted" style="font-weight:800;letter-spacing:.08em;margin-top:6px">ITEMS IN BACKPACK</div><div class="islots bp">${g.pack.map(id=>`<div class="isl f">${itm(id)}</div>`).join("")}${Array.from({length:Math.max(0,4-g.pack.length)},()=>'<div class="isl">🎒</div>').join("")}</div>
  <div class="fgc"><span class="small muted" style="font-weight:800">SAVED ${g.stats.saved}</span>${slots}${g.ult?` <span class="cbadge" style="background:var(--yel)">⚡ ${esc(Gl.ult)}</span>`:""}</div></div>`)}
 function acHTML(k,cls,attr){const C=FG.AC[k];const rs=C.roll?C.r.map((r,i)=>`<div><i>${i===2?"2+":i===1?"1":"✗"}</i>${resTxt(r)}</div>`).slice().reverse().join(""):`<div>${esc(C.txt)}</div>`;
  return `<div class="ac${C.react?" react":""}${cls||""}"${attr||""}><h4>${esc(C.n)}</h4><div class="rs">${C.roll?`<div class="nr">${esc(C.txt)}</div>`+rs:rs}</div><span class="ty">${C.react?"Reaction":C.roll?"🎲 Roll":"No roll"}</span><span class="cost">${C.cost}</span></div>`}
 function resTxt(r){const t=[];if(r.mv)t.push("move "+r.mv);if(r.dmg)t.push(r.dmg+" dmg");if(r.hurt)t.push("you −"+r.hurt+"❤");if(r.heal)t.push("heal "+r.heal);if(r.hor)t.push((r.hor<0?"":"+")+r.hor+" horror");if(r.time)t.push((r.time>0?"+":"")+r.time+"⏱");if(r.srch)t.push("search "+r.srch);if(r.kmv)t.push("Hans "+r.kmv);if(r.block)t.push(r.block>9?"ignore all damage":"−"+r.block+" dmg");if(r.red1)t.push("−1 dmg (min 1)");if(r.end)t.push("ends your Action phase");if(r.disc)t.push("discard "+r.disc);if(r.bank)t.push("+"+r.bank+"⏱ next");if(r.xdice)t.push("+"+r.xdice+" dice next roll");if(r.s34)t.push(r.s34==="phase"?"3s & 4s succeed all phase":"3s & 4s succeed next roll");const o=t.join(", ")||"—";return r.alt?o+" — OR — "+resTxt(r.alt):o}
 function renderHand(g){const L=FG.legal(g);let h="";
- if(g.ph==="plan"){h=`<div class="lbl">🃏 Action tableau · ${g.time} Time to spend</div><div class="handc">${Object.keys(FG.AC).map(k=>{const can=L.includes("buy:"+k);return acHTML(k,can?"":" no",can?` data-mv="buy:${k}"`:"").replace("</h4>",` <span class="small" style="font-family:system-ui;color:var(--muted)">×${g.tab[k]}</span></h4>`)}).join("")}</div>`}
+ if(g.ph==="plan"){h=`<div class="lbl">🃏 Action tableau · ${g.time} Time to spend</div><div class="handc">${Object.keys(FG.AC).sort((x,y)=>FG.AC[x].cost-FG.AC[y].cost).map(k=>{const can=L.includes("buy:"+k);return acHTML(k,can?"":" no",can?` data-mv="buy:${k}"`:"").replace("</h4>",` <span class="small" style="font-family:system-ui;color:var(--muted)">×${g.tab[k]}</span></h4>`)}).join("")}</div>`}
  h+=`<div class="lbl">✋ Your hand · ${g.hand.length}/10</div><div class="handc">${g.hand.map((k,i)=>{const playable=L.includes("play:"+i);return acHTML(k,(playable||g.ph!=="action"?"":" no")+(GLOW==="play:"+i?" cglow":""),` data-card="${k}" data-i="${i}"`)}).join("")||'<p class="muted">Empty hand.</p>'}</div>`;
  setH($("handBox"),h)}
 function cardSheet(k,i){const g=G,C=FG.AC[k];const L=FG.legal(g);const pl=L.includes("play:"+i),dc=L.includes("disc:"+i);
@@ -685,7 +716,7 @@ function coachH(g){if(!g.coach||g.ph==="over")return"";const a=FG.advice(g);if(!
 function renderPanel(g){let h=coachH(g);const p=g.pend;const L=FG.legal(g);
  if(g.ph==="over"){h=overHTML(g);setH($("panel"),h);wireOver();return}
  if(p&&p.type==="roll"){const C=FG.AC[p.card];const s=FG.successes(p);
-  h+=`<div class="panel"><h3>${esc(C.n.toUpperCase())}</h3><div class="dice">${p.dice.map((d,i)=>`<div class="die ${d>=(p.s34?3:5)?"s":p.conv.includes(i)?"c":d>=3?"p":""}">${d}<small>${d>=(p.s34?3:5)?"hit":p.conv.includes(i)?"forced":d>=3?"partial":"miss"}</small></div>`).join("")}</div>
+  h+=`<div class="panel"><h3>${esc(C.n.toUpperCase())}</h3><div class="dice">${p.dice.map((d,i)=>`<div class="die ${d>=(p.s34?3:5)?"s":p.conv.includes(i)?"c":d>=3?"p":""}">${dieFace(d,d>=(p.s34?3:5)||p.conv.includes(i),d>=3)}<small>${d>=(p.s34?3:5)?"hit":p.conv.includes(i)?"forced":d>=3?"partial":"miss"}</small></div>`).join("")}</div>
   <div class="help" style="text-align:center;margin-top:16px"><b style="color:#fff">${s} success${s===1?"":"es"}</b> → ${esc(resTxt(C.r[Math.min(s,C.r.length-1)]))}</div>
   <div class="chips" style="justify-content:center">${L.filter(x=>x.startsWith("conv:")).map(x=>`<span class="chip" data-mv="${x}">Force die ${+x.slice(5)+1} (discard 2)</span>`).join("")}${L.includes("cc")?`<span class="chip" data-mv="cc">🔁 Close Call: re-roll 1 die</span>`:""}${L.includes("ccall")?`<span class="chip" data-mv="ccall">🔁 Close Call: re-roll all (2⏱)</span>`:""}${L.includes("lucky")?`<span class="chip" data-mv="lucky">🎲 Lucky Dice</span>`:""}</div>
   <button class="btn" data-mv="ok">Accept</button></div>`}
