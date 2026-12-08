@@ -138,40 +138,44 @@ table.sc{width:100%;border-collapse:collapse;font-size:13.5px}table.sc td{paddin
 <div id="tip" class="tip hidden"></div>
 <script>
 /* ===== Final Girl: The Happy Trails Horror — solo engine (pure).
-   Verified from fan glossaries + official rulebooks: Hans' 16 Terror cards, Camp Happy Trails' 8 Terror cards, 18 Items, 10 Events,
-   5 Setup names, Hans' 12 HP and Bloodlust track, Finale/Dark Power names, Laurie & Reiko (HP, Ultimates, character items), core turn rules.
-   OUR BEST READING (flagged as ~ in the app): exact Action card numbers, map connections, Finale/Dark Power effects not published,
-   panic directions, Final Health token mix, setup placements, which cards carry the Event icon. ===== */
+   Verified (official rulebooks, Final Girl Wiki, redesigninsert glossaries, rulespal): Hans' 16 + Camp's 8 Terror cards, 18 Items, 10 Events,
+   5 Setup names, Hans 12 HP / Horror 4 / Bloodlust track (+ max effect), his opening Killer Action (attack, no move), all 3 Finales,
+   Dark Obsession / Sledgehammer Massacre / Blood Frenzy, Laurie (6 saves) & Reiko (5 saves), Final Health tokens (9: 1,2,3 + 6 blank),
+   3-tier Action results, Guard tiers, Retaliate cost 4, 18-space camp with 3 Exits, Bonfire = 6 Victims at the Firepit.
+   OUR BEST READING (~ in the app): remaining Action card numbers, path connections, Feed, panic directions, other setup placements,
+   some save-slot rewards, which cards carry the Event icon. ===== */
 const FG=(()=>{
 /* ---------- map: Camp Happy Trails (connections = our best reading) ---------- */
 const SP=[
- {n:"Front Gate",x:50,y:520,exit:1},{n:"Trailhead",x:120,y:440},{n:"Cabins",x:95,y:330,search:0},{n:"Mess Hall",x:215,y:380},
- {n:"Firepit",x:230,y:260},{n:"Archery Range",x:345,y:330},{n:"Utility Shed",x:440,y:410,search:2},{n:"Back Road",x:520,y:510,exit:1},
- {n:"Dock",x:205,y:150,search:1,water:1},{n:"Lake",x:330,y:120,water:1,lake:1},{n:"Lakeshore",x:455,y:205,water:1},{n:"Makeout Point",x:330,y:30,water:1},{n:"Cliff",x:500,y:60},{n:"Boathouse",x:90,y:190,water:1}];
-const ED=[[0,1],[1,2],[1,3],[2,3],[2,4],[3,4],[3,5],[4,5],[4,8],[5,6],[6,7],[5,10],[6,10],[8,13],[2,13],[8,9],[9,10],[9,11],[11,12],[12,10],[13,11]];
+ {n:"North Exit",x:95,y:34,exit:1},{n:"Ridge Trail",x:60,y:130},{n:"Cliff",x:430,y:30},{n:"Makeout Point",x:490,y:100,water:1},
+ {n:"Dock",x:165,y:150,search:1,water:1},{n:"Lake",x:310,y:125,water:1,lake:1},{n:"Lakeshore",x:420,y:218,water:1},{n:"Cabins",x:505,y:200,search:0},
+ {n:"Woods",x:55,y:255},{n:"Firepit",x:240,y:300},{n:"Camp Path",x:385,y:320},{n:"Utility Shed",x:110,y:395,search:2},
+ {n:"Back Trail",x:475,y:385},{n:"Southwest Exit",x:70,y:530,exit:1},{n:"South Path",x:225,y:450},{n:"Ball Field",x:360,y:465},
+ {n:"East Trail",x:500,y:300},{n:"Southeast Exit",x:485,y:530,exit:1}];
+const ED=[[0,1],[0,4],[0,2],[1,4],[1,8],[2,3],[2,6],[3,6],[3,5],[4,5],[5,6],[4,9],[6,7],[6,10],[7,16],[8,9],[8,11],[9,10],[9,11],[9,14],[10,12],[10,15],[12,16],[12,15],[11,13],[11,14],[13,14],[14,15],[15,17],[16,17]];
 const ADJ=SP.map((_,i)=>ED.filter(e=>e.includes(i)).map(e=>e[0]===i?e[1]:e[0]));
-const SEARCHN=["Cabins","Dock","Utility Shed"],SEARCHSP=[2,8,6];
+const SEARCHN=["Cabins","Dock","Utility Shed"],SEARCHSP=[7,4,11];const IDX=n=>SP.findIndex(x=>x.n===n);
 function dist(a,b,tun){if(a===b)return 0;const d=SP.map(()=>-1);d[a]=0;const q=[a];while(q.length){const x=q.shift();for(const y of nb(x,tun)){if(d[y]<0){d[y]=d[x]+1;if(y===b)return d[y];q.push(y)}}}return 99}
 function nb(x,tun){let a=ADJ[x].slice();if(tun&&tun.includes(x))a=a.concat(tun.filter(t=>t!==x));return a}
 function path(a,b){/* shortest path a→b (list of spaces after a) */if(a===b)return[];const pr=SP.map(()=>-2);pr[a]=-1;const q=[a];while(q.length){const x=q.shift();for(const y of ADJ[x]){if(pr[y]===-2){pr[y]=x;q.push(y)}}}const p=[];let c=b;while(c!==a&&c>=0){p.unshift(c);c=pr[c]}return p}
 /* ---------- action cards (names verified; numbers = our best reading) ---------- */
 /* r: results by successes [0,1,2,3+]; each result: {mv,dmg,heal,hor,time,disc,kmv,srch,hurt} ; roll:false = no dice */
 const AC={
- walk:{n:"Walk",cost:0,cp:2,roll:false,txt:"Move 1 space.",r:[{mv:1}]},
- focus:{n:"Focus",cost:0,cp:2,roll:false,txt:"Lower Horror by 1 and gain 1 Time.",r:[{hor:-1,time:1}]},
- srest:{n:"Short Rest",cost:0,cp:1,roll:true,txt:"Catch your breath.",r:[{},{heal:1},{heal:1,hor:-1},{heal:2,hor:-1}]},
- weak:{n:"Weak Attack",cost:0,cp:1,roll:true,atk:1,txt:"Attack in your space.",r:[{hurt:1},{dmg:1,hurt:1},{dmg:1},{dmg:2}]},
+ walk:{n:"Walk",cost:0,cp:2,roll:true,txt:"Move.",r:[{mv:1},{mv:1},{mv:2}]},
+ focus:{n:"Focus",cost:0,cp:2,roll:true,txt:"Calm down and think.",r:[{},{hor:-1},{hor:-1,time:1}]},
+ srest:{n:"Short Rest",cost:0,cp:1,roll:true,txt:"Catch your breath.",r:[{time:-1},{heal:1,time:-1},{heal:2,time:-1}]},
+ weak:{n:"Weak Attack",cost:0,cp:1,roll:true,atk:1,txt:"Attack in your space.",r:[{hurt:1},{dmg:1,hurt:1},{dmg:1}]},
  close:{n:"Close Call",cost:1,cp:2,roll:false,txt:"Play after any roll: re-roll every die that isn't a success.",cc:1,r:[{}]},
- search:{n:"Search",cost:2,cp:2,roll:true,txt:"On a Search space: find an Item.",r:[{time:-1},{srch:1,time:-1},{srch:2,time:-1},{srch:3}]},
- sprint:{n:"Sprint",cost:2,cp:2,roll:true,txt:"Run!",r:[{mv:1},{mv:2,time:-1},{mv:3,time:-1},{mv:3}]},
- guard:{n:"Guard",cost:2,cp:2,roll:true,react:1,txt:"Reaction: when the Killer attacks you.",r:[{block:1},{block:99},{block:99},{block:99}]},
- distract:{n:"Distraction",cost:2,cp:1,roll:true,txt:"Lure the Killer away.",r:[{},{kmv:1},{kmv:2,hor:-1},{kmv:3,hor:-1}]},
- retal:{n:"Retaliate",cost:3,cp:2,roll:true,react:1,atk:1,txt:"Reaction: hit back when the Killer attacks you.",r:[{},{dmg:1},{dmg:2,block:1},{dmg:2,block:99}]},
- improv:{n:"Improvise",cost:3,cp:1,roll:true,txt:"Make the most of the moment.",r:[{},{time:2},{time:3,hor:-1},{time:4,hor:-1}]},
+ search:{n:"Search",cost:2,cp:2,roll:true,txt:"On a Search space: find an Item.",r:[{time:-1},{srch:1},{srch:2,time:-1}]},
+ sprint:{n:"Sprint",cost:2,cp:2,roll:true,txt:"Run!",r:[{mv:1,time:-1},{mv:2,time:-1},{mv:3}]},
+ guard:{n:"Guard",cost:2,cp:2,roll:true,react:1,txt:"Reaction: when the Killer attacks you.",r:[{red1:1},{block:2},{block:99}]},
+ distract:{n:"Distraction",cost:2,cp:1,roll:true,txt:"Lure the Killer away.",r:[{},{kmv:1},{kmv:2,hor:-1}]},
+ retal:{n:"Retaliate",cost:4,cp:2,roll:true,react:1,atk:1,txt:"Reaction: hit back when the Killer attacks you.",r:[{},{dmg:1},{dmg:2}]},
+ improv:{n:"Improvise",cost:3,cp:1,roll:true,txt:"Make the most of the moment.",r:[{},{time:2},{time:3,hor:-1}]},
  plan:{n:"Planning",cost:3,cp:1,roll:false,txt:"Gain 3 extra Time at your next Planning phase.",r:[{bank:3}]},
- furious:{n:"Furious Strike",cost:4,cp:2,roll:true,atk:1,txt:"Attack in your space.",r:[{hurt:1},{dmg:1},{dmg:2,hor:-1},{dmg:3,hor:-1}]},
- lrest:{n:"Long Rest",cost:4,cp:1,roll:true,txt:"Rest properly. Costs 2 Time.",r:[{heal:1,time:-2},{heal:2,time:-2},{heal:3,hor:-1,time:-2},{heal:4,hor:-2,time:-2}]},
- crit:{n:"Critical Blow",cost:6,cp:1,roll:true,atk:1,txt:"All or nothing.",r:[{disc:4},{dmg:2},{dmg:3},{dmg:5}]}};
+ furious:{n:"Furious Strike",cost:4,cp:2,roll:true,atk:1,txt:"Attack in your space. Ends your Action phase.",r:[{hurt:1,end:1},{dmg:2,end:1},{dmg:3,hor:-1,end:1}]},
+ lrest:{n:"Long Rest",cost:4,cp:1,roll:true,txt:"Rest properly. Costs 2 Time.",r:[{heal:1,time:-2},{heal:2,time:-2},{heal:3,hor:-1,time:-2}]},
+ crit:{n:"Critical Blow",cost:6,cp:1,roll:true,atk:1,txt:"All or nothing.",r:[{disc:4},{dmg:3},{dmg:5}]}};
 const ZERO=["walk","walk","focus","focus","srest","weak"];
 /* ---------- items (verified) ---------- */
 const IT={
@@ -197,21 +201,22 @@ const IT={
  raxe:{n:"Reiko's Axe",t:"Weapon",h:2,char:"reiko",rng:0,dmg:2,txt:"Range 0 · +2 damage"}};
 const LOCITEMS=["axe","bat","rev","knife","bow","lid","beartrap","fireworks","boat","map","whistle","flash","dice","foot","pepper","drink","pills","aid"];
 /* ---------- Final Girls (verified; save-slot rewards = our best reading) ---------- */
-const GIRLS={laurie:{n:"Laurie",hp:5,item:"lbow",ult:"+1 damage on every hit when you're in the Killer's space",slots:["heal","hor","time","heal","hor","ult"],after:"heal",tag:"Aggressive"},
- reiko:{n:"Reiko",hp:6,item:"raxe",ult:"Once per Action phase: move free to the Killer within 2 spaces",slots:["hor","heal","time","hor","ult"],after:"hor",tag:"Control"}};
+const GIRLS={laurie:{n:"Laurie",hp:5,item:"lbow",ult:"Whenever you're in an Enemy's space and deal damage, deal 1 more",slots:["time2","heal","card2","move","hor","time2"],after:"time",tag:"Aggressive"},
+ reiko:{n:"Reiko",hp:6,item:"raxe",ult:"Once per Action phase: if an Enemy is within 2 spaces, move to its space for free",slots:["time2","heal","move","plan","move"],after:"time",tag:"Mobile"}};
 /* ---------- Hans (verified track; Finale/Dark Power effects partly our reading) ---------- */
 const BL=[[2,1],[2,1],[2,1,"hor"],[2,1],[3,1,"hor"],[3,2,"dp"],[3,2],[3,2,"hor"],[4,2],[4,2,"hor"],[5,3,"final"]];
-const DP={feed:{n:"Feed",txt:"Hans heals 1 every time he kills a Victim."},mass:{n:"Sledgehammer Massacre",txt:"Each attack hits everyone in his space: every Victim and you."},
- obs:{n:"Dark Obsession",txt:"After Hans attacks you, he attacks you one more time."},frenzy:{n:"Blood Frenzy",epic:1,txt:"Each Victim Hans kills gives +1 extra Bloodlust."}};
-const FIN={bath:{n:"Bloodbath",txt:"Killer action: move and attack twice. Each kill +1 extra Bloodlust.",act:{m:1,a:2,xbl:1}},dark:{n:"Dark, Darker, Darkest",txt:"Killer action: move and attack. Your Horror rises by 1 every Killer phase.",act:{m:1,a:1,hor:1}},
- lust:{n:"Butcher Bloodlust",txt:"Killer action: move twice and attack. Hans heals 1 every Killer phase.",act:{m:2,a:1,heal:1}}};
+const DP={feed:{n:"Feed",txt:"Hans heals 1 every time he kills a Victim.",ours:1},mass:{n:"Sledgehammer Massacre",txt:"For every attack, Hans attacks you and each Victim in his space once."},
+ obs:{n:"Dark Obsession",txt:"Whenever Hans attacks you at least once, he attacks an additional time."},frenzy:{n:"Blood Frenzy",epic:1,txt:"+1 extra Bloodlust for every Victim Hans kills."}};
+const FIN={bath:{n:"Bloodbath",txt:"Hans now starts his phase: target you or a Victim › move twice › attack twice.",act:{m:2,a:2}},
+ dark:{n:"Dark, Darker, Darkest",txt:"Hans now starts his phase: target you or a Victim › move twice › attack. Draw a second Dark Power when revealed.",act:{m:2,a:1,dp2:1}},
+ lust:{n:"Butcher Bloodlust",txt:"Hans now starts his phase: +1 Bloodlust › target you or a Victim › move twice › attack.",act:{bl:1,m:2,a:1}}};
 /* ---------- Terror cards (verified names, counts and effects) ---------- */
 const TER=[
  {id:"standing",n:"He's just standing there!",k:2,src:"Hans",do:[["move"],["move"]],ev:1},
  {id:"fresh",n:"He wants fresh blood!",k:2,src:"Hans",needV:1,do:[["move"],["atk"]]},
  {id:"nowhere",n:"He just came out of nowhere!",k:1,src:"Hans",do:[["farthest"],["next"]],ev:1},
  {id:"coming",n:"He just keeps coming!",k:3,src:"Hans",do:[["move"],["atk"]]},
- {id:"feast",n:"Dark Feast",k:1,src:"Hans",do:[["feast"]],dark:1},
+ {id:"feast",n:"Dark Feast",k:1,src:"Hans",do:[["hor1"],["feast"]],dark:1},
  {id:"rage",n:"Unholy Rage",k:1,src:"Hans",do:[["minor","rage"]],minor:1},
  {id:"wantsme",n:"Hans wants me. He's always wanted me.",k:2,src:"Hans",do:[["move","fg"],["atk","fg"]]},
  {id:"speed",n:"Unholy Speed",k:1,src:"Hans",do:[["minor","speed"]],minor:1},
@@ -222,28 +227,28 @@ const TER=[
  {id:"asleep",n:"I fell asleep. What did I miss?",k:1,src:"Camp",do:[["victims",2,1]]},
  {id:"whatsher",n:"That girl, what's-her-name…",k:1,src:"Camp",do:[["victims","fg",2]],ev:1},
  {id:"rumors",n:"Let's go see if the rumors are true!",k:1,src:"Camp",do:[["victims","kstart",2]],ev:1},
- {id:"run",n:"Run for your life!",k:1,src:"Camp",needV:1,do:[["panicall"]]},
+ {id:"run",n:"Run for your life!",k:1,src:"Camp",needV:1,do:[["panicall"],["atk"],["move","v"]]},
  {id:"fire",n:"Fire!",k:1,src:"Camp",do:[["fire"]]},
  {id:"noise",n:"What's that noise? Let's go and see!",k:1,src:"Camp",needV:1,do:[["lure"]]},
  {id:"cantsave",n:"You can't save us… no one can!",k:1,src:"Camp",needV:1,do:[["panichere"]]}];
 const TXT={standing:"Hans moves twice. No attack.",fresh:"No Victims: draw again. Hans moves toward his target and attacks.",nowhere:"Hans appears at the farthest possible target. Draw the next Terror card.",
- coming:"Hans moves toward his target and attacks.",feast:"Hans heals 1 for each dead Victim.",rage:"Minor Dark Power: +1 attack per attack. Has its own health.",wantsme:"Hans moves toward YOU and attacks you.",
+ coming:"Hans moves toward his target and attacks.",feast:"+1 Horror. Then Hans recovers 1 health for every dead Victim.",rage:"Minor Dark Power: +1 attack per attack. Has its own health.",wantsme:"Hans moves toward YOU and attacks you.",
  speed:"Minor Dark Power: +1 movement per move. Has its own health.",rush:"No Victims: draw again. Move, attack twice; +1 Bloodlust per Victim killed.",swing:"No Victims: draw again. Move and attack, then again.",
  souvenir:"No Victims: draw again. Move, attack twice; each Victim killed adds +1 damage to his attacks this phase.",luck:"Draw the top card of any Item deck. No Killer action.",asleep:"Place 1 new Victim at the Cabins.",
- whatsher:"Place 2 new Victims in your space.",rumors:"Place 2 new Victims where Hans started.",run:"No Victims: draw again. Every Victim not in your space panics.",
- fire:"Fire! Roll: 1–2 Cabins, 3–4 Utility Shed, 5–6 Dock. Victims there die, Items there burn, anyone there loses 1 health.",noise:"No Victims: draw again. All Victims move 1 toward the nearest enemy.",cantsave:"No Victims: draw again. Victims in your space panic twice."};
+ whatsher:"Place 2 new Victims in your space.",rumors:"Place 2 new Victims where Hans started.",run:"No Victims: draw again. Every Victim not in your space panics. Hans attacks in his space, then moves toward a Victim.",
+ fire:"Roll: 1–2 Cabins, 3–4 Utility Shed, 5–6 Dock. Every Victim there is killed, its Items are discarded, and you or Hans there lose 1 health.",noise:"No Victims: draw again. All Victims move 1 toward the nearest enemy.",cantsave:"No Victims: draw again. Victims in your space panic twice."};
 /* ---------- Events (verified) ---------- */
 const EV={girlfriend:{n:"Girlfriend",txt:"The nearest Victim becomes your Girlfriend: +1 die on every roll while she's with you."},boyfriend:{n:"Boyfriend",txt:"The nearest Victim becomes your Boyfriend. If he dies in your space, start your next Action phase with 12 Time."},
  vengeance:{n:"Vengeance",txt:"The Victim farthest from Hans becomes The Damned: Hans always targets them; they can only be saved last; if they die, +2 Bloodlust."},
  lovers:{n:"Star Crossed Lovers",txt:"If exactly 2 Victims share a space and one is killed, the other dies too."},stubborn:{n:"Stubborn Kids",txt:"Only 1 Victim follows you when you move."},
  deathwish:{n:"Deathwish",txt:"Each Upkeep, the Victim closest to Hans walks 1 space toward him."},clingy:{n:"Clingy Campers",txt:"The first Victim you save each Action phase is free; each more costs 1 health."},
- tunnel:{n:"Secret Tunnel",txt:"Two of the Cabins / Utility Shed / Dock are linked by a tunnel only you can use."},dark:{n:"Dark Waters",txt:"Victims at the Lake die, now or whenever they enter it."},
+ tunnel:{n:"Secret Tunnel",txt:"Two of the Cabins / Utility Shed / Dock are linked by a tunnel only you can use."},dark:{n:"Dark Waters",txt:"All Victims at the Lake are killed, and any Victim who enters the Lake is killed."},
  freshmeat:{n:"Fresh Meat",txt:"2 new Victims each at the Cabins, the Dock and the Firepit."}};
 /* ---------- Setup cards (names verified; placements our reading) ---------- */
-const SETUP={med:{n:"Meditation Hour",fg:3,k:12,v:[[4,2],[13,2],[5,1]]},dip:{n:"Skinny Dipping",fg:1,k:6,v:[[8,2],[10,2],[13,1]]},hunt:{n:"Treasure Hunt!",fg:4,k:0,v:[[2,1],[6,1],[12,2],[11,1]]},
- flag:{n:"Capture the Flag",fg:5,k:13,v:[[1,2],[10,2],[3,1]]},fire:{n:"The Bonfire",fg:2,k:7,v:[[4,3],[8,1],[3,1]]}};
-/* Final Health tokens (mix = our reading; ~44% for you, ~86% for Hans) */
-const FTOK=[0,0,0,0,0,1,1,2,3],KTOK=[0,1,2,2,3,3,3];
+const SETUP={med:{n:"Meditation Hour",fg:10,k:2,v:[[4,2],[7,2],[15,1]]},dip:{n:"Skinny Dipping",fg:8,k:12,v:[[3,2],[4,2],[6,1]]},hunt:{n:"Treasure Hunt!",fg:15,k:1,v:[[7,1],[11,1],[3,2],[2,1]]},
+ flag:{n:"Capture the Flag",fg:14,k:6,v:[[0,2],[16,2],[8,1]]},fire:{n:"The Bonfire",fg:10,k:13,v:[[9,6]]}};
+/* Final Health tokens (verified): 9 black tokens, three show 1, 2 or 3 health, six are blank. One for you, one for Hans, drawn from the same pool. */
+const FPOOL=[0,0,0,0,0,0,1,2,3];
 /* ---------- rng ---------- */
 function rnd(g){let a=g.rs|0;a=a+0x6D2B79F5|0;g.rs=a;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
 function shuffle(g,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd(g)*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -254,10 +259,11 @@ function newGame(o){o=Object.assign({girl:"laurie",diff:"normal",epic:false,seed
  const g={rs:(o.seed>>>0)||7,o,girl:o.girl,turn:1,ph:"action",log:[],moves:0,stats:{saved:0,dead:0,dmg:0,cards:0,rolls:0,hurt:0},
   hp:GIRLS[o.girl].hp,hpMax:GIRLS[o.girl].hp,ftok:"black",horror:o.diff==="extreme"?5:4,time:o.diff==="extreme"?5:6,bank:0,
   hand:ZERO.slice(),tab:{},used:[],hands:[],pack:[],slots:[],ult:false,ultUsed:false,victims:{},damned:null,gf:null,bf:null,bfDead:false,
-  K:{hp:12,max:12,ftok:"black",bl:0,dp:null,dpRev:false,fin:null,finRev:false,minors:[],start:0,pos:0,skipTerror:false},
+  K:{hp:12,max:12,ftok:"black",bl:0,dp:null,dp2:null,dpRev:false,fin:null,finRev:false,minors:[],start:0,pos:0,skipTerror:false},
   terror:[],tdisc:[],uses:{},events:[],evDeck:[],decks:[[],[],[]],traps:{},boatAt:null,tunnel:null,pend:null,killedThisTurn:0,coachUsed:!!o.coach,ended:null};
  Object.keys(AC).forEach(k=>g.tab[k]=AC[k].cp);ZERO.forEach(k=>g.tab[k]--);
- /* killer secrets */const fins=shuffle(g,Object.keys(FIN));g.K.fin=fins[0];const dps=shuffle(g,["feed","mass","obs"].concat(o.epic?["frenzy"]:[]));g.K.dp=dps[0];
+ {const pool=shuffle(g,FPOOL.slice());g.ftokV=pool[0];g.K.ftokV=pool[1]}
+ /* killer secrets */const fins=shuffle(g,Object.keys(FIN));g.K.fin=fins[0];const dps=shuffle(g,["feed","mass","obs"].concat(o.epic?["frenzy"]:[]));g.K.dp=dps[0];g.K.dpRest=dps.slice(1);
  /* terror: 10 of 24 */const all=[];TER.forEach(t=>{for(let i=0;i<t.k;i++)all.push(t.id)});g.terror=shuffle(g,all).slice(0,10);
  /* items: 11 location + character item, 3 decks of 4, top faceup */const its=shuffle(g,LOCITEMS.slice()).slice(0,11).concat([GIRLS[o.girl].item]);shuffle(g,its);
  g.decks=[its.slice(0,4),its.slice(4,8),its.slice(8,12)];g.up=[true,true,true];
@@ -266,6 +272,7 @@ function newGame(o){o=Object.assign({girl:"laurie",diff:"normal",epic:false,seed
  g.log.unshift("🎬 "+s.n+". The night begins at Camp Happy Trails…");return g}
 function addV(g,sp,n){g.victims[sp]=(g.victims[sp]||0)+n;if(g.events.includes("dark")&&SP[sp].lake){killAt(g,sp,g.victims[sp],"drown")}}
 const vAt=(g,sp)=>g.victims[sp]||0;
+const hasDP=(g,id)=>(g.K.dpRev&&g.K.dp===id)||g.K.dp2===id;
 const vTotal=g=>Object.values(g.victims).reduce((a,b)=>a+b,0);
 /* ---------- dice ---------- */
 function diceN(g){let h=g.horror;let n=g.o.diff==="extreme"?(h<=1?3:h<=4?2:1):(h<=2?3:h<=5?2:1);
@@ -336,13 +343,14 @@ function applyRes(g,card,r,s){const heal=(r.heal||0)+(r.heal&&itemHeld(g,"aid")?
  if(r.hor)horror(g,r.hor);if(r.time)g.time+=r.time;if(heal)healFG(g,heal);if(r.bank)g.bank+=r.bank;
  if(r.hurt)hurtFG(g,r.hurt,"strain");if(g.ph==="over")return;
  if(r.dmg){const w=weapon(g,card);let d=r.dmg+(w?w.dmg:0)+(g.ult&&g.girl==="laurie"&&g.pos===g.K.pos?1:0);hitKiller(g,d,AC[card].n+(w?" with the "+w.n:""));if(w&&w.bat&&g.K.minors.length){g.K.minors.shift();g.log.unshift("The bat smashes a Minor Dark Power")}if(g.ph==="over")return}
+ if(r.end&&g.ph==="action")g.interrupt=true;
  if(r.disc){g.pend={type:"disc",left:Math.min(r.disc,g.hand.length)};if(!g.hand.length)g.pend=null;else return}
  if(r.mv){g.pend={type:"move",n:r.mv,why:AC[card].n};return}
  if(r.kmv){g.pend={type:"kmove",n:r.kmv};return}
  if(r.srch){const di=SEARCHSP.indexOf(g.pos);const deck=g.decks[di];if(!deck.length){g.log.unshift("The "+SEARCHN[di]+" has been picked clean");afterAct(g);return}
   const cards=deck.slice(0,Math.min(r.srch,deck.length));g.pend={type:"search",deck:di,cards};return}
  afterAct(g)}
-function afterAct(g){if(g.ph==="over")return;if(g.interrupt&&g.ph==="action"){g.interrupt=false;g.pend=null;endAction(g);return}if(g.time<0&&!g.pend)endAction(g)}
+function afterAct(g){if(g.ph==="over")return;if(g.rq&&g.rq.length&&!g.pend){g.pend=g.rq.shift();return}if(g.interrupt&&g.ph==="action"){g.interrupt=false;g.pend=null;endAction(g);return}if(g.time<0&&!g.pend)endAction(g)}
 function moveFG(g,to,why){if(to===g.pos)return;const from=g.pos;const lim=g.events.includes("stubborn")?1:(itemHeld(g,"whistle")?3:2);
  const follow=(g.K.pos===to&&g.K.pos!==from)?0:Math.min(vAt(g,from),lim);if(follow){g.victims[from]-=follow;addV(g,to,follow)}if(g.gf===from&&follow)g.gf=to;if(g.bf===from&&follow)g.bf=to;if(g.damned===from&&follow)g.damned=to;
  g.pos=to;if(follow)g.log.unshift("You move to "+SP[to].n+" with "+follow+" Victim"+(follow>1?"s":""));else g.log.unshift("You move to "+SP[to].n);
@@ -354,13 +362,16 @@ function saveAt(g){let n=vAt(g,g.pos);if(!n)return;let first=true;
  if(g.gf===g.pos)g.gf=null;if(g.bf===g.pos)g.bf=null;if(g.damned===g.pos)g.damned=null;
  g.log.unshift("🚗 Saved "+n+" Victim"+(n>1?"s":"")+" at "+SP[g.pos].n+"!")}
 function slot(g){const G=GIRLS[g.girl];const k=g.slots.length;const rw=k<G.slots.length?G.slots[k]:G.after;g.slots.push(rw);
- if(rw==="heal")healFG(g,1);if(rw==="hor")horror(g,-1);if(rw==="time")g.time+=2;if(rw==="ult"&&!g.ult){g.ult=true;g.log.unshift("⚡ Ultimate unlocked: "+G.ult)}}
+ if(rw==="heal")healFG(g,1);if(rw==="hor")horror(g,-1);if(rw==="time")g.time+=1;if(rw==="time2")g.time+=2;
+ if(rw==="card2"||rw==="plan"){const opts=Object.keys(AC).filter(c=>g.tab[c]>0&&(rw==="plan"?c==="plan":AC[c].cost<=2&&AC[c].cost>0));if(opts.length&&g.hand.length<10)(g.rq=g.rq||[]).push({type:"choose",kind:"card",opts,label:rw==="plan"?"Take the Planning card":"Take an Action card (cost 2 or less)"})}
+ if(rw==="move")(g.rq=g.rq||[]).push({type:"move",n:1,why:"Victim saved"});
+ if(k+1===G.slots.length&&!g.ult){g.ult=true;g.log.unshift("⚡ Ultimate unlocked: "+G.ult)}}
 function healFG(g,n){g.hp=Math.min(g.hpMax,g.hp+n)}
-function hurtFG(g,n,why){if(n<=0)return;g.hp-=n;g.stats.hurt+=n;if(g.hp<=0){if(g.ftok==="black"){const v=FTOK[Math.floor(rnd(g)*FTOK.length)];if(v>0){g.ftok="white";g.hp=v;g.log.unshift("💀 You go down… and get back up with "+v+" health!");g.interrupt=true;return}}
+function hurtFG(g,n,why){if(n<=0)return;g.hp-=n;g.stats.hurt+=n;if(g.hp<=0){if(g.ftok==="black"){const v=g.ftokV||0;if(v>0){g.ftok="white";g.hp=v;g.log.unshift("💀 You go down… and get back up with "+v+" health!");g.interrupt=true;return}}
   g.hp=0;g.ph="over";g.ended="lose";g.why="You died ("+why+")";g.log.unshift("💀 "+g.why)}}
 function hitKiller(g,d,how){g.stats.dmg+=d;g.log.unshift("🔪 "+how+": "+d+" damage to Hans");
  while(d>0&&g.K.minors.length){const m=g.K.minors[0];m.hp--;d--;if(m.hp<=0){g.K.minors.shift();g.log.unshift("Minor Dark Power broken")}}
- g.K.hp-=d;if(g.K.hp<=0){if(g.K.ftok==="black"){const v=KTOK[Math.floor(rnd(g)*KTOK.length)];if(v>0){g.K.ftok="white";g.K.hp=v;g.log.unshift("😱 Hans gets back up with "+v+" health!");return}}
+ g.K.hp-=d;if(g.K.hp<=0){if(g.K.ftok==="black"){const v=g.K.ftokV||0;if(v>0){g.K.ftok="white";g.K.hp=v;g.log.unshift("😱 Hans gets back up with "+v+" health!");return}}
   g.K.hp=0;g.ph="over";g.ended="win";g.why="Hans the Butcher is dead";g.log.unshift("🏆 "+g.why)}}
 function useItem(g,id){const has=itemHeld(g,id);if(!has)return false;
  if(id==="beartrap"){g.pend={type:"place",trap:"bear",item:id,spaces:[g.pos]};return true}
@@ -381,6 +392,7 @@ function choose(g,p,o){const k=p.kind;
  if(k==="foot"){if(o==="time")g.time+=2;if(o==="heal")healFG(g,1);if(o==="hor")horror(g,-1);const left=p.left-1;if(o==="move"){g.pend={type:"move",n:1,why:"Rabbit's Foot"};g.footLeft=left;return}if(left>0)g.pend=Object.assign({},p,{left,label:"Rabbit's Foot bonus ("+left+")"});else afterAct(g);return}
  if(k==="drink"){if(o==="time"){g.time+=3;afterAct(g)}else g.pend={type:"move",n:1,why:"Energy Drink"};return}
  if(k==="pills"){if(o==="hor")horror(g,-1);else healFG(g,2+(itemHeld(g,"aid")?1:0));afterAct(g);return}
+ if(k==="card"){g.tab[o]--;g.hand.push(o);g.log.unshift("🃏 Took "+AC[o].n);afterAct(g);return}
  if(k==="free"){const i=+o.slice(4);gainItem(g,g.decks[i].shift());g.up[i]=true;runQ(g);return}}
 function endAction(g){if(g.ph!=="action")return;g.ph="plan";g.time=Math.max(0,g.time)+0;g.planTime=true;g.log.unshift("🕐 Planning: spend leftover Time on new cards")}
 function endPlan(g){/* return used cards to the tableau, reset Time, Killer phase */g.used.forEach(c=>g.tab[c]++);g.used=[];g.time=(g.o.diff==="extreme"?5:6)+g.bank;g.bank=0;if(g.bfDead){g.time=12;g.bfDead=false}
@@ -394,15 +406,16 @@ function moveTowards(g,to,steps,quiet){const p=path(g.K.pos,to);for(let i=0;i<st
  if(!quiet)g.log.unshift("Hans moves to "+SP[g.K.pos].n)}
 function moveVal(g){let m=BL[g.K.bl][1];if(g.K.minors.some(x=>x.id==="speed"))m+=1;return m}
 function atkVal(g){return BL[g.K.bl][0]+(g.souv||0)}
-function kMove(g,forceFG,mult){if(g.K.stop)return;const t=target(g,forceFG);moveTowards(g,t.sp,moveVal(g)*(mult||1))}
+function kMove(g,mode,mult){if(g.K.stop)return;const t=mode==="v"?targetV(g):target(g,mode==="fg");if(!t)return;moveTowards(g,t.sp,moveVal(g)*(mult||1))}
+function targetV(g){if(g.damned!=null&&vAt(g,g.damned))return{sp:g.damned};let best=null;Object.keys(g.victims).forEach(s=>{const v=g.victims[s];if(v>0){const d=dist(g.K.pos,+s);if(!best||d<best.d||(d===best.d&&v>best.v))best={sp:+s,d,v}}});return best}
 function kAttack(g,forceFG,ctx){if(g.K.stop||g.ph==="over")return;const n=1+(g.K.minors.some(x=>x.id==="rage")?1:0);for(let i=0;i<n;i++){if(g.K.stop||g.ph==="over")return;oneAttack(g,forceFG,ctx)}}
-function oneAttack(g,forceFG,ctx){const sp=g.K.pos;const mass=g.K.dpRev&&g.K.dp==="mass";
+function oneAttack(g,forceFG,ctx){const sp=g.K.pos;const mass=hasDP(g,"mass");
  if(!forceFG&&vAt(g,sp)>0){killAt(g,sp,mass?vAt(g,sp):1,"hammer",ctx);if(!mass||g.pos!==sp)return}
  if(g.pos===sp){g.queueAttack=(g.queueAttack||0)+1}}
 function killAt(g,sp,n,how,ctx){n=Math.min(n,vAt(g,sp));for(let i=0;i<n;i++){g.victims[sp]--;g.stats.dead++;g.killedThisTurn++;if(ctx)ctx.kills=(ctx.kills||0)+1;
   const isD=g.damned===sp,isG=g.gf===sp,isB=g.bf===sp;g.log.unshift("☠️ "+gruesome(g,how,sp));
   if(isD){g.damned=null;bloodlust(g,2,"The Damned")}if(isB&&g.pos===sp){g.bfDead=true;g.bf=null}if(isG){if(g.pos===sp)horror(g,1);g.gf=null}
-  if(how!=="drown"&&how!=="fire"){bloodlust(g,1+(g.K.dpRev&&g.K.dp==="frenzy"?1:0),"kill");if(g.K.dpRev&&g.K.dp==="feed")g.K.hp=Math.min(g.K.max,g.K.hp+1)}else bloodlust(g,1,"death")}
+  if(how!=="drown"&&how!=="fire"){bloodlust(g,1+(hasDP(g,"frenzy")?1:0),"kill");if(hasDP(g,"feed"))g.K.hp=Math.min(g.K.max,g.K.hp+1)}else bloodlust(g,1,"death")}
  if(g.events.includes("lovers")&&vAt(g,sp)===1&&n===1){g.victims[sp]--;g.stats.dead++;g.log.unshift("💔 Star-crossed: the other one dies of grief");bloodlust(g,1,"lovers")}}
 const DEATH=["A hammer comes down. Then silence.","They didn't even have time to scream.","Hans drags the body into the dark.","The flashlight rolls away, still on.","Somewhere a radio keeps playing.","Marshmallows burn in the firepit, forgotten."];
 function gruesome(g,how,sp){if(how==="drown")return "A Victim is pulled under the Dark Waters.";if(how==="fire")return "A Victim is lost in the fire at "+SP[sp].n+".";return "Hans kills a Victim at "+SP[sp].n+". "+DEATH[Math.floor(rnd(g)*DEATH.length)]}
@@ -410,15 +423,15 @@ function bloodlust(g,n,why){for(let i=0;i<n;i++){if(g.K.bl>=10){g.K.hp=Math.min(
   g.K.bl++;const e=BL[g.K.bl][2];if(e==="hor")horror(g,1);if(e==="dp"&&!g.K.dpRev){g.K.dpRev=true;g.log.unshift("🩸 Dark Power revealed: "+DP[g.K.dp].n)}}}
 function killerPhase(g){g.cur={};g.killedThisTurn=0;g.K.stop=false;g.souv=0;g.queueAttack=0;g.whistled=false;g.flashed=false;g.ultUsed=false;
  g.kq=[];/* queue of steps so reactions can pause */
- if(g.K.finRev){const a=FIN[g.K.fin].act;if(a.hor)g.kq.push(["hor"]);if(a.heal)g.kq.push(["kheal"]);for(let i=0;i<a.m;i++)g.kq.push(["move"]);for(let i=0;i<a.a;i++)g.kq.push(["atk"])}
- else{g.kq.push(["move"],["atk"]);g.kq.push(["terror"])}
+ if(g.K.finRev){const a=FIN[g.K.fin].act;if(a.bl)g.kq.push(["bl"]);for(let i=0;i<a.m;i++)g.kq.push(["move"]);for(let i=0;i<a.a;i++)g.kq.push(["atk"])}
+ else{/* verified: before the Finale, Hans' Killer Action is Target › Attack (no movement) */g.kq.push(["atk"]);g.kq.push(["terror"])}
  runQ(g)}
 function runQ(g){while(g.kq.length&&g.ph!=="over"){if(g.queueAttack){g.queueAttack--;const ctx={};g.pend={type:"react",dmg:atkVal(g),ctx};return}
   const st=g.kq.shift();step(g,st);if(g.pend)return}
  if(g.ph==="over")return;if(g.queueAttack){g.queueAttack--;g.pend={type:"react",dmg:atkVal(g)};return}
  endKiller(g)}
 function step(g,st){const[a,b,c]=st;if(g.K.stop&&a!=="terror")return;
- if(a==="move")kMove(g,b==="fg");else if(a==="atk")kAttack(g,b==="fg",g.cur);else if(a==="hor")horror(g,1);else if(a==="kheal")g.K.hp=Math.min(g.K.max,g.K.hp+1);
+ if(a==="move")kMove(g,b);else if(a==="atk")kAttack(g,b==="fg",g.cur);else if(a==="hor")horror(g,1);else if(a==="bl")bloodlust(g,1,"Butcher Bloodlust");
  else if(a==="terror")drawTerror(g);else if(a==="post")postCard(g,b)}
 function drawTerror(g){if(g.K.stop)return;if(g.K.skipTerror){g.K.skipTerror=false;if(g.terror.length){g.tdisc.push(g.terror.shift());g.log.unshift("A Terror card is skipped")}return}
  if(!g.terror.length)return;const id=g.terror.shift();g.tdisc.push(id);const T=TER.find(t=>t.id===id);g.lastTerror=id;g.log.unshift("😱 Terror: "+T.n);
@@ -427,15 +440,16 @@ function drawTerror(g){if(g.K.stop)return;if(g.K.skipTerror){g.K.skipTerror=fals
  T.do.forEach(d=>{const[x,y,z]=d;
   if(x==="move")steps.push(["move",y]);else if(x==="atk")steps.push(["atk",y]);else if(x==="next")steps.push(["terror"]);
   else if(x==="farthest"){let far=null,fd=-1;Object.keys(g.victims).forEach(s=>{if(g.victims[s]>0){const dd=dist(g.K.pos,+s);if(dd>fd){fd=dd;far=+s}}});const fgd=dist(g.K.pos,g.pos);if(far==null||fgd>fd)far=g.pos;g.K.pos=far;g.log.unshift("Hans appears at "+SP[far].n+"!")}
+  else if(x==="hor1"){horror(g,1)}
   else if(x==="feast"){const h=g.stats.dead;g.K.hp=Math.min(g.K.max,g.K.hp+h);g.log.unshift("Hans feasts: +"+h+" health")}
   else if(x==="minor"){g.K.minors.push({id:y,hp:2});g.log.unshift("Minor Dark Power: "+(y==="rage"?"Unholy Rage":"Unholy Speed")+" (2 health)")}
   else if(x==="blperkill")steps.push(["post","rush"]);else if(x==="dmgperkill"){g.souv=0;steps.push(["post","souv"])}
   else if(x==="freeitem"){const opts=[0,1,2].filter(i=>g.decks[i].length);if(opts.length)g.pend={type:"choose",kind:"free",opts:opts.map(i=>"deck"+i),label:"Take the top card of an Item deck"};g.K.stop=true}
-  else if(x==="victims"){const sp=y==="fg"?g.pos:y==="kstart"?g.K.start:2;addV(g,sp,z||1);g.log.unshift((z||1)+" new Victim"+((z||1)>1?"s":"")+" at "+SP[sp].n)}
+  else if(x==="victims"){const sp=y==="fg"?g.pos:y==="kstart"?g.K.start:IDX("Cabins");addV(g,sp,z||1);g.log.unshift((z||1)+" new Victim"+((z||1)>1?"s":"")+" at "+SP[sp].n)}
   else if(x==="panicall"){Object.keys(g.victims).forEach(s=>{if(+s!==g.pos)panic(g,+s,g.victims[s])})}
   else if(x==="panichere"){panic(g,g.pos,vAt(g,g.pos));panic(g,g.pos,vAt(g,g.pos))}
   else if(x==="lure"){const mv=[];Object.keys(g.victims).forEach(s=>{if(g.victims[s]>0)mv.push([+s,g.victims[s]])});mv.forEach(([s,n])=>{const p=path(s,g.K.pos);if(p.length){g.victims[s]-=n;addV(g,p[0],n)}})}
-  else if(x==="fire"){const r=d6(g),sp=r<=2?2:r<=4?6:8;g.log.unshift("🔥 Fire at "+SP[sp].n+" (rolled "+r+")");killAt(g,sp,vAt(g,sp),"fire");const di=SEARCHSP.indexOf(sp);if(di>=0&&g.decks[di].length){g.decks[di]=[];g.log.unshift("The Items there burn")}if(g.pos===sp)hurtFG(g,1,"fire");if(g.K.pos===sp)hitKiller(g,1,"The fire")}});
+  else if(x==="fire"){const r=d6(g),sp=IDX(r<=2?"Cabins":r<=4?"Utility Shed":"Dock");g.log.unshift("🔥 Fire at "+SP[sp].n+" (rolled "+r+")");killAt(g,sp,vAt(g,sp),"fire");const di=SEARCHSP.indexOf(sp);if(di>=0&&g.decks[di].length){g.decks[di]=[];g.log.unshift("The Items there burn")}if(g.pos===sp)hurtFG(g,1,"fire");if(g.K.pos===sp)hitKiller(g,1,"The fire")}});
  if(T.ev)drawEvent(g);
  g.kq=steps.concat(g.kq)}
 function postCard(g,what){const k=(g.cur&&g.cur.kills)||0;if(what==="rush"&&k)bloodlust(g,k,"Hammer Rush");if(what==="souv")g.souv=k}
@@ -443,25 +457,25 @@ function panic(g,sp,n){for(let i=0;i<n;i++){if(!vAt(g,sp))return;const opts=ADJ[
 function reactResolve(g,p,a,b){let dmg=p.dmg;
  if(a==="pepper"){dropItem(g,"pepper");g.K.stop=true;g.kq=g.kq.filter(s=>s[0]==="terror"&&false);g.log.unshift("🌶 Pepper spray! Hans staggers back. His phase ends.");runQ(g);return true}
  if(a==="lid"){g.uses.lid--;dmg=Math.max(0,dmg-1);if(g.uses.lid<=0)dropItem(g,"lid");g.log.unshift("🛡 The trashcan lid takes a hit")}
- if(a==="react"){const card=g.hand.splice(+b,1)[0];g.used.push(card);const dice=Array.from({length:diceN(g)},()=>d6(g));const s=dice.filter(d=>d>=5).length;const r=AC[card].r[Math.min(s,3)];g.log.unshift(AC[card].n+": "+dice.join(" ")+" → "+s);
-  if(r.block)dmg=Math.max(0,dmg-r.block);if(r.dmg){const w=weapon(g,card);hitKiller(g,r.dmg+(w?w.dmg:0),"Retaliate"+(w?" with the "+w.n:""));if(g.ph==="over")return true}}
+ if(a==="react"){const card=g.hand.splice(+b,1)[0];g.used.push(card);const dice=Array.from({length:diceN(g)},()=>d6(g));const s=dice.filter(d=>d>=5).length;const r=AC[card].r[Math.min(s,AC[card].r.length-1)];g.log.unshift(AC[card].n+": "+dice.join(" ")+" → "+s);
+  if(r.block)dmg=Math.max(0,dmg-r.block);if(r.red1&&dmg>1)dmg=Math.max(1,dmg-1);if(r.dmg){const w=weapon(g,card);hitKiller(g,r.dmg+(w?w.dmg:0),"Retaliate"+(w?" with the "+w.n:""));if(g.ph==="over")return true}}
  if(dmg>0){hurtFG(g,dmg,"Hans' hammer");g.log.unshift("🔨 Hans hits you for "+dmg)}else g.log.unshift("You avoid the blow");
  if(g.ph==="over")return true;
  if(g.interrupt){g.interrupt=false;g.kq=[];endKiller(g);return true}
- if(g.K.dpRev&&g.K.dp==="obs"&&!p.obs&&dmg>=0){p.obs=1;g.pend={type:"react",dmg:atkVal(g),obs:1};g.log.unshift("Dark Obsession: Hans swings at you again");return true}
+ if(hasDP(g,"obs")&&!p.obs&&dmg>=0){p.obs=1;g.pend={type:"react",dmg:atkVal(g),obs:1};g.log.unshift("Dark Obsession: Hans swings at you again");return true}
  runQ(g);return true}
 function endKiller(g){if(g.ph==="over")return;
  /* panic */if(g.killedThisTurn&&vAt(g,g.K.pos)){g.log.unshift("Victims near Hans panic!");panic(g,g.K.pos,vAt(g,g.K.pos))}
- /* upkeep */if(!g.terror.length&&!g.K.finRev){g.K.finRev=true;if(!g.K.dpRev){g.K.dpRev=true;g.log.unshift("🩸 Dark Power revealed: "+DP[g.K.dp].n)}g.log.unshift("🎬 FINALE: "+FIN[g.K.fin].n)}
+ /* upkeep */if(!g.terror.length&&!g.K.finRev){g.K.finRev=true;if(!g.K.dpRev){g.K.dpRev=true;g.log.unshift("🩸 Dark Power revealed: "+DP[g.K.dp].n)}g.log.unshift("🎬 FINALE: "+FIN[g.K.fin].n);if(FIN[g.K.fin].act.dp2&&g.K.dpRest&&g.K.dpRest.length){g.K.dp2=g.K.dpRest[0];g.log.unshift("🩸 Second Dark Power: "+DP[g.K.dp2].n)}}
  if(g.events.includes("deathwish")){let best=null,bd=99;Object.keys(g.victims).forEach(s=>{if(g.victims[s]>0&&+s!==g.K.pos){const d=dist(+s,g.K.pos);if(d<bd){bd=d;best=+s}}});if(best!=null){const p=path(best,g.K.pos);g.victims[best]--;addV(g,p[0],1)}}
  g.turn++;g.ph="action";g.interrupt=false;g.log.unshift("— Turn "+g.turn+" —")}
 function drawEvent(g){if(!g.evDeck.length)return;const e=g.evDeck.shift();g.log.unshift("📰 Event: "+EV[e].n);
  const near=()=>{let best=null,bd=99;Object.keys(g.victims).forEach(s=>{if(g.victims[s]>0){const d=dist(g.pos,+s);if(d<bd){bd=d;best=+s}}});return best};
- if(e==="freshmeat"){[2,8,4].forEach(s=>addV(g,s,2));return}
+ if(e==="freshmeat"){["Cabins","Dock","Firepit"].forEach(n=>addV(g,IDX(n),2));return}
  if(e==="girlfriend"){const s=near();if(s==null)return;g.gf=s;g.events.push(e);return}
  if(e==="boyfriend"){const s=near();if(s==null)return;g.bf=s;g.events.push(e);return}
  if(e==="vengeance"){let far=null,fd=-1;Object.keys(g.victims).forEach(s=>{if(g.victims[s]>0){const d=dist(g.K.pos,+s);if(d>fd){fd=d;far=+s}}});if(far==null)return;g.damned=far;g.events.push(e);return}
- if(e==="tunnel"){const ts=shuffle(g,[2,6,8]).slice(0,2);g.tunnel=ts;g.events.push(e);return}
+ if(e==="tunnel"){const ts=shuffle(g,SEARCHSP.slice()).slice(0,2);g.tunnel=ts;g.events.push(e);return}
  if(e==="dark"){g.events.push(e);Object.keys(g.victims).forEach(s=>{if(SP[s].lake&&g.victims[s])killAt(g,+s,g.victims[s],"drown")});return}
  g.events.push(e)}
 /* ---------- advice (🎓) ---------- */
@@ -493,7 +507,7 @@ function bestMove(g,n){const opts=reach(g,g.pos,n).concat([g.pos]);let best=null
   if(weapon(g,"furious")&&kd===0&&g.hp>2){v+=5;why=why||"Close in on Hans: you're armed."}
   if(kd<=1&&!weapon(g,"furious"))v-=4;
   if(!best||v>best.v)best={sp:s,v,why:why||"Stay out of Hans' reach."}});return best}
-return{SP,ADJ,ED,AC,IT,GIRLS,BL,DP,FIN,TER,TXT,EV,SETUP,SEARCHN,SEARCHSP,newGame,legal,act,advice,diceN,dist,reach,vAt,vTotal,weapon,itemHeld,successes,clone,itemActs,atkVal,moveVal}})();
+return{FPOOL,hasDP,SP,ADJ,ED,AC,IT,GIRLS,BL,DP,FIN,TER,TXT,EV,SETUP,SEARCHN,SEARCHSP,newGame,legal,act,advice,diceN,dist,reach,vAt,vTotal,weapon,itemHeld,successes,clone,itemActs,atkVal,moveVal}})();
 if(typeof module!=="undefined")module.exports=FG;
 
 </script>
@@ -562,11 +576,12 @@ function rulesSheet(){sheet(`<h3>📜 How to play</h3>
  <p>You're the Final Girl. Hans the Butcher is loose in Camp Happy Trails. <b>Kill Hans to win.</b> If your health runs out, you lose. Saving Victims along the way makes you stronger.</p>
  <h3>Your turn</h3><ol><li><b>Action:</b> play Action cards from your hand. Most cards roll dice: <b>5–6 = success</b>, <b>3–4 = partial</b> (discard 2 cards to make it a success), <b>1–2 = miss</b>. Your Horror decides how many dice you roll (green 3, yellow 2, red 1). You start with 6 Time; some results cost Time, and discarding a card gives +1 Time. If Time drops below 0, your Action phase ends.</li>
  <li><b>Planning:</b> spend leftover Time to buy new Action cards from the tableau. Cards you used this turn come back after.</li>
- <li><b>Killer:</b> Hans acts (moves toward the nearest Victim or you, then attacks), then a Terror card is drawn. When the Terror deck runs out, the <b>Finale</b> begins.</li></ol>
- <h3>Victims</h3><p>Up to 2 Victims follow you when you move (never into Hans' space). Walk them to a green <b>Exit</b> to save them. Each save fills a slot on your Final Girl card: fill them all to unlock your Ultimate.</p>
+ <li><b>Killer:</b> Hans attacks whoever is in his space (Victims first, unless a card targets you), then a Terror card is drawn and he moves, attacks or worse. When the Terror deck runs out, the <b>Finale</b> begins and he moves twice every turn.</li>
+ <li><b>Panic:</b> if a Victim died this turn, Victims still in Hans' space run.</li></ol>
+ <h3>Victims</h3><p>Up to 2 Victims follow you when you move (never into Hans' space). Walk them to one of the three green <b>Exits</b> to save them. Each save gives the reward on your Final Girl card (Laurie has 6, Reiko 5); fill them all to unlock your Ultimate. After that, each save gives +1 Time.</p>
  <h3>Items</h3><p>Search at the Cabins, Dock or Utility Shed. Weapons in your hands add damage. Hand items need a free hand; the backpack holds the rest.</p>
- <h3>Hans</h3><p>Each kill raises his Bloodlust: stronger attacks, faster moves, more Horror for you. At 5 his Dark Power is revealed. Both of you have a hidden Final Health token: when health hits 0 it may bring you back once.</p>
- <h3>What's real and what's ours</h3><p class="small">Verified from the published rules and card guides: all 24 Terror cards, 18 Items, 10 Events, Hans' 12 health and Bloodlust track, the Finale and Dark Power names, Laurie and Reiko, and the core turn rules. <span class="approx">~ Our best reading</span>: the exact numbers on Action cards, the camp's path layout, the effects of the Finales and two Dark Powers, panic directions, Final Health token odds and setup placements. Art is our own.</p>`)}
+ <h3>Hans</h3><p>Each kill raises his Bloodlust: stronger attacks, faster moves, more Horror for you. At 5 his Dark Power is revealed. At max Bloodlust each extra kill heals him and skips the next Terror card. Both of you have a hidden Final Health token from the same pool of 9 (three bring you back with 1, 2 or 3 health, six are blank).</p>
+ <h3>What's real and what's ours</h3><p class="small">Verified from the official rulebooks, the Final Girl Wiki and published card guides: all 24 Terror cards, 18 Items, 10 Events, Hans (12 health, Horror 4, Bloodlust track, his attack-only opening action, all 3 Finales, Dark Obsession, Sledgehammer Massacre, Blood Frenzy), Laurie and Reiko (health, saves needed, Ultimates), the Final Health tokens, 3-level Action results, Guard's levels, the 18-space camp with 3 Exits, and the Bonfire setup. <span class="approx">~ Our best reading</span>: the remaining Action card numbers and some costs, which spaces connect, the Feed Dark Power, panic directions, the other setup placements and some save rewards. Art is our own.</p>`)}
 $("mRules").onclick=rulesSheet;$("tRules").onclick=rulesSheet;
 /* ---------- setup ---------- */
 let OPT=Object.assign({girl:"laurie",diff:"normal",epic:false},LS.get("fg_opt",{}));OPT.coach=false;
@@ -600,8 +615,8 @@ function renderKiller(g){const K=g.K;const pips=Array.from({length:K.max},(_,i)=
  const bl=FG.BL.map((b,i)=>`<div class="${i===K.bl?"on":""}">${i}<i>⚔${b[0]} 👣${b[1]}</i></div>`).join("");
  setH($("killerBox"),`<div class="kb"><div class="por">${hansArt()}</div><div><div class="nm">HANS <small>the Butcher</small></div><div class="pips">${pips}</div></div>
  <div style="grid-column:1/-1"><div class="small muted" style="font-weight:800;letter-spacing:.08em">BLOODLUST · attack ${FG.atkVal(g)} · move ${FG.moveVal(g)}</div><div class="bl">${bl}</div>
- <div class="slots2"><div class="slot${K.dpRev?" rev":""}" data-info="dp">${K.dpRev?`<b>${esc(FG.DP[K.dp].n)}</b>${esc(FG.DP[K.dp].txt)}`:"<b>Dark Power</b>face down · revealed at Bloodlust 5"}</div>
- <div class="slot${K.finRev?" rev":""}" data-info="fin">${K.finRev?`<b>${esc(FG.FIN[K.fin].n)}</b>${esc(FG.FIN[K.fin].txt)}${A()}`:`<b>Finale</b>face down · ${g.terror.length} Terror card${g.terror.length===1?"":"s"} left`}</div>
+ <div class="slots2"><div class="slot${K.dpRev?" rev":""}" data-info="dp">${K.dpRev?`<b>${esc(FG.DP[K.dp].n)}</b>${esc(FG.DP[K.dp].txt)}${FG.DP[K.dp].ours?A():""}${K.dp2?`<br><b>${esc(FG.DP[K.dp2].n)}</b>${esc(FG.DP[K.dp2].txt)}${FG.DP[K.dp2].ours?A():""}`:""}`:"<b>Dark Power</b>face down · revealed at Bloodlust 5"}</div>
+ <div class="slot${K.finRev?" rev":""}" data-info="fin">${K.finRev?`<b>${esc(FG.FIN[K.fin].n)}</b>${esc(FG.FIN[K.fin].txt)}`:`<b>Finale</b>face down · ${g.terror.length} Terror card${g.terror.length===1?"":"s"} left`}</div>
  ${K.minors.map(m=>`<div class="slot rev"><b>${m.id==="rage"?"Unholy Rage":"Unholy Speed"}</b>${"🩸".repeat(m.hp)} health</div>`).join("")}</div></div></div>`)}
 function renderMap(g){const p=g.pend;let can=[];if(p&&p.type==="move")can=FG.legal(g).filter(x=>x.startsWith("mv:")).map(x=>+x.slice(3));if(p&&p.type==="kmove")can=FG.legal(g).filter(x=>x.startsWith("km:")).map(x=>+x.slice(3));if(p&&p.type==="place")can=p.spaces;if(p&&p.type==="choose"&&p.kind==="boat")can=p.opts;
  setH($("mapBox"),`<div class="mapw">${mapSVG(g,can)}</div><div class="small muted" style="margin:4px 2px">🟢 Exits · 🟠 Search spaces · 🔵 water${A()}</div>`)}
@@ -617,15 +632,15 @@ function renderPlayer(g){const Gl=FG.GIRLS[g.girl];const hearts=Array.from({leng
  const ex=g.o.diff==="extreme";const hor=Array.from({length:9},(_,i)=>{const n=ex?(i<=1?3:i<=4?2:1):(i<=2?3:i<=5?2:1);return `<div class="${n===3?"g":n===2?"y":"r"}${i===g.horror?" on":""}">${i}<br>${"🎲".repeat(0)}${n}d</div>`}).join("");
  const tt=Array.from({length:13},(_,i)=>`<span class="${i===Math.max(0,Math.min(12,g.time))?"on":""}">${i}</span>`).join("");
  const itm=id=>`<span class="itm" data-item="${id}">${itemIcon(id)} ${esc(FG.IT[id].n)}${id==="bow"&&g.uses.bow!=null?` (${g.uses.bow})`:id==="lid"&&g.uses.lid!=null?` (${g.uses.lid})`:""}</span>`;
- const slots=Gl.slots.map((r,i)=>`<span class="sv${i<g.slots.length?" on":""}" title="${r}">${r==="heal"?"❤":r==="hor"?"😨":r==="time"?"⏱":"⚡"}</span>`).join("");
+ const slots=Gl.slots.map((r,i)=>`<span class="sv${i<g.slots.length?" on":""}" title="${r}">${{heal:"❤",hor:"😨",time:"⏱",time2:"⏱²",move:"👣",card2:"🃏",plan:"📝"}[r]||"⚡"}</span>`).join("");
  setH($("playerBox"),`<div class="pb"><div class="row"><b style="font:400 20px var(--disp);letter-spacing:.06em">${esc(Gl.n.toUpperCase())}</b>${g.coach?'<span class="cbadge">🎓</span>':""}<span class="grow"></span><span class="hp">${hearts}</span></div>
  <div class="small muted" style="font-weight:800;letter-spacing:.08em;margin-top:6px">HORROR · you roll ${FG.diceN(g)} ${FG.diceN(g)===1?"die":"dice"}${g.gf!=null&&g.gf===g.pos?" (Girlfriend +1)":""}${A()}</div><div class="hor">${hor}</div>
  <div class="small muted" style="font-weight:800;letter-spacing:.08em;margin-top:6px">TIME ${g.time}${g.bank?` · +${g.bank} banked`:""}</div><div class="tt">${tt}</div>
  <div class="hands"><div class="hand-s"><div class="small muted">✋ Hands</div>${g.hands.map(itm).join("")||'<span class="small muted">empty</span>'}</div><div class="hand-s" style="grid-column:span 1"><div class="small muted">🔪 Weapon</div>${FG.weapon(g,"furious")?esc(FG.weapon(g,"furious").n)+" +"+FG.weapon(g,"furious").dmg:'<span class="small muted">none</span>'}</div><div class="pack"><div class="small muted">🎒 Backpack</div>${g.pack.map(itm).join("")||'<span class="small muted">empty</span>'}</div></div>
  <div class="fgc"><span class="small muted" style="font-weight:800">SAVED ${g.stats.saved}</span>${slots}${g.ult?` <span class="cbadge" style="background:var(--yel)">⚡ ${esc(Gl.ult)}</span>`:""}</div></div>`)}
-function acHTML(k,cls,attr){const C=FG.AC[k];const rs=C.roll?C.r.map((r,i)=>`<div><i>${i===3?"3+":i}</i>${resTxt(r)}</div>`).join(""):`<div>${esc(C.txt)}</div>`;
+function acHTML(k,cls,attr){const C=FG.AC[k];const rs=C.roll?C.r.map((r,i)=>`<div><i>${i===2?"2+":i===1?"1":"✗"}</i>${resTxt(r)}</div>`).slice().reverse().join(""):`<div>${esc(C.txt)}</div>`;
  return `<div class="ac${C.react?" react":""}${cls||""}"${attr||""}><h4>${esc(C.n)}</h4><div class="rs">${C.roll?`<div class="nr">${esc(C.txt)}</div>`+rs:rs}</div><span class="ty">${C.react?"Reaction":C.roll?"🎲 Roll":"No roll"}</span><span class="cost">${C.cost}</span></div>`}
-function resTxt(r){const t=[];if(r.mv)t.push("move "+r.mv);if(r.dmg)t.push(r.dmg+" dmg");if(r.hurt)t.push("you −"+r.hurt+"❤");if(r.heal)t.push("heal "+r.heal);if(r.hor)t.push((r.hor<0?"":"+")+r.hor+" horror");if(r.time)t.push((r.time>0?"+":"")+r.time+"⏱");if(r.srch)t.push("search "+r.srch);if(r.kmv)t.push("Hans "+r.kmv);if(r.block)t.push(r.block>9?"block all":"−"+r.block+" dmg");if(r.disc)t.push("discard "+r.disc);if(r.bank)t.push("+"+r.bank+"⏱ next");return t.join(", ")||"—"}
+function resTxt(r){const t=[];if(r.mv)t.push("move "+r.mv);if(r.dmg)t.push(r.dmg+" dmg");if(r.hurt)t.push("you −"+r.hurt+"❤");if(r.heal)t.push("heal "+r.heal);if(r.hor)t.push((r.hor<0?"":"+")+r.hor+" horror");if(r.time)t.push((r.time>0?"+":"")+r.time+"⏱");if(r.srch)t.push("search "+r.srch);if(r.kmv)t.push("Hans "+r.kmv);if(r.block)t.push(r.block>9?"ignore all damage":"−"+r.block+" dmg");if(r.red1)t.push("−1 dmg (min 1)");if(r.end)t.push("ends your Action phase");if(r.disc)t.push("discard "+r.disc);if(r.bank)t.push("+"+r.bank+"⏱ next");return t.join(", ")||"—"}
 function renderHand(g){const L=FG.legal(g);let h="";
  if(g.ph==="plan"){h=`<div class="lbl">🃏 Action tableau · ${g.time} Time to spend</div><div class="handc">${Object.keys(FG.AC).map(k=>{const can=L.includes("buy:"+k);return acHTML(k,can?"":" no",can?` data-mv="buy:${k}"`:"").replace("</h4>",` <span class="small" style="font-family:system-ui;color:var(--muted)">×${g.tab[k]}</span></h4>`)}).join("")}</div>`}
  h+=`<div class="lbl">✋ Your hand · ${g.hand.length}/10</div><div class="handc">${g.hand.map((k,i)=>{const playable=L.includes("play:"+i);return acHTML(k,(playable||g.ph!=="action"?"":" no")+(GLOW==="play:"+i?" cglow":""),` data-card="${k}" data-i="${i}"`)}).join("")||'<p class="muted">Empty hand.</p>'}</div>`;
@@ -650,7 +665,7 @@ function renderPanel(g){let h=coachH(g);const p=g.pend;const L=FG.legal(g);
  else if(p&&p.type==="kmove")h+=`<div class="panel"><h3>LURE HANS (${p.n})</h3><div class="help">Tap a glowing space to draw Hans there.</div><button class="btn sm sec" data-mv="km:${g.K.pos}">Leave him</button></div>`;
  else if(p&&p.type==="search")h+=`<div class="panel"><h3>SEARCH: ${esc(FG.SEARCHN[p.deck].toUpperCase())}</h3><div class="help">Take one item.</div><div class="chips">${p.cards.map((c,i)=>`<span class="chip" data-mv="take:${i}">${itemIcon(c)} ${esc(FG.IT[c].n)}</span>`).join("")}<span class="chip" data-mv="take:x">Leave it</span></div><p class="small muted">${p.cards.map(c=>`<b>${esc(FG.IT[c].n)}</b>: ${esc(FG.IT[c].txt)}`).join("<br>")}</p></div>`;
  else if(p&&p.type==="react"){h+=`<div class="panel" style="border-color:#ff3b3b"><h3>🔨 HANS SWINGS AT YOU</h3><div class="help">He hits for <b style="color:#fff">${p.dmg}</b> damage. You have ${g.hp} health.</div><div class="chips">${g.hand.map((c,i)=>FG.AC[c].react?`<span class="chip" data-mv="react:${i}">${esc(FG.AC[c].n)}</span>`:"").join("")}${L.includes("pepper")?`<span class="chip" data-mv="pepper">🌶 Pepper Spray</span>`:""}${L.includes("lid")?`<span class="chip" data-mv="lid">🛡 Trashcan Lid</span>`:""}</div><button class="btn" data-mv="take">Take the hit</button></div>`}
- else if(p&&p.type==="choose"){const lab={time:"+Time",heal:"Heal",hor:"−1 Horror",move:"Move 1",keep:"Leave it on top",bottom:"Move it to the bottom"};h+=`<div class="panel"><h3>${esc(p.label.toUpperCase())}</h3><div class="chips">${p.opts.map((o,i)=>`<span class="chip" data-mv="ch:${i}">${typeof o==="number"?esc(FG.SP[o].n):/^deck/.test(o)?esc(FG.SEARCHN[+o.slice(4)])+(G.decks[+o.slice(4)].length?" ("+esc(FG.IT[G.decks[+o.slice(4)][0]].n)+")":""):esc(lab[o]||o)}</span>`).join("")}</div></div>`}
+ else if(p&&p.type==="choose"){const lab={time:"+Time",heal:"Heal",hor:"−1 Horror",move:"Move 1",keep:"Leave it on top",bottom:"Move it to the bottom"};h+=`<div class="panel"><h3>${esc(p.label.toUpperCase())}</h3><div class="chips">${p.opts.map((o,i)=>`<span class="chip" data-mv="ch:${i}">${typeof o==="number"?esc(FG.SP[o].n):FG.AC[o]?esc(FG.AC[o].n)+" ("+FG.AC[o].cost+"⏱)":/^deck/.test(o)?esc(FG.SEARCHN[+o.slice(4)])+(G.decks[+o.slice(4)].length?" ("+esc(FG.IT[G.decks[+o.slice(4)][0]].n)+")":""):esc(lab[o]||o)}</span>`).join("")}</div></div>`}
  else if(p&&p.type==="disc")h+=`<div class="panel"><h3>DISCARD ${p.left} MORE</h3><div class="help">Critical Blow missed. Tap cards to discard them.</div><div class="chips">${g.hand.map((c,i)=>`<span class="chip" data-mv="dc:${i}">${esc(FG.AC[c].n)}</span>`).join("")}</div></div>`;
  else if(p&&p.type==="place")h+=`<div class="panel"><h3>SET THE TRAP</h3><div class="help">Tap a glowing space.</div><button class="btn sm sec" data-mv="pl:x">Cancel</button></div>`;
  else if(g.ph==="action"){const ia=L.filter(x=>x.startsWith("use:")||x.startsWith("shoot:")||x==="ult"||x==="tunnel");
