@@ -142,9 +142,9 @@ table.sc{width:100%;border-collapse:collapse;font-size:13.5px}table.sc td{paddin
    5 Setup names, Hans 12 HP / Horror 4 / Bloodlust track (+ max effect), his opening Killer Action (attack, no move), all 3 Finales,
    Dark Obsession / Sledgehammer Massacre / Blood Frenzy, Laurie (6 saves) & Reiko (5 saves), Final Health tokens (9: 1,2,3 + 6 blank),
    3-tier Action results, Guard tiers, Retaliate cost 4, 18-space camp with 3 Exits, Bonfire = 6 Victims at the Firepit.
-   Dec 8 (rulebook PDF + board image): all 18 spaces, paths and panic numbers; every Action card except Weak Attack (Dec 8 video: Totally Tabled playthrough tableau);
+   Dec 8 (rulebook PDF + board image): all 18 spaces, paths and panic numbers; all 15 Action cards (Dec 8 videos); Meditation Hour, Capture the Flag and Bonfire setups (playthrough videos);
    Laurie/Reiko save rewards (player picks); Skinny Dipping setup.
-   OUR BEST READING (~ in the app): Weak Attack's numbers, other setup placements, which cards carry the Event icon. ===== */
+   OUR BEST READING (~ in the app): Treasure Hunt placements, 2 hidden Skinny Dipping Victims, other setup placements, which cards carry the Event icon. ===== */
 const FG=(()=>{
 /* ---------- map: Camp Happy Trails (verified from the board image: spaces, paths, panic numbers) ---------- */
 /* Unnamed spaces on the real board get plain labels here. */
@@ -172,7 +172,7 @@ const AC={
  walk:{n:"Walk",cost:0,cp:2,roll:true,ok:1,txt:"Move.",r:[{mv:1,hurt:1,time:-2,alt:{time:-2}},{mv:1,time:-1},{mv:2,time:-1}]},
  focus:{n:"Focus",cost:0,cp:2,roll:true,ok:1,txt:"Calm down and think.",r:[{time:-2},{hor:-1,time:-1},{hor:-1,time:2}]},
  srest:{n:"Short Rest",cost:0,cp:1,roll:true,ok:1,txt:"Catch your breath.",r:[{heal:1,hor:1,time:-1,end:1},{heal:1,time:-1},{heal:2}]},
- weak:{n:"Weak Attack",cost:0,cp:1,roll:true,atk:1,txt:"Attack in your space.",r:[{hurt:1},{dmg:1,hurt:1},{dmg:1}]},
+ weak:{n:"Weak Attack",cost:0,cp:1,roll:true,ok:1,atk:1,txt:"Attack in your space.",r:[{hurt:1,end:1},{dmg:1,hurt:1},{dmg:1}]},
  close:{n:"Close Call",cost:1,cp:2,roll:false,ok:1,txt:"Play after any Horror roll: re-roll any 1 die, OR re-roll ALL dice for 2 Time.",cc:1,r:[{}]},
  search:{n:"Search",cost:2,cp:2,roll:true,ok:1,txt:"On a Search space: find an Item.",r:[{srch:1,hor:2,time:-2,alt:{hor:2,time:-2}},{srch:1,time:-1},{srch:2,time:-1}]},
  sprint:{n:"Sprint",cost:2,cp:2,roll:true,ok:1,txt:"Run!",r:[{mv:1,hurt:1,time:-2,end:1,alt:{hurt:1,time:-2}},{mv:2,time:-1},{mv:3,time:-1}]},
@@ -256,12 +256,12 @@ const EV={girlfriend:{n:"Girlfriend",txt:"The nearest Victim becomes your Girlfr
  tunnel:{n:"Secret Tunnel",txt:"Two of the Cabins / Utility Shed / Dock are linked by a tunnel only you can use."},dark:{n:"Dark Waters",txt:"All Victims at the Lake are killed, and any Victim who enters the Lake is killed."},
  freshmeat:{n:"Fresh Meat",txt:"2 new Victims each at the Cabins, the Dock and the Firepit."}};
 /* ---------- Setup cards (names verified; placements our reading) ---------- */
-const SETUP={/* Skinny Dipping read from the rulebook's example card; the other four are our best reading */
- dip:{n:"Skinny Dipping",fg:"Dock",k:"East Shore",v:[["West Woods",1],["North Woods",1],["Cabins",1],["Makeout Point",2],["Lake",1],["Firepit",2]]},
- med:{n:"Meditation Hour",fg:"Firepit",k:"Cliff",v:[["Cabins",2],["Dock",2],["Ball Courts",1]],ours:1},
- hunt:{n:"Treasure Hunt!",fg:"Crossroads",k:"West Woods",v:[["Cabins",1],["Utility Shed",1],["Makeout Point",2],["Cliff",1]],ours:1},
- flag:{n:"Capture the Flag",fg:"Lakeside Hut",k:"Northeast Woods",v:[["North Exit",2],["Marsh",2],["Ball Courts",1]],ours:1},
- fire:{n:"The Bonfire",fg:"Crossroads",k:"Utility Shed",v:[["Firepit",6]],ours:1}};
+const SETUP={/* read from the rulebook's example card and from YouTube playthroughs (Queen of the Board, Game Knight); every setup places 10 Victims */
+ dip:{n:"Skinny Dipping",fg:"Dock",k:"East Shore",v:[["West Woods",1],["North Woods",1],["Cabins",1],["Makeout Point",2],["Lake",1],["Firepit",2],["Utility Shed",2]],ours:1},
+ med:{n:"Meditation Hour",fg:"Ball Courts",k:"Lake",v:[["West Woods",1],["Makeout Point",2],["Cliff",1],["Utility Shed",1],["East Shore",1],["Marsh",1],["Dock",1],["Lakeside Hut",1],["Firepit",1]]},
+ hunt:{n:"Treasure Hunt!",fg:"Crossroads",k:"North Woods",v:[["Cabins",2],["Utility Shed",2],["Dock",2],["Makeout Point",2],["Marsh",2]],ours:1},
+ flag:{n:"Capture the Flag",fg:"Makeout Point",k:"Crossroads",v:[["West Woods",2],["North Woods",1],["Ball Courts",2],["Utility Shed",1],["East Shore",2],["Marsh",2]]},
+ fire:{n:"The Bonfire",fg:"Marsh",k:"West Woods",v:[["Makeout Point",2],["Lakeside Hut",1],["Firepit",6],["Crossroads",1]]}};
 /* Final Health tokens (verified): 9 black tokens, three show 1, 2 or 3 health, six are blank. One for you, one for Hans, drawn from the same pool. */
 const FPOOL=[0,0,0,0,0,0,1,2,3];
 /* ---------- rng ---------- */
@@ -608,7 +608,7 @@ function rulesSheet(){sheet(`<h3>📜 How to play</h3>
  <h3>Victims</h3><p>Up to 2 Victims follow you when you move (never into Hans' space). Walk them to one of the three green <b>Exits</b> to save them. Each save gives the reward on your Final Girl card (Laurie has 6, Reiko 5); fill them all to unlock your Ultimate. After that, each save gives +1 Time.</p>
  <h3>Items</h3><p>Search at the Cabins, Dock or Utility Shed. Weapons in your hands add damage. Hand items need a free hand; the backpack holds the rest.</p>
  <h3>Hans</h3><p>Each kill raises his Bloodlust: stronger attacks, faster moves, more Horror for you. At 5 his Dark Power is revealed. At max Bloodlust each extra kill heals him and skips the next Terror card. Both of you have a hidden Final Health token from the same pool of 9 (three bring you back with 1, 2 or 3 health, six are blank).</p>
- <h3>What's real and what's ours</h3><p class="small">Verified from the official rulebooks, the Final Girl Wiki and published card guides: all 24 Terror cards, 18 Items, 10 Events, Hans (12 health, Horror 4, Bloodlust track, his attack-only opening action, all 3 Finales, Dark Obsession, Sledgehammer Massacre, Blood Frenzy), Laurie and Reiko (health, saves needed, Ultimates, their unlockable Bow and Axe), every Terror, Item and Event card's text, the Final Health tokens, 3-level Action results, Guard's levels, the camp board (all 18 spaces, every path and every panic number), Laurie's and Reiko's save rewards (you pick which one each time), every Action card except Weak Attack, the Bonfire setup and the Skinny Dipping setup. <span class="approx">~ Our best reading</span>: Weak Attack's numbers, the other 3 setup placements, and names for the board's unnamed spaces. Art is our own.</p>`)}
+ <h3>What's real and what's ours</h3><p class="small">Verified from the official rulebooks, the Final Girl Wiki and published card guides: all 24 Terror cards, 18 Items, 10 Events, Hans (12 health, Horror 4, Bloodlust track, his attack-only opening action, all 3 Finales, Dark Obsession, Sledgehammer Massacre, Blood Frenzy), Laurie and Reiko (health, saves needed, Ultimates, their unlockable Bow and Axe), every Terror, Item and Event card's text, the Final Health tokens, 3-level Action results, Guard's levels, the camp board (all 18 spaces, every path and every panic number), Laurie's and Reiko's save rewards (you pick which one each time), all 15 Action cards, the Meditation Hour, Capture the Flag and Bonfire setups, and most of Skinny Dipping. <span class="approx">~ Our best reading</span>: the Treasure Hunt setup, 2 Skinny Dipping Victims hidden in the rulebook photo, how many copies of each card there are, and names for the board's unnamed spaces. Art is our own.</p>`)}
 $("mRules").onclick=rulesSheet;$("tRules").onclick=rulesSheet;
 /* ---------- setup ---------- */
 function unlocked(k){const R=LS.get("fg_rec",{});return !!(R.unlock&&R.unlock[k])}
