@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cascadia</title><meta name="theme-color" content="#1f3a2e">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{--bg:#e9e1cc;--paper:#f7f1e1;--ink:#2b2a22;--muted:#6f6a58;--line:#d3c7a6;--pine:#1f3a2e;--moss:#4f7a3a;--gold:#c9962c;--disp:Georgia,"Palatino Linotype","Book Antiqua",serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;color:var(--ink);font:15px/1.38 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;background:#e9e1cc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .5 0 0 0 0 .38 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px}
+.wrap{max-width:620px;margin:0 auto;padding:12px 8px calc(env(safe-area-inset-bottom) + 90px)}
+h1,h2,h3{font-family:var(--disp);margin:0}
+.hidden{display:none!important}
+.btn{display:block;width:100%;padding:13px 14px;margin:8px 0;background:var(--pine);color:#f3ecd8;font-weight:800;box-shadow:0 3px 0 #0f1f18;font-family:var(--disp);font-size:17px}
+.btn.sec{background:var(--paper);color:var(--ink);box-shadow:0 2px 0 #b9ac88;border:1px solid var(--line);font-family:inherit;font-size:15px}
+.btn.sm{display:inline-block;width:auto;padding:8px 12px;margin:4px 4px 4px 0;font-size:14px}
+.btn.gold{background:var(--gold);color:#2b1d00;box-shadow:0 3px 0 #7a5810}
+.btn:disabled{opacity:.4}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px;margin:10px 0;box-shadow:0 2px 0 rgba(0,0,0,.06)}
+.muted{color:var(--muted)}.small{font-size:12.5px}
+.title{text-align:center;padding:10px 0 4px}.title h1{font-size:46px;letter-spacing:.06em;color:var(--pine);font-weight:400;text-transform:uppercase}.title .sub{color:var(--muted);font-style:italic;margin-top:4px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grow{flex:1}
+label.tg{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}label.tg:last-child{border:0}label.tg span{flex:1}
+.sw{appearance:none;width:44px;height:26px;border-radius:13px;background:#bdb398;position:relative;transition:.2s;flex:none}.sw:checked{background:var(--moss)}.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}.sw:checked::after{left:21px}
+select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:#fffaf0;font:inherit}
+.top{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:5;background:rgba(31,58,46,.97);color:#f3ecd8;padding:8px 10px;margin:-12px -8px 8px}
+.top b{font:400 18px var(--disp);letter-spacing:.08em;text-transform:uppercase}.top .ib{background:rgba(255,255,255,.12);color:#fff;padding:7px 10px}
+.pill{display:inline-flex;align-items:center;gap:4px;background:#f3ecd8;color:var(--pine);border-radius:999px;padding:2px 9px;font:800 12px system-ui}
+/* display: stacks + 4 pairs */
+.disp{display:flex;gap:6px;align-items:stretch;background:#3a5a3f;border-radius:16px;padding:8px;box-shadow:inset 0 2px 8px rgba(0,0,0,.3)}
+.stk{width:44px;border-radius:10px;background:repeating-linear-gradient(0deg,#6b5a3c 0 3px,#7d6a48 3px 6px);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#f3ecd8;font:800 12px system-ui;text-align:center;flex:none}
+.pair{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:12px;padding:4px 2px;cursor:pointer;border:2px solid transparent;min-width:0}
+.pair.sel{border-color:#ffe48a;background:rgba(255,228,138,.15)}.pair.hint{border-color:#ff7fc8}
+.pair .ti,.pair .tk{cursor:pointer;border-radius:8px}.pair .ti.sel,.pair .tk.sel{outline:3px solid #ffe48a}.pair .tk.wipe{opacity:.35;outline:3px dashed #ff6b6b}
+.pair.far{opacity:.92}.pair .lab{font:700 10px system-ui;color:#dfe9d2}
+/* scoring cards */
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:8px 0}
+.sc{background:#fbf6e8;border:1px solid var(--line);border-radius:10px;padding:5px 3px;text-align:center;cursor:pointer;font-size:11px;line-height:1.15;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.sc b{display:block;font:700 13px var(--disp)}.sc .pts{font-weight:800;color:var(--pine)}
+.sc .ltr{display:inline-block;background:var(--pine);color:#fff;border-radius:6px;padding:0 5px;font:800 11px system-ui;margin-top:2px}
+/* map */
+.mapw{position:relative;background:radial-gradient(ellipse at 50% 40%,#f4ecd6,#e2d6b6);border:1px solid var(--line);border-radius:16px;overflow:auto;height:58vh;min-height:320px;touch-action:pan-x pan-y}
+.mapw svg{display:block}
+.zm{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px;z-index:3}.zm button{width:38px;height:38px;border-radius:50%;background:rgba(31,58,46,.88);color:#fff;font:900 20px system-ui}
+.spot{fill:rgba(255,255,255,.35);stroke:#7a6a48;stroke-dasharray:5 4;stroke-width:1.5;cursor:pointer}.spot:hover{fill:rgba(255,255,255,.6)}
+.spot.hint{stroke:#ff4fb0;stroke-width:3;stroke-dasharray:none}
+.tglow{fill:none;stroke:#fff6a0;stroke-width:4;filter:drop-shadow(0 0 4px #ffe066);pointer-events:none}
+.tglow.hint{stroke:#ff4fb0}
+.cell{cursor:pointer}
+.ghost{opacity:.85}
+.drop{animation:drop .4s ease-out both}@keyframes drop{from{transform:translateY(-18px);opacity:0}to{transform:none;opacity:1}}
+.tokpop{animation:tp .45s cubic-bezier(.3,1.5,.6,1) both;transform-box:fill-box;transform-origin:center}@keyframes tp{from{transform:scale(2);opacity:0}to{transform:none;opacity:1}}
+body.fast *{animation:none!important;transition:none!important}
+.panel{background:var(--paper);border:2px solid var(--pine);border-radius:16px;padding:10px 12px;margin:10px 0}
+.panel h3{font-size:18px;color:var(--pine)}.panel .help{font-size:13.5px;color:var(--muted);margin:4px 0}
+.stat{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.stat span{background:#fbf6e8;border:1px solid var(--line);border-radius:999px;padding:3px 9px;font:700 12.5px system-ui}
+.cone{display:inline-block;width:14px;height:18px;border-radius:50% 50% 45% 45%;background:repeating-linear-gradient(160deg,#7a4b22 0 3px,#a8692f 3px 6px);vertical-align:-3px}
+.log{font-size:12.5px;color:var(--muted);max-height:140px;overflow:auto}.log div{padding:2px 0;border-bottom:1px dotted var(--line)}
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet .in{background:var(--paper);border-top:3px solid var(--pine);border-radius:18px 18px 0 0;max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:16px 14px calc(env(safe-area-inset-bottom) + 20px)}
+.sheet h3{color:var(--pine);margin:10px 0 6px}
+.tip{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;background:var(--pine);color:#f3ecd8;padding:10px 14px;border-radius:12px;max-width:90%;box-shadow:0 6px 20px rgba(0,0,0,.35);font-size:14px;font-weight:700}
+.fxs{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:45;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
+.fxs div{background:#fff7dc;color:var(--pine);border:2px solid var(--gold);border-radius:999px;padding:6px 14px;font:900 14px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.25);animation:fxin .35s ease-out both}
+@keyframes fxin{from{transform:translateY(-14px) scale(.8);opacity:0}to{transform:none;opacity:1}}
+table.scp{width:100%;border-collapse:collapse;font-size:14px}table.scp td{padding:5px 6px;border-bottom:1px solid var(--line)}table.scp td:last-child{text-align:right;font-weight:800}table.scp tr.tt td{font-size:17px;border-top:2px solid var(--pine);border-bottom:0}
+.cpanel{margin:0 0 10px;padding:10px 12px;border-radius:14px;background:#fff4cf;border:2px solid #d9b13a;text-align:left}
+.cpanel .ch{font-weight:900;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#8a6a00}
+.cpanel .mv{font-weight:900;font-size:16px;margin:6px 0 2px}.cpanel ul{margin:2px 0 0 18px;padding:0;font-size:14px}
+.cpanel .r2{display:flex;gap:8px;margin-top:8px}.cpanel .r2 .btn{flex:1;margin:0}
+.cwarn{margin:8px 0 0;font-size:13px;color:#8a6a00;font-weight:800}
+.ach{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.ach div{background:#fbf6e8;border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:12.5px}.ach div.got{border-color:var(--gold)}.ach b{display:block;font-size:13.5px}
+.homepill{display:none;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;background:var(--paper);border:2px solid var(--line);color:inherit;font:800 14px/1 system-ui,sans-serif;text-decoration:none;margin:4px 0 2px}body.site .homepill{display:inline-flex}
+.hexhero{display:block;margin:6px auto 0}
+@media(min-width:900px){.wrap{max-width:1000px}.gw{display:grid;grid-template-columns:400px 1fr;gap:14px;align-items:start}.mapw{height:74vh}}
+</style><style>/* gn-safe v1: keep content below the iPhone status bar when opened from the Home Screen */:root{--gnsat:env(safe-area-inset-top,0px)}html.gnsa body{padding-top:var(--gnsat)!important}html.gnsa .top{top:var(--gnsat)!important}html.gnsa .tip{top:calc(var(--gnsat) + 12px)!important}</style><script>try{if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone)document.documentElement.classList.add("gnsa")}catch(e){}</script>
+
+</head><body>
+<div class="wrap">
+ <section id="menu">
+  <a class="homepill" href="../">🏠 Game Night</a>
+  <div class="title"><svg class="hexhero" id="hero" width="220" height="120"></svg><h1>Cascadia</h1><div class="sub">Build a wild corner of the Pacific Northwest · solo</div></div>
+  <button class="btn" id="mNew">🌲 New solo game</button>
+  <button class="btn gold" id="mDaily">📅 Daily challenge</button>
+  <button class="btn sec hidden" id="mResume">↩ Resume your game</button>
+  <button class="btn sec" id="mRec">🏆 Records &amp; achievements</button>
+  <button class="btn sec" id="mRules">📜 How to play</button>
+  <button class="btn sec" id="mSet">⚙️ Extras</button>
+ </section>
+ <section id="setup" class="hidden">
+  <a class="homepill" href="../">🏠 Game Night</a>
+  <div class="title"><h1 style="font-size:30px">Solo game</h1><div class="sub">20 turns · beat your best score</div></div>
+  <div class="card"><h3>Wildlife scoring cards</h3>
+   <select id="cardSet"><option value="rand">Random A–D for each animal (standard)</option><option value="A">All A cards (recommended first game)</option><option value="pick">Choose each card</option><option value="family">Family variant (simple groups)</option><option value="inter">Intermediate variant</option></select>
+   <div id="pickCards" class="hidden" style="margin-top:8px"></div>
+   <label class="tg" style="margin-top:6px"><span>🎓 Coach me<br><span class="small muted">Suggests a pair, a spot and a token each turn, and says why. Games with Coach are marked 🎓 in your records. Once off, it stays off.</span></span><input type="checkbox" class="sw" id="coachOn"></label>
+  </div>
+  <button class="btn" id="startGo">Start</button><button class="btn sec" id="backMenu">Back</button>
+ </section>
+ <section id="game" class="hidden">
+  <div class="top"><b>Cascadia</b><span id="tInfo"></span><span class="grow"></span><button class="ib" id="tRules" aria-label="How to play">📜</button><button class="ib" id="tSnd" aria-label="Sound">🔊</button><button class="ib" id="tMenu" aria-label="Menu">☰</button></div>
+  <div class="gw"><div>
+   <div id="dispBox"></div>
+   <div id="cardsBox"></div>
+   <div id="panel"></div>
+  </div><div>
+   <div style="position:relative"><div class="mapw" id="mapw"><div id="mapBox" style="padding:0 0 60px"></div></div><div class="zm"><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">−</button><button id="zFit" aria-label="Fit" style="font-size:15px">⤢</button></div></div>
+   <div class="card"><div class="row"><b class="grow">Field notes</b><button class="btn sm sec" id="logMore">More</button></div><div class="log" id="log"></div></div>
+  </div></div>
+ </section>
+</div>
+<div id="sheet" class="sheet hidden"><div class="in" id="sheetIn"></div></div>
+<div id="tip" class="tip hidden"></div><div id="fxs" class="fxs"></div>
+<script>/* Cascadia tiles: 85 habitat tiles + 5 three-hex starter tiles. Transcribed from the fan web version (github.com/cascadiagame); counts match the official rulebook (25 keystone, 6 of each habitat pair, 32 icons per animal). Habitats M mountain F forest P prairie W wetland R river; animals b bear e elk s salmon h hawk f fox. */
+const CA_TILES=["M:h", "M:h", "M:b", "M:e", "M:e", "F:b", "F:b", "F:e", "F:f", "F:f", "P:e", "P:e", "P:f", "P:s", "P:s", "W:f", "W:f", "W:s", "W:s", "W:h", "R:h", "R:h", "R:s", "R:b", "R:b", "MF:hbe", "MF:fbe", "MP:fbe", "MP:sfb", "FP:sfe", "PW:sfe", "PW:sfh", "MW:fhb", "MW:sbe", "FW:she", "WR:shb", "FR:hfe", "RM:shb", "PR:sfb", "PR:fhb", "MF:hb", "MF:he", "MF:bf", "MF:ef", "FP:be", "FP:bf", "FP:ef", "FP:es", "FP:fs", "PW:ef", "PW:es", "PW:fh", "PW:sh", "WR:fs", "WR:fh", "WR:sh", "WR:sb", "WR:hb", "RM:sh", "RM:sb", "RM:hb", "RM:he", "RM:be", "MP:he", "MP:hf", "MP:bs", "MP:es", "MW:hs", "MW:bs", "MW:ef", "MW:eh", "FW:bf", "FW:bs", "FW:es", "FW:eh", "FW:fh", "FR:bs", "FR:fs", "FR:eh", "FR:eb", "FR:fb", "PR:es", "PR:eh", "PR:fh", "PR:fb"];
+const CA_STARTERS=[["M:b:0", "FW:hfe:1", "PR:sb:5"], ["W:h:0", "FR:she:4", "MP:bf:5"], ["P:f:0", "WR:sfh:1", "MF:be:5"], ["F:e:0", "RM:hbe:4", "PW:fs:5"], ["R:s:0", "FP:sbe:4", "MW:fh:2"]];
+</script>
+<script>/* Cascadia solo engine. Rules: official rulebook (solo rules, overpopulation, nature tokens, solo majority = 2 pts per habitat with 7+ corridor).
+   Scoring card point tables verified Dec 8 2026 (Geeky Hobbies transcription of all 20 cards + fan web version's A cards). */
+const CA=(()=>{
+const HAB=["M","F","P","W","R"],HN={M:"Mountain",F:"Forest",P:"Prairie",W:"Wetland",R:"River"};
+const ANI=["b","e","s","h","f"],AN={b:"Bear",e:"Elk",s:"Salmon",h:"Hawk",f:"Fox"};
+/* pointy-top axial directions, clockwise from East */
+const DIRS=[[1,0],[0,1],[-1,1],[-1,0],[0,-1],[1,-1]];
+const key=(q,r)=>q+","+r,unkey=k=>k.split(",").map(Number);
+const nb=(k)=>{const[q,r]=unkey(k);return DIRS.map(([a,b])=>key(q+a,r+b))};
+function parseTile(s,id){const[h,w,rot]=s.split(":");return{id,h:h.split(""),w:w.split(""),k:h.length===1,rot:rot?+rot:0}}
+const TILES=CA_TILES.map((s,i)=>parseTile(s,i));
+const STARTERS=CA_STARTERS.map(a=>a.map((s,i)=>parseTile(s,"s"+i)));
+/* edge habitat: dual tile: h[0] on edges rot..rot+2, h[1] on rot+3..rot+5 */
+const edgeHab=(t,e)=>t.h.length===1?t.h[0]:(((e-t.rot)%6+6)%6<3?t.h[0]:t.h[1]);
+/* ---------- rng ---------- */
+function h32(a){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)}
+function rnd(g){g.rs=h32(g.rs);return g.rs/4294967296}
+function shuffle(g,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd(g)*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const clone=g=>JSON.parse(JSON.stringify(g));
+/* ---------- setup ---------- */
+const CARDS={b:"ABCD",e:"ABCD",s:"ABCD",h:"ABCD",f:"ABCD"};
+function newGame(o){o=o||{};const g={v:1,seed:(o.seed>>>0)||1,rs:(o.seed>>>0)||1,daily:o.daily||null,mode:o.mode||"cards",coach:!!o.coach,
+ map:{},nature:0,turn:0,turns:20,ph:"pick",log:[],moves:0,wipe3:false,pend:null,stats:{key:0,spent:0,returned:0}};
+ /* scoring cards */
+ g.cards={};ANI.forEach(a=>{g.cards[a]=o.cards&&o.cards[a]?o.cards[a]:o.cardSet==="A"?"A":"ABCD"[Math.floor(rnd(g)*4)]});
+ /* starter tile */const st=STARTERS[Math.floor(rnd(g)*5)];g.starter=STARTERS.indexOf(st);
+ [[0,0],[-1,1],[0,1]].forEach(([q,r],i)=>{g.map[key(q,r)]={t:st[i].id,h:st[i].h,w:st[i].w,k:st[i].k,rot:st[i].rot,tok:null}});
+ /* 2-player tile count: 43; solo draws 4 then 2 per turn */
+ const ids=shuffle(g,TILES.map(t=>t.id)).slice(0,43);g.stack=ids;
+ const bag=[];ANI.forEach(a=>{for(let i=0;i<20;i++)bag.push(a)});g.bag=shuffle(g,bag);
+ g.tiles=g.stack.splice(0,4);g.toks=g.bag.splice(0,4);
+ L(g,"Starter tile dealt. Scoring cards: "+ANI.map(a=>AN[a]+" "+g.cards[a]).join(", "));
+ overpop(g);return g}
+function L(g,t){g.log.unshift(t);if(g.log.length>80)g.log.length=80}
+function drawTok(g){if(!g.bag.length)return null;const i=Math.floor(rnd(g)*g.bag.length);return g.bag.splice(i,1)[0]}
+function overpop(g){/* 4 identical tokens are wiped automatically (repeat) */let n=0;while(g.toks.length===4&&g.toks.every(x=>x===g.toks[0])&&n++<20){const old=g.toks.slice();g.toks=[];for(let i=0;i<4;i++)g.toks.push(drawTok(g));g.bag.push(...old);L(g,"Overpopulation! Four "+AN[old[0]]+" tokens wiped and replaced.")}}
+function triple(g){/* index-less: the animal with exactly 3 */const c={};g.toks.forEach(a=>c[a]=(c[a]||0)+1);const a=Object.keys(c).find(x=>c[x]===3);return a||null}
+/* ---------- map helpers ---------- */
+function openSpots(g){const s=new Set();Object.keys(g.map).forEach(k=>nb(k).forEach(n=>{if(!g.map[n])s.add(n)}));return[...s]}
+function tokenSpots(g,a){return Object.keys(g.map).filter(k=>{const c=g.map[k];return!c.tok&&c.w.includes(a)})}
+/* ---------- moves ----------
+ pick:i            take pair i (tile i + token i)
+ mix:i:j           spend a nature token: tile i + token j
+ wipe:mask         spend a nature token: wipe tokens in mask (e.g. "0110"), redraw
+ w3                wipe the three identical tokens (free, once per turn)
+ place:q,r:rot     place the held tile
+ tok:q,r           place the held token
+ ret               return the held token to the bag
+*/
+function legal(g){const o=[];if(g.ph==="over")return o;
+ if(g.ph==="pick"){for(let i=0;i<4;i++)o.push("pick:"+i);if(g.nature>0){for(let i=0;i<4;i++)for(let j=0;j<4;j++)if(i!==j)o.push("mix:"+i+":"+j);for(let m=1;m<16;m++)o.push("wipe:"+m.toString(2).padStart(4,"0"))}if(!g.wipe3&&triple(g))o.push("w3");return o}
+ if(g.ph==="place"){const t=g.pend.tile;openSpots(g).forEach(k=>{const rs=t.h.length===1?[0]:[0,1,2,3,4,5];rs.forEach(r=>o.push("place:"+k+":"+r))});return o}
+ if(g.ph==="token"){tokenSpots(g,g.pend.tok).forEach(k=>o.push("tok:"+k));o.push("ret");return o}
+ return o}
+function act(g,id){const p=id.split(":");g.fx=[];
+ if(g.ph==="pick"){
+  if(p[0]==="w3"){if(g.wipe3||!triple(g))return false;const a=triple(g);g.wipe3=true;const old=[];g.toks=g.toks.map(x=>{if(x===a){old.push(x);return drawTok(g)}return x});g.bag.push(...old);L(g,"Wiped three "+AN[a]+" tokens");overpop(g);g.moves++;return true}
+  if(p[0]==="wipe"){if(g.nature<1)return false;const m=p[1];if(!/^[01]{4}$/.test(m)||m==="0000")return false;g.nature--;g.stats.spent++;const old=[];g.toks=g.toks.map((x,i)=>{if(m[i]==="1"){old.push(x);return drawTok(g)}return x});g.bag.push(...old);L(g,"🌲 Nature token: wiped "+old.length+" token"+(old.length>1?"s":""));overpop(g);g.moves++;return true}
+  let ti,wi;if(p[0]==="pick"){ti=wi=+p[1]}else if(p[0]==="mix"){if(g.nature<1)return false;ti=+p[1];wi=+p[2];g.nature--;g.stats.spent++;L(g,"🌲 Nature token: mixed tile "+(ti+1)+" with token "+(wi+1))}else return false;
+  if(!(ti>=0&&ti<4&&wi>=0&&wi<4))return false;
+  const tid=g.tiles[ti],tok=g.toks[wi];const T=TILES[tid];g.pend={tile:{t:tid,h:T.h.slice(),w:T.w.slice(),k:T.k,rot:0},tok,ti,wi};g.ph="place";g.moves++;return true}
+ if(g.ph==="place"&&p[0]==="place"){const k=p[1],r=+p[2];if(g.map[k]||!openSpots(g).includes(k))return false;const t=g.pend.tile;t.rot=t.h.length===1?0:((r%6)+6)%6;g.map[k]=Object.assign({},t,{tok:null});g.pend.at=k;g.ph="token";L(g,"Placed "+t.h.map(x=>HN[x]).join("/")+" tile");g.moves++;
+  if(!tokenSpots(g,g.pend.tok).length){/* no legal spot: token returns */}return true}
+ if(g.ph==="token"){if(p[0]==="tok"){const k=p[1]+","+(p[2]!=null&&!p[1].includes(",")?p[2]:"");const kk=p.slice(1).join(":");const c=g.map[kk];if(!c||c.tok||!c.w.includes(g.pend.tok))return false;c.tok=g.pend.tok;L(g,"Placed "+AN[g.pend.tok]+(c.k?" on a keystone tile: +1 🌲":""));if(c.k){g.nature++;g.stats.key++;g.fx.push("🌲 +1 Nature token")}endTurn(g);return true}
+  if(id==="ret"){g.bag.push(g.pend.tok);g.stats.returned++;L(g,AN[g.pend.tok]+" token returned to the bag");endTurn(g);return true}}
+ return false}
+function endTurn(g){g.moves++;const{ti,wi}=g.pend;g.pend=null;g.turn++;
+ /* solo: remove taken tile/token, discard the ones furthest from the stacks, slide, draw two */
+ g.tiles.splice(ti,1);g.toks.splice(wi,1);const dt=g.tiles.pop(),dw=g.toks.pop();g.bag.push(dw);
+ if(g.turn>=g.turns){g.ph="over";g.final=score(g);L(g,"🏁 Game over: "+g.final.total+" points");return}
+ for(let i=0;i<2;i++){g.tiles.push(g.stack.shift());g.toks.push(drawTok(g))}
+ g.wipe3=false;g.ph="pick";overpop(g)}
+/* ---------- scoring ---------- */
+function corridors(g){const res={};HAB.forEach(H=>{const seen=new Set();let best=0;
+  Object.keys(g.map).forEach(k=>{if(seen.has(k)||!g.map[k].h.includes(H))return;let n=0;const st=[k];seen.add(k);
+   while(st.length){const c=st.pop();n++;const[q,r]=unkey(c);DIRS.forEach(([a,b],e)=>{const n2=key(q+a,r+b),T=g.map[n2];if(!T||seen.has(n2))return;if(edgeHab(g.map[c],e)===H&&edgeHab(T,(e+3)%6)===H){seen.add(n2);st.push(n2)}})}
+   if(n>best)best=n});res[H]=best});return res}
+function groups(g,a,cells){const s=new Set(cells||Object.keys(g.map).filter(k=>g.map[k].tok===a)),seen=new Set(),out=[];
+ s.forEach(k=>{if(seen.has(k))return;const comp=[],st=[k];seen.add(k);while(st.length){const c=st.pop();comp.push(c);nb(c).forEach(n=>{if(s.has(n)&&!seen.has(n)){seen.add(n);st.push(n)}})}out.push(comp)});return out}
+const cellsOf=(g,a)=>Object.keys(g.map).filter(k=>g.map[k].tok===a);
+const tbl=(t,n)=>n<=0?0:t[Math.min(n,t.length)-1];
+function lineCells(k,d,len){const[q,r]=unkey(k);const out=[];for(let i=0;i<len;i++)out.push(key(q+DIRS[d][0]*i,r+DIRS[d][1]*i));return out}
+function scoreBear(g){const G=groups(g,"b"),c=g.cards.b;const sz=G.map(x=>x.length);
+ if(c==="A"){const pairs=sz.filter(n=>n===2).length;return tbl([4,11,19,27],pairs)}
+ if(c==="B")return sz.filter(n=>n===3).length*10;
+ if(c==="C"){let s=0;sz.forEach(n=>{if(n<=3)s+=[0,2,5,8][n]});if([1,2,3].every(n=>sz.includes(n)))s+=3;return s}
+ return sz.reduce((s,n)=>s+(n>=2&&n<=4?[0,0,5,8,13][n]:0),0)}
+function partitionShapes(cells,shapes,val){/* greedy: biggest shapes first; shapes = functions k->[cells] */const left=new Set(cells);let s=0;
+ for(const[size,gen]of shapes){let again=true;while(again){again=false;for(const k of[...left]){for(const cand of gen(k)){if(cand.every(c=>left.has(c))){cand.forEach(c=>left.delete(c));s+=val[size];again=true;break}}if(again)break}}}
+ return s}
+function scoreElk(g){const cells=cellsOf(g,"e"),c=g.cards.e;
+ if(c==="C")return groups(g,"e").reduce((s,x)=>s+tbl([2,4,7,10,14,18,23,28],x.length),0);
+ if(c==="A"){const val={4:13,3:9,2:5,1:2};const sh=[4,3,2,1].map(n=>[n,k=>[0,1,2].map(d=>lineCells(k,d,n))]);return partitionShapes(cells,sh,val)}
+ if(c==="B"){/* single, pair, triangle, diamond (two triangles) */const tri=k=>{const n=nb(k);const o=[];for(let i=0;i<6;i++)o.push([k,n[i],n[(i+1)%6]]);return o};
+  const dia=k=>{const n=nb(k);const o=[];for(let i=0;i<6;i++){const a=n[i],b=n[(i+1)%6];const nb2=nb(a);o.push([k,a,b,nb2[(i+1)%6]])}return o};
+  return partitionShapes(cells,[[4,dia],[3,tri],[2,k=>nb(k).map(n=>[k,n])],[1,k=>[[k]]]],{4:13,3:9,2:5,1:2})}
+ /* D: arcs around a centre space (our reading of "circular formation") */
+ const arc=n=>k=>{const o=[];/* k is any cell; arcs of length n around each neighbouring centre */nb(k).forEach(cen=>{const r=nb(cen);for(let i=0;i<6;i++){const a=[];for(let j=0;j<n;j++)a.push(r[(i+j)%6]);if(a.includes(k))o.push(a)}});return o};
+ return partitionShapes(cells,[6,5,4,3,2,1].map(n=>[n,n===1?k=>[[k]]:arc(n)]),{6:21,5:16,4:12,3:8,2:5,1:2})}
+function salmonRuns(g){return groups(g,"s").filter(gr=>gr.every(k=>nb(k).filter(n=>gr.includes(n)).length<=2))}
+function scoreSalmon(g){const R=salmonRuns(g),c=g.cards.s;
+ if(c==="A")return R.reduce((s,x)=>s+tbl([2,5,8,12,16,20,25],x.length),0);
+ if(c==="B")return R.reduce((s,x)=>s+tbl([2,4,9,11,17],x.length),0);
+ if(c==="C")return R.reduce((s,x)=>s+(x.length>=3?tbl([10,12,15],x.length-2):0),0);
+ return R.reduce((s,x)=>{if(x.length<3)return s;const adj=new Set();x.forEach(k=>nb(k).forEach(n=>{const T=g.map[n];if(T&&T.tok&&T.tok!=="s")adj.add(n)}));return s+x.length+adj.size},0)}
+function hawkLOS(g){/* pairs of hawks in a straight line with no hawk between */const H=cellsOf(g,"h"),hs=new Set(H),pairs=[];
+ H.forEach(k=>{[0,1,2].forEach(d=>{const[q,r]=unkey(k);for(let i=1;i<30;i++){const n=key(q+DIRS[d][0]*i,r+DIRS[d][1]*i);if(hs.has(n)){const between=[];for(let j=1;j<i;j++)between.push(key(q+DIRS[d][0]*j,r+DIRS[d][1]*j));pairs.push([k,n,between]);break}}})});return pairs}
+function scoreHawk(g){const H=cellsOf(g,"h"),hs=new Set(H),c=g.cards.h;const iso=H.filter(k=>!nb(k).some(n=>hs.has(n)));
+ if(c==="A")return tbl([2,5,8,11,14,18,22,26],iso.length);
+ const P=hawkLOS(g);
+ if(c==="B"){const isoS=new Set(iso);const ok=iso.filter(k=>P.some(([a,b])=>(a===k&&isoS.has(b))||(b===k&&isoS.has(a))));return ok.length>=2?tbl([0,5,9,12,16,20,24,28],ok.length):0}
+ if(c==="C")return P.filter(([a,b,bt])=>bt.length>0).length*3;
+ /* D: pairs with LOS, scored by unique animal types between them; each hawk in one pair */
+ const scored=P.map(([a,b,bt])=>{const ty=new Set(bt.map(k=>g.map[k]&&g.map[k].tok).filter(x=>x&&x!=="h"));return[a,b,ty.size?[0,4,7,9][Math.min(3,ty.size)]:0]}).sort((x,y)=>y[2]-x[2]);
+ const used=new Set();let s=0;scored.forEach(([a,b,v])=>{if(v&&!used.has(a)&&!used.has(b)){used.add(a);used.add(b);s+=v}});return s}
+function adjToks(g,k,ex){return nb(k).map(n=>g.map[n]&&g.map[n].tok).filter(x=>x&&!(ex||[]).includes(x))}
+function scoreFox(g){const F=cellsOf(g,"f"),c=g.cards.f;
+ if(c==="A")return F.reduce((s,k)=>s+new Set(adjToks(g,k)).size,0);
+ if(c==="B")return F.reduce((s,k)=>{const cnt={};adjToks(g,k,["f"]).forEach(a=>cnt[a]=(cnt[a]||0)+1);const p=Object.values(cnt).filter(n=>n>=2).length;return s+[0,3,5,7][Math.min(3,p)]},0);
+ if(c==="C")return F.reduce((s,k)=>{const cnt={};adjToks(g,k,["f"]).forEach(a=>cnt[a]=(cnt[a]||0)+1);return s+Math.max(0,...Object.values(cnt))},0);
+ /* D: fox pairs */const fs=new Set(F),used=new Set();let s=0;
+ const cand=[];F.forEach(a=>nb(a).forEach(b=>{if(fs.has(b)&&a<b){const sp=new Set([...nb(a),...nb(b)]);sp.delete(a);sp.delete(b);const cnt={};sp.forEach(n=>{const t=g.map[n]&&g.map[n].tok;if(t&&t!=="f")cnt[t]=(cnt[t]||0)+1});const p=Object.values(cnt).filter(n=>n>=2).length;cand.push([a,b,[0,5,7,9,11][Math.min(4,p)]])}}));
+ cand.sort((x,y)=>y[2]-x[2]).forEach(([a,b,v])=>{if(!used.has(a)&&!used.has(b)){used.add(a);used.add(b);s+=v}});return s}
+function scoreFamily(g,inter){let s=0;ANI.forEach(a=>groups(g,a).forEach(gr=>{const n=gr.length;s+=inter?(n>=2?tbl([5,8,12],n-1):0):tbl([2,5,9],n)}));return s}
+function score(g){const cor=corridors(g);const hab={};let ht=0,maj=0;HAB.forEach(H=>{hab[H]=cor[H];ht+=cor[H];if(cor[H]>=7)maj+=2});
+ const wl={};let wt=0;
+ if(g.mode==="family"||g.mode==="inter"){const v=scoreFamily(g,g.mode==="inter");ANI.forEach(a=>wl[a]=0);wl.all=v;wt=v}
+ else{wl.b=scoreBear(g);wl.e=scoreElk(g);wl.s=scoreSalmon(g);wl.h=scoreHawk(g);wl.f=scoreFox(g);wt=wl.b+wl.e+wl.s+wl.h+wl.f}
+ const total=wt+ht+maj+g.nature;return{wl,wt,hab,ht,maj,nature:g.nature,total,counts:Object.fromEntries(ANI.map(a=>[a,cellsOf(g,a).length]))}}
+const TITLES=[[110,"Ascended!!"],[100,"Elite!"],[90,"Excellent!"],[80,"Very Good!"],[70,"You're getting it!"],[60,"A good start!"],[-1e9,"Keep exploring"]];
+const title=s=>TITLES.find(t=>s>=t[0])[1];
+/* ---------- coach ---------- */
+function potential(g){/* score now + small credit for open structure */const s=score(g);let v=s.total;
+ /* habitat: each matching edge shared is good for growth */
+ const free=tokenSpotsAll(g);ANI.forEach(a=>{v+=Math.min(free[a],4)*0.35});
+ return v}
+function tokenSpotsAll(g){const o={};ANI.forEach(a=>o[a]=0);Object.values(g.map).forEach(c=>{if(!c.tok)c.w.forEach(a=>o[a]++)});return o}
+function bestPlacement(g,lim){/* best (place, token) for the held pair */const L0=legal(g);let best=[];
+ L0.forEach(id=>{const h=clone(g);act(h,id);const tk=legal(h);let bv=-1e9,bt=null;tk.forEach(t=>{const h2=clone(h);act(h2,t);let v=potential(h2);if(t==="ret")v-=1;if(v>bv){bv=v;bt=t}});best.push({place:id,tok:bt,v:bv})});
+ best.sort((a,b)=>b.v-a.v);return best.slice(0,lim||1)}
+function advice(g){if(g.ph==="over")return null;const base=score(g).total;
+ if(g.ph==="pick"){const opts=[];for(let i=0;i<4;i++){const h=clone(g);act(h,"pick:"+i);const b=bestPlacement(h)[0];if(b)opts.push({id:"pick:"+i,v:b.v,place:b.place,tok:b.tok})}
+  if(g.nature>0){for(let i=0;i<4;i++)for(let j=0;j<4;j++){if(i===j)continue;const h=clone(g);act(h,"mix:"+i+":"+j);const b=bestPlacement(h)[0];if(b)opts.push({id:"mix:"+i+":"+j,v:b.v-1.2,place:b.place,tok:b.tok})}}
+  opts.sort((a,b)=>b.v-a.v);const b=opts[0];return{best:b,second:opts[1]||null,why:whyOf(g,b,base)}}
+ if(g.ph==="place"){const b=bestPlacement(g,2);return{best:{id:b[0].place,v:b[0].v,tok:b[0].tok},second:b[1]?{id:b[1].place}:null,why:["Best spot for this tile and its "+AN[g.pend.tok]]}}
+ if(g.ph==="token"){const o=legal(g).map(t=>{const h=clone(g);act(h,t);let v=potential(h);if(t==="ret")v-=1;return{id:t,v}}).sort((a,b)=>b.v-a.v);return{best:o[0],second:o[1]||null,why:[o[0].id==="ret"?"No spot helps your scoring cards":"Scores best on your "+AN[g.pend.tok]+" card ("+g.cards[g.pend.tok]+")"]}}
+ return null}
+function whyOf(g,b,base){if(!b)return[];const h=clone(g);act(h,b.id);act(h,b.place);if(b.tok)act(h,b.tok);const s0=score(g),s1=score(h);const w=[];
+ const dh=s1.ht+s1.maj-(s0.ht+s0.maj),dw=s1.wt-s0.wt;if(dh>0)w.push("Habitats +"+dh);if(dw>0)w.push("Wildlife +"+dw);if(s1.nature>s0.nature-(b.id.startsWith("mix")?1:0)&&b.tok&&b.tok!=="ret"){const k=b.tok.slice(4);if(h.map[k]&&h.map[k].k)w.push("Keystone: +1 🌲")}
+ if(b.id.startsWith("mix"))w.push("Worth spending a 🌲 Nature token");if(!w.length)w.push("Keeps your options open");return w}
+function describe(g,id){const p=id.split(":");if(p[0]==="pick")return"Take pair "+(+p[1]+1)+" ("+TILES[g.tiles[+p[1]]].h.map(x=>HN[x]).join("/")+" + "+AN[g.toks[+p[1]]]+")";
+ if(p[0]==="mix")return"🌲 Take tile "+(+p[1]+1)+" with the "+AN[g.toks[+p[2]]]+" token";if(p[0]==="place")return"Place the tile at the glowing spot";if(p[0]==="tok")return"Put the "+AN[g.pend.tok]+" on the glowing tile";if(id==="ret")return"Return the token to the bag";return id}
+return{HAB,HN,ANI,AN,DIRS,TILES,STARTERS,key,unkey,nb,edgeHab,newGame,legal,act,score,corridors,openSpots,tokenSpots,triple,advice,describe,title,TITLES,clone,salmonRuns}})();
+if(typeof module!=="undefined")module.exports=CA;
+</script>
+<script>
+"use strict";
+if(/github\.io$/.test(location.hostname))document.body.classList.add("site");
+const $=id=>document.getElementById(id);
+function setH(el,h){if(el.__h===h)return false;el.__h=h;el.innerHTML=h;return true}
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const QS=new URLSearchParams(location.search),FAST=QS.has("fast");if(FAST)document.body.classList.add("fast");
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({sound:true,anim:true,undo:true,hints:true,scores:true},LS.get("ca_set",{}));const saveS=()=>LS.set("ca_set",S);
+let AC=null;function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
+function tone(f,t0,d,type,gn){if(FAST||!S.sound)return;const c=ac();if(!c)return;const o=c.createOscillator(),v=c.createGain();o.type=type||"triangle";o.frequency.value=f;const t=c.currentTime+t0;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(gn||.1,t+.005);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.05)}
+const SFX={tap(){tone(990,0,.04,"sine",.05)},pick(){tone(660,0,.07,"sine",.08);tone(990,.05,.07,"sine",.05)},reveal(){[523,784,1046].forEach((f,i)=>tone(f,i*.06,.18,"triangle",.07))},
+ round(){[392,523,659,784].forEach((f,i)=>tone(f,i*.1,.3,"triangle",.08))},win(){[523,659,784,1046,784,1046].forEach((f,i)=>tone(f,i*.12,.35,"triangle",.08))},turn(){[784,988].forEach((f,i)=>tone(f,i*.12,.3,"sine",.1))},bad(){tone(180,0,.3,"sawtooth",.05)}};
+
+SFX.place=()=>{tone(300,0,.09,"triangle",.08);tone(220,.05,.12,"sine",.06)};SFX.tok=()=>{tone(640,0,.06,"triangle",.07);tone(860,.06,.08,"triangle",.05)};SFX.cone=()=>{[523,784,1046].forEach((f,i)=>tone(f,i*.07,.15,"triangle",.06))};
+function show(id){["menu","setup","game"].forEach(s=>$(s).classList.toggle("hidden",s!==id));window.scrollTo(0,0)}
+function tip(t){const e=$("tip");e.innerHTML=t;e.classList.remove("hidden");clearTimeout(tip.t);tip.t=setTimeout(()=>e.classList.add("hidden"),3200)}
+function sheet(h){$("sheetIn").innerHTML=h+'<button class="btn sec" data-close="1">Close</button>';$("sheet").classList.remove("hidden")}
+const closeSheet=()=>$("sheet").classList.add("hidden");$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet"||e.target.dataset.close)closeSheet()});
+/* ---------- art ---------- */
+const HCOL={M:"#9a9ca3",F:"#3f7046",P:"#d8bf4f",W:"#7f9e5c",R:"#4a8fc9"};
+const ACOL={b:"#6b4423",e:"#b88a4a",s:"#d96b7e",h:"#3f7fb8",f:"#df6f26"},AEMO={b:"🐻",e:"🦌",s:"🐟",h:"🦅",f:"🦊"};
+const SQ3=Math.sqrt(3);let R0=30;
+const px=(q,r,R)=>[R*SQ3*(q+r/2),R*1.5*r];
+const corner=(cx,cy,R,i)=>{const a=Math.PI/180*(60*i-30);return[cx+R*Math.cos(a),cy+R*Math.sin(a)]};
+function hexPts(cx,cy,R){return[0,1,2,3,4,5].map(i=>corner(cx,cy,R,i).map(v=>v.toFixed(1)).join(",")).join(" ")}
+function pattern(H){return `<pattern id="p${H}" width="16" height="16" patternUnits="userSpaceOnUse">${H==="F"?'<path d="M8 2l4 7H4z" fill="#2c5533" opacity=".7"/>':H==="M"?'<path d="M1 14l6-9 6 9" fill="none" stroke="#7b7d86" stroke-width="1.4"/>':H==="P"?'<path d="M3 13v-6M7 13v-8M11 13v-5" stroke="#b89d35" stroke-width="1.1"/>':H==="W"?'<path d="M2 12q3-3 6 0t6 0" fill="none" stroke="#5d7d43" stroke-width="1.2"/><path d="M5 10v-5M11 10v-4" stroke="#5d7d43"/>':'<path d="M0 8q4-4 8 0t8 0" fill="none" stroke="#3672a8" stroke-width="1.4"/>'}</pattern>`}
+const DEFS=`<defs>${["M","F","P","W","R"].map(pattern).join("")}<radialGradient id="wood" cx="40%" cy="35%"><stop offset="0" stop-color="#f6e7c6"/><stop offset="1" stop-color="#d2b27e"/></radialGradient></defs>`;
+function tileSVG(t,cx,cy,R,extra){/* t: {h,w,k,rot,tok} */let o=`<g ${extra||""}>`;
+ if(t.h.length===1){o+=`<polygon points="${hexPts(cx,cy,R)}" fill="${HCOL[t.h[0]]}"/><polygon points="${hexPts(cx,cy,R)}" fill="url(#p${t.h[0]})"/>`}
+ else{const a=t.rot;const c=[0,1,2,3,4,5].map(i=>corner(cx,cy,R,i));/* edge e between corners e and e+1 */const A=[a,a+1,a+2,a+3].map(i=>c[i%6]),B=[a+3,a+4,a+5,a+6].map(i=>c[i%6]);
+  const pp=P=>P.map(p=>p.map(v=>v.toFixed(1)).join(",")).join(" ");o+=`<polygon points="${pp(A)}" fill="${HCOL[t.h[0]]}"/><polygon points="${pp(A)}" fill="url(#p${t.h[0]})"/><polygon points="${pp(B)}" fill="${HCOL[t.h[1]]}"/><polygon points="${pp(B)}" fill="url(#p${t.h[1]})"/>`}
+ o+=`<polygon points="${hexPts(cx,cy,R)}" fill="none" stroke="#5a4a30" stroke-width="1.2"/>`;
+ if(t.tok){o+=`<g class="${extra&&extra.includes("newtok")?"tokpop":""}"><circle cx="${cx}" cy="${cy}" r="${R*.55}" fill="url(#wood)" stroke="${ACOL[t.tok]}" stroke-width="3"/><text x="${cx}" y="${cy+R*.2}" text-anchor="middle" font-size="${R*.6}">${AEMO[t.tok]}</text></g>`}
+ else{const n=t.w.length;const rr=t.k?R*.36:R*.24;t.w.forEach((a,i)=>{const ang=n===1?0:(Math.PI*2*i/n)-Math.PI/2;const d=n===1?0:R*.3;const x=cx+d*Math.cos(ang),y=cy+d*Math.sin(ang);o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rr}" fill="#fffaf0" stroke="${ACOL[a]}" stroke-width="2"/><text x="${x.toFixed(1)}" y="${(y+rr*.38).toFixed(1)}" text-anchor="middle" font-size="${rr*1.15}">${AEMO[a]}</text>`});
+  if(t.k)o+=`<circle cx="${cx+R*.55}" cy="${cy-R*.5}" r="${R*.15}" fill="#a8692f" stroke="#fff" stroke-width="1"/>`}
+ return o+"</g>"}
+function miniTile(t,size,cls,attr){const R=size/2-2;return `<svg width="${size}" height="${size*0.96}" viewBox="${-size/2} ${-size/2} ${size} ${size}" class="${cls||""}" ${attr||""}>${DEFS}${tileSVG(t,0,0,R)}</svg>`}
+function tokDisc(a,size,cls,attr){return `<svg width="${size}" height="${size}" viewBox="0 0 40 40" class="${cls||""}" ${attr||""}><circle cx="20" cy="20" r="17" fill="url(#wood)" stroke="${ACOL[a]}" stroke-width="3.5"/><defs><radialGradient id="wood" cx="40%" cy="35%"><stop offset="0" stop-color="#f6e7c6"/><stop offset="1" stop-color="#d2b27e"/></radialGradient></defs><text x="20" y="27" text-anchor="middle" font-size="19">${AEMO[a]}</text></svg>`}
+$("hero").innerHTML=DEFS+[["MF",[["e","b"]]],["R",[["s"]]],["PW",[["f","h"]]],["W",[["h"]]],["FR",[["s","e"]]]].map(([h,w],i)=>{const t={h:h.split(""),w:w[0],k:h.length===1,rot:i%3*2};const[x,y]=[[40,40],[84,64],[128,40],[172,64],[106,20]][i];return tileSVG(t,x+4,y+20,24)}).join("");
+/* ---------- card text ---------- */
+const CARDTXT={b:{A:["Pairs","Pairs of bears (exactly 2): 1→4, 2→11, 3→19, 4→27"],B:["Trios","10 per group of exactly 3 bears"],C:["1–3","Groups of 1/2/3 bears: 2/5/8, +3 if you have one of each size"],D:["2–4","Groups of 2/3/4 bears: 5/8/13"]},
+ e:{A:["Lines","Straight lines of 1/2/3/4 elk: 2/5/9/13"],B:["Shapes","Single 2, pair 5, triangle 9, diamond 13"],C:["Herds","Any group: 1→2, 2→4, 3→7, 4→10, 5→14, 6→18, 7→23, 8+→28"],D:["Rings","Elk curved around one space: 1→2 … 6→21 (2/5/8/12/16/21)"]},
+ s:{A:["Runs 7","Runs (each salmon touches ≤2): 1→2 … 7+→25 (2/5/8/12/16/20/25)"],B:["Runs 5","Runs: 1→2, 2→4, 3→9, 4→11, 5+→17"],C:["Runs 3–5","Runs of 3/4/5+: 10/12/15"],D:["Runs + friends","Runs of 3+: 1 per salmon + 1 per animal touching the run"]},
+ h:{A:["Loners","Hawks touching no hawk: 1→2 … 8+→26"],B:["Sightlines","Lone hawks that can see another hawk: 2→5 … 8+→28"],C:["Lines","3 per straight line of sight between two hawks"],D:["Pairs","Hawk pairs in sight: 4/7/9 for 1/2/3+ animal types between them"]},
+ f:{A:["Variety","Each fox: 1 per different animal next to it (foxes count)"],B:["Pairs","Each fox: 3/5/7 for 1/2/3 pairs of other animals next to it"],C:["Most","Each fox: number of its most common neighbour animal"],D:["Fox pairs","Each fox pair: 5/7/9/11 for 1–4 animal pairs around it"]}};
+function cardsHTML(g){if(g.mode==="family"||g.mode==="inter")return `<div class="sc" style="grid-column:1/-1" data-card="x"><b>${g.mode==="family"?"Family":"Intermediate"} variant</b>${g.mode==="family"?"Every group of one animal: 1→2, 2→5, 3+→9":"Groups of one animal: 2→5, 3→8, 4+→12"}</div>`;
+ const sc=G.ph==="over"?G.final:CA.score(G);return CA.ANI.map(a=>`<div class="sc" data-card="${a}">${AEMO[a]}<b>${CA.AN[a]}</b>${esc(CARDTXT[a][g.cards[a]][0])}<br><span class="ltr">${g.cards[a]}</span>${S.scores?` <span class="pts">${sc.wl[a]}</span>`:""}</div>`).join("")}
+document.addEventListener("click",e=>{const c=e.target.closest("[data-card]");if(!c||!G)return;const a=c.dataset.card;if(a==="x"){rulesSheet();return}
+ sheet(`<h3>${AEMO[a]} ${CA.AN[a]} · card ${G.cards[a]}: ${esc(CARDTXT[a][G.cards[a]][0])}</h3><p>${esc(CARDTXT[a][G.cards[a]][1])}</p><h3>All ${CA.AN[a]} cards</h3>${"ABCD".split("").map(L=>`<p><b>${L} · ${esc(CARDTXT[a][L][0])}:</b> ${esc(CARDTXT[a][L][1])}</p>`).join("")}${a==="e"&&"BD".includes(G.cards.e)?'<p class="small muted">Elk B and D shapes follow the pictures on the real cards as we read them.</p>':""}`)});
+/* ---------- state ---------- */
+let G=null,PREV=null,UNDO=[],SEL={i:null,mix:false,mt:null,mk:null,wipe:false,wm:[0,0,0,0]},SPOT=null,ROT=0,ZOOM=1,HB=null,HBk="",GLOW=false,NEWTOK=null,LASTPLACE=null;
+function startGame(o){G=CA.newGame(o);PREV=null;UNDO=[];SEL={i:null,mix:false,mt:null,mk:null,wipe:false,wm:[0,0,0,0]};SPOT=null;ROT=0;ZOOM=1;fitLater=true;save();show("game");render()}
+function save(){LS.set("ca_game",G)}
+function resumeBtn(){const g=LS.get("ca_game",null);$("mResume").classList.toggle("hidden",!(g&&g.map&&g.ph!=="over"))}resumeBtn();
+$("mResume").onclick=()=>{const g=LS.get("ca_game",null);if(!g)return;G=g;PREV=null;UNDO=[];fitLater=true;show("game");render()};
+$("mNew").onclick=()=>{$("coachOn").checked=false;show("setup")};$("backMenu").onclick=()=>show("menu");
+$("cardSet").onchange=()=>{const v=$("cardSet").value;$("pickCards").classList.toggle("hidden",v!=="pick");if(v==="pick")$("pickCards").innerHTML=CA.ANI.map(a=>`<div class="row" style="margin:4px 0"><span style="width:90px">${AEMO[a]} ${CA.AN[a]}</span><select data-pc="${a}" style="flex:1">${"ABCD".split("").map(L=>`<option value="${L}">${L} · ${esc(CARDTXT[a][L][0])}</option>`).join("")}</select></div>`).join("")};
+$("startGo").onclick=()=>{const v=$("cardSet").value;const o={seed:(Math.random()*2**31)|0,coach:$("coachOn").checked};if(v==="A")o.cardSet="A";if(v==="family"||v==="inter")o.mode=v;
+ if(v==="pick"){o.cards={};document.querySelectorAll("[data-pc]").forEach(s=>o.cards[s.dataset.pc]=s.value)}LS.set("ca_lastset",v);startGame(o);if(o.coach)tip("🎓 Coach is on for this game")};
+function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function dailySeed(ds){let x=0;for(const c of "cascadia|"+ds)x=(Math.imul(x,31)+c.charCodeAt(0))>>>0;return x||9}
+$("mDaily").onclick=()=>{const ds=today(),rec=LS.get("ca_rec",{daily:{}}),done=(rec.daily||{})[ds];
+ sheet(`<h3>📅 Daily challenge · ${ds}</h3><p>Everyone gets the same starter tile, scoring cards, tiles and wildlife today.</p>${done!=null?`<p>Your score today: <b>${done}</b>${rec.dailyC&&rec.dailyC[ds]?" 🎓":""}. Only your first game counts.</p>`:""}<label class="tg"><span>🎓 Coach me<br><span class="small muted">Marked 🎓 on your daily score</span></span><input type="checkbox" class="sw" id="dCoach"></label><button class="btn" id="dGo">Play today's map</button>`);
+ $("dGo").onclick=()=>{const c=$("dCoach").checked;closeSheet();startGame({seed:dailySeed(ds),daily:ds,coach:c})}};
+$("tSnd").onclick=()=>{S.sound=!S.sound;saveS();$("tSnd").textContent=S.sound?"🔊":"🔇"};
+function extrasSheet(){const tg=(k,l,s)=>`<label class="tg"><span>${l}${s?`<br><span class="small muted">${s}</span>`:""}</span><input type="checkbox" class="sw" data-s="${k}" ${S[k]?"checked":""}></label>`;
+ sheet(`<h3>⚙️ Extras</h3>${tg("anim","Animations","Tiles drop in, tokens pop, nature cones chime")}${tg("undo","Undo","Take back steps within your turn (before new tiles are drawn)")}${tg("hints","Highlight legal spots","Show where the tile and token can go")}${tg("scores","Running score","Points so far on each scoring card")}${tg("sound","Sound","")}<p class="small muted">🎓 Coach is chosen when you start a game.</p>`);
+ $("sheetIn").querySelectorAll("[data-s]").forEach(i=>i.onchange=()=>{S[i.dataset.s]=i.checked;saveS();if(G)render()})}
+$("mSet").onclick=extrasSheet;
+function rulesSheet(){sheet(`<h3>📜 How to play (solo)</h3>
+ <p><b>Each turn:</b> take one habitat tile and the wildlife token under it. Place the tile next to your map (turn it with ↺ ↻), then put the token on any of your tiles that shows that animal and has no token yet. You may return the token instead.</p>
+ <p><b>Keystone tiles</b> (one habitat, one big animal) give a 🌲 <b>Nature token</b> when you put their animal on them.</p>
+ <p><b>Nature tokens:</b> spend one to take any tile with any token, or to wipe any tokens and draw new ones. Each one left is worth 1 point.</p>
+ <p><b>Overpopulation:</b> four identical tokens are wiped automatically; with three identical you may wipe them once per turn for free.</p>
+ <p><b>Solo display:</b> after your turn, the tile and token furthest from the stacks are discarded, the rest slide over, and two new pairs come in. The game ends after <b>20 turns</b>.</p>
+ <h3>Scoring</h3><p>• Wildlife: the five scoring cards (tap a card to read it).<br>• Habitats: 1 point per tile in your largest connected area of each habitat (edges must match), +2 for each habitat with 7 or more.<br>• +1 per Nature token left.</p>
+ <p class="small muted">Ratings from the rulebook: 60+ A good start · 70+ You're getting it · 80+ Very Good · 90+ Excellent · 100+ Elite · 110+ Ascended. Tiles match the real game's 85 tiles.</p>`)}
+$("mRules").onclick=rulesSheet;$("tRules").onclick=rulesSheet;
+$("tMenu").onclick=()=>{sheet(`<h3>Menu</h3><button class="btn sec" id="xSet">⚙️ Extras</button><button class="btn sec" id="xNew">🆕 New game</button><button class="btn sec" id="xQuit">🚪 Main menu</button>`);$("xSet").onclick=extrasSheet;$("xNew").onclick=()=>{closeSheet();show("setup")};$("xQuit").onclick=()=>{closeSheet();G=null;resumeBtn();show("menu")}};
+/* ---------- render ---------- */
+let fitLater=false;
+function render(){if(!G)return;const g=G;
+ if(g.coach&&g.ph!=="over"){const k=g.moves+"|"+g.ph+"|"+(g.pend&&g.pend.at||"");if(k!==HBk){HBk=k;HB=null;setTimeout(()=>{if(G!==g||HBk!==k)return;HB=CA.advice(CA.clone(g));renderPanel(g);renderMap(g);renderDisp(g)},FAST?0:30)}}else HB=null;
+ $("tInfo").innerHTML=`<span class="pill">Turn ${Math.min(g.turn+1,20)}/20</span> <span class="pill"><span class="cone"></span> ${g.nature}</span>`+(g.daily?' <span class="pill">📅</span>':"")+(g.coach?' <span class="pill">🎓</span>':"");$("tSnd").textContent=S.sound?"🔊":"🔇";
+ renderDisp(g);setH($("cardsBox"),`<div class="cards">${cardsHTML(g)}</div>`);renderPanel(g);renderMap(g);renderLog(g);fxShow(PREV,g);PREV=CA.clone(g);
+ if(fitLater){fitLater=false;setTimeout(fitMap,30)}}
+function renderDisp(g){if(g.ph==="over"){setH($("dispBox"),"");return}
+ const hintPick=HB&&HB.best&&GLOW&&g.ph==="pick"?HB.best.id:null;const hp=hintPick?hintPick.split(":"):[];
+ const pairs=[0,1,2,3].map(i=>{const tid=g.tiles[i],tk=g.toks[i];if(tid==null)return`<div class="pair"></div>`;const T=CA.TILES[tid];const t={h:T.h,w:T.w,k:T.k,rot:1};
+  const selT=g.ph==="pick"&&((SEL.mix&&SEL.mt===i)||(!SEL.mix&&!SEL.wipe&&SEL.i===i)),selK=g.ph==="pick"&&((SEL.mix&&SEL.mk===i)||(!SEL.mix&&!SEL.wipe&&SEL.i===i));
+  const held=g.ph!=="pick"&&g.pend&&(g.pend.ti===i);const heldK=g.ph!=="pick"&&g.pend&&g.pend.wi===i;
+  const hint=hp[0]==="pick"&&+hp[1]===i||hp[0]==="mix"&&(+hp[1]===i||+hp[2]===i);
+  return `<div class="pair${selT&&selK?" sel":""}${hint?" hint":""}${i===3?" far":""}" ${g.ph==="pick"?`data-pair="${i}"`:""} style="${held||heldK?"opacity:.35":""}">${miniTile(t,64,"ti"+(SEL.mix&&SEL.mt===i?" sel":""),g.ph==="pick"?`data-t="${i}"`:"")}${tokDisc(tk,34,"tk"+(SEL.wipe&&SEL.wm[i]?" wipe":"")+(SEL.mix&&SEL.mk===i?" sel":""),g.ph==="pick"?`data-k="${i}"`:"")}<span class="lab">${i===3?"discarded next":""}</span></div>`}).join("");
+ setH($("dispBox"),`<div class="disp"><div class="stk">${g.stack.length}<br>tiles</div>${pairs}</div>`)}
+function legalSet(){return new Set(CA.legal(G))}
+function renderPanel(g){let h="";
+ if(g.ph==="over"){setH($("panel"),overHTML(g));wireOver();return}
+ if(HB&&HB.best){const b=HB.best;h+=`<div class="cpanel"><div class="ch">🎓 Coach</div><div class="mv">👉 ${esc(CA.describe(g,b.id))}</div><ul>${(HB.why||[]).slice(0,3).map(x=>`<li>${esc(x)}</li>`).join("")}${HB.second&&g.ph==="pick"?`<li class="small muted">Runner-up: ${esc(CA.describe(g,HB.second.id))}</li>`:""}</ul><div class="r2"><button class="btn sm gold" data-a="cshow">👀 Show me</button><button class="btn sm sec" data-a="coff">I've got it from here</button></div></div>`}
+ else if(g.coach)h+=`<div class="cpanel"><div class="ch">🎓 Coach is thinking…</div></div>`;
+ let title="",help="",btns="";const L0=legalSet();
+ if(g.ph==="pick"){const tri=CA.triple(g);
+  if(SEL.wipe){title="🌲 Wipe tokens";help="Tap the tokens to wipe, then confirm. Costs 1 Nature token.";btns=`<button class="btn sm" data-a="wipego" ${SEL.wm.some(x=>x)?"":"disabled"}>Wipe ${SEL.wm.filter(x=>x).length}</button><button class="btn sm sec" data-a="cancel">Cancel</button>`}
+  else if(SEL.mix){title="🌲 Any tile + any token";help="Tap a tile, then a different token. Costs 1 Nature token.";btns=`<button class="btn sm" data-a="mixgo" ${SEL.mt!=null&&SEL.mk!=null&&SEL.mt!==SEL.mk?"":"disabled"}>Take them</button><button class="btn sm sec" data-a="cancel">Cancel</button>`}
+  else{title="Choose a tile and its wildlife";help="Tap a pair. The pair on the far right gets discarded after your turn.";
+   btns=(SEL.i!=null?`<button class="btn" data-a="take">Take pair ${SEL.i+1}</button>`:"")+(tri&&L0.has("w3")?`<button class="btn sm sec" data-a="w3">Wipe the three ${AEMO[tri]} (free)</button>`:"")+(g.nature>0?`<button class="btn sm sec" data-a="mix">🌲 Any tile + token</button><button class="btn sm sec" data-a="wipe">🌲 Wipe tokens</button>`:"")}}
+ else if(g.ph==="place"){title="Place your tile";help=SPOT?"Turn it with ↺ ↻, then place it.":"Tap a dashed space next to your map.";if(SPOT){const one=g.pend.tile.h.length===1;btns=(one?"":`<button class="btn sm sec" data-a="rl">↺</button><button class="btn sm sec" data-a="rr">↻</button>`)+`<button class="btn sm" data-a="placego">✓ Place here</button>`}}
+ else if(g.ph==="token"){const a=g.pend.tok;const n=CA.tokenSpots(g,a).length;title=`Place the ${AEMO[a]} ${CA.AN[a]}`;help=n?"Tap a glowing tile (it must show this animal and have no token).":"No tile can take it, so it goes back to the bag.";btns=`<button class="btn sm sec" data-a="ret">Return it to the bag</button>`}
+ if(UNDO.length&&S.undo)btns+=`<button class="btn sm sec" data-a="undo">↶ Undo</button>`;
+ const sc=CA.score(g);h+=`<div class="panel"><h3>${title}</h3><div class="help">${help}</div>${btns}${S.scores?`<div class="stat"><span>Wildlife ${sc.wt}</span><span>Habitats ${sc.ht}${sc.maj?" +"+sc.maj:""}</span><span>🌲 ${sc.nature}</span><span><b>${sc.total}</b> pts</span></div>`:""}</div>`;
+ if(setH($("panel"),h))$("panel").querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>panelAct(b.dataset.a))}
+function panelAct(a){const g=G;SFX.tap();
+ if(a==="cshow"){if(!HB||!HB.best)return;GLOW=true;const p=HB.best.id.split(":");if(p[0]==="pick"){SEL.i=+p[1]}else if(p[0]==="mix"){SEL.mix=true;SEL.mt=+p[1];SEL.mk=+p[2]}else if(p[0]==="place"){SPOT=p[1];ROT=+p[2]}render();return}
+ if(a==="coff"){g.coach=false;g.coachOff=true;HB=null;save();tip("🎓 Coach is off for the rest of this game");render();return}
+ if(a==="take"&&SEL.i!=null){doAct("pick:"+SEL.i);return}
+ if(a==="w3"){doAct("w3",true);return}
+ if(a==="mix"){SEL={i:null,mix:true,mt:null,mk:null,wipe:false,wm:[0,0,0,0]};render();return}
+ if(a==="wipe"){SEL={i:null,mix:false,mt:null,mk:null,wipe:true,wm:[0,0,0,0]};render();return}
+ if(a==="cancel"){SEL={i:null,mix:false,mt:null,mk:null,wipe:false,wm:[0,0,0,0]};render();return}
+ if(a==="mixgo"){doAct("mix:"+SEL.mt+":"+SEL.mk);return}
+ if(a==="wipego"){doAct("wipe:"+SEL.wm.join(""),true);return}
+ if(a==="rl"){ROT=(ROT+5)%6;render();return}if(a==="rr"){ROT=(ROT+1)%6;render();return}
+ if(a==="placego"&&SPOT){doAct("place:"+SPOT+":"+ROT);return}
+ if(a==="ret"){doAct("ret");return}
+ if(a==="undo"){const u=UNDO.pop();if(u){G=u;SPOT=null;SEL={i:null,mix:false,mt:null,mk:null,wipe:false,wm:[0,0,0,0]};save();render()}return}}
+function doAct(id,draws){const snap=CA.clone(G);const ph0=G.ph;if(!CA.act(G,id)){SFX.bad();tip("That move isn't possible");return}
+ GLOW=false;if(draws||G.ph==="pick"||G.ph==="over")UNDO=[];else if(S.undo)UNDO.push(snap);
+ if(id.startsWith("place:")){LASTPLACE=id.split(":")[1];SFX.place();SPOT=null}else LASTPLACE=null;
+ if(id.startsWith("tok:")){NEWTOK=id.slice(4);SFX.tok()}else NEWTOK=null;
+ if(ph0==="pick"&&G.ph==="place"){SEL={i:null,mix:false,mt:null,mk:null,wipe:false,wm:[0,0,0,0]};ROT=0}
+ if(G.ph==="pick")SEL={i:null,mix:false,mt:null,mk:null,wipe:false,wm:[0,0,0,0]};
+ save();render();if(G.ph==="over")resumeBtn()}
+document.addEventListener("click",e=>{if(!G||G.ph!=="pick")return;const t=e.target.closest("[data-t]"),k=e.target.closest("[data-k]"),p=e.target.closest("[data-pair]");
+ if(SEL.wipe){if(k){const i=+k.dataset.k;SEL.wm[i]=SEL.wm[i]?0:1;render()}return}
+ if(SEL.mix){if(t){SEL.mt=+t.dataset.t;render();return}if(k){SEL.mk=+k.dataset.k;render();return}return}
+ if(p){const i=+p.dataset.pair;SFX.tap();if(SEL.i===i){doAct("pick:"+i);return}SEL.i=i;render()}});
+/* ---------- map ---------- */
+function bounds(keys){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;keys.forEach(k=>{const[q,r]=CA.unkey(k);const[x,y]=px(q,r,R0);x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)});return[x0-R0*1.4,y0-R0*1.4,x1+R0*1.4,y1+R0*1.4]}
+function renderMap(g){const keys=Object.keys(g.map);const open=g.ph==="place"?CA.openSpots(g):[];const[x0,y0,x1,y1]=bounds(keys.concat(open,CA.openSpots(g)));const W=x1-x0,H=y1-y0;
+ const hint=HB&&GLOW&&HB.best?HB.best.id:null;
+ let o=`<svg width="${(W*ZOOM).toFixed(0)}" height="${(H*ZOOM).toFixed(0)}" viewBox="${x0.toFixed(1)} ${y0.toFixed(1)} ${W.toFixed(1)} ${H.toFixed(1)}">${DEFS}`;
+ keys.forEach(k=>{const[q,r]=CA.unkey(k);const[x,y]=px(q,r,R0);const c=g.map[k];o+=tileSVG(c,x,y,R0-.5,`data-cell="${k}" class="cell${k===LASTPLACE&&S.anim?" drop":""}${k===NEWTOK&&S.anim?" newtok":""}"`)});
+ if(g.ph==="token"){const L0=new Set(CA.legal(g));keys.forEach(k=>{if(L0.has("tok:"+k)&&(S.hints||(hint==="tok:"+k))){const[q,r]=CA.unkey(k);const[x,y]=px(q,r,R0);o+=`<polygon class="tglow${hint==="tok:"+k?" hint":""}" points="${hexPts(x,y,R0-3)}"/>`}})}
+ if(g.ph==="place"){open.forEach(k=>{if(k===SPOT)return;const[q,r]=CA.unkey(k);const[x,y]=px(q,r,R0);const hs=hint&&hint.split(":")[1]===k;o+=`<polygon class="spot${hs?" hint":""}" data-spot="${k}" points="${hexPts(x,y,R0-2)}"/>`});
+  if(SPOT){const[q,r]=CA.unkey(SPOT);const[x,y]=px(q,r,R0);const t=Object.assign({},g.pend.tile,{rot:ROT,tok:null});o+=tileSVG(t,x,y,R0-.5,`class="ghost" data-spot="${SPOT}"`)+`<polygon points="${hexPts(x,y,R0)}" fill="none" stroke="#ffe48a" stroke-width="3"/>`}}
+ o+="</svg>";setH($("mapBox"),o)}
+$("mapBox").addEventListener("click",e=>{if(!G)return;const s=e.target.closest("[data-spot]");if(s&&G.ph==="place"){const k=s.dataset.spot;if(SPOT===k){doAct("place:"+SPOT+":"+ROT);return}SPOT=k;SFX.tap();render();return}
+ const c=e.target.closest("[data-cell]");if(c&&G.ph==="token"){const k=c.dataset.cell;if(CA.legal(G).includes("tok:"+k))doAct("tok:"+k)}});
+function fitMap(){const w=$("mapw");if(!G)return;const keys=Object.keys(G.map);const[x0,y0,x1,y1]=bounds(keys.concat(CA.openSpots(G)));const W=x1-x0,H=y1-y0;ZOOM=Math.max(.55,Math.min(2.2,Math.min(w.clientWidth/W,w.clientHeight/H)));render();setTimeout(()=>{w.scrollLeft=(w.scrollWidth-w.clientWidth)/2;w.scrollTop=(w.scrollHeight-w.clientHeight)/2},10)}
+$("zIn").onclick=()=>{ZOOM=Math.min(3,ZOOM*1.25);render()};$("zOut").onclick=()=>{ZOOM=Math.max(.4,ZOOM/1.25);render()};$("zFit").onclick=fitMap;
+function renderLog(g){setH($("log"),(g.log||[]).slice(0,renderLog.all?80:6).map(l=>`<div>${esc(l)}</div>`).join(""))}
+$("logMore").onclick=()=>{renderLog.all=!renderLog.all;$("logMore").textContent=renderLog.all?"Less":"More";render()};
+function fxShow(a,b){if(!a||!b||a.moves===b.moves||!S.anim)return;const q=b.fx||[];if(!q.length)return;const box=$("fxs");box.innerHTML="";q.forEach((t,k)=>setTimeout(()=>{const d=document.createElement("div");d.textContent=t;box.appendChild(d);SFX.cone()},k*350));clearTimeout(fxShow.t);fxShow.t=setTimeout(()=>box.innerHTML="",1500)}
+/* ---------- records ---------- */
+const ACH=[["first","First trail","Finish a game"],["s80","Very Good","80+ points"],["s90","Excellent","90+ points"],["s100","Elite","100+ points"],["s110","Ascended","110+ points"],["none","Missing species","End with none of one animal"],["ten","Crowd","10+ of one animal"],["maj3","Corridors","3 habitats with 7+ tiles"],["maj5","Grand tour","All 5 habitats with 7+ tiles"],["n5","Pine cones","End with 5+ Nature tokens"],["daily3","Daily walker","Play 3 daily challenges"],["clean","On my own","90+ without Coach"]];
+function recordGame(g){const rec=LS.get("ca_rec",{games:0,best:0,sum:0,daily:{},dailyC:{},ach:[],hist:[],done:[]});rec.done=rec.done||[];const id=g.seed+"|"+g.moves;if(rec.done.includes(id))return rec;
+ const f=g.final,coach=g.coach||g.coachOff;rec.done=rec.done.concat([id]).slice(-50);rec.games++;rec.sum+=f.total;const nb=!coach&&f.total>rec.best;if(nb)rec.best=f.total;if(coach&&f.total>(rec.bestC||0))rec.bestC=f.total;
+ rec.hist=[{s:f.total,c:coach?1:0,d:g.daily||"",m:g.mode==="cards"?CA.ANI.map(a=>g.cards[a]).join(""):g.mode}].concat(rec.hist||[]).slice(0,30);
+ if(g.daily&&rec.daily[g.daily]==null){rec.daily[g.daily]=f.total;if(coach)rec.dailyC[g.daily]=1}
+ const got=new Set(rec.ach||[]),before=new Set(got);const add=k=>got.add(k);add("first");if(f.total>=80)add("s80");if(f.total>=90)add("s90");if(f.total>=100)add("s100");if(f.total>=110)add("s110");
+ if(Object.values(f.counts).some(n=>n===0))add("none");if(Object.values(f.counts).some(n=>n>=10))add("ten");const big=Object.values(f.hab).filter(n=>n>=7).length;if(big>=3)add("maj3");if(big>=5)add("maj5");if(f.nature>=5)add("n5");if(Object.keys(rec.daily).length>=3)add("daily3");if(!coach&&f.total>=90)add("clean");
+ rec.ach=[...got];rec.newAch=[...got].filter(k=>!before.has(k));rec.newBest=nb;LS.set("ca_rec",rec);return rec}
+$("mRec").onclick=()=>{const r=LS.get("ca_rec",{games:0,best:0,sum:0,ach:[],daily:{},hist:[]});const ds=Object.keys(r.daily||{}).sort().reverse().slice(0,7);
+ sheet(`<h3>🏆 Records</h3><div class="row"><div class="card grow" style="text-align:center;margin:4px 0"><div class="small muted">Best</div><b style="font-size:26px">${r.best||"—"}</b>${r.best?`<div class="small muted">${esc(CA.title(r.best))}</div>`:""}</div><div class="card grow" style="text-align:center;margin:4px 0"><div class="small muted">Games</div><b style="font-size:26px">${r.games}</b><div class="small muted">avg ${r.games?Math.round(r.sum/r.games):0}</div></div></div>
+ ${r.bestC?`<p class="small muted">Best with 🎓 Coach: ${r.bestC}</p>`:""}<h3>📅 Daily</h3>${ds.length?ds.map(d=>`<div class="row"><span class="grow">${d}</span><b>${r.daily[d]}</b>${r.dailyC&&r.dailyC[d]?" 🎓":""}</div>`).join(""):'<p class="small muted">No daily games yet.</p>'}
+ <h3>Recent</h3><p class="small">${(r.hist||[]).slice(0,10).map(x=>x.s+(x.c?"🎓":"")+(x.d?"📅":"")).join(" · ")||"—"}</p>
+ <h3>Achievements · ${(r.ach||[]).length}/${ACH.length}</h3><div class="ach">${ACH.map(([k,n,d])=>`<div class="${(r.ach||[]).includes(k)?"got":""}"><b>${(r.ach||[]).includes(k)?"🏅":"🔒"} ${n}</b>${d}</div>`).join("")}</div>`)};
+function overHTML(g){const f=g.final,rec=recordGame(g);const coach=g.coach||g.coachOff;
+ let h=`<div class="panel" style="text-align:center"><h3 style="font-size:28px">${f.total} points</h3><p style="font:italic 18px var(--disp);color:var(--gold);margin:4px 0">${esc(CA.title(f.total))}</p>${rec.newBest?"<p>🎉 New best score!</p>":""}${rec.newAch&&rec.newAch.length?`<p>🏅 ${rec.newAch.map(k=>esc((ACH.find(a=>a[0]===k)||[0,k])[1])).join(", ")}</p>`:""}${coach?'<p class="small muted">🎓 Played with Coach</p>':""}</div>`;
+ h+=`<div class="card"><h3>Score pad</h3><table class="scp">${g.mode==="cards"?CA.ANI.map(a=>`<tr><td>${AEMO[a]} ${CA.AN[a]} (${g.cards[a]})</td><td>${f.wl[a]}</td></tr>`).join(""):`<tr><td>Wildlife (${g.mode==="family"?"Family":"Intermediate"})</td><td>${f.wt}</td></tr>`}
+ ${CA.HAB.map(H=>`<tr><td>${CA.HN[H]} · largest area</td><td>${f.hab[H]}${f.hab[H]>=7?" +2":""}</td></tr>`).join("")}<tr><td><span class="cone"></span> Nature tokens</td><td>${f.nature}</td></tr><tr class="tt"><td>Total</td><td>${f.total}</td></tr></table></div>`;
+ if(g.daily)h+=`<button class="btn gold" id="shareD">📲 Share today's score</button>`;
+ return h+`<button class="btn" id="again">🔄 Play again</button><button class="btn sec" id="toMenu">Main menu</button>`}
+function wireOver(){if($("again"))$("again").onclick=()=>{const g=G;startGame({seed:(Math.random()*2**31)|0,mode:g.mode,cardSet:g.mode==="cards"&&CA.ANI.every(a=>g.cards[a]==="A")?"A":undefined})};$("toMenu").onclick=()=>{G=null;resumeBtn();show("menu")};
+ if($("shareD"))$("shareD").onclick=()=>{const f=G.final;const t=`Cascadia daily ${G.daily}: ${f.total} — ${CA.title(f.total)} ${G.coach||G.coachOff?"🎓":""}\n${CA.ANI.map(a=>AEMO[a]+f.wl[a]).join(" ")} 🏞${f.ht+f.maj} 🌲${f.nature}\nhttps://amartin1983.github.io/cascadia/`;if(navigator.share)navigator.share({text:t}).catch(()=>{});else{try{navigator.clipboard.writeText(t);tip("Copied — paste it to your friends")}catch(e){}}}}
+try{if("serviceWorker" in navigator&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register("sw.js")}catch(e){}
+window.__ca={get G(){return G},CA,doAct,panelAct};
+</script>
+<script>/* gn-fullscreen v1: ⤢ button in the game's top bar (or a small corner button) */(function(){if(window.__gnfs)return;window.__gnfs=1;
+var d=document,de=d.documentElement,can=!!(d.fullscreenEnabled||d.webkitFullscreenEnabled),ios=/iPhone|iPod/.test(navigator.userAgent),site=/github\.io$/.test(location.hostname);
+var standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;
+if(standalone||(!can&&!(ios&&site)))return;
+var IN='<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" style="vertical-align:-.12em"><path d="M14 3h7v7M10 21H3v-7M21 3l-7 7M3 21l7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var OUT='<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" style="vertical-align:-.12em"><path d="M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function isFs(){return !!(d.fullscreenElement||d.webkitFullscreenElement)}
+function tipIOS(){var t=d.getElementById("gnfsTip");if(t){t.remove();return}t=d.createElement("div");t.id="gnfsTip";t.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999;max-width:330px;background:#1d1d1f;color:#fff;padding:12px 14px;border-radius:14px;font:600 14px/1.35 system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.4)";
+ t.innerHTML="iPhone doesn't allow full screen in the browser. For no bars: in Safari tap <b>Share</b> → <b>Add to Home Screen</b>, then open Game Night from your home screen.<div style='text-align:right;margin-top:6px;opacity:.7'>tap to close</div>";t.onclick=function(){t.remove()};d.body.appendChild(t)}
+function toggle(){if(!can){tipIOS();return}try{if(isFs()){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{var r=(de.requestFullscreen||de.webkitRequestFullscreen).call(de);if(r&&r.catch)r.catch(function(){})}}catch(e){}}
+function paint(b){var f=isFs();b.innerHTML=f?OUT:IN;b.title=f?"Exit full screen":"Full screen";b.setAttribute("aria-label",b.title)}
+function mk(cls){var b=d.createElement("button");b.type="button";b.className=cls;b.setAttribute("data-gnfs","1");b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();toggle()});paint(b);return b}
+var fl=null;function floatBtn(){if(fl)return fl;fl=mk("gnfs-float");fl.style.cssText="position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:9998;width:40px;height:40px;border-radius:12px;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:19px;display:none;align-items:center;justify-content:center;cursor:pointer;opacity:.75;backdrop-filter:blur(4px)";d.body.appendChild(fl);return fl}
+function vis(e){if(!e||!e.getClientRects().length)return false;var r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.top<140&&r.bottom>0}
+function place(){if(!d.body)return;var c=[].slice.call(d.querySelectorAll('#tMenu,.top .ib,header .ib,.ib[data-act="menu"],.ib[data-act="snd"],.ib[data-act="sound"],.ib[data-act="rules"],.ib[data-act="rules2"],.ib')).filter(function(e){return !e.hasAttribute("data-gnfs")&&vis(e)});
+ var a=c[0],f=floatBtn();
+ if(a){var p=a.parentNode,mine=p.querySelector('[data-gnfs]');if(!mine){var menu=p.querySelector('#tMenu,[data-act="menu"]')||null;var cls=(a.className||"").replace(/\b(on|active|sel)\b/g,"").trim();mine=mk(cls);if(menu&&menu.parentNode===p)p.insertBefore(mine,menu);else p.appendChild(mine)}f.style.display="none"}
+ else f.style.display="flex"}
+function repaint(){[].forEach.call(d.querySelectorAll('[data-gnfs]'),paint)}
+d.addEventListener("fullscreenchange",repaint);d.addEventListener("webkitfullscreenchange",repaint);
+setInterval(place,700);if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",place);else place()})();</script>
+
+</body></html>
