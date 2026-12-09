@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RoboRally</title><meta name="theme-color" content="#14181d">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{--bg:#121519;--panel:#1d2228;--panel2:#262c34;--ink:#eef1f4;--muted:#9aa6b2;--line:#38414c;--yel:#f4c430;--red:#e2412f;--blue:#2f7fd6;--grn:#3fae4a;--disp:"Arial Black","Helvetica Neue",Impact,system-ui,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;color:var(--ink);font:15px/1.38 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);min-height:100vh}
+body{background:radial-gradient(circle at 50% 0,#232a33,#101317 70%) fixed}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;color:inherit}
+h1,h2,h3{font-family:var(--disp);margin:0;letter-spacing:.02em}
+h3{font-size:17px;margin:4px 0 8px}
+.hidden{display:none!important}
+.btn{display:block;width:100%;padding:12px 14px;margin:7px 0;background:var(--yel);color:#1b1400;font-weight:900;box-shadow:0 3px 0 #8a6a08;font-family:var(--disp);font-size:16px;letter-spacing:.03em;text-transform:uppercase}
+.btn.sec{background:var(--panel2);color:var(--ink);box-shadow:0 2px 0 #05070a;border:1px solid var(--line);font-family:inherit;font-size:14.5px;font-weight:700;text-transform:none;letter-spacing:0}
+.btn.red{background:var(--red);color:#fff;box-shadow:0 3px 0 #7a1610}
+.btn.grn{background:var(--grn);color:#fff;box-shadow:0 3px 0 #185a20}
+.btn.sm{display:inline-block;width:auto;padding:7px 11px;margin:3px 3px 3px 0;font-size:13.5px}
+.btn:disabled{opacity:.4}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
+.muted{color:var(--muted)}.small{font-size:12.5px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grow{flex:1}
+.wrapM{max-width:560px;margin:0 auto;padding:12px 12px 40px;padding-top:max(12px,env(safe-area-inset-top))}
+.logo{display:block;margin:14px auto 4px;width:min(92%,420px)}
+.sub{text-align:center;color:var(--muted);margin-bottom:8px}
+label.tg{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}label.tg:last-child{border:0}label.tg span{flex:1}
+.sw{appearance:none;width:44px;height:26px;border-radius:13px;background:#3b444f;position:relative;transition:.2s;flex:none}.sw:checked{background:var(--grn)}.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}.sw:checked::after{left:21px}
+input[type=text]{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:#0f1215;color:var(--ink);font:inherit}
+.seg{display:grid;gap:6px;grid-template-columns:repeat(2,1fr)}.seg button{padding:10px 6px;background:var(--panel2);border:2px solid transparent;font-weight:800;font-size:13.5px}.seg button.on{border-color:var(--yel);background:#3a3216}
+.seg button small{display:block;font-weight:500;color:var(--muted);font-size:11.5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{padding:6px 10px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-weight:700;font-size:13px;cursor:pointer}.chip.on{background:#3a3216;border-color:var(--yel)}
+.courses{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.course{background:var(--panel2);border:2px solid transparent;border-radius:12px;padding:6px;cursor:pointer;font-size:12px}.course.on{border-color:var(--yel)}.course b{display:block;font-size:13.5px}.course svg{width:100%;height:auto;border-radius:6px;display:block;margin-bottom:4px}
+.plr{display:flex;gap:6px;align-items:center;margin:5px 0}.plr .dot{width:26px;height:26px;flex:none}.plr input{flex:1;padding:8px}.plr select{background:#0f1215;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit;font-size:13px}
+/* game */
+#game{height:100vh;height:100dvh;display:flex;flex-direction:column}
+.hud{display:flex;align-items:center;gap:6px;padding:6px 8px;padding-top:max(6px,env(safe-area-inset-top));background:linear-gradient(#262c34,#1a1f25);border-bottom:2px solid #000;flex:none}
+.hud .ib{background:transparent;font-size:19px;padding:3px 6px;flex:none}
+.hud .ph{flex:1;min-width:0;font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud .ph small{display:block;color:var(--muted);font-weight:600;font-size:11.5px}
+.main{flex:1;display:flex;flex-direction:column;min-height:0}
+.bwrap{flex:none;display:flex;justify-content:center;align-items:center;background:#0b0d10;position:relative;overflow:hidden}
+#board{display:block;touch-action:manipulation}
+.mat{flex:1;overflow-y:auto;padding:6px 8px calc(10px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+@media (orientation:landscape) and (min-width:700px){.main{flex-direction:row}.bwrap{flex:1}.mat{flex:none;width:min(430px,42vw);border-left:2px solid #000}}
+.strip{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.strip::-webkit-scrollbar{display:none}
+.rob{flex:none;display:flex;align-items:center;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px 7px 3px 4px;font-size:12px;font-weight:700}
+.rob.on{border-color:var(--yel);box-shadow:0 0 0 1px var(--yel)}.rob .ok{color:var(--grn)}
+.lbl{font:900 10.5px var(--disp);letter-spacing:.12em;color:var(--muted);text-transform:uppercase;margin:6px 0 3px}
+.regs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.reg{position:relative;aspect-ratio:5/6;border-radius:9px;border:2px dashed #4a5563;background:#14181d;display:flex;align-items:center;justify-content:center;color:#4a5563;font:900 20px var(--disp)}
+.reg.full{border:0;background:none}.reg.now{box-shadow:0 0 0 3px var(--yel)}
+.reg .opt{position:absolute;left:2px;right:2px;bottom:-2px;font:800 9.5px system-ui;color:#fff;background:#000a;border-radius:6px;text-align:center;padding:1px 0}
+.hand{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.pc{position:relative;width:100%;aspect-ratio:5/6;border-radius:9px;padding:0;background:none;display:block}
+.pc svg{width:100%;height:100%;display:block}
+.pc.sel{transform:translateY(-5px);filter:drop-shadow(0 0 6px var(--yel))}
+.pc.keep::after{content:"⤒";position:absolute;top:2px;right:4px;font-weight:900;color:var(--yel)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.acts .btn{flex:1;margin:0;min-width:96px}
+.upg{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}.upc{font-size:11.5px;font-weight:700;padding:3px 7px;border-radius:7px;background:#3a3216;border:1px solid #8a6a08;color:#ffe08a}.upc.t{background:#3a1814;border-color:#8a2a1a;color:#ffb3a6}
+.shop{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.ucard{text-align:left;padding:8px;border-radius:10px;background:linear-gradient(#2c2614,#1e1a0e);border:2px solid #8a6a08;font-size:12px;line-height:1.3}
+.ucard.t{background:linear-gradient(#2c1612,#1e0f0c);border-color:#8a2a1a}
+.ucard b{display:block;font-size:13px}.ucard .cost{float:right;background:var(--yel);color:#000;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;font-weight:900;margin:-2px -2px 2px 4px}
+.ucard .ty{font:900 9.5px var(--disp);letter-spacing:.1em;color:var(--muted)}
+.ucard:disabled{opacity:.45}
+.actbar{display:flex;gap:6px;align-items:center}
+.cardrow{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.cardrow .who{font-size:10.5px;text-align:center;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.privacy{position:fixed;inset:0;z-index:60;background:#0b0d10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+.privacy h2{font-size:26px}
+#sheet{position:fixed;inset:0;z-index:70;background:#0009;display:flex;align-items:flex-end;justify-content:center}
+#sheetIn{background:var(--panel);border-top:3px solid var(--yel);border-radius:18px 18px 0 0;width:min(100%,560px);max-height:88vh;overflow:auto;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
+#tip{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 56px);transform:translateX(-50%);z-index:90;background:#000d;border:1px solid var(--yel);color:#fff;padding:9px 14px;border-radius:12px;font-weight:700;font-size:14px;max-width:92vw;text-align:center}
+.bnr{position:fixed;left:0;right:0;top:38%;z-index:80;pointer-events:none;display:flex;justify-content:center}
+.bnr div{font:900 30px var(--disp);color:#fff;text-shadow:0 3px 0 #000,0 0 18px var(--pc,#f4c430);background:#000a;padding:10px 22px;border-radius:14px;animation:bn 1.6s ease forwards;border:2px solid var(--pc,#f4c430)}
+@keyframes bn{0%{transform:scale(.6);opacity:0}15%{transform:scale(1.06);opacity:1}80%{opacity:1}100%{opacity:0;transform:scale(1)}}
+.bigcode{text-align:center;font:900 42px var(--disp);letter-spacing:.3em;margin:6px 0}
+.ach{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.ach div{background:var(--panel2);border-radius:10px;padding:7px;font-size:12px;opacity:.45}.ach div.on{opacity:1;border:1px solid var(--yel)}.ach b{display:block;font-size:13px}
+table.rt{width:100%;border-collapse:collapse;font-size:13px}table.rt td{padding:4px;border-bottom:1px solid var(--line)}
+.over{position:fixed;inset:0;z-index:65;background:#000c;display:flex;align-items:center;justify-content:center;padding:16px}
+.over .card{max-width:460px;width:100%;text-align:center}
+.coachbox{background:#122633;border:1px solid #2c6a8a;border-radius:10px;padding:7px 9px;font-size:12.5px;margin-top:6px}
+/* svg animation */
+.rbt{transition:transform .22s ease-in-out}
+.fast .rbt,.noanim .rbt{transition:none}
+.beam{animation:bm .45s ease-out forwards}@keyframes bm{0%{opacity:1}100%{opacity:0}}
+.pop{animation:pp .7s ease-out forwards}@keyframes pp{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-40px)}}
+.ghost{pointer-events:none}
+</style><style>/* gn-safe v1: keep content below the iPhone status bar when opened from the Home Screen */:root{--gnsat:env(safe-area-inset-top,0px)}html.gnsa body{padding-top:var(--gnsat)!important}html.gnsa .top{top:var(--gnsat)!important}html.gnsa .tip{top:calc(var(--gnsat) + 12px)!important}</style><script>try{if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone)document.documentElement.classList.add("gnsa")}catch(e){}</script>
+
+</head><body>
+<div id="menu"><div class="wrapM">
+ <svg class="logo" viewBox="0 0 420 120" aria-label="RoboRally"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset=".55" stop-color="#f4c430"/><stop offset="1" stop-color="#c58a08"/></linearGradient><pattern id="hz" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="16" fill="#f4c430"/><rect x="8" width="8" height="16" fill="#111"/></pattern></defs>
+  <rect x="8" y="94" width="404" height="12" rx="3" fill="url(#hz)"/>
+  <text x="210" y="80" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-size="70" fill="#111" stroke="#111" stroke-width="10" stroke-linejoin="round" letter-spacing="2">ROBORALLY</text>
+  <text x="210" y="80" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-size="70" fill="url(#lg)" letter-spacing="2">ROBORALLY</text></svg>
+ <div class="sub">Program your robot. Race the factory. Reach every checkpoint first.</div>
+ <button class="btn hidden" id="mResume">↩ Resume your race</button>
+ <button class="btn" id="mNew">▶ New race</button>
+ <button class="btn sec" id="mDaily">📅 Daily course</button>
+ <button class="btn sec" id="mJoin">📡 Join online race</button>
+ <div class="row"><button class="btn sec grow" id="mRec">🏆 Records</button><button class="btn sec grow" id="mRules">📜 Rules</button><button class="btn sec grow" id="mSet">⚙️ Extras</button></div>
+ <p class="small muted" style="text-align:center">Rules of the 2016 Avalon Hill edition. Courses from its course book; robots, boards and cards are our own drawings.</p>
+</div></div>
+
+<div id="setup" class="hidden"><div class="wrapM">
+ <div class="row"><button class="btn sec sm" id="backMenu">← Back</button><h2 class="grow" style="text-align:center">New race</h2><span style="width:60px"></span></div>
+ <div class="lbl">How are you playing?</div>
+ <div class="seg" id="modeSeg"></div>
+ <div class="lbl">Course</div>
+ <div class="courses" id="courseList"></div>
+ <div class="lbl" id="plLbl">Robots</div>
+ <div id="plList"></div>
+ <div class="row" id="plBtns"><button class="btn sec sm" id="plAdd">+ Add robot</button><button class="btn sec sm" id="plRem">− Remove</button></div>
+ <div class="card">
+  <label class="tg"><span>⬆ Upgrades and energy<br><span class="small muted">The full game. Off = the rulebook's lighter game.</span></span><input type="checkbox" class="sw" id="oUp" checked></label>
+  <label class="tg" id="oTimerRow"><span>⏳ 30-second timer<br><span class="small muted">Starts when the first player finishes programming.</span></span><input type="checkbox" class="sw" id="oTimer"></label>
+  <label class="tg"><span>🎓 Coach me<br><span class="small muted">Shows where your program will take you and can suggest one. Other players are told. Can't be turned back on once off.</span></span><input type="checkbox" class="sw" id="oCoach"></label>
+ </div>
+ <button class="btn" id="startGo">Start the race</button>
+</div></div>
+
+<div id="game" class="hidden">
+ <div class="hud"><button class="ib" id="hMenu" aria-label="Menu">☰</button><div class="ph" id="hPh"></div><button class="ib" id="hUndo" aria-label="Undo">↶</button><button class="ib" id="hRules" aria-label="Rules">📜</button><button class="ib" id="hSnd" aria-label="Sound">🔊</button></div>
+ <div class="main">
+  <div class="bwrap" id="bwrap"><svg id="board" xmlns="http://www.w3.org/2000/svg"><g id="bStatic"></g><g id="bDyn"></g><g id="bGhost" class="ghost"></g><g id="bRob"></g><g id="bFx"></g></svg></div>
+  <div class="mat" id="mat"><div id="netBar"></div><div class="strip" id="strip"></div><div id="panel"></div></div>
+ </div>
+</div>
+<div id="privacy" class="privacy hidden"></div>
+<div id="overBox"></div>
+<div id="sheet" class="hidden"><div id="sheetIn"></div></div>
+<div id="tip" class="hidden"></div><div class="bnr" id="bnr"></div>
+<script>const COURSES=[{"id":"DizzyHighway","name":"Dizzy Highway","lvl":"Starter","len":"Short","boards":"Start A + 5B","special":null,"W":13,"H":10,"cells":[{"sb":1},{"sb":1},{"sb":1,"belt":[1,1,[3]]},{},{"belt":[2,2,[0]]},{"belt":[2,2,[0]]},{},{},{},{},{},{},{"en":1},{"sb":1},{"sb":1},{"sb":1},{},{"belt":[2,2,[0,1]]},{"belt":[2,3,[0,1]]},{"belt":[2,3,[1]]},{"belt":[2,3,[1]]},{"belt":[2,3,[1]]},{"belt":[2,3,[1]]},{"belt":[2,3,[1]]},{"belt":[2,3,[1,2]]},{"belt":[2,3,[1]]},{"sb":1},{"sb":1,"w":[0]},{"sb":1},{},{"belt":[2,2,[0]]},{"en":1},{},{},{},{},{},{"belt":[2,0,[1,2]]},{"belt":[2,3,[1]]},{"sb":1},{"sb":1},{"sb":1},{},{"belt":[2,2,[0]]},{},{"w":[0]},{},{"las":[1,1],"w":[3]},{"w":[1]},{},{"belt":[2,0,[2]]},{},{"sb":1},{"sb":1},{"sb":1,"w":[1]},{},{"belt":[2,2,[0]]},{},{"las":[0,1],"w":[2]},{},{"en":1},{},{},{"belt":[2,0,[2]]},{},{"sb":1},{"sb":1},{"sb":1,"w":[1]},{},{"belt":[2,2,[0]]},{},{},{"en":1},{},{"las":[2,1],"w":[0]},{},{"belt":[2,0,[2]]},{},{"sb":1},{"sb":1},{"sb":1},{},{"belt":[2,2,[0]]},{},{"w":[3]},{"las":[3,1],"w":[1]},{},{"w":[2]},{},{"belt":[2,0,[2]]},{},{"sb":1},{"sb":1,"w":[2]},{"sb":1},{"belt":[2,1,[3]]},{"belt":[2,2,[3,0]]},{},{},{},{},{},{"en":1},{"belt":[2,0,[2]]},{},{"sb":1},{"sb":1},{"sb":1},{"belt":[2,1,[3]]},{"belt":[2,1,[3,0]]},{"belt":[2,1,[3]]},{"belt":[2,1,[3]]},{"belt":[2,1,[3]]},{"belt":[2,1,[3]]},{"belt":[2,1,[3]]},{"belt":[2,1,[2,3]]},{"belt":[2,0,[2,3]]},{},{"sb":1},{"sb":1},{"sb":1,"belt":[1,1,[3]]},{"en":1},{},{},{},{},{},{},{"belt":[2,0,[2]]},{"belt":[2,0,[2]]},{}],"cps":[[1,12,3]],"starts":[[1,1],[0,3],[1,4],[1,5],[0,6],[1,8]],"ant":[0,4,1],"rs":[[7,3,2]],"startSide":"left","moving":false},{"id":"LostBearings","name":"Lost Bearings","lvl":"Intermediate","len":"Medium","boards":"Start A + 1A","special":null,"W":13,"H":10,"cells":[{"sb":1},{"sb":1},{"sb":1,"belt":[1,1,[3]]},{},{"belt":[1,2,[0]]},{},{},{},{},{},{},{"belt":[1,0,[2]]},{},{"sb":1},{"sb":1},{"sb":1},{"belt":[1,3,[1]]},{"belt":[1,3,[0]]},{},{"belt":[1,3,[1]]},{"belt":[1,3,[1]]},{"belt":[1,1,[3]]},{"belt":[1,1,[3]]},{},{"belt":[1,0,[1]]},{"belt":[1,3,[1]]},{"sb":1},{"sb":1,"w":[0]},{"sb":1},{},{},{"en":1},{"pit":1},{},{},{"pit":1},{"en":1},{},{},{"sb":1},{"sb":1},{"sb":1},{},{},{"belt":[2,2,[0]]},{"w":[3]},{},{},{"las":[3,1],"w":[1]},{"belt":[2,2,[0]]},{},{},{"sb":1},{"sb":1},{"sb":1,"w":[1]},{},{},{"gear":"l"},{},{"en":1},{"gear":"l"},{},{"gear":"r"},{},{},{"sb":1},{"sb":1},{"sb":1,"w":[1]},{},{},{"gear":"r"},{},{"gear":"r"},{"en":1},{},{"gear":"l"},{},{},{"sb":1},{"sb":1},{"sb":1},{},{},{"belt":[2,0,[2]]},{"las":[1,1],"w":[3]},{},{},{"w":[1]},{"belt":[2,0,[2]]},{},{},{"sb":1},{"sb":1,"w":[2]},{"sb":1},{},{},{"en":1},{"pit":1},{},{},{"pit":1},{"en":1},{},{},{"sb":1},{"sb":1},{"sb":1},{"belt":[1,1,[3]]},{"belt":[1,2,[3]]},{},{},{},{},{},{},{"belt":[1,1,[2]]},{"belt":[1,1,[3]]},{"sb":1},{"sb":1},{"sb":1,"belt":[1,1,[3]]},{},{"belt":[1,2,[0]]},{},{},{},{},{},{},{"belt":[1,0,[2]]},{}],"cps":[[1,11,4],[2,4,5],[3,8,2],[4,8,7]],"starts":[[1,1],[0,3],[1,4],[1,5],[0,6],[1,8]],"ant":[0,4,1],"rs":[[0,0,1]],"startSide":"left","moving":false},{"id":"ExtraCrispy","name":"Extra Crispy","lvl":"Robots. Must. Die.","len":"Short","boards":"Start A + 4A","special":"Reboot token is on the start board.","W":13,"H":10,"cells":[{"sb":1},{"sb":1},{"sb":1,"belt":[1,1,[3]]},{},{"belt":[2,2,[0]]},{},{},{},{"en":1},{"las":[1,1],"w":[3]},{},{"las":[3,1],"w":[1]},{},{"sb":1},{"sb":1},{"sb":1},{},{"belt":[2,2,[0]]},{},{"belt":[1,2,[1]]},{"belt":[1,3,[1]]},{},{},{},{"belt":[2,2,[0]]},{},{"sb":1},{"sb":1,"w":[0]},{"sb":1},{},{"belt":[2,2,[0]]},{"las":[2,1],"w":[0]},{"pit":1},{},{},{"pit":1},{"las":[2,1],"w":[0]},{"belt":[2,2,[0]]},{},{"sb":1},{"sb":1},{"sb":1},{},{"belt":[2,1,[0]]},{"belt":[2,1,[3]]},{"pit":1},{"las":[1,1],"w":[3]},{"las":[3,1],"w":[1]},{"pit":1},{"belt":[2,3,[1]]},{"belt":[2,3,[0]]},{},{"sb":1},{"sb":1},{"sb":1,"w":[1]},{"en":1,"w":[0]},{},{},{"gear":"r"},{},{},{"w":[1]},{},{"en":1},{"w":[0]},{"sb":1},{"sb":1},{"sb":1,"w":[1]},{"w":[2]},{},{},{"w":[3]},{"en":1},{},{"gear":"l"},{},{},{"w":[2]},{"sb":1},{"sb":1},{"sb":1},{},{"belt":[2,1,[2]]},{"belt":[2,1,[3]]},{"pit":1},{"las":[1,1],"w":[3]},{"las":[3,1],"w":[1]},{"pit":1},{"belt":[2,3,[1]]},{"belt":[2,2,[3]]},{},{"sb":1},{"sb":1,"w":[2]},{"sb":1},{},{"belt":[2,0,[2]]},{"las":[0,1],"w":[2]},{"pit":1},{},{},{"pit":1},{"las":[0,1],"w":[2]},{"belt":[2,0,[2]]},{},{"sb":1},{"sb":1},{"sb":1},{},{"belt":[2,0,[2]]},{},{},{},{"belt":[1,1,[3]]},{"belt":[1,0,[3]]},{},{"belt":[2,0,[2]]},{},{"sb":1},{"sb":1},{"sb":1,"belt":[1,1,[3]]},{"en":1},{"las":[1,1],"w":[3]},{},{"las":[3,1],"w":[1]},{},{},{},{},{"belt":[2,0,[2]]},{}],"cps":[[1,10,2],[2,5,7],[3,10,7],[4,5,2]],"starts":[[1,1],[0,3],[1,4],[1,5],[0,6],[1,8]],"ant":[0,4,1],"rs":[[0,0,1]],"startSide":"left","moving":false},{"id":"DeathTrap","name":"Death Trap","lvl":"Advanced","len":"Long","boards":"Start A + 2A","special":"Reboot token is on the start board.","W":13,"H":10,"cells":[{},{},{"belt":[1,3,[1]]},{"belt":[1,3,[1]]},{"belt":[1,3,[2]]},{},{},{},{},{},{"sb":1,"belt":[1,3,[1]]},{"sb":1},{"sb":1},{},{"push":[2,[1,3,5]],"w":[0]},{"w":[2]},{},{"belt":[1,0,[1]]},{"belt":[1,3,[1]]},{},{"pit":1},{"push":[3,[1,3,5]],"w":[1]},{"belt":[1,0,[2]]},{"sb":1},{"sb":1},{"sb":1},{},{"pit":1},{"push":[1,[2,4]],"w":[3]},{"pit":1},{"en":1},{},{"en":1},{"push":[2,[2,4]],"w":[0]},{},{"belt":[1,0,[2]]},{"sb":1},{"sb":1,"w":[0]},{"sb":1},{},{},{"en":1},{},{"push":[0,[2,4]],"w":[2]},{},{},{"pit":1},{"w":[3]},{"belt":[1,0,[2]]},{"sb":1},{"sb":1},{"sb":1},{},{"belt":[1,2,[0]]},{},{"pit":1},{},{},{"push":[2,[1,3,5]],"w":[0]},{},{"belt":[1,1,[2]]},{"belt":[1,0,[3]]},{"sb":1,"w":[3]},{"sb":1},{"sb":1},{"belt":[1,2,[1]]},{"belt":[1,3,[0]]},{},{"push":[0,[1,3,5]],"w":[2]},{"push":[2,[2,4]],"w":[0]},{"w":[2]},{"pit":1},{},{"belt":[1,0,[2]]},{},{"sb":1,"w":[3]},{"sb":1},{"sb":1},{"belt":[1,2,[0]]},{"w":[1]},{"pit":1},{},{"en":1},{},{},{"en":1},{},{},{"sb":1},{"sb":1},{"sb":1},{"belt":[1,2,[0]]},{},{"push":[0,[2,4]],"w":[2]},{"en":1},{},{},{"pit":1},{"push":[3,[2,4]],"w":[1]},{"pit":1},{},{"sb":1},{"sb":1,"w":[2]},{"sb":1},{"belt":[1,2,[0]]},{"push":[1,[1,3,5]],"w":[3]},{"pit":1},{},{"belt":[1,1,[3]]},{"belt":[1,2,[3]]},{"w":[0]},{},{"push":[0,[1,3,5]],"w":[2]},{},{"sb":1},{"sb":1},{"sb":1},{},{},{},{},{},{"belt":[1,1,[0]]},{"belt":[1,1,[3]]},{"belt":[1,1,[3]]},{"belt":[1,1,[3]]},{},{"sb":1,"belt":[1,3,[1]]},{"sb":1},{"sb":1}],"cps":[[1,1,7],[2,4,4],[3,7,8],[4,8,2],[5,0,1]],"starts":[[11,1],[12,3],[11,4],[11,5],[12,6],[11,8]],"ant":[12,5,3],"rs":[[12,9,3]],"startSide":"right","moving":false},{"id":"Twister","name":"Twister","lvl":"Intermediate","len":"Medium","boards":"Start A + 6B","special":"Checkpoints ride the conveyor belts. A robot on a moving checkpoint moves with it.","W":13,"H":10,"cells":[{"sb":1},{"sb":1},{"sb":1,"belt":[1,1,[3]]},{},{},{},{},{"w":[3]},{"las":[3,1],"w":[1]},{},{},{},{},{"sb":1},{"sb":1},{"sb":1},{},{"belt":[2,1,[2]]},{"belt":[2,1,[3]]},{"belt":[2,2,[3]]},{},{},{"belt":[2,1,[2]]},{"belt":[2,1,[3]]},{"belt":[2,2,[3]]},{},{"sb":1},{"sb":1,"w":[0]},{"sb":1},{},{"belt":[2,0,[2]]},{"en":1},{"belt":[2,2,[0]]},{},{},{"belt":[2,0,[2]]},{"en":1},{"belt":[2,2,[0]]},{},{"sb":1},{"sb":1},{"sb":1},{},{"belt":[2,0,[1]]},{"belt":[2,3,[1]]},{"belt":[2,3,[0]]},{},{},{"belt":[2,0,[1]]},{"belt":[2,3,[1]]},{"belt":[2,3,[0]]},{},{"sb":1},{"sb":1},{"sb":1,"w":[1]},{"las":[2,1],"w":[0]},{},{},{},{"en":1,"w":[2]},{"w":[3]},{},{},{},{"w":[0]},{"sb":1},{"sb":1},{"sb":1,"w":[1]},{"w":[2]},{},{},{},{"w":[1]},{"en":1,"w":[0]},{},{},{},{"las":[0,1],"w":[2]},{"sb":1},{"sb":1},{"sb":1},{},{"belt":[2,1,[2]]},{"belt":[2,1,[3]]},{"belt":[2,2,[3]]},{},{},{"belt":[2,1,[2]]},{"belt":[2,1,[3]]},{"belt":[2,2,[3]]},{},{"sb":1},{"sb":1,"w":[2]},{"sb":1},{},{"belt":[2,0,[2]]},{"en":1},{"belt":[2,2,[0]]},{},{},{"belt":[2,0,[2]]},{"en":1},{"belt":[2,2,[0]]},{},{"sb":1},{"sb":1},{"sb":1},{},{"belt":[2,0,[1]]},{"belt":[2,3,[1]]},{"belt":[2,3,[0]]},{},{},{"belt":[2,0,[1]]},{"belt":[2,3,[1]]},{"belt":[2,3,[0]]},{},{"sb":1},{"sb":1},{"sb":1,"belt":[1,1,[3]]},{},{},{},{},{"las":[1,1],"w":[3]},{"w":[1]},{},{},{},{}],"cps":[[1,10,1],[2,6,7],[3,5,3],[4,9,7]],"starts":[[1,1],[0,3],[1,4],[1,5],[0,6],[1,8]],"ant":[0,4,1],"rs":[[0,7,1]],"startSide":"left","moving":true}];
+</script>
+<script>/* RoboRally (2016 Avalon Hill rules) engine. Directions: 0 N, 1 E, 2 S, 3 W (board coords, y down). */
+const RR=(()=>{
+const DX=[0,1,0,-1],DY=[-1,0,1,0],OPP=d=>(d+2)%4;
+const ROBOTS=[
+ {id:'hulk',name:'Hulk x90',col:'#d63a2f',dark:'#7a1610'},
+ {id:'spin',name:'Spin Bot',col:'#2f7fd6',dark:'#123f73'},
+ {id:'zoom',name:'Zoom Bot',col:'#3fae4a',dark:'#185a20'},
+ {id:'smash',name:'Smash Bot',col:'#e8c02a',dark:'#7a5d08'},
+ {id:'hammer',name:'Hammer Bot',col:'#8b55d0',dark:'#40206e'},
+ {id:'twonky',name:'Twonky',col:'#ef8a2a',dark:'#7a3d08'}];
+const PROG=[['m1',5],['m2',3],['m3',1],['tr',3],['tl',3],['ut',1],['bk',1],['pu',1],['ag',2]];
+const CARD={m1:{n:'Move 1',k:'move'},m2:{n:'Move 2',k:'move'},m3:{n:'Move 3',k:'move'},tr:{n:'Turn Right',k:'turn'},tl:{n:'Turn Left',k:'turn'},ut:{n:'U-Turn',k:'turn'},bk:{n:'Back Up',k:'back'},pu:{n:'Power Up',k:'power'},ag:{n:'Again',k:'again'},
+ spam:{n:'SPAM',k:'dmg',t:'Damage. When it comes up, it goes back to the pile and you play the top card of your deck instead.'},
+ worm:{n:'Worm',k:'dmg',t:'Damage. When programmed, you reboot right away.'},
+ virus:{n:'Virus',k:'dmg',t:'Damage. When programmed, every robot within 6 spaces takes a Virus card. Then play the top card of your deck.'},
+ trojan:{n:'Trojan Horse',k:'dmg',t:'Damage. When programmed, take two SPAM cards. Then play the top card of your deck.'},
+ sp_rep:{n:'Repeat Routine',k:'again',sp:1},sp_spd:{n:'Speed Routine',k:'move',sp:1},sp_en:{n:'Energy Routine',k:'power',sp:1},
+ sp_fold:{n:'SPAM Folder',k:'fold',sp:1,t:'Permanently remove one SPAM card from your discard pile.'},
+ sp_sand:{n:'Sandbox Routine',k:'choose',sp:1,t:'Choose Move 1, 2 or 3, Back Up, Turn Left, Turn Right or U-Turn.'},
+ sp_weas:{n:'Weasel Routine',k:'choose',sp:1,t:'Choose Turn Left, Turn Right or U-Turn.'}};
+const DMG0={spam:38,worm:6,virus:18,trojan:12};
+const isDmg=c=>CARD[c]&&CARD[c].k==='dmg';
+/* Upgrades: p = permanent (yellow), t = temporary (red). use: when a temporary one is used. */
+const UPG=[
+ ['admin','Admin Privilege',3,'p','Once each round, your robot gets priority for one register you pick.'],
+ ['bsod','Blue Screen of Death',4,'p','When you shoot or push a robot next to you, give it a Worm instead of a SPAM.'],
+ ['brakes','Brakes',3,'p','You may treat a Move 1 as a Move 0 (tap the card in a register).'],
+ ['corrupt','Corruption Wave',4,'p','SPAM you deal goes on top of the other robot\'s deck instead of its discard pile.'],
+ ['crab','Crab Legs',5,'p','You may program a Move 1 to step left or right instead (tap the card in a register).'],
+ ['deflect','Deflector Shield',2,'p','Pay 1 energy to block robot lasers hitting you this register (used automatically).'],
+ ['cache','Cache Memory',4,'p','After programming, keep up to 3 unused cards on top of your deck instead of discarding them.'],
+ ['defrag','Defrag Gizmo',5,'p','Once each round while programming, remove a damage card from your hand for good and draw a replacement.'],
+ ['dbl','Double-Barrel Laser',2,'p','Your laser deals one extra SPAM.'],
+ ['modular','Modular Chassis',1,'p','When you push a robot, you may swap this card for one of its upgrades (its best one).'],
+ ['firewall','Firewall',3,'p','You take no SPAM when you reboot.'],
+ ['pressor','Pressor Beam',3,'p','A robot you shoot is pushed one space away from you.'],
+ ['hover','Hover Unit',1,'p','Your robot passes over pits. It still falls if it ends a move on one.'],
+ ['rail','Rail Gun',2,'p','Your laser shoots through walls and robots. Every robot in the line takes a SPAM.'],
+ ['scramble','Scrambler',3,'p','A robot you shoot plays the top card of its deck in its next register (not after register 4).'],
+ ['side','Side Arms',3,'p','When you push a robot, you may push it to the left or right instead (picked for you if that drops it in a hazard).'],
+ ['tractor','Tractor Beam',3,'p','A robot you shoot (not next to you) is pulled one space toward you.'],
+ ['needler','Trojan Needler',3,'p','Robots you shoot or push take a Trojan Horse instead of a SPAM.'],
+ ['stick','Memory Stick',3,'p','Draw one extra programming card each round.'],
+ ['howitzer','Mini Howitzer',2,'p','Once each register, pay 1 energy when you shoot: deal 2 extra SPAM and push the robot (used automatically when you have 2+ energy).'],
+ ['ram','Ramming Gear',2,'p','Deal a SPAM to any robot you push.'],
+ ['rear','Rear Laser',2,'p','You also shoot backward.'],
+ ['hack','Hack',1,'t','Run your card in a chosen register a second time.'],
+ ['vmod','Virus Module',2,'t','This round, robots you push take a Virus card.'],
+ ['tele','Teleporter',3,'t','In a chosen register, pay 1 energy: your move ignores walls, pits and robots on the way.'],
+ ['boink','Boink',1,'t','After a chosen register, step to the space in a direction you pick, keeping your facing.'],
+ ['r_en','Energy Routine',3,'t','Adds the Energy Routine card (an extra Power Up) to your deck for good.'],
+ ['msort','Manual Sort',1,'t','Your robot goes first in a chosen register.'],
+ ['r_rep','Repeat Routine',3,'t','Adds the Repeat Routine card (an extra Again) to your deck for good.'],
+ ['mswap','Memory Swap',1,'t','While programming: draw 3 cards, then put 3 cards from your hand on top of your deck.'],
+ ['refresh','Refresh',2,'t','Change the card in a chosen register to a card you pick.'],
+ ['r_fold','SPAM Folder Routine',2,'t','Adds the SPAM Folder card to your deck for good.'],
+ ['r_spd','Speed Routine',3,'t','Adds the Speed Routine card (an extra Move 3) to your deck for good.'],
+ ['recharge','Recharge',0,'t','Gain 3 energy.'],
+ ['recomp','Recompile',1,'t','While programming: discard your hand and draw a new one.'],
+ ['sblock','SPAM Blocker',3,'t','While programming: swap every SPAM in your hand for cards from your deck.'],
+ ['reboot','Reboot',1,'t','In a chosen register, reboot your robot without taking damage.'],
+ ['r_sand','Sandbox Routine',5,'t','Adds the Sandbox Routine card to your deck for good.'],
+ ['zoop','Zoop',1,'t','After a chosen register, turn to face any direction.'],
+ ['r_weas','Weasel Routine',3,'t','Adds the Weasel Routine card to your deck for good.']];
+const UP={};UPG.forEach(([id,n,c,t,x])=>UP[id]={id,n,c,t,x});
+const ROUTINE={r_en:'sp_en',r_rep:'sp_rep',r_fold:'sp_fold',r_spd:'sp_spd',r_sand:'sp_sand',r_weas:'sp_weas'};
+
+/* seeded rng stored in state */
+function rnd(g){g.seed=(g.seed*1103515245+12345)%2147483648;return g.seed/2147483648}
+function shuffle(g,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd(g)*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const C=g=>COURSES.find(c=>c.id===g.course);
+function cell(g,x,y){const c=C(g);if(x<0||y<0||x>=c.W||y>=c.H)return null;return c.cells[y*c.W+x]}
+const onBoard=(g,x,y)=>!!cell(g,x,y);
+function wallBlocks(g,x,y,d){const a=cell(g,x,y),b=cell(g,x+DX[d],y+DY[d]);if(a&&a.w&&a.w.includes(d))return true;if(b&&b.w&&b.w.includes(OPP(d)))return true;return false}
+const isAnt=(g,x,y)=>{const a=C(g).ant;return a&&a[0]===x&&a[1]===y};
+const robotAt=(g,x,y,ex)=>g.robots.find(r=>r!==ex&&!r.out&&r.x===x&&r.y===y);
+
+function newGame(o){
+ const c=COURSES.find(k=>k.id===o.course);
+ const g={v:1,course:o.course,seed:o.seed||((Date.now()%2147483647)|1),round:0,ph:'setup',reg:0,log:[],fx:[],
+  upgrades:o.upgrades!==false,timer:!!o.timer,mode:o.mode||'bots',coach:!!o.coach,daily:o.daily||null,winner:null,
+  dmg:Object.assign({},DMG0),upDeck:[],shop:[],shopBought:false,moves:0,
+  cps:c.cps.map(([n,x,y])=>({n,x,y,hx:x,hy:y})),energy:c.cells.map(k=>k.en?1:0),robots:[]};
+ const starts=shuffle(g,c.starts.slice());
+ o.players.forEach((p,i)=>{const rb=ROBOTS[p.robot!=null?p.robot:i];
+  const st=p.start!=null?c.starts[p.start]:starts[i];
+  const deck=[];PROG.forEach(([k,n])=>{for(let j=0;j<n;j++)deck.push(k)});shuffle(g,deck);
+  g.robots.push({i,name:p.name||rb.name,rid:rb.id,bot:p.bot||0,human:!p.bot,x:st[0],y:st[1],sx:st[0],sy:st[1],dir:c.startSide==='left'?1:3,cp:0,energy:5,
+   deck,disc:[],hand:[],lastSb:true,regs:[null,null,null,null,null],opt:[{},{},{},{},{}],perm:[],temp:[],armed:{},done:false,rb:false,stats:{reboots:0,shots:0,hits:0,pushes:0,dmg:0,energy:0,buys:0}})});
+ g.upDeck=shuffle(g,UPG.map(u=>u[0]));
+ return g}
+function log(g,t){g.log.push({r:g.round,t});if(g.log.length>300)g.log.shift()}
+function fx(g,e){g.fx.push(e)}
+
+/* ---------- priority ---------- */
+function priority(g,regIdx){
+ const a=C(g).ant;const ad=a[2];const base=[[0,-1],[1,0],[0,1],[-1,0]][ad];const bang=Math.atan2(base[1],base[0]);
+ const live=g.robots.filter(r=>!r.out);
+ const key=r=>{const dist=Math.abs(r.x-a[0])+Math.abs(r.y-a[1]);let ang=Math.atan2(r.y-a[1],r.x-a[0])-bang;while(ang<0)ang+=Math.PI*2;while(ang>=Math.PI*2)ang-=Math.PI*2;return dist*100+ang};
+ let list=live.slice().sort((p,q)=>key(p)-key(q));
+ if(regIdx!=null){const first=list.filter(r=>(r.armed.msort===regIdx)||(r.armed.admin===regIdx));list=first.concat(list.filter(r=>!first.includes(r)))}
+ return list}
+
+/* ---------- decks ---------- */
+function drawOne(g,r){if(!r.deck.length){if(!r.disc.length)return null;r.deck=shuffle(g,r.disc);r.disc=[];fx(g,{t:'shuffle',i:r.i})}return r.deck.shift()}
+function giveDmg(g,r,type,n,src){n=n||1;for(let k=0;k<n;k++){let t=type;if(g.dmg[t]<=0){t=['spam','trojan','virus','worm'].find(x=>g.dmg[x]>0);if(!t)return}g.dmg[t]--;
+  if(src&&src.perm.includes('corrupt'))r.deck.unshift(t);else r.disc.push(t);r.stats.dmg++;fx(g,{t:'dmg',i:r.i,k:t})}}
+function dealHands(g){g.robots.forEach(r=>{if(r.out)return;const n=9+(r.perm.includes('stick')?1:0);r.hand=[];while(r.hand.length<n){const c=drawOne(g,r);if(!c)break;r.hand.push(c)}
+ r.regs=[null,null,null,null,null];r.opt=[{},{},{},{},{}];r.done=false;r.armed={};r.defragUsed=false;r.keep=[]})}
+
+/* ---------- movement ---------- */
+function rebootRobot(g,r,why,free){
+ if(r.rbThis)return;r.rbThis=true;r.rb=true;r.stats.reboots++;
+ const c=C(g);const onStart=c.cells[r.y*c.W+r.x]&&c.cells[r.y*c.W+r.x].sb;
+ const lastSb=r.lastSb;
+ if(!free&&!r.perm.includes('firewall'))giveDmg(g,r,'spam',2);
+ // cancel rest of program
+ for(let k=g.reg+1;k<5;k++){if(r.regs[k]){r.disc.push(r.regs[k]);r.regs[k]=null}}
+ r.hand.forEach(h=>r.disc.push(h));r.hand=[];r.cancel=true;
+ let tx,ty,td;
+ if(lastSb){tx=r.sx;ty=r.sy;td=c.startSide==='left'?1:3}else{const t=c.rs[0];tx=t[0];ty=t[1];td=t[2]}
+ fx(g,{t:'fall',i:r.i,x:r.x,y:r.y,why});
+ const occ=robotAt(g,tx,ty,r);if(occ)pushChain(g,occ,td,r,true);
+ r.x=tx;r.y=ty;r.dir=td;r.lastSb=!!(c.cells[ty*c.W+tx]||{}).sb;
+ fx(g,{t:'reboot',i:r.i,x:tx,y:ty,d:td});log(g,`${r.name} rebooted (${why}).`)}
+/* try to move robot r one step in dir d, pushing others. returns true if it moved. */
+function pushChain(g,r,d,by,noDmg){
+ if(wallBlocks(g,r.x,r.y,d))return false;
+ const nx=r.x+DX[d],ny=r.y+DY[d];
+ if(onBoard(g,nx,ny)&&isAnt(g,nx,ny))return false;
+ const o=onBoard(g,nx,ny)?robotAt(g,nx,ny,r):null;
+ if(o){if(!pushChain(g,o,d,r))return false}
+ r.x=nx;r.y=ny;fx(g,{t:'mv',i:r.i,x:nx,y:ny,push:1});
+ if(by&&!noDmg){by.stats.pushes++;pushHit(g,by,r)}
+ const ce=cell(g,nx,ny);if(!ce){rebootRobot(g,r,'pushed off the board');return true}
+ r.lastSb=!!ce.sb;
+ if(ce.pit){rebootRobot(g,r,'pushed into a pit');return true}
+ return true}
+function pushHit(g,by,r){if(by.perm.includes('ram'))giveDmg(g,r,adjType(by,r),1,by);if(by.perm.includes('bsod'))giveDmg(g,r,'worm',1,by);
+ if(by.armed.vmod)giveDmg(g,r,'virus',1,by);
+ if(by.perm.includes('modular')&&r.perm.length){const best=r.perm.slice().sort((a,b)=>UP[b].c-UP[a].c)[0];if(UP[best].c>1){r.perm=r.perm.filter(x=>x!==best);r.perm.push('modular');by.perm=by.perm.filter(x=>x!=='modular');by.perm.push(best);log(g,`${by.name}'s Modular Chassis swapped for ${UP[best].n}.`)}}}
+const adjType=(by,r)=>by.perm.includes('needler')?'trojan':'spam';
+/* robot moves itself one step in dir d. returns false if blocked or rebooted */
+function stepRobot(g,r,d,opt){
+ opt=opt||{};
+ if(!opt.tele&&wallBlocks(g,r.x,r.y,d))return false;
+ const nx=r.x+DX[d],ny=r.y+DY[d];
+ if(onBoard(g,nx,ny)&&isAnt(g,nx,ny))return false;
+ const o=onBoard(g,nx,ny)?robotAt(g,nx,ny,r):null;
+ if(o&&!opt.tele){
+  let pd=d;
+  if(r.perm.includes('side')){for(const s of[(d+1)%4,(d+3)%4]){const tx=o.x+DX[s],ty=o.y+DY[s];const ce=cell(g,tx,ty);if((!ce||ce.pit)&&!wallBlocks(g,o.x,o.y,s)){pd=s;break}}}
+  if(pd!==d){if(!pushChain(g,o,pd,r))return false}else if(!pushChain(g,o,d,r))return false}
+ r.x=nx;r.y=ny;fx(g,{t:'mv',i:r.i,x:nx,y:ny});
+ const ce=cell(g,nx,ny);if(!ce){rebootRobot(g,r,'drove off the board');return false}
+ r.lastSb=!!ce.sb;
+ if(ce.pit&&!(opt.hover&&!opt.last)){rebootRobot(g,r,'fell into a pit');return false}
+ return true}
+function moveN(g,r,n,d,opt){opt=opt||{};
+ if(opt.tele&&r.energy>0){r.energy--;// teleport: jump straight to the end space if allowed
+  let tx=r.x+DX[d]*n,ty=r.y+DY[d]*n;const ce=cell(g,tx,ty);if(ce&&!ce.pit&&!isAnt(g,tx,ty)){const o=robotAt(g,tx,ty,r);if(o){o.x=r.x;o.y=r.y;fx(g,{t:'mv',i:o.i,x:o.x,y:o.y})}r.x=tx;r.y=ty;r.lastSb=!!ce.sb;fx(g,{t:'mv',i:r.i,x:tx,y:ty,tele:1});return}}
+ for(let k=0;k<n;k++){if(r.cancel)return;if(!stepRobot(g,r,d,{hover:r.perm.includes('hover'),last:k===n-1}))return}}
+
+/* ---------- executing a card ---------- */
+function execCard(g,r,c,regIdx,depth){
+ depth=depth||0;if(depth>6||r.cancel)return;const o=r.opt[regIdx]||{};
+ if(isDmg(c)){
+  g.dmg[c]++;// back to the pile
+  if(c==='worm'){log(g,`${r.name} played a Worm.`);rebootRobot(g,r,'Worm');return}
+  if(c==='virus'){g.robots.forEach(q=>{if(q!==r&&!q.out&&Math.abs(q.x-r.x)+Math.abs(q.y-r.y)<=6)giveDmg(g,q,'virus',1)});log(g,`${r.name}'s Virus spread to nearby robots.`)}
+  if(c==='trojan')giveDmg(g,r,'spam',2);
+  const nc=drawOne(g,r);if(!nc)return;fx(g,{t:'replace',i:r.i,c:nc,reg:regIdx});r.lastExec=nc;
+  if(nc==='ag'||nc==='sp_rep'){execAgain(g,r,regIdx,depth+1)}else{execCard(g,r,nc,regIdx,depth+1);if(!isDmg(nc))r.disc.push(nc)}
+  return}
+ r.lastExec=c;
+ const tele=r.armed.tele===regIdx;
+ switch(c){
+  case 'm1':if(o.brake){fx(g,{t:'stay',i:r.i});break}if(o.crab!=null){stepRobot(g,r,(r.dir+(o.crab==='r'?1:3))%4,{});break}moveN(g,r,1,r.dir,{tele});break;
+  case 'm2':moveN(g,r,2,r.dir,{tele});break;
+  case 'm3':case 'sp_spd':moveN(g,r,3,r.dir,{tele});break;
+  case 'bk':moveN(g,r,1,OPP(r.dir),{tele});break;
+  case 'tr':r.dir=(r.dir+1)%4;fx(g,{t:'rot',i:r.i,d:r.dir});break;
+  case 'tl':r.dir=(r.dir+3)%4;fx(g,{t:'rot',i:r.i,d:r.dir});break;
+  case 'ut':r.dir=(r.dir+2)%4;fx(g,{t:'rot',i:r.i,d:r.dir});break;
+  case 'pu':case 'sp_en':r.energy++;r.stats.energy++;fx(g,{t:'energy',i:r.i});break;
+  case 'ag':case 'sp_rep':execAgain(g,r,regIdx,depth+1);return;
+  case 'sp_fold':{const k=r.disc.indexOf('spam');if(k>=0){r.disc.splice(k,1);g.dmg.spam++;fx(g,{t:'fold',i:r.i})}break}
+  case 'sp_sand':case 'sp_weas':{const ch=o.choose||(c==='sp_weas'?'ut':'m1');const sub=Object.assign({},o);delete sub.choose;r.opt[regIdx]=sub;execCard(g,r,ch,regIdx,depth+1);r.opt[regIdx]=o;r.lastExec=ch;break}
+ }}
+function execAgain(g,r,regIdx,depth){
+ if(regIdx===0)return;const prev=r.prevExec;
+ if(prev==null)return;
+ if(isDmg(prev)){const nc=drawOne(g,r);if(!nc)return;fx(g,{t:'replace',i:r.i,c:nc,reg:regIdx});execCard(g,r,nc,regIdx,depth+1);if(!isDmg(nc))r.disc.push(nc);return}
+ execCard(g,r,prev,regIdx,depth+1);r.lastExec=prev}
+
+/* ---------- board elements ---------- */
+function beltStep(g,speed){
+ const c=C(g);
+ const movers=g.robots.filter(r=>{if(r.out||r.cancelBelt)return false;const ce=cell(g,r.x,r.y);return ce&&ce.belt&&(speed===0||ce.belt[0]===speed)});
+ const plan=movers.map(r=>{const b=cell(g,r.x,r.y).belt;const d=b[1];if(wallBlocks(g,r.x,r.y,d))return{r,stay:1};const nx=r.x+DX[d],ny=r.y+DY[d];return{r,d,nx,ny}});
+ // same target conflicts
+ plan.forEach(p=>{if(p.stay)return;if(plan.some(q=>q!==p&&!q.stay&&q.nx===p.nx&&q.ny===p.ny))p.stay=1});
+ // blocked by a robot that isn't leaving
+ let changed=true;while(changed){changed=false;plan.forEach(p=>{if(p.stay)return;const o=robotAt(g,p.nx,p.ny,p.r);if(o){const q=plan.find(z=>z.r===o);if(!q||q.stay){p.stay=1;changed=true}}})}
+ // checkpoints on belts (Twister)
+ const cpMoves=[];if(C(g).moving)g.cps.forEach(cp=>{const ce=cell(g,cp.x,cp.y);if(ce&&ce.belt&&(speed===0||ce.belt[0]===speed)){const d=ce.belt[1];if(!wallBlocks(g,cp.x,cp.y,d))cpMoves.push({cp,d})}});
+ plan.forEach(p=>{if(p.stay)return;const r=p.r;r.x=p.nx;r.y=p.ny;const ce=cell(g,r.x,r.y);fx(g,{t:'mv',i:r.i,x:r.x,y:r.y,belt:1});
+  if(!ce){rebootRobot(g,r,'carried off the board');return}r.lastSb=!!ce.sb;if(ce.pit){rebootRobot(g,r,'carried into a pit');return}
+  if(ce.belt&&ce.belt[1]!==p.d){const turn=(ce.belt[1]-p.d+4)%4;if(turn===1||turn===3){r.dir=(r.dir+turn)%4;fx(g,{t:'rot',i:r.i,d:r.dir})}}});
+ cpMoves.forEach(({cp,d})=>{cp.x+=DX[d];cp.y+=DY[d];const ce=cell(g,cp.x,cp.y);if(!ce||ce.pit){cp.x=cp.hx;cp.y=cp.hy}fx(g,{t:'cp',n:cp.n,x:cp.x,y:cp.y})})}
+function boardPhase(g,k){
+ const live=()=>g.robots.filter(r=>!r.out&&!r.cancelAll);
+ // blue belts move 2 (one step at a time), then green 1
+ fx(g,{t:'phase',p:'blue'});
+ const onBlue=new Set(live().filter(r=>{const ce=cell(g,r.x,r.y);return ce&&ce.belt&&ce.belt[0]===2}).map(r=>r.i));
+ g.robots.forEach(r=>r.cancelBelt=!onBlue.has(r.i));beltStep(g,2);
+ g.robots.forEach(r=>{const ce=cell(g,r.x,r.y);r.cancelBelt=!(onBlue.has(r.i)&&ce&&ce.belt&&ce.belt[0]===2)});beltStep(g,2);
+ g.robots.forEach(r=>r.cancelBelt=false);
+ fx(g,{t:'phase',p:'green'});beltStep(g,1);
+ // push panels
+ fx(g,{t:'phase',p:'push'});
+ live().forEach(r=>{const ce=cell(g,r.x,r.y);if(ce&&ce.push&&ce.push[1].includes(k+1)){fx(g,{t:'pushpanel',x:r.x,y:r.y});pushChain(g,r,ce.push[0],null)}});
+ // gears
+ fx(g,{t:'phase',p:'gear'});
+ live().forEach(r=>{const ce=cell(g,r.x,r.y);if(ce&&ce.gear){r.dir=(r.dir+(ce.gear==='r'?1:3))%4;fx(g,{t:'rot',i:r.i,d:r.dir,gear:1})}});
+ // board lasers
+ fx(g,{t:'phase',p:'laser'});
+ const c=C(g);
+ c.cells.forEach((ce,idx)=>{if(!ce.las)return;let x=idx%c.W,y=Math.floor(idx/c.W);const d=ce.las[0];const sx=x,sy=y;
+  for(let s=0;s<30;s++){const hit=robotAt(g,x,y);if(hit){fx(g,{t:'beam',x0:sx,y0:sy,x1:x,y1:y,n:ce.las[1],board:1});giveDmg(g,hit,'spam',ce.las[1]);log(g,`${hit.name} was hit by a board laser.`);break}
+   if(wallBlocks(g,x,y,d))break;x+=DX[d];y+=DY[d];if(!onBoard(g,x,y)||isAnt(g,x,y))break}});
+ // robot lasers (all fire at once)
+ const shots=[];live().forEach(r=>{if(r.rb)return;const dirs=[r.dir];if(r.perm.includes('rear'))dirs.push(OPP(r.dir));
+  dirs.forEach(d=>{let x=r.x,y=r.y;const hits=[];for(let s=0;s<30;s++){if(!r.perm.includes('rail')&&wallBlocks(g,x,y,d))break;x+=DX[d];y+=DY[d];if(!onBoard(g,x,y))break;if(isAnt(g,x,y)&&!r.perm.includes('rail'))break;const h=robotAt(g,x,y);if(h){hits.push(h);if(!r.perm.includes('rail'))break}}
+   if(hits.length)shots.push({r,d,hits,x1:hits[hits.length-1].x,y1:hits[hits.length-1].y})})});
+ shots.forEach(s=>{const r=s.r;fx(g,{t:'beam',x0:r.x,y0:r.y,x1:s.x1,y1:s.y1,i:r.i});r.stats.shots++;
+  s.hits.forEach(h=>{if(h.perm.includes('deflect')&&h.energy>0&&!h.defl){h.energy--;h.defl=true;fx(g,{t:'shield',i:h.i});log(g,`${h.name}'s Deflector Shield blocked a laser.`);return}
+   if(h.defl)return;
+   r.stats.hits++;const adj=Math.abs(h.x-r.x)+Math.abs(h.y-r.y)===1;
+   let type=r.perm.includes('needler')?'trojan':'spam';if(adj&&r.perm.includes('bsod'))type='worm';
+   giveDmg(g,h,type,1,r);if(r.perm.includes('dbl'))giveDmg(g,h,'spam',1,r);
+   let push=false;
+   if(r.perm.includes('howitzer')&&r.energy>=2&&!r.howUsed){r.energy--;r.howUsed=true;giveDmg(g,h,'spam',2,r);push=true}
+   if(r.perm.includes('scramble')&&g.reg<3)h.scrambled=g.reg+1;
+   if((push||r.perm.includes('pressor'))&&!s.hits.indexOf(h))pushChain(g,h,s.d,null);
+   else if(r.perm.includes('tractor')&&!adj)pushChain(g,h,OPP(s.d),null);
+   log(g,`${r.name} shot ${h.name}.`)})});
+ g.robots.forEach(r=>{r.defl=false;r.howUsed=false});
+ // energy
+ live().forEach(r=>{const idx=r.y*c.W+r.x;const ce=c.cells[idx];if(ce&&ce.en){if(g.energy[idx]){g.energy[idx]=0;r.energy++;r.stats.energy++;fx(g,{t:'energy',i:r.i,x:r.x,y:r.y})}else if(k===4){r.energy++;r.stats.energy++;fx(g,{t:'energy',i:r.i})}}});
+ // checkpoints
+ const last=g.cps.length;
+ live().forEach(r=>{const cp=g.cps.find(q=>q.x===r.x&&q.y===r.y);if(cp&&cp.n===r.cp+1){r.cp++;fx(g,{t:'cpok',i:r.i,n:cp.n});log(g,`${r.name} reached checkpoint ${cp.n}${cp.n===last?(r.name==='You'?' and won!':' and wins!'):''}.`);if(cp.n===last&&g.winner==null){g.winner=r.i}}})}
+
+/* ---------- round flow ---------- */
+function startRound(g){
+ g.round++;g.reg=0;g.fx=[];g.robots.forEach(r=>{r.rb=false;r.rbThis=false;r.cancel=false;r.scrambled=null});
+ if(g.upgrades){if(g.round>1&&!g.shopBought&&g.shop.length){g.shop=[]}g.shopBought=false;const n=g.robots.filter(r=>!r.out).length;while(g.shop.length<n&&g.upDeck.length)g.shop.push(g.upDeck.shift());g.ph='upgrade';g.upOrder=priority(g).map(r=>r.i);g.upTurn=0}
+ else{g.ph='program';dealHands(g)}}
+function buy(g,i,id,discard){const r=g.robots[i];
+ if(id){const u=UP[id];if(!u||r.energy<u.c||!g.shop.includes(id))return false;const list=u.t==='p'?r.perm:r.temp;
+  if(list.length>=3){if(!discard||!list.includes(discard))return false;list.splice(list.indexOf(discard),1)}
+  r.energy-=u.c;g.shop.splice(g.shop.indexOf(id),1);g.shopBought=true;r.stats.buys++;
+  if(ROUTINE[id]){r.disc.push(ROUTINE[id]);log(g,`${r.name} bought ${u.n}: the card goes into its deck.`)}
+  else if(id==='recharge'){r.energy+=3;log(g,`${r.name} bought Recharge (+3 energy).`)}
+  else{list.push(id);log(g,`${r.name} bought ${u.n}.`)}
+  fx(g,{t:'buy',i,id})}
+ g.upTurn++;if(g.upTurn>=g.upOrder.length){g.ph='program';dealHands(g)}return true}
+function curBuyer(g){return g.ph==='upgrade'?g.robots[g.upOrder[g.upTurn]]:null}
+/* temporary upgrade used during programming */
+function useTemp(g,i,id,reg,arg){const r=g.robots[i];if(!r.temp.includes(id))return false;
+ const take=()=>r.temp.splice(r.temp.indexOf(id),1);
+ if(id==='recomp'){r.hand.forEach(h=>r.disc.push(h));const n=r.hand.length;r.hand=[];while(r.hand.length<n){const c=drawOne(g,r);if(!c)break;r.hand.push(c)}}
+ else if(id==='mswap'){for(let k=0;k<3;k++){const c=drawOne(g,r);if(c)r.hand.push(c)}r.mustReturn=3}
+ else if(id==='sblock'){r.hand=r.hand.map(h=>{if(h!=='spam')return h;g.dmg.spam++;let c=drawOne(g,r);let guard=0;while(c==='spam'&&guard++<20){r.disc.push(c);c=drawOne(g,r)}return c||'m1'})}
+ else if(['hack','tele','boink','msort','refresh','reboot','zoop','vmod'].includes(id)){r.armed[id]=reg==null?0:reg;if(arg!=null)r.armed[id+'Arg']=arg;take();return true}
+ else return false;
+ take();return true}
+function returnToDeck(g,i,handIdx){const r=g.robots[i];if(!r.mustReturn)return;const c=r.hand.splice(handIdx,1)[0];r.deck.unshift(c);r.mustReturn--}
+function defrag(g,i,handIdx){const r=g.robots[i];if(!r.perm.includes('defrag')||r.defragUsed)return false;const c=r.hand[handIdx];if(!isDmg(c))return false;r.hand.splice(handIdx,1);g.dmg[c]++;const n=drawOne(g,r);if(n)r.hand.push(n);r.defragUsed=true;return true}
+function canPlace(r,c,k){if(k===0&&(c==='ag'||c==='sp_rep'))return false;return true}
+function place(g,i,handIdx,k){const r=g.robots[i];if(r.done)return false;const c=r.hand[handIdx];if(c==null||!canPlace(r,c,k))return false;
+ if(r.regs[k])r.hand.push(r.regs[k]);r.regs[k]=c;r.hand.splice(handIdx,1);r.opt[k]={};return true}
+function unplace(g,i,k){const r=g.robots[i];if(r.done||!r.regs[k])return;r.hand.push(r.regs[k]);r.regs[k]=null;r.opt[k]={}}
+function finishProgram(g,i,auto){const r=g.robots[i];
+ if(r.regs.some(x=>!x)){// fill randomly from top of deck as the timer rule says
+  r.hand.forEach(h=>r.disc.push(h));r.hand=[];for(let k=0;k<5;k++){if(!r.regs[k]){let c=drawOne(g,r);let guard=0;while(c&&k===0&&(c==='ag'||c==='sp_rep')&&guard++<10){r.disc.push(c);c=drawOne(g,r)}r.regs[k]=c||'m1'}}}
+ const keep=r.perm.includes('cache')?(r.keep||[]).slice(0,3):[];
+ r.hand.forEach((h,j)=>{if(keep.includes(j))r.deck.unshift(h);else r.disc.push(h)});r.hand=[];r.done=true}
+function allProgrammed(g){return g.robots.every(r=>r.out||r.done)}
+function startActivation(g){g.ph='activate';g.reg=0;g.fx=[]}
+/* run one register for everybody: returns fx list */
+function runRegister(g){
+ const k=g.reg;g.fx=[];fx(g,{t:'reg',k});
+ g.robots.forEach(r=>{if(r.scrambled===k&&!r.cancel&&r.regs[k]){const top=drawOne(g,r);if(top){r.disc.push(r.regs[k]);r.regs[k]=top;fx(g,{t:'scramble',i:r.i})}}});
+ // refresh upgrade
+ g.robots.forEach(r=>{if(r.armed.refresh===k&&r.regs[k]){const old=r.regs[k];if(isDmg(old))g.dmg[old]++;else r.disc.push(old);r.regs[k]=r.armed.refreshArg||'m2';r.refreshed=k}});
+ const order=priority(g,k);
+ order.forEach(r=>{if(r.out||r.cancel)return;
+  if(r.armed.reboot===k){rebootRobot(g,r,'Reboot upgrade',true);return}
+  const c=r.regs[k];if(!c)return;fx(g,{t:'act',i:r.i,c,k});
+  r.prevExec=r.lastExec;execCard(g,r,c,k);
+  if(r.armed.hack===k&&!r.cancel){fx(g,{t:'act',i:r.i,c,k,hack:1});execCard(g,r,r.lastExec||c,k)}
+  if(r.armed.boink===k&&!r.cancel){stepRobot(g,r,r.armed.boinkArg||0,{})}
+  if(r.armed.zoop===k&&!r.cancel){r.dir=r.armed.zoopArg||0;fx(g,{t:'rot',i:r.i,d:r.dir})}
+  r.prevExec=r.lastExec});
+ if(g.winner==null)boardPhase(g,k);
+ // cards in register go to discard (damage stays with pile)
+ g.robots.forEach(r=>{const c=r.regs[k];if(c&&!isDmg(c))r.disc.push(c);if(c)r.played=(r.played||[]);});
+ g.moves++;
+ if(g.winner!=null){g.ph='over';return g.fx}
+ g.reg++;
+ if(g.reg>=5){g.robots.forEach(r=>{r.regs=[null,null,null,null,null];r.prevExec=null;r.lastExec=null});startRound(g)}
+ return g.fx}
+
+/* ---------- planning: simulate one robot alone (used by bots and the Coach) ---------- */
+let DIST={};
+function distMap(g,n){const key=g.course+'|'+n+'|'+(C(g).moving?g.cps.map(c=>c.x+','+c.y).join(';'):'');if(DIST[key])return DIST[key];
+ const c=C(g);const cp=g.cps.find(q=>q.n===n);const D=new Array(c.W*c.H).fill(99);if(!cp)return D;
+ const q=[[cp.x,cp.y]];D[cp.y*c.W+cp.x]=0;
+ while(q.length){const [x,y]=q.shift();const dd=D[y*c.W+x];for(let d=0;d<4;d++){const nx=x+DX[d],ny=y+DY[d];const ce=cell(g,nx,ny);if(!ce||ce.pit||isAnt(g,nx,ny))continue;if(wallBlocks(g,x,y,d))continue;const id=ny*c.W+nx;
+   // cost: stepping onto a belt that carries you away costs a bit more
+   const add=1;if(D[id]>dd+add){D[id]=dd+add;q.push([nx,ny])}}}
+ DIST[key]=D;return D}
+function cloneLite(g,i){const r=g.robots[i];const h={course:g.course,seed:7,reg:0,round:g.round,dmg:{spam:99,worm:99,virus:99,trojan:99},cps:g.cps.map(c=>Object.assign({},c)),energy:g.energy.slice(),winner:null,fx:[],log:[],
+ robots:[Object.assign({},r,{i:0,deck:['m1','m1','m2','tr','tl'],disc:[],hand:[],regs:r.regs.slice(),opt:r.opt.map(o=>Object.assign({},o)),perm:r.perm.slice(),temp:[],armed:Object.assign({},r.armed),stats:Object.assign({},r.stats),rb:false,rbThis:false,cancel:false,prevExec:null,lastExec:null})]};
+ h.robots[0].sim=true;return h}
+/* simulate a full program for robot i alone. returns {score, path:[{x,y,dir}], events, reboot, cp} */
+function simProgram(g,i,prog,opts){
+ const h=cloneLite(g,i);const r=h.robots[0];r.regs=prog.slice();if(opts&&opts.opt)r.opt=opts.opt.map(o=>Object.assign({},o||{}));
+ const path=[{x:r.x,y:r.y,dir:r.dir}];let reboot=-1,hits=0,gotE=0,dmgCards=0;const startCp=r.cp;
+ for(let k=0;k<5;k++){h.reg=k;h.fx=[];const c=r.regs[k];
+  if(!r.cancel&&c){r.prevExec=r.lastExec;if(isDmg(c)){dmgCards++;if(c==='worm'){rebootRobot(h,r,'Worm')}else execCard(h,r,'m1',k)}else{execCard(h,r,c,k)}r.prevExec=r.lastExec}
+  if(r.armed.boink===k&&!r.cancel)stepRobot(h,r,r.armed.boinkArg||0,{});if(r.armed.zoop===k&&!r.cancel)r.dir=r.armed.zoopArg||0;
+  if(!r.cancel)boardPhase(h,k);
+  h.fx.forEach(e=>{if(e.t==='dmg')hits++;if(e.t==='energy')gotE++});
+  path.push({x:r.x,y:r.y,dir:r.dir,cp:r.cp,rb:r.cancel});
+  if(r.cancel&&reboot<0){reboot=k;break}
+  if(h.winner!=null)break}
+ const n=Math.min(r.cp+1,g.cps.length);const D=distMap(g,n);const c=C(g);const dist=D[r.y*c.W+r.x];
+ let score=(r.cp-startCp)*100-(r.cp>=g.cps.length?0:Math.min(dist,40))*3;if(reboot>=0)score-=120-reboot*5;score-=hits*4;score+=gotE*2;score-=dmgCards*2;if(h.winner!=null)score+=500;
+ return{score,path,reboot,hits,cp:r.cp,dist}}
+/* best program from the hand; level 0..3 */
+function plan(g,i,level){
+ const r=g.robots[i];const hand=r.hand.slice();const n=hand.length;
+ const fixed=r.regs.map(x=>x);const free=[0,1,2,3,4].filter(k=>!fixed[k]);
+ let best=null,all=[];const used=new Array(n).fill(false);const cur=fixed.slice();const seen=new Set();
+ const evals=[];let count=0;
+ const LIM=[500,1500,4000,9000][Math.max(0,Math.min(3,level))];const ord=[...hand.keys()];for(let a=ord.length-1;a>0;a--){const b=Math.floor(rnd2()*(a+1));[ord[a],ord[b]]=[ord[b],ord[a]]}
+ function rec(fi){if(count>LIM)return;if(fi===free.length){const key=cur.join(',');if(seen.has(key))return;seen.add(key);count++;const res=simProgram(g,i,cur);evals.push({prog:cur.slice(),score:res.score+(rnd2()*(level>=3?0:level===2?6:level===1?25:60))});return}
+  const k=free[fi];const tried=new Set();for(const j of ord){if(used[j])continue;const c=hand[j];if(tried.has(c))continue;if(k===0&&(c==='ag'||c==='sp_rep'))continue;tried.add(c);used[j]=true;cur[k]=c;rec(fi+1);used[j]=false;cur[k]=null}}
+ rec(0);
+ evals.sort((a,b)=>b.score-a.score);best=evals[0];return best?best.prog:null}
+let s2=12345;function rnd2(){s2=(s2*1103515245+12345)%2147483648;return s2/2147483648}
+function botProgram(g,i){const r=g.robots[i];const p=plan(g,i,r.bot);if(p){p.forEach((c,k)=>{if(!r.regs[k]){const j=r.hand.indexOf(c);if(j>=0){r.regs[k]=c;r.hand.splice(j,1)}}})}finishProgram(g,i)}
+function botBuy(g,i){const r=g.robots[i];const pref=['stick','firewall','hover','dbl','rail','deflect','ram','recharge','r_spd','rear','pressor','brakes','r_en','admin','bsod','needler','tractor','corrupt','scramble','howitzer','side','modular','defrag','cache','crab','r_rep'];
+ const afford=g.shop.filter(id=>UP[id].c<=r.energy&&pref.includes(id)&&((UP[id].t==='p'?r.perm:r.temp).length<3));
+ afford.sort((a,b)=>pref.indexOf(a)-pref.indexOf(b));
+ // keep a little energy unless it's very good
+ const id=afford.find(a=>r.energy-UP[a].c>=1||pref.indexOf(a)<4);buy(g,i,id||null)}
+return{ROBOTS,CARD,UP,UPG,PROG,DX,DY,OPP,isDmg,newGame,startRound,buy,curBuyer,useTemp,returnToDeck,defrag,place,unplace,finishProgram,allProgrammed,startActivation,runRegister,priority,simProgram,plan,botProgram,botBuy,cell,C,distMap,dealHands,rnd,shuffle,wallBlocks}})();
+if(typeof module!=='undefined')module.exports=RR;
+</script>
+<script>
+const $=id=>document.getElementById(id);
+function setH(el,h){if(el.__h===h)return false;el.__h=h;el.innerHTML=h;return true}
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const QS=new URLSearchParams(location.search),FAST=QS.has("fast");if(FAST)document.body.classList.add("fast");
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({sound:true,anim:true,speed:1,undo:true},LS.get("rr_set",{}));const saveS=()=>{LS.set("rr_set",S);document.body.classList.toggle("noanim",!S.anim)};saveS();
+let AC=null;function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
+function tone(f,t0,d,type,gn){if(FAST||!S.sound)return;const c=ac();if(!c)return;const o=c.createOscillator(),v=c.createGain();o.type=type||"triangle";o.frequency.value=f;const t=c.currentTime+t0;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(gn||.1,t+.005);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.05)}
+const SFX={tap(){tone(990,0,.04,"sine",.05)},pick(){tone(660,0,.07,"sine",.08);tone(990,.05,.07,"sine",.05)},reveal(){[523,784,1046].forEach((f,i)=>tone(f,i*.06,.18,"triangle",.07))},
+ round(){[392,523,659,784].forEach((f,i)=>tone(f,i*.1,.3,"triangle",.08))},win(){[523,659,784,1046,784,1046].forEach((f,i)=>tone(f,i*.12,.35,"triangle",.08))},turn(){[784,988].forEach((f,i)=>tone(f,i*.12,.3,"sine",.1))},bad(){tone(180,0,.3,"sawtooth",.05)}};
+
+SFX.move=()=>tone(300,0,.07,"square",.025);SFX.rot=()=>tone(520,0,.06,"square",.02);SFX.laser=()=>{tone(1800,0,.18,"sawtooth",.03);tone(900,.02,.2,"sawtooth",.025)};SFX.fall=()=>{[400,300,200,120].forEach((f,i)=>tone(f,i*.07,.12,"square",.04))};
+SFX.cp=()=>{[784,1046,1318].forEach((f,i)=>tone(f,i*.08,.2,"triangle",.08))};SFX.zap=()=>tone(140,0,.18,"sawtooth",.05);SFX.en=()=>{tone(880,0,.08,"sine",.07);tone(1320,.06,.1,"sine",.06)};SFX.clank=()=>tone(110,0,.12,"square",.06);
+const DXY=RR.DX,DYY=RR.DY;
+function show(id){["menu","setup","game"].forEach(s=>$(s).classList.toggle("hidden",s!==id));window.scrollTo(0,0)}
+function tip(t){const e=$("tip");e.innerHTML=t;e.classList.remove("hidden");clearTimeout(tip.t);tip.t=setTimeout(()=>e.classList.add("hidden"),3200)}
+function banner(t,col){if(FAST||!S.anim)return;const d=document.createElement("div");if(col)d.style.setProperty("--pc",col);d.innerHTML=t;$("bnr").appendChild(d);setTimeout(()=>d.remove(),1700)}
+function sheet(h,noClose){$("sheetIn").innerHTML=h+(noClose?"":'<button class="btn sec" data-close="1">Close</button>');$("sheet").classList.remove("hidden");$("sheet").dataset.lock=noClose?1:""}
+const closeSheet=()=>$("sheet").classList.add("hidden");$("sheet").addEventListener("click",e=>{if((e.target.id==="sheet"&&!$("sheet").dataset.lock)||e.target.dataset.close)closeSheet()});
+const wait=ms=>new Promise(r=>setTimeout(r,FAST?0:ms/(S.speed||1)));
+
+/* ---------------- art ---------------- */
+const RCOL=i=>RR.ROBOTS.find(r=>r.id===G.robots[i].rid);
+function robotArt(col,dark,s){s=s||1;return `<g transform="scale(${s})"><rect x="-34" y="-30" width="68" height="64" rx="16" fill="#111" opacity=".35" transform="translate(4,6)"/>
+ <rect x="-38" y="-22" width="14" height="48" rx="5" fill="#2a2f36" stroke="#000" stroke-width="3"/><rect x="24" y="-22" width="14" height="48" rx="5" fill="#2a2f36" stroke="#000" stroke-width="3"/>
+ <path d="M-26 -24 Q-26 -36 0 -40 Q26 -36 26 -24 L26 22 Q26 30 18 30 L-18 30 Q-26 30 -26 22Z" fill="${col}" stroke="#000" stroke-width="4"/>
+ <rect x="-18" y="-30" width="36" height="16" rx="6" fill="#14181d" stroke="#000" stroke-width="2"/><circle cx="-8" cy="-22" r="4.5" fill="#bff6ff"/><circle cx="8" cy="-22" r="4.5" fill="#bff6ff"/>
+ <path d="M0 -50 L10 -38 L-10 -38Z" fill="#fff" stroke="#000" stroke-width="3"/><rect x="-12" y="0" width="24" height="18" rx="4" fill="${dark}" stroke="#000" stroke-width="2"/></g>`}
+function robotDot(i,sz){const rb=RCOL(i);return `<svg width="${sz||22}" height="${sz||22}" viewBox="-50 -55 100 100">${robotArt(rb.col,rb.dark)}</svg>`}
+const CARDICON={
+ m1:'<path d="M50 22 L74 52 L58 52 L58 86 L42 86 L42 52 L26 52Z" fill="#4fb1ff" stroke="#000" stroke-width="3"/>',
+ m2:'<path d="M50 14 L72 40 L58 40 L58 50 L72 50 L50 76 L28 50 L42 50 L42 40 L28 40Z" fill="#4fb1ff" stroke="#000" stroke-width="3"/><rect x="42" y="74" width="16" height="16" fill="#4fb1ff" stroke="#000" stroke-width="3"/>',
+ m3:'<path d="M50 10 L70 32 L28 32Z M50 36 L70 58 L28 58Z M50 62 L70 84 L28 84Z" fill="#4fb1ff" stroke="#000" stroke-width="3"/>',
+ bk:'<path d="M50 88 L74 58 L58 58 L58 24 L42 24 L42 58 L26 58Z" fill="#ff6a5a" stroke="#000" stroke-width="3"/>',
+ tr:'<path d="M30 86 L30 52 Q30 30 56 30 L56 18 L80 40 L56 62 L56 50 Q46 50 46 60 L46 86Z" fill="#ffd23a" stroke="#000" stroke-width="3"/>',
+ tl:'<path d="M70 86 L70 52 Q70 30 44 30 L44 18 L20 40 L44 62 L44 50 Q54 50 54 60 L54 86Z" fill="#ffd23a" stroke="#000" stroke-width="3"/>',
+ ut:'<path d="M30 86 L30 44 Q30 18 52 18 Q74 18 74 44 L74 56 L86 56 L66 80 L46 56 L58 56 L58 44 Q58 34 52 34 Q46 34 46 44 L46 86Z" fill="#ffd23a" stroke="#000" stroke-width="3"/>',
+ pu:'<rect x="30" y="26" width="40" height="58" rx="6" fill="#5fe06a" stroke="#000" stroke-width="3"/><rect x="42" y="18" width="16" height="10" fill="#5fe06a" stroke="#000" stroke-width="3"/><path d="M54 34 L40 58 L50 58 L46 78 L62 50 L52 50Z" fill="#fff" stroke="#000" stroke-width="2"/>',
+ ag:'<path d="M50 16 A32 32 0 1 1 20 58" fill="none" stroke="#c79bff" stroke-width="12"/><path d="M50 16 A32 32 0 1 1 20 58" fill="none" stroke="#000" stroke-width="3" stroke-dasharray="0"/><path d="M6 52 L22 76 L36 50Z" fill="#c79bff" stroke="#000" stroke-width="3"/>',
+ spam:'<text x="50" y="62" text-anchor="middle" font-family="Arial Black,Impact" font-size="26" fill="#9dff5a" stroke="#000" stroke-width="2">SPAM</text>',
+ worm:'<path d="M18 66 Q30 40 42 62 Q54 84 66 56 Q74 38 84 50" fill="none" stroke="#ff8ad0" stroke-width="12" stroke-linecap="round"/><circle cx="84" cy="48" r="4" fill="#000"/>',
+ virus:'<circle cx="50" cy="52" r="20" fill="#7affd0" stroke="#000" stroke-width="3"/>'+[0,45,90,135,180,225,270,315].map(a=>`<line x1="50" y1="52" x2="${50+32*Math.cos(a*Math.PI/180)}" y2="${52+32*Math.sin(a*Math.PI/180)}" stroke="#000" stroke-width="3"/><circle cx="${50+32*Math.cos(a*Math.PI/180)}" cy="${52+32*Math.sin(a*Math.PI/180)}" r="5" fill="#7affd0" stroke="#000" stroke-width="2"/>`).join(''),
+ trojan:'<path d="M30 84 L30 60 L22 60 L30 30 L44 22 L62 22 L70 34 L58 38 L58 60 L72 60 L72 84Z" fill="#ffb05a" stroke="#000" stroke-width="3"/><circle cx="52" cy="30" r="3" fill="#000"/>',
+ fold:'<rect x="22" y="30" width="56" height="44" rx="5" fill="#9dff5a" stroke="#000" stroke-width="3"/><path d="M22 38 L50 58 L78 38" fill="none" stroke="#000" stroke-width="3"/>',
+ choose:'<text x="50" y="66" text-anchor="middle" font-family="Arial Black,Impact" font-size="38" fill="#fff" stroke="#000" stroke-width="2">?</text>'};
+function cardSVG(c,o){o=o||{};const d=RR.CARD[c]||{n:c,k:'move'};const dmg=d.k==='dmg';const sp=d.sp;
+ let icon=CARDICON[c]||(c==='sp_spd'?CARDICON.m3:c==='sp_en'?CARDICON.pu:c==='sp_rep'?CARDICON.ag:c==='sp_fold'?CARDICON.fold:CARDICON.choose);
+ const bg=dmg?['#3c1410','#1d0806']:sp?['#173a2c','#0b1d16']:['#25313f','#121922'];
+ const name=d.n.toUpperCase();const fs=name.length>11?8.5:name.length>8?10:12;
+ const tag=o.opt?(o.opt.brake?'BRAKES: STAY':o.opt.crab?('CRAB '+(o.opt.crab==='l'?'LEFT':'RIGHT')):o.opt.choose?RR.CARD[o.opt.choose].n.toUpperCase():''):'';
+ return `<svg viewBox="0 0 100 120"><defs><linearGradient id="cg${c}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${bg[0]}"/><stop offset="1" stop-color="${bg[1]}"/></linearGradient></defs>
+ <rect x="2" y="2" width="96" height="116" rx="11" fill="url(#cg${c})" stroke="${dmg?'#ff5a3a':sp?'#5fe0a0':'#7b8ca0'}" stroke-width="3"/><rect x="8" y="8" width="84" height="22" rx="5" fill="#0006"/>
+ <text x="50" y="${23+(12-fs)/3}" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-size="${fs}" fill="#fff">${name}</text>
+ <g transform="translate(8,30) scale(.84)">${icon}</g>${tag?`<rect x="6" y="100" width="88" height="15" rx="4" fill="#f4c430"/><text x="50" y="111" text-anchor="middle" font-family="system-ui" font-weight="900" font-size="9" fill="#000">${tag}</text>`:''}</svg>`}
+
+/* ---------------- board ---------------- */
+let ROT=0;// 0 none, 1 = rotate so start board is at the bottom
+function layout(){const c=RR.C(G);const port=(window.innerWidth<700)||(window.innerHeight>window.innerWidth*1.05);
+ ROT=port?(c.startSide==='left'?1:2):0;const W=ROT?c.H:c.W,H=ROT?c.W:c.H;return{W,H,c}}
+function T(x,y){const c=RR.C(G);if(ROT===1)return[y,c.W-1-x];if(ROT===2)return[c.H-1-y,x];return[x,y]}
+const SD=d=>ROT===1?(d+3)%4:ROT===2?(d+1)%4:d;
+const U=100;
+function sizeBoard(){const L=layout();const wrap=$("bwrap");const land=window.innerWidth>=700&&window.innerWidth>window.innerHeight;
+ let availW=land?wrap.clientWidth||window.innerWidth*.58:window.innerWidth,availH=land?(window.innerHeight-50):Math.min(window.innerHeight*.5,window.innerWidth*L.H/L.W);
+ const s=Math.min(availW/L.W,availH/L.H);const b=$("board");b.setAttribute("viewBox",`0 0 ${L.W*U} ${L.H*U}`);b.style.width=Math.floor(L.W*s)+"px";b.style.height=Math.floor(L.H*s)+"px";if(!land)wrap.style.height=Math.floor(L.H*s)+"px";else wrap.style.height=""}
+function staticBoard(){const L=layout(),c=L.c;let s=`<defs>
+ <pattern id="hz" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="14" fill="#f4c430"/><rect x="7" width="7" height="14" fill="#151515"/></pattern>
+ <linearGradient id="fl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8d969f"/><stop offset="1" stop-color="#6f7881"/></linearGradient>
+ <linearGradient id="fls" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7d8790"/><stop offset="1" stop-color="#5d666f"/></linearGradient>
+ <radialGradient id="pit"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#1b1b1b"/></radialGradient></defs>`;
+ const tiles=[],over=[],beams=[];
+ for(let y=0;y<c.H;y++)for(let x=0;x<c.W;x++){const ce=c.cells[y*c.W+x];const [X,Y]=T(x,y);const px=X*U,py=Y*U;
+  tiles.push(`<rect x="${px+1}" y="${py+1}" width="${U-2}" height="${U-2}" rx="4" fill="url(#${ce.sb?'fls':'fl'})"/><rect x="${px+8}" y="${py+8}" width="${U-16}" height="${U-16}" rx="3" fill="none" stroke="#0002" stroke-width="2"/><circle cx="${px+10}" cy="${py+10}" r="2.5" fill="#0003"/><circle cx="${px+U-10}" cy="${py+U-10}" r="2.5" fill="#0003"/>`);
+  if(ce.pit)tiles.push(`<rect x="${px+3}" y="${py+3}" width="${U-6}" height="${U-6}" fill="url(#hz)"/><rect x="${px+12}" y="${py+12}" width="${U-24}" height="${U-24}" rx="4" fill="url(#pit)"/>`);
+  if(ce.belt){const [sp,out,from]=ce.belt;const col=sp===2?'#2f7fd6':'#3fae4a',dk=sp===2?'#174a85':'#1d6a26';const od=SD(out);
+   tiles.push(`<g transform="translate(${px+U/2},${py+U/2}) rotate(${od*90})"><rect x="-44" y="-50" width="88" height="100" fill="${dk}"/><rect x="-38" y="-50" width="76" height="100" fill="${col}"/>${
+    (sp===2?[-28,4]:[-12]).map(yy=>`<path d="M-22 ${yy+16} L0 ${yy} L22 ${yy+16}" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" opacity=".9"/>`).join('')}</g>`);
+   from.forEach(f=>{if(f===RR.OPP(out))return;const fd=SD(RR.OPP(f));// entering side
+    tiles.push(`<g transform="translate(${px+U/2},${py+U/2}) rotate(${SD(f)*90})"><rect x="-38" y="12" width="76" height="38" fill="${col}"/></g>`)})}
+  if(ce.gear){const g=ce.gear;const col=g==='r'?'#3fae4a':'#d63a2f';let teeth='';for(let a=0;a<12;a++){teeth+=`<rect x="-6" y="-42" width="12" height="12" fill="${col}" stroke="#000" stroke-width="2" transform="rotate(${a*30})"/>`}
+   tiles.push(`<g transform="translate(${px+U/2},${py+U/2})">${teeth}<circle r="34" fill="${col}" stroke="#000" stroke-width="3"/><circle r="12" fill="#222"/><path d="${g==='r'?'M-18 -18 A26 26 0 0 1 22 -12':'M18 -18 A26 26 0 0 0 -22 -12'}" fill="none" stroke="#fff" stroke-width="6"/><path d="${g==='r'?'M14 -22 L28 -10 L12 -4Z':'M-14 -22 L-28 -10 L-12 -4Z'}" fill="#fff"/></g>`)}
+  if(ce.push){const [pd,regs]=ce.push;const wd=SD(RR.OPP(pd));// panel sits on the wall side, pushes toward pd
+   over.push(`<g transform="translate(${px+U/2},${py+U/2}) rotate(${wd*90})"><rect x="-42" y="-50" width="84" height="22" rx="3" fill="#f4c430" stroke="#000" stroke-width="2"/>${regs.map((n,j)=>`<text x="${-30+j*20}" y="-34" font-family="Arial Black" font-size="15" fill="#000" text-anchor="middle">${n}</text>`).join('')}<path d="M-14 -26 L0 -12 L14 -26" fill="#f4c430" stroke="#000" stroke-width="2"/></g>`)}
+  if(ce.en)tiles.push(`<g transform="translate(${px+U/2},${py+U/2})"><path d="M0 -36 L31 -18 L31 18 L0 36 L-31 18 L-31 -18Z" fill="#1f8a3a" stroke="#000" stroke-width="3"/><path d="M5 -24 L-12 4 L0 4 L-5 24 L12 -6 L0 -6Z" fill="#c8ff6a" stroke="#000" stroke-width="2"/></g>`);
+  if(ce.las){const [ld,n]=ce.las;const wd=SD(RR.OPP(ld));over.push(`<g transform="translate(${px+U/2},${py+U/2}) rotate(${wd*90})"><rect x="-20" y="-50" width="40" height="18" rx="4" fill="#ddd" stroke="#000" stroke-width="2"/><rect x="-12" y="-36" width="24" height="12" fill="#d63a2f" stroke="#000" stroke-width="2"/></g>`);
+   // static beam path
+   let bx=x,by=y;for(let k=0;k<30;k++){const [BX,BY]=T(bx,by);const hor=(SD(ld)%2===1);beams.push(`<rect x="${BX*U+(hor?0:U/2-3)}" y="${BY*U+(hor?U/2-3:0)}" width="${hor?U:6}" height="${hor?6:U}" fill="#ff2a2a" opacity=".38"/>`);if(RR.wallBlocks(G,bx,by,ld))break;bx+=DXY[ld];by+=DYY[ld];if(!RR.cell(G,bx,by))break;const a=c.ant;if(a[0]===bx&&a[1]===by)break}}
+  if(ce.w)ce.w.forEach(d=>{const wd=SD(d);over.push(`<g transform="translate(${px+U/2},${py+U/2}) rotate(${wd*90})"><rect x="-52" y="-54" width="104" height="12" fill="url(#hz)" stroke="#000" stroke-width="2"/></g>`)})}
+ c.starts.forEach(([x,y],k)=>{const [X,Y]=T(x,y);tiles.push(`<g transform="translate(${X*U+U/2},${Y*U+U/2})"><circle r="30" fill="none" stroke="#f4c430" stroke-width="5" stroke-dasharray="10 6"/><text y="11" text-anchor="middle" font-family="Arial Black" font-size="30" fill="#f4c430">${k+1}</text></g>`)});
+ const a=c.ant;{const [X,Y]=T(a[0],a[1]);over.push(`<g transform="translate(${X*U+U/2},${Y*U+U/2})"><circle r="40" fill="#30363d" stroke="#000" stroke-width="4"/><circle r="26" fill="#d9dde2" stroke="#000" stroke-width="3"/><g transform="rotate(${SD(a[2])*90})"><path d="M0 -4 L-16 -30 A30 30 0 0 1 16 -30Z" fill="#f4c430" stroke="#000" stroke-width="3"/></g><circle r="7" fill="#d63a2f"/></g>`)}
+ c.rs.forEach(([x,y,d])=>{const [X,Y]=T(x,y);over.push(`<g transform="translate(${X*U+U/2},${Y*U+U/2})"><rect x="-32" y="-32" width="64" height="64" rx="8" fill="#2f7fd6" stroke="#000" stroke-width="3" opacity=".92"/><g transform="rotate(${SD(d)*90})"><path d="M0 -24 L16 -4 L6 -4 L6 22 L-6 22 L-6 -4 L-16 -4Z" fill="#fff"/></g><text y="40" text-anchor="middle" font-family="Arial Black" font-size="11" fill="#fff" stroke="#000" stroke-width="3" paint-order="stroke">REBOOT</text></g>`)});
+ // board outline: start board edge
+ return s+tiles.join('')+beams.join('')+over.join('')}
+function dynBoard(){const c=RR.C(G);let s='';
+ c.cells.forEach((ce,idx)=>{if(ce.en&&G.energy[idx]){const [X,Y]=T(idx%c.W,Math.floor(idx/c.W));s+=`<rect x="${X*U+U/2-9}" y="${Y*U+U/2-9}" width="18" height="18" rx="2" fill="#ffd21a" stroke="#000" stroke-width="2.5" transform="rotate(12 ${X*U+U/2} ${Y*U+U/2})"/>`}});
+ G.cps.forEach(cp=>{const [X,Y]=T(cp.x,cp.y);s+=`<g transform="translate(${X*U+U/2},${Y*U+U/2})"><circle r="38" fill="#111" opacity=".3" transform="translate(3,5)"/><circle r="38" fill="#fff" stroke="#000" stroke-width="4"/>${[0,1,2,3,4,5,6,7].map(k=>`<path d="M0 0 L${38*Math.cos(k*Math.PI/4)} ${38*Math.sin(k*Math.PI/4)} A38 38 0 0 1 ${38*Math.cos((k+1)*Math.PI/4)} ${38*Math.sin((k+1)*Math.PI/4)}Z" fill="${k%2?'#111':'#fff'}"/>`).join('')}<circle r="22" fill="#f4c430" stroke="#000" stroke-width="3"/><text y="10" text-anchor="middle" font-family="Arial Black" font-size="28" fill="#000">${cp.n}</text></g>`});
+ return s}
+/* robots: positions kept in DS so animations can replay */
+let DS={};
+function syncDS(){DS={};G.robots.forEach(r=>{DS[r.i]={x:r.x,y:r.y,a:(UI.ang&&UI.ang[r.i]!=null)?UI.ang[r.i]:SD(r.dir)*90,gone:false}});UI.ang={};G.robots.forEach(r=>{UI.ang[r.i]=DS[r.i].a})}
+function setAng(i,d){const want=SD(d)*90;let cur=DS[i].a;let diff=((want-cur)%360+540)%360-180;DS[i].a=cur+diff;UI.ang[i]=DS[i].a}
+function drawRobots(){const parts=G.robots.map(r=>{if(r.out)return '';const p=DS[r.i]||{x:r.x,y:r.y,a:SD(r.dir)*90};const [X,Y]=T(p.x,p.y);const rb=RCOL(r.i);
+  return `<g class="rbt" id="rb${r.i}" style="transform:translate(${X*U+U/2}px,${Y*U+U/2}px) rotate(${p.a}deg)${p.gone?' scale(.2)':''};opacity:${p.gone?0:1}">${robotArt(rb.col,rb.dark,.95)}</g>`});
+ const el=$("bRob");if(!el.__built||el.__n!==G.robots.length){el.innerHTML=parts.join('');el.__built=1;el.__n=G.robots.length;return}
+ G.robots.forEach(r=>{const g=$("rb"+r.i);if(!g)return;const p=DS[r.i];const [X,Y]=T(p.x,p.y);g.style.transform=`translate(${X*U+U/2}px,${Y*U+U/2}px) rotate(${p.a}deg)${p.gone?' scale(.2)':''}`;g.style.opacity=p.gone?0:1})}
+function fxBeam(x0,y0,x1,y1,col){const [A,B]=T(x0,y0),[C2,D]=T(x1,y1);const l=document.createElementNS("http://www.w3.org/2000/svg","line");l.setAttribute("x1",A*U+U/2);l.setAttribute("y1",B*U+U/2);l.setAttribute("x2",C2*U+U/2);l.setAttribute("y2",D*U+U/2);l.setAttribute("stroke",col||"#ff2a2a");l.setAttribute("stroke-width","12");l.setAttribute("stroke-linecap","round");l.setAttribute("class","beam");$("bFx").appendChild(l);setTimeout(()=>l.remove(),500)}
+function fxPop(x,y,txt,col){const [X,Y]=T(x,y);const t=document.createElementNS("http://www.w3.org/2000/svg","text");t.setAttribute("x",X*U+U/2);t.setAttribute("y",Y*U+20);t.setAttribute("text-anchor","middle");t.setAttribute("font-family","Arial Black");t.setAttribute("font-size","30");t.setAttribute("fill",col||"#fff");t.setAttribute("stroke","#000");t.setAttribute("stroke-width","5");t.setAttribute("paint-order","stroke");t.setAttribute("class","pop");t.textContent=txt;$("bFx").appendChild(t);setTimeout(()=>t.remove(),750)}
+function drawGhost(){const el=$("bGhost");el.innerHTML='';if(!UI.ghost)return;const p=UI.ghost.path;let d='';p.forEach((q,k)=>{const [X,Y]=T(q.x,q.y);d+=(k?'L':'M')+(X*U+U/2)+' '+(Y*U+U/2)});
+ let h=`<path d="${d}" fill="none" stroke="#7fe3ff" stroke-width="9" stroke-dasharray="16 10" stroke-linejoin="round" opacity=".9"/>`;
+ p.forEach((q,k)=>{if(!k)return;const [X,Y]=T(q.x,q.y);h+=`<g transform="translate(${X*U+U/2+(k%2?-18:18)},${Y*U+U/2-26})"><circle r="15" fill="${q.rb?'#d63a2f':'#0b3b52'}" stroke="#7fe3ff" stroke-width="3"/><text y="7" text-anchor="middle" font-family="Arial Black" font-size="18" fill="#fff">${q.rb?'✕':k}</text></g>`});
+ const last=p[p.length-1];if(last){const [X,Y]=T(last.x,last.y);h+=`<g transform="translate(${X*U+U/2},${Y*U+U/2}) rotate(${SD(last.dir)*90})" opacity=".55"><path d="M0 -44 L14 -26 L-14 -26Z" fill="#7fe3ff"/></g>`}
+ el.innerHTML=h}
+
+/* ---------------- state ---------------- */
+let G=null,UI={ang:{},sel:null,me:null,ghost:null,playing:false,pause:false,lastReg:-1,coachOff:false,shown:{}},UNDO=[],ROUNDSNAP=null;
+function saveLocal(){if(!G)return;if(!NET.code)LS.set("rr_local",G)}
+function resumeBtn(){const g=LS.get("rr_local",null),l=LS.get("rr_last",null);$("mResume").classList.toggle("hidden",!((g&&g.ph&&g.ph!=="over")||l));$("mResume").textContent=l&&!(g&&g.ph!=="over")?"↩ Rejoin online race "+l.code:"↩ Resume your race"}
+resumeBtn();
+/* who can this device control? */
+function local(i){const r=G.robots[i];if(!r||isBot(r))return false;if(!NET.code)return true;if(NET.mine(i))return true;return NET.host&&NET.free(i)}
+const humansLocal=()=>G.robots.filter(r=>!r.out&&local(r.i));
+
+/* ---------------- setup ---------------- */
+const MODES=[['bots','🤖 Vs robots','You against 1–5 computer robots'],['online','📡 Online','Each player programs on their own phone'],['pass','👥 Pass & play','One device, cards hidden between turns'],['solo','⏱ Solo race','Just you and the factory: fewest rounds wins']];
+let SET=Object.assign({mode:'bots',course:'DizzyHighway',players:null},LS.get("rr_setup",{}));
+const LVL=['Easy','Normal','Hard','Expert'];
+function defPlayers(mode){const nm=LS.get("rr_name","")||"You";if(mode==='solo')return[{name:nm,robot:0}];if(mode==='bots')return[{name:nm,robot:0},{bot:2,robot:1},{bot:2,robot:2},{bot:1,robot:3}];if(mode==='online')return[{name:'',robot:0},{name:'',robot:1},{bot:2,robot:2}];return[{name:'',robot:0},{name:'',robot:1}]}
+function miniCourse(c){let s='';const W=c.W,H=c.H;c.cells.forEach((ce,i)=>{const x=i%W,y=Math.floor(i/W);let f=ce.sb?'#59626b':'#7a838c';if(ce.pit)f='#000';if(ce.belt)f=ce.belt[0]===2?'#2f7fd6':'#3fae4a';if(ce.gear)f=ce.gear==='r'?'#3fae4a':'#d63a2f';if(ce.en)f='#1f8a3a';if(ce.las)f='#d63a2f';s+=`<rect x="${x*10}" y="${y*10}" width="9.4" height="9.4" fill="${f}"/>`});c.cps.forEach(([n,x,y])=>{s+=`<circle cx="${x*10+5}" cy="${y*10+5}" r="5" fill="#f4c430" stroke="#000"/><text x="${x*10+5}" y="${y*10+8}" font-size="7" text-anchor="middle" font-weight="900">${n}</text>`});return `<svg viewBox="0 0 ${W*10} ${H*10}">${s}</svg>`}
+function drawSetup(){if(!SET.players||SET.players.length===0)SET.players=defPlayers(SET.mode);
+ $("modeSeg").innerHTML=MODES.map(([k,l,d])=>`<button data-mode="${k}" class="${SET.mode===k?'on':''}">${l}<small>${d}</small></button>`).join('');
+ $("courseList").innerHTML=COURSES.map(c=>`<div class="course ${SET.course===c.id?'on':''}" data-course="${c.id}">${miniCourse(c)}<b>${c.name}</b>${c.lvl} · ${c.len} · ${c.cps.length} checkpoint${c.cps.length>1?'s':''}${c.special?`<div class="muted">${c.special}</div>`:''}</div>`).join('');
+ const P=SET.players;$("plLbl").textContent=SET.mode==='solo'?'Your robot':SET.mode==='online'?'Robots (phones claim theirs after you start)':'Robots';
+ $("plList").innerHTML=P.map((p,i)=>{const rb=RR.ROBOTS[p.robot];return `<div class="plr"><svg class="dot" viewBox="-50 -55 100 100" data-rob="${i}">${robotArt(rb.col,rb.dark)}</svg>
+  ${p.bot?`<span class="grow"><b>${rb.name}</b> <span class="muted small">computer</span></span>`:`<input type="text" data-nm="${i}" placeholder="${SET.mode==='online'?'Player on a phone':rb.name}" value="${esc(p.name||'')}">`}
+  ${SET.mode==='solo'||(SET.mode==='bots'&&i===0)?'':`<select data-who="${i}">${SET.mode==='bots'?'':'<option value="h" '+(p.bot?'':'selected')+'>Person</option>'}${LVL.map((l,k)=>`<option value="${k}" ${p.bot&&p.bot-0===k&&p.bot!==0||(p.bot===0&&k===0&&p.isBot)?'selected':''}>🤖 ${l}</option>`).join('')}</select>`}</div>`}).join('');
+ P.forEach((p,i)=>{const s=document.querySelector(`[data-who="${i}"]`);if(s&&p.bot!=null&&p.isBot!==false&&(p.bot||p.isBot))s.value=String(p.bot)});
+ $("plBtns").classList.toggle("hidden",SET.mode==='solo');$("oTimerRow").classList.toggle("hidden",!(SET.mode==='pass'||SET.mode==='online'));
+ LS.set("rr_setup",{mode:SET.mode,course:SET.course})}
+$("setup").addEventListener("click",e=>{const m=e.target.closest("[data-mode]");if(m){SET.mode=m.dataset.mode;SET.players=defPlayers(SET.mode);SFX.tap();drawSetup();return}
+ const c=e.target.closest("[data-course]");if(c){SET.course=c.dataset.course;SFX.tap();drawSetup();return}
+ const rb=e.target.closest("[data-rob]");if(rb){const i=+rb.dataset.rob;const used=SET.players.map(p=>p.robot);let k=SET.players[i].robot;for(let t=0;t<6;t++){k=(k+1)%6;if(!used.includes(k))break}SET.players[i].robot=k;drawSetup()}});
+$("setup").addEventListener("change",e=>{const w=e.target.dataset.who;if(w!=null){const p=SET.players[+w];if(e.target.value==='h'){delete p.bot;p.isBot=false}else{p.bot=+e.target.value;p.isBot=true}drawSetup()}});
+$("setup").addEventListener("input",e=>{const n=e.target.dataset.nm;if(n!=null)SET.players[+n].name=e.target.value});
+$("plAdd").onclick=()=>{if(SET.players.length>=6)return;const used=SET.players.map(p=>p.robot);const k=[0,1,2,3,4,5].find(x=>!used.includes(x));SET.players.push(SET.mode==='pass'?{name:'',robot:k}:{bot:2,robot:k,isBot:true});drawSetup()};
+$("plRem").onclick=()=>{if(SET.players.length<=(SET.mode==='bots'?2:SET.mode==='pass'?2:1))return;SET.players.pop();drawSetup()};
+$("mNew").onclick=()=>{SFX.tap();SET.players=null;drawSetup();show("setup")};$("backMenu").onclick=()=>show("menu");
+$("startGo").onclick=()=>{const P=SET.players.map(p=>Object.assign({},p));if(P[0]&&!P[0].bot&&P[0].name)LS.set("rr_name",P[0].name);
+ const g=RR.newGame({course:SET.course,mode:SET.mode,upgrades:$("oUp").checked,timer:$("oTimer").checked&&(SET.mode==='pass'||SET.mode==='online'),coach:$("oCoach").checked,players:P.map(p=>({name:(p.name||'').trim()||(p.bot?null:RR.ROBOTS[p.robot].name),robot:p.robot,bot:p.bot?Math.max(0,Math.min(3,p.bot)):0}))});
+ g.robots.forEach((r,k)=>{if(P[k].bot!=null&&P[k].isBot!==false&&(P[k].bot||P[k].isBot)){r.bot=Math.max(0,P[k].bot);r.isBot=true;r.human=false}else{r.isBot=false;r.human=true;r.bot=0}if(r.isBot)r.name=RR.ROBOTS.find(x=>x.id===r.rid).name});
+ startGame(g,SET.mode==='online')};
+// isBot: engine uses r.bot (level) and !r.human
+function isBot(r){return !!r.isBot}
+
+/* ---------------- daily ---------------- */
+function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function dailySeed(ds){let x=0;for(const c of "rr|"+ds)x=(Math.imul(x,31)+c.charCodeAt(0))>>>0;return x||9}
+function dailyCourse(ds){const s=dailySeed(ds);return COURSES[s%COURSES.length]}
+$("mDaily").onclick=()=>{const ds=today(),c=dailyCourse(ds),rec=REC(),done=(rec.daily||{})[ds];
+ sheet(`<h3>📅 Daily course · ${ds}</h3>${miniCourse(c)}<p>Today: <b>${c.name}</b> (${c.cps.length} checkpoint${c.cps.length>1?'s':''}). Everyone gets the same course, start space and card shuffles. Solo race: reach every checkpoint in as few rounds as you can.</p>
+ ${done?`<p><b>Your best today: ${done.rounds} rounds</b>${done.coach?' 🎓':''}</p>`:''}<label class="tg"><span>🎓 Coach me</span><input type="checkbox" class="sw" id="dCoach"></label><label class="tg"><span>⬆ Upgrades</span><input type="checkbox" class="sw" id="dUp" checked></label><button class="btn" id="dGo">Start today's course</button>`);
+ $("dGo").onclick=()=>{const g=RR.newGame({course:c.id,mode:'solo',daily:ds,seed:dailySeed(ds),upgrades:$("dUp").checked,coach:$("dCoach").checked,players:[{name:LS.get("rr_name","")||"You",robot:0,start:dailySeed(ds)%6}]});g.robots[0].human=true;g.robots[0].isBot=false;closeSheet();startGame(g,false)}};
+$("mResume").onclick=()=>{const g=LS.get("rr_local",null),l=LS.get("rr_last",null);if(g&&g.ph!=="over"){G=g;UNDO=[];UI=freshUI();show("game");boardReady();render();advance()}else if(l)netJoin(l.code)};
+$("mJoin").onclick=()=>{sheet(`<h3>📡 Join online race</h3><p class="small muted">Type the 5-letter code shown on the host device (iPad).</p><input type="text" id="jCode" maxlength="6" style="text-transform:uppercase;font-size:22px;letter-spacing:.3em;text-align:center"><button class="btn" id="jGo">Join</button>`);$("jGo").onclick=()=>{const c=($("jCode").value||"").trim().toUpperCase();if(c.length<4)return;closeSheet();show("game");netJoin(c)}};
+if(QS.get("rr")){setTimeout(()=>{show("game");netJoin(QS.get("rr").toUpperCase())},50)}
+function freshUI(){return{ang:{},sel:null,me:null,ghost:null,playing:false,pause:false,lastReg:-1,coachOff:false,shown:{},keepSel:false}}
+
+/* ---------------- records ---------------- */
+const REC=()=>LS.get("rr_rec",{games:0,wins:0,courses:{},daily:{},ach:{},best:{}});
+const ACH=[['first','First Win','Win a race against computer robots'],['clean','Clean Run','Win without ever rebooting'],['sharp','Sharpshooter','Hit robots with your laser 10 times in one race'],['bull','Bulldozer','Push other robots 5 times in one race'],['power','Power Hungry','Have 12 energy at once'],['loaded','Fully Loaded','Own 3 permanent upgrades'],['crispy','Extra Crispy','Win on Extra Crispy'],['trap','Escape Artist','Finish Death Trap'],['twist','Twister','Win on Twister'],['daily3','Daily Driver','Finish 3 daily courses'],['expert','Robot Overlord','Beat 3 Expert robots in one race'],['quick','Speed Run','Finish a solo race on Lost Bearings in 6 rounds or fewer']];
+let AWQ=null;function award(id){if(AWQ){AWQ.push(id);return}const rec=REC();if(rec.ach[id])return;rec.ach[id]=today();LS.set("rr_rec",rec);const a=ACH.find(x=>x[0]===id);setTimeout(()=>tip("🏆 Achievement: <b>"+a[1]+"</b>"),900)}
+function liveAch(){if(!G)return;G.robots.forEach(r=>{if(!local(r.i)||G.mode==='pass'&&false)return;if(r.energy>=12)award('power');if(r.perm.length>=3)award('loaded');if(r.stats.hits>=10)award('sharp');if(r.stats.pushes>=5)award('bull')})}
+function recordEnd(){if(G.recorded)return;G.recorded=true;AWQ=[];const rec=REC();rec.games++;const w=G.winner!=null?G.robots[G.winner]:null;const c=RR.C(G);
+ const meWon=w&&local(w.i)&&!isBot(w);
+ if(G.mode==='bots'&&meWon){rec.wins++;award('first');if(w.stats.reboots===0)award('clean');if(G.robots.filter(r=>isBot(r)&&r.bot===3).length>=3)award('expert')}
+ if(meWon&&G.course==='ExtraCrispy')award('crispy');if(meWon&&G.course==='Twister')award('twist');if(w&&local(w.i)&&G.course==='DeathTrap')award('trap');
+ const k=G.course;rec.courses[k]=rec.courses[k]||{played:0,won:0};rec.courses[k].played++;if(meWon)rec.courses[k].won++;
+ if(G.mode==='solo'&&w){const b=rec.best[k];if(!b||G.round<b.rounds||(G.round===b.rounds&&b.coach&&!G.coach))rec.best[k]={rounds:G.round,coach:!!G.coach,date:today(),up:G.upgrades};if(k==='LostBearings'&&G.round<=6)award('quick')}
+ if(G.daily&&w){const d=rec.daily[G.daily];if(!d||G.round<d.rounds)rec.daily[G.daily]={rounds:G.round,coach:!!G.coach};if(Object.keys(rec.daily).length>=3)award('daily3')}
+ LS.set("rr_rec",rec);const q=AWQ;AWQ=null;q.forEach(award)}
+$("mRec").onclick=()=>{const rec=REC();sheet(`<h3>🏆 Records</h3><p>Races: <b>${rec.games}</b> · Wins vs robots: <b>${rec.wins}</b></p>
+ <table class="rt">${COURSES.map(c=>{const cc=rec.courses[c.id]||{},b=rec.best[c.id];return `<tr><td><b>${c.name}</b></td><td>${cc.played||0} played · ${cc.won||0} won</td><td>${b?`⏱ ${b.rounds} rds${b.coach?' 🎓':''}`:''}</td></tr>`}).join('')}</table>
+ <div class="lbl">Daily courses</div><div class="small">${Object.entries(rec.daily).slice(-7).reverse().map(([d,v])=>`${d}: ${v.rounds} rounds${v.coach?' 🎓':''}`).join('<br>')||'None yet'}</div>
+ <div class="lbl">Achievements (${Object.keys(rec.ach).length}/${ACH.length})</div><div class="ach">${ACH.map(([id,n,d])=>`<div class="${rec.ach[id]?'on':''}"><b>${rec.ach[id]?'🏆':'🔒'} ${n}</b>${d}</div>`).join('')}</div>
+ <p class="small muted">🎓 = played with the Coach on.</p>`)};
+
+/* ---------------- rules & extras ---------------- */
+function rulesSheet(){sheet(`<h3>📜 How to play</h3><p><b>Goal:</b> be the first robot to reach every checkpoint in order. You touch a checkpoint by ending a register on it.</p>
+<h3>Each round</h3><ol><li><b>Upgrades</b> (if on): in priority order, each robot may buy one upgrade from the shop with energy.</li><li><b>Programming:</b> draw 9 cards from your own deck and put 5 in registers 1–5. The rest are discarded.</li><li><b>Activation:</b> for register 1, robots act in priority order, then the factory acts. Then register 2, and so on.</li></ol>
+<h3>Priority</h3><p>The robot closest to the priority antenna acts first (count rows + columns). Ties: the one the antenna's dish sweeps first, turning clockwise.</p>
+<h3>The factory, in order</h3><ol><li>🔵 Blue belts move you 2 spaces</li><li>🟢 Green belts move you 1</li><li>Push panels push you (only in the registers printed on them)</li><li>Gears turn you 90° (green right, red left)</li><li>Board lasers fire, then robots fire forward (each hit = 1 SPAM)</li><li>⚡ Energy spaces: take the cube; ending register 5 on one gives energy too</li><li>🏁 Checkpoints</li></ol>
+<p>A belt turns you only when it carries you onto a curve. Walls block moving, pushing and lasers. Robots push each other.</p>
+<h3>Your deck</h3><p>20 cards: Move 1 ×5, Move 2 ×3, Move 3, Back Up, Turn Right ×3, Turn Left ×3, U-Turn, Power Up, Again ×2. Damage goes in your discard pile and clogs your hand. When you program a damage card it leaves your deck and you play the top card of your deck instead (Worm: reboot; Virus: robots within 6 spaces get a Virus; Trojan Horse: take 2 SPAM).</p>
+<h3>Rebooting</h3><p>Falling in a pit, off the board or playing a Worm: take 2 SPAM, lose the rest of your program this round, and restart on the reboot token (or your start space if you fell from the start board).</p>
+<h3>This app</h3><p class="small">Tap a card to put it in the next empty register; tap a register to take it back. Tap a card in a register for its options (Brakes, Crab Legs, Sandbox). The 🎓 Coach draws your program's path on the board. Temporary upgrades are used from the ⬆ button while programming; for ones that happen during a register you pick the register then.</p>`)}
+$("mRules").onclick=rulesSheet;$("hRules").onclick=rulesSheet;
+function extrasSheet(){const tg=(k,l,s)=>`<label class="tg"><span>${l}${s?`<br><span class="small muted">${s}</span>`:""}</span><input type="checkbox" class="sw" data-s="${k}" ${S[k]?"checked":""}></label>`;
+ sheet(`<h3>⚙️ Extras</h3>${tg("sound","🔊 Sound effects")}${tg("anim","✨ Animations","Robots glide, lasers flash, register by register")}${tg("undo","↶ Undo","Take back card placements; in games against robots you can also redo the last round")}
+ <div class="lbl">Animation speed</div><div class="chips">${[[1,'Normal'],[2,'Fast'],[4,'Very fast']].map(([v,l])=>`<span class="chip ${S.speed===v?'on':''}" data-spd="${v}">${l}</span>`).join('')}</div>`);
+ $("sheetIn").querySelectorAll("[data-s]").forEach(i=>i.onchange=()=>{S[i.dataset.s]=i.checked;saveS();if(G)render()});
+ $("sheetIn").querySelectorAll("[data-spd]").forEach(c=>c.onclick=()=>{S.speed=+c.dataset.spd;saveS();extrasSheet()})}
+$("mSet").onclick=extrasSheet;
+$("hSnd").onclick=()=>{S.sound=!S.sound;saveS();$("hSnd").textContent=S.sound?"🔊":"🔇"};
+$("hMenu").onclick=()=>{sheet(`<h3>☰ Menu</h3>${NET.code?`<button class="btn sec" id="gmCode">📡 Game code ${NET.code}</button>`:(G&&G.mode!=='solo'&&!G.daily?`<button class="btn sec" id="gmOnline">📡 Let phones join this race</button>`:'')}
+ <button class="btn sec" id="gmLog">📋 Race log</button><button class="btn sec" id="gmEx">⚙️ Extras</button><button class="btn sec" id="gmQuit">🏠 Back to the menu</button>`);
+ if($("gmCode"))$("gmCode").onclick=()=>NET.codeSheet();if($("gmOnline"))$("gmOnline").onclick=async()=>{closeSheet();try{G.mode='online';await netCreate()}catch(e){tip("Couldn't reach the game server")}};
+ $("gmLog").onclick=()=>sheet(`<h3>📋 Race log</h3><div class="small">${G.log.slice(-60).reverse().map(l=>`<div>R${l.r} · ${esc(l.t)}</div>`).join('')||'Nothing yet'}</div>`);
+ $("gmEx").onclick=extrasSheet;$("gmQuit").onclick=()=>{closeSheet();UI.playing=false;if(NET.code&&!NET.host)NET.stop();saveLocal();resumeBtn();show("menu")}};
+
+/* ---------------- game ---------------- */
+function boardReady(){sizeBoard();$("bStatic").innerHTML=staticBoard();$("bRob").__built=0;syncDS();$("bDyn").innerHTML=dynBoard();drawRobots()}
+window.addEventListener("resize",()=>{if(!G||$("game").classList.contains("hidden"))return;clearTimeout(window.__rz);window.__rz=setTimeout(()=>{const was=ROT;boardReady();drawGhost()},150)});
+function startGame(g,online){G=g;UNDO=[];ROUNDSNAP=null;UI=freshUI();NET.stop();show("game");RR.startRound(G);boardReady();render();
+ if(G.coach)tip("🎓 Coach is on for this race"+(G.robots.filter(r=>!isBot(r)).length>1?" — everyone has been told.":"."));
+ if(online){netCreate().catch(()=>tip("Couldn't reach the game server. Playing on this device."))}
+ advance();saveLocal()}
+function phaseText(){const g=G;if(g.ph==='over')return `🏁 ${g.robots[g.winner].name==='You'?'You win!':esc(g.robots[g.winner].name)+' wins!'}<small>${RR.C(g).name} · round ${g.round}</small>`;
+ const c=RR.C(g);const sub=`${c.name} · round ${g.round}`;
+ if(g.ph==='upgrade'){const b=RR.curBuyer(g);return `⬆ Upgrade shop<small>${sub} · ${b.name==='You'?'your':esc(b.name)+"'s"} turn to buy</small>`}
+ if(g.ph==='program'){const left=g.robots.filter(r=>!r.done&&!r.out).length;return `🃏 Programming<small>${sub} · ${left} still programming${g.deadline?` · ⏳ ${Math.max(0,Math.ceil((g.deadline-Date.now())/1000))}s`:''}</small>`}
+ return `⚙️ Register ${Math.min(5,g.reg+1)} of 5<small>${sub}</small>`}
+function render(){if(!G)return;$("hPh").innerHTML=phaseText();$("hSnd").textContent=S.sound?"🔊":"🔇";
+ $("hUndo").classList.toggle("hidden",!S.undo||!(UNDO.length||ROUNDSNAP)||!!NET.code);
+ if(!UI.playing){$("bDyn").innerHTML=dynBoard();syncDS();drawRobots()}
+ renderStrip();renderPanel();drawNetBar();drawGhost();renderOver();liveAch()}
+function renderStrip(){const g=G;const last=g.cps.length;
+ setH($("strip"),RR.priority(g).map((r,k)=>`<div class="rob ${UI.me===r.i?'on':''}">${robotDot(r.i,22)}<span>${esc(r.name)}${G.coach&&!isBot(r)?' 🎓':''}${NET.code&&NET.claims[r.i]?' 📱':''}</span><span title="checkpoints">🏁${r.cp}/${last}</span>${g.upgrades?`<span title="energy">⚡${r.energy}</span>`:''}${g.ph==='program'&&r.done?'<span class="ok">✓</span>':''}${r.rb?'<span title="rebooted this round">🔁</span>':''}</div>`).join(''))}
+function drawNetBar(){if(!$("netBar"))return;if(!NET.code){setH($("netBar"),"");return}const now=Date.now();const n=Object.values(NET.here||{}).filter(t=>now-t<75000).length;
+ if(setH($("netBar"),`<div class="row small" style="background:#10283a;border:1px solid #2c5a8a;border-radius:10px;padding:5px 8px;margin-bottom:6px"><span class="grow">📡 ${NET.host?'Hosting':'Joined'} · code <b style="letter-spacing:.15em">${NET.code}</b> · ${n} device${n===1?"":"s"}</span><button class="btn sm sec" id="nbCode" style="margin:0">Code</button></div>`))$("nbCode").onclick=()=>NET.codeSheet()}
+
+/* the robot this device should be programming / buying for right now */
+function pickMe(){const g=G;if(g.ph==='upgrade'){const b=RR.curBuyer(g);return b&&local(b.i)?b.i:null}
+ if(g.ph==='program'){const list=humansLocal().filter(r=>!r.done);if(!list.length)return null;if(UI.me!=null&&list.some(r=>r.i===UI.me))return UI.me;return list[0].i}
+ const mine=humansLocal();return mine.length===1?mine[0].i:(UI.me!=null?UI.me:null)}
+function needPrivacy(){return G.mode==='pass'&&humansLocal().length>1&&G.ph==='program'}
+function renderPanel(){const g=G;const me=pickMe();
+ if(g.ph==='program'&&me!=null&&UI.me!==me){UI.me=me;UI.sel=null;UI.ghost=null;if(needPrivacy()){showPrivacy(me);return}}
+ UI.me=me;
+ let h='';
+ if(g.ph==='upgrade')h=upgradePanel();
+ else if(g.ph==='program')h=me!=null?programPanel(me):waitPanel();
+ else if(g.ph==='activate')h=activationPanel();
+ else h=`<button class="btn" id="pAgain">Race again</button>`;
+ $("panel").innerHTML=h;wirePanel()}
+function showPrivacy(i){const r=G.robots[i];const p=$("privacy");p.innerHTML=`${robotDot(i,90)}<h2>Pass to ${esc(r.name)}</h2><p class="muted">Only ${esc(r.name)} should look at the next screen.</p><button class="btn" id="pvGo" style="max-width:320px">I'm ${esc(r.name)} — show my cards</button>`;p.classList.remove("hidden");$("pvGo").onclick=()=>{p.classList.add("hidden");$("panel").innerHTML=programPanel(i);wirePanel();drawGhost()}}
+function waitPanel(){const g=G;const left=g.robots.filter(r=>!r.done&&!r.out);return `<div class="card" style="text-align:center"><b>Waiting for ${left.map(r=>esc(r.name)).join(', ')||'the robots'}…</b><div class="small muted">${NET.code&&!NET.host?'The host device runs the race once everyone is done.':''}</div></div>`}
+function upgradePanel(){const g=G;const b=RR.curBuyer(g);const mine=b&&local(b.i);
+ const cards=g.shop.map(id=>{const u=RR.UP[id];const can=mine&&b.energy>=u.c;return `<button class="ucard ${u.t==='t'?'t':''}" data-buy="${id}" ${can?'':'disabled'}><span class="cost">${u.c}</span><span class="ty">${u.t==='p'?'PERMANENT':'TEMPORARY'}</span><b>${u.n}</b>${u.x}</button>`}).join('');
+ return `<div class="lbl">Upgrade shop · ${mine&&humansLocal().length===1?'your':esc(b.name)+"'s"} turn (⚡${b.energy})</div><div class="shop">${cards||'<div class="muted small">The shop is empty.</div>'}</div>
+ ${mine?`<button class="btn sec" id="pPass">Pass (buy nothing)</button>${myUpgrades(b)}`:`<div class="card small muted" style="text-align:center">${isBot(b)?'🤖 thinking…':'Waiting for '+esc(b.name)+'…'}</div>`}`}
+function myUpgrades(r){if(!r.perm.length&&!r.temp.length)return '';return `<div class="lbl">${esc(r.name)}'s upgrades</div><div class="upg">${r.perm.map(id=>`<span class="upc" data-uinfo="${id}">${RR.UP[id].n}</span>`).join('')}${r.temp.map(id=>`<span class="upc t" data-uinfo="${id}">${RR.UP[id].n}</span>`).join('')}</div>`}
+function programPanel(i){const g=G;const r=g.robots[i];
+ const regs=r.regs.map((c,k)=>c?`<button class="pc" data-reg="${k}">${cardSVG(c,{opt:r.opt[k]})}${r.armed&&Object.keys(r.armed).some(a=>r.armed[a]===k&&!a.endsWith('Arg')&&a!=='admin'||a==='admin'&&r.armed.admin===k)?'<span class="opt">⬆ '+Object.keys(r.armed).filter(a=>r.armed[a]===k&&!a.endsWith('Arg')).map(a=>RR.UP[a]?RR.UP[a].n:a).join(', ')+'</span>':''}</button>`:`<div class="reg" data-reg="${k}">${k+1}</div>`).join('');
+ const hand=r.hand.map((c,j)=>`<button class="pc ${UI.sel===j?'sel':''} ${r.keep&&r.keep.includes(j)?'keep':''}" data-hand="${j}">${cardSVG(c)}</button>`).join('');
+ const full=r.regs.every(Boolean);
+ const coach=g.coach&&!UI.coachOff;
+ let cb='';if(coach){const res=UI.ghost;cb=`<div class="coachbox">🎓 ${res?coachText(res):'Place cards to see where they take you.'}<div class="row" style="margin-top:5px"><button class="btn sm sec" id="cSug" style="margin:0">💡 Suggest a program</button><button class="btn sm sec" id="cOff" style="margin:0">Turn Coach off</button></div></div>`}
+ const mustRet=r.mustReturn?`<div class="card small" style="border-color:var(--yel)">Memory Swap: tap ${r.mustReturn} card${r.mustReturn>1?'s':''} in your hand to put on top of your deck.</div>`:'';
+ const cache=r.perm.includes('cache')&&full?`<div class="small muted">Cache Memory: tap up to 3 unused cards to keep them on top of your deck.</div>`:'';
+ return `<div class="row" style="margin-top:4px;flex-wrap:nowrap">${robotDot(i,28)}<div class="grow" style="min-width:0;line-height:1.2"><b>${esc(r.name)}</b><div class="small muted">🏁 next ${r.cp<g.cps.length?r.cp+1:'—'} · ⚡${r.energy} · deck ${r.deck.length} · discard ${r.disc.length}</div></div><button class="btn ${full?'grn':''}" id="pDone" style="width:auto;margin:0;padding:10px 16px" ${full&&!r.mustReturn?'':'disabled'}>✓ Done</button></div>
+ ${mustRet}<div class="lbl">Registers</div><div class="regs">${regs}</div>
+ <div class="lbl">Hand${r.perm.includes('defrag')&&!r.defragUsed&&r.hand.some(RR.isDmg)?' · Defrag Gizmo: hold a damage card to remove it':''}</div><div class="hand">${hand}</div>${cache}${cb}
+ <div class="acts">${g.upgrades&&(r.temp.length||r.perm.includes('admin'))?`<button class="btn sec" id="pUp">⬆ Use upgrade</button>`:''}<button class="btn sec" id="pClear">Clear registers</button></div>
+ ${myUpgrades(r)}`}
+function coachText(res){const p=res.path;let t=[];if(res.reboot>=0)t.push(`<b style="color:#ff8a7a">⚠ You reboot in register ${res.reboot+1}.</b>`);
+ if(res.cp>G.robots[UI.me].cp)t.push(`<b style="color:#9dff9a">🏁 Reaches checkpoint ${res.cp}!</b>`);
+ if(res.hits)t.push(`⚡ ${res.hits} laser hit${res.hits>1?'s':''} on the way.`);
+ if(res.reboot<0&&res.cp<G.cps.length)t.push(`Ends ${res.dist} step${res.dist===1?'':'s'} from checkpoint ${Math.min(res.cp+1,G.cps.length)}.`);
+ t.push('<span class="muted">The path ignores the other robots.</span>');return t.join(' ')}
+function activationPanel(){const g=G;const k=Math.min(4,UI.showReg!=null?UI.showReg:g.reg);
+ const order=RR.priority(g);
+ return `<div class="lbl">Register ${k+1} · in priority order</div><div class="cardrow">${order.map(r=>{const c=UI.revealed&&UI.revealed[r.i];return `<div><div class="who">${robotDot(r.i,14)} ${esc(r.name)}</div><div style="${UI.acting===r.i?'filter:drop-shadow(0 0 6px #f4c430)':''}">${c?cardSVG(c):`<svg viewBox="0 0 100 120"><rect x="2" y="2" width="96" height="116" rx="11" fill="#14181d" stroke="#38414c" stroke-width="3"/></svg>`}</div></div>`}).join('')}</div>
+ <div class="small muted" style="margin-top:6px" id="actMsg">${UI.msg||''}</div>
+ <div class="acts">${NET.code&&!NET.host?'':`<button class="btn sec" id="aPause">${UI.pause?'▶ Play':'⏸ Pause'}</button><button class="btn sec" id="aSpd">Speed ${S.speed}×</button>`}</div>`}
+function wirePanel(){const P=$("panel");
+ P.querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>buyUI(b.dataset.buy));
+ if($("pPass"))$("pPass").onclick=()=>doBuy(null);
+ P.querySelectorAll("[data-uinfo]").forEach(b=>b.onclick=()=>{const u=RR.UP[b.dataset.uinfo];sheet(`<h3>${u.n}</h3><p class="small muted">${u.t==='p'?'Permanent':'Temporary'} · costs ${u.c}</p><p>${u.x}</p>`)});
+ P.querySelectorAll("[data-hand]").forEach(b=>{let t=null;b.onpointerdown=()=>{t=setTimeout(()=>{t=null;handHold(+b.dataset.hand)},550)};b.onpointerup=b.onpointerleave=()=>{if(t)clearTimeout(t)};b.onclick=()=>{if(b.__held){b.__held=0;return}handTap(+b.dataset.hand)}});
+ P.querySelectorAll("[data-reg]").forEach(b=>b.onclick=()=>regTap(+b.dataset.reg));
+ if($("pDone"))$("pDone").onclick=doneUI;if($("pClear"))$("pClear").onclick=()=>{const r=G.robots[UI.me];pushUndo();for(let k=0;k<5;k++)RR.unplace(G,UI.me,k);afterEdit()};
+ if($("pUp"))$("pUp").onclick=()=>tempSheet(UI.me);
+ if($("cSug"))$("cSug").onclick=()=>{const r=G.robots[UI.me];pushUndo();for(let k=0;k<5;k++)RR.unplace(G,UI.me,k);const p=RR.plan(G,UI.me,3);if(p)p.forEach((c,k)=>{const j=r.hand.indexOf(c);if(j>=0)RR.place(G,UI.me,j,k)});afterEdit();tip("💡 Here's a strong program. Change anything you like.")};
+ if($("cOff"))$("cOff").onclick=()=>{if(!confirm("Turn the Coach off for the rest of this race? It can't be turned back on."))return;G.coach=false;UI.ghost=null;render()};
+ if($("aPause"))$("aPause").onclick=()=>{UI.pause=!UI.pause;renderPanel()};if($("aSpd"))$("aSpd").onclick=()=>{S.speed=S.speed>=4?1:S.speed*2;saveS();renderPanel()};
+ if($("pAgain"))$("pAgain").onclick=()=>{$("overBox").innerHTML="";show("setup");drawSetup()}}
+function pushUndo(){if(!S.undo||NET.code&&!NET.host)return;UNDO.push(JSON.stringify(G.robots[UI.me]));if(UNDO.length>40)UNDO.shift()}
+$("hUndo").onclick=()=>{if(G.ph==='program'&&UNDO.length&&UI.me!=null){G.robots[UI.me]=JSON.parse(UNDO.pop());afterEdit();return}
+ if(ROUNDSNAP&&G.mode!=='online'&&!UI.playing&&G.ph!=='over'){if(!confirm("Undo the whole last round and program it again?"))return;G=JSON.parse(ROUNDSNAP);ROUNDSNAP=null;PROGSNAP_ROUND=G.round;PROGSNAP=JSON.stringify(G);UNDO=[];UI=freshUI();boardReady();render();advance()}};
+function handTap(j){const r=G.robots[UI.me];if(!r||r.done)return;SFX.tap();
+ if(r.mustReturn){pushUndo();RR.returnToDeck(G,UI.me,j);afterEdit();return}
+ if(r.regs.every(Boolean)&&r.perm.includes('cache')){r.keep=r.keep||[];if(r.keep.includes(j))r.keep=r.keep.filter(x=>x!==j);else if(r.keep.length<3)r.keep.push(j);renderPanel();return}
+ const k=r.regs.findIndex(x=>!x);if(k<0)return;const c=r.hand[j];
+ if(k===0&&(c==='ag'||c==='sp_rep')){const k2=r.regs.findIndex((x,q)=>!x&&q>0);if(k2<0){tip("Again can't go in register 1");return}pushUndo();RR.place(G,UI.me,j,k2)}else{pushUndo();RR.place(G,UI.me,j,k)}
+ r.keep=[];afterEdit()}
+function handHold(j){const r=G.robots[UI.me];if(!r)return;const b=$("panel").querySelector(`[data-hand="${j}"]`);if(b)b.__held=1;
+ if(r.perm.includes('defrag')&&!r.defragUsed&&RR.isDmg(r.hand[j])){if(confirm("Defrag Gizmo: remove this "+RR.CARD[r.hand[j]].n+" for good and draw a new card?")){pushUndo();RR.defrag(G,UI.me,j);afterEdit()}return}
+ const c=RR.CARD[r.hand[j]];sheet(`<h3>${c.n}</h3>${cardSVG(r.hand[j]).replace('<svg','<svg style="width:120px;display:block;margin:0 auto"')}<p>${c.t||''}</p>`)}
+function regTap(k){const r=G.robots[UI.me];if(!r||r.done)return;const c=r.regs[k];if(!c)return;
+ const opts=[];if(c==='m1'&&r.perm.includes('brakes'))opts.push(['brake',1,'🛑 Brakes: stay put']);if(c==='m1'&&r.perm.includes('crab')){opts.push(['crab','l','🦀 Step left']);opts.push(['crab','r','🦀 Step right'])}
+ if(c==='sp_sand')['m1','m2','m3','bk','tl','tr','ut'].forEach(x=>opts.push(['choose',x,RR.CARD[x].n]));if(c==='sp_weas')['tl','tr','ut'].forEach(x=>opts.push(['choose',x,RR.CARD[x].n]));
+ if(!opts.length){pushUndo();RR.unplace(G,UI.me,k);afterEdit();return}
+ sheet(`<h3>Register ${k+1}: ${RR.CARD[c].n}</h3><div class="chips">${opts.map(([a,v,l],n)=>`<span class="chip ${r.opt[k][a]===v?'on':''}" data-o="${n}">${l}</span>`).join('')}<span class="chip" data-o="none">Normal</span></div><button class="btn red" id="oBack">Take the card back</button>`);
+ $("sheetIn").querySelectorAll("[data-o]").forEach(ch=>ch.onclick=()=>{const n=ch.dataset.o;r.opt[k]={};if(n!=='none'){const [a,v]=opts[+n];r.opt[k][a]=v}closeSheet();afterEdit()});
+ $("oBack").onclick=()=>{closeSheet();pushUndo();RR.unplace(G,UI.me,k);afterEdit()}}
+function afterEdit(){const r=G.robots[UI.me];if(G.coach&&!UI.coachOff){const prog=r.regs.slice();const any=prog.some(Boolean);UI.ghost=any?RR.simProgram(G,UI.me,prog.map(x=>x),{opt:r.opt}):null}else UI.ghost=null;
+ renderPanel();drawGhost();$("hUndo").classList.toggle("hidden",!S.undo||!UNDO.length||!!NET.code)}
+/* temporary upgrades while programming */
+function tempSheet(i){const r=G.robots[i];const now=['recomp','mswap','sblock'];const atReg=['hack','tele','boink','msort','refresh','reboot','zoop'];
+ const items=r.temp.map(id=>{const u=RR.UP[id];return `<div class="card" style="margin:6px 0"><b>${u.n}</b><div class="small muted">${u.x}</div>${now.includes(id)?`<button class="btn sm" data-use="${id}">Use now</button>`:id==='vmod'?`<button class="btn sm" data-use="vmod">Use this round</button>`:atReg.includes(id)?`<div class="chips" style="margin-top:6px">${[0,1,2,3,4].map(k=>`<span class="chip" data-use="${id}" data-k="${k}">Register ${k+1}</span>`).join('')}</div>`:''}</div>`}).join('');
+ const admin=r.perm.includes('admin')?`<div class="card" style="margin:6px 0"><b>Admin Privilege</b><div class="small muted">Pick the register where your robot goes first this round.</div><div class="chips" style="margin-top:6px">${[0,1,2,3,4].map(k=>`<span class="chip ${r.armed.admin===k?'on':''}" data-admin="${k}">Register ${k+1}</span>`).join('')}</div></div>`:'';
+ sheet(`<h3>⬆ Use an upgrade</h3>${admin}${items}`);
+ $("sheetIn").querySelectorAll("[data-admin]").forEach(c=>c.onclick=()=>{r.armed.admin=+c.dataset.admin;closeSheet();sendArm(i);afterEdit()});
+ $("sheetIn").querySelectorAll("[data-use]").forEach(b=>b.onclick=()=>{const id=b.dataset.use,k=b.dataset.k!=null?+b.dataset.k:null;
+  const go=arg=>{closeSheet();if(NET.code&&!NET.host){NET.send({t:'use',i,id,k,arg});tip("Sent to the host");return}pushUndo();RR.useTemp(G,i,id,k,arg);SFX.pick();afterEdit()};
+  if(id==='boink'||id==='zoop'){const dirs=[0,1,2,3];sheet(`<h3>${RR.UP[id].n}: which way?</h3><p class="small muted">Directions as you see the board.</p><div class="chips">${dirs.map(sd=>`<span class="chip" data-sd="${sd}">${['⬆ Up','➡ Right','⬇ Down','⬅ Left'][sd]}</span>`).join('')}</div>`);$("sheetIn").querySelectorAll("[data-sd]").forEach(c=>c.onclick=()=>{const sd=+c.dataset.sd;const d=[0,1,2,3].find(x=>SD(x)===sd);go(d)});return}
+  if(id==='refresh'){sheet(`<h3>Refresh: change register ${k+1} to…</h3><div class="chips">${['m1','m2','m3','bk','tl','tr','ut','ag'].map(x=>`<span class="chip" data-rf="${x}">${RR.CARD[x].n}</span>`).join('')}</div>`);$("sheetIn").querySelectorAll("[data-rf]").forEach(c=>c.onclick=()=>go(c.dataset.rf));return}
+  go(null)})}
+function sendArm(i){if(NET.code&&!NET.host)NET.send({t:'arm',i,admin:G.robots[i].armed.admin})}
+function doneUI(){const i=UI.me;const r=G.robots[i];if(!r.regs.every(Boolean))return;SFX.pick();
+ if(NET.code&&!NET.host){NET.send({t:'prog',i,regs:r.regs,opt:r.opt,keep:r.keep||[],armed:r.armed});r.done=true;UI.ghost=null;render();return}
+ RR.finishProgram(G,i);if(G.timer&&!G.deadline&&G.robots.filter(q=>!isBot(q)).length>1){G.deadline=Date.now()+30000}
+ UNDO=[];UI.ghost=null;UI.me=null;render();NET.push();advance()}
+function buyUI(id){const b=RR.curBuyer(G);const u=RR.UP[id];const list=u.t==='p'?b.perm:b.temp;
+ if(list.length>=3&&!['r_en','r_rep','r_fold','r_spd','r_sand','r_weas','recharge'].includes(id)){sheet(`<h3>Your ${u.t==='p'?'permanent':'temporary'} slots are full</h3><p>Discard one to buy ${u.n}:</p><div class="chips">${list.map(x=>`<span class="chip" data-dc="${x}">${RR.UP[x].n}</span>`).join('')}</div>`);$("sheetIn").querySelectorAll("[data-dc]").forEach(c=>c.onclick=()=>{closeSheet();doBuy(id,c.dataset.dc)});return}
+ sheet(`<h3>Buy ${u.n} for ${u.c} energy?</h3><p>${u.x}</p><button class="btn" id="bYes">Buy it</button>`);$("bYes").onclick=()=>{closeSheet();doBuy(id)}}
+function doBuy(id,dc){const b=RR.curBuyer(G);if(NET.code&&!NET.host){NET.send({t:'buy',i:b.i,id,dc});tip("Sent to the host");return}
+ if(id)SFX.pick();RR.buy(G,b.i,id,dc);render();NET.push();advance()}
+/* host applies messages from phones */
+function hostApply(m){const g=G;if(!g)return;const i=m.i;if(NET.claims[i]!==m.uid)return;const r=g.robots[i];
+ if(m.t==='buy'&&g.ph==='upgrade'&&RR.curBuyer(g).i===i){RR.buy(g,i,m.id||null,m.dc);render();NET.push();advance();return}
+ if(m.t==='prog'&&g.ph==='program'&&!r.done){const pool=r.hand.concat(r.regs.filter(Boolean));const ok=m.regs&&m.regs.length===5&&m.regs.every(c=>{const j=pool.indexOf(c);if(j<0)return false;pool.splice(j,1);return true});
+  if(!ok){NET.push();return}for(let k=0;k<5;k++)RR.unplace(g,i,k);m.regs.forEach((c,k)=>{const j=r.hand.indexOf(c);RR.place(g,i,j,k)});r.opt=(m.opt||[]).map(o=>o||{});r.keep=m.keep||[];if(m.armed&&m.armed.admin!=null&&r.perm.includes('admin'))r.armed.admin=m.armed.admin;
+  RR.finishProgram(g,i);if(g.timer&&!g.deadline)g.deadline=Date.now()+30000;render();NET.push();advance();return}
+ if(m.t==='use'&&g.ph==='program'&&!r.done){RR.useTemp(g,i,m.id,m.k,m.arg);NET.push();render();return}
+ if(m.t==='arm'&&g.ph==='program'&&r.perm.includes('admin')){r.armed.admin=m.admin}}
+/* phones: new state from the host */
+let LASTSEEN=null;
+async function onRemote(g){const prev=G;const prevKey=prev?prev.round*10+prev.reg:-1;
+ // keep my unfinished programming while the host's copy hasn't changed my robot
+ const mineP=prev&&prev.ph==='program'&&g.ph==='program'&&prev.round===g.round?prev.robots.filter(r=>NET.mine(r.i)&&!r.done&&!g.robots[r.i].done):[];
+ if(!prev||prev.course!==g.course){G=g;UI=freshUI();show("game");boardReady();render();return}
+ const animate=g.fx&&g.fx.length&&g.moves!==prev.moves&&(g.ph==='activate'||prev.ph==='activate'||g.ph==='over'||(g.ph!=='activate'&&prev.ph==='activate'));
+ if(animate&&S.anim&&!FAST){const keepDS=JSON.parse(JSON.stringify(DS));G=g;DS=keepDS;await playFx(g.fx,true)}
+ mineP.forEach(r=>{const h=g.robots[r.i];if(JSON.stringify(h.hand.concat(h.regs.filter(Boolean)).sort())===JSON.stringify(r.hand.concat(r.regs.filter(Boolean)).sort())){h.hand=r.hand;h.regs=r.regs;h.opt=r.opt;h.keep=r.keep}});
+ G=g;if(G.ph==='program'&&prev.ph!=='program'){SFX.turn();if(humansLocal().some(r=>!r.done))banner("Program your robot!")}
+ render()}
+
+/* ---------------- animation ---------------- */
+async function playFx(list,remote){UI.playing=true;UI.revealed=UI.revealed||{};
+ for(const e of list){if(!G)return;
+  while(UI.pause)await wait(150);
+  if(e.t==='reg'){UI.showReg=e.k;UI.revealed={};G.robots.forEach(r=>{if(r.regs[e.k])UI.revealed[r.i]=r.regs[e.k]});renderPanel();await wait(350);continue}
+  if(e.t==='act'){UI.acting=e.i;UI.revealed[e.i]=e.c;UI.msg=`${esc(G.robots[e.i].name)}: ${RR.CARD[e.c].n}${e.hack?' (Hack)':''}`;renderPanel();await wait(260);continue}
+  if(e.t==='replace'){UI.revealed[e.i]=e.c;UI.msg=`${esc(G.robots[e.i].name)} plays the top card: ${RR.CARD[e.c].n}`;renderPanel();await wait(300);continue}
+  if(e.t==='phase'){UI.acting=null;UI.msg={blue:'Blue belts',green:'Green belts',push:'Push panels',gear:'Gears',laser:'Lasers'}[e.p]||'';const m=$("actMsg");if(m)m.textContent=UI.msg;await wait(70);continue}
+  const d=DS[e.i];
+  if(e.t==='mv'&&d){d.x=e.x;d.y=e.y;d.gone=false;drawRobots();if(e.push)SFX.clank();else SFX.move();await wait(e.belt?180:240);continue}
+  if(e.t==='rot'&&d){setAng(e.i,e.d);drawRobots();SFX.rot();await wait(220);continue}
+  if(e.t==='fall'&&d){d.gone=true;drawRobots();SFX.fall();fxPop(e.x,e.y,'💥');await wait(380);continue}
+  if(e.t==='reboot'&&d){d.x=e.x;d.y=e.y;d.gone=false;const g0=$("rb"+e.i);if(g0)g0.style.transition='none';setAng(e.i,e.d);drawRobots();await wait(30);if(g0)g0.style.transition='';fxPop(e.x,e.y,'REBOOT','#7fc8ff');await wait(300);continue}
+  if(e.t==='beam'){fxBeam(e.x0,e.y0,e.x1,e.y1,e.board?'#ff3030':'#ffe14a');SFX.laser();await wait(260);continue}
+  if(e.t==='dmg'&&d){fxPop(d.x,d.y,e.k==='spam'?'SPAM':RR.CARD[e.k].n.toUpperCase(),'#9dff5a');SFX.zap();await wait(120);continue}
+  if(e.t==='energy'&&d){fxPop(d.x,d.y,'+⚡','#ffd21a');SFX.en();if(e.x!=null){$("bDyn").innerHTML=dynBoardAt(e.x,e.y)}await wait(160);continue}
+  if(e.t==='cpok'&&d){fxPop(d.x,d.y,'🏁 '+e.n,'#fff');SFX.cp();banner(`${esc(G.robots[e.i].name)} · checkpoint ${e.n}`,RCOL(e.i).col);await wait(500);continue}
+  if(e.t==='cp'){const cp=UI.cpShow||(UI.cpShow={});cp[e.n]=[e.x,e.y];$("bDyn").innerHTML=dynBoard();await wait(120);continue}
+  if(e.t==='shield'&&d){fxPop(d.x,d.y,'🛡','#7fe3ff');await wait(150);continue}
+  if(e.t==='pushpanel'){SFX.clank();await wait(80);continue}
+ }
+ UI.playing=false;UI.acting=null;UI.msg='';UI.cpShow=null}
+function dynBoardAt(){return dynBoard()}
+
+/* ---------------- flow ---------------- */
+let ADV=false,PROGSNAP=null,PROGSNAP_ROUND=-1;
+async function advance(){if(ADV||!G||(NET.code&&!NET.host))return;ADV=true;try{
+ while(G&&G.ph!=='over'){
+  if(G.ph==='upgrade'){const b=RR.curBuyer(G);if(isBot(b)){render();await wait(450);RR.botBuy(G,b.i);render();NET.push();continue}break}
+  if(G.ph==='program'){
+   if(PROGSNAP_ROUND!==G.round){PROGSNAP=JSON.stringify(G);PROGSNAP_ROUND=G.round}
+   // bots program
+   const bots=G.robots.filter(r=>!r.out&&!r.done&&isBot(r));
+   for(const r of bots){await new Promise(res=>setTimeout(res,10));RR.botProgram(G,r.i)}
+   if(bots.length){render();NET.push()}
+   if(G.deadline&&Date.now()>=G.deadline){G.robots.forEach(r=>{if(!r.done&&!r.out){RR.finishProgram(G,r.i);log2(`${r.name} ran out of time: cards were filled in at random.`)}});G.deadline=null}
+   if(!RR.allProgrammed(G)){if(G.deadline){setTimeout(()=>{render();advance()},1000)}if(UI.me==null)render();break}
+   G.deadline=null;ROUNDSNAP=(G.mode==='bots'||G.mode==='solo')&&PROGSNAP_ROUND===G.round?PROGSNAP:null;
+   RR.startActivation(G);UI.showReg=0;render();NET.push();continue}
+  if(G.ph==='activate'){const before=JSON.stringify(G.robots.map(r=>[r.x,r.y,r.dir]));syncDS();const fx=RR.runRegister(G);const fxl=fx.slice();
+   NET.push();if(S.anim&&!FAST)await playFx(fxl);else await playFx(fxl.filter(e=>e.t==='cpok'));
+   if(G.ph!=='activate'){UI.revealed={};UI.showReg=null}
+   render();saveLocal();
+   if(G.ph==='upgrade'||G.ph==='program'){SFX.round();if(G.ph==='program'&&humansLocal().length&&!G.robots.every(r=>isBot(r)))banner("Round "+G.round)}
+   continue}
+  break}
+ if(G&&G.ph==='over'){recordEnd();render();SFX.win();saveLocal();resumeBtn()}
+ }finally{ADV=false}}
+function snapRound(){/* undo the whole round: snapshot at the start of programming */ROUNDSNAP=JSON.stringify(G)}
+function log2(t){G.log.push({r:G.round,t})}
+setInterval(()=>{if(G&&G.ph==='program'&&G.deadline&&!$("game").classList.contains("hidden")){$("hPh").innerHTML=phaseText();if(NET.host||!NET.code)if(Date.now()>=G.deadline)advance()}},1000);
+function renderOver(){const g=G;if(g.ph!=='over'){setH($("overBox"),"");return}const w=g.robots[g.winner];
+ const rows=g.robots.slice().sort((a,b)=>b.cp-a.cp).map(r=>`<tr><td>${robotDot(r.i,18)} ${esc(r.name)}</td><td>🏁${r.cp}</td><td>🔁${r.stats.reboots}</td><td>🎯${r.stats.hits}</td><td>⚡${r.stats.energy}</td></tr>`).join('');
+ if(setH($("overBox"),`<div class="over"><div class="card">${robotDot(w.i,80)}<h2 style="margin:6px 0">${w.name==='You'?'You win!':esc(w.name)+' wins!'}</h2><p class="muted">${RR.C(g).name} · ${g.round} round${g.round>1?'s':''}${g.coach?' · 🎓':''}${g.daily?' · daily '+g.daily:''}</p><table class="rt">${rows}</table>
+  <div class="small muted" style="margin-top:6px">🏁 checkpoints · 🔁 reboots · 🎯 laser hits · ⚡ energy gained</div><button class="btn" id="oAgain">Race again</button><button class="btn sec" id="oBoard">See the board</button><button class="btn sec" id="oMenu">Menu</button></div></div>`)){
+  $("oAgain").onclick=()=>{$("overBox").innerHTML="";$("overBox").__h="";if(g.daily){$("mDaily").onclick()}else{SET.course=g.course;show("setup");drawSetup()}};$("oBoard").onclick=()=>{$("overBox").innerHTML=""};$("oMenu").onclick=()=>{$("overBox").innerHTML="";$("overBox").__h="";show("menu");resumeBtn()}}}
+</script>
+<script>const FBV="10.12.2",FBJS=["app","auth","database"].map(x=>`https://www.gstatic.com/firebasejs/${FBV}/firebase-${x}-compat.js`);
+const CFG={apiKey:"AIzaSyDnpQSau4WYf-v8MO2MwZxY0MtEkaqe0-s",authDomain:"nb-game-night.firebaseapp.com",databaseURL:"https://nb-game-night-default-rtdb.firebaseio.com",projectId:"nb-game-night",storageBucket:"nb-game-night.firebasestorage.app",messagingSenderId:"945812072823",appId:"1:945812072823:web:cbd8adb267291cbc9a9972"};
+function loadS(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error("load"));document.head.appendChild(s)})}
+let fbP=null;
+function fb(){if(!fbP)fbP=(async()=>{const mock=QS.get("fbmock");if(mock)await loadS(mock);else for(const s of FBJS)await loadS(s);
+ const fz=window.firebase;if(!fz.apps.length)fz.initializeApp(CFG);const auth=fz.auth();if(!auth.currentUser)await auth.signInAnonymously();NET.uid=auth.currentUser.uid;NET.db=fz.database();return NET.db})().catch(e=>{fbP=null;throw e});return fbP}
+/* The device that creates the game is the host: it runs the robots, the bots and the activation.
+   Other devices claim a robot, program it, buy upgrades, and send that to the host. */
+const NET={code:null,uid:null,db:null,host:false,v:0,claims:{},here:{},offs:[],hb:null,
+ ref(p){return NET.db.ref("online/rr/"+NET.code+(p?"/"+p:""))},
+ mine(i){if(!NET.code)return true;return NET.claims[i]===NET.uid},
+ free(i){return !NET.claims[i]},
+ async claim(i){if(!NET.code)return;const c=NET.claims[i];if(c&&c!==NET.uid)return;await NET.ref("claims/"+i).set(c===NET.uid?null:NET.uid);SFX.tap()},
+ stop(){NET.offs.forEach(f=>f());NET.offs=[];clearInterval(NET.hb);if(NET.code&&NET.db&&NET.uid){try{NET.ref("here/"+NET.uid).remove()}catch(e){}}NET.code=null;NET.host=false;NET.v=0;NET.claims={};NET.here={};LS.set("rr_last",null)},
+ listen(){const st=NET.ref("st"),cl=NET.ref("claims"),hr=NET.ref("here");
+  const onSt=s=>{const v=s.val();if(!v||!v.s)return;if(v.v<=NET.v)return;NET.v=v.v;if(NET.host)return;let g;try{g=JSON.parse(v.s)}catch(e){return}onRemote(g)};
+  st.on("value",onSt);NET.offs.push(()=>st.off("value",onSt));
+  const onCl=s=>{NET.claims=s.val()||{};render()};cl.on("value",onCl);NET.offs.push(()=>cl.off("value",onCl));
+  const onHr=s=>{NET.here=s.val()||{};drawNetBar()};hr.on("value",onHr);NET.offs.push(()=>hr.off("value",onHr));
+  if(NET.host){const inb=NET.ref("in");const onIn=s=>{const v=s.val();if(!v)return;Object.entries(v).sort((a,b)=>(a[1].ts||0)-(b[1].ts||0)).forEach(([k,m])=>{NET.ref("in/"+k).remove();try{hostApply(m)}catch(e){console.log(e)}})};inb.on("value",onIn);NET.offs.push(()=>inb.off("value",onIn))}
+  const beat=()=>{try{NET.ref("here/"+NET.uid).set(Date.now())}catch(e){}};beat();NET.hb=setInterval(beat,25000);
+  LS.set("rr_last",{code:NET.code,host:NET.host})},
+ async push(){if(!NET.code||!NET.db||!NET.host||!G)return;NET.v++;const v=NET.v;try{await NET.ref("st").set({v,ts:Date.now(),s:JSON.stringify(G)});NET.ref("meta/last").set(Date.now())}catch(e){}},
+ send(m){if(!NET.code||!NET.db)return;m.uid=NET.uid;m.ts=Date.now();const k=NET.uid.slice(0,8)+"_"+m.ts+"_"+Math.floor(Math.random()*1e4);NET.ref("in/"+k).set(JSON.parse(JSON.stringify(m)))},
+ url(){return location.origin+location.pathname+"?rr="+NET.code+(QS.get("fbmock")?"&fbmock="+encodeURIComponent(QS.get("fbmock")):"")},
+ codeSheet(){const url=NET.url();sheet(`<h3>📡 Game code</h3><div class="bigcode">${NET.code}</div><div id="qr" style="width:180px;margin:6px auto;background:#fff;border-radius:10px;padding:6px"></div>
+  <p class="small">On each phone: open RoboRally on the Game Night site → <b>Join online game</b> → type the code (or scan the QR). Then tap <b>That's my robot</b>.</p><p class="small muted">This device runs the race and shows the board. Robots nobody claims can be programmed here.</p>
+  <button class="btn gold" id="cShare">📤 Share the link</button>`);
+  $("cShare").onclick=()=>{const text="🤖 Join our RoboRally race (code "+NET.code+")";if(navigator.share)navigator.share({title:"RoboRally",text,url}).catch(()=>{});else{try{navigator.clipboard.writeText(text+" "+url);tip("Link copied")}catch(e){}}};drawQR($("qr"),url)}};
+let qrLib=null;async function drawQR(el,url){try{if(!window.qrcode){if(!qrLib)qrLib=loadS("https://unpkg.com/qrcode-generator@1.4.4/qrcode.js");await qrLib}const q=qrcode(0,"M");q.addData(url);q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){el.innerHTML='<p class="small" style="color:#333">QR unavailable</p>'}}
+function codeNew(){const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<5;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
+async function netCreate(){await fb();NET.stop();NET.code=codeNew();NET.host=true;NET.v=1;await NET.ref().set({st:{v:1,ts:Date.now(),s:JSON.stringify(G)},meta:{created:Date.now(),last:Date.now()},claims:{}});NET.listen();render();NET.codeSheet()}
+async function netJoin(code){try{await fb()}catch(e){tip("Couldn't reach the game server");return}NET.stop();NET.code=code;NET.host=false;const s=await NET.ref("st").once("value");const v=s.val();
+ if(!v||!v.s){tip("No game found with code "+esc(code));NET.code=null;show("menu");return}NET.v=0;G=null;onRemote(JSON.parse(v.s));NET.v=v.v;NET.listen();tip("📡 Joined race "+code+". Tap “That's my robot”.")}
+</script>
+<script>try{if("serviceWorker" in navigator&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register("sw.js")}catch(e){}</script>
+<script>/* gn-fullscreen v1: ⤢ button in the game's top bar (or a small corner button) */(function(){if(window.__gnfs)return;window.__gnfs=1;
+var d=document,de=d.documentElement,can=!!(d.fullscreenEnabled||d.webkitFullscreenEnabled),ios=/iPhone|iPod/.test(navigator.userAgent),site=/github\.io$/.test(location.hostname);
+var standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;
+if(standalone||(!can&&!(ios&&site)))return;
+var IN='<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" style="vertical-align:-.12em"><path d="M14 3h7v7M10 21H3v-7M21 3l-7 7M3 21l7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var OUT='<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" style="vertical-align:-.12em"><path d="M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function isFs(){return !!(d.fullscreenElement||d.webkitFullscreenElement)}
+function tipIOS(){var t=d.getElementById("gnfsTip");if(t){t.remove();return}t=d.createElement("div");t.id="gnfsTip";t.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999;max-width:330px;background:#1d1d1f;color:#fff;padding:12px 14px;border-radius:14px;font:600 14px/1.35 system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.4)";
+ t.innerHTML="iPhone doesn't allow full screen in the browser. For no bars: in Safari tap <b>Share</b> → <b>Add to Home Screen</b>, then open Game Night from your home screen.<div style='text-align:right;margin-top:6px;opacity:.7'>tap to close</div>";t.onclick=function(){t.remove()};d.body.appendChild(t)}
+function toggle(){if(!can){tipIOS();return}try{if(isFs()){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{var r=(de.requestFullscreen||de.webkitRequestFullscreen).call(de);if(r&&r.catch)r.catch(function(){})}}catch(e){}}
+function paint(b){var f=isFs();b.innerHTML=f?OUT:IN;b.title=f?"Exit full screen":"Full screen";b.setAttribute("aria-label",b.title)}
+function mk(cls){var b=d.createElement("button");b.type="button";b.className=cls;b.setAttribute("data-gnfs","1");b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();toggle()});paint(b);return b}
+var fl=null;function floatBtn(){if(fl)return fl;fl=mk("gnfs-float");fl.style.cssText="position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:9998;width:40px;height:40px;border-radius:12px;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:19px;display:none;align-items:center;justify-content:center;cursor:pointer;opacity:.75;backdrop-filter:blur(4px)";d.body.appendChild(fl);return fl}
+function vis(e){if(!e||!e.getClientRects().length)return false;var r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.top<140&&r.bottom>0}
+function place(){if(!d.body)return;var c=[].slice.call(d.querySelectorAll('#tMenu,.top .ib,header .ib,.ib[data-act="menu"],.ib[data-act="snd"],.ib[data-act="sound"],.ib[data-act="rules"],.ib[data-act="rules2"],.ib')).filter(function(e){return !e.hasAttribute("data-gnfs")&&vis(e)});
+ var a=c[0],f=floatBtn();
+ if(a){var p=a.parentNode,mine=p.querySelector('[data-gnfs]');if(!mine){var menu=p.querySelector('#tMenu,[data-act="menu"]')||null;var cls=(a.className||"").replace(/\b(on|active|sel)\b/g,"").trim();mine=mk(cls);if(menu&&menu.parentNode===p)p.insertBefore(mine,menu);else p.appendChild(mine)}f.style.display="none"}
+ else f.style.display="flex"}
+function repaint(){[].forEach.call(d.querySelectorAll('[data-gnfs]'),paint)}
+d.addEventListener("fullscreenchange",repaint);d.addEventListener("webkitfullscreenchange",repaint);
+setInterval(place,700);if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",place);else place()})();</script>
+
+</body></html>
