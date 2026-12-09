@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dorfromantik</title><meta name="theme-color" content="#3f6b4a">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{--bg:#eef1e4;--paper:#fbfaf3;--ink:#2f3a2c;--muted:#6f7a66;--line:#d7dcc6;--green:#3f6b4a;--leaf:#6fa05a;--gold:#e2b33c;--roof:#c4553c;--water:#5aa7d6;--disp:"Palatino Linotype","Book Antiqua",Georgia,serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;color:var(--ink);font:15px/1.38 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;background:linear-gradient(180deg,#dfeef5 0,#eef1e4 280px)}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px}
+.wrap{max-width:620px;margin:0 auto;padding:12px 8px calc(env(safe-area-inset-bottom) + 60px)}
+h1,h2,h3{font-family:var(--disp);margin:0}
+.hidden{display:none!important}
+.btn{display:block;width:100%;padding:13px 14px;margin:8px 0;background:var(--green);color:#fff;font-weight:800;box-shadow:0 3px 0 #22402b;font-family:var(--disp);font-size:17px}
+.btn.sec{background:var(--paper);color:var(--ink);box-shadow:0 2px 0 #c2c8ae;border:1px solid var(--line);font-family:inherit;font-size:15px}
+.btn.sm{display:inline-block;width:auto;padding:8px 12px;margin:4px 4px 4px 0;font-size:14px}
+.btn.gold{background:var(--gold);color:#3a2900;box-shadow:0 3px 0 #8a6a10}
+.btn:disabled{opacity:.4}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px;margin:10px 0;box-shadow:0 2px 0 rgba(0,0,0,.05)}
+.muted{color:var(--muted)}.small{font-size:12.5px}
+.title{text-align:center;padding:4px 0}.title h1{font-size:40px;color:var(--green);font-weight:400;letter-spacing:.02em}.title .sub{color:var(--muted);font-style:italic;margin-top:2px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grow{flex:1}
+label.tg{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}label.tg:last-child{border:0}label.tg span{flex:1}
+.sw{appearance:none;width:44px;height:26px;border-radius:13px;background:#c3c9b0;position:relative;transition:.2s;flex:none}.sw:checked{background:var(--leaf)}.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}.sw:checked::after{left:21px}
+select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:#fff;font:inherit}
+.top{display:flex;align-items:center;gap:6px;position:sticky;top:0;z-index:5;background:rgba(63,107,74,.97);color:#fff;padding:8px 10px;margin:-12px -8px 8px}
+.top b{font:400 18px var(--disp)}.top .ib{background:rgba(255,255,255,.14);color:#fff;padding:6px 9px}
+.pill{background:#fff;color:var(--green);border-radius:999px;padding:2px 9px;font:800 12px system-ui;white-space:nowrap}
+.mapw{position:relative;background:radial-gradient(ellipse at 50% 40%,#f7f4e6,#e4e0c8);border:1px solid var(--line);border-radius:16px;overflow:auto;height:52vh;min-height:300px;touch-action:pan-x pan-y}
+.mapw svg{display:block}
+.zm{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px;z-index:3}.zm button{width:38px;height:38px;border-radius:50%;background:rgba(63,107,74,.9);color:#fff;font:900 20px system-ui}
+.spot{fill:rgba(255,255,255,.5);stroke:#8d9a74;stroke-dasharray:5 4;stroke-width:1.5;cursor:pointer}.spot.no{fill:rgba(255,255,255,.12);stroke:#c8cdb6;cursor:default}
+.spot.hint{stroke:#e0559a;stroke-width:3.5;stroke-dasharray:none}
+.ghost{opacity:.88;cursor:pointer}
+.drop{animation:drop .4s ease-out both}@keyframes drop{from{transform:translateY(-16px);opacity:0}to{transform:none;opacity:1}}body.fast .drop,body.noanim .drop{animation:none}
+.glow{fill:none;stroke:#ffe066;stroke-width:4;pointer-events:none;animation:gl 1.2s ease-in-out infinite}@keyframes gl{50%{opacity:.3}}body.fast .glow{animation:none}
+.panel{display:flex;gap:12px;align-items:center}
+.cur{flex:none;width:96px;height:96px;position:relative}
+.tasks{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.tk{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 9px;font:700 12.5px system-ui;cursor:pointer}
+.tk b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#fff;font-size:11px}
+.stat{display:flex;gap:8px;flex-wrap:wrap;font:700 12.5px system-ui;color:var(--muted);margin-top:6px}.stat b{color:var(--ink)}
+.sheet{position:fixed;inset:0;background:rgba(20,30,20,.45);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sheet .in{background:var(--paper);border-top:3px solid var(--green);border-radius:18px 18px 0 0;max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:16px 14px calc(env(safe-area-inset-bottom) + 20px)}
+.sheet h3{color:var(--green);margin:10px 0 6px}
+.tip{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;background:var(--green);color:#fff;padding:10px 14px;border-radius:12px;max-width:90%;box-shadow:0 6px 20px rgba(0,0,0,.3);font-size:14px;font-weight:700}
+.fxs{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:45;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
+.fxs div{background:#fffbe8;color:var(--green);border:2px solid var(--gold);border-radius:999px;padding:6px 14px;font:900 14px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.2);animation:fxin .35s ease-out both}
+@keyframes fxin{from{transform:translateY(-14px) scale(.8);opacity:0}to{transform:none;opacity:1}}
+.cpanel{margin:0 0 8px;padding:9px 11px;border-radius:14px;background:#fff4cf;border:2px solid #d9b13a}
+.cpanel .mv{font-weight:900;font-size:15px}.cpanel .r2{display:flex;gap:8px;margin-top:6px}.cpanel .r2 .btn{flex:1;margin:0}
+table.scp{width:100%;border-collapse:collapse;font-size:14px}table.scp td{padding:5px 6px;border-bottom:1px solid var(--line)}table.scp td:last-child{text-align:right;font-weight:800}table.scp tr.tt td{font-size:17px;border-top:2px solid var(--green);border-bottom:0}
+.ach{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.ach div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:12.5px;opacity:.55}.ach div.got{border-color:var(--gold);opacity:1}.ach b{display:block;font-size:13.5px}
+.box{display:flex;gap:10px;align-items:center;padding:8px;border-radius:12px;border:1px solid var(--line);background:#fff;margin:6px 0}.box.lock{opacity:.55}.box .ic{font-size:26px}
+.bar{height:10px;border-radius:6px;background:#e3e6d4;overflow:hidden}.bar i{display:block;height:100%;background:var(--leaf)}
+.homepill{display:none;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;background:var(--paper);border:2px solid var(--line);color:inherit;font:800 14px/1 system-ui,sans-serif;text-decoration:none;margin:4px 0 2px}body.site .homepill{display:inline-flex}
+@media(min-width:900px){.wrap{max-width:1000px}.gw{display:grid;grid-template-columns:360px 1fr;gap:14px;align-items:start}.mapw{height:76vh}}
+</style><style>/* gn-safe v1: keep content below the iPhone status bar when opened from the Home Screen */:root{--gnsat:env(safe-area-inset-top,0px)}html.gnsa body{padding-top:var(--gnsat)!important}html.gnsa .top{top:var(--gnsat)!important}html.gnsa .tip{top:calc(var(--gnsat) + 12px)!important}</style><script>try{if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone)document.documentElement.classList.add("gnsa")}catch(e){}</script>
+
+</head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" id="defsSvg"></svg>
+<div class="wrap">
+ <section id="menu">
+  <a class="homepill" href="../">🏠 Game Night</a>
+  <div class="title"><svg id="hero" width="260" height="130" viewBox="-130 -65 260 130"></svg><h1>Dorfromantik</h1><div class="sub">Build a peaceful landscape · grant the villagers' wishes · solo</div></div>
+  <button class="btn" id="mNew">🌾 New game</button>
+  <button class="btn gold" id="mDaily">📅 Daily challenge</button>
+  <button class="btn sec hidden" id="mResume">↩ Resume your game</button>
+  <button class="btn sec" id="mCamp">📦 Campaign boxes</button>
+  <button class="btn sec" id="mRec">🏆 Records &amp; achievements</button>
+  <button class="btn sec" id="mRules">📜 How to play</button>
+  <button class="btn sec" id="mSet">⚙️ Extras</button>
+ </section>
+ <section id="setup" class="hidden">
+  <a class="homepill" href="../">🏠 Game Night</a>
+  <div class="title"><h1 style="font-size:30px">New game</h1></div>
+  <div class="card"><h3>Content</h3><select id="content"><option value="camp">Campaign — use the boxes you've unlocked</option><option value="base">Base game only</option><option value="all">Everything unlocked</option></select>
+   <p class="small muted" id="campNote"></p>
+   <label class="tg"><span>🎓 Coach me<br><span class="small muted">Suggests where each tile should go and why. Games with Coach are marked 🎓 and don't count toward campaign boxes. Once off, it stays off.</span></span><input type="checkbox" class="sw" id="coachOn"></label>
+  </div>
+  <button class="btn" id="startGo">Start</button><button class="btn sec" id="backMenu">Back</button>
+ </section>
+ <section id="game" class="hidden">
+  <div class="top"><b>Dorfromantik</b><span class="pill" id="tLeft"></span><span class="grow"></span><button class="ib" id="tRules" aria-label="How to play">📜</button><button class="ib" id="tSnd" aria-label="Sound">🔊</button><button class="ib" id="tMenu" aria-label="Menu">☰</button></div>
+  <div class="gw"><div>
+   <div id="coachBox"></div>
+   <div class="card" id="panel"></div>
+  </div><div>
+   <div style="position:relative"><div class="mapw" id="mapw"><div id="mapBox"></div></div><div class="zm"><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">−</button><button id="zFit" aria-label="Fit" style="font-size:15px">⤢</button></div></div>
+   <div id="overBox"></div>
+   <div class="card"><div class="row"><b class="grow">Village diary</b><button class="btn sm sec" id="logMore">More</button></div><div class="log small muted" id="log"></div></div>
+  </div></div>
+ </section>
+</div>
+<div id="sheet" class="sheet hidden"><div class="in" id="sheetIn"></div></div>
+<div id="tip" class="tip hidden"></div><div id="fxs" class="fxs"></div>
+<script>/* Dorfromantik (board game) solo engine.
+   Rules: official rulebook (Pegasus) as summarised by RulesPal/Dized: 48 landscape tiles (3 removed unseen at setup), 25 task tiles
+   (5 per type: forest, grain, village, track, stream) with markers 1×4, 2×5, 2×6 per type; first 3 turns reveal task tiles, later a
+   task tile whenever fewer than 3 tasks are open; track/stream edges must match; area must be EXACTLY the marker's number;
+   flags score closed areas; longest track + stream score their tile counts. Game ends when a landscape tile is needed and none remain.
+   Tile artwork/edge layouts are OUR OWN designs (the real tile contents are not published). */
+const DF=(()=>{
+const DIRS=[[1,0],[0,1],[-1,1],[-1,0],[0,-1],[1,-1]];
+const key=(q,r)=>q+","+r,unkey=k=>k.split(",").map(Number);
+const nbk=(k,i)=>{const[q,r]=unkey(k);return key(q+DIRS[i][0],r+DIRS[i][1])};
+const TER={F:"Forest",G:"Grain",V:"Village",M:"Meadow",R:"Stream",T:"Track"};
+const AREA=["F","G","V"],LINE=["R","T"];
+/* ---------- rng ---------- */
+function h32(a){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)}
+function mk(seed){let s=seed>>>0||1;return()=>{s=h32(s);return s/4294967296}}
+function rnd(g){g.rs=h32(g.rs);return g.rs/4294967296}
+function shuffle(rf,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rf()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const clone=g=>JSON.parse(JSON.stringify(g));
+/* ---------- our tile set (fixed, generated once from a constant seed) ---------- */
+function arcs(rf,pat,pool){/* pat: arc lengths summing to 6; neighbouring arcs differ */const out=[];let prev=null;pat.forEach((n,i)=>{let t;let guard=0;do{t=pick(rf,pool)}while((t===prev||(i===pat.length-1&&t===out[0]&&pat.length>1))&&guard++<30);for(let k=0;k<n;k++)out.push(t);prev=t});return out}
+function pick(rf,w){let tot=0;for(const k in w)tot+=w[k];let x=rf()*tot;for(const k in w){x-=w[k];if(x<0)return k}return Object.keys(w)[0]}
+const W0={F:32,G:28,V:20,M:20};
+function genTile(rf,o){/* o: {main, line:'R'|'T'|'X', flag} */const pats=[[6],[3,3],[4,2],[2,2,2],[5,1],[2,4],[3,2,1]];let e;
+ if(o.main){const n=o.task?(rf()<.5?6:rf()<.6?5:4):(rf()<.4?4:3);e=[];for(let i=0;i<6;i++)e.push(i<n?o.main:null);const rest=arcs(rf,n===6?[]:n===5?[1]:n===4?[2]:[3],Object.fromEntries(Object.entries(W0).filter(([k])=>k!==o.main)));let j=0;e=e.map(x=>x||rest[j++])}
+ else e=arcs(rf,pats[Math.floor(rf()*pats.length)],W0);
+ const rot=Math.floor(rf()*6);e=e.map((_,i)=>e[(i+rot)%6]);
+ const put=(ch,mode)=>{const a=Math.floor(rf()*6);if(mode==="end")e[a]=ch;else{const b=(a+(mode==="bend"?2:3))%6;e[a]=ch;e[b]=ch}};
+ if(o.line==="X"){e[0]="R";e[3]="R";e[1]="T";e[4]="T"}
+ else if(o.line){const m=rf();put(o.line,m<.55?"straight":m<.9?"bend":"end")}
+ return{e:e.join(""),flag:o.flag||null,task:o.task||null}}
+function buildSet(){const rf=mk(20221101);const L=[];
+ ["F","G","V"].forEach(f=>L.push(genTile(rf,{main:f,flag:f})));
+ for(let i=0;i<13;i++)L.push(genTile(rf,{line:"R"}));
+ for(let i=0;i<13;i++)L.push(genTile(rf,{line:"T"}));
+ L.push(genTile(rf,{line:"X"}),genTile(rf,{line:"X"}),genTile(rf,{line:"X"}));
+ while(L.length<48)L.push(genTile(rf,{}));
+ const T=[];["F","G","V"].forEach(t=>{for(let i=0;i<5;i++)T.push(genTile(rf,{main:t,task:t}))});
+ ["R","T"].forEach(t=>{for(let i=0;i<5;i++)T.push(genTile(rf,{line:t,task:t}))});
+ const B1=["F","G","V","R","T"].map(t=>AREA.includes(t)?genTile(rf,{main:t,task:t}):genTile(rf,{line:t,task:t}));
+ const XF=["F","G","V"].map(f=>genTile(rf,{main:f,flag:f}));
+ return{L,T,B1,XF}}
+const SET=buildSet();
+const START={e:"MRMMTM",flag:null,task:null,start:true};
+/* ---------- campaign ---------- */
+const UNL=[{at:150,id:"b1",name:"Box 1 · Five more tasks",desc:"5 extra task tiles (one of each type) with value-4 markers.",real:true},
+ {at:400,id:"b2",name:"Box 2 · More flags",desc:"3 extra flag tiles (forest, grain, village).",real:false},
+ {at:700,id:"b3",name:"Box 3 · Red heart",desc:"Once per game, put the heart on any open area. If that area is closed at the end, score 1 point per tile.",real:false},
+ {at:1100,id:"b4",name:"Box 4 · Long lines",desc:"+5 points each for a longest track or stream of 10+ tiles.",real:false}];
+/* ---------- setup ---------- */
+function newGame(o){o=o||{};const seed=(o.seed>>>0)||1;const g={v:1,seed,rs:seed,daily:o.daily||null,coach:!!o.coach,unl:o.unl||[],map:{},moves:0,turn:0,ph:"place",log:[],fx:[],
+ tasks:[],done:[],failed:[],heart:null,stats:{done:0,failed:0,placed:0}};
+ const rf=()=>rnd(g);
+ let L=SET.L.map((t,i)=>Object.assign({id:"L"+i},t));if(g.unl.includes("b2"))L=L.concat(SET.XF.map((t,i)=>Object.assign({id:"X"+i},t)));
+ L=shuffle(rf,L);L.splice(0,3);g.land=L;
+ let T=SET.T.map((t,i)=>Object.assign({id:"T"+i},t));if(g.unl.includes("b1"))T=T.concat(SET.B1.map((t,i)=>Object.assign({id:"B"+i,four:true},t)));g.taskStack=shuffle(rf,T);
+ g.markers={};["F","G","V","R","T"].forEach(t=>{g.markers[t]=shuffle(rf,[4,5,5,6,6])});
+ g.map[key(0,0)]=Object.assign({id:"S",rot:0},START);
+ draw(g);L1(g,"The first tile is down. Three villagers have wishes to start.");return g}
+function L1(g,t){g.log.unshift(t);if(g.log.length>80)g.log.length=80}
+function draw(g){const need=g.turn<3||g.tasks.length<3;if(need&&g.taskStack.length){const t=g.taskStack.shift();const n=t.four?4:(g.markers[t.task].shift()||4);g.cur=Object.assign({},t,{mark:n});if(!legal(g).length){g.cur=null;L1(g,"A task tile with nowhere to go is set aside.");draw(g)}return}
+ if(!g.land.length){g.cur=null;end(g);return}g.cur=Object.assign({},g.land.shift());if(!legal(g).length){L1(g,"A tile with nowhere to go is set aside.");draw(g)}}
+/* ---------- geometry ---------- */
+const edgeOf=(t,i)=>t.e[((i-t.rot)%6+6)%6];
+function openSpots(g){const s=new Set();for(const k in g.map)for(let i=0;i<6;i++){const n=nbk(k,i);if(!g.map[n])s.add(n)}return[...s]}
+function fits(g,k,t){if(g.map[k])return false;let touch=false;for(let i=0;i<6;i++){const n=g.map[nbk(k,i)];if(!n)continue;touch=true;const a=edgeOf(t,i),b=edgeOf(n,(i+3)%6);
+ if((a==="R")!==(b==="R")||(a==="T")!==(b==="T"))return false}return touch}
+/* ---------- areas & lines ---------- */
+function comp(g,k0,X){/* tiles in the X-region containing tile k0 (X on any edge), and whether it's closed */const tile=g.map[k0];if(!tile||![0,1,2,3,4,5].some(i=>edgeOf(tile,i)===X))return{size:0,closed:false,keys:[]};
+ const seen=new Set([k0]),st=[k0];let open=false;while(st.length){const k=st.pop(),t=g.map[k];for(let i=0;i<6;i++){if(edgeOf(t,i)!==X)continue;const nk=nbk(k,i),n=g.map[nk];if(!n){open=true;continue}
+  if(edgeOf(n,(i+3)%6)===X&&!seen.has(nk)){seen.add(nk);st.push(nk)}}}
+ return{size:seen.size,closed:!open,keys:[...seen]}}
+function longest(g,X){const seen=new Set();let best=0;for(const k in g.map){if(seen.has(k))continue;const c=comp(g,k,X);c.keys.forEach(x=>seen.add(x));best=Math.max(best,c.size)}return best}
+function taskState(g,tk){const c=comp(g,tk.k,tk.t);return{size:c.size,closed:c.closed,keys:c.keys}}
+/* ---------- moves ---------- */
+function legal(g){if(g.ph!=="place"||!g.cur)return[];const o=[];openSpots(g).forEach(k=>{for(let r=0;r<6;r++){const t=Object.assign({},g.cur,{rot:r});if(fits(g,k,t)&&okTask(g,k,t))o.push({k,rot:r})}});return o}
+function okTask(g,k,t){if(!t.task)return true;/* a task tile may not immediately exceed or close short its own task */g.map[k]=t;const c=comp(g,k,t.task);delete g.map[k];return!(c.size>t.mark||(c.closed&&c.size<t.mark))}
+function place(g,k,rot){if(g.ph!=="place"||!g.cur)return false;const t=Object.assign({},g.cur,{rot});if(!fits(g,k,t)||!okTask(g,k,t))return false;
+ g.map[k]=t;g.moves++;g.turn++;g.stats.placed++;g.last=k;
+ if(t.task){g.tasks.push({k,t:t.task,n:t.mark,id:t.id});L1(g,"Task: a "+TER[t.task].toLowerCase()+" of exactly "+t.mark+" tiles.")}
+ check(g);draw(g);return true}
+function check(g){const keep=[];g.tasks.forEach(tk=>{const s=taskState(g,tk);if(s.size===tk.n){g.done.push(tk);g.stats.done++;L1(g,"✅ "+TER[tk.t]+" task of "+tk.n+" complete! +"+tk.n);(g.fx=g.fx||[]).push("✅ "+TER[tk.t]+" "+tk.n+" done! +"+tk.n)}
+ else if(s.size>tk.n||(s.closed&&s.size<tk.n)){g.failed.push(tk);g.stats.failed++;L1(g,"❌ "+TER[tk.t]+" task of "+tk.n+" failed ("+(s.size>tk.n?"too big":"closed too small")+").");(g.fx=g.fx||[]).push("❌ "+TER[tk.t]+" task failed")}else keep.push(tk)});g.tasks=keep}
+function placeHeart(g,k,X){if(!g.unl.includes("b3")||g.heart||!g.map[k])return false;const c=comp(g,k,X);if(!c.size||c.closed)return false;g.heart={k,t:X};L1(g,"❤️ The red heart goes on a "+TER[X].toLowerCase()+" area.");return true}
+/* ---------- scoring ---------- */
+function score(g){const s={tasks:{F:0,G:0,V:0,R:0,T:0},flags:{F:0,G:0,V:0},track:longest(g,"T"),stream:longest(g,"R"),extra:0,heart:0};
+ g.done.forEach(t=>s.tasks[t.t]+=t.n);
+ for(const k in g.map){const t=g.map[k];if(t.flag){const c=comp(g,k,t.flag);if(c.closed)s.flags[t.flag]+=c.size}}
+ if(g.heart){const c=comp(g,g.heart.k,g.heart.t);if(c.closed)s.heart=c.size}
+ if(g.unl.includes("b4")){if(s.track>=10)s.extra+=5;if(s.stream>=10)s.extra+=5}
+ s.taskTot=Object.values(s.tasks).reduce((a,b)=>a+b,0);s.flagTot=Object.values(s.flags).reduce((a,b)=>a+b,0);
+ s.total=s.taskTot+s.flagTot+s.track+s.stream+s.extra+s.heart;return s}
+function end(g){g.ph="over";g.final=score(g);L1(g,"🏁 No landscape tiles left. Final score "+g.final.total+".")}
+/* ---------- coach ---------- */
+function potential(g){const s=score(g);let p=s.taskTot*1.0+s.track+s.stream+s.flagTot+s.heart;
+ g.tasks.forEach(tk=>{const c=taskState(g,tk);const gap=tk.n-c.size;p+=tk.n*(gap===1?.55:gap===2?.4:.25)});
+ for(const k in g.map){const t=g.map[k];if(t.flag){const c=comp(g,k,t.flag);if(!c.closed)p+=c.size*.35}}
+ return p}
+function mismatch(g,k,t){let m=0,match=0;for(let i=0;i<6;i++){const n=g.map[nbk(k,i)];if(!n)continue;const a=edgeOf(t,i),b=edgeOf(n,(i+3)%6);if(a===b)match++;else m++}return{m,match}}
+function advice(g){if(g.ph!=="place"||!g.cur)return null;const L=legal(g);if(!L.length)return null;const base=potential(g);let best=null;
+ L.forEach(({k,rot})=>{const h=clone(g);h.log=[];h.fx=[];const t=Object.assign({},h.cur,{rot});h.map[k]=t;if(t.task)h.tasks.push({k,t:t.task,n:t.mark});const f0=h.failed.length,d0=h.done.length;check(h);
+  const mm=mismatch(g,k,t);let s=potential(h)-base+mm.match*.9-mm.m*.7-(h.failed.length-f0)*3;
+  /* keep open space near active tasks from being choked */const why=[];if(h.done.length>d0)why.push("completes "+(h.done.length-d0)+" task"+(h.done.length-d0>1?"s":""));if(h.failed.length>f0)why.push("⚠ cancels a task");if(mm.match>=3)why.push(mm.match+" edges match");
+  if(!best||s>best.s)best={k,rot,s,why}});return best}
+return{DIRS,key,unkey,nbk,TER,AREA,LINE,SET,START,UNL,newGame,clone,openSpots,fits,legal,place,placeHeart,comp,longest,taskState,score,edgeOf,advice}})();
+if(typeof module!=="undefined")module.exports=DF;
+</script>
+<script>
+"use strict";
+if(/github\.io$/.test(location.hostname))document.body.classList.add("site");
+const $=id=>document.getElementById(id);
+function setH(el,h){if(el.__h===h)return false;el.__h=h;el.innerHTML=h;return true}
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const QS=new URLSearchParams(location.search),FAST=QS.has("fast");if(FAST)document.body.classList.add("fast");
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({sound:true,anim:true,undo:true,hints:true},LS.get("df_set",{}));const saveS=()=>{LS.set("df_set",S);document.body.classList.toggle("noanim",!S.anim)};saveS();
+let AC=null;function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
+function tone(f,t0,d,type,gn){if(FAST||!S.sound)return;const c=ac();if(!c)return;const o=c.createOscillator(),v=c.createGain();o.type=type||"triangle";o.frequency.value=f;const t=c.currentTime+t0;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(gn||.1,t+.005);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.05)}
+const SFX={tap(){tone(990,0,.04,"sine",.05)},pick(){tone(660,0,.07,"sine",.08);tone(990,.05,.07,"sine",.05)},reveal(){[523,784,1046].forEach((f,i)=>tone(f,i*.06,.18,"triangle",.07))},
+ round(){[392,523,659,784].forEach((f,i)=>tone(f,i*.1,.3,"triangle",.08))},win(){[523,659,784,1046,784,1046].forEach((f,i)=>tone(f,i*.12,.35,"triangle",.08))},turn(){[784,988].forEach((f,i)=>tone(f,i*.12,.3,"sine",.1))},bad(){tone(180,0,.3,"sawtooth",.05)}};
+
+SFX.place=()=>{tone(330,0,.08,"triangle",.07);tone(494,.05,.1,"sine",.05)};SFX.done=()=>{[523,659,784,1046].forEach((f,i)=>tone(f,i*.08,.2,"triangle",.07))};SFX.rot=()=>tone(700,0,.04,"sine",.04);
+function show(id){["menu","setup","game"].forEach(s=>$(s).classList.toggle("hidden",s!==id));window.scrollTo(0,0)}
+function tip(t){const e=$("tip");e.innerHTML=t;e.classList.remove("hidden");clearTimeout(tip.t);tip.t=setTimeout(()=>e.classList.add("hidden"),3000)}
+function sheet(h){$("sheetIn").innerHTML=h+'<button class="btn sec" data-close="1">Close</button>';$("sheet").classList.remove("hidden")}
+const closeSheet=()=>$("sheet").classList.add("hidden");$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet"||e.target.dataset.close)closeSheet()});
+/* ---------- art ---------- */
+const COL={F:"#3f7a46",G:"#e8c34e",V:"#d9c7a8",M:"#9ccc6e",R:"#9ccc6e",T:"#9ccc6e"};
+const TCOL={F:"#3f7a46",G:"#d4a520",V:"#c4553c",R:"#3b8fc9",T:"#7a5a3a"};
+const TEMO={F:"🌲",G:"🌾",V:"🏘️",R:"💧",T:"🛤️"};
+const SQ3=Math.sqrt(3),R0=34;
+const px=(q,r,R)=>[R*SQ3*(q+r/2),R*1.5*r];
+const corner=(cx,cy,R,i)=>{const a=Math.PI/180*(60*i-30);return[cx+R*Math.cos(a),cy+R*Math.sin(a)]};
+const hexPts=(cx,cy,R)=>[0,1,2,3,4,5].map(i=>corner(cx,cy,R,i).map(v=>v.toFixed(1)).join(",")).join(" ");
+const DEFS=`<defs>
+<pattern id="pF" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#3f7a46"/><circle cx="3" cy="3" r="3" fill="#2f6238"/><circle cx="9" cy="9" r="3.2" fill="#4c8a50"/><circle cx="9" cy="2" r="1.6" fill="#2a5732"/></pattern>
+<pattern id="pG" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="8" height="8" fill="#ecc853"/><path d="M0 4h8" stroke="#d4a520" stroke-width="1.6"/></pattern>
+<pattern id="pV" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#e3d6bd"/><rect x="1.5" y="3" width="6" height="5" fill="#f4ede0"/><path d="M1 3.5l3.5-3 3.5 3z" fill="#c4553c"/><rect x="8.5" y="9" width="5" height="4" fill="#f4ede0"/><path d="M8 9.4l3-2.6 3 2.6z" fill="#b14a34"/></pattern>
+<pattern id="pM" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#a2d06f"/><path d="M2 7l1-2M7 3l1-2" stroke="#86b85a" stroke-width="1"/></pattern></defs>`;
+function wedge(cx,cy,R,i){const[a,b]=corner(cx,cy,R,i),[c,d]=corner(cx,cy,R,i+1);return `M${cx.toFixed(1)} ${cy.toFixed(1)}L${a.toFixed(1)} ${b.toFixed(1)}L${c.toFixed(1)} ${d.toFixed(1)}Z`}
+function tileSVG(t,cx,cy,R,extra){let o=`<g ${extra||""}>`;const E=[0,1,2,3,4,5].map(i=>DF.edgeOf(t,i));
+ E.forEach((x,i)=>{const f=x==="R"||x==="T"?"M":x;o+=`<path d="${wedge(cx,cy,R,i)}" fill="url(#p${f})" stroke="url(#p${f})" stroke-width=".8"/>`});
+ /* blend: soft overlay */o+=`<polygon points="${hexPts(cx,cy,R*.42)}" fill="none"/>`;
+ ["R","T"].forEach(X=>{const es=E.map((x,i)=>x===X?i:-1).filter(i=>i>=0);if(!es.length)return;const mids=es.map(i=>{const[a,b]=corner(cx,cy,R,i),[c,d]=corner(cx,cy,R,i+1);return[(a+c)/2,(b+d)/2]});
+  const path=mids.map(([x,y])=>`M${x.toFixed(1)} ${y.toFixed(1)}Q${cx} ${cy} ${cx} ${cy}`).join("");
+  if(X==="R"){o+=`<path d="${path}" stroke="#2f7fbf" stroke-width="${R*.34}" stroke-linecap="round" fill="none"/><path d="${path}" stroke="#7cc3ee" stroke-width="${R*.16}" stroke-linecap="round" fill="none"/>`;if(es.length===1)o+=`<circle cx="${cx}" cy="${cy}" r="${R*.3}" fill="#5aa7d6" stroke="#2f7fbf" stroke-width="2"/>`}
+  else{o+=`<path d="${path}" stroke="#8a6a48" stroke-width="${R*.26}" stroke-linecap="butt" fill="none"/><path d="${path}" stroke="#4a3a2a" stroke-width="${R*.26}" stroke-dasharray="2 4" fill="none"/><path d="${path}" stroke="#d9d2c4" stroke-width="${R*.08}" fill="none"/>`;if(es.length===1)o+=`<rect x="${cx-R*.22}" y="${cy-R*.18}" width="${R*.44}" height="${R*.36}" rx="3" fill="#b56a3a" stroke="#5a3520"/>`}});
+ o+=`<polygon points="${hexPts(cx,cy,R)}" fill="none" stroke="rgba(60,50,30,.35)" stroke-width="1.2"/>`;
+ if(t.flag)o+=`<g transform="translate(${cx-2},${cy+R*.12})"><path d="M0 0v-${R*.6}" stroke="#3a2a1a" stroke-width="2"/><path d="M0 -${R*.6}l${R*.38} ${R*.12}l-${R*.38} ${R*.12}z" fill="${t.flag==="F"?"#2fa34a":t.flag==="G"?"#f2c21b":"#d23a2a"}" stroke="#3a2a1a" stroke-width=".8"/></g>`;
+ if(t.start)o+=`<circle cx="${cx}" cy="${cy}" r="${R*.16}" fill="#fff" stroke="#3f6b4a" stroke-width="2"/>`;
+ return o+"</g>"}
+function markerSVG(t,n,cx,cy,R){return `<g><circle cx="${cx}" cy="${cy}" r="${R*.36}" fill="#fff" stroke="${TCOL[t]}" stroke-width="3"/><text x="${cx}" y="${cy+R*.14}" text-anchor="middle" font-size="${R*.4}" font-weight="900" fill="${TCOL[t]}">${n}</text></g>`}
+function bubble(cx,cy,R){return `<path d="M${cx-R*.5} ${cy-R*.62}h${R*.8}a6 6 0 0 1 6 6v${R*.28}a6 6 0 0 1-6 6h-${R*.5}l-6 7v-7h-${R*.3}a6 6 0 0 1-6-6v-${R*.28}a6 6 0 0 1 6-6z" fill="#fff" opacity=".9"/>`}
+/* ---------- state ---------- */
+let G=null,UNDO=[],SPOT=null,ROT=0,ZOOM=1,HB=null,GLOW=false,HEART=false,fitLater=false;
+function save(){LS.set("df_game",G)}
+function resumeBtn(){const g=LS.get("df_game",null);$("mResume").classList.toggle("hidden",!(g&&g.map&&g.ph!=="over"))}resumeBtn();
+const CAMP=()=>Object.assign({pts:0,unl:[],games:0},LS.get("df_camp",{}));
+function unlFor(v){return v==="all"?DF.UNL.map(u=>u.id):v==="base"?[]:CAMP().unl}
+function startGame(o){G=DF.newGame(o);G.content=o.content||"camp";UNDO=[];SPOT=null;ROT=0;HB=null;fitLater=true;save();show("game");render();setTimeout(fitMap,30)}
+$("mNew").onclick=()=>{SFX.tap();const c=CAMP();$("campNote").textContent=`Campaign: ${c.pts} points banked, ${c.unl.length} of ${DF.UNL.length} boxes open.`;show("setup")};$("backMenu").onclick=()=>show("menu");
+$("startGo").onclick=()=>{const v=$("content").value;startGame({seed:(Math.random()*2**31)|0,unl:unlFor(v),content:v,coach:$("coachOn").checked})};
+$("mResume").onclick=()=>{G=LS.get("df_game",null);if(!G)return;UNDO=[];SPOT=null;HB=null;show("game");render();setTimeout(fitMap,30)};
+function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function dailySeed(ds){let x=0;for(const c of "dorf|"+ds)x=(Math.imul(x,31)+c.charCodeAt(0))>>>0;return x||9}
+$("mDaily").onclick=()=>{const ds=today(),rec=LS.get("df_rec",{daily:{}}),done=(rec.daily||{})[ds];
+ sheet(`<h3>📅 Daily challenge · ${ds}</h3><p>Everyone gets the same tiles in the same order today. Base game only. Your first try is recorded.</p>${done!=null?`<p><b>Today's score: ${done}</b></p>`:""}<label class="tg"><span>🎓 Coach me</span><input type="checkbox" class="sw" id="dCoach"></label><button class="btn gold" id="dGo">${done!=null?"Play again (not recorded)":"Start today's landscape"}</button>`);
+ $("dGo").onclick=()=>{const c=$("dCoach").checked;closeSheet();startGame({seed:dailySeed(ds),daily:ds,coach:c,unl:[],content:"base"})}};
+$("mSet").onclick=extrasSheet;
+function extrasSheet(){const tg=(k,l,s)=>`<label class="tg"><span>${l}${s?`<br><span class="small muted">${s}</span>`:""}</span><input type="checkbox" class="sw" data-s="${k}" ${S[k]?"checked":""}></label>`;
+ sheet(`<h3>⚙️ Extras</h3>${tg("sound","🔊 Sound effects")}${tg("anim","✨ Animations","Tiles drop in, pop-ups for finished tasks")}${tg("undo","↶ Undo","Take back your last tile")}${tg("hints","💡 Spot hints","Grey out open spaces where the tile can't go")}`);
+ $("sheetIn").querySelectorAll("[data-s]").forEach(i=>i.onchange=()=>{S[i.dataset.s]=i.checked;saveS();if(G)render()})}
+$("mRules").onclick=rulesSheet;$("tRules").onclick=rulesSheet;
+function rulesSheet(){sheet(`<h3>📜 How to play (solo)</h3>
+<ul><li>Each turn you get one hexagon tile. Place it touching the landscape. Tap a dashed space, tap the tile again to turn it, then ✓ Place.</li>
+<li>💧 Streams and 🛤️ tracks must connect to the same kind of edge. Forest, grain, village and meadow edges can go anywhere (matching ones look nicer and build areas).</li>
+<li><b>Task tiles</b> come with a number (4, 5 or 6). Make that area — or that stream/track — <b>exactly</b> that many tiles to score the number. Too big, or closed off too small, and the task fails.</li>
+<li>For the first 3 turns you get task tiles. After that you get a task tile whenever fewer than 3 tasks are open, otherwise a landscape tile.</li>
+<li><b>Flags</b> 🚩 score 1 point per tile if their area is completely closed at the end.</li>
+<li>Your longest 💧 stream and 🛤️ track score 1 point per tile.</li>
+<li>The game ends when you need a landscape tile and none are left.</li></ul>
+<h3>📦 Campaign</h3><p>Your points (without Coach) build up and open boxes with new content. Box 1 matches the real game (5 more task tiles with value-4 markers); Boxes 2–4 are our own ideas, since the real boxes are secret.</p>
+<p class="small muted">Rules follow the official rulebook. The tile pictures and edge layouts are our own designs in the game's style — the real 73 tiles aren't published.</p>`)}
+$("mCamp").onclick=campSheet;
+function campSheet(){const c=CAMP();const nxt=DF.UNL.find(u=>!c.unl.includes(u.id));
+ sheet(`<h3>📦 Campaign</h3><p><b>${c.pts}</b> points banked over ${c.games} game${c.games===1?"":"s"}.</p>${nxt?`<div class="bar"><i style="width:${Math.min(100,100*c.pts/nxt.at)}%"></i></div><p class="small muted">Next box at ${nxt.at} points.</p>`:"<p>All boxes open!</p>"}
+ ${DF.UNL.map(u=>{const on=c.unl.includes(u.id);return `<div class="box ${on?"":"lock"}"><div class="ic">${on?"📦":"🔒"}</div><div><b>${esc(u.name)}</b>${u.real?"":' <span class="small muted">(our idea)</span>'}<div class="small">${on?esc(u.desc):"Opens at "+u.at+" points"}</div></div></div>`}).join("")}
+ <button class="btn sec" id="campReset">Start the campaign over</button>`);
+ $("campReset").onclick=()=>{if($("campReset").dataset.ok){LS.set("df_camp",{pts:0,unl:[],games:0});closeSheet();tip("Campaign reset")}else{$("campReset").dataset.ok=1;$("campReset").textContent="Tap again to reset"}}}
+$("tSnd").onclick=()=>{S.sound=!S.sound;saveS();render()};
+$("tMenu").onclick=()=>{sheet(`<h3>Menu</h3><button class="btn sec" id="mm1">🏠 Main menu (game saved)</button><button class="btn sec" id="mm2">⚙️ Extras</button>`);$("mm1").onclick=()=>{closeSheet();G=null;resumeBtn();show("menu")};$("mm2").onclick=extrasSheet};
+$("logMore").onclick=()=>{renderLog.all=!renderLog.all;renderLog(G)};
+/* ---------- render ---------- */
+function legalBy(g){const m={};DF.legal(g).forEach(({k,rot})=>(m[k]=m[k]||[]).push(rot));return m}
+function render(){if(!G)return;const g=G;$("tSnd").textContent=S.sound?"🔊":"🔇";$("tLeft").textContent=g.ph==="over"?"Finished":"🌿 "+g.land.length+" · 💬 "+g.taskStack.length;
+ coachTick();renderPanel(g);renderMap(g);renderLog(g);renderCoach(g);
+ if(g.ph==="over"){if(setH($("overBox"),overHTML(g)))wireOver()}else setH($("overBox"),"");
+ fxShow(g)}
+function curSVG(g,size){const t=g.cur;if(!t)return"";const R=size/2-3;const rot=SPOT?ROT:0;return `<svg width="${size}" height="${size}" viewBox="${-size/2} ${-size/2} ${size} ${size}">${tileSVG(Object.assign({},t,{rot}),0,0,R)}${t.task?bubble(0,0,R)+markerSVG(t.task,t.mark,0,-R*.3,R*.8):""}</svg>`}
+function renderPanel(g){if(g.ph==="over"){setH($("panel"),`<div class="small muted">Game over — see your score below the map.</div>`);return}
+ const t=g.cur,s=DF.score(g);let h=`<div class="panel"><div class="cur">${curSVG(g,96)}</div><div class="grow"><b>${t.task?`💬 Task tile: ${DF.TER[t.task]} of exactly ${t.mark}`:t.flag?`🚩 ${DF.TER[t.flag]} flag tile`:"🌿 Landscape tile"}</b><div class="small muted">${SPOT?"Tap the tile on the map to turn it, then place it.":"Tap a dashed space on the map."}</div>
+ <div>${SPOT?`<button class="btn sm sec" data-a="rl" aria-label="Turn left">↺</button><button class="btn sm sec" data-a="rr" aria-label="Turn right">↻</button><button class="btn sm" data-a="place">✓ Place</button>`:""}${UNDO.length&&S.undo?`<button class="btn sm sec" data-a="undo">↶ Undo</button>`:""}${g.unl.includes("b3")&&!g.heart?`<button class="btn sm sec" data-a="heart">${HEART?"Cancel heart":"❤️ Place heart"}</button>`:""}</div></div></div>`;
+ h+=`<div class="tasks">${g.tasks.map(tk=>{const st=DF.taskState(g,tk);return `<span class="tk" data-tk="${tk.k}"><b style="background:${TCOL[tk.t]}">${tk.n}</b>${TEMO[tk.t]} ${st.size}/${tk.n}</span>`}).join("")||'<span class="small muted">No open tasks</span>'}</div>`;
+ h+=`<div class="stat"><span>Tasks <b>${s.taskTot}</b></span><span>Flags <b>${s.flagTot}</b></span><span>🛤️ <b>${s.track}</b></span><span>💧 <b>${s.stream}</b></span>${s.heart?`<span>❤️ <b>${s.heart}</b></span>`:""}<span>Total <b>${s.total}</b></span></div>`;
+ if(setH($("panel"),h))$("panel").querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>act(b.dataset.a));
+ $("panel").querySelectorAll("[data-tk]").forEach(b=>b.onclick=()=>{FOCUS=b.dataset.tk;renderMap(G);setTimeout(()=>{FOCUS=null;renderMap(G)},1600)})}
+let FOCUS=null;
+function act(a){const g=G;SFX.tap();
+ if(a==="rl"||a==="rr"){turn(a==="rr"?1:-1);return}
+ if(a==="place"&&SPOT){doPlace(SPOT,ROT);return}
+ if(a==="undo"){const u=UNDO.pop();if(u){G=u;SPOT=null;save();render()}return}
+ if(a==="heart"){HEART=!HEART;if(HEART)tip("Tap a tile whose forest, grain or village area should get the heart");render();return}}
+function turn(d){const L=legalBy(G)[SPOT]||[];if(!L.length)return;let i=L.indexOf(ROT);i=i<0?0:(i+d+L.length)%L.length;ROT=L[i];SFX.rot();render()}
+function doPlace(k,rot){const snap=DF.clone(G);const d0=G.done.length,f0=G.failed.length;if(!DF.place(G,k,rot)){SFX.bad();tip("The tile can't go there that way");return}
+ if(S.undo)UNDO.push(snap);if(UNDO.length>10)UNDO.shift();LAST=k;SPOT=null;ROT=0;GLOW=false;SFX.place();if(G.done.length>d0)setTimeout(SFX.done,150);if(G.failed.length>f0)setTimeout(SFX.bad,150);
+ if(G.ph==="over"){UNDO=[];SFX.win();save();render();setTimeout(fitMap,30);return}save();render()}
+let LAST=null;
+/* ---------- map ---------- */
+function bounds(keys){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;keys.forEach(k=>{const[q,r]=DF.unkey(k);const[x,y]=px(q,r,R0);x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)});return[x0-R0*1.3,y0-R0*1.3,x1+R0*1.3,y1+R0*1.3]}
+function renderMap(g){const keys=Object.keys(g.map);const open=g.ph==="place"?DF.openSpots(g):[];const lb=g.ph==="place"?legalBy(g):{};const[x0,y0,x1,y1]=bounds(keys.concat(DF.openSpots(g)));const W=x1-x0,H=y1-y0;
+ const hint=HB&&HB.best&&GLOW?HB.best:null;
+ let o=`<svg width="${(W*ZOOM).toFixed(0)}" height="${(H*ZOOM).toFixed(0)}" viewBox="${x0.toFixed(1)} ${y0.toFixed(1)} ${W.toFixed(1)} ${H.toFixed(1)}">`;
+ keys.forEach(k=>{const[q,r]=DF.unkey(k);const[x,y]=px(q,r,R0);o+=tileSVG(g.map[k],x,y,R0-.4,`data-cell="${k}" class="${k===LAST&&S.anim?"drop":""}"`)});
+ /* task markers & heart */g.tasks.forEach(tk=>{const[q,r]=DF.unkey(tk.k);const[x,y]=px(q,r,R0);o+=markerSVG(tk.t,tk.n,x,y,R0)});
+ g.done.forEach(tk=>{const[q,r]=DF.unkey(tk.k);const[x,y]=px(q,r,R0);o+=`<text x="${x}" y="${y+6}" text-anchor="middle" font-size="16">✅</text>`});
+ if(g.heart){const[q,r]=DF.unkey(g.heart.k);const[x,y]=px(q,r,R0);o+=`<text x="${x+12}" y="${y-8}" text-anchor="middle" font-size="16">❤️</text>`}
+ if(FOCUS){const tk=g.tasks.find(t=>t.k===FOCUS);if(tk)DF.taskState(g,tk).keys.forEach(k=>{const[q,r]=DF.unkey(k);const[x,y]=px(q,r,R0);o+=`<polygon class="glow" points="${hexPts(x,y,R0-3)}"/>`})}
+ if(g.ph==="place"){open.forEach(k=>{if(k===SPOT)return;const[q,r]=DF.unkey(k);const[x,y]=px(q,r,R0);const ok=!!lb[k];if(!ok&&S.hints){o+=`<polygon class="spot no" points="${hexPts(x,y,R0-2)}"/>`;return}const hs=hint&&hint.k===k;o+=`<polygon class="spot${hs?" hint":""}" data-spot="${k}" points="${hexPts(x,y,R0-2)}"/>`});
+  if(SPOT){const[q,r]=DF.unkey(SPOT);const[x,y]=px(q,r,R0);const t=Object.assign({},g.cur,{rot:ROT});o+=`<g class="ghost" data-spot="${SPOT}">${tileSVG(t,x,y,R0-.4)}${t.task?markerSVG(t.task,t.mark,x,y,R0):""}</g><polygon points="${hexPts(x,y,R0)}" fill="none" stroke="#ffd84a" stroke-width="3" pointer-events="none"/>`}}
+ o+="</svg>";setH($("mapBox"),o)}
+$("mapBox").addEventListener("click",e=>{if(!G||G.ph!=="place")return;const s=e.target.closest("[data-spot]");
+ if(s&&!HEART){const k=s.dataset.spot;const L=legalBy(G)[k];if(!L)return;if(SPOT===k){turn(1);return}SPOT=k;ROT=(HB&&HB.best&&HB.best.k===k&&L.includes(HB.best.rot))?HB.best.rot:L[0];SFX.tap();render();return}
+ const c=e.target.closest("[data-cell]");if(c&&HEART){const k=c.dataset.cell,t=G.map[k];const opts=DF.AREA.filter(X=>[0,1,2,3,4,5].some(i=>DF.edgeOf(t,i)===X)&&!DF.comp(G,k,X).closed);
+  if(!opts.length){tip("That tile has no open forest, grain or village area");return}
+  const go=X=>{UNDO.push(DF.clone(G));DF.placeHeart(G,k,X);HEART=false;save();render()};if(opts.length===1)go(opts[0]);else{sheet(`<h3>❤️ Which area?</h3>${opts.map(X=>`<button class="btn sec" data-x="${X}">${TEMO[X]} ${DF.TER[X]} (${DF.comp(G,k,X).size} tiles)</button>`).join("")}`);$("sheetIn").querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{closeSheet();go(b.dataset.x)})}}});
+function fitMap(){const w=$("mapw");if(!G)return;const keys=Object.keys(G.map);const[x0,y0,x1,y1]=bounds(keys.concat(DF.openSpots(G)));const W=x1-x0,H=y1-y0;ZOOM=Math.max(.45,Math.min(1.6,Math.min(w.clientWidth/W,w.clientHeight/H)));render();setTimeout(()=>{w.scrollLeft=(w.scrollWidth-w.clientWidth)/2;w.scrollTop=(w.scrollHeight-w.clientHeight)/2},10)}
+$("zIn").onclick=()=>{ZOOM=Math.min(3,ZOOM*1.25);render()};$("zOut").onclick=()=>{ZOOM=Math.max(.35,ZOOM/1.25);render()};$("zFit").onclick=fitMap;
+function renderLog(g){if(!g)return;setH($("log"),(g.log||[]).slice(0,renderLog.all?80:6).map(l=>`<div>${esc(l)}</div>`).join(""))}
+function fxShow(g){const q=g.fx||[];if(!q.length)return;g.fx=[];save();if(!S.anim||FAST)return;const box=$("fxs");box.innerHTML="";q.slice(0,4).forEach((t,k)=>setTimeout(()=>{const d=document.createElement("div");d.textContent=t;box.appendChild(d)},k*320));clearTimeout(fxShow.t);fxShow.t=setTimeout(()=>box.innerHTML="",1700)}
+/* ---------- coach ---------- */
+function coachTick(){const g=G;if(!g.coach||g.ph==="over"){HB=null;return}const k=g.moves+"|"+g.ph;if(coachTick.k===k)return;coachTick.k=k;HB=null;
+ clearTimeout(coachTick.t);coachTick.t=setTimeout(()=>{if(G!==g||coachTick.k!==k)return;HB={best:DF.advice(g)};renderCoach(g);renderMap(g)},FAST?0:60)}
+function renderCoach(g){let h="";if(g.coach&&g.ph!=="over"){if(HB&&HB.best){const b=HB.best;h=`<div class="cpanel"><div class="mv">🎓 Put it in the pink-outlined space${b.why.length?" — "+esc(b.why.join(", ")):""}</div><div class="r2"><button class="btn sm gold" data-c="show">👀 Show me</button><button class="btn sm sec" data-c="off">I've got it from here</button></div></div>`}else h=`<div class="cpanel small"><b>🎓 Coach is thinking…</b></div>`}
+ if(setH($("coachBox"),h))$("coachBox").querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{SFX.tap();if(b.dataset.c==="off"){G.coach=false;G.coachOff=true;HB=null;save();tip("🎓 Coach is off for the rest of this game");render();return}
+  if(!HB||!HB.best)return;GLOW=true;SPOT=HB.best.k;ROT=HB.best.rot;render()})}
+/* ---------- records ---------- */
+const ACH=[["first","First village","Finish a game"],["s80","Pretty","80+ points"],["s100","Picturesque","100+ points"],["s130","Idyllic","130+ points"],["t10","Wish granter","Complete 10 tasks in a game"],["clean","Not one failed","8+ tasks and none failed"],["flags","All flags fly","Close all 3 flag areas"],["rail","Railway baron","Track of 12+ tiles"],["river","Long river","Stream of 12+ tiles"],["daily","Daily dweller","Play a daily challenge"],["solo","On my own","100+ without Coach"],["boxes","Every box","Open all campaign boxes"]];
+function recordGame(g){const rec=Object.assign({games:0,best:0,sum:0,daily:{},ach:[],hist:[],done:[]},LS.get("df_rec",{}));const id=g.seed+"|"+g.moves;if(rec.done.includes(id))return rec;
+ const f=g.final,coach=!!(g.coach||g.coachOff);rec.done=rec.done.concat([id]).slice(-50);rec.games++;rec.sum+=f.total;rec.newBest=!coach&&f.total>rec.best;if(rec.newBest)rec.best=f.total;if(coach&&f.total>(rec.bestC||0))rec.bestC=f.total;
+ rec.hist=[{s:f.total,c:coach?1:0,d:g.daily||"",u:g.unl.length}].concat(rec.hist).slice(0,30);if(g.daily&&rec.daily[g.daily]==null)rec.daily[g.daily]=f.total;
+ /* campaign: only non-coach campaign games bank points */rec.boxNew=[];if(g.content==="camp"&&!coach&&!g.daily){const c=CAMP();c.pts+=f.total;c.games++;DF.UNL.forEach(u=>{if(c.pts>=u.at&&!c.unl.includes(u.id)){c.unl.push(u.id);rec.boxNew.push(u.name)}});LS.set("df_camp",c)}
+ const got=new Set(rec.ach),before=new Set(got);got.add("first");if(f.total>=80)got.add("s80");if(f.total>=100)got.add("s100");if(f.total>=130)got.add("s130");if(g.stats.done>=10)got.add("t10");if(g.stats.done>=8&&!g.stats.failed)got.add("clean");
+ if(f.flags.F&&f.flags.G&&f.flags.V)got.add("flags");if(f.track>=12)got.add("rail");if(f.stream>=12)got.add("river");if(g.daily)got.add("daily");if(!coach&&f.total>=100)got.add("solo");if(CAMP().unl.length>=DF.UNL.length)got.add("boxes");
+ rec.ach=[...got];rec.newAch=[...got].filter(k=>!before.has(k));LS.set("df_rec",rec);return rec}
+function title(n){return n>=130?"Idyllic":n>=100?"Picturesque":n>=80?"Pretty":n>=60?"Cosy":"Humble beginnings"}
+$("mRec").onclick=()=>{const r=Object.assign({games:0,best:0,sum:0,ach:[],daily:{},hist:[]},LS.get("df_rec",{}));const ds=Object.keys(r.daily).sort().reverse().slice(0,7);
+ sheet(`<h3>🏆 Records</h3><table class="scp"><tr><td>Best (no Coach)</td><td>${r.best||"—"}</td></tr>${r.bestC?`<tr><td>Best with 🎓</td><td>${r.bestC}</td></tr>`:""}<tr><td>Games</td><td>${r.games}</td></tr><tr><td>Average</td><td>${r.games?Math.round(r.sum/r.games):"—"}</td></tr></table>
+ <h3>📅 Daily</h3>${ds.length?ds.map(d=>`<div class="row"><span class="grow">${d}</span><b>${r.daily[d]}</b></div>`).join(""):'<p class="small muted">No daily games yet.</p>'}
+ <h3>Achievements</h3><div class="ach">${ACH.map(([k,n,d])=>`<div class="${r.ach.includes(k)?"got":""}"><b>${r.ach.includes(k)?"🏅":"🔒"} ${n}</b>${d}</div>`).join("")}</div>`)};
+function overHTML(g){const f=g.final,rec=recordGame(g),coach=g.coach||g.coachOff;
+ return `<div class="card" style="text-align:center"><h2 style="color:var(--green);font-size:26px">${f.total} points</h2><div><b>${title(f.total)}</b>${coach?" 🎓":""}${rec.newBest?" · 🎉 New best!":""}</div>
+ <table class="scp" style="margin-top:8px">${["F","G","V","R","T"].map(t=>`<tr><td>${TEMO[t]} ${DF.TER[t]} tasks</td><td>${f.tasks[t]}</td></tr>`).join("")}<tr><td>🚩 Flags (closed areas)</td><td>${f.flagTot}</td></tr><tr><td>🛤️ Longest track</td><td>${f.track}</td></tr><tr><td>💧 Longest stream</td><td>${f.stream}</td></tr>${f.heart?`<tr><td>❤️ Heart area</td><td>${f.heart}</td></tr>`:""}${f.extra?`<tr><td>📦 Long lines</td><td>${f.extra}</td></tr>`:""}<tr class="tt"><td>Total</td><td>${f.total}</td></tr></table>
+ <p class="small muted">Tasks done ${g.stats.done} · failed ${g.stats.failed}</p>
+ ${rec.boxNew&&rec.boxNew.length?`<p><b>📦 Box opened:</b> ${rec.boxNew.map(esc).join(", ")}</p>`:""}${(rec.newAch||[]).length?`<p><b>New:</b> ${rec.newAch.map(k=>"🏅 "+ACH.find(a=>a[0]===k)[1]).join(", ")}</p>`:""}
+ <button class="btn" id="again">🌾 New game</button><button class="btn sec" id="toMenu">Main menu</button></div>`}
+function wireOver(){$("again").onclick=()=>{G=null;resumeBtn();show("setup")};$("toMenu").onclick=()=>{G=null;resumeBtn();show("menu")}}
+$("defsSvg").innerHTML=DEFS;
+/* hero */$("hero").innerHTML=(()=>{const T=[[0,0,{e:"FFGGVV",rot:0}],[1,0,{e:"GGGRGG",rot:0}],[-1,0,{e:"FFFFMT",rot:0}],[0,-1,{e:"VVVMMG",rot:1}],[0,1,{e:"MRMFFF",rot:0}],[1,-1,{e:"GGGGGG",rot:0,flag:"G"}],[-1,1,{e:"VVTVVV",rot:2}]];return T.map(([q,r,t])=>{const[x,y]=px(q,r,30);return tileSVG(t,x,y,29.6)}).join("")})();
+window.__df={get G(){return G},DF};
+try{if("serviceWorker" in navigator&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register("sw.js")}catch(e){}
+</script>
+<script>/* gn-fullscreen v1: ⤢ button in the game's top bar (or a small corner button) */(function(){if(window.__gnfs)return;window.__gnfs=1;
+var d=document,de=d.documentElement,can=!!(d.fullscreenEnabled||d.webkitFullscreenEnabled),ios=/iPhone|iPod/.test(navigator.userAgent),site=/github\.io$/.test(location.hostname);
+var standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;
+if(standalone||(!can&&!(ios&&site)))return;
+var IN='<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" style="vertical-align:-.12em"><path d="M14 3h7v7M10 21H3v-7M21 3l-7 7M3 21l7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var OUT='<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" style="vertical-align:-.12em"><path d="M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function isFs(){return !!(d.fullscreenElement||d.webkitFullscreenElement)}
+function tipIOS(){var t=d.getElementById("gnfsTip");if(t){t.remove();return}t=d.createElement("div");t.id="gnfsTip";t.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999;max-width:330px;background:#1d1d1f;color:#fff;padding:12px 14px;border-radius:14px;font:600 14px/1.35 system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.4)";
+ t.innerHTML="iPhone doesn't allow full screen in the browser. For no bars: in Safari tap <b>Share</b> → <b>Add to Home Screen</b>, then open Game Night from your home screen.<div style='text-align:right;margin-top:6px;opacity:.7'>tap to close</div>";t.onclick=function(){t.remove()};d.body.appendChild(t)}
+function toggle(){if(!can){tipIOS();return}try{if(isFs()){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{var r=(de.requestFullscreen||de.webkitRequestFullscreen).call(de);if(r&&r.catch)r.catch(function(){})}}catch(e){}}
+function paint(b){var f=isFs();b.innerHTML=f?OUT:IN;b.title=f?"Exit full screen":"Full screen";b.setAttribute("aria-label",b.title)}
+function mk(cls){var b=d.createElement("button");b.type="button";b.className=cls;b.setAttribute("data-gnfs","1");b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();toggle()});paint(b);return b}
+var fl=null;function floatBtn(){if(fl)return fl;fl=mk("gnfs-float");fl.style.cssText="position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:9998;width:40px;height:40px;border-radius:12px;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:19px;display:none;align-items:center;justify-content:center;cursor:pointer;opacity:.75;backdrop-filter:blur(4px)";d.body.appendChild(fl);return fl}
+function vis(e){if(!e||!e.getClientRects().length)return false;var r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.top<140&&r.bottom>0}
+function place(){if(!d.body)return;var c=[].slice.call(d.querySelectorAll('#tMenu,.top .ib,header .ib,.ib[data-act="menu"],.ib[data-act="snd"],.ib[data-act="sound"],.ib[data-act="rules"],.ib[data-act="rules2"],.ib')).filter(function(e){return !e.hasAttribute("data-gnfs")&&vis(e)});
+ var a=c[0],f=floatBtn();
+ if(a){var p=a.parentNode,mine=p.querySelector('[data-gnfs]');if(!mine){var menu=p.querySelector('#tMenu,[data-act="menu"]')||null;var cls=(a.className||"").replace(/\b(on|active|sel)\b/g,"").trim();mine=mk(cls);if(menu&&menu.parentNode===p)p.insertBefore(mine,menu);else p.appendChild(mine)}f.style.display="none"}
+ else f.style.display="flex"}
+function repaint(){[].forEach.call(d.querySelectorAll('[data-gnfs]'),paint)}
+d.addEventListener("fullscreenchange",repaint);d.addEventListener("webkitfullscreenchange",repaint);
+setInterval(place,700);if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",place);else place()})();</script>
+
+</body></html>
