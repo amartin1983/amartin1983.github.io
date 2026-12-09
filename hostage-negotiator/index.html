@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hostage Negotiator</title><meta name="theme-color" content="#0b0b0d">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{--bg:#0b0b0d;--panel:#17171b;--ink:#ecebe6;--muted:#9a978e;--line:#2c2c33;--red:#c8202a;--green:#2f8a3e;--blue:#1d4f8f;--gold:#e5b13c;--paper:#efe7d3;--disp:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;color:var(--ink);font:15px/1.38 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;background:#0b0b0d radial-gradient(ellipse at 50% -20%,#3a0d10 0,#0b0b0d 60%) fixed}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;color:inherit}
+.wrap{max-width:560px;margin:0 auto;padding:10px 8px calc(env(safe-area-inset-bottom) + 40px)}
+h1,h2,h3{font-family:var(--disp);margin:0}
+.hidden{display:none!important}
+.btn{display:block;width:100%;padding:13px 14px;margin:8px 0;background:var(--red);color:#fff;font-weight:800;box-shadow:0 3px 0 #6e0f14;font-family:var(--disp);font-size:17px}
+.btn.sec{background:var(--panel);color:var(--ink);box-shadow:0 2px 0 #000;border:1px solid var(--line);font-family:inherit;font-size:15px}
+.btn.sm{display:inline-block;width:auto;padding:8px 12px;margin:4px 4px 4px 0;font-size:14px}
+.btn.gold{background:var(--gold);color:#2b1d00;box-shadow:0 3px 0 #7a5810}
+.btn.grn{background:var(--green);box-shadow:0 3px 0 #164a1e}
+.btn:disabled{opacity:.4}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;margin:10px 0}
+.muted{color:var(--muted)}.small{font-size:12.5px}
+.title{text-align:center;padding:6px 0}.title h1{font-size:38px;letter-spacing:.06em;text-transform:uppercase;color:#fff;line-height:1}.title h1 span{display:block;font-size:22px;color:var(--red);letter-spacing:.3em}.title .sub{color:var(--muted);margin-top:8px;font-style:italic}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grow{flex:1}
+label.tg{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}label.tg:last-child{border:0}label.tg span{flex:1}
+.sw{appearance:none;width:44px;height:26px;border-radius:13px;background:#444;position:relative;transition:.2s;flex:none}.sw:checked{background:var(--green)}.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}.sw:checked::after{left:21px}
+.top{display:flex;align-items:center;gap:6px;position:sticky;top:0;z-index:6;background:rgba(11,11,13,.95);padding:7px 4px;margin:0 -8px 6px;border-bottom:1px solid var(--line)}
+.top b{font-family:var(--disp);letter-spacing:.05em}.pill{background:#1f1f25;border:1px solid var(--line);border-radius:999px;padding:3px 8px;font:800 12.5px system-ui;white-space:nowrap}.ib{background:transparent;font-size:19px;padding:4px 6px}
+.table{background:#141416;border:1px solid #26262c;border-radius:16px;padding:8px;box-shadow:inset 0 0 40px rgba(0,0,0,.6)}
+.dial svg{display:block;width:100%;height:auto}
+.ph{display:flex;gap:4px;margin:6px 0}.ph span{flex:1;text-align:center;font:800 11px system-ui;letter-spacing:.06em;text-transform:uppercase;padding:5px 0;border-radius:8px;background:#1d1d22;color:#777}.ph span.on{background:var(--red);color:#fff}
+.side{display:flex;gap:6px;align-items:stretch;margin-top:6px}
+.mini{flex:1;border-radius:10px;padding:6px;background:#222;border:1px solid #333;font-size:11.5px;min-height:74px;position:relative;cursor:pointer}
+.mini b{display:block;font:700 12.5px var(--disp)}.mini.dem{background:linear-gradient(#2a2a2a,#1b1b1b)}.mini.dem.up{background:var(--paper);color:#222;border-color:#b9ad8f}.mini.dem.done{opacity:.6}.mini.minor{background:#f3ead6;color:#222}
+.mini.ter{background:linear-gradient(160deg,#5c0b0f,#1c0204);color:#f6d6d6;text-align:center}.mini.ter .n{font:900 22px var(--disp)}
+.hand{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 10px;scroll-snap-type:x proximity}
+.cc{flex:none;width:150px;border-radius:12px;background:#0d0d10;border:2px solid #000;box-shadow:0 4px 10px rgba(0,0,0,.6);overflow:hidden;cursor:pointer;scroll-snap-align:start;position:relative;transition:transform .15s}
+.cc.sel{transform:translateY(-6px);border-color:var(--gold)}.cc.coach{outline:3px dashed var(--gold);outline-offset:2px}
+.cc .por{height:48px;background:linear-gradient(180deg,#1a1a1d,#050506);position:relative}
+.cc .bub{position:absolute;right:6px;top:5px;left:46px;min-height:36px;background:#f2f2ee;color:#222;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;font:13px/1.05 var(--disp);display:flex;align-items:center;justify-content:center;text-align:center;padding:3px 6px}
+.cc .rw{display:flex;align-items:center;gap:4px;padding:4px 5px;font:700 11px system-ui;color:#fff;min-height:26px}
+.cc .rw .sh{width:26px;flex:none;font-size:10px;text-align:center;letter-spacing:-1px}
+.cc .r2{background:linear-gradient(90deg,#123f1a,#2f8a3e)}.cc .r1{background:linear-gradient(90deg,#0c2347,#1d4f8f)}.cc .r0{background:linear-gradient(90deg,#5c0a0e,#d2452a)}
+.cc .cost{position:absolute;right:6px;bottom:6px;width:24px;height:24px;border-radius:50%;background:#bfe3ea;color:#0b3a44;font:900 13px system-ui;display:grid;place-items:center;border:2px solid #fff}
+.cc .foot{height:30px;background:#cfe4ef;color:#24475a;font:italic 10px var(--disp);padding:4px 34px 4px 6px;line-height:1.1}
+.cc.meant .rw{display:none}.cc.meant .meantbox{background:linear-gradient(#0f2a55,#081a36);color:#fff;font:12px var(--disp);padding:8px 6px;min-height:78px}
+.chip{display:inline-flex;align-items:center;gap:2px;background:rgba(255,255,255,.14);border-radius:6px;padding:1px 4px;margin:1px;white-space:nowrap}
+.rollbox{background:#1a0d0e;border:2px solid #4b1216;border-radius:14px;padding:10px;margin:8px 0;text-align:center}
+.dice{display:flex;gap:8px;justify-content:center;margin:6px 0}
+.die{width:50px;height:50px;border-radius:10px;background:linear-gradient(145deg,#e1323b,#a3131b);box-shadow:inset 0 -4px 0 rgba(0,0,0,.25),0 3px 6px rgba(0,0,0,.5);display:grid;place-items:center;position:relative;cursor:pointer}
+.die.ok{outline:3px solid #7ee08c}.die.four{outline:3px dashed var(--gold)}.die.pick{outline:3px solid #fff}
+.die small{position:absolute;right:4px;bottom:1px;font:800 10px system-ui;color:#ffd3d3}
+.die.roll{animation:roll .5s ease-out}@keyframes roll{0%{transform:rotate(-220deg) scale(.5)}100%{transform:none}}body.fast .die.roll,body.noanim .die.roll{animation:none}
+.avail{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.av{border-radius:10px;padding:7px;background:#1c1c21;border:1px solid #333;font-size:12px}.av b{font:700 13px var(--disp);display:block}.av.no{opacity:.4}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sheet .in{background:var(--panel);border-top:3px solid var(--red);border-radius:18px 18px 0 0;max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:16px 14px calc(env(safe-area-inset-bottom) + 20px)}
+.sheet h3{margin:10px 0 6px}
+.tip{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;background:#2a0a0d;border:2px solid var(--red);color:#fff;padding:10px 14px;border-radius:12px;max-width:90%;font-size:14px;font-weight:700}
+.fxs{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:45;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
+.fxs div{background:#fff6e0;color:#3a0a0d;border:2px solid var(--gold);border-radius:999px;padding:6px 14px;font:900 14px system-ui;animation:fxin .35s ease-out both}
+@keyframes fxin{from{transform:translateY(-14px) scale(.8);opacity:0}to{transform:none;opacity:1}}
+.cpanel{margin:6px 0;padding:9px 11px;border-radius:14px;background:#fff4cf;color:#3a2a00;border:2px solid #d9b13a}.cpanel .mv{font-weight:900}.cpanel .btn.sec{background:#fffaf0;color:#3a2a00;border-color:#d9b13a}
+.log{font-size:12.5px;color:var(--muted);max-height:220px;overflow:auto}.log div{padding:3px 0;border-bottom:1px dashed #2a2a30}
+.ach{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.ach div{background:#1d1d22;border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:12.5px;opacity:.55}.ach div.got{border-color:var(--gold);opacity:1}.ach b{display:block}
+table.st{width:100%;border-collapse:collapse}table.st td{padding:5px 6px;border-bottom:1px solid var(--line)}table.st td:last-child{text-align:right;font-weight:800}
+.ours{display:inline-block;font:800 9.5px system-ui;background:#444;color:#ddd;border-radius:5px;padding:0 4px;margin-left:3px;vertical-align:1px}
+.homepill{display:none;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;background:var(--panel);border:2px solid var(--line);color:inherit;font:800 14px/1 system-ui;text-decoration:none;margin:4px 0}body.site .homepill{display:inline-flex}
+</style><style>/* gn-safe v1: keep content below the iPhone status bar when opened from the Home Screen */:root{--gnsat:env(safe-area-inset-top,0px)}html.gnsa body{padding-top:var(--gnsat)!important}html.gnsa .top{top:var(--gnsat)!important}html.gnsa .tip{top:calc(var(--gnsat) + 12px)!important}</style><script>try{if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone)document.documentElement.classList.add("gnsa")}catch(e){}</script>
+
+</head><body>
+<div class="wrap">
+ <section id="menu">
+  <a class="homepill" href="../">🏠 Game Night</a>
+  <div class="title"><svg id="hero" viewBox="0 0 300 150" width="100%" style="max-width:340px"></svg><h1>Hostage<span>Negotiator</span></h1><div class="sub">Talk him down. Get them out. · solo</div></div>
+  <button class="btn" id="mNew">📞 Take the call</button>
+  <button class="btn gold" id="mDaily">📅 Daily challenge</button>
+  <button class="btn sec hidden" id="mResume">↩ Resume negotiation</button>
+  <button class="btn sec" id="mRec">🏆 Records &amp; achievements</button>
+  <button class="btn sec" id="mRules">📜 How to play</button>
+  <button class="btn sec" id="mSet">⚙️ Extras</button>
+ </section>
+ <section id="setup" class="hidden">
+  <a class="homepill" href="../">🏠 Game Night</a>
+  <div class="title"><h1 style="font-size:26px">The situation</h1></div>
+  <div class="card"><b>Abductor: Arkayne Massua</b><div class="small muted">7 hostages · starting threat 4 · 1 Major Demand + 1 Escape Demand. Donna and Edward come later, once their cards are confirmed.</div>
+   <label class="tg"><span>🎓 Coach me<br><span class="small muted">Suggests which card to play, when to convert 4s, what to buy and when to hang up. Games with Coach are marked 🎓. Once off, it stays off.</span></span><input type="checkbox" class="sw" id="coachOn"></label></div>
+  <button class="btn" id="startGo">Start negotiating</button><button class="btn sec" id="backMenu">Back</button>
+ </section>
+ <section id="game" class="hidden">
+  <div class="top"><b>HN</b><span class="pill" id="tRound"></span><span class="pill" id="tTer"></span><span class="grow"></span><button class="ib" id="tRules" aria-label="How to play">📜</button><button class="ib" id="tSnd" aria-label="Sound">🔊</button><button class="ib" id="tMenu" aria-label="Menu">☰</button></div>
+  <div class="table"><div class="dial" id="dial"></div>
+   <div class="ph" id="phs"><span data-p="conv">Conversation</span><span data-p="spend">Spend</span><span data-p="terror">Terror</span></div>
+   <div class="side" id="side"></div></div>
+  <div id="coachBox"></div>
+  <div id="act"></div>
+  <div id="handWrap"><div class="row"><b class="grow" id="handTitle">Your hand</b><span class="small muted" id="handNote"></span></div><div class="hand" id="hand"></div></div>
+  <div id="overBox"></div>
+  <div class="card"><div class="row"><b class="grow">Incident log</b><button class="btn sm sec" id="logMore">More</button></div><div class="log" id="log"></div></div>
+ </section>
+</div>
+<div id="sheet" class="sheet hidden"><div class="in" id="sheetIn"></div></div>
+<div id="tip" class="tip hidden"></div><div id="fxs" class="fxs"></div>
+<script>/* Hostage Negotiator solo engine (base game, Arkayne Massua).
+   Rules: official rulebook via RulesPal + official FAQ v1.0. Cards read from videos (Watch It Played nxokfgwX0JU 4K,
+   Rahdo QQwCfFC024w / fg7DajGZWrY, Tom Teaches 5y6b-QOrda4) and text sources (FAQ, BGG, reviews), Dec 9 2026.
+   Anything marked our:true is OUR OWN stand-in for a card we couldn't read. */
+const HN=(()=>{
+/* ---------- conversation cards: r = [fail, 1 success, 2+ successes]; effect ops ---------- */
+const CC=[
+ {id:"keep",name:"Keep cool",cost:0,n:2,r:[[["cp",-1]],[["th",-1]],[["th",-1],["cp",1]]]},
+ {id:"talk",name:"Small talk",cost:0,n:2,r:[[["cp",1],["end"]],[["cp",2]],[["cp",3]]]},
+ {id:"dem",name:"What are your demands?",cost:0,n:2,r:[[["th",1]],[["revOr",1]],[["rev"],["cp",2]]]},
+ {id:"meant",name:"What I meant was…",cost:1,n:2,reroll:true},
+ {id:"mins",name:"Just a few more minutes!",cost:2,n:2,r:[[["th",2],["end"]],[["th",1],["cp",3]],[["cp",4]]]},
+ {id:"trust",name:"You need to trust me",cost:2,n:2,r:[[["th",1],["cp",1]],[["fours","next"]],[["fours","conv"]]]},
+ {id:"calm",name:"Just stay calm…",cost:2,n:2,r:[[["th",1],["end"]],[["th",-1]],[["th",-2]]]},
+ {id:"minor",name:"Minor Extraction",cost:3,n:2,r:[[["kill",1],["end"]],[["save",1],["th",1]],[["save",2]]]},
+ {id:"promise",name:"An empty promise…",cost:4,n:1,r:[[["dice",-1,"next"],["kill",1]],[["dice",1,"next"]],[["cp",2],["dice",2,"next"]]]},
+ {id:"lie",name:"A bold lie…",cost:4,n:1,r:[[["th",3]],[["th",-1],["cp",1]],[["th",-3],["cp",1]]]},
+ {id:"coming",name:"I'm coming in to talk",cost:5,n:1,r:[[["remove"]],[["dice",1,"conv"]],[["dice",2,"conv"]]]},
+ {id:"major",name:"Major Extraction",cost:6,n:1,r:[[["kill",2],["th",2],["end"]],[["save",2],["th",2],["end"]],[["save",3],["th",2],["end"]]]},
+ {id:"sniper",name:"Sniper, take the shot!",cost:7,n:1,r:[[["kill",2],["th",2],["end"]],[["elim"],["end"]],[["elim"],["save",2],["end"]]]},
+ {id:"units",name:"All units get in there, NOW!",cost:8,n:1,r:[[["escape"]],[["save",3],["th",3],["end"]],[["save",4],["elim"],["end"]]]}];
+const CCI=Object.fromEntries(CC.map(c=>[c.id,c]));
+/* ---------- abductor ---------- */
+const ABD={arkayne:{name:"Arkayne Massua",hostages:7,threat:4,majors:["wire","weapons"],escapes:["heli","car"]}};
+const DEM={
+ wire:{kind:"major",name:"Wire $10 Million",cost:4,gain:[["save",2]],pen:"minusDie",penText:"−1 die on every roll (you always roll at least 1). Lasts until the abductor is gone."},
+ weapons:{kind:"major",name:"Supply of Weapons",cost:4,gain:[["save",1],["th",-2]],pen:"terrorPlus2",penText:"+2 threat at the start of every Terror phase. Lasts until the abductor is gone."},
+ heli:{kind:"escape",name:"Helicopter",cost:4,gain:[["dice",2,"conv"]],pen:"escapeEnd",penText:"The abductor escapes when this conversation ends.",note:"die count is our reading"},
+ car:{kind:"escape",name:"Getaway Car",cost:3,gain:[["cp",3]],pen:"escapeEnd",penText:"The abductor escapes when this conversation ends.",our:true},
+ media:{kind:"minor",name:"Media Coverage",cost:0,gain:[["freeCard"]],pen:[["th",2]]},
+ food:{kind:"minor",name:"Food",cost:0,gain:[["noEnd"]],pen:[["th",1]],penOur:true,note:"Concede after a card says the conversation ends to keep talking"},
+ call:{kind:"minor",name:"Let me call my brother",cost:0,gain:[["cp",2]],pen:[["th",1]],our:true}};
+/* ---------- terror deck: 21 red ---------- */
+const TER=[
+ {id:"worse",name:"The situation is worsening",fx:[["th",1]],sec:[["th",1]]},
+ {id:"test",name:"Don't test me",fx:[["testKill"]],sec:[["th",1]],text:"Roll a die. If it's ≤ the threat level, a hostage is killed."},
+ {id:"imp1",name:"I'm growing impatient",fx:[["nextTerror"]],text:"Draw and resolve the next Terror card."},
+ {id:"imp2",name:"I'm growing impatient",fx:[["nextTerror"]],text:"Draw and resolve the next Terror card."},
+ {id:"time",name:"Your time is running out",fx:[["timeOut"]],text:"Discard half the remaining red Terror cards (round down) — or discard 2 and shuffle this card back in."},
+ {id:"more",name:"I've taken more hostages",fx:[["moreHostages"]],text:"Roll a die: 1–2 none, 3–5 +1 hostage, 6 +2 hostages.",ourNumbers:true},
+ {id:"escape",name:"Hostage escape attempt",fx:[["escapeAttempt"]],text:"Threat roll: success saves 1 hostage, failure kills 1.",ourNumbers:true},
+ {id:"mMedia",name:"Minor Demand: Media Coverage",fx:[["minor","media"]]},
+ {id:"mFood",name:"Minor Demand: Food",fx:[["minor","food"]]},
+ {id:"mCall",name:"Minor Demand: Let me call my brother",fx:[["minor","call"]],our:true},
+ {id:"shots",name:"Shots fired",fx:[["kill",1]],sec:[["th",1]],our:true},
+ {id:"panic",name:"Panic inside",fx:[["th",2]],our:true},
+ {id:"news",name:"He's watching the news",fx:[["startCp",-2]],sec:[["th",1]],our:true,text:"Start the next conversation at −2."},
+ {id:"barr",name:"Barricades go up",fx:[["dice",-1,"nextConv"]],our:true,text:"−1 die for the whole next conversation."},
+ {id:"doubt",name:"A moment of doubt",fx:[["th",-1]],sec:[["th",2]],our:true},
+ {id:"hurt",name:"A hostage is hurt",fx:[["hurt"]],our:true,text:"Roll a die: on 1–2 a hostage dies."},
+ {id:"lights",name:"Lights out",fx:[["lights"]],our:true,text:"If the threat is 5 or more a hostage dies; otherwise +1 threat."},
+ {id:"deadline",name:"Deadline",fx:[["th",1],["discardTerror",1]],our:true},
+ {id:"calmb",name:"Calm before the storm",fx:[],sec:[["th",2]],our:true},
+ {id:"phones",name:"Phone line cut",fx:[["cardLimit",3]],our:true,text:"Next conversation: play at most 3 cards face up."},
+ {id:"guards",name:"Bodyguards",fx:[["noElim"]],our:true,text:"Next conversation: the abductor can't be eliminated."}];
+const PIV=[
+ {id:"point",name:"Get to the point",fx:[["dice",-1,"rest"]],text:"−1 die for the rest of the game.",realName:true},
+ {id:"last",name:"Last chance",fx:[["th",2]],realName:true,our:true},
+ {id:"exec",name:"An example is made",fx:[["kill",1]],our:true},
+ {id:"frenzy",name:"Media frenzy",fx:[["th",1],["cp",3]],our:true,text:"+1 threat; start the final conversation with +3."},
+ {id:"silence",name:"Silence",fx:[["th",1]],our:true},
+ {id:"ultimatum",name:"Ultimatum",fx:[["ultimatum"]],our:true,text:"A hostage dies for every threat level above 4."}];
+/* ---------- rng ---------- */
+function h32(a){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)}
+function rnd(g){g.rs=h32(g.rs);return g.rs/4294967296}
+const d6=g=>1+Math.floor(rnd(g)*6);
+function shuffle(g,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd(g)*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const clone=g=>JSON.parse(JSON.stringify(g));
+function L(g,t){g.log.unshift(t);if(g.log.length>100)g.log.length=100}
+function fx(g,t){(g.fx=g.fx||[]).push(t)}
+/* ---------- setup ---------- */
+const TL=["S","1","2","3","4","5","6","K"];
+function newGame(o){o=o||{};const seed=(o.seed>>>0)||1;const a=ABD.arkayne;const g={v:1,seed,rs:seed,daily:o.daily||null,coach:!!o.coach,abd:"arkayne",
+ threat:a.threat,cp:0,pool:a.hostages,total:a.hostages,saved:0,killed:0,ph:"conv",round:1,final:false,log:[],fx:[],moves:0,
+ hand:[],avail:{},played:[],removed:[],demands:[],minors:[],mods:{next:0,conv:0,nextConv:0,rest:0,fours:null,foursNext:false,limit:0,noElim:false,noElimNext:false},
+ abductorGone:false,second:false,rolls:0,convPlayed:0,ended:false,last:null,stats:{faceDown:0,bought:0,revealed:0,conceded:0,fours:0,rerolls:0},cardIdN:0};
+ CC.forEach(c=>{for(let i=0;i<c.n;i++){const id=c.id+"#"+i;if(c.cost===0)g.hand.push(id);else(g.avail[c.id]=g.avail[c.id]||[]).push(id)}});
+ g.demands=[{id:a.majors[Math.floor(rnd(g)*a.majors.length)],up:false,done:false},{id:a.escapes[Math.floor(rnd(g)*a.escapes.length)],up:false,done:false}];
+ const red=shuffle(g,TER.map(t=>t.id)).slice(0,10);g.terror=red.concat([PIV[Math.floor(rnd(g)*PIV.length)].id]);
+ L(g,"Arkayne Massua holds "+a.hostages+" hostages. The phone rings…");return g}
+const base=id=>id.split("#")[0];
+const dieBase=t=>t<=1?3:t===7?1:2;
+function diceCount(g,extra){let n=dieBase(g.threat)+g.mods.next+g.mods.conv+g.mods.nextConv+g.mods.rest+(extra||0);if(g.demands.some(d=>d.done&&DEM[d.id].pen==="minusDie")&&!g.abductorGone)n-=1;return Math.max(1,Math.min(5,n))}
+const unrevealed=g=>g.demands.some(d=>!d.up&&!g.abductorGone);
+/* ---------- core effects ---------- */
+function setThreat(g,d){if(!d)return;if(d>0){for(let i=0;i<d;i++){if(g.threat>=7){if(g.second&&g.pool<=1){continue}killH(g,1,"Threat is maxed out — a hostage dies.")}else{g.threat++;if(g.second&&g.pool>1)killH(g,1,"The 2nd in Command kills a hostage.")}}L(g,"Threat +"+d+" → "+TL[g.threat]+".")}
+ else{for(let i=0;i<-d;i++){if(g.threat<=0)saveH(g,1,"Threat already at S — a hostage is released.");else g.threat--}L(g,"Threat "+d+" → "+TL[g.threat]+".")}}
+function killH(g,n,why){for(let i=0;i<n;i++){if(g.pool<=0){if(g.terror.length>1){g.terror.shift();L(g,"No hostage to kill — a Terror card is discarded instead.")}continue}g.pool--;g.killed++;fx(g,"💀 A hostage was killed");if(why)L(g,"💀 "+why)}check(g)}
+function saveH(g,n,why){for(let i=0;i<n;i++){if(g.pool<=0){if(g.ph==="terror"){continue}if(!g.abductorGone){g.abductorGone="captured";L(g,"🚔 No hostages left inside — Arkayne is captured!");fx(g,"🚔 Abductor captured!")}continue}g.pool--;g.saved++;fx(g,"🙌 Hostage saved");if(why)L(g,"🙌 "+why)}if(g.second&&g.pool===0&&g.abductorGone==="eliminated"){g.second="surrendered";L(g,"The 2nd in Command surrenders.")}check(g)}
+function check(g){if(g.ph==="over")return;const half=g.total/2;
+ if(g.killed>half){over(g,false,"More than half of the hostages were killed.");return}
+ if(g.pool===0&&(g.abductorGone==="captured"||g.abductorGone==="eliminated")){if(g.saved>=half)over(g,true,g.abductorGone==="captured"?"Every hostage is out and Arkayne is in custody.":"Every hostage is out and Arkayne's crew has surrendered.");else over(g,false,"Too few hostages made it out.")}}
+function over(g,win,why){g.ph="over";g.result={win,why,saved:g.saved,killed:g.killed,total:g.total,round:g.round};L(g,(win?"🏆 ":"☠ ")+why)}
+function apply(g,ops,ctx){ctx=ctx||{};for(const op of ops){if(g.ph==="over")return;const[k,a,b]=op;
+ if(k==="cp"){g.cp=Math.max(-4,Math.min(12,g.cp+a));L(g,(a>0?"+":"")+a+" conversation points.")}
+ else if(k==="th")setThreat(g,a);
+ else if(k==="save")saveH(g,a,a+" hostage"+(a>1?"s":"")+" released.");
+ else if(k==="kill")killH(g,a,a+" hostage"+(a>1?"s":"")+" killed.");
+ else if(k==="end"){if(ctx.card)g.endPending=true}
+ else if(k==="rev"){revealOne(g)}
+ else if(k==="revOr"){g.choice={t:"revOr"};}
+ else if(k==="fours"){if(a==="next")g.mods.foursNext=true;else g.mods.fours="conv";L(g,"4s count as successes "+(a==="next"?"on the next roll.":"until this conversation ends."))}
+ else if(k==="dice"){if(b==="next")g.mods.next+=a;else if(b==="conv")g.mods.conv+=a;else if(b==="nextConv")g.mods.nextConvPend=(g.mods.nextConvPend||0)+a;else if(b==="rest")g.mods.rest+=a;L(g,(a>0?"+":"")+a+" di"+(Math.abs(a)>1?"ce":"e")+" ("+(b==="next"?"next roll":b==="conv"?"this conversation":b==="nextConv"?"next conversation":"rest of the game")+").")}
+ else if(k==="remove"){if(ctx.card){g.removed.push(ctx.card);ctx.removed=true;L(g,"The card is removed from the game.")}}
+ else if(k==="elim"){if(g.abductorGone){L(g,"The abductor is already out of the picture.")}else if(g.mods.noElim){L(g,"Bodyguards shield Arkayne — he can't be eliminated now.")}else{g.abductorGone="eliminated";fx(g,"🎯 Abductor eliminated");L(g,"🎯 Arkayne is eliminated!");if(g.pool>0){g.second=true;L(g,"The 2nd in Command takes over the hostages.")}check(g)}}
+ else if(k==="escape"){over(g,false,"Arkayne escapes!")}
+ else if(k==="freeCard"){g.choice={t:"free"}}
+ else if(k==="noEnd"){g.endPending=false;L(g,"The conversation keeps going.")}
+ else if(k==="startCp"){g.startCp=(g.startCp||0)+a}
+ else if(k==="cardLimit"){g.mods.limitNext=a}
+ else if(k==="noElim"){g.mods.noElimNext=true}
+ else if(k==="testKill"){const r=d6(g);g.last={dice:[r],note:"Don't test me"};L(g,"Rolled "+r+" vs threat "+TL[g.threat]+".");if(r<=g.threat)killH(g,1,"He meant it.")}
+ else if(k==="nextTerror"){g.extraTerror=(g.extraTerror||0)+1}
+ else if(k==="timeOut"){const red=g.terror.length-1;const half=Math.floor(red/2);if(half>=2){g.terror.splice(0,half);L(g,"⏳ "+half+" Terror cards discarded.")}else if(red>=2){g.terror.splice(0,2);g.terror.splice(Math.floor(rnd(g)*(g.terror.length)),0,"time");L(g,"⏳ 2 Terror cards discarded; this card is shuffled back in.")}else if(red===1){g.terror.splice(0,1);L(g,"⏳ 1 Terror card discarded.")}}
+ else if(k==="moreHostages"){const r=d6(g);const n=r<=2?0:r<=5?1:2;g.last={dice:[r],note:"More hostages"};g.pool+=n;g.total+=n;L(g,"Rolled "+r+": "+(n?n+" more hostage"+(n>1?"s":"")+" taken.":"no one new."));if(n)fx(g,"😨 +"+n+" hostage"+(n>1?"s":""))}
+ else if(k==="escapeAttempt"){const ds=[];for(let i=0;i<dieBase(g.threat);i++)ds.push(d6(g));const s=ds.filter(x=>x>=5).length;g.last={dice:ds,note:"Escape attempt"};if(s)saveH(g,1,"A hostage slips out!");else killH(g,1,"The escape attempt fails.")}
+ else if(k==="hurt"){const r=d6(g);g.last={dice:[r],note:"A hostage is hurt"};if(r<=2)killH(g,1,"The injured hostage doesn't make it.");else L(g,"Rolled "+r+": the hostage holds on.")}
+ else if(k==="lights"){if(g.threat>=5)killH(g,1,"Chaos in the dark.");else setThreat(g,1)}
+ else if(k==="discardTerror"){if(g.terror.length>1){g.terror.shift();L(g,"A Terror card is discarded.")}}
+ else if(k==="minor"){g.minors.push({id:a});L(g,"New minor demand: "+DEM[a].name+".");fx(g,"📢 Minor demand: "+DEM[a].name)}
+ else if(k==="ultimatum"){const n=Math.max(0,g.threat-4);if(n)killH(g,n,"The ultimatum is carried out.");else L(g,"Threat is low — no one is hurt.")}}}
+function revealOne(g){const d=g.demands.find(x=>!x.up);if(!d){L(g,"All demands are already known.");return}d.up=true;g.stats.revealed++;L(g,"📄 Demand revealed: "+DEM[d.id].name+".");fx(g,"📄 "+DEM[d.id].name)}
+/* ---------- conversation ---------- */
+function canPlay(g){return g.ph==="conv"&&!g.roll&&!g.choice&&!(g.mods.limit&&g.convPlayed>=g.mods.limit)}
+function play(g,cid){if(!canPlay(g)||!g.hand.includes(cid))return false;const c=CCI[base(cid)];if(c.reroll)return false;
+ g.hand=g.hand.filter(x=>x!==cid);g.played.push(cid);g.convPlayed++;g.moves++;
+ const n=diceCount(g);const dice=[];for(let i=0;i<n;i++)dice.push(d6(g));const fours=g.mods.fours==="conv"||g.mods.foursNext;g.mods.next=0;g.mods.foursNext=false;
+ g.roll={cid,dice,fours,conv:[],rerolled:0};g.rolls++;L(g,"You play “"+c.name+"” and roll "+dice.join(" ")+".");return true}
+function succ(g){const r=g.roll;if(!r)return 0;return r.dice.reduce((s,d,i)=>s+(d>=5||(d===4&&(r.fours||r.conv.includes(i)))?1:0),0)}
+function convert4(g,i,c1,c2){const r=g.roll;if(!r||r.dice[i]!==4||r.fours||r.conv.includes(i))return false;if(c1===c2||!g.hand.includes(c1)||!g.hand.includes(c2))return false;
+ g.hand=g.hand.filter(x=>x!==c1&&x!==c2);g.played.push(c1,c2);r.conv.push(i);g.stats.fours++;L(g,"Two cards down: that 4 counts as a success.");return true}
+function reroll(g,i,cid){const r=g.roll;if(!r||!g.hand.includes(cid)||base(cid)!=="meant")return false;g.hand=g.hand.filter(x=>x!==cid);g.played.push(cid);r.dice[i]=d6(g);r.conv=r.conv.filter(x=>x!==i);r.rerolled++;g.stats.rerolls++;L(g,"“What I meant was…” — rerolled to "+r.dice[i]+".");return true}
+function resolveRoll(g){const r=g.roll;if(!r)return false;const c=CCI[base(r.cid)];const s=Math.min(2,succ(g));g.last={dice:r.dice.slice(),s,card:c.name,conv:r.conv.slice(),fours:r.fours};
+ L(g,["✗ No luck","✓ One success","✓✓ Two successes"][s]+" on “"+c.name+"”.");const ctx={card:r.cid};g.roll=null;g.endPending=false;
+ apply(g,c.r[s],ctx);if(ctx.removed)g.played=g.played.filter(x=>x!==r.cid);
+ if(g.ph==="over")return true;if(g.choice)return true;afterCard(g);return true}
+function afterCard(g){if(g.endPending&&!g.minors.some(m=>m.id==="food")){endConv(g,"He hangs up.");return}if(g.endPending){g.choice={t:"food"};return}}
+function choose(g,opt){const ch=g.choice;if(!ch)return false;g.choice=null;
+ if(ch.t==="revOr"){if(opt==="rev")revealOne(g);else apply(g,[["cp",1]])}
+ else if(ch.t==="free"){if(opt&&g.avail[opt]&&g.avail[opt].length){g.hand.push(g.avail[opt].shift());L(g,"Taken for free: "+CCI[opt].name+".")}}
+ else if(ch.t==="food"){if(opt==="food"){const m=g.minors.find(x=>x.id==="food");concedeMinor(g,m,true);g.endPending=false;return true}endConv(g,"He hangs up.");return true}
+ afterCard(g);return true}
+function faceDown(g,cid){if(!canPlay(g)||!g.hand.includes(cid))return false;g.hand=g.hand.filter(x=>x!==cid);g.played.push(cid);g.cp=Math.min(12,g.cp+1);g.stats.faceDown++;g.moves++;L(g,"A card played face down: +1.");return true}
+function concede(g,i){const d=g.demands[i];if(!d||!d.up||d.done||g.abductorGone||g.ph!=="conv"||g.roll||g.choice)return false;const D=DEM[d.id];if(g.cp<D.cost)return false;
+ g.cp-=D.cost;d.done=true;g.stats.conceded++;g.moves++;L(g,"Conceded: "+D.name+".");fx(g,"🤝 Conceded: "+D.name);apply(g,D.gain);if(D.pen==="escapeEnd")g.escapeAtEnd=true;if(g.choice)return true;return true}
+function concedeMinor(g,m,inline){const D=DEM[m.id];g.minors=g.minors.filter(x=>x!==m);g.stats.conceded++;L(g,"Conceded minor demand: "+D.name+".");fx(g,"🤝 "+D.name);
+ if(m.id!=="food")apply(g,D.gain);apply(g,D.pen);return true}
+function concedeM(g,i){const m=g.minors[i];if(!m||g.ph!=="conv"||g.roll||g.choice)return false;if(m.id==="food")return false;g.moves++;concedeMinor(g,m);return true}
+function endConv(g,why){if(g.ph!=="conv")return false;if(why)L(g,"📞 "+why);g.roll=null;g.choice=null;g.endPending=false;
+ if(g.escapeAtEnd&&!g.abductorGone){over(g,false,"Arkayne escapes in the getaway you gave him.");return true}
+ if(g.final){if(g.ph!=="over")over(g,false,"Time ran out — Arkayne slips away with the hostages.");return true}
+ g.ph="spend";g.mods.conv=0;g.mods.next=0;g.mods.fours=null;g.mods.foursNext=false;g.mods.limit=0;g.mods.noElim=false;g.moves++;return true}
+/* ---------- spend ---------- */
+const handMax=10;
+function buyable(g,id){const c=CCI[id];if(!g.avail[id]||!g.avail[id].length)return false;if(g.hand.length>=handMax)return false;if(c.cost===0)return true;return g.cp>=c.cost}
+function buy(g,id){if((g.ph!=="spend"&&!(g.final&&g.ph==="conv"&&!g.roll&&!g.choice))||!buyable(g,id))return false;g.cp-=CCI[id].cost;g.hand.push(g.avail[id].shift());g.stats.bought++;g.moves++;L(g,"Bought “"+CCI[id].name+"”"+(CCI[id].cost?" for "+CCI[id].cost:"")+".");return true}
+function endSpend(g){if(g.ph!=="spend")return false;/* free 0-cost cards always come back */g.cp=0;
+ g.played.forEach(cid=>{if(g.removed.includes(cid))return;(g.avail[base(cid)]=g.avail[base(cid)]||[]).push(cid)});g.played=[];
+ Object.keys(g.avail).forEach(id=>{if(CCI[id].cost===0)while(g.avail[id].length&&g.hand.length<handMax)g.hand.push(g.avail[id].shift())});
+ g.ph="terror";g.moves++;terror(g);return true}
+/* ---------- terror ---------- */
+function terror(g){if(g.demands.some(d=>d.done&&DEM[d.id].pen==="terrorPlus2")&&!g.abductorGone){L(g,"Weapons arrive inside: +2 threat.");setThreat(g,2)}
+ if(g.ph==="over")return;g.extraTerror=0;drawTerror(g);let n=0;while(g.extraTerror>0&&g.ph!=="over"&&n++<5){g.extraTerror--;if(g.terror.length<=1){L(g,"No red Terror card left to draw.");break}drawTerror(g)}
+ if(g.ph==="over")return;startConv(g)}
+function drawTerror(g){if(!g.terror.length){over(g,false,"The clock ran out — Arkayne escapes.");return}const id=g.terror.shift();const piv=PIV.find(p=>p.id===id);
+ if(piv){L(g,"⭐ Pivotal event: "+piv.name+".");g.lastTerror={id,piv:true};fx(g,"⭐ "+piv.name);apply(g,piv.fx);g.final=true;return}
+ const t=TER.find(x=>x.id===id);g.lastTerror={id};L(g,"🟥 Terror: "+t.name+".");fx(g,"🟥 "+t.name);apply(g,t.fx);if(t.sec&&unrevealed(g)&&g.ph!=="over"){L(g,"…and because a demand is still hidden:");apply(g,t.sec)}}
+function startConv(g){g.round++;g.ph="conv";g.convPlayed=0;g.mods.conv=0;g.mods.nextConv=g.mods.nextConvPend||0;g.mods.nextConvPend=0;g.mods.limit=g.mods.limitNext||0;g.mods.limitNext=0;g.mods.noElim=g.mods.noElimNext;g.mods.noElimNext=false;
+ if(g.startCp){g.cp=Math.max(-4,g.startCp);g.startCp=0}
+ L(g,g.final?"— The final conversation. You can buy cards while you talk. —":"— Conversation "+g.round+" —");if(g.final&&g.ph!=="over")fx(g,"⏰ Final conversation")}
+/* ---------- coach ---------- */
+const pS=(n,f)=>{const p=f?.5:1/3;const q=1-p;const p0=Math.pow(q,n),p1=n*p*Math.pow(q,n-1);return[p0,p1,1-p0-p1]};
+function val(g){if(g.ph==="over")return g.result.win?500+g.saved*20:-400+g.saved*10;const half=g.total/2;
+ return g.saved*24-g.killed*30-(g.killed>half-1.5?60:0)-g.threat*7+(g.threat<=1?10:0)+Math.max(-4,g.cp)*2.2+g.demands.filter(d=>d.up).length*6+(g.abductorGone?40:0)+g.hand.length*1.2+(g.mods.fours==="conv"?8:0)+g.mods.conv*10+g.mods.next*5+(g.mods.foursNext?4:0)}
+function evalCard(g,cid){const c=CCI[base(cid)];const n=diceCount(g),pr=pS(n,g.mods.fours==="conv"||g.mods.foursNext);let ev=0;
+ for(let s=0;s<3;s++){const h=clone(g);h.log=[];h.fx=[];h.hand=h.hand.filter(x=>x!==cid);h.played.push(cid);h.mods.next=0;h.mods.foursNext=false;const ctx={card:cid};h.endPending=false;apply(h,c.r[s],ctx);if(h.choice&&h.choice.t==="revOr"){h.choice=null;revealOne(h)}if(h.choice)h.choice=null;let v=val(h);if(h.endPending&&h.ph!=="over")v-=4;ev+=pr[s]*v}return ev-val(g)}
+function advice(g){if(g.ph==="over")return null;
+ if(g.choice){const ch=g.choice;if(ch.t==="revOr")return{t:"choose",opt:unrevealed(g)?"rev":"cp",why:["knowing his demands softens terror cards"]};if(ch.t==="food")return{t:"choose",opt:"food",why:["keep the conversation alive"]};if(ch.t==="free"){const best=["sniper","units","major","coming","lie","promise","minor"].find(id=>g.avail[id]&&g.avail[id].length);return{t:"choose",opt:best,why:["take the most expensive card you can't afford"]}}}
+ if(g.ph==="conv"&&g.roll){const r=g.roll,s=succ(g);if(s<2){const i=r.dice.findIndex((d,j)=>d===4&&!r.fours&&!r.conv.includes(j));const spare=g.hand.filter(x=>!["sniper","units","major","meant"].includes(base(x)));if(i>=0&&spare.length>=2&&s<2)return{t:"convert",i,c:spare.slice(0,2),why:["turn that 4 into a success with two weak cards"]};
+   const m=g.hand.find(x=>base(x)==="meant");if(m&&s===0){const j=r.dice.findIndex(d=>d<5);return{t:"reroll",i:j,cid:m,why:["no successes — reroll the worst die"]}}}
+  return{t:"resolve",why:["resolve the card"]}}
+ if(g.ph==="conv"){let best={t:"end",s:0,why:["nothing worth the risk — end the call"]};
+  g.demands.forEach((d,i)=>{if(d.up&&!d.done&&!g.abductorGone&&g.cp>=DEM[d.id].cost&&DEM[d.id].kind==="major"){const h=clone(g);h.log=[];concede(h,i);const v=val(h)-val(g)-(DEM[d.id].pen==="minusDie"?6:12);if(v>best.s)best={t:"concede",i,s:v,why:["concede "+DEM[d.id].name]}}});
+  g.minors.forEach((m,i)=>{if(m.id==="call"&&g.threat<=3)best=best.s<3?{t:"concedeM",i,s:3,why:["cheap points while he's calm"]}:best});
+  if(!(g.mods.limit&&g.convPlayed>=g.mods.limit))g.hand.forEach(cid=>{if(CCI[base(cid)].reroll)return;const e=evalCard(g,cid);if(e>best.s)best={t:"play",cid,s:e,why:[CCI[base(cid)].name+" has the best odds right now"]}});
+  if(best.t==="end"&&g.hand.length>4&&!g.final){const weak=g.hand.find(x=>CCI[base(x)].cost===0);if(weak)return{t:"faceDown",cid:weak,why:["bank a point with a spare free card"]}}
+  if(g.final&&best.t==="end"){const id=["units","sniper","major","minor"].find(id=>buyable(g,id));if(id)return{t:"buy",id,why:["last chance — buy and use it now"]}}
+  return best}
+ if(g.ph==="spend"){const want=g.abductorGone?["major","minor","calm","keep"]:g.pool<=2?["sniper","units","major","minor","calm","trust"]:g.threat>=4?["lie","calm","trust","minor","mins"]:["minor","coming","major","trust","calm","mins","promise","meant"];
+  const id=want.find(id=>CCI[id].cost>0&&buyable(g,id));if(id)return{t:"buy",id,why:["good value for your points"]};return{t:"endSpend",why:["done shopping"]}}
+ return null}
+return{CC,CCI,ABD,DEM,TER,PIV,TL,newGame,clone,base,diceCount,dieBase,play,succ,convert4,reroll,resolveRoll,choose,faceDown,concede,concedeM,endConv,buy,buyable,endSpend,advice,canPlay,unrevealed,handMax}})();
+if(typeof module!=="undefined")module.exports=HN;
+</script>
+<script>
+"use strict";
+if(/github\.io$/.test(location.hostname))document.body.classList.add("site");
+const $=id=>document.getElementById(id);
+function setH(el,h){if(el.__h===h)return false;el.__h=h;el.innerHTML=h;return true}
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const QS=new URLSearchParams(location.search),FAST=QS.has("fast");if(FAST)document.body.classList.add("fast");
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({sound:true,anim:true,undo:true,hints:true},LS.get("hn_set",{}));const saveS=()=>{LS.set("hn_set",S);document.body.classList.toggle("noanim",!S.anim)};saveS();
+let AC=null;function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
+function tone(f,t0,d,type,gn){if(FAST||!S.sound)return;const c=ac();if(!c)return;const o=c.createOscillator(),v=c.createGain();o.type=type||"triangle";o.frequency.value=f;const t=c.currentTime+t0;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(gn||.1,t+.005);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.05)}
+const SFX={tap(){tone(990,0,.04,"sine",.05)},pick(){tone(660,0,.07,"sine",.08);tone(990,.05,.07,"sine",.05)},reveal(){[523,784,1046].forEach((f,i)=>tone(f,i*.06,.18,"triangle",.07))},
+ round(){[392,523,659,784].forEach((f,i)=>tone(f,i*.1,.3,"triangle",.08))},win(){[523,659,784,1046,784,1046].forEach((f,i)=>tone(f,i*.12,.35,"triangle",.08))},turn(){[784,988].forEach((f,i)=>tone(f,i*.12,.3,"sine",.1))},bad(){tone(180,0,.3,"sawtooth",.05)}};
+
+SFX.dice=()=>{for(let i=0;i<5;i++)tone(180+Math.random()*200,i*.04,.04,"square",.03)};SFX.ring=()=>{[880,660,880,660].forEach((f,i)=>tone(f,i*.08,.07,"sine",.06))};SFX.boom=()=>{tone(80,0,.4,"sawtooth",.08)};SFX.save=()=>{[523,659,784].forEach((f,i)=>tone(f,i*.07,.15,"triangle",.07))};
+function show(id){["menu","setup","game"].forEach(s=>$(s).classList.toggle("hidden",s!==id));window.scrollTo(0,0)}
+function tip(t){const e=$("tip");e.innerHTML=t;e.classList.remove("hidden");clearTimeout(tip.t);tip.t=setTimeout(()=>e.classList.add("hidden"),3000)}
+function sheet(h){$("sheetIn").innerHTML=h+'<button class="btn sec" data-close="1">Close</button>';$("sheet").classList.remove("hidden")}
+const closeSheet=()=>$("sheet").classList.add("hidden");$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet"||e.target.dataset.close)closeSheet()});
+/* ---------- art ---------- */
+const SHIELD=(x,y,s,f)=>`<path transform="translate(${x},${y}) scale(${s})" d="M0 -10 L8 -6 C8 2 5 7 0 10 C-5 7 -8 2 -8 -6Z" fill="${f||"#fff"}"/><path transform="translate(${x},${y}) scale(${s})" d="M0 -5l1.4 3h3.2l-2.6 2 1 3.2L0 1.4l-3 1.8 1-3.2-2.6-2h3.2z" fill="#b5161e"/>`;
+function opsText(ops){return(ops||[]).map(([k,a,b])=>{const ch=t=>`<span class="chip">${t}</span>`;
+ if(k==="cp")return ch((a>0?"+":"")+a+" 💬");if(k==="th")return ch((a>0?"+":"−")+Math.abs(a)+" 🌡");if(k==="save")return ch("🙌"+a);if(k==="kill")return ch("💀"+a);if(k==="end")return ch("📵 ends");
+ if(k==="rev")return ch("📄 reveal");if(k==="revOr")return ch("📄 or +1💬");if(k==="fours")return ch("4s=✓ "+(a==="next"?"next roll":"this call"));if(k==="dice")return ch((a>0?"+":"−")+Math.abs(a)+"🎲 "+(b==="next"?"next":"this call"));
+ if(k==="remove")return ch("remove card");if(k==="elim")return ch("🎯 eliminated");if(k==="escape")return ch("🏃 ESCAPES");return""}).join("")}
+const SH=["✗","✓","✓✓"];
+function portrait(id){/* our own silhouette art, varied by card */const h=[...id].reduce((a,c)=>a+c.charCodeAt(0),0);const tilt=(h%7)-3;return `<svg viewBox="0 0 40 48" width="40" height="48" style="position:absolute;left:2px;bottom:0"><g transform="rotate(${tilt} 20 40)"><ellipse cx="20" cy="50" rx="17" ry="14" fill="#222"/><circle cx="20" cy="22" r="10" fill="#c7a088"/><rect x="11" y="19" width="18" height="5" rx="2" fill="#111"/><path d="M14 29q6 5 12 0v3q-6 4-12 0z" fill="#3a2a20"/><path d="M10 18q10-12 20 0" fill="#2a1d16"/></g></svg>`}
+function cardHTML(cid,cls){const c=HN.CCI[HN.base(cid)];
+ const body=c.reroll?`<div class="meantbox">After any threat roll: reroll one die.<br><span class="small">Also works in the Terror phase.</span></div>`:[2,1,0].map(s=>`<div class="rw r${s}"><span class="sh">${["⛉","⛊","⛊⛊"][s]}</span>${opsText(c.r[s])}</div>`).join("");
+ return `<div class="cc ${c.reroll?"meant":""} ${cls||""}" data-cid="${cid}"><div class="por">${portrait(c.id)}<div class="bub">${esc(c.name)}</div></div>${body}<div class="foot"></div><div class="cost">${c.cost}</div></div>`}
+function dialSVG(g){const cx=200,cy=190,R=150;let o=`<svg viewBox="0 0 400 236"><defs><linearGradient id="arc" x1="0" x2="1"><stop offset="0" stop-color="#3fa34a"/><stop offset=".45" stop-color="#e3c234"/><stop offset=".75" stop-color="#e5762a"/><stop offset="1" stop-color="#c8202a"/></linearGradient></defs>`;
+ const ang=i=>Math.PI*(1-i/7);const pt=(r,a)=>[cx+r*Math.cos(a),cy-r*Math.sin(a)];
+ /* CP bubbles around */const cps=[];for(let v=-4;v<=12;v++)cps.push(v);cps.forEach((v,i)=>{const a=Math.PI*(1.12-1.24*i/16);const[x,y]=pt(R+28,a);const on=G&&G.cp===v;o+=`<g><ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="15" ry="11" fill="${on?"#4aa3d8":"#e8e8e4"}" stroke="${on?"#fff":"#888"}" stroke-width="${on?2.5:1}"/><text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="${on?"#fff":"#222"}">${v===0?"☎":v}</text></g>`});
+ /* threat arc */const[ax,ay]=pt(R,Math.PI),[bx,by]=pt(R,0);o+=`<path d="M${ax} ${ay}A${R} ${R} 0 0 1 ${bx} ${by}" fill="none" stroke="url(#arc)" stroke-width="30"/>`;
+ HN.TL.forEach((t,i)=>{const[x,y]=pt(R,Math.PI*(1-(i+.5)/8));o+=`<text x="${x.toFixed(1)}" y="${(y+5).toFixed(1)}" text-anchor="middle" font-size="15" font-weight="900" fill="#1a1a1a">${t}</text>`});
+ /* dice wedges */const wd=[[0,2,3],[2,7,2],[7,8,1]];wd.forEach(([a0,a1,n])=>{const am=Math.PI*(1-((a0+a1)/2)/8);const[x,y]=pt(R*.62,am);for(let k=0;k<n;k++)o+=`<rect x="${(x-9+(k-(n-1)/2)*16).toFixed(1)}" y="${(y-9).toFixed(1)}" width="15" height="15" rx="3" fill="#c8202a" stroke="#4a0a0d"/>`});
+ /* needle */if(G){const a=Math.PI*(1-(G.threat+.5)/8);const[x,y]=pt(R-22,a);o+=`<g class="needle"><line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#fff" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="8" fill="#fff"/></g>`;
+  const[mx,my]=pt(R,a);o+=`<path transform="translate(${mx.toFixed(1)},${(my-6).toFixed(1)})" d="M-7 6q0-14 7-14t7 14z" fill="#c8202a" stroke="#fff" stroke-width="1.5"/>`}
+ /* hostages */if(G){o+=`<text x="${cx}" y="${cy-56}" text-anchor="middle" font-size="11" fill="#bbb" letter-spacing="2">HOSTAGE POOL</text>`;const n=G.pool;for(let i=0;i<n;i++){const x=cx-((Math.min(n,8)-1)*13)/2+(i%8)*13,y=cy-36+Math.floor(i/8)*20;o+=meeple(x,y,"#f2c53d")}
+  o+=`<g transform="translate(14,214)">${meeple(8,0,"#3fa34a")}<text x="20" y="5" font-size="15" font-weight="900" fill="#7ee08c">${G.saved}</text></g><g transform="translate(330,214)">${meeple(8,0,"#c8202a")}<text x="20" y="5" font-size="15" font-weight="900" fill="#ff8a8a">${G.killed}</text></g><text x="200" y="226" text-anchor="middle" font-size="11" fill="#888">dice now: ${HN.diceCount(G)} · lose if more than ${Math.floor(G.total/2)} die</text>`}
+ return o+"</svg>"}
+function meeple(x,y,f){return `<g transform="translate(${x},${y})" fill="${f}" stroke="#000" stroke-width=".6"><circle cx="0" cy="-6" r="3.6"/><path d="M-5.5 9l1.6-7-3.4-1.2 1.4-3.6h11.8l1.4 3.6-3.4 1.2 1.6 7h-3.8l-1.7-4.4-1.7 4.4z"/></g>`}
+function dieHTML(v,cls,i){const face=v>=5?`<svg viewBox="-12 -12 24 24" width="30">${SHIELD(0,0,1.1)}</svg>`:v===4?`<svg viewBox="-12 -12 24 24" width="30"><rect x="-7" y="-4" width="6" height="8" rx="1" fill="#fff"/><rect x="1" y="-4" width="6" height="8" rx="1" fill="#fff"/></svg>`:"";return `<div class="die ${cls||""}" ${i!=null?`data-di="${i}"`:""}>${face}<small>${v}</small></div>`}
+/* ---------- state ---------- */
+let G=null,HB=null,SEL=null,CONV=null,UNDO=[];
+function save(){LS.set("hn_game",G)}
+function resumeBtn(){const g=LS.get("hn_game",null);$("mResume").classList.toggle("hidden",!(g&&g.hand&&g.ph!=="over"))}resumeBtn();
+function startGame(o){G=HN.newGame(o);HB=null;SEL=null;CONV=null;UNDO=[];wireOver.s=0;save();show("game");SFX.ring();render()}
+$("mNew").onclick=()=>{SFX.tap();show("setup")};$("backMenu").onclick=()=>show("menu");
+$("startGo").onclick=()=>startGame({seed:(Math.random()*2**31)|0,coach:$("coachOn").checked});
+$("mResume").onclick=()=>{G=LS.get("hn_game",null);if(!G)return;HB=null;SEL=null;CONV=null;UNDO=[];show("game");render()};
+function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function dailySeed(ds){let x=0;for(const c of "hn|"+ds)x=(Math.imul(x,31)+c.charCodeAt(0))>>>0;return x||9}
+$("mDaily").onclick=()=>{const ds=today(),rec=LS.get("hn_rec",{daily:{}}),done=(rec.daily||{})[ds];
+ sheet(`<h3>📅 Daily challenge · ${ds}</h3><p>Same demands, terror deck and dice for everyone today. First try is recorded.</p>${done?`<p><b>Today: ${done.win?"🏆 won":"☠ lost"} · ${done.saved} saved</b>${done.coach?" 🎓":""}</p>`:""}<label class="tg"><span>🎓 Coach me</span><input type="checkbox" class="sw" id="dCoach"></label><button class="btn gold" id="dGo">${done?"Play again (not recorded)":"Take today's call"}</button>`);
+ $("dGo").onclick=()=>{const c=$("dCoach").checked;closeSheet();startGame({seed:dailySeed(ds),daily:ds,coach:c})}};
+$("mSet").onclick=extrasSheet;
+function extrasSheet(){const tg=(k,l,s)=>`<label class="tg"><span>${l}${s?`<br><span class="small muted">${s}</span>`:""}</span><input type="checkbox" class="sw" data-s="${k}" ${S[k]?"checked":""}></label>`;
+ sheet(`<h3>⚙️ Extras</h3>${tg("sound","🔊 Sound effects")}${tg("anim","✨ Animations","Dice tumble, pop-ups for big moments")}${tg("undo","↶ Undo","Take back purchases and face-down plays (never dice rolls)")}${tg("hints","📊 Odds","Show your chance of each result on cards")}`);
+ $("sheetIn").querySelectorAll("[data-s]").forEach(i=>i.onchange=()=>{S[i.dataset.s]=i.checked;saveS();if(G)render()})}
+$("mRules").onclick=rulesSheet;$("tRules").onclick=rulesSheet;
+function rulesSheet(){sheet(`<h3>📜 How to play</h3>
+<p><b>Win:</b> empty the hostage pool with at least half the hostages saved, and the abductor captured (save a hostage when the pool is empty) or eliminated. <b>Lose:</b> more than half killed, he escapes, or the Terror deck runs out.</p>
+<h3>1 · Conversation</h3><ul><li>Play a card face up and roll the dice the threat dial shows (S–1: 3 dice, 2–6: 2, K: 1). 5s and 6s are successes. Green row = 2 successes, blue = 1, red = none.</li><li>For each 4, you may discard 2 cards face down to count it as a success.</li><li>Or play any card face down for +1 conversation point.</li><li>Concede revealed demands by paying their cost. End the call whenever you like.</li></ul>
+<h3>2 · Spend</h3><ul><li>Buy cards with your points (not ones you played this turn). Free cards come back on their own. Points reset to zero. Hand limit 10.</li></ul>
+<h3>3 · Terror</h3><ul><li>Flip a Terror card. Its bottom effect only happens while a demand is still hidden.</li><li>Threat already at K? Each +1 kills a hostage. At S, each −1 frees one.</li><li>The gold Pivotal Event starts the final conversation: you can buy cards mid-call, and when it ends, so does the game.</li></ul>
+<p class="small muted">Conversation cards, Arkayne and his demands are read from playthrough videos. Several Terror cards, one escape demand and most pivotal effects are our own stand-ins (marked “ours”) until the real ones are confirmed.</p>`)}
+$("tSnd").onclick=()=>{S.sound=!S.sound;saveS();render()};
+$("tMenu").onclick=()=>{sheet(`<h3>Menu</h3><button class="btn sec" id="mm1">🏠 Main menu (game saved)</button><button class="btn sec" id="mm2">⚙️ Extras</button><button class="btn sec" id="mm3">📋 All cards</button>`);$("mm1").onclick=()=>{closeSheet();G=null;resumeBtn();show("menu")};$("mm2").onclick=extrasSheet;$("mm3").onclick=cardsSheet};
+function cardsSheet(){sheet(`<h3>Terror cards (21, 10 used per game)</h3>${HN.TER.map(t=>`<div class="small"><b>${esc(t.name)}</b>${t.our?'<span class="ours">ours</span>':t.ourNumbers?'<span class="ours">numbers ours</span>':""} — ${esc(t.text||opsPlain(t.fx))}${t.sec?" · if a demand is hidden: "+opsPlain(t.sec):""}</div>`).join("")}<h3>Pivotal events</h3>${HN.PIV.map(p=>`<div class="small"><b>${esc(p.name)}</b>${p.our?'<span class="ours">ours</span>':""} — ${esc(p.text||opsPlain(p.fx))}</div>`).join("")}`)}
+function opsPlain(ops){return(ops||[]).map(([k,a])=>k==="th"?(a>0?"+":"")+a+" threat":k==="kill"?a+" hostage killed":k==="cp"?(a>0?"+":"")+a+" points":k==="minor"?"new minor demand":k).join(", ")||"no effect"}
+$("logMore").onclick=()=>{renderLog.all=!renderLog.all;renderLog()};
+/* ---------- render ---------- */
+function render(){if(!G)return;const g=G;$("tRound").textContent=(g.final?"FINAL ":"")+"Call "+g.round;$("tTer").textContent="🟥 "+Math.max(0,g.terror.length-1)+(g.final?"":" +⭐");$("tSnd").textContent=S.sound?"🔊":"🔇";
+ setH($("dial"),dialSVG(g));$("phs").querySelectorAll("span").forEach(s=>s.classList.toggle("on",s.dataset.p===g.ph));
+ renderSide(g);coachTick();renderCoach(g);renderAct(g);renderHand(g);renderLog();
+ if(g.ph==="over"){if(setH($("overBox"),overHTML(g)))wireOver()}else setH($("overBox"),"");fxShow(g)}
+function renderSide(g){let h=`<div class="mini" style="background:#2a1d14;color:#f0dcc0" data-k="abd"><b>${g.abductorGone==="eliminated"?(g.second?"2nd in Command":"Eliminated"):g.abductorGone==="captured"?"Captured":"Arkayne Massua"}</b>${g.second===true?"Kills 1 per threat rise (never the last)":"7 hostages · threat 4"}</div>`;
+ g.demands.forEach((d,i)=>{const D=HN.DEM[d.id];h+=`<div class="mini dem ${d.up?"up":""} ${d.done?"done":""}" data-dem="${i}">${d.up?`<b>${esc(D.name)}${D.our?'<span class="ours">ours</span>':""}</b>${D.kind==="major"?"Major":"Escape"} · cost ${D.cost}${d.done?"<br>✓ conceded":""}`:`<b>${D.kind==="major"?"Major":"Escape"} demand</b>face down`}</div>`});
+ g.minors.forEach((m,i)=>{const D=HN.DEM[m.id];h+=`<div class="mini minor" data-min="${i}"><b>${esc(D.name)}${D.our?'<span class="ours">ours</span>':""}</b>Minor demand</div>`});
+ const lt=g.lastTerror;const T=lt&&(lt.piv?HN.PIV.find(p=>p.id===lt.id):HN.TER.find(t=>t.id===lt.id));h+=`<div class="mini ter" data-k="ter"><div class="n">${Math.max(0,g.terror.length-1)}</div>terror left${T?`<div class="small" style="margin-top:3px">Last: ${esc(T.name)}</div>`:""}</div>`;
+ if(setH($("side"),h))$("side").querySelectorAll(".mini").forEach(el=>el.onclick=()=>sideTap(el))}
+function sideTap(el){const g=G;if(el.dataset.dem!=null){const i=+el.dataset.dem,d=g.demands[i],D=HN.DEM[d.id];if(!d.up){tip("Still hidden. Play “What are your demands?” to reveal it.");return}
+  sheet(`<h3>${esc(D.name)}${D.our?'<span class="ours">ours</span>':""}</h3><p>Pay ${D.cost} to concede during a conversation for: ${opsText(D.gain)}</p><p class="small"><b>Penalty:</b> ${esc(D.penText)}</p>${D.note?`<p class="small muted">${esc(D.note)}</p>`:""}${!d.done&&g.ph==="conv"&&!g.roll&&!g.choice&&!g.abductorGone?`<button class="btn gold" id="cgo" ${g.cp>=D.cost?"":"disabled"}>Concede (${D.cost})</button>`:""}`);
+  const b=$("cgo");if(b)b.onclick=()=>{closeSheet();UNDO=[];HN.concede(G,i);after()};return}
+ if(el.dataset.min!=null){const i=+el.dataset.min,m=g.minors[i],D=HN.DEM[m.id];sheet(`<h3>${esc(D.name)}</h3><p>Concede during a conversation for: ${m.id==="food"?"stopping a conversation from ending (offered when it would end)":opsText(D.gain)}</p><p class="small"><b>Penalty:</b> ${opsText(D.pen)}${D.penOur?' <span class="ours">ours</span>':""}</p>${m.id!=="food"&&g.ph==="conv"&&!g.roll&&!g.choice?`<button class="btn gold" id="mgo">Concede</button>`:""}`);
+  const b=$("mgo");if(b)b.onclick=()=>{closeSheet();UNDO=[];HN.concedeM(G,i);after()};return}
+ if(el.dataset.k==="ter"){cardsSheet()}}
+function oddsLine(g){const n=HN.diceCount(g),f=g.mods.fours==="conv"||g.mods.foursNext;const p=f?.5:1/3,q=1-p;const p0=Math.pow(q,n),p1=n*p*Math.pow(q,n-1);return[p0,p1,1-p0-p1].map(x=>Math.round(x*100))}
+function renderAct(g){let h="";
+ if(g.ph==="conv"&&g.roll){const r=g.roll,s=HN.succ(g);const c=HN.CCI[HN.base(r.cid)];const can4=r.dice.some((d,i)=>d===4&&!r.fours&&!r.conv.includes(i))&&g.hand.length>=2;const meant=g.hand.find(x=>HN.base(x)==="meant");
+  h=`<div class="rollbox"><b>“${esc(c.name)}”</b><div class="dice">${r.dice.map((d,i)=>dieHTML(d,(S.anim&&!r.shown?"roll ":"")+((d>=5||(d===4&&(r.fours||r.conv.includes(i))))?"ok ":(d===4?"four ":""))+(CONV&&CONV.i===i?"pick":""),i)).join("")}</div>
+  <div style="font:900 17px var(--disp)">${["No success","1 success","2 successes"][Math.min(2,s)]}</div><div>${opsText(c.r[Math.min(2,s)])}</div>
+  ${CONV?`<p class="small">Pick 2 cards from your hand to discard for that 4 (${CONV.c.length}/2).</p><button class="btn sm sec" data-a="c4x">Cancel</button>`:`${can4?`<button class="btn sm gold" data-a="c4">Discard 2 cards: a 4 counts</button>`:""}${meant?`<button class="btn sm sec" data-a="rr">↻ What I meant was… (reroll a die)</button>`:""}<button class="btn sm" data-a="res">Resolve</button>`}</div>`;r.shown=true}
+ else if(g.ph==="conv"&&g.choice){const ch=g.choice;if(ch.t==="revOr")h=`<div class="rollbox"><b>One success: choose</b><br><button class="btn sm gold" data-a="ch:rev">📄 Reveal a demand</button><button class="btn sm sec" data-a="ch:cp">+1 point</button></div>`;
+  else if(ch.t==="food")h=`<div class="rollbox"><b>He's about to hang up.</b><br><button class="btn sm gold" data-a="ch:food">Concede “Food” to keep talking (+1 threat)</button><button class="btn sm sec" data-a="ch:no">Let him hang up</button></div>`;
+  else if(ch.t==="free"){const ids=Object.keys(g.avail).filter(id=>g.avail[id].length&&HN.CCI[id].cost>0);h=`<div class="rollbox"><b>Media Coverage: take any card free</b><div class="avail">${ids.map(id=>`<button class="av" data-a="ch:${id}"><b>${esc(HN.CCI[id].name)}</b>cost ${HN.CCI[id].cost}</button>`).join("")}</div></div>`}}
+ else if(g.ph==="conv"){const lim=g.mods.limit?` · max ${g.mods.limit} cards (${g.convPlayed} played)`:"";h=`<div class="card" style="margin:6px 0;padding:10px"><b>${g.final?"⏰ Final conversation":"📞 Conversation"}</b> · <span class="small muted">${g.cp} points${lim}</span><div class="small muted">Tap a card in your hand to play it. Rolling ${HN.diceCount(g)} ${HN.diceCount(g)>1?"dice":"die"}${g.mods.fours==="conv"?" · 4s count":""}.</div>
+  <button class="btn sm" data-a="end">📵 End the call</button>${g.final?`<button class="btn sm gold" data-a="shop">🛒 Buy now</button>`:""}${UNDO.length&&S.undo?`<button class="btn sm sec" data-a="undo">↶ Undo</button>`:""}</div>`}
+ else if(g.ph==="spend"){const ids=Object.keys(g.avail).filter(id=>HN.CCI[id].cost>0).sort((a,b)=>HN.CCI[a].cost-HN.CCI[b].cost);
+  h=`<div class="card" style="margin:6px 0;padding:10px"><b>🛒 Spend ${g.cp} point${g.cp===1?"":"s"}</b><div class="small muted">Unspent points are lost. Free cards return on their own.</div><div class="avail" style="margin-top:6px">${ids.map(id=>{const c=HN.CCI[id],n=g.avail[id].length,ok=HN.buyable(g,id);return `<button class="av ${ok?"":"no"}" data-a="buy:${id}" ${ok?"":"disabled"}><b>${esc(c.name)}</b>cost ${c.cost} · ${n} left<div>${c.reroll?'<span class="chip">reroll 1 die</span>':opsText(c.r[1])}</div></button>`}).join("")}</div>
+  <button class="btn" data-a="done">Done → Terror phase</button>${UNDO.length&&S.undo?`<button class="btn sm sec" data-a="undo">↶ Undo</button>`:""}</div>`}
+ if(setH($("act"),h)){$("act").querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>act(b.dataset.a));$("act").querySelectorAll("[data-di]").forEach(d=>d.onclick=()=>dieTap(+d.dataset.di))}}
+function shopSheet(){const g=G;const ids=Object.keys(g.avail).filter(id=>HN.CCI[id].cost>0);sheet(`<h3>🛒 Buy during the final call · ${g.cp} pts</h3><div class="avail">${ids.map(id=>{const ok=HN.buyable(g,id);return `<button class="av ${ok?"":"no"}" data-b="${id}" ${ok?"":"disabled"}><b>${esc(HN.CCI[id].name)}</b>cost ${HN.CCI[id].cost}</button>`}).join("")}</div>`);
+ $("sheetIn").querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{closeSheet();HN.buy(G,b.dataset.b);after()})}
+let RR=false;
+function dieTap(i){const g=G;if(RR){const m=g.hand.find(x=>HN.base(x)==="meant");RR=false;if(m){HN.reroll(g,i,m);SFX.dice();g.roll.shown=false;after()}return}
+ if(!CONV){const r=g.roll;if(r.dice[i]===4&&!r.fours&&!r.conv.includes(i)&&g.hand.length>=2){CONV={i,c:[]};render()}}}
+function act(a){const g=G;SFX.tap();
+ if(a==="res"){CONV=null;const d0=g.killed,s0=g.saved;HN.resolveRoll(g);if(g.killed>d0)SFX.boom();else if(g.saved>s0)SFX.save();UNDO=[];after();return}
+ if(a==="c4"){const r=g.roll;const i=r.dice.findIndex((d,j)=>d===4&&!r.fours&&!r.conv.includes(j));CONV={i,c:[]};tip("Now tap 2 cards in your hand");render();return}
+ if(a==="c4x"){CONV=null;render();return}
+ if(a==="rr"){RR=true;tip("Tap the die to reroll");return}
+ if(a.startsWith("ch:")){HN.choose(g,a.slice(3));after();return}
+ if(a==="end"){UNDO=[];HN.endConv(g,"You end the call.");after();return}
+ if(a==="shop"){shopSheet();return}
+ if(a==="undo"){const u=UNDO.pop();if(u){G=u;save();render()}return}
+ if(a.startsWith("buy:")){if(S.undo)UNDO.push(HN.clone(g));HN.buy(g,a.slice(4));after();return}
+ if(a==="done"){UNDO=[];const d0=g.killed;HN.endSpend(g);SFX.ring();if(g.killed>d0)setTimeout(SFX.boom,200);after();if(G.lastTerror&&G.ph!=="over")terrorPop(G);return}}
+function terrorPop(g){const lt=g.lastTerror;const T=lt.piv?HN.PIV.find(p=>p.id===lt.id):HN.TER.find(t=>t.id===lt.id);if(FAST)return;
+ sheet(`<div style="background:${lt.piv?"linear-gradient(#7a5a10,#2a1a00)":"linear-gradient(#6e0c11,#1c0204)"};border-radius:14px;padding:16px;text-align:center;color:#fff"><div class="small" style="letter-spacing:.2em">${lt.piv?"PIVOTAL EVENT":"TERROR"}</div><h2 style="margin:6px 0">${esc(T.name)}</h2>${T.our?'<span class="ours">ours</span>':""}<p>${esc(T.text||opsPlain(T.fx))}</p>${T.sec?`<p class="small">While a demand is hidden: ${esc(opsPlain(T.sec))}</p>`:""}${g.last&&g.last.note?`<div class="dice">${g.last.dice.map(d=>dieHTML(d,"")).join("")}</div>`:""}</div>`)}
+function renderHand(g){const show=g.ph==="conv"||g.ph==="spend";$("handWrap").classList.toggle("hidden",!show);if(!show)return;
+ $("handTitle").textContent=`Your hand (${g.hand.length}/10)`;const od=S.hints&&g.ph==="conv"&&!g.roll?oddsLine(g):null;$("handNote").textContent=od?`odds ✗${od[0]}% ✓${od[1]}% ✓✓${od[2]}%`:"";
+ const hb=HB&&HB.best;const h=g.hand.map(cid=>cardHTML(cid,(CONV&&CONV.c.includes(cid)?"sel ":"")+(hb&&(hb.cid===cid||(hb.c&&hb.c.includes(cid)))?"coach":""))).join("");
+ if(setH($("hand"),h))$("hand").querySelectorAll("[data-cid]").forEach(el=>el.onclick=()=>cardTap(el.dataset.cid))}
+function cardTap(cid){const g=G;const c=HN.CCI[HN.base(cid)];
+ if(CONV){if(CONV.c.includes(cid))CONV.c=CONV.c.filter(x=>x!==cid);else CONV.c.push(cid);if(CONV.c.length===2){HN.convert4(g,CONV.i,CONV.c[0],CONV.c[1]);CONV=null;SFX.save();after();return}render();return}
+ if(g.ph!=="conv"||g.roll||g.choice){sheet(`<div style="display:flex;justify-content:center">${cardHTML(cid,"")}</div>`);return}
+ const lim=g.mods.limit&&g.convPlayed>=g.mods.limit;
+ sheet(`<div style="display:flex;justify-content:center;transform:scale(1.25);margin:20px 0 26px">${cardHTML(cid,"")}</div>${c.reroll?'<p class="small muted">Keep this for after a roll: you\'ll be offered a reroll.</p>':`<button class="btn" id="pgo" ${lim?"disabled":""}>🎲 Play it (roll ${HN.diceCount(g)})</button>`}<button class="btn sec" id="fgo">Face down: +1 point</button>`);
+ const p=$("pgo");if(p)p.onclick=()=>{closeSheet();UNDO=[];HN.play(G,cid);SFX.dice();after()};$("fgo").onclick=()=>{closeSheet();if(S.undo)UNDO.push(HN.clone(G));HN.faceDown(G,cid);after()}}
+function after(){save();render();if(G.ph==="over")resumeBtn()}
+function renderLog(){if(!G)return;setH($("log"),G.log.slice(0,renderLog.all?100:7).map(l=>`<div>${esc(l)}</div>`).join(""))}
+function fxShow(g){const q=g.fx||[];if(!q.length)return;g.fx=[];save();if(!S.anim||FAST)return;const box=$("fxs");box.innerHTML="";q.slice(0,4).forEach((t,k)=>setTimeout(()=>{const d=document.createElement("div");d.textContent=t;box.appendChild(d)},k*320));clearTimeout(fxShow.t);fxShow.t=setTimeout(()=>box.innerHTML="",1800)}
+/* ---------- coach ---------- */
+function coachTick(){const g=G;if(!g.coach||g.ph==="over"||g.ph==="terror"){HB=null;return}const k=g.moves+"|"+g.ph+"|"+(g.roll?g.roll.dice.join("")+g.roll.conv.length:"")+"|"+(g.choice?g.choice.t:"")+"|"+g.hand.length;if(coachTick.k===k)return;coachTick.k=k;HB={best:HN.advice(HN.clone(g))}}
+function describe(b){const g=G;if(!b)return"";if(b.t==="play")return"Play “"+HN.CCI[HN.base(b.cid)].name+"”";if(b.t==="faceDown")return"Play “"+HN.CCI[HN.base(b.cid)].name+"” face down for +1";if(b.t==="end")return"End the call";if(b.t==="resolve")return"Resolve it";if(b.t==="convert")return"Discard 2 cards to count the 4";if(b.t==="reroll")return"Reroll with “What I meant was…”";if(b.t==="buy")return"Buy “"+HN.CCI[b.id].name+"”";if(b.t==="endSpend")return"Done shopping";if(b.t==="concede")return"Concede "+HN.DEM[g.demands[b.i].id].name;if(b.t==="concedeM")return"Concede "+HN.DEM[g.minors[b.i].id].name;if(b.t==="choose")return b.opt==="rev"?"Reveal a demand":b.opt==="cp"?"Take the point":b.opt==="food"?"Concede Food":"Take “"+(HN.CCI[b.opt]?HN.CCI[b.opt].name:b.opt)+"”";return""}
+function renderCoach(g){let h="";if(g.coach&&HB&&HB.best)h=`<div class="cpanel"><div class="row"><div class="grow"><div class="mv">🎓 ${esc(describe(HB.best))}</div><div class="small">${esc((HB.best.why||[]).join(" · "))}</div></div><button class="btn sm gold" data-c="do" style="margin:0">✓ Do it</button><button class="btn sm sec" data-c="off" style="margin:0;padding:8px" aria-label="Turn Coach off">✕</button></div></div>`;
+ if(setH($("coachBox"),h))$("coachBox").querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>coachAct(b.dataset.c))}
+function coachAct(a){const g=G;SFX.tap();if(a==="off"){g.coach=false;g.coachOff=true;HB=null;save();tip("🎓 Coach is off for the rest of this negotiation");render();return}const b=HB&&HB.best;if(!b)return;
+ if(b.t==="play"){UNDO=[];HN.play(g,b.cid);SFX.dice()}else if(b.t==="faceDown")HN.faceDown(g,b.cid);else if(b.t==="end"){UNDO=[];HN.endConv(g,"You end the call.")}else if(b.t==="resolve"){act("res");return}else if(b.t==="convert"){HN.convert4(g,b.i,b.c[0],b.c[1])}else if(b.t==="reroll"){HN.reroll(g,b.i,b.cid);g.roll.shown=false}
+ else if(b.t==="buy")HN.buy(g,b.id);else if(b.t==="endSpend"){act("done");return}else if(b.t==="concede")HN.concede(g,b.i);else if(b.t==="concedeM")HN.concedeM(g,b.i);else if(b.t==="choose")HN.choose(g,b.opt);after()}
+/* ---------- records ---------- */
+const ACH=[["first","Talked down","Win a negotiation"],["all","Nobody left behind","Win with no hostage killed"],["five","Five out","Save 5+ hostages in one game"],["sniper","Clean shot","Eliminate the abductor"],["calm","Ice in your veins","Bring the threat down to S"],["fours","Make it count","Convert three 4s in one game"],["demands","I hear you","Reveal both demands"],["buy","Big spender","Buy a card costing 7 or 8"],["solo","On my own","Win without Coach"],["daily","Daily duty","Play a daily challenge"],["streak","Hostage hero","Win 3 in a row"],["ten","Veteran negotiator","Finish 10 negotiations"]];
+function recordGame(g){const rec=Object.assign({games:0,wins:0,saved:0,streak:0,best:0,daily:{},ach:[],hist:[],done:[]},LS.get("hn_rec",{}));const id=g.seed+"|"+g.moves;if(rec.done.includes(id))return rec;
+ const r=g.result,coach=!!(g.coach||g.coachOff);rec.done=rec.done.concat([id]).slice(-50);rec.games++;rec.saved+=g.saved;if(r.win){rec.wins++;rec.streak++}else rec.streak=0;rec.best=Math.max(rec.best,rec.streak);
+ if(g.daily&&!rec.daily[g.daily])rec.daily[g.daily]={win:r.win,saved:g.saved,coach};rec.hist=[{d:today(),win:r.win,saved:g.saved,total:g.total,coach,daily:!!g.daily}].concat(rec.hist).slice(0,30);
+ const got=new Set(rec.ach),before=new Set(got);if(r.win){got.add("first");if(!g.killed)got.add("all");if(!coach)got.add("solo")}if(g.saved>=5)got.add("five");if(g.abductorGone==="eliminated")got.add("sniper");if(g.minThreat===0||g.threat===0)got.add("calm");if(g.stats.fours>=3)got.add("fours");if(g.stats.revealed>=2)got.add("demands");if(g.bigBuy)got.add("buy");if(g.daily)got.add("daily");if(rec.streak>=3)got.add("streak");if(rec.games>=10)got.add("ten");
+ rec.ach=[...got];rec.newAch=[...got].filter(k=>!before.has(k));LS.set("hn_rec",rec);return rec}
+$("mRec").onclick=()=>{const r=Object.assign({games:0,wins:0,saved:0,best:0,ach:[],hist:[]},LS.get("hn_rec",{}));
+ sheet(`<h3>🏆 Records</h3><table class="st"><tr><td>Negotiations</td><td>${r.games}</td></tr><tr><td>Won</td><td>${r.wins}${r.games?" ("+Math.round(100*r.wins/r.games)+"%)":""}</td></tr><tr><td>Hostages saved</td><td>${r.saved}</td></tr><tr><td>Best win streak</td><td>${r.best}</td></tr></table>
+ <h3>Recent</h3>${r.hist.slice(0,8).map(h=>`<div class="small">${h.d} · ${h.win?"🏆 won":"☠ lost"} · ${h.saved}/${h.total} saved${h.daily?" · 📅":""}${h.coach?" 🎓":""}</div>`).join("")||'<p class="muted">None yet.</p>'}
+ <h3>Achievements</h3><div class="ach">${ACH.map(([k,n,d])=>`<div class="${r.ach.includes(k)?"got":""}"><b>${r.ach.includes(k)?"🏅":"🔒"} ${n}</b>${d}</div>`).join("")}</div>`)};
+function overHTML(g){const r=g.result,rec=recordGame(g),coach=g.coach||g.coachOff;
+ return `<div class="card" style="text-align:center"><div style="font:900 28px var(--disp);color:${r.win?"#7ee08c":"#ff7a7a"}">${r.win?"🏆 RESOLVED":"☠ FAILED"}</div><p>${esc(r.why)}</p>
+ <div style="margin:6px 0">${Array.from({length:g.total},(_,i)=>`<svg width="18" height="22" viewBox="-9 -12 18 24">${meeple(0,0,i<g.saved?"#3fa34a":i<g.saved+g.killed?"#c8202a":"#f2c53d")}</svg>`).join("")}</div>
+ <table class="st"><tr><td>Saved</td><td>${g.saved} / ${g.total}</td></tr><tr><td>Killed</td><td>${g.killed}</td></tr><tr><td>Conversations</td><td>${g.round}</td></tr><tr><td>Cards bought</td><td>${g.stats.bought}</td></tr></table>${coach?'<p class="small">🎓 Played with Coach</p>':""}
+ ${(rec.newAch||[]).length?`<p><b>New:</b> ${rec.newAch.map(k=>"🏅 "+ACH.find(a=>a[0]===k)[1]).join(", ")}</p>`:""}<button class="btn" id="again">📞 Take another call</button><button class="btn sec" id="toMenu">Main menu</button></div>`}
+function wireOver(){$("again").onclick=()=>{G=null;resumeBtn();show("setup")};$("toMenu").onclick=()=>{G=null;resumeBtn();show("menu")};if(!wireOver.s){wireOver.s=1;if(G.result.win)SFX.win();else SFX.bad();setTimeout(()=>$("overBox").scrollIntoView({behavior:FAST?"auto":"smooth"}),FAST?0:400)}}
+/* track a few stats the engine doesn't */const _buy=HN.buy;HN.buy=(g,id)=>{const ok=_buy(g,id);if(ok&&HN.CCI[id].cost>=7)g.bigBuy=true;return ok};
+const _rr=HN.resolveRoll;HN.resolveRoll=g=>{const ok=_rr(g);g.minThreat=Math.min(g.minThreat==null?9:g.minThreat,g.threat);return ok};
+/* hero */$("hero").innerHTML=`<defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1a1a1d"/><stop offset=".5" stop-color="#1a1a1d"/><stop offset=".5" stop-color="#5c0a0e"/><stop offset="1" stop-color="#2a0204"/></linearGradient></defs><rect width="300" height="150" rx="14" fill="url(#hg)"/><g transform="translate(150,150)"><ellipse cx="0" cy="10" rx="62" ry="48" fill="#111"/><circle cx="0" cy="-70" r="34" fill="#c7a088"/><rect x="-30" y="-80" width="60" height="16" rx="5" fill="#0a0a0a"/><path d="M-36 -82q36-44 72 0" fill="#2a1d16"/><path d="M-14 -50q14 10 28 0v6q-14 10-28 0z" fill="#3a2a20"/></g><g transform="translate(250,40)" fill="#f2c53d">${meeple(0,0,"#f2c53d")}${meeple(16,4,"#f2c53d")}${meeple(-14,6,"#f2c53d")}</g>`;
+window.__hn={get G(){return G},HN};
+try{if("serviceWorker" in navigator&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register("sw.js")}catch(e){}
+</script>
+<script>/* gn-fullscreen v1: ⤢ button in the game's top bar (or a small corner button) */(function(){if(window.__gnfs)return;window.__gnfs=1;
+var d=document,de=d.documentElement,can=!!(d.fullscreenEnabled||d.webkitFullscreenEnabled),ios=/iPhone|iPod/.test(navigator.userAgent),site=/github\.io$/.test(location.hostname);
+var standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;
+if(standalone||(!can&&!(ios&&site)))return;
+var IN='<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" style="vertical-align:-.12em"><path d="M14 3h7v7M10 21H3v-7M21 3l-7 7M3 21l7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var OUT='<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" style="vertical-align:-.12em"><path d="M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function isFs(){return !!(d.fullscreenElement||d.webkitFullscreenElement)}
+function tipIOS(){var t=d.getElementById("gnfsTip");if(t){t.remove();return}t=d.createElement("div");t.id="gnfsTip";t.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999;max-width:330px;background:#1d1d1f;color:#fff;padding:12px 14px;border-radius:14px;font:600 14px/1.35 system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.4)";
+ t.innerHTML="iPhone doesn't allow full screen in the browser. For no bars: in Safari tap <b>Share</b> → <b>Add to Home Screen</b>, then open Game Night from your home screen.<div style='text-align:right;margin-top:6px;opacity:.7'>tap to close</div>";t.onclick=function(){t.remove()};d.body.appendChild(t)}
+function toggle(){if(!can){tipIOS();return}try{if(isFs()){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{var r=(de.requestFullscreen||de.webkitRequestFullscreen).call(de);if(r&&r.catch)r.catch(function(){})}}catch(e){}}
+function paint(b){var f=isFs();b.innerHTML=f?OUT:IN;b.title=f?"Exit full screen":"Full screen";b.setAttribute("aria-label",b.title)}
+function mk(cls){var b=d.createElement("button");b.type="button";b.className=cls;b.setAttribute("data-gnfs","1");b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();toggle()});paint(b);return b}
+var fl=null;function floatBtn(){if(fl)return fl;fl=mk("gnfs-float");fl.style.cssText="position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:9998;width:40px;height:40px;border-radius:12px;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:19px;display:none;align-items:center;justify-content:center;cursor:pointer;opacity:.75;backdrop-filter:blur(4px)";d.body.appendChild(fl);return fl}
+function vis(e){if(!e||!e.getClientRects().length)return false;var r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.top<140&&r.bottom>0}
+function place(){if(!d.body)return;var c=[].slice.call(d.querySelectorAll('#tMenu,.top .ib,header .ib,.ib[data-act="menu"],.ib[data-act="snd"],.ib[data-act="sound"],.ib[data-act="rules"],.ib[data-act="rules2"],.ib')).filter(function(e){return !e.hasAttribute("data-gnfs")&&vis(e)});
+ var a=c[0],f=floatBtn();
+ if(a){var p=a.parentNode,mine=p.querySelector('[data-gnfs]');if(!mine){var menu=p.querySelector('#tMenu,[data-act="menu"]')||null;var cls=(a.className||"").replace(/\b(on|active|sel)\b/g,"").trim();mine=mk(cls);if(menu&&menu.parentNode===p)p.insertBefore(mine,menu);else p.appendChild(mine)}f.style.display="none"}
+ else f.style.display="flex"}
+function repaint(){[].forEach.call(d.querySelectorAll('[data-gnfs]'),paint)}
+d.addEventListener("fullscreenchange",repaint);d.addEventListener("webkitfullscreenchange",repaint);
+setInterval(place,700);if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",place);else place()})();</script>
+
+</body></html>
