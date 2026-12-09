@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Under Falling Skies</title><meta name="theme-color" content="#0d1b2a">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{--bg:#0d1b2a;--panel:#14273a;--ink:#e8eef4;--muted:#93a8bb;--line:#29445e;--pink:#e2357a;--teal:#46c6c0;--gold:#f2b53a;--org:#f07a2e;--disp:"Trebuchet MS","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;color:var(--ink);font:15px/1.38 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#3a2150 0,#0d1b2a 55%) fixed,#0d1b2a}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;color:inherit}
+.wrap{max-width:560px;margin:0 auto;padding:10px 8px calc(env(safe-area-inset-bottom) + 150px)}
+h1,h2,h3{font-family:var(--disp);margin:0}
+.hidden{display:none!important}
+.btn{display:block;width:100%;padding:13px 14px;margin:8px 0;background:var(--pink);color:#fff;font-weight:800;box-shadow:0 3px 0 #7d1444;font-family:var(--disp);font-size:17px;letter-spacing:.02em}
+.btn.sec{background:var(--panel);color:var(--ink);box-shadow:0 2px 0 #08121c;border:1px solid var(--line);font-family:inherit;font-size:15px}
+.btn.sm{display:inline-block;width:auto;padding:8px 12px;margin:4px 4px 4px 0;font-size:14px}
+.btn.gold{background:var(--gold);color:#2b1d00;box-shadow:0 3px 0 #8a5d00}
+.btn.teal{background:#1f8c87;box-shadow:0 3px 0 #0d4a47}
+.btn:disabled{opacity:.4}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;margin:10px 0}
+.muted{color:var(--muted)}.small{font-size:12.5px}
+.title{text-align:center;padding:6px 0 2px}.title h1{font-size:36px;letter-spacing:.08em;text-transform:uppercase;color:#fff;text-shadow:0 0 18px #e2357a,0 2px 0 #7d1444;line-height:1.05}.title .sub{color:var(--muted);margin-top:6px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grow{flex:1}
+label.tg{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}label.tg:last-child{border:0}label.tg span{flex:1}
+.sw{appearance:none;width:44px;height:26px;border-radius:13px;background:#3b5268;position:relative;transition:.2s;flex:none}.sw:checked{background:var(--teal)}.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}.sw:checked::after{left:21px}
+select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:#0f2132;color:var(--ink);font:inherit}
+.top{display:flex;align-items:center;gap:6px;position:sticky;top:0;z-index:6;background:rgba(13,27,42,.94);backdrop-filter:blur(6px);padding:7px 4px;margin:0 -8px 6px;border-bottom:1px solid var(--line)}
+.top b{font-family:var(--disp);letter-spacing:.04em;font-size:14px}
+.pill{background:#0f2132;border:1px solid var(--line);border-radius:999px;padding:3px 7px;font-weight:800;font-size:13px;white-space:nowrap}
+.ib{background:transparent;font-size:19px;padding:4px 6px}
+.board{position:relative;width:100%;border-radius:14px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.5);background:#09121b}
+.board svg{display:block;width:100%;height:auto;touch-action:manipulation}
+.ship{transition:transform .55s cubic-bezier(.4,1.3,.6,1)}body.fast .ship,body.noanim .ship{transition:none}
+.hl{animation:hl 1.1s ease-in-out infinite}@keyframes hl{50%{opacity:.35}}body.fast .hl{animation:none}
+.tray{position:fixed;left:0;right:0;bottom:0;z-index:8;background:rgba(10,20,32,.97);border-top:2px solid var(--pink);padding:8px 8px calc(env(safe-area-inset-bottom) + 8px)}
+.tray .in{max-width:560px;margin:0 auto}
+.dice{display:flex;gap:8px;justify-content:center;margin:2px 0 6px}
+.die{width:52px;height:52px;border-radius:11px;position:relative;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25),0 3px 6px rgba(0,0,0,.4);transition:transform .15s}
+.die.g{background:linear-gradient(145deg,#a4a9b0,#70757d)}.die.w{background:linear-gradient(145deg,#ffffff,#d2d6dc)}
+.die.sel{transform:translateY(-6px) scale(1.06);outline:3px solid var(--gold);outline-offset:2px}.die.used{opacity:.18}
+.die.coach{outline:3px dashed var(--gold);outline-offset:2px}
+.die i{position:absolute;width:9px;height:9px;border-radius:50%;background:#1b1f26}.die.g i{background:#fff}
+.die.roll{animation:roll .45s ease-out}@keyframes roll{0%{transform:rotate(-200deg) scale(.6)}100%{transform:none}}body.fast .die.roll{animation:none}
+.help{font-size:13.5px;color:var(--muted);text-align:center;min-height:18px}
+.acts{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:4px}
+.acts .btn{margin:0}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sheet .in{background:var(--panel);border-top:3px solid var(--pink);border-radius:18px 18px 0 0;max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:16px 14px calc(env(safe-area-inset-bottom) + 20px)}
+.sheet h3{color:#fff;margin:10px 0 6px}.sheet p,.sheet li{color:#d6e1ea}
+.tip{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:50;background:#2a1430;border:2px solid var(--pink);color:#fff;padding:10px 14px;border-radius:12px;max-width:90%;box-shadow:0 6px 20px rgba(0,0,0,.45);font-size:14px;font-weight:700}
+.fxs{position:fixed;left:50%;top:110px;transform:translateX(-50%);z-index:45;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
+.fxs div{background:#fff3d6;color:#3a1020;border:2px solid var(--gold);border-radius:999px;padding:6px 14px;font:900 14px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.35);animation:fxin .35s ease-out both}
+@keyframes fxin{from{transform:translateY(-14px) scale(.8);opacity:0}to{transform:none;opacity:1}}
+.cpanel{margin:6px 0;padding:9px 11px;border-radius:14px;background:#fff4cf;color:#3a2a00;border:2px solid #d9b13a}
+.cpanel .ch{font-weight:900;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:#8a6a00}
+.cpanel .mv{font-weight:900;font-size:15px;margin:3px 0 1px}.cpanel ul{margin:2px 0 0 18px;padding:0;font-size:13px}
+.cpanel .r2{display:flex;gap:8px;margin-top:6px}.cpanel .r2 .btn{flex:1;margin:0}.cpanel .btn.sec{background:#fffaf0;color:#3a2a00;border-color:#d9b13a}
+.log{font-size:13px;color:var(--muted);max-height:220px;overflow:auto}.log div{padding:3px 0;border-bottom:1px dashed #213a52}
+.ach{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.ach div{background:#0f2132;border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:12.5px;opacity:.55}.ach div.got{border-color:var(--gold);opacity:1}.ach b{display:block;font-size:13.5px}
+.homepill{display:none;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;background:var(--panel);border:2px solid var(--line);color:inherit;font:800 14px/1 system-ui,sans-serif;text-decoration:none;margin:4px 0 2px}body.site .homepill{display:inline-flex}
+.over{text-align:center}.over .big{font:900 30px var(--disp);letter-spacing:.04em;margin:6px 0}
+table.st{width:100%;border-collapse:collapse;font-size:14px}table.st td{padding:5px 6px;border-bottom:1px solid var(--line)}table.st td:last-child{text-align:right;font-weight:800}
+.legend{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 10px;font-size:13px}
+.legend span b{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+@media(min-width:900px){.wrap{max-width:980px}.gw{display:grid;grid-template-columns:1fr 400px;gap:14px;align-items:start}.tray .in{max-width:980px}}
+</style><style>/* gn-safe v1: keep content below the iPhone status bar when opened from the Home Screen */:root{--gnsat:env(safe-area-inset-top,0px)}html.gnsa body{padding-top:var(--gnsat)!important}html.gnsa .top{top:var(--gnsat)!important}html.gnsa .tip{top:calc(var(--gnsat) + 12px)!important}</style><script>try{if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone)document.documentElement.classList.add("gnsa")}catch(e){}</script>
+
+</head><body>
+<div class="wrap">
+ <section id="menu">
+  <a class="homepill" href="../">🏠 Game Night</a>
+  <div class="title"><svg id="hero" viewBox="0 0 320 150" width="100%" style="max-width:360px"></svg><h1>Under Falling Skies</h1><div class="sub">Hold the city · finish the research · solo</div></div>
+  <button class="btn" id="mNew">🛸 New battle</button>
+  <button class="btn gold" id="mDaily">📅 Daily challenge</button>
+  <button class="btn sec hidden" id="mResume">↩ Resume your battle</button>
+  <button class="btn sec" id="mRec">🏆 Records &amp; achievements</button>
+  <button class="btn sec" id="mRules">📜 How to play</button>
+  <button class="btn sec" id="mSet">⚙️ Extras</button>
+ </section>
+ <section id="setup" class="hidden">
+  <a class="homepill" href="../">🏠 Game Night</a>
+  <div class="title"><h1 style="font-size:26px">New battle</h1><div class="sub">City: New York · standard base and sky</div></div>
+  <div class="card"><h3>Difficulty</h3>
+   <select id="lvl"><option value="easy">Cadet — +2 energy, 1 extra damage space (our tweak)</option><option value="normal" selected>Standard — the board as printed</option><option value="hard">Veteran — mothership starts 1 row lower + a white ship (our tweak)</option></select>
+   <label class="tg" style="margin-top:6px"><span>🎓 Coach me<br><span class="small muted">Suggests where each die should go and which rooms to run, and says why. Games with Coach are marked 🎓 in your records. Once off, it stays off.</span></span><input type="checkbox" class="sw" id="coachOn"></label>
+  </div>
+  <button class="btn" id="startGo">Launch</button><button class="btn sec" id="backMenu">Back</button>
+ </section>
+ <section id="game" class="hidden">
+  <div class="top"><span class="pill" id="tRound"></span><span class="pill" id="tE"></span><span class="pill" id="tD"></span><span class="pill" id="tR"></span><span class="grow"></span><button class="ib" id="tRules" aria-label="How to play">📜</button><button class="ib" id="tSnd" aria-label="Sound">🔊</button><button class="ib" id="tMenu" aria-label="Menu">☰</button></div>
+  <div class="gw"><div>
+   <div class="board" id="boardBox"><svg id="bsvg" viewBox="0 0 400 1000"><g id="gStatic"></g><g id="gTop"></g><g id="gShips" pointer-events="none"></g></svg></div>
+  </div><div>
+   <div id="overBox"></div>
+   <div class="card"><div class="row"><b class="grow">Battle log</b><button class="btn sm sec" id="logMore">More</button></div><div class="log" id="log"></div></div>
+  </div></div>
+ </section>
+</div>
+<div class="tray hidden" id="tray"><div class="in"><div id="coachBox"></div><div class="help" id="help"></div><div class="dice" id="dice"></div><div class="acts" id="acts"></div></div></div>
+<div id="sheet" class="sheet hidden"><div class="in" id="sheetIn"></div></div>
+<div id="tip" class="tip hidden"></div><div id="fxs" class="fxs"></div>
+<script>/* Under Falling Skies solo engine — boxed standard game.
+   Rules: official CGE rulebook (EN). Board: New York + the two base tiles and four sky tiles exactly as read
+   from the slickerdrips 4K overhead playthrough (youtu.be/559Z641dGVQ, t=12–30s), Dec 8 2026.
+   Rows count from the city upward (row 0 = just above the city). Columns 0–4 left→right. */
+const UF=(()=>{
+const COLS=5,SROWS=16,SKULL=4,DMAX=6,EMAX=8,ROBOT_MAX_V=6;
+/* ---------- sky: 4 tiles × 4 rows; e=explosion number, a=arrow (-1 left / +1 right), m=mothership symbol ---------- */
+const SKYRAW=[
+ /* tile 1 (nearest the city) */ "1,0,a+|3,0,e3|0,1,e5|2,1,e6|3,1,a+|0,2,m|1,2,e3|0,3,e4|2,3,a-|3,3,m|1,4,a-|2,4,e4",
+ /* tile 2 */ "0,0,m|2,0,e5|0,1,e3|1,1,m|1,2,a+|2,2,a-|3,2,e4|0,3,e4|3,3,a+|0,4,m|1,4,e6",
+ /* tile 3 (threat side ★) */ "1,0,e4|2,0,m|3,0,a+|0,1,a-|1,1,a+|2,1,m|0,2,a+|3,2,e2|1,3,e5|2,3,a-|0,4,m|2,4,e3|3,4,a-",
+ /* tile 4 (top) */ "0,0,e2|1,0,m|2,1,a-|0,2,a-|1,2,e1|2,2,a+|3,3,a+|0,4,e4"];
+const SKY=[];for(let r=0;r<SROWS;r++)SKY.push([null,null,null,null,null]);
+SKYRAW.forEach((s,t)=>s.split("|").forEach(it=>{const[q,c,v]=it.split(",");const r=t*4+ +q;SKY[r][+c]=v[0]==="e"?{e:+v.slice(1)}:v[0]==="a"?{a:v[1]==="+"?1:-1}:{m:1}}));
+/* mothership track (icon beside each sky row) */
+const MS={4:{t:"skull"},6:{t:"ship",n:1},7:{t:"res",n:1},8:{t:"res",n:1},9:{t:"ship",n:2},10:{t:"res",n:2},11:{t:"exc",n:3},13:{t:"ship",n:1},14:{t:"exc",n:2},15:{t:"ship",n:1}};
+/* research track: cost of each space after start; last (11) is the goal */
+const RES=[2,3,1,3,1,4,1,3,2,2,3,4,2,5,1,3,11];
+/* ---------- base: 6 rows (0 = top, next to the sky) × 5 columns ---------- */
+const T={aa:"AA gun",en:"Energy",fi:"Jet fighter",re:"Research",ro:"Robot",tu:"Tunnel",ex:"Excavator"};
+const BASE=[
+ [["aa"],["aa"],["aa"],["aa"],["aa"]],
+ [["ro",1,-1],["fi",3,0],["en",0,0,"E1"],["en",0,0,"E1"],["tu"]],
+ [["tu"],["ro",0,-1],["re",2,1],["re",1,0],["en",0,-1]],
+ [["fi",0,-1],["tu"],["re",1,0],["fi",1,0,"F3"],["fi",1,0,"F3"]],
+ [["en",0,0],["re",1,1],["fi",2,1],["tu"],["ro",2,0]],
+ [["re",4,3,"R5"],["re",4,3,"R5"],["en",0,1],["tu"],["tu"]]];
+const CELL=(r,c)=>{const b=BASE[r][c];return{r,c,t:b[0],cost:b[1]||0,mod:b[2]||0,room:b[3]||("r"+r+"c"+c)}};
+const ROOMS={};for(let r=0;r<6;r++)for(let c=0;c<5;c++){const x=CELL(r,c);(ROOMS[x.room]=ROOMS[x.room]||{id:x.room,t:x.t,cost:x.cost,mod:x.mod,cells:[]}).cells.push([r,c])}
+/* excavator path: serpentine from the top row down */
+const PATH=[];for(let r=0;r<6;r++){const cs=[0,1,2,3,4];(r%2===0?cs.reverse():cs).forEach(c=>PATH.push([r,c]))}
+const PIDX={};PATH.forEach(([r,c],i)=>PIDX[r+","+c]=i);const EXC0=9;
+const CITY={id:"ny",name:"New York",text:"You can have only one robot, but the value of its room is raised by 1.",robots:1,robotBonus:1,energy0:2};
+/* ---------- rng ---------- */
+function h32(a){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)}
+function rnd(g){g.rs=h32(g.rs);return g.rs/4294967296}
+const d6=g=>1+Math.floor(rnd(g)*6);
+const clone=g=>JSON.parse(JSON.stringify(g));
+function L(g,t){g.log.unshift(t);if(g.log.length>90)g.log.length=90}
+function fx(g,t){(g.fx=g.fx||[]).push(t)}
+/* ---------- setup ---------- */
+const LEVELS={easy:{e:2,dmg:1,white:3,name:"Cadet"},normal:{e:0,dmg:0,white:4,name:"Standard"},hard:{e:0,dmg:0,white:4,ms:1,startWhite:1,name:"Veteran"}};
+function newGame(o){o=o||{};const lv=LEVELS[o.level]||LEVELS.normal;const g={v:1,seed:(o.seed>>>0)||1,rs:(o.seed>>>0)||1,daily:o.daily||null,coach:!!o.coach,level:o.level||"normal",
+ round:1,ph:"dice",energy:Math.min(EMAX,CITY.energy0+lv.e),dmg:0,dmax:DMAX+(lv.dmg||0),res:0,exc:EXC0,M:SROWS,ships:[],pool:[],white:lv.white,robots:[],dice:[],ahead:null,log:[],fx:[],moves:0,
+ stats:{shot:0,shotW:0,hits:0,msSym:0,robots:0,dug:0,resMax:0,maxRes:0}};
+ let id=0;for(let c=0;c<COLS;c++)g.ships.push({id:id++,k:"p",c,r:g.M,dock:true});g.nid=id;
+ if(lv.startWhite){g.white-=1;g.pool.push("w")}
+ if(lv.ms){for(let i=0;i<lv.ms;i++)msDown(g,true)}
+ roll(g,true);L(g,"Round 1. The mothership looms over "+CITY.name+". Five ships wait on the drop points.");g.fx=[];return g}
+function roll(g,all){if(all)g.dice=[0,1,2,3,4].map(i=>({id:i,w:i>=3,v:0,at:null}));g.dice.forEach(d=>{if(!d.at)d.v=d6(g)})}
+/* ---------- queries ---------- */
+const excavated=(g,r,c)=>PIDX[r+","+c]<=g.exc;
+const robotAt=(g,r,c)=>g.robots.find(x=>x.r===r&&x.c===c);
+const dieAt=(g,r,c)=>g.dice.find(d=>d.at&&d.at[0]===r&&d.at[1]===c);
+const colUsed=(g,c)=>g.dice.some(d=>d.at&&d.at[1]===c);
+const shipAt=(g,r,c)=>g.ships.find(s=>!s.dock&&s.r===r&&s.c===c);
+function cellsFor(g,d){/* legal placements for die d */if(!d||d.at||g.ph!=="dice")return[];const out=[];
+ for(let c=0;c<COLS;c++){if(colUsed(g,c))continue;for(let r=0;r<6;r++){if(robotAt(g,r,c))continue;const i=PIDX[r+","+c];
+  if(i<=g.exc)out.push([r,c]);else if(!g.ahead&&d.v>=i-g.exc)out.push([r,c])}}return out}
+function legal(g){const o=[];if(g.ph==="dice")g.dice.forEach(d=>cellsFor(g,d).forEach(([r,c])=>o.push({t:"place",d:d.id,r,c})));return o}
+/* ---------- mothership ---------- */
+function msDown(g,action){g.M-=1;const back=g.ships.filter(s=>!s.dock&&s.r>=g.M);back.forEach(s=>retShip(g,s));g.ships.filter(s=>s.dock).forEach(s=>s.r=g.M);
+ if(back.length)L(g,"The mothership swallows "+back.length+" ship"+(back.length>1?"s":"")+" in its path.");
+ if(g.M<=SKULL){lose(g,"The mothership reached the skull row.");return}
+ if(!action)return;const a=MS[g.M];if(!a)return;
+ if(a.t==="ship"){const n=Math.min(a.n,g.white);if(n>0){g.white-=n;for(let i=0;i<n;i++)g.pool.push("w");L(g,"Mothership: +"+n+" white ship"+(n>1?"s":"")+" join the spawn pool.");fx(g,"🛸 +"+n+" white ship"+(n>1?"s":""))}else L(g,"Mothership calls reinforcements — none left.")}
+ if(a.t==="res"){const b=g.res;g.res=Math.max(0,g.res-a.n);L(g,"Mothership: research knocked back "+(b-g.res)+".");fx(g,"🧪 −"+(b-g.res)+" research")}
+ if(a.t==="exc"){const b=g.exc;g.exc=Math.max(EXC0,g.exc-a.n);L(g,"Mothership: excavator pushed back "+(b-g.exc)+".");fx(g,"⛏ −"+(b-g.exc)+" excavator")}}
+function retShip(g,s){g.ships=g.ships.filter(x=>x!==s);if(s.k==="p")g.pool.unshift("p");else g.pool.push("w")}
+function spawn(g){/* purple first, then white */g.pool.sort((a,b)=>a===b?0:a==="p"?-1:1);const keep=[];let n=0;
+ while(g.pool.length){const k=g.pool.shift();const free=[0,1,2,3,4].filter(c=>!g.ships.some(s=>s.dock&&s.c===c));if(!free.length){keep.push(k);continue}
+  const empty=free.filter(c=>!g.ships.some(s=>s.c===c));let c;
+  if(empty.length)c=empty[0];else{let best=-1;free.forEach(cc=>{const hi=Math.max(...g.ships.filter(s=>s.c===cc).map(s=>s.r));const dist=g.M-hi;if(dist>best){best=dist;c=cc}})}
+  g.ships.push({id:g.nid++,k,c,r:g.M,dock:true});n++}
+ g.pool=keep;if(n)L(g,n+" ship"+(n>1?"s":"")+" spawn on the drop points.")}
+/* ---------- dice phase ---------- */
+function descend(g,c,n){if(n<=0)return;const ss=g.ships.filter(s=>s.c===c);ss.forEach(s=>{s.r-=n;s.dock=false});
+ ss.filter(s=>s.r<0).forEach(s=>{g.dmg++;g.stats.hits++;retShip(g,s);L(g,"💥 A ship hits "+CITY.name+"! Damage "+g.dmg+"/"+g.dmax+".");fx(g,"💥 City hit!")});
+ if(g.dmg>=g.dmax){lose(g,"The base was destroyed.");return}
+ g.ships.filter(s=>s.c===c&&!s.dock).sort((a,b)=>b.r-a.r).forEach(s=>{if(g.ph==="over"||!g.ships.includes(s)||s.dock||s.r>=g.M)return;const x=SKY[s.r][s.c];if(!x)return;
+  if(x.a){const nc=s.c+x.a;if(nc>=0&&nc<COLS&&!shipAt(g,s.r,nc)){s.c=nc;L(g,"A ship veers "+(x.a<0?"left":"right")+".")}}
+  else if(x.m){g.stats.msSym++;L(g,"A ship hits a mothership symbol — the mothership drops a row!");fx(g,"🛸 Mothership descends");msDown(g,false)}})}
+function place(g,did,r,c){const d=g.dice.find(x=>x.id===did);if(!cellsFor(g,d).some(([a,b])=>a===r&&b===c))return false;
+ d.at=[r,c];if(PIDX[r+","+c]>g.exc){g.ahead=did;d.dig=true}g.moves++;
+ const x=CELL(r,c);const n=x.t==="aa"&&!d.dig?Math.max(0,d.v-1):d.v;
+ L(g,"Die "+d.v+(d.w?" (white)":"")+" → "+(d.dig?"dig target":T[x.t])+", column "+(c+1)+(x.t==="aa"&&!d.dig?" (AA: ships fall "+n+")":""));
+ descend(g,c,n);if(g.ph==="over")return true;
+ if(d.w)roll(g,false);
+ if(g.dice.every(z=>z.at))toRooms(g);return true}
+/* ---------- rooms phase ---------- */
+function toRooms(g){g.ph="rooms";g.dice.forEach(d=>d.done=false);g.robots.forEach(r=>r.used=false);L(g,"Rooms phase: resolve your dice.")}
+function roomOf(r,c){return ROOMS[CELL(r,c).room]}
+function units(g,room){/* dice + ready robots on the room's cells */const u=[];room.cells.forEach(([r,c])=>{const d=dieAt(g,r,c);if(d&&!d.done&&!d.dig)u.push({d,v:d.v});const b=robotAt(g,r,c);if(b&&!b.ex&&!b.used)u.push({b,v:b.v+CITY.robotBonus})});return u}
+function roomValue(g,room,u){u=u||units(g,room);const full=room.cells.every(([r,c])=>u.some(x=>(x.d&&x.d.at[0]===r&&x.d.at[1]===c)||(x.b&&x.b.r===r&&x.b.c===c)));if(!full)return null;return u.reduce((s,x)=>s+x.v,0)+room.mod}
+function resMove(g,v){let k=0,s=0;while(g.res+k<RES.length&&s+RES[g.res+k]<=v){s+=RES[g.res+k];k++}return k}
+function shootable(g,v){return g.ships.filter(s=>!s.dock&&s.r<g.M&&SKY[s.r][s.c]&&SKY[s.r][s.c].e&&SKY[s.r][s.c].e<=v)}
+function actions(g){/* rooms-phase choices */if(g.ph!=="rooms")return[];const out=[],seen=new Set();
+ g.dice.forEach(d=>{if(d.done)return;if(d.dig){out.push({t:"dig",d:d.id,cost:1,v:d.v,ok:g.energy>=1});return}const room=roomOf(d.at[0],d.at[1]);if(seen.has(room.id)||!["en","fi","re","ro"].includes(room.t))return;seen.add(room.id);out.push(roomAct(g,room))});
+ g.robots.forEach(b=>{if(b.ex||b.used)return;const room=roomOf(b.r,b.c);if(seen.has(room.id))return;seen.add(room.id);out.push(roomAct(g,room))});return out}
+function roomAct(g,room){const u=units(g,room),v=roomValue(g,room,u);const ok=v!==null&&["en","fi","re","ro"].includes(room.t)&&g.energy>=room.cost;
+ return{t:"room",room:room.id,rt:room.t,v,cost:room.cost,ok,full:v!==null}}
+function resolve(g,a,arg){if(g.ph!=="rooms")return false;
+ if(a.t==="dig"){const d=g.dice.find(x=>x.id===a.d);d.done=true;if(g.energy>=1){g.energy--;const i=PIDX[d.at[0]+","+d.at[1]];g.stats.dug+=i-g.exc;g.exc=i;L(g,"⛏ The excavator digs to row "+(d.at[0]+1)+", column "+(d.at[1]+1)+".");fx(g,"⛏ New rooms excavated")}else L(g,"No energy to run the excavator.");g.moves++;return true}
+ const room=ROOMS[a.room],u=units(g,room),v=roomValue(g,room,u);
+ const use=()=>u.forEach(x=>{if(x.d)x.d.done=true;if(x.b){x.b.used=true;x.b.ex=true;x.b.v-=1;if(x.b.v<1){g.robots=g.robots.filter(y=>y!==x.b);L(g,"A robot wears out.")}}});
+ if(v===null||!["en","fi","re","ro"].includes(room.t)||(arg&&arg.skip)||g.energy<room.cost){use();L(g,T[room.t]+": no effect.");g.moves++;return true}
+ if(room.t==="ro"&&!arg){g.pendRobot={room:room.id,v:Math.min(ROBOT_MAX_V,v)};return true}
+ g.energy-=room.cost;
+ if(room.t==="en"){const b=g.energy;g.energy=Math.min(EMAX,g.energy+v);L(g,"⚡ Energy +"+(g.energy-b)+" (value "+v+").");fx(g,"⚡ +"+(g.energy-b)+" energy")}
+ if(room.t==="fi"){const t=shootable(g,v);t.forEach(s=>{g.ships=g.ships.filter(x=>x!==s);g.stats.shot++;if(s.k==="p")g.pool.unshift("p");else g.stats.shotW++});L(g,"✈ Jet fighters (value "+v+") shoot down "+t.length+" ship"+(t.length===1?"":"s")+".");if(t.length)fx(g,"✈ "+t.length+" ship"+(t.length>1?"s":"")+" down!")}
+ if(room.t==="re"){const k=resMove(g,v);g.res+=k;g.stats.maxRes=Math.max(g.stats.maxRes,k);L(g,"🧪 Research (value "+v+") advances "+k+" space"+(k===1?"":"s")+".");if(k)fx(g,"🧪 +"+k+" research");if(g.res>=RES.length){use();win(g);return true}}
+ if(room.t==="ro"){const[r,c]=arg.at;if(arg.replace){g.robots=g.robots.filter(b=>!(b.r===arg.replace[0]&&b.c===arg.replace[1]))}
+  g.robots.push({r,c,v:g.pendRobot.v,ex:true,used:true});g.stats.robots++;g.pendRobot=null;L(g,"🤖 Robot ("+arg.v0+") installed at row "+(r+1)+", column "+(c+1)+".");fx(g,"🤖 Robot built")}
+ use();g.moves++;return true}
+function robotSpots(g){/* empty excavated spaces (no die waiting, no robot) */const o=[];for(let r=0;r<6;r++)for(let c=0;c<5;c++){if(!excavated(g,r,c)||robotAt(g,r,c))continue;const d=dieAt(g,r,c);if(d&&!d.done)continue;o.push([r,c])}return o}
+function placeRobot(g,r,c,replace){const p=g.pendRobot;if(!p)return false;if(!robotSpots(g).some(([a,b])=>a===r&&b===c))return false;
+ if(g.robots.length>=CITY.robots&&!replace)replace=[g.robots[0].r,g.robots[0].c];const v0=p.v;return resolve(g,{t:"room",room:p.room},{at:[r,c],replace,v0})}
+function skipRobot(g){const p=g.pendRobot;g.pendRobot=null;return resolve(g,{t:"room",room:p.room},{skip:true})}
+function removeRobot(g,r,c){const n=g.robots.length;g.robots=g.robots.filter(b=>!(b.r===r&&b.c===c));if(g.robots.length<n){L(g,"Robot removed.");return true}return false}
+function endRooms(g){if(g.ph!=="rooms")return false;g.dice.filter(d=>!d.done).forEach(d=>d.done=true);g.pendRobot=null;g.robots.forEach(b=>{b.ex=false;b.used=false});
+ /* mothership phase */g.ph="ms";msDown(g,true);if(g.ph==="over")return true;spawn(g);
+ g.round++;g.ph="dice";g.ahead=null;roll(g,true);L(g,"— Round "+g.round+" —");g.moves++;return true}
+function lose(g,why){g.ph="over";g.result={win:false,why,round:g.round,res:g.res,score:score(g,false)};L(g,"☠ Defeat: "+why)}
+function win(g){g.ph="over";g.result={win:true,why:"Research complete — the alien threat is broken!",round:g.round,res:g.res,score:score(g,true)};L(g,"🏆 Victory in round "+g.round+"!")}
+function score(g,won){/* our own score for records: wins rank by fewest rounds, then damage */return won?1000-g.round*20-g.dmg*10+g.stats.shot:g.res*10+g.stats.shot}
+/* ---------- coach ---------- */
+function simPlace(g,d,r,c){const h=clone(g);h.log=[];h.fx=[];const dd=h.dice.find(x=>x.id===d);place(h,d,r,c);return h}
+const W={d:20,h:.3,e:4,en:7,re:35,fi:16,dmg:60,ms:35,dig:15,rob:6};function evalState(g0,h,d,r,c){/* heuristic: how good does the board look after this placement */let s=0;const why=[];
+ if(h.ph==="over")return{s:-9999,why:["This loses the game"]};
+ const dh=h.dmg-g0.dmg;if(dh){s-=60*dh;why.push("takes "+dh+" damage")}
+ const mh=g0.M-h.M;if(mh){s-=35*mh;why.push("drops the mothership")}
+ /* ship heights: lower ships are more dangerous; ships on explosions can be shot */h.ships.forEach(sh=>{if(sh.dock)return;const p=Math.max(0,6-sh.r)/6;s-=W.d*p+W.h*Math.max(0,12-sh.r);const x=SKY[sh.r]&&SKY[sh.r][sh.c];if(x&&x.e)s+=W.e*(7-x.e)/6});
+ const die=h.dice.find(x=>x.id===d),x=CELL(r,c);
+ if(die.dig){const gain=PIDX[r+","+c]-g0.exc;s+=g0.energy>=1?10+gain*3:-6;why.push(g0.energy>=1?"opens "+gain+" new space"+(gain>1?"s":""):"no energy to dig")}
+ else{const room=roomOf(r,c);const v=x.t==="ro"||x.t==="en"||x.t==="fi"||x.t==="re"?die.v+room.mod:0;const cost=room.cost,canPay=g0.energy+energyIncoming(h)>=cost;
+  if(room.cells.length>1){const other=room.cells.find(([a,b])=>!(a===r&&b===c));const filled=dieAt(h,other[0],other[1])||robotAt(h,other[0],other[1]);if(!filled){s+=2;why.push("half of a two-space room")}else{const vv=roomValue(h,room);if(vv!==null)s+=roomScore(h,room,vv,why,canPay)}}
+  else if(["en","fi","re","ro"].includes(x.t))s+=roomScore(h,room,die.v+room.mod,why,canPay);
+  else if(x.t==="aa"){s+=die.v>=2?4:6;why.push(die.v===1?"AA gun: ships hold still":"AA gun slows the ships by 1")}
+  else{why.push("tunnel: no effect")}}
+ return{s,why}}
+function energyIncoming(h){let e=0;const seen=new Set();h.dice.forEach(d=>{if(!d.at||d.dig)return;const room=roomOf(d.at[0],d.at[1]);if(room.t!=="en"||seen.has(room.id))return;seen.add(room.id);const v=roomValue(h,room);if(v)e+=v});return e}
+function roomScore(h,room,v,why,canPay){if(!canPay){why.push("can't pay "+room.cost+"⚡");return-4}
+ if(room.t==="en"){const g2=Math.min(EMAX-h.energy,v);why.push("+"+g2+" energy");return g2*(h.energy<3?W.en*1.5:W.en)}
+ if(room.t==="fi"){const t=shootable(h,v);why.push(t.length?"fighters can shoot "+t.length+" ship"+(t.length>1?"s":""):"no ship in range yet");return t.length*W.fi-room.cost*2}
+ if(room.t==="re"){const k=resMove(h,v);why.push(k?"research +"+k:"not enough for research");return k*W.re+(h.res+k>=RES.length?500:0)-room.cost*2}
+ if(room.t==="ro"){const vv=Math.min(6,v);why.push(h.robots.length>=CITY.robots?"robot (would replace yours)":"builds a "+vv+" robot");return(h.robots.length>=CITY.robots?2:vv*3)-room.cost*2}
+ return 0}
+function endEval(g0,h){/* value of a fully placed round: run the rooms phase greedily, then judge the sky */if(h.ph==="over")return -9999;let s=0;
+ s-=W.dmg*(h.dmg-g0.dmg)+W.ms*(g0.M-h.M);const r=clone(h);r.log=[];r.fx=[];let guard=0;
+ if(r.ph==="rooms"){while(guard++<20){const a=roomsAdvice(r);if(!a||a.t==="end")break;if(a.t==="robot")placeRobot(r,a.r,a.c);else resolve(r,a.a)}}
+ if(r.ph==="over")return r.result&&r.result.win?9000:-9999;
+ s+=W.re*(r.res-g0.res)+W.en*Math.min(r.energy,6)+W.fi*(h.ships.length-r.ships.length)+W.dig*(r.exc-g0.exc)+W.rob*r.robots.reduce((t,b)=>t+b.v,0);
+ r.ships.forEach(sh=>{if(sh.dock)return;const p=Math.max(0,7-sh.r)/6;s-=W.d*p+W.h*Math.max(0,12-sh.r);const x=SKY[sh.r]&&SKY[sh.r][sh.c];if(x&&x.e)s+=W.e*(7-x.e)/6});
+ return s}
+function greedyFinish(h){let guard=0;while(h.ph==="dice"&&guard++<6){let b=null;h.dice.forEach(d=>cellsFor(h,d).forEach(([r,c])=>{const x=simPlace(h,d.id,r,c);const e=quick(h,x);if(!b||e>b.e)b={d:d.id,r,c,e}}));if(!b)break;place(h,b.d,b.r,b.c)}return h}
+function quick(h0,x){if(x.ph==="over"&&!(x.result&&x.result.win))return -9999;let s=-W.dmg*(x.dmg-h0.dmg)-W.ms*(h0.M-x.M);x.ships.forEach(sh=>{if(sh.dock)return;const p=Math.max(0,7-sh.r)/6;s-=W.d*p+W.h*Math.max(0,12-sh.r)});
+ /* room potential of the die just placed */const d=x.dice.filter(z=>z.at).pop();if(d){if(d.dig)s+=W.dig*2;else{const room=roomOf(d.at[0],d.at[1]);const v=roomValue(x,room);if(v!==null){if(room.t==="en")s+=W.en*Math.min(v,EMAX-x.energy);if(room.t==="re")s+=W.re*resMove(x,v);if(room.t==="fi")s+=W.fi*shootable(x,v).length;if(room.t==="ro")s+=W.rob*Math.min(6,v)}}}return s}
+function advice(g){if(g.ph==="dice"){let best=null;g.dice.forEach(d=>cellsFor(g,d).forEach(([r,c])=>{const h=simPlace(g,d.id,r,c);const e0=evalState(g,h,d.id,r,c);const fin=greedyFinish(h);const sc=endEval(g,fin)+(d.w?1:0);
+  if(!best||sc>best.s)best={t:"place",d:d.id,v:d.v,r,c,s:sc,why:e0.why}}));return best}
+ return roomsAdvice(g)}
+function roomsAdvice(g){if(g.ph==="rooms"){if(g.pendRobot){const sp=robotSpots(g);let b=null;sp.forEach(([r,c])=>{const room=roomOf(r,c);const val=["en","fi","re"].includes(room.t)?(room.t==="re"?3:room.t==="fi"?2.5:2)+room.mod*.3:room.t==="ro"?0:-2;if(!b||val>b.val)b={r,c,val}});return b?{t:"robot",r:b.r,c:b.c,why:["put the robot on a room you'll use every round"]}:null}
+  const acts=actions(g).filter(a=>a.ok||a.t==="dig");const en=acts.find(a=>a.rt==="en");if(en)return{t:"res",a:en,why:["energy first, so you can pay for the rest"]};
+  const order=["dig","fi","re","ro"];for(const k of order){const a=acts.find(x=>(x.t==="dig"&&k==="dig")||x.rt===k);if(a)return{t:"res",a,why:[k==="fi"?"shoot before the mothership moves":k==="re"?"advance research":k==="dig"?"dig new rooms":"build a robot"]}}
+  return{t:"end",why:["nothing useful left — end the rooms phase"]}}return null}
+return{W,COLS,SROWS,SKULL,DMAX,EMAX,SKY,MS,RES,BASE,ROOMS,PATH,PIDX,EXC0,CITY,T,LEVELS,CELL,newGame,clone,legal,cellsFor,place,actions,resolve,robotSpots,placeRobot,skipRobot,removeRobot,endRooms,advice,roomOf,units,roomValue,resMove,shootable,excavated,robotAt,dieAt,shipAt}})();
+if(typeof module!=="undefined")module.exports=UF;
+</script>
+<script>
+"use strict";
+if(/github\.io$/.test(location.hostname))document.body.classList.add("site");
+const $=id=>document.getElementById(id);
+function setH(el,h){if(el.__h===h)return false;el.__h=h;el.innerHTML=h;return true}
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const QS=new URLSearchParams(location.search),FAST=QS.has("fast");if(FAST)document.body.classList.add("fast");
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({sound:true,anim:true,undo:true,hints:true},LS.get("ufs_set",{}));const saveS=()=>{LS.set("ufs_set",S);document.body.classList.toggle("noanim",!S.anim)};saveS();
+let AC=null;function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
+function tone(f,t0,d,type,gn){if(FAST||!S.sound)return;const c=ac();if(!c)return;const o=c.createOscillator(),v=c.createGain();o.type=type||"triangle";o.frequency.value=f;const t=c.currentTime+t0;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(gn||.1,t+.005);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.05)}
+const SFX={tap(){tone(990,0,.04,"sine",.05)},pick(){tone(660,0,.07,"sine",.08);tone(990,.05,.07,"sine",.05)},reveal(){[523,784,1046].forEach((f,i)=>tone(f,i*.06,.18,"triangle",.07))},
+ round(){[392,523,659,784].forEach((f,i)=>tone(f,i*.1,.3,"triangle",.08))},win(){[523,659,784,1046,784,1046].forEach((f,i)=>tone(f,i*.12,.35,"triangle",.08))},turn(){[784,988].forEach((f,i)=>tone(f,i*.12,.3,"sine",.1))},bad(){tone(180,0,.3,"sawtooth",.05)}};
+
+SFX.place=()=>{tone(260,0,.08,"square",.04);tone(180,.04,.12,"sine",.07)};SFX.boom=()=>{tone(90,0,.35,"sawtooth",.08);tone(60,.05,.4,"sine",.1)};SFX.zap=()=>{[1200,900,600].forEach((f,i)=>tone(f,i*.05,.09,"square",.04))};SFX.ms=()=>{[220,196,165].forEach((f,i)=>tone(f,i*.15,.3,"sawtooth",.05))};SFX.lab=()=>{[660,880,1320].forEach((f,i)=>tone(f,i*.06,.14,"sine",.07))};
+function show(id){["menu","setup","game"].forEach(s=>$(s).classList.toggle("hidden",s!==id));$("tray").classList.toggle("hidden",id!=="game");window.scrollTo(0,0)}
+function tip(t){const e=$("tip");e.innerHTML=t;e.classList.remove("hidden");clearTimeout(tip.t);tip.t=setTimeout(()=>e.classList.add("hidden"),3000)}
+function sheet(h){$("sheetIn").innerHTML=h+'<button class="btn sec" data-close="1">Close</button>';$("sheet").classList.remove("hidden")}
+const closeSheet=()=>$("sheet").classList.add("hidden");$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet"||e.target.dataset.close)closeSheet()});
+/* ---------- geometry ---------- */
+const X0=46,CW=61.6,RH=30,T0=46,CITYY=T0+RH*16,CITYH=50,BY=CITYY+CITYH,BH=60,TRY=BY+BH*6,H=TRY+64;
+$("bsvg").setAttribute("viewBox","0 0 400 "+H);
+const cx=c=>X0+c*CW,rowY=r=>T0+(15-r)*RH;
+const COL={en:"#f2c94c",re:"#8fcf4a",fi:"#f07a3a",ro:"#58b8ea",aa:"#b5b9c0",tu:"#3a4048"};
+const DARK={en:"#9b7a10",re:"#3f7a1b",fi:"#9a3a14",ro:"#1f6c98",aa:"#5b6068",tu:"#22272e"};
+const ICON={en:"⚡",re:"🧪",fi:"✈",ro:"🤖",aa:"🛡",tu:""};
+function bolt(x,y,n){let o="";for(let i=0;i<n;i++)o+=`<circle cx="${x}" cy="${y+i*11}" r="5.2" fill="#ffd84a" stroke="#7a5a00" stroke-width=".8"/><path d="M${x+1} ${y+i*11-3.6}l-3 4h2.4l-1.4 3.6 3.4-4.6h-2.4z" fill="#3a2a00"/>`;return o}
+function burst(x,y,n,s){s=s||1;let p="";for(let i=0;i<16;i++){const a=i*Math.PI/8,r=(i%2?6:12)*s;p+=(i?"L":"M")+(x+r*Math.cos(a)).toFixed(1)+" "+(y+r*Math.sin(a)).toFixed(1)}return `<path d="${p}z" fill="#ffb02e" opacity=".95"/><circle cx="${x}" cy="${y}" r="${5*s}" fill="#fff4c2"/><text x="${x-11*s}" y="${y+12*s}" font-size="${11*s}" font-weight="900" fill="#ff7a1a" stroke="#3a1200" stroke-width=".6" paint-order="stroke">${n}</text>`}
+function ufoIcon(x,y,col){return `<g transform="translate(${x},${y})" fill="none" stroke="${col||"#e8f2ff"}" stroke-width="1.3"><ellipse cx="0" cy="2" rx="11" ry="4"/><path d="M-6 0q6-9 12 0"/><path d="M-7 5l-3 5M0 6v5M7 5l3 5"/></g>`}
+function shipShape(k){const body=k==="p"?"#b2186a":"#f4f6fa",edge=k==="p"?"#ff6aa8":"#9aa6b8",glow=k==="p"?"#ff9ccc":"#ffffff";
+ return `<ellipse cx="0" cy="3" rx="17" ry="6.5" fill="${body}" stroke="${edge}" stroke-width="1.6"/><path d="M-9 1q9-14 18 0z" fill="${body}" stroke="${edge}" stroke-width="1.4"/><ellipse cx="0" cy="-3" rx="4.5" ry="3" fill="${glow}" opacity=".85"/><path d="M-12 7l-4 6M12 7l4 6" stroke="${edge}" stroke-width="2" stroke-linecap="round"/>`}
+function pips(v,x,y,s,col){const P={1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,-1],[-1,1],[1,1]],5:[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],6:[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]};return(P[v]||[]).map(([a,b])=>`<circle cx="${x+a*s}" cy="${y+b*s}" r="${s*.42}" fill="${col}"/>`).join("")}
+function dieSVG(x,y,v,kind,sz){sz=sz||30;const f=kind==="w"?"#f6f7f9":kind==="b"?"#3d8fe0":"#8d939b",pc=kind==="w"?"#1b1f26":"#fff";return `<rect x="${x-sz/2}" y="${y-sz/2}" width="${sz}" height="${sz}" rx="6" fill="${f}" stroke="#0b0f14" stroke-width="1.5"/>`+pips(v,x,y,sz*.27,pc)}
+/* ---------- static board ---------- */
+function staticSVG(g){let o=`<defs><linearGradient id="sky" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2fb7c9"/><stop offset=".35" stop-color="#1a5f86"/><stop offset=".7" stop-color="#1b2140"/><stop offset="1" stop-color="#0d0f22"/></linearGradient>
+ <linearGradient id="ms" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a0f12"/><stop offset=".6" stop-color="#c2331b"/><stop offset="1" stop-color="#ff8a2a"/></linearGradient>
+ <pattern id="rock" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#1a1d22"/><path d="M0 10L10 0" stroke="#2b3038" stroke-width="2"/></pattern></defs>`;
+ /* frame */o+=`<rect x="0" y="0" width="400" height="${H}" fill="#2a3038"/>`;
+ /* sky */o+=`<rect x="${X0}" y="${T0}" width="${CW*5}" height="${RH*16}" fill="url(#sky)"/>`;
+ for(let i=0;i<40;i++){const sx=X0+((i*97)%308),sy=T0+((i*53)%300);o+=`<circle cx="${sx}" cy="${sy}" r="${i%3?.6:1}" fill="#fff" opacity=".5"/>`}
+ for(let t=1;t<4;t++)o+=`<line x1="${X0}" x2="${X0+CW*5}" y1="${rowY(t*4-1)+RH}" y2="${rowY(t*4-1)+RH}" stroke="#000" stroke-width="2" opacity=".6"/>`;
+ for(let c=1;c<5;c++)o+=`<line x1="${cx(c)}" x2="${cx(c)}" y1="${T0}" y2="${CITYY}" stroke="#8fe" stroke-width=".4" opacity=".25"/>`;
+ for(let r=0;r<16;r++)for(let c=0;c<5;c++){const x=UF.SKY[r][c],mx=cx(c)+CW/2,my=rowY(r)+RH/2;
+  o+=`<path d="M${mx-3} ${my}h6M${mx} ${my-3}v6" stroke="#bff" stroke-width=".6" opacity=".35"/>`;
+  if(!x)continue;if(x.e)o+=burst(mx+6,my-2,x.e,.9);else if(x.a)o+=`<path d="M${mx+(x.a>0?-7:7)} ${my-9}l${x.a>0?14:-14} 9l${x.a>0?-14:14} 9" fill="none" stroke="${x.a>0?"#46d6c8":"#ff5fa2"}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;else o+=ufoIcon(mx,my-2)}
+ /* research track (left) */o+=`<rect x="2" y="${T0}" width="${X0-6}" height="${RH*16+CITYH}" rx="6" fill="#3a424c"/>`;
+ const rk=k=>k===0?[X0/2-1,CITYY+CITYH-12]:k===1?[X0/2-1,CITYY+12]:[X0/2-1,rowY(k-2)+RH/2];
+ for(let k=0;k<=UF.RES.length;k++){const[x,y]=rk(k);const on=g.res===k,big=k===UF.RES.length;o+=`<circle cx="${x}" cy="${y}" r="${big?13:11}" fill="${k===0?"#2f9c3c":"#123a1a"}" stroke="${on?"#fff":"#62d36f"}" stroke-width="${on?3:1.5}"/>`+(k?`<text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="${big?12:12}" font-weight="900" fill="#8ff59a">${UF.RES[k-1]}</text>`:`<path d="M${x-5} ${y+3}l5-7 5 7z" fill="#bff5c4"/>`)}
+ {const[x,y]=rk(g.res);o+=`<g class="resm"><circle cx="${x}" cy="${y}" r="7" fill="#fff" stroke="#2f9c3c" stroke-width="2.5"/><text x="${x}" y="${y+3.5}" text-anchor="middle" font-size="9">🧪</text></g>`}
+ /* mothership track (right) */o+=`<rect x="${X0+CW*5+4}" y="${T0}" width="${400-X0-CW*5-6}" height="${RH*16}" rx="6" fill="#3a424c"/>`;
+ for(let r=0;r<16;r++){const a=UF.MS[r],x=X0+CW*5+4+(400-X0-CW*5-6)/2,y=rowY(r)+RH/2;if(!a)continue;
+  o+=a.t==="skull"?`<text x="${x}" y="${y+7}" text-anchor="middle" font-size="19">💀</text>`:`<text x="${x}" y="${y+5}" text-anchor="middle" font-size="12" font-weight="900" fill="${a.t==="ship"?"#fff":a.t==="res"?"#8ff59a":"#ff9b4a"}">${a.t==="ship"?"+"+a.n+"🛸":a.t==="res"?"−"+a.n+"🧪":"−"+a.n+"⛏"}</text>`}
+ /* city */o+=`<rect x="${X0}" y="${CITYY}" width="${CW*5}" height="${CITYH}" fill="#1aa2c4"/>`;
+ let sk="";[[0,22],[18,34],[34,18],[52,40],[70,26],[92,30],[112,44],[128,20],[150,36],[172,24],[190,46],[208,30],[230,22],[248,38],[268,26],[288,32]].forEach(([x,h])=>sk+=`<rect x="${X0+x}" y="${CITYY+CITYH-h}" width="17" height="${h}" fill="#0d3a52"/>`);
+ o+=sk+`<path d="M${X0+196} ${CITYY+4}v${CITYH-4}" stroke="#0d3a52" stroke-width="3"/><text x="${X0+CW*2.5}" y="${CITYY+20}" text-anchor="middle" font-size="15" font-weight="900" fill="#fff" letter-spacing="3" stroke="#0b2b3d" stroke-width="2.5" paint-order="stroke">NEW YORK</text><text x="${X0+CW*2.5}" y="${CITYY+36}" text-anchor="middle" font-size="9" fill="#e9fbff" stroke="#0b2b3d" stroke-width="2" paint-order="stroke">1 robot max · its room value +1</text>`;
+ /* base */o+=`<rect x="${X0}" y="${BY}" width="${CW*5}" height="${BH*6}" fill="#15181c"/>`;
+ /* excavator path corridors */let pd="";UF.PATH.forEach(([r,c],i)=>{const x=cx(c)+CW/2,y=BY+r*BH+BH/2;pd+=(i?"L":"M")+x+" "+y});o+=`<path d="${pd}" fill="none" stroke="#6b7480" stroke-width="7" stroke-linejoin="round"/><path d="${pd}" fill="none" stroke="#8b949e" stroke-width="2" stroke-dasharray="3 5"/>`;
+ Object.values(UF.ROOMS).forEach(room=>{if(room.t==="tu")return;const cs=room.cells.map(x=>x[1]),r=room.cells[0][0],c0=Math.min(...cs),c1=Math.max(...cs);
+  const x=cx(c0)+4,y=BY+r*BH+4,w=(c1-c0+1)*CW-8,h=BH-8;
+  o+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9" fill="${COL[room.t]}" stroke="${DARK[room.t]}" stroke-width="2.5"/><rect x="${x+3}" y="${y+3}" width="${w-6}" height="${h-6}" rx="7" fill="none" stroke="#fff" stroke-opacity=".35"/>`;
+  o+=`<text x="${x+w/2+(room.cost?6:0)}" y="${y+h/2+8}" text-anchor="middle" font-size="22" opacity=".55">${ICON[room.t]}</text>`;
+  if(room.cost)o+=bolt(x+9,y+9,room.cost);
+  if(room.mod)o+=`<rect x="${x+w-23}" y="${y+h-19}" width="20" height="15" rx="3" fill="#dfe6ee" stroke="#5a6470"/><text x="${x+w-13}" y="${y+h-7.5}" text-anchor="middle" font-size="10.5" font-weight="900" fill="#1c2430">${room.mod>0?"+":"−"}${Math.abs(room.mod)}</text>`});
+ /* unexcavated rock */for(let r=0;r<6;r++)for(let c=0;c<5;c++)if(!UF.excavated(g,r,c))o+=`<rect x="${cx(c)}" y="${BY+r*BH}" width="${CW}" height="${BH}" fill="url(#rock)" opacity=".78"/>`;
+ /* tracks */o+=`<rect x="${X0}" y="${TRY+4}" width="${CW*5}" height="${H-TRY-8}" rx="8" fill="#20262d"/>`;
+ for(let i=0;i<=UF.EMAX;i++){const x=X0+16+i*20,y=TRY+18;o+=`<circle cx="${x}" cy="${y}" r="8.5" fill="${i<=g.energy&&i>0?"#ffd84a":"#5c5530"}" stroke="${i===g.energy?"#fff":"#2a260f"}" stroke-width="${i===g.energy?2.5:1}"/><text x="${x}" y="${y+3.5}" text-anchor="middle" font-size="9" font-weight="800" fill="#2a2200">${i}</text>`}
+ o+=`<text x="${X0+16+(UF.EMAX+1)*20}" y="${TRY+22}" font-size="11" fill="#ffd84a" font-weight="800">energy</text>`;
+ for(let i=0;i<=g.dmax;i++){const x=X0+16+i*26,y=TRY+44;const last=i===g.dmax;o+=last?`<text x="${x}" y="${y+7}" text-anchor="middle" font-size="18">💀</text>`:`<rect x="${x-10}" y="${y-10}" width="20" height="20" rx="3" fill="${i<g.dmg?"#5a0f1c":"#d2245a"}" stroke="${i===g.dmg?"#fff":"#5a0f1c"}" stroke-width="${i===g.dmg?2.5:1}"/>`}
+ o+=`<text x="${X0+16+(g.dmax+1)*26-8}" y="${TRY+48}" font-size="11" fill="#ff7aa6" font-weight="800">damage</text>`;
+ return o}
+/* top layer: mothership, dice, robots, excavator, highlights */
+function topSVG(g){let o="";const myBot=rowY(g.M)+RH;/* mothership covers rows ≥ M */
+ o+=`<g><path d="M${X0-2} 0H${X0+CW*5+2}V${myBot-12}${[4,3,2,1,0].map(c=>`L${cx(c)+CW-8} ${myBot-12}L${cx(c)+CW/2} ${myBot+2}L${cx(c)+8} ${myBot-12}`).join("")}H${X0-2}z" fill="url(#ms)" stroke="#ffb46a" stroke-width="1.5" opacity=".96"/>`;
+ for(let c=0;c<5;c++)o+=`<circle cx="${cx(c)+CW/2}" cy="${myBot-16}" r="11" fill="#3a0608" stroke="#ff6a3a" stroke-width="2"/>`;
+ o+=`<text x="${X0+CW*2.5}" y="${Math.max(16,myBot-34)}" text-anchor="middle" font-size="11" font-weight="900" fill="#ffd8b0" letter-spacing="2">MOTHERSHIP</text></g>`;
+ /* excavator */{const[r,c]=UF.PATH[g.exc];const x=cx(c)+CW/2,y=BY+r*BH+BH/2;o+=`<g class="exc"><rect x="${x-17}" y="${y-13}" width="34" height="26" rx="7" fill="#f07a1a" stroke="#6a2a00" stroke-width="2"/><circle cx="${x-8}" cy="${y+6}" r="4" fill="#6a2a00"/><circle cx="${x+1}" cy="${y+6}" r="4" fill="#6a2a00"/><circle cx="${x+10}" cy="${y+6}" r="4" fill="#6a2a00"/><path d="M${x+6} ${y-11}l8 7" stroke="#6a2a00" stroke-width="3"/></g>`}
+ /* robots */g.robots.forEach(b=>{const x=cx(b.c)+CW/2,y=BY+b.r*BH+BH/2;o+=`<g opacity="${b.ex?.55:1}">${dieSVG(x,y,b.v,"b",32)}</g>`+(b.ex?`<text x="${x+16}" y="${y-12}" font-size="10">💤</text>`:"")});
+ /* placed dice */g.dice.forEach(d=>{if(!d.at)return;const x=cx(d.at[1])+CW/2+(d.dig?0:0),y=BY+d.at[0]*BH+BH/2;o+=`<g opacity="${d.done?.25:1}">${dieSVG(x,y,d.v,d.w?"w":"g",30)}</g>`+(d.dig?`<text x="${x+13}" y="${y-11}" font-size="12">⛏</text>`:"")});
+ /* highlights */if(UI.cells)UI.cells.forEach(([r,c])=>{o+=`<rect class="hl" x="${cx(c)+2}" y="${BY+r*BH+2}" width="${CW-4}" height="${BH-4}" rx="9" fill="none" stroke="#ffe066" stroke-width="3.5" pointer-events="none"/>`});
+ if(UI.coachCell){const[r,c]=UI.coachCell;o+=`<rect x="${cx(c)+1}" y="${BY+r*BH+1}" width="${CW-2}" height="${BH-2}" rx="10" fill="none" stroke="#f2b53a" stroke-width="3" stroke-dasharray="6 4" pointer-events="none"/><text x="${cx(c)+CW-12}" y="${BY+r*BH+16}" font-size="13">🎓</text>`}
+ /* danger hints: which columns would a selected die make a ship hit */if(S.hints&&UI.sel!=null&&g.ph==="dice"){const d=g.dice.find(z=>z.id===UI.sel);for(let c=0;c<5;c++){if(g.dice.some(z=>z.at&&z.at[1]===c))continue;const low=g.ships.filter(s=>s.c===c).map(s=>s.dock?g.M:s.r);if(!low.length)continue;const m=Math.min(...low);if(m-d.v<0)o+=`<text x="${cx(c)+CW/2}" y="${CITYY+46}" text-anchor="middle" font-size="16" class="hl">💥</text>`}}
+ /* tap targets */for(let r=0;r<6;r++)for(let c=0;c<5;c++)o+=`<rect data-cell="${r},${c}" x="${cx(c)}" y="${BY+r*BH}" width="${CW}" height="${BH}" fill="transparent"/>`;
+ return o}
+/* ships layer: persistent nodes so moves animate */
+function shipPos(g,s){return[cx(s.c)+CW/2,s.dock?rowY(g.M)+RH-14:rowY(s.r)+RH/2]}
+function renderShips(g){const L=$("gShips"),have={};[...L.children].forEach(n=>have[n.dataset.id]=n);const keep=new Set();
+ g.ships.forEach(s=>{const id=String(s.id);keep.add(id);let n=have[id];const[x,y]=shipPos(g,s);
+  if(!n){n=document.createElementNS("http://www.w3.org/2000/svg","g");n.dataset.id=id;n.setAttribute("class","ship");n.innerHTML=shipShape(s.k);n.style.transform=`translate(${x}px,${y-40}px)`;L.appendChild(n);n.getBoundingClientRect()}
+  n.style.transform=`translate(${x}px,${y}px)`});
+ Object.keys(have).forEach(id=>{if(!keep.has(id))have[id].remove()})}
+/* ---------- state ---------- */
+let G=null,UNDO=[],HB=null,UI={sel:null,cells:null,coachCell:null};
+function save(){LS.set("ufs_game",G)}
+function resumeBtn(){const g=LS.get("ufs_game",null);$("mResume").classList.toggle("hidden",!(g&&g.ships&&g.ph!=="over"))}resumeBtn();
+function startGame(o){wireOver.s=0;G=UF.newGame(o);UNDO=[];UI={sel:null,cells:null,coachCell:null};$("gShips").innerHTML="";save();show("game");render(true);scrollBase()}
+$("mNew").onclick=()=>{SFX.tap();show("setup")};$("backMenu").onclick=()=>show("menu");
+$("startGo").onclick=()=>{startGame({seed:(Math.random()*2**31)|0,level:$("lvl").value,coach:$("coachOn").checked})};
+$("mResume").onclick=()=>{G=LS.get("ufs_game",null);if(!G)return;UNDO=[];UI={sel:null,cells:null,coachCell:null};$("gShips").innerHTML="";show("game");render(true);scrollBase()};
+function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function dailySeed(ds){let x=0;for(const c of "ufs|"+ds)x=(Math.imul(x,31)+c.charCodeAt(0))>>>0;return x||9}
+$("mDaily").onclick=()=>{const ds=today(),rec=LS.get("ufs_rec",{daily:{}}),done=(rec.daily||{})[ds];
+ sheet(`<h3>📅 Daily challenge · ${ds}</h3><p>Everyone gets the same dice today. Standard difficulty. One recorded try per day.</p>${done?`<p><b>Today: ${done.win?"🏆 won in round "+done.round:"☠ lost in round "+done.round+" ("+done.res+"/"+UF.RES.length+" research)"}</b>${done.coach?" 🎓":""}</p>`:""}<label class="tg"><span>🎓 Coach me</span><input type="checkbox" class="sw" id="dCoach"></label><button class="btn gold" id="dGo">${done?"Play again (not recorded)":"Start today's battle"}</button>`);
+ $("dGo").onclick=()=>{const c=$("dCoach").checked;closeSheet();startGame({seed:dailySeed(ds),daily:ds,coach:c,level:"normal"})}};
+$("mSet").onclick=extrasSheet;
+function extrasSheet(){const tg=(k,l,s)=>`<label class="tg"><span>${l}${s?`<br><span class="small muted">${s}</span>`:""}</span><input type="checkbox" class="sw" data-s="${k}" ${S[k]?"checked":""}></label>`;
+ sheet(`<h3>⚙️ Extras</h3>${tg("sound","🔊 Sound effects")}${tg("anim","✨ Animations","Ships glide down, dice tumble, pop-ups for big moments")}${tg("undo","↶ Undo","Take back moves within the current round")}${tg("hints","💥 Danger hints","Shows which columns a selected die would send a ship into the city")}`);
+ $("sheetIn").querySelectorAll("[data-s]").forEach(i=>i.onchange=()=>{S[i.dataset.s]=i.checked;saveS();if(G)render()})}
+$("mRules").onclick=rulesSheet;$("tRules").onclick=rulesSheet;
+function rulesSheet(){sheet(`<h3>📜 How to play</h3>
+<p><b>Win</b> by moving your research marker 🧪 to the top of the track (the <b>11</b>). <b>Lose</b> if the damage marker reaches 💀, or the mothership reaches the 💀 row.</p>
+<h3>1 · Dice phase</h3><ul><li>Roll 5 dice (3 gray, 2 white). Place each die in a <b>different column</b> of your base.</li><li>Every ship in that column <b>falls</b> as many spaces as the die. A ship that falls below the sky hits the city: 1 damage, and it goes back to the mothership.</li><li>Placing a <b>white</b> die rerolls all dice not yet placed.</li><li><b>AA gun</b> rooms (top row): ships fall 1 less. A 1 there means they don't move.</li><li>After falling: <span style="color:#ff5fa2">◀</span><span style="color:#46d6c8">▶</span> arrows slide a ship sideways (if that space is empty). A 🛸 symbol drops the mothership one row at once.</li><li><b>Digging:</b> one die per round may go on rock ahead of the excavator — the die must be at least the number of spaces from the excavator. In the rooms phase, pay 1⚡ and the excavator moves there.</li></ul>
+<h3>2 · Rooms phase</h3><ul><li>Room value = die + the room's modifier. Pay the ⚡ cost or the die does nothing. Two-space rooms need a die (or robot) in both spaces and add them up.</li><li>⚡ <b>Energy</b>: gain the value (max 8). ✈ <b>Jet fighters</b>: shoot down every ship standing on an explosion with a number ≤ the value. 🧪 <b>Research</b>: move up the track; the numbers you pass and land on must add up to ≤ the value. 🤖 <b>Robot</b>: build a blue robot die of that value (max 6) on any empty excavated space.</li><li>Robots work like a die every round (New York: +1), then lose 1 pip and rest until next round. New York allows only 1 robot.</li></ul>
+<h3>3 · Mothership phase</h3><ul><li>The mothership moves down one row (ships in that row go back to it) and does the action beside that row: 🛸 add white ships, 🧪 push research back, ⛏ push the excavator back.</li><li>Ships respawn on its drop points: purple first, in empty columns first. Shot-down white ships are gone for good.</li></ul>
+<p class="small muted">Board: New York and the standard base and sky tiles, read from a 4K overhead playthrough of the boxed game. Cadet and Veteran levels are our own tweaks.</p>`)}
+$("tSnd").onclick=()=>{S.sound=!S.sound;saveS();render()};
+$("tMenu").onclick=()=>{sheet(`<h3>Menu</h3><button class="btn sec" id="mm1">🏠 Main menu (your battle is saved)</button><button class="btn sec" id="mm2">⚙️ Extras</button><button class="btn sec" id="mm3">🏳 Give up this battle</button>`);
+ $("mm1").onclick=()=>{closeSheet();G=null;resumeBtn();show("menu")};$("mm2").onclick=extrasSheet;$("mm3").onclick=()=>{closeSheet();G.ph="over";G.result={win:false,why:"You withdrew.",round:G.round,res:G.res,gaveUp:true};save();render()}};
+$("logMore").onclick=()=>{renderLog.all=!renderLog.all;renderLog(G)};
+/* ---------- render ---------- */
+function render(first){if(!G)return;const g=G;
+ $("tRound").textContent="R"+g.round;$("tE").textContent="⚡"+g.energy;$("tD").textContent="💥"+g.dmg+"/"+g.dmax;$("tR").textContent="🧪"+g.res+"/"+UF.RES.length;$("tSnd").textContent=S.sound?"🔊":"🔇";
+ const key=JSON.stringify([g.res,g.exc,g.energy,g.dmg,g.dmax]);if(first||render.k!==key){render.k=key;$("gStatic").innerHTML=staticSVG(g)}
+ UI.cells=null;if(g.ph==="dice"&&UI.sel!=null){const d=g.dice.find(z=>z.id===UI.sel);if(d&&!d.at)UI.cells=UF.cellsFor(g,d);else UI.sel=null}
+ if(g.ph==="rooms"&&g.pendRobot)UI.cells=UF.robotSpots(g);
+ if(g.ph==="rooms"&&!g.pendRobot){const cs=[];UF.actions(g).forEach(a=>{if(a.t==="dig"){const d=g.dice.find(z=>z.id===a.d);cs.push(d.at)}else UF.ROOMS[a.room].cells.forEach(x=>cs.push(x))});UI.cells=cs}
+ coachTick();
+ $("gTop").innerHTML=topSVG(g);renderShips(g);renderTray(g);renderLog(g);padTray();
+ $("tray").classList.toggle("hidden",g.ph==="over");if(g.ph==="over"){if(setH($("overBox"),overHTML(g))){$("tip").classList.add("hidden");setTimeout(()=>$("overBox").scrollIntoView({behavior:FAST?"auto":"smooth",block:"start"}),FAST?0:600)}wireOver();padTray()}else setH($("overBox"),"");
+ fxShow(g)}
+function padTray(){document.querySelector(".wrap").style.paddingBottom=($("tray").offsetHeight+16)+"px"}
+function scrollBase(){if(!G||matchMedia("(min-width:900px)").matches)return;setTimeout(()=>{padTray();const b=$("boardBox").getBoundingClientRect();window.scrollTo({top:Math.max(0,b.bottom+scrollY-(innerHeight-$("tray").offsetHeight)+6),behavior:FAST?"auto":"smooth"})},FAST?0:350)}
+function renderLog(g){if(!g)return;setH($("log"),(g.log||[]).slice(0,renderLog.all?90:7).map(l=>`<div>${esc(l)}</div>`).join(""))}
+function fxShow(g){const q=g.fx||[];if(!q.length)return;g.fx=[];save();if(!S.anim||FAST)return;const box=$("fxs");box.innerHTML="";q.slice(0,4).forEach((t,k)=>setTimeout(()=>{const d=document.createElement("div");d.textContent=t;box.appendChild(d)},k*320));clearTimeout(fxShow.t);fxShow.t=setTimeout(()=>box.innerHTML="",1700)}
+function dieHTML(d,cls){const P={1:[[50,50]],2:[[28,28],[72,72]],3:[[26,26],[50,50],[74,74]],4:[[28,28],[72,28],[28,72],[72,72]],5:[[26,26],[74,26],[50,50],[26,74],[74,74]],6:[[28,24],[72,24],[28,50],[72,50],[28,76],[72,76]]};
+ return `<button class="die ${d.w?"w":"g"} ${cls||""}" data-die="${d.id}" aria-label="${d.w?"white":"gray"} die ${d.v}">${(P[d.v]||[]).map(([x,y])=>`<i style="left:calc(${x}% - 4.5px);top:calc(${y}% - 4.5px)"></i>`).join("")}</button>`}
+function renderTray(g){let help="",acts="",dice="";
+ if(g.ph==="dice"){const left=g.dice.filter(d=>!d.at);help=UI.sel==null?`Tap a die, then a glowing room in an open column. ${left.length} to place.`:`Ships in that column will fall ${g.dice.find(d=>d.id===UI.sel).v} (AA guns: 1 less).`;
+  dice=g.dice.map(d=>dieHTML(d,(d.at?"used ":"")+(UI.sel===d.id?"sel ":"")+(UI.rolled&&!d.at?"roll ":"")+(HB&&HB.best&&HB.best.t==="place"&&HB.best.d===d.id&&!d.at?"coach":""))).join("");UI.rolled=false}
+ else if(g.ph==="rooms"){if(g.pendRobot){help=`🤖 Build a robot of value ${g.pendRobot.v}: tap an empty excavated space.${g.robots.length>=UF.CITY.robots?" Your old robot will be replaced.":""}`;acts=`<button class="btn sm sec" data-a="skiprob">Skip</button>`}
+  else{const A=UF.actions(g);help=A.length?"Tap a glowing room (or a button) to resolve it. Energy first is usually smart.":"All resolved.";
+   A.forEach((a,i)=>{const lab=a.t==="dig"?`⛏ Dig (1⚡)`:`${ICON[a.rt]||""} ${UF.T[a.rt]}${a.full?" "+a.v:" (needs both spaces)"}${a.cost?" · "+a.cost+"⚡":""}`;acts+=`<button class="btn sm ${a.ok?"teal":"sec"}" data-a="act${i}">${lab}</button>`});
+   acts+=`<button class="btn sm" data-a="end">🛸 End rooms → mothership</button>`}}
+ if(UNDO.length&&S.undo&&g.ph!=="over")acts+=`<button class="btn sm sec" data-a="undo">↶ Undo</button>`;
+ if(g.robots.length&&g.ph!=="over"&&!g.pendRobot)acts+=`<button class="btn sm sec" data-a="rmrob">Remove robot</button>`;
+ if(g.ph==="over"){help="Battle over.";acts=""}
+ setH($("help"),help);setH($("dice"),dice);$("dice").classList.toggle("hidden",g.ph!=="dice");
+ if(setH($("acts"),acts))$("acts").querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>trayAct(b.dataset.a));
+ $("dice").querySelectorAll("[data-die]").forEach(b=>b.onclick=()=>{const id=+b.dataset.die,d=G.dice.find(z=>z.id===id);if(d.at)return;SFX.tap();UI.sel=UI.sel===id?null:id;render()});
+ /* coach */let ch="";if(g.coach&&g.ph!=="over"){if(HB&&HB.best)ch=`<div class="cpanel"><div class="row"><div class="grow"><div class="mv">🎓 ${esc(describe(g,HB.best))}</div>${HB.best.why&&HB.best.why.length?`<div class="small">${HB.best.why.slice(0,2).map(esc).join(" · ")}</div>`:""}</div><button class="btn sm gold" data-c="do" style="margin:0">✓ Do it</button><button class="btn sm sec" data-c="off" style="margin:0;padding:8px" aria-label="Turn Coach off">✕</button></div></div>`;else ch=`<div class="cpanel"><div class="small"><b>🎓 Coach is thinking…</b></div></div>`}
+ if(setH($("coachBox"),ch))$("coachBox").querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>coachAct(b.dataset.c))}
+function describe(g,b){if(b.t==="place"){const x=UF.CELL(b.r,b.c),dig=UF.PIDX[b.r+","+b.c]>g.exc;return `Put the ${b.v} in column ${b.c+1}, ${dig?"on the rock ahead (dig)":UF.T[x.t]+" (row "+(b.r+1)+")"}`}
+ if(b.t==="robot")return `Build the robot at row ${b.r+1}, column ${b.c+1}`;
+ if(b.t==="res"){const a=b.a;return a.t==="dig"?"Run the excavator":`Resolve ${UF.T[a.rt]} (value ${a.v})`}
+ return "End the rooms phase"}
+function coachTick(){const g=G;if(!g.coach||g.ph==="over"){HB=null;UI.coachCell=null;return}
+ const k=g.moves+"|"+g.ph+"|"+g.round+"|"+(g.pendRobot?1:0);if(coachTick.k===k)return;coachTick.k=k;HB=null;UI.coachCell=null;
+ clearTimeout(coachTick.t);coachTick.t=setTimeout(()=>{if(G!==g||coachTick.k!==k)return;const b=UF.advice(g);HB={best:b};UI.coachCell=b&&(b.t==="place"||b.t==="robot")?[b.r,b.c]:null;$("gTop").innerHTML=topSVG(g);renderTray(g);padTray()},FAST?0:60)}
+function coachAct(a){const g=G;SFX.tap();if(a==="off"){g.coach=false;g.coachOff=true;HB=null;UI.coachCell=null;save();tip("🎓 Coach is off for the rest of this battle. Games are still marked 🎓.");render();return}
+ if(!HB||!HB.best)return;const b=HB.best;if(b.t==="place")doPlace(b.d,b.r,b.c);else if(b.t==="robot")doRobot(b.r,b.c);else if(b.t==="res")doResolve(b.a);else doEnd()}
+function snap(){if(S.undo)UNDO.push(UF.clone(G))}
+function doPlace(d,r,c){const g=G;const d0=g.dmg,m0=g.M,die=g.dice.find(z=>z.id===d);const w=die&&die.w;snap();if(!UF.place(g,d,r,c)){UNDO.pop();SFX.bad();tip("That die can't go there");return}
+ UI.sel=null;SFX.place();if(g.dmg>d0)setTimeout(SFX.boom,250);if(g.M<m0)setTimeout(SFX.ms,250);if(w&&g.ph==="dice")UI.rolled=true;
+ if(g.ph==="rooms")tip("All dice placed — now resolve your rooms");after()}
+function doResolve(a){const g=G;snap();const s0=g.ships.length,e0=g.energy,r0=g.res;UF.resolve(g,a);if(g.ships.length<s0)SFX.zap();else if(g.res>r0)SFX.lab();else SFX.tap();after()}
+function doRobot(r,c){const g=G;snap();if(!UF.placeRobot(g,r,c)){UNDO.pop();SFX.bad();tip("Pick a glowing empty space");return}SFX.lab();after()}
+function doEnd(){const g=G;const left=UF.actions(g).filter(a=>a.ok);if(left.length&&!doEnd.ok){doEnd.ok=true;tip("You still have "+left.length+" room"+(left.length>1?"s":"")+" you could use. Tap End again to skip them.");setTimeout(()=>doEnd.ok=false,3500);return}doEnd.ok=false;
+ const m0=g.M;UF.endRooms(g);UNDO=[];SFX.ms();UI.rolled=true;after();scrollBase()}
+function after(){save();if(G.ph==="over")UNDO=[];render()}
+function trayAct(a){const g=G;if(a==="undo"){const u=UNDO.pop();if(u){G=u;UI.sel=null;save();render()}return}
+ if(a==="end"){doEnd();return}if(a==="skiprob"){snap();UF.skipRobot(g);after();return}
+ if(a==="rmrob"){const b=g.robots[0];if(g.robots.length===1){snap();UF.removeRobot(g,b.r,b.c);after()}else{UI.rm=true;tip("Tap the robot to remove")}return}
+ if(a.startsWith("act")){const A=UF.actions(g),x=A[+a.slice(3)];if(x)doResolve(x)}}
+$("bsvg").addEventListener("click",e=>{const t=e.target.closest("[data-cell]");if(!t||!G)return;const[r,c]=t.dataset.cell.split(",").map(Number);const g=G;
+ if(UI.rm){UI.rm=false;snap();if(!UF.removeRobot(g,r,c))UNDO.pop();after();return}
+ if(g.ph==="dice"){if(UI.sel==null){const left=g.dice.filter(d=>!d.at);if(left.length===1){UI.sel=left[0].id}else{tip("Tap a die first");return}}doPlace(UI.sel,r,c);return}
+ if(g.ph==="rooms"){if(g.pendRobot){doRobot(r,c);return}const A=UF.actions(g);const room=UF.roomOf(r,c);const a=A.find(x=>x.t==="dig"?(()=>{const d=g.dice.find(z=>z.id===x.d);return d.at[0]===r&&d.at[1]===c})():x.room===room.id);if(a)doResolve(a);else roomInfo(r,c);return}});
+function roomInfo(r,c){const x=UF.CELL(r,c);tip(`${ICON[x.t]} ${UF.T[x.t]}${x.cost?" · costs "+x.cost+"⚡":""}${x.mod?" · "+(x.mod>0?"+":"")+x.mod:""}`)}
+/* ---------- records ---------- */
+const ACH=[["first","First victory","Win a battle"],["swift","Swift science","Win by round 9"],["clean","Untouched","Win with no damage"],["close","Close call","Win one hit from defeat"],["ace","Ace squadron","Shoot down 12 ships in one battle"],["robo","Roboticist","Build 3 robots in one battle"],["deep","Deep dig","Excavate the whole base"],["vet","Veteran","Win on Veteran"],["solo","On your own","Win without Coach"],["daily","Daily defender","Win a daily challenge"],["streak","Hold the line","Win 3 battles in a row"],["ten","Ten battles","Finish 10 battles"]];
+function recordGame(g){const rec=Object.assign({games:0,wins:0,best:null,streak:0,bestStreak:0,daily:{},ach:[],hist:[],done:[]},LS.get("ufs_rec",{}));const id=g.seed+"|"+g.moves+"|"+g.round;if(rec.done.includes(id)||g.result.gaveUp&&g.moves<3)return rec;
+ rec.done.push(id);rec.done=rec.done.slice(-40);const r=g.result,coach=!!(g.coach||g.coachOff);rec.games++;if(r.win){rec.wins++;rec.streak++;rec.bestStreak=Math.max(rec.bestStreak,rec.streak);if(!rec.best||g.round<rec.best.round)rec.best={round:g.round,dmg:g.dmg,coach}}else rec.streak=0;
+ if(g.daily&&!rec.daily[g.daily])rec.daily[g.daily]={win:r.win,round:g.round,res:g.res,coach};
+ rec.hist.unshift({d:today(),win:r.win,round:g.round,res:g.res,lv:g.level,coach,daily:!!g.daily});rec.hist=rec.hist.slice(0,30);
+ const got=new Set(rec.ach),before=new Set(rec.ach);if(r.win){got.add("first");if(g.round<=9)got.add("swift");if(g.dmg===0)got.add("clean");if(g.dmg===g.dmax-1)got.add("close");if(g.level==="hard")got.add("vet");if(!coach)got.add("solo");if(g.daily)got.add("daily")}
+ if(g.stats.shot>=12)got.add("ace");if(g.stats.robots>=3)got.add("robo");if(g.exc>=UF.PATH.length-1)got.add("deep");if(rec.streak>=3)got.add("streak");if(rec.games>=10)got.add("ten");
+ rec.ach=[...got];rec.newAch=[...got].filter(k=>!before.has(k));LS.set("ufs_rec",rec);return rec}
+function rank(g){if(g.result.win)return g.round<=8?"Legendary Commander":g.round<=10?"Star Strategist":"City Saver";const p=g.res/UF.RES.length;return p>=.75?"So close":p>=.5?"Brave defender":p>=.25?"Rookie defender":"Fallen city"}
+$("mRec").onclick=()=>{const r=Object.assign({games:0,wins:0,best:null,bestStreak:0,ach:[],daily:{},hist:[]},LS.get("ufs_rec",{}));
+ sheet(`<h3>🏆 Records</h3><table class="st"><tr><td>Battles</td><td>${r.games}</td></tr><tr><td>Victories</td><td>${r.wins}${r.games?" ("+Math.round(100*r.wins/r.games)+"%)":""}</td></tr><tr><td>Fastest win</td><td>${r.best?"Round "+r.best.round+(r.best.coach?" 🎓":""):"—"}</td></tr><tr><td>Best streak</td><td>${r.bestStreak||0}</td></tr></table>
+ <h3>Recent</h3>${(r.hist||[]).slice(0,8).map(h=>`<div class="small">${h.d} · ${h.win?"🏆 won":"☠ lost"} in round ${h.round} · 🧪${h.res} · ${UF.LEVELS[h.lv]?UF.LEVELS[h.lv].name:""}${h.daily?" · 📅":""}${h.coach?" 🎓":""}</div>`).join("")||'<p class="muted">No battles yet.</p>'}
+ <h3>Achievements</h3><div class="ach">${ACH.map(([k,n,d])=>`<div class="${r.ach.includes(k)?"got":""}"><b>${r.ach.includes(k)?"🏅":"🔒"} ${n}</b>${d}</div>`).join("")}</div>`)};
+function overHTML(g){const r=g.result,rec=recordGame(g),coach=g.coach||g.coachOff;
+ return `<div class="card over"><div class="big" style="color:${r.win?"#8ff59a":"#ff7aa6"}">${r.win?"🏆 VICTORY":"☠ DEFEAT"}</div><div>${esc(r.why)}</div><div style="margin:6px 0;font-weight:800">${rank(g)}${coach?" 🎓":""}</div>
+ <table class="st"><tr><td>Rounds</td><td>${g.round}</td></tr><tr><td>Research</td><td>${g.res}/${UF.RES.length}</td></tr><tr><td>Damage taken</td><td>${g.dmg}/${g.dmax}</td></tr><tr><td>Ships shot down</td><td>${g.stats.shot}</td></tr><tr><td>Robots built</td><td>${g.stats.robots}</td></tr></table>
+ ${(rec.newAch||[]).length?`<p><b>New:</b> ${rec.newAch.map(k=>"🏅 "+ACH.find(a=>a[0]===k)[1]).join(", ")}</p>`:""}
+ <button class="btn" id="again">🛸 Battle again</button><button class="btn sec" id="toMenu">Main menu</button></div>`}
+function wireOver(){$("again").onclick=()=>{G=null;resumeBtn();$("lvl").value=QS.get("lvl")||$("lvl").value;show("setup")};$("toMenu").onclick=()=>{G=null;resumeBtn();show("menu")};if(!wireOver.s){wireOver.s=1;if(G.result.win)SFX.win()}}
+/* hero art */$("hero").innerHTML=`<defs><linearGradient id="hs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1036"/><stop offset=".7" stop-color="#7a1d4f"/><stop offset="1" stop-color="#ff8a3a"/></linearGradient></defs><rect width="320" height="150" rx="14" fill="url(#hs)"/>`+[[40,26,"p"],[150,52,"w"],[250,30,"p"],[205,88,"p"]].map(([x,y,k])=>`<g transform="translate(${x},${y})">${shipShape(k)}</g>`).join("")+`<path d="M0 150V122h20v-14h14v24h16v-36h12v36h14v-20h18v30h10V96l4-10 4 10v54h12v-32h20v20h14v-40h12v52h16v-24h16v34h14v-18h20v18h14v-28h16v28z" fill="#0b0f1e"/>`+burst(120,74,"",.9).replace(/<text.*<\/text>/,"");
+window.__uf={get G(){return G},UF};
+try{if("serviceWorker" in navigator&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register("sw.js")}catch(e){}
+</script>
+<script>/* gn-fullscreen v1: ⤢ button in the game's top bar (or a small corner button) */(function(){if(window.__gnfs)return;window.__gnfs=1;
+var d=document,de=d.documentElement,can=!!(d.fullscreenEnabled||d.webkitFullscreenEnabled),ios=/iPhone|iPod/.test(navigator.userAgent),site=/github\.io$/.test(location.hostname);
+var standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;
+if(standalone||(!can&&!(ios&&site)))return;
+var IN='<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" style="vertical-align:-.12em"><path d="M14 3h7v7M10 21H3v-7M21 3l-7 7M3 21l7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var OUT='<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" style="vertical-align:-.12em"><path d="M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function isFs(){return !!(d.fullscreenElement||d.webkitFullscreenElement)}
+function tipIOS(){var t=d.getElementById("gnfsTip");if(t){t.remove();return}t=d.createElement("div");t.id="gnfsTip";t.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999;max-width:330px;background:#1d1d1f;color:#fff;padding:12px 14px;border-radius:14px;font:600 14px/1.35 system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.4)";
+ t.innerHTML="iPhone doesn't allow full screen in the browser. For no bars: in Safari tap <b>Share</b> → <b>Add to Home Screen</b>, then open Game Night from your home screen.<div style='text-align:right;margin-top:6px;opacity:.7'>tap to close</div>";t.onclick=function(){t.remove()};d.body.appendChild(t)}
+function toggle(){if(!can){tipIOS();return}try{if(isFs()){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{var r=(de.requestFullscreen||de.webkitRequestFullscreen).call(de);if(r&&r.catch)r.catch(function(){})}}catch(e){}}
+function paint(b){var f=isFs();b.innerHTML=f?OUT:IN;b.title=f?"Exit full screen":"Full screen";b.setAttribute("aria-label",b.title)}
+function mk(cls){var b=d.createElement("button");b.type="button";b.className=cls;b.setAttribute("data-gnfs","1");b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();toggle()});paint(b);return b}
+var fl=null;function floatBtn(){if(fl)return fl;fl=mk("gnfs-float");fl.style.cssText="position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:9998;width:40px;height:40px;border-radius:12px;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:19px;display:none;align-items:center;justify-content:center;cursor:pointer;opacity:.75;backdrop-filter:blur(4px)";d.body.appendChild(fl);return fl}
+function vis(e){if(!e||!e.getClientRects().length)return false;var r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.top<140&&r.bottom>0}
+function place(){if(!d.body)return;var c=[].slice.call(d.querySelectorAll('#tMenu,.top .ib,header .ib,.ib[data-act="menu"],.ib[data-act="snd"],.ib[data-act="sound"],.ib[data-act="rules"],.ib[data-act="rules2"],.ib')).filter(function(e){return !e.hasAttribute("data-gnfs")&&vis(e)});
+ var a=c[0],f=floatBtn();
+ if(a){var p=a.parentNode,mine=p.querySelector('[data-gnfs]');if(!mine){var menu=p.querySelector('#tMenu,[data-act="menu"]')||null;var cls=(a.className||"").replace(/\b(on|active|sel)\b/g,"").trim();mine=mk(cls);if(menu&&menu.parentNode===p)p.insertBefore(mine,menu);else p.appendChild(mine)}f.style.display="none"}
+ else f.style.display="flex"}
+function repaint(){[].forEach.call(d.querySelectorAll('[data-gnfs]'),paint)}
+d.addEventListener("fullscreenchange",repaint);d.addEventListener("webkitfullscreenchange",repaint);
+setInterval(place,700);if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",place);else place()})();</script>
+
+</body></html>
