@@ -79,8 +79,8 @@ table.st{width:100%;border-collapse:collapse;font-size:14px}table.st td{padding:
  </section>
  <section id="setup" class="hidden">
   <a class="homepill" href="../">🏠 Game Night</a>
-  <div class="title"><h1 style="font-size:26px">New battle</h1><div class="sub">City: New York · standard base and sky</div></div>
-  <div class="card"><h3>Difficulty</h3>
+  <div class="title"><h1 style="font-size:26px">New battle</h1><div class="sub">Defend the city · finish the research</div></div>
+  <div class="card"><h3>Version</h3><select id="board"><option value="ny">Boxed game — New York (standard base &amp; sky)</option><option value="pnp">9-card print &amp; play — the original (harder)</option></select><h3 style="margin-top:12px">Difficulty</h3>
    <select id="lvl"><option value="easy">Cadet — +2 energy, 1 extra damage space (our tweak)</option><option value="normal" selected>Standard — the board as printed</option><option value="hard">Veteran — mothership starts 1 row lower + a white ship (our tweak)</option></select>
    <label class="tg" style="margin-top:6px"><span>🎓 Coach me<br><span class="small muted">Suggests where each die should go and which rooms to run, and says why. Games with Coach are marked 🎓 in your records. Once off, it stays off.</span></span><input type="checkbox" class="sw" id="coachOn"></label>
   </div>
@@ -104,34 +104,51 @@ table.st{width:100%;border-collapse:collapse;font-size:14px}table.st td{padding:
    from the slickerdrips 4K overhead playthrough (youtu.be/559Z641dGVQ, t=12–30s), Dec 8 2026.
    Rows count from the city upward (row 0 = just above the city). Columns 0–4 left→right. */
 const UF=(()=>{
-const COLS=5,SROWS=16,SKULL=4,DMAX=6,EMAX=8,ROBOT_MAX_V=6;
-/* ---------- sky: 4 tiles × 4 rows; e=explosion number, a=arrow (-1 left / +1 right), m=mothership symbol ---------- */
-const SKYRAW=[
- /* tile 1 (nearest the city) */ "1,0,a+|3,0,e3|0,1,e5|2,1,e6|3,1,a+|0,2,m|1,2,e3|0,3,e4|2,3,a-|3,3,m|1,4,a-|2,4,e4",
- /* tile 2 */ "0,0,m|2,0,e5|0,1,e3|1,1,m|1,2,a+|2,2,a-|3,2,e4|0,3,e4|3,3,a+|0,4,m|1,4,e6",
- /* tile 3 (threat side ★) */ "1,0,e4|2,0,m|3,0,a+|0,1,a-|1,1,a+|2,1,m|0,2,a+|3,2,e2|1,3,e5|2,3,a-|0,4,m|2,4,e3|3,4,a-",
- /* tile 4 (top) */ "0,0,e2|1,0,m|2,1,a-|0,2,a-|1,2,e1|2,2,a+|3,3,a+|0,4,e4"];
-const SKY=[];for(let r=0;r<SROWS;r++)SKY.push([null,null,null,null,null]);
-SKYRAW.forEach((s,t)=>s.split("|").forEach(it=>{const[q,c,v]=it.split(",");const r=t*4+ +q;SKY[r][+c]=v[0]==="e"?{e:+v.slice(1)}:v[0]==="a"?{a:v[1]==="+"?1:-1}:{m:1}}));
-/* mothership track (icon beside each sky row) */
-const MS={4:{t:"skull"},6:{t:"ship",n:1},7:{t:"res",n:1},8:{t:"res",n:1},9:{t:"ship",n:2},10:{t:"res",n:2},11:{t:"exc",n:3},13:{t:"ship",n:1},14:{t:"exc",n:2},15:{t:"ship",n:1}};
-/* research track: cost of each space after start; last (11) is the goal */
-const RES=[2,3,1,3,1,4,1,3,2,2,3,4,2,5,1,3,11];
-/* ---------- base: 6 rows (0 = top, next to the sky) × 5 columns ---------- */
-const T={aa:"AA gun",en:"Energy",fi:"Jet fighter",re:"Research",ro:"Robot",tu:"Tunnel",ex:"Excavator"};
-const BASE=[
- [["aa"],["aa"],["aa"],["aa"],["aa"]],
- [["ro",1,-1],["fi",3,0],["en",0,0,"E1"],["en",0,0,"E1"],["tu"]],
- [["tu"],["ro",0,-1],["re",2,1],["re",1,0],["en",0,-1]],
- [["fi",0,-1],["tu"],["re",1,0],["fi",1,0,"F3"],["fi",1,0,"F3"]],
- [["en",0,0],["re",1,1],["fi",2,1],["tu"],["ro",2,0]],
- [["re",4,3,"R5"],["re",4,3,"R5"],["en",0,1],["tu"],["tu"]]];
-const CELL=(r,c)=>{const b=BASE[r][c];return{r,c,t:b[0],cost:b[1]||0,mod:b[2]||0,room:b[3]||("r"+r+"c"+c)}};
-const ROOMS={};for(let r=0;r<6;r++)for(let c=0;c<5;c++){const x=CELL(r,c);(ROOMS[x.room]=ROOMS[x.room]||{id:x.room,t:x.t,cost:x.cost,mod:x.mod,cells:[]}).cells.push([r,c])}
-/* excavator path: serpentine from the top row down */
-const PATH=[];for(let r=0;r<6;r++){const cs=[0,1,2,3,4];(r%2===0?cs.reverse():cs).forEach(c=>PATH.push([r,c]))}
-const PIDX={};PATH.forEach(([r,c],i)=>PIDX[r+","+c]=i);const EXC0=9;
-const CITY={id:"ny",name:"New York",text:"You can have only one robot, but the value of its room is raised by 1.",robots:1,robotBonus:1,energy0:2};
+const COLS=5,ROBOT_MAX_V=6;
+const T={aa:"AA gun",en:"Energy",fi:"Jet fighter",re:"Research",ro:"Robot",tu:"Tunnel",ex:"Excavator",ef:"Energy + fighters"};
+/* sky strings: "row-in-card,column,item"; e=explosion number, a+/a- = arrow right/left, m = mothership symbol */
+const DEF={
+ ny:{name:"Boxed game · New York",city:"NEW YORK",cityText:"1 robot max · its room value +1",rows:[4,4,4,4],sky:[
+  "1,0,a+|3,0,e3|0,1,e5|2,1,e6|3,1,a+|0,2,m|1,2,e3|0,3,e4|2,3,a-|3,3,m|1,4,a-|2,4,e4",
+  "0,0,m|2,0,e5|0,1,e3|1,1,m|1,2,a+|2,2,a-|3,2,e4|0,3,e4|3,3,a+|0,4,m|1,4,e6",
+  "1,0,e4|2,0,m|3,0,a+|0,1,a-|1,1,a+|2,1,m|0,2,a+|3,2,e2|1,3,e5|2,3,a-|0,4,m|2,4,e3|3,4,a-",
+  "0,0,e2|1,0,m|2,1,a-|0,2,a-|1,2,e1|2,2,a+|3,3,a+|0,4,e4"],
+  ms:{4:{t:"skull"},6:{t:"ship",n:1},7:{t:"res",n:1},8:{t:"res",n:1},9:{t:"ship",n:2},10:{t:"res",n:2},11:{t:"exc",n:3},13:{t:"ship",n:1},14:{t:"exc",n:2},15:{t:"ship",n:1}},
+  res:[2,3,1,3,1,4,1,3,2,2,3,4,2,5,1,3,11],
+  base:[[["aa"],["aa"],["aa"],["aa"],["aa"]],
+   [["ro",1,-1],["fi",3,0],["en",0,0,"E1"],["en",0,0,"E1"],["tu"]],
+   [["tu"],["ro",0,-1],["re",2,1],["re",1,0],["en",0,-1]],
+   [["fi",0,-1],["tu"],["re",1,0],["fi",1,0,"F3"],["fi",1,0,"F3"]],
+   [["en",0,0],["re",1,1],["fi",2,1],["tu"],["ro",2,0]],
+   [["re",4,3,"R5"],["re",4,3,"R5"],["en",0,1],["tu"],["tu"]]],
+  path:"lr",exc0:9,emax:8,e0:2,dmax:6,robots:1,robotBonus:1,white:4,shipNames:["purple","white"]},
+ pnp:{name:"9-card print & play",city:"THE CITY",cityText:"2 robots · energy max 7",rows:[3,4,4,4],sky:[
+  "2,0,e5|2,2,a-|2,3,e4|2,4,m|1,1,e3|1,2,e5|1,3,a+|0,3,m|0,4,e6",
+  "2,0,a+|3,0,m|0,1,a-|1,1,a+|3,1,e6|0,2,m|2,2,e3|3,2,a-|1,3,e5|2,3,m|3,3,a-|0,4,a-|2,4,e2",
+  "0,0,a+|1,0,e3|1,1,m|2,1,a-|0,2,e3|1,2,a+|2,2,m|3,2,a-|2,3,e2|3,3,a+|0,4,a-|1,4,e4",
+  "0,0,e2|0,1,a+|1,1,e1|1,2,a+|2,3,a-|0,4,m"],
+  ms:{3:{t:"skull"},5:{t:"dmg",n:1},6:{t:"exc",n:1},7:{t:"ship",n:1},8:{t:"res",n:1},9:{t:"exc",n:1},10:{t:"exc",n:1},11:{t:"res",n:1},12:{t:"ship",n:1},13:{t:"exc",n:1}},
+  res:[3,1,4,2,3,2,6,2,1,4,7,4,2,12],
+  base:[[["aa"],["aa"],["aa"],["aa"],["aa"]],
+   [["en",0,-1],["ro",1,-1],["fi",1,-1],["tu"],["re",1,-1]],
+   [["re",1,0],["en",0,0,"E2"],["en",0,0,"E2"],["fi",2,0],["tu"]],
+   [["ro",2,0],["fi",2,1],["re",1,0,"R3"],["re",1,0,"R3"],["en",0,0]],
+   [["ef",0,-3,"X4"],["ef",0,-3,"X4"],["tu"],["ro",1,0],["fi",1,0]],
+   [["tu"],["re",1,0,"R5"],["re",1,0,"R5"],["re",1,0,"R5"],["tu"]]],
+  path:"rl",exc0:10,emax:7,e0:2,dmax:5,robots:2,robotBonus:0,white:2,shipNames:["green","red"]}};
+function build(d){const rows=d.rows.reduce((a,b)=>a+b,0);const sky=[];for(let r=0;r<rows;r++)sky.push([null,null,null,null,null]);let off=0;
+ d.sky.forEach((s,t)=>{s.split("|").forEach(it=>{const[q,c,v]=it.split(",");const r=off+ +q;sky[r][+c]=v[0]==="e"?{e:+v.slice(1)}:v[0]==="a"?{a:v[1]==="+"?1:-1}:{m:1}});off+=d.rows[t]});
+ const skull=+Object.keys(d.ms).find(k=>d.ms[k].t==="skull");
+ const CELLf=(r,c)=>{const b=d.base[r][c];return{r,c,t:b[0],cost:b[1]||0,mod:b[2]||0,room:b[3]||("r"+r+"c"+c)}};
+ const rooms={};for(let r=0;r<6;r++)for(let c=0;c<5;c++){const x=CELLf(r,c);(rooms[x.room]=rooms[x.room]||{id:x.room,t:x.t,cost:x.cost,mod:x.mod,cells:[]}).cells.push([r,c])}
+ const path=[];for(let r=0;r<6;r++)(r%2===0?[4,3,2,1,0]:[0,1,2,3,4]).forEach(c=>path.push([r,c]));
+ const pidx={};path.forEach(([r,c],i)=>pidx[r+","+c]=i);
+ return{id:d.id,name:d.name,rows:d.rows,SROWS:rows,SKY:sky,MS:d.ms,RES:d.res,SKULL:skull,BASE:d.base,CELL:CELLf,ROOMS:rooms,PATH:path,PIDX:pidx,EXC0:d.exc0,EMAX:d.emax,DMAX:d.dmax,
+  CITY:{name:d.city==="NEW YORK"?"New York":"the city",label:d.city,text:d.cityText,robots:d.robots,robotBonus:d.robotBonus,energy0:d.e0},WHITE:d.white,shipNames:d.shipNames}}
+const BOARDS={};Object.keys(DEF).forEach(k=>{DEF[k].id=k;BOARDS[k]=build(DEF[k])});
+let BD,SROWS,SKY,MS,RES,SKULL,BASE,CELL,ROOMS,PATH,PIDX,EXC0,EMAX,DMAX,CITY;
+function use(g){const id=(g&&g.b)||"ny";if(BD&&BD.id===id)return;BD=BOARDS[id];({SROWS,SKY,MS,RES,SKULL,BASE,CELL,ROOMS,PATH,PIDX,EXC0,EMAX,DMAX,CITY}=BD)}
+use(null);
 /* ---------- rng ---------- */
 function h32(a){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)}
 function rnd(g){g.rs=h32(g.rs);return g.rs/4294967296}
@@ -140,14 +157,14 @@ const clone=g=>JSON.parse(JSON.stringify(g));
 function L(g,t){g.log.unshift(t);if(g.log.length>90)g.log.length=90}
 function fx(g,t){(g.fx=g.fx||[]).push(t)}
 /* ---------- setup ---------- */
-const LEVELS={easy:{e:2,dmg:1,white:3,name:"Cadet"},normal:{e:0,dmg:0,white:4,name:"Standard"},hard:{e:0,dmg:0,white:4,ms:1,startWhite:1,name:"Veteran"}};
-function newGame(o){o=o||{};const lv=LEVELS[o.level]||LEVELS.normal;const g={v:1,seed:(o.seed>>>0)||1,rs:(o.seed>>>0)||1,daily:o.daily||null,coach:!!o.coach,level:o.level||"normal",
- round:1,ph:"dice",energy:Math.min(EMAX,CITY.energy0+lv.e),dmg:0,dmax:DMAX+(lv.dmg||0),res:0,exc:EXC0,M:SROWS,ships:[],pool:[],white:lv.white,robots:[],dice:[],ahead:null,log:[],fx:[],moves:0,
+const LEVELS={easy:{e:2,dmg:1,white:-1,name:"Cadet"},normal:{e:0,dmg:0,white:0,name:"Standard"},hard:{e:0,dmg:0,white:0,ms:1,startWhite:1,name:"Veteran"}};
+function newGame(o){o=o||{};const lv=LEVELS[o.level]||LEVELS.normal;use({b:BOARDS[o.board]?o.board:"ny"});const g={v:1,b:BD.id,seed:(o.seed>>>0)||1,rs:(o.seed>>>0)||1,daily:o.daily||null,coach:!!o.coach,level:o.level||"normal",
+ round:1,ph:"dice",energy:Math.min(EMAX,CITY.energy0+lv.e),dmg:0,dmax:DMAX+(lv.dmg||0),res:0,exc:EXC0,M:SROWS,ships:[],pool:[],white:BD.WHITE+lv.white,robots:[],dice:[],ahead:null,log:[],fx:[],moves:0,
  stats:{shot:0,shotW:0,hits:0,msSym:0,robots:0,dug:0,resMax:0,maxRes:0}};
  let id=0;for(let c=0;c<COLS;c++)g.ships.push({id:id++,k:"p",c,r:g.M,dock:true});g.nid=id;
  if(lv.startWhite){g.white-=1;g.pool.push("w")}
  if(lv.ms){for(let i=0;i<lv.ms;i++)msDown(g,true)}
- roll(g,true);L(g,"Round 1. The mothership looms over "+CITY.name+". Five ships wait on the drop points.");g.fx=[];return g}
+ roll(g,true);L(g,"Round 1. The mothership looms over "+CITY.name+". Five "+BD.shipNames[0]+" ships wait on the drop points.");g.fx=[];return g}
 function roll(g,all){if(all)g.dice=[0,1,2,3,4].map(i=>({id:i,w:i>=3,v:0,at:null}));g.dice.forEach(d=>{if(!d.at)d.v=d6(g)})}
 /* ---------- queries ---------- */
 const excavated=(g,r,c)=>PIDX[r+","+c]<=g.exc;
@@ -164,7 +181,8 @@ function msDown(g,action){g.M-=1;const back=g.ships.filter(s=>!s.dock&&s.r>=g.M)
  if(back.length)L(g,"The mothership swallows "+back.length+" ship"+(back.length>1?"s":"")+" in its path.");
  if(g.M<=SKULL){lose(g,"The mothership reached the skull row.");return}
  if(!action)return;const a=MS[g.M];if(!a)return;
- if(a.t==="ship"){const n=Math.min(a.n,g.white);if(n>0){g.white-=n;for(let i=0;i<n;i++)g.pool.push("w");L(g,"Mothership: +"+n+" white ship"+(n>1?"s":"")+" join the spawn pool.");fx(g,"🛸 +"+n+" white ship"+(n>1?"s":""))}else L(g,"Mothership calls reinforcements — none left.")}
+ if(a.t==="ship"){const n=Math.min(a.n,g.white);if(n>0){g.white-=n;for(let i=0;i<n;i++)g.pool.push("w");L(g,"Mothership: +"+n+" "+BD.shipNames[1]+" ship"+(n>1?"s":"")+" join the spawn pool.");fx(g,"🛸 +"+n+" white ship"+(n>1?"s":""))}else L(g,"Mothership calls reinforcements — none left.")}
+ if(a.t==="dmg"){g.dmg+=a.n;L(g,"Mothership: the base takes "+a.n+" damage!");fx(g,"💥 Mothership fire!");if(g.dmg>=g.dmax){lose(g,"The base was destroyed.");return}}
  if(a.t==="res"){const b=g.res;g.res=Math.max(0,g.res-a.n);L(g,"Mothership: research knocked back "+(b-g.res)+".");fx(g,"🧪 −"+(b-g.res)+" research")}
  if(a.t==="exc"){const b=g.exc;g.exc=Math.max(EXC0,g.exc-a.n);L(g,"Mothership: excavator pushed back "+(b-g.exc)+".");fx(g,"⛏ −"+(b-g.exc)+" excavator")}}
 function retShip(g,s){g.ships=g.ships.filter(x=>x!==s);if(s.k==="p")g.pool.unshift("p");else g.pool.push("w")}
@@ -196,19 +214,19 @@ function roomValue(g,room,u){u=u||units(g,room);const full=room.cells.every(([r,
 function resMove(g,v){let k=0,s=0;while(g.res+k<RES.length&&s+RES[g.res+k]<=v){s+=RES[g.res+k];k++}return k}
 function shootable(g,v){return g.ships.filter(s=>!s.dock&&s.r<g.M&&SKY[s.r][s.c]&&SKY[s.r][s.c].e&&SKY[s.r][s.c].e<=v)}
 function actions(g){/* rooms-phase choices */if(g.ph!=="rooms")return[];const out=[],seen=new Set();
- g.dice.forEach(d=>{if(d.done)return;if(d.dig){out.push({t:"dig",d:d.id,cost:1,v:d.v,ok:g.energy>=1});return}const room=roomOf(d.at[0],d.at[1]);if(seen.has(room.id)||!["en","fi","re","ro"].includes(room.t))return;seen.add(room.id);out.push(roomAct(g,room))});
+ g.dice.forEach(d=>{if(d.done)return;if(d.dig){out.push({t:"dig",d:d.id,cost:1,v:d.v,ok:g.energy>=1});return}const room=roomOf(d.at[0],d.at[1]);if(seen.has(room.id)||!["en","fi","re","ro","ef"].includes(room.t))return;seen.add(room.id);out.push(roomAct(g,room))});
  g.robots.forEach(b=>{if(b.ex||b.used)return;const room=roomOf(b.r,b.c);if(seen.has(room.id))return;seen.add(room.id);out.push(roomAct(g,room))});return out}
-function roomAct(g,room){const u=units(g,room),v=roomValue(g,room,u);const ok=v!==null&&["en","fi","re","ro"].includes(room.t)&&g.energy>=room.cost;
+function roomAct(g,room){const u=units(g,room),v=roomValue(g,room,u);const ok=v!==null&&["en","fi","re","ro","ef"].includes(room.t)&&g.energy>=room.cost;
  return{t:"room",room:room.id,rt:room.t,v,cost:room.cost,ok,full:v!==null}}
 function resolve(g,a,arg){if(g.ph!=="rooms")return false;
  if(a.t==="dig"){const d=g.dice.find(x=>x.id===a.d);d.done=true;if(g.energy>=1){g.energy--;const i=PIDX[d.at[0]+","+d.at[1]];g.stats.dug+=i-g.exc;g.exc=i;L(g,"⛏ The excavator digs to row "+(d.at[0]+1)+", column "+(d.at[1]+1)+".");fx(g,"⛏ New rooms excavated")}else L(g,"No energy to run the excavator.");g.moves++;return true}
  const room=ROOMS[a.room],u=units(g,room),v=roomValue(g,room,u);
  const use=()=>u.forEach(x=>{if(x.d)x.d.done=true;if(x.b){x.b.used=true;x.b.ex=true;x.b.v-=1;if(x.b.v<1){g.robots=g.robots.filter(y=>y!==x.b);L(g,"A robot wears out.")}}});
- if(v===null||!["en","fi","re","ro"].includes(room.t)||(arg&&arg.skip)||g.energy<room.cost){use();L(g,T[room.t]+": no effect.");g.moves++;return true}
+ if(v===null||!["en","fi","re","ro","ef"].includes(room.t)||(arg&&arg.skip)||g.energy<room.cost){use();L(g,T[room.t]+": no effect.");g.moves++;return true}
  if(room.t==="ro"&&!arg){g.pendRobot={room:room.id,v:Math.min(ROBOT_MAX_V,v)};return true}
  g.energy-=room.cost;
- if(room.t==="en"){const b=g.energy;g.energy=Math.min(EMAX,g.energy+v);L(g,"⚡ Energy +"+(g.energy-b)+" (value "+v+").");fx(g,"⚡ +"+(g.energy-b)+" energy")}
- if(room.t==="fi"){const t=shootable(g,v);t.forEach(s=>{g.ships=g.ships.filter(x=>x!==s);g.stats.shot++;if(s.k==="p")g.pool.unshift("p");else g.stats.shotW++});L(g,"✈ Jet fighters (value "+v+") shoot down "+t.length+" ship"+(t.length===1?"":"s")+".");if(t.length)fx(g,"✈ "+t.length+" ship"+(t.length>1?"s":"")+" down!")}
+ if(room.t==="en"||room.t==="ef"){const b=g.energy;g.energy=Math.min(EMAX,g.energy+v);L(g,"⚡ Energy +"+(g.energy-b)+" (value "+v+").");fx(g,"⚡ +"+(g.energy-b)+" energy")}
+ if(room.t==="fi"||room.t==="ef"){const t=shootable(g,v);t.forEach(s=>{g.ships=g.ships.filter(x=>x!==s);g.stats.shot++;if(s.k==="p")g.pool.unshift("p");else g.stats.shotW++});L(g,"✈ Jet fighters (value "+v+") shoot down "+t.length+" ship"+(t.length===1?"":"s")+".");if(t.length)fx(g,"✈ "+t.length+" ship"+(t.length>1?"s":"")+" down!")}
  if(room.t==="re"){const k=resMove(g,v);g.res+=k;g.stats.maxRes=Math.max(g.stats.maxRes,k);L(g,"🧪 Research (value "+v+") advances "+k+" space"+(k===1?"":"s")+".");if(k)fx(g,"🧪 +"+k+" research");if(g.res>=RES.length){use();win(g);return true}}
  if(room.t==="ro"){const[r,c]=arg.at;if(arg.replace){g.robots=g.robots.filter(b=>!(b.r===arg.replace[0]&&b.c===arg.replace[1]))}
   g.robots.push({r,c,v:g.pendRobot.v,ex:true,used:true});g.stats.robots++;g.pendRobot=null;L(g,"🤖 Robot ("+arg.v0+") installed at row "+(r+1)+", column "+(c+1)+".");fx(g,"🤖 Robot built")}
@@ -235,12 +253,13 @@ const W={d:20,h:.3,e:4,en:7,re:35,fi:16,dmg:60,ms:35,dig:15,rob:6};function eval
  if(die.dig){const gain=PIDX[r+","+c]-g0.exc;s+=g0.energy>=1?10+gain*3:-6;why.push(g0.energy>=1?"opens "+gain+" new space"+(gain>1?"s":""):"no energy to dig")}
  else{const room=roomOf(r,c);const v=x.t==="ro"||x.t==="en"||x.t==="fi"||x.t==="re"?die.v+room.mod:0;const cost=room.cost,canPay=g0.energy+energyIncoming(h)>=cost;
   if(room.cells.length>1){const other=room.cells.find(([a,b])=>!(a===r&&b===c));const filled=dieAt(h,other[0],other[1])||robotAt(h,other[0],other[1]);if(!filled){s+=2;why.push("half of a two-space room")}else{const vv=roomValue(h,room);if(vv!==null)s+=roomScore(h,room,vv,why,canPay)}}
-  else if(["en","fi","re","ro"].includes(x.t))s+=roomScore(h,room,die.v+room.mod,why,canPay);
+  else if(["en","fi","re","ro","ef"].includes(x.t))s+=roomScore(h,room,die.v+room.mod,why,canPay);
   else if(x.t==="aa"){s+=die.v>=2?4:6;why.push(die.v===1?"AA gun: ships hold still":"AA gun slows the ships by 1")}
   else{why.push("tunnel: no effect")}}
  return{s,why}}
 function energyIncoming(h){let e=0;const seen=new Set();h.dice.forEach(d=>{if(!d.at||d.dig)return;const room=roomOf(d.at[0],d.at[1]);if(room.t!=="en"||seen.has(room.id))return;seen.add(room.id);const v=roomValue(h,room);if(v)e+=v});return e}
 function roomScore(h,room,v,why,canPay){if(!canPay){why.push("can't pay "+room.cost+"⚡");return-4}
+ if(room.t==="ef"){const g2=Math.min(EMAX-h.energy,v),t=shootable(h,v);why.push("+"+g2+" energy"+(t.length?", shoots "+t.length:""));return g2*W.en+t.length*W.fi}
  if(room.t==="en"){const g2=Math.min(EMAX-h.energy,v);why.push("+"+g2+" energy");return g2*(h.energy<3?W.en*1.5:W.en)}
  if(room.t==="fi"){const t=shootable(h,v);why.push(t.length?"fighters can shoot "+t.length+" ship"+(t.length>1?"s":""):"no ship in range yet");return t.length*W.fi-room.cost*2}
  if(room.t==="re"){const k=resMove(h,v);why.push(k?"research +"+k:"not enough for research");return k*W.re+(h.res+k>=RES.length?500:0)-room.cost*2}
@@ -255,15 +274,15 @@ function endEval(g0,h){/* value of a fully placed round: run the rooms phase gre
  return s}
 function greedyFinish(h){let guard=0;while(h.ph==="dice"&&guard++<6){let b=null;h.dice.forEach(d=>cellsFor(h,d).forEach(([r,c])=>{const x=simPlace(h,d.id,r,c);const e=quick(h,x);if(!b||e>b.e)b={d:d.id,r,c,e}}));if(!b)break;place(h,b.d,b.r,b.c)}return h}
 function quick(h0,x){if(x.ph==="over"&&!(x.result&&x.result.win))return -9999;let s=-W.dmg*(x.dmg-h0.dmg)-W.ms*(h0.M-x.M);x.ships.forEach(sh=>{if(sh.dock)return;const p=Math.max(0,7-sh.r)/6;s-=W.d*p+W.h*Math.max(0,12-sh.r)});
- /* room potential of the die just placed */const d=x.dice.filter(z=>z.at).pop();if(d){if(d.dig)s+=W.dig*2;else{const room=roomOf(d.at[0],d.at[1]);const v=roomValue(x,room);if(v!==null){if(room.t==="en")s+=W.en*Math.min(v,EMAX-x.energy);if(room.t==="re")s+=W.re*resMove(x,v);if(room.t==="fi")s+=W.fi*shootable(x,v).length;if(room.t==="ro")s+=W.rob*Math.min(6,v)}}}return s}
+ /* room potential of the die just placed */const d=x.dice.filter(z=>z.at).pop();if(d){if(d.dig)s+=W.dig*2;else{const room=roomOf(d.at[0],d.at[1]);const v=roomValue(x,room);if(v!==null){if(room.t==="en"||room.t==="ef")s+=W.en*Math.min(v,EMAX-x.energy);if(room.t==="re")s+=W.re*resMove(x,v);if(room.t==="fi"||room.t==="ef")s+=W.fi*shootable(x,v).length;if(room.t==="ro")s+=W.rob*Math.min(6,v)}}}return s}
 function advice(g){if(g.ph==="dice"){let best=null;g.dice.forEach(d=>cellsFor(g,d).forEach(([r,c])=>{const h=simPlace(g,d.id,r,c);const e0=evalState(g,h,d.id,r,c);const fin=greedyFinish(h);const sc=endEval(g,fin)+(d.w?1:0);
   if(!best||sc>best.s)best={t:"place",d:d.id,v:d.v,r,c,s:sc,why:e0.why}}));return best}
  return roomsAdvice(g)}
 function roomsAdvice(g){if(g.ph==="rooms"){if(g.pendRobot){const sp=robotSpots(g);let b=null;sp.forEach(([r,c])=>{const room=roomOf(r,c);const val=["en","fi","re"].includes(room.t)?(room.t==="re"?3:room.t==="fi"?2.5:2)+room.mod*.3:room.t==="ro"?0:-2;if(!b||val>b.val)b={r,c,val}});return b?{t:"robot",r:b.r,c:b.c,why:["put the robot on a room you'll use every round"]}:null}
-  const acts=actions(g).filter(a=>a.ok||a.t==="dig");const en=acts.find(a=>a.rt==="en");if(en)return{t:"res",a:en,why:["energy first, so you can pay for the rest"]};
+  const acts=actions(g).filter(a=>a.ok||a.t==="dig");const en=acts.find(a=>a.rt==="en"||a.rt==="ef");if(en)return{t:"res",a:en,why:["energy first, so you can pay for the rest"]};
   const order=["dig","fi","re","ro"];for(const k of order){const a=acts.find(x=>(x.t==="dig"&&k==="dig")||x.rt===k);if(a)return{t:"res",a,why:[k==="fi"?"shoot before the mothership moves":k==="re"?"advance research":k==="dig"?"dig new rooms":"build a robot"]}}
   return{t:"end",why:["nothing useful left — end the rooms phase"]}}return null}
-return{W,COLS,SROWS,SKULL,DMAX,EMAX,SKY,MS,RES,BASE,ROOMS,PATH,PIDX,EXC0,CITY,T,LEVELS,CELL,newGame,clone,legal,cellsFor,place,actions,resolve,robotSpots,placeRobot,skipRobot,removeRobot,endRooms,advice,roomOf,units,roomValue,resMove,shootable,excavated,robotAt,dieAt,shipAt}})();
+return{W,COLS,T,LEVELS,BOARDS,use,newGame,clone,legal:(g,...a)=>{use(g);return legal(g,...a)},cellsFor:(g,...a)=>{use(g);return cellsFor(g,...a)},place:(g,...a)=>{use(g);return place(g,...a)},actions:(g,...a)=>{use(g);return actions(g,...a)},resolve:(g,...a)=>{use(g);return resolve(g,...a)},robotSpots:(g,...a)=>{use(g);return robotSpots(g,...a)},placeRobot:(g,...a)=>{use(g);return placeRobot(g,...a)},skipRobot:(g,...a)=>{use(g);return skipRobot(g,...a)},removeRobot:(g,...a)=>{use(g);return removeRobot(g,...a)},endRooms:(g,...a)=>{use(g);return endRooms(g,...a)},advice:(g,...a)=>{use(g);return advice(g,...a)},units:(g,...a)=>{use(g);return units(g,...a)},roomValue:(g,...a)=>{use(g);return roomValue(g,...a)},resMove:(g,...a)=>{use(g);return resMove(g,...a)},shootable:(g,...a)=>{use(g);return shootable(g,...a)},excavated:(g,...a)=>{use(g);return excavated(g,...a)},robotAt:(g,...a)=>{use(g);return robotAt(g,...a)},dieAt:(g,...a)=>{use(g);return dieAt(g,...a)},shipAt:(g,...a)=>{use(g);return shipAt(g,...a)},roomOf:(r,c)=>roomOf(r,c),get BD(){return BD},get SROWS(){return SROWS},get SKULL(){return SKULL},get DMAX(){return DMAX},get EMAX(){return EMAX},get SKY(){return SKY},get MS(){return MS},get RES(){return RES},get BASE(){return BASE},get ROOMS(){return ROOMS},get PATH(){return PATH},get PIDX(){return PIDX},get EXC0(){return EXC0},get CITY(){return CITY},get CELL(){return CELL}}})();;
 if(typeof module!=="undefined")module.exports=UF;
 </script>
 <script>
@@ -286,41 +305,41 @@ function tip(t){const e=$("tip");e.innerHTML=t;e.classList.remove("hidden");clea
 function sheet(h){$("sheetIn").innerHTML=h+'<button class="btn sec" data-close="1">Close</button>';$("sheet").classList.remove("hidden")}
 const closeSheet=()=>$("sheet").classList.add("hidden");$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet"||e.target.dataset.close)closeSheet()});
 /* ---------- geometry ---------- */
-const X0=46,CW=61.6,RH=30,T0=46,CITYY=T0+RH*16,CITYH=50,BY=CITYY+CITYH,BH=60,TRY=BY+BH*6,H=TRY+64;
-$("bsvg").setAttribute("viewBox","0 0 400 "+H);
-const cx=c=>X0+c*CW,rowY=r=>T0+(15-r)*RH;
-const COL={en:"#f2c94c",re:"#8fcf4a",fi:"#f07a3a",ro:"#58b8ea",aa:"#b5b9c0",tu:"#3a4048"};
-const DARK={en:"#9b7a10",re:"#3f7a1b",fi:"#9a3a14",ro:"#1f6c98",aa:"#5b6068",tu:"#22272e"};
-const ICON={en:"⚡",re:"🧪",fi:"✈",ro:"🤖",aa:"🛡",tu:""};
+const X0=46,CW=61.6,RH=30,T0=46,CITYH=50,BH=60;let SR=16,CITYY,BY,TRY,H;
+function geom(){SR=UF.SROWS;CITYY=T0+RH*SR;BY=CITYY+CITYH;TRY=BY+BH*6;H=TRY+64;$("bsvg").setAttribute("viewBox","0 0 400 "+H)}
+const cx=c=>X0+c*CW,rowY=r=>T0+(SR-1-r)*RH;
+const COL={ef:"url(#efg)",en:"#f2c94c",re:"#8fcf4a",fi:"#f07a3a",ro:"#58b8ea",aa:"#b5b9c0",tu:"#3a4048"};
+const DARK={ef:"#9a3a14",en:"#9b7a10",re:"#3f7a1b",fi:"#9a3a14",ro:"#1f6c98",aa:"#5b6068",tu:"#22272e"};
+const ICON={ef:"⚡✈",en:"⚡",re:"🧪",fi:"✈",ro:"🤖",aa:"🛡",tu:""};
 function bolt(x,y,n){let o="";for(let i=0;i<n;i++)o+=`<circle cx="${x}" cy="${y+i*11}" r="5.2" fill="#ffd84a" stroke="#7a5a00" stroke-width=".8"/><path d="M${x+1} ${y+i*11-3.6}l-3 4h2.4l-1.4 3.6 3.4-4.6h-2.4z" fill="#3a2a00"/>`;return o}
 function burst(x,y,n,s){s=s||1;let p="";for(let i=0;i<16;i++){const a=i*Math.PI/8,r=(i%2?6:12)*s;p+=(i?"L":"M")+(x+r*Math.cos(a)).toFixed(1)+" "+(y+r*Math.sin(a)).toFixed(1)}return `<path d="${p}z" fill="#ffb02e" opacity=".95"/><circle cx="${x}" cy="${y}" r="${5*s}" fill="#fff4c2"/><text x="${x-11*s}" y="${y+12*s}" font-size="${11*s}" font-weight="900" fill="#ff7a1a" stroke="#3a1200" stroke-width=".6" paint-order="stroke">${n}</text>`}
 function ufoIcon(x,y,col){return `<g transform="translate(${x},${y})" fill="none" stroke="${col||"#e8f2ff"}" stroke-width="1.3"><ellipse cx="0" cy="2" rx="11" ry="4"/><path d="M-6 0q6-9 12 0"/><path d="M-7 5l-3 5M0 6v5M7 5l3 5"/></g>`}
-function shipShape(k){const body=k==="p"?"#b2186a":"#f4f6fa",edge=k==="p"?"#ff6aa8":"#9aa6b8",glow=k==="p"?"#ff9ccc":"#ffffff";
+function shipShape(k,b){const pn=b==="pnp";const body=k==="p"?(pn?"#2f9e44":"#b2186a"):(pn?"#d62828":"#f4f6fa"),edge=k==="p"?(pn?"#8ff0a4":"#ff6aa8"):(pn?"#ff8a8a":"#9aa6b8"),glow=k==="p"?(pn?"#c9ffd4":"#ff9ccc"):(pn?"#ffd0d0":"#ffffff");
  return `<ellipse cx="0" cy="3" rx="17" ry="6.5" fill="${body}" stroke="${edge}" stroke-width="1.6"/><path d="M-9 1q9-14 18 0z" fill="${body}" stroke="${edge}" stroke-width="1.4"/><ellipse cx="0" cy="-3" rx="4.5" ry="3" fill="${glow}" opacity=".85"/><path d="M-12 7l-4 6M12 7l4 6" stroke="${edge}" stroke-width="2" stroke-linecap="round"/>`}
 function pips(v,x,y,s,col){const P={1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,-1],[-1,1],[1,1]],5:[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],6:[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]};return(P[v]||[]).map(([a,b])=>`<circle cx="${x+a*s}" cy="${y+b*s}" r="${s*.42}" fill="${col}"/>`).join("")}
 function dieSVG(x,y,v,kind,sz){sz=sz||30;const f=kind==="w"?"#f6f7f9":kind==="b"?"#3d8fe0":"#8d939b",pc=kind==="w"?"#1b1f26":"#fff";return `<rect x="${x-sz/2}" y="${y-sz/2}" width="${sz}" height="${sz}" rx="6" fill="${f}" stroke="#0b0f14" stroke-width="1.5"/>`+pips(v,x,y,sz*.27,pc)}
 /* ---------- static board ---------- */
 function staticSVG(g){let o=`<defs><linearGradient id="sky" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2fb7c9"/><stop offset=".35" stop-color="#1a5f86"/><stop offset=".7" stop-color="#1b2140"/><stop offset="1" stop-color="#0d0f22"/></linearGradient>
  <linearGradient id="ms" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a0f12"/><stop offset=".6" stop-color="#c2331b"/><stop offset="1" stop-color="#ff8a2a"/></linearGradient>
- <pattern id="rock" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#1a1d22"/><path d="M0 10L10 0" stroke="#2b3038" stroke-width="2"/></pattern></defs>`;
+ <linearGradient id="efg" x1="0" y1="0" x2="1" y2="0"><stop offset=".5" stop-color="#f2c94c"/><stop offset=".5" stop-color="#f07a3a"/></linearGradient><pattern id="rock" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#1a1d22"/><path d="M0 10L10 0" stroke="#2b3038" stroke-width="2"/></pattern></defs>`;
  /* frame */o+=`<rect x="0" y="0" width="400" height="${H}" fill="#2a3038"/>`;
- /* sky */o+=`<rect x="${X0}" y="${T0}" width="${CW*5}" height="${RH*16}" fill="url(#sky)"/>`;
+ /* sky */o+=`<rect x="${X0}" y="${T0}" width="${CW*5}" height="${RH*SR}" fill="url(#sky)"/>`;
  for(let i=0;i<40;i++){const sx=X0+((i*97)%308),sy=T0+((i*53)%300);o+=`<circle cx="${sx}" cy="${sy}" r="${i%3?.6:1}" fill="#fff" opacity=".5"/>`}
- for(let t=1;t<4;t++)o+=`<line x1="${X0}" x2="${X0+CW*5}" y1="${rowY(t*4-1)+RH}" y2="${rowY(t*4-1)+RH}" stroke="#000" stroke-width="2" opacity=".6"/>`;
+ let acc=0;UF.BD.rows.slice(0,-1).forEach(n=>{acc+=n;o+=`<line x1="${X0}" x2="${X0+CW*5}" y1="${rowY(acc-1)}" y2="${rowY(acc-1)}" stroke="#000" stroke-width="2" opacity=".6"/>`});
  for(let c=1;c<5;c++)o+=`<line x1="${cx(c)}" x2="${cx(c)}" y1="${T0}" y2="${CITYY}" stroke="#8fe" stroke-width=".4" opacity=".25"/>`;
- for(let r=0;r<16;r++)for(let c=0;c<5;c++){const x=UF.SKY[r][c],mx=cx(c)+CW/2,my=rowY(r)+RH/2;
+ for(let r=0;r<SR;r++)for(let c=0;c<5;c++){const x=UF.SKY[r][c],mx=cx(c)+CW/2,my=rowY(r)+RH/2;
   o+=`<path d="M${mx-3} ${my}h6M${mx} ${my-3}v6" stroke="#bff" stroke-width=".6" opacity=".35"/>`;
   if(!x)continue;if(x.e)o+=burst(mx+6,my-2,x.e,.9);else if(x.a)o+=`<path d="M${mx+(x.a>0?-7:7)} ${my-9}l${x.a>0?14:-14} 9l${x.a>0?-14:14} 9" fill="none" stroke="${x.a>0?"#46d6c8":"#ff5fa2"}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;else o+=ufoIcon(mx,my-2)}
- /* research track (left) */o+=`<rect x="2" y="${T0}" width="${X0-6}" height="${RH*16+CITYH}" rx="6" fill="#3a424c"/>`;
+ /* research track (left) */o+=`<rect x="2" y="${T0}" width="${X0-6}" height="${RH*SR+CITYH}" rx="6" fill="#3a424c"/>`;
  const rk=k=>k===0?[X0/2-1,CITYY+CITYH-12]:k===1?[X0/2-1,CITYY+12]:[X0/2-1,rowY(k-2)+RH/2];
  for(let k=0;k<=UF.RES.length;k++){const[x,y]=rk(k);const on=g.res===k,big=k===UF.RES.length;o+=`<circle cx="${x}" cy="${y}" r="${big?13:11}" fill="${k===0?"#2f9c3c":"#123a1a"}" stroke="${on?"#fff":"#62d36f"}" stroke-width="${on?3:1.5}"/>`+(k?`<text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="${big?12:12}" font-weight="900" fill="#8ff59a">${UF.RES[k-1]}</text>`:`<path d="M${x-5} ${y+3}l5-7 5 7z" fill="#bff5c4"/>`)}
  {const[x,y]=rk(g.res);o+=`<g class="resm"><circle cx="${x}" cy="${y}" r="7" fill="#fff" stroke="#2f9c3c" stroke-width="2.5"/><text x="${x}" y="${y+3.5}" text-anchor="middle" font-size="9">🧪</text></g>`}
- /* mothership track (right) */o+=`<rect x="${X0+CW*5+4}" y="${T0}" width="${400-X0-CW*5-6}" height="${RH*16}" rx="6" fill="#3a424c"/>`;
- for(let r=0;r<16;r++){const a=UF.MS[r],x=X0+CW*5+4+(400-X0-CW*5-6)/2,y=rowY(r)+RH/2;if(!a)continue;
-  o+=a.t==="skull"?`<text x="${x}" y="${y+7}" text-anchor="middle" font-size="19">💀</text>`:`<text x="${x}" y="${y+5}" text-anchor="middle" font-size="12" font-weight="900" fill="${a.t==="ship"?"#fff":a.t==="res"?"#8ff59a":"#ff9b4a"}">${a.t==="ship"?"+"+a.n+"🛸":a.t==="res"?"−"+a.n+"🧪":"−"+a.n+"⛏"}</text>`}
+ /* mothership track (right) */o+=`<rect x="${X0+CW*5+4}" y="${T0}" width="${400-X0-CW*5-6}" height="${RH*SR}" rx="6" fill="#3a424c"/>`;
+ for(let r=0;r<SR;r++){const a=UF.MS[r],x=X0+CW*5+4+(400-X0-CW*5-6)/2,y=rowY(r)+RH/2;if(!a)continue;
+  o+=a.t==="skull"?`<text x="${x}" y="${y+7}" text-anchor="middle" font-size="19">💀</text>`:`<text x="${x}" y="${y+5}" text-anchor="middle" font-size="12" font-weight="900" fill="${a.t==="ship"?"#fff":a.t==="res"?"#8ff59a":a.t==="dmg"?"#ff7aa6":"#ff9b4a"}">${a.t==="ship"?"+"+a.n+"🛸":a.t==="res"?"−"+a.n+"🧪":a.t==="dmg"?"💥"+a.n:"−"+a.n+"⛏"}</text>`}
  /* city */o+=`<rect x="${X0}" y="${CITYY}" width="${CW*5}" height="${CITYH}" fill="#1aa2c4"/>`;
  let sk="";[[0,22],[18,34],[34,18],[52,40],[70,26],[92,30],[112,44],[128,20],[150,36],[172,24],[190,46],[208,30],[230,22],[248,38],[268,26],[288,32]].forEach(([x,h])=>sk+=`<rect x="${X0+x}" y="${CITYY+CITYH-h}" width="17" height="${h}" fill="#0d3a52"/>`);
- o+=sk+`<path d="M${X0+196} ${CITYY+4}v${CITYH-4}" stroke="#0d3a52" stroke-width="3"/><text x="${X0+CW*2.5}" y="${CITYY+20}" text-anchor="middle" font-size="15" font-weight="900" fill="#fff" letter-spacing="3" stroke="#0b2b3d" stroke-width="2.5" paint-order="stroke">NEW YORK</text><text x="${X0+CW*2.5}" y="${CITYY+36}" text-anchor="middle" font-size="9" fill="#e9fbff" stroke="#0b2b3d" stroke-width="2" paint-order="stroke">1 robot max · its room value +1</text>`;
+ o+=sk+`<path d="M${X0+196} ${CITYY+4}v${CITYH-4}" stroke="#0d3a52" stroke-width="3"/><text x="${X0+CW*2.5}" y="${CITYY+20}" text-anchor="middle" font-size="15" font-weight="900" fill="#fff" letter-spacing="3" stroke="#0b2b3d" stroke-width="2.5" paint-order="stroke">${UF.CITY.label}</text><text x="${X0+CW*2.5}" y="${CITYY+36}" text-anchor="middle" font-size="9" fill="#e9fbff" stroke="#0b2b3d" stroke-width="2" paint-order="stroke">${UF.CITY.text}</text>`;
  /* base */o+=`<rect x="${X0}" y="${BY}" width="${CW*5}" height="${BH*6}" fill="#15181c"/>`;
  /* excavator path corridors */let pd="";UF.PATH.forEach(([r,c],i)=>{const x=cx(c)+CW/2,y=BY+r*BH+BH/2;pd+=(i?"L":"M")+x+" "+y});o+=`<path d="${pd}" fill="none" stroke="#6b7480" stroke-width="7" stroke-linejoin="round"/><path d="${pd}" fill="none" stroke="#8b949e" stroke-width="2" stroke-dasharray="3 5"/>`;
  Object.values(UF.ROOMS).forEach(room=>{if(room.t==="tu")return;const cs=room.cells.map(x=>x[1]),r=room.cells[0][0],c0=Math.min(...cs),c1=Math.max(...cs);
@@ -353,7 +372,7 @@ function topSVG(g){let o="";const myBot=rowY(g.M)+RH;/* mothership covers rows �
 function shipPos(g,s){return[cx(s.c)+CW/2,s.dock?rowY(g.M)+RH-14:rowY(s.r)+RH/2]}
 function renderShips(g){const L=$("gShips"),have={};[...L.children].forEach(n=>have[n.dataset.id]=n);const keep=new Set();
  g.ships.forEach(s=>{const id=String(s.id);keep.add(id);let n=have[id];const[x,y]=shipPos(g,s);
-  if(!n){n=document.createElementNS("http://www.w3.org/2000/svg","g");n.dataset.id=id;n.setAttribute("class","ship");n.innerHTML=shipShape(s.k);n.style.transform=`translate(${x}px,${y-40}px)`;L.appendChild(n);n.getBoundingClientRect()}
+  if(!n){n=document.createElementNS("http://www.w3.org/2000/svg","g");n.dataset.id=id;n.setAttribute("class","ship");n.innerHTML=shipShape(s.k,g.b);n.style.transform=`translate(${x}px,${y-40}px)`;L.appendChild(n);n.getBoundingClientRect()}
   n.style.transform=`translate(${x}px,${y}px)`});
  Object.keys(have).forEach(id=>{if(!keep.has(id))have[id].remove()})}
 /* ---------- state ---------- */
@@ -362,7 +381,7 @@ function save(){LS.set("ufs_game",G)}
 function resumeBtn(){const g=LS.get("ufs_game",null);$("mResume").classList.toggle("hidden",!(g&&g.ships&&g.ph!=="over"))}resumeBtn();
 function startGame(o){wireOver.s=0;G=UF.newGame(o);UNDO=[];UI={sel:null,cells:null,coachCell:null};$("gShips").innerHTML="";save();show("game");render(true);scrollBase()}
 $("mNew").onclick=()=>{SFX.tap();show("setup")};$("backMenu").onclick=()=>show("menu");
-$("startGo").onclick=()=>{startGame({seed:(Math.random()*2**31)|0,level:$("lvl").value,coach:$("coachOn").checked})};
+$("startGo").onclick=()=>{startGame({seed:(Math.random()*2**31)|0,level:$("lvl").value,board:$("board").value,coach:$("coachOn").checked})};
 $("mResume").onclick=()=>{G=LS.get("ufs_game",null);if(!G)return;UNDO=[];UI={sel:null,cells:null,coachCell:null};$("gShips").innerHTML="";show("game");render(true);scrollBase()};
 function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function dailySeed(ds){let x=0;for(const c of "ufs|"+ds)x=(Math.imul(x,31)+c.charCodeAt(0))>>>0;return x||9}
@@ -379,15 +398,15 @@ function rulesSheet(){sheet(`<h3>📜 How to play</h3>
 <h3>1 · Dice phase</h3><ul><li>Roll 5 dice (3 gray, 2 white). Place each die in a <b>different column</b> of your base.</li><li>Every ship in that column <b>falls</b> as many spaces as the die. A ship that falls below the sky hits the city: 1 damage, and it goes back to the mothership.</li><li>Placing a <b>white</b> die rerolls all dice not yet placed.</li><li><b>AA gun</b> rooms (top row): ships fall 1 less. A 1 there means they don't move.</li><li>After falling: <span style="color:#ff5fa2">◀</span><span style="color:#46d6c8">▶</span> arrows slide a ship sideways (if that space is empty). A 🛸 symbol drops the mothership one row at once.</li><li><b>Digging:</b> one die per round may go on rock ahead of the excavator — the die must be at least the number of spaces from the excavator. In the rooms phase, pay 1⚡ and the excavator moves there.</li></ul>
 <h3>2 · Rooms phase</h3><ul><li>Room value = die + the room's modifier. Pay the ⚡ cost or the die does nothing. Two-space rooms need a die (or robot) in both spaces and add them up.</li><li>⚡ <b>Energy</b>: gain the value (max 8). ✈ <b>Jet fighters</b>: shoot down every ship standing on an explosion with a number ≤ the value. 🧪 <b>Research</b>: move up the track; the numbers you pass and land on must add up to ≤ the value. 🤖 <b>Robot</b>: build a blue robot die of that value (max 6) on any empty excavated space.</li><li>Robots work like a die every round (New York: +1), then lose 1 pip and rest until next round. New York allows only 1 robot.</li></ul>
 <h3>3 · Mothership phase</h3><ul><li>The mothership moves down one row (ships in that row go back to it) and does the action beside that row: 🛸 add white ships, 🧪 push research back, ⛏ push the excavator back.</li><li>Ships respawn on its drop points: purple first, in empty columns first. Shot-down white ships are gone for good.</li></ul>
-<p class="small muted">Board: New York and the standard base and sky tiles, read from a 4K overhead playthrough of the boxed game. Cadet and Veteran levels are our own tweaks.</p>`)}
+<h3>9-card print &amp; play</h3><p>The original contest version: green and red ships, energy up to 7, two robots (no bonus), a 5-space damage track, and the mothership can fire on your base (💥). The half-yellow, half-orange room gives energy <b>and</b> fires the fighters.</p><p class="small muted">Boards read from overhead videos: the boxed New York board from a 4K playthrough, the 9-card layout from CGE's own preview stream. Cadet and Veteran levels are our own tweaks.</p>`)}
 $("tSnd").onclick=()=>{S.sound=!S.sound;saveS();render()};
 $("tMenu").onclick=()=>{sheet(`<h3>Menu</h3><button class="btn sec" id="mm1">🏠 Main menu (your battle is saved)</button><button class="btn sec" id="mm2">⚙️ Extras</button><button class="btn sec" id="mm3">🏳 Give up this battle</button>`);
  $("mm1").onclick=()=>{closeSheet();G=null;resumeBtn();show("menu")};$("mm2").onclick=extrasSheet;$("mm3").onclick=()=>{closeSheet();G.ph="over";G.result={win:false,why:"You withdrew.",round:G.round,res:G.res,gaveUp:true};save();render()}};
 $("logMore").onclick=()=>{renderLog.all=!renderLog.all;renderLog(G)};
 /* ---------- render ---------- */
-function render(first){if(!G)return;const g=G;
+function render(first){if(!G)return;const g=G;UF.use(g);if(render.b!==g.b||first){render.b=g.b;geom();first=true;$("gShips").innerHTML=""}
  $("tRound").textContent="R"+g.round;$("tE").textContent="⚡"+g.energy;$("tD").textContent="💥"+g.dmg+"/"+g.dmax;$("tR").textContent="🧪"+g.res+"/"+UF.RES.length;$("tSnd").textContent=S.sound?"🔊":"🔇";
- const key=JSON.stringify([g.res,g.exc,g.energy,g.dmg,g.dmax]);if(first||render.k!==key){render.k=key;$("gStatic").innerHTML=staticSVG(g)}
+ const key=JSON.stringify([g.b,g.res,g.exc,g.energy,g.dmg,g.dmax]);if(first||render.k!==key){render.k=key;$("gStatic").innerHTML=staticSVG(g)}
  UI.cells=null;if(g.ph==="dice"&&UI.sel!=null){const d=g.dice.find(z=>z.id===UI.sel);if(d&&!d.at)UI.cells=UF.cellsFor(g,d);else UI.sel=null}
  if(g.ph==="rooms"&&g.pendRobot)UI.cells=UF.robotSpots(g);
  if(g.ph==="rooms"&&!g.pendRobot){const cs=[];UF.actions(g).forEach(a=>{if(a.t==="dig"){const d=g.dice.find(z=>z.id===a.d);cs.push(d.at)}else UF.ROOMS[a.room].cells.forEach(x=>cs.push(x))});UI.cells=cs}
@@ -448,18 +467,18 @@ const ACH=[["first","First victory","Win a battle"],["swift","Swift science","Wi
 function recordGame(g){const rec=Object.assign({games:0,wins:0,best:null,streak:0,bestStreak:0,daily:{},ach:[],hist:[],done:[]},LS.get("ufs_rec",{}));const id=g.seed+"|"+g.moves+"|"+g.round;if(rec.done.includes(id)||g.result.gaveUp&&g.moves<3)return rec;
  rec.done.push(id);rec.done=rec.done.slice(-40);const r=g.result,coach=!!(g.coach||g.coachOff);rec.games++;if(r.win){rec.wins++;rec.streak++;rec.bestStreak=Math.max(rec.bestStreak,rec.streak);if(!rec.best||g.round<rec.best.round)rec.best={round:g.round,dmg:g.dmg,coach}}else rec.streak=0;
  if(g.daily&&!rec.daily[g.daily])rec.daily[g.daily]={win:r.win,round:g.round,res:g.res,coach};
- rec.hist.unshift({d:today(),win:r.win,round:g.round,res:g.res,lv:g.level,coach,daily:!!g.daily});rec.hist=rec.hist.slice(0,30);
+ rec.hist.unshift({d:today(),win:r.win,round:g.round,res:g.res,lv:g.level,b:g.b,coach,daily:!!g.daily});rec.hist=rec.hist.slice(0,30);
  const got=new Set(rec.ach),before=new Set(rec.ach);if(r.win){got.add("first");if(g.round<=9)got.add("swift");if(g.dmg===0)got.add("clean");if(g.dmg===g.dmax-1)got.add("close");if(g.level==="hard")got.add("vet");if(!coach)got.add("solo");if(g.daily)got.add("daily")}
  if(g.stats.shot>=12)got.add("ace");if(g.stats.robots>=3)got.add("robo");if(g.exc>=UF.PATH.length-1)got.add("deep");if(rec.streak>=3)got.add("streak");if(rec.games>=10)got.add("ten");
  rec.ach=[...got];rec.newAch=[...got].filter(k=>!before.has(k));LS.set("ufs_rec",rec);return rec}
 function rank(g){if(g.result.win)return g.round<=8?"Legendary Commander":g.round<=10?"Star Strategist":"City Saver";const p=g.res/UF.RES.length;return p>=.75?"So close":p>=.5?"Brave defender":p>=.25?"Rookie defender":"Fallen city"}
 $("mRec").onclick=()=>{const r=Object.assign({games:0,wins:0,best:null,bestStreak:0,ach:[],daily:{},hist:[]},LS.get("ufs_rec",{}));
  sheet(`<h3>🏆 Records</h3><table class="st"><tr><td>Battles</td><td>${r.games}</td></tr><tr><td>Victories</td><td>${r.wins}${r.games?" ("+Math.round(100*r.wins/r.games)+"%)":""}</td></tr><tr><td>Fastest win</td><td>${r.best?"Round "+r.best.round+(r.best.coach?" 🎓":""):"—"}</td></tr><tr><td>Best streak</td><td>${r.bestStreak||0}</td></tr></table>
- <h3>Recent</h3>${(r.hist||[]).slice(0,8).map(h=>`<div class="small">${h.d} · ${h.win?"🏆 won":"☠ lost"} in round ${h.round} · 🧪${h.res} · ${UF.LEVELS[h.lv]?UF.LEVELS[h.lv].name:""}${h.daily?" · 📅":""}${h.coach?" 🎓":""}</div>`).join("")||'<p class="muted">No battles yet.</p>'}
+ <h3>Recent</h3>${(r.hist||[]).slice(0,8).map(h=>`<div class="small">${h.d} · ${h.win?"🏆 won":"☠ lost"} in round ${h.round} · 🧪${h.res} · ${UF.LEVELS[h.lv]?UF.LEVELS[h.lv].name:""}${h.b==="pnp"?" · 9-card":""}${h.daily?" · 📅":""}${h.coach?" 🎓":""}</div>`).join("")||'<p class="muted">No battles yet.</p>'}
  <h3>Achievements</h3><div class="ach">${ACH.map(([k,n,d])=>`<div class="${r.ach.includes(k)?"got":""}"><b>${r.ach.includes(k)?"🏅":"🔒"} ${n}</b>${d}</div>`).join("")}</div>`)};
 function overHTML(g){const r=g.result,rec=recordGame(g),coach=g.coach||g.coachOff;
  return `<div class="card over"><div class="big" style="color:${r.win?"#8ff59a":"#ff7aa6"}">${r.win?"🏆 VICTORY":"☠ DEFEAT"}</div><div>${esc(r.why)}</div><div style="margin:6px 0;font-weight:800">${rank(g)}${coach?" 🎓":""}</div>
- <table class="st"><tr><td>Rounds</td><td>${g.round}</td></tr><tr><td>Research</td><td>${g.res}/${UF.RES.length}</td></tr><tr><td>Damage taken</td><td>${g.dmg}/${g.dmax}</td></tr><tr><td>Ships shot down</td><td>${g.stats.shot}</td></tr><tr><td>Robots built</td><td>${g.stats.robots}</td></tr></table>
+ <table class="st"><tr><td>Rounds</td><td>${g.round}</td></tr><tr><td>Version</td><td>${g.b==="pnp"?"9-card":"Boxed · New York"}</td></tr><tr><td>Research</td><td>${g.res}/${UF.RES.length}</td></tr><tr><td>Damage taken</td><td>${g.dmg}/${g.dmax}</td></tr><tr><td>Ships shot down</td><td>${g.stats.shot}</td></tr><tr><td>Robots built</td><td>${g.stats.robots}</td></tr></table>
  ${(rec.newAch||[]).length?`<p><b>New:</b> ${rec.newAch.map(k=>"🏅 "+ACH.find(a=>a[0]===k)[1]).join(", ")}</p>`:""}
  <button class="btn" id="again">🛸 Battle again</button><button class="btn sec" id="toMenu">Main menu</button></div>`}
 function wireOver(){$("again").onclick=()=>{G=null;resumeBtn();$("lvl").value=QS.get("lvl")||$("lvl").value;show("setup")};$("toMenu").onclick=()=>{G=null;resumeBtn();show("menu")};if(!wireOver.s){wireOver.s=1;if(G.result.win)SFX.win()}}
