@@ -102,6 +102,15 @@ table.sc{width:100%;border-collapse:collapse;font-size:13.5px}table.sc td{paddin
 .tabs{display:flex;gap:4px;margin:10px 0 0}.tabs button{flex:1;padding:9px 4px;background:var(--panel2);border:1px solid var(--line);font:800 13px system-ui}.tabs button.on{background:var(--red);border-color:var(--red)}
 @media(max-width:899px){.gameg{display:flex;flex-direction:column}.gameg>div{display:contents}#panel{order:1}#mapBox{order:2}#killerBox{order:3}#playerBox{order:4}#handBox{order:5}.gameg .card{order:6}}
 @media(min-width:900px){.wrap{max-width:980px}.gameg{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;align-items:start}.handc{grid-template-columns:repeat(4,1fr)}}
+/* fgart v1 */
+.pimg{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:10px;margin-bottom:6px}
+.posterimg{display:block;width:100%;border-radius:12px;box-shadow:0 0 24px rgba(212,32,42,.35)}
+body.fgart .kb .por img{width:70px;height:84px;object-fit:cover;border-radius:8px;display:block;box-shadow:0 0 10px rgba(212,32,42,.5)}
+body.fgart .mapw{background:#08120b url(art/map.webp) center/cover}
+body.fgart .mapw svg>rect:first-child{fill:#08120b;opacity:.38}
+body.fgart .mapw svg .trees{display:none}
+body.fgart .slot:not(.rev){background:linear-gradient(rgba(10,4,6,.5),rgba(10,4,6,.62)),url(art/back.webp) center/cover;border-style:solid;border-color:#6a2a3a}
+.endimg{display:block;width:100%;border-radius:10px;margin:2px 0 8px}
 </style><style>/* gn-safe v1: keep content below the iPhone status bar when opened from the Home Screen */:root{--gnsat:env(safe-area-inset-top,0px)}html.gnsa body{padding-top:var(--gnsat)!important}html.gnsa .top{top:var(--gnsat)!important}html.gnsa .tip{top:calc(var(--gnsat) + 12px)!important}</style><script>try{if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone)document.documentElement.classList.add("gnsa")}catch(e){}</script>
 </head>
 <body>
@@ -549,7 +558,7 @@ function setH(el,h){if(el.__h===h)return false;el.__h=h;el.innerHTML=h;return tr
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const QS=new URLSearchParams(location.search),FAST=QS.has("fast");
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const S=Object.assign({sound:true,vibe:true,terror:true,anim:true,flags:true,deaths:true},LS.get("fg_set",{}));const saveS=()=>LS.set("fg_set",S);
+const S=Object.assign({art:true,sound:true,vibe:true,terror:true,anim:true,flags:true,deaths:true},LS.get("fg_set",{}));const saveS=()=>LS.set("fg_set",S);
 /* ===== Final Girl art: our own VHS-horror style drawings ===== */
 function girlArt(k){const hair=k==="laurie"?"#c98a3a":"#1a1414",top=k==="laurie"?"#3a6ea0":"#a0202a";
  return `<svg viewBox="0 0 90 90"><rect width="90" height="90" rx="10" fill="#1a1012"/><circle cx="45" cy="48" r="40" fill="url(#gl${k})"/><defs><radialGradient id="gl${k}"><stop offset="0" stop-color="#5a1a20"/><stop offset="1" stop-color="#1a1012"/></radialGradient></defs>
@@ -581,7 +590,7 @@ function mapSVG(g,can){const S=FG.SP;const w=600,h=450;
  const fg=S[g.pos],K=S[g.K.pos];const same=g.pos===g.K.pos;
  const fgM=`<g transform="translate(${fg.x-(same?12:0)} ${fg.y-6})" pointer-events="none"><circle cx="0" cy="-12" r="6" fill="#ff5fae"/><path d="M-7 10q0-16 7-16t7 16z" fill="#ff5fae"/><circle cx="0" cy="-12" r="9" fill="none" stroke="#fff" stroke-width="1.5"/></g>`;
  const kM=`<g transform="translate(${K.x+(same?12:0)} ${K.y-6})" pointer-events="none"><rect x="-6" y="-20" width="12" height="13" rx="3" fill="#8a8e92"/><path d="M-9 12q0-18 9-18t9 18z" fill="#d4202a"/><path d="M8 -18l-2 22" stroke="#5a3a1a" stroke-width="2"/><rect x="4" y="-23" width="9" height="5" fill="#8a8e92"/></g>`;
- return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Camp Happy Trails map"><rect width="${w}" height="${h}" fill="#08120b"/>${lake}${trees}${edges}${pn}${tun}${sp}${fgM}${kM}</svg>`}
+ return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Camp Happy Trails map"><rect width="${w}" height="${h}" fill="#08120b"/>${lake}<g class="trees">${trees}</g>${edges}${pn}${tun}${sp}${fgM}${kM}</svg>`}
 
 function dieFace(d,succ,partial){/* Final Girl style: red die; success = white star, partial (3-4) = small outline star, blank = number */
  const star=(r,fill)=>{const p=[];for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr=k%2?r*.45:r;p.push((25+rr*Math.cos(a)).toFixed(1)+","+(25+rr*Math.sin(a)).toFixed(1))}return `<polygon points="${p.join(" ")}" fill="${fill?"#fff":"none"}" stroke="#fff" stroke-width="${fill?0:2.2}" stroke-linejoin="round"/>`};
@@ -626,8 +635,8 @@ $("sheet").addEventListener("click",e=>{if(e.target.id==="sheet"||e.target.datas
 const A=x=>S.flags?` <span class="approx" title="Our best reading: not published">~</span>`:"";
 /* ---------- extras ---------- */
 function extrasSheet(){const tg=(k,l,s)=>`<label class="tg"><span>${l}${s?`<br><span class="small muted">${s}</span>`:""}</span><input type="checkbox" class="sw" data-s="${k}" ${S[k]?"checked":""}></label>`;
- sheet(`<h3>⚙️ Extras</h3>${tg("terror","Terror card reveal","Hans' turn shows the drawn Terror card like flipping it on the table")}${tg("deaths","Death scenes","One-line scenes when a Victim dies (our own writing)")}${tg("flags","Mark our best readings ~","Numbers we couldn't verify from the printed game get a small ~")}${tg("sound","Sound","Dice, hammer, stingers")}${tg("vibe","Vibration","Buzz when Hans hits you")}`);
- $("sheetIn").querySelectorAll("[data-s]").forEach(i=>i.onchange=()=>{S[i.dataset.s]=i.checked;saveS();if(G)render()})}
+ sheet(`<h3>⚙️ Extras</h3>${tg("art","Painted art","Painted title, Laurie, Reiko, Hans, camp map, card backs and endings")}${tg("terror","Terror card reveal","Hans' turn shows the drawn Terror card like flipping it on the table")}${tg("deaths","Death scenes","One-line scenes when a Victim dies (our own writing)")}${tg("flags","Mark our best readings ~","Numbers we couldn't verify from the printed game get a small ~")}${tg("sound","Sound","Dice, hammer, stingers")}${tg("vibe","Vibration","Buzz when Hans hits you")}`);
+ $("sheetIn").querySelectorAll("[data-s]").forEach(i=>i.onchange=()=>{S[i.dataset.s]=i.checked;saveS();fgArt();drawSetup();if(G)render()})}
 $("mSet").onclick=extrasSheet;
 function rulesSheet(){sheet(`<h3>📜 How to play</h3>
  <p>You're the Final Girl. Hans the Butcher is loose in Camp Happy Trails. <b>Kill Hans to win.</b> If your health runs out, you lose. Saving Victims along the way makes you stronger.</p>
@@ -643,7 +652,7 @@ $("mRules").onclick=rulesSheet;$("tRules").onclick=rulesSheet;
 /* ---------- setup ---------- */
 function unlocked(k){const R=LS.get("fg_rec",{});return !!(R.unlock&&R.unlock[k])}
 let OPT=Object.assign({girl:"laurie",diff:"normal",epic:false},LS.get("fg_opt",{}));OPT.coach=false;
-function drawSetup(){$("girls").innerHTML=Object.keys(FG.GIRLS).map(k=>{const G=FG.GIRLS[k];return `<div class="gc${OPT.girl===k?" on":""}" data-girl="${k}">${girlArt(k)}<b>${G.n}</b><div class="small">${"❤".repeat(G.hp)} · ${G.tag}</div><div class="small muted" style="margin-top:4px">⚡ ${esc(G.ult)}</div><div class="small" style="margin-top:4px">${unlocked(k)?"🎒 "+esc(FG.IT[G.item].n)+" in the item decks":"🔒 "+esc(FG.IT[G.item].n)+": win with her to unlock"}</div></div>`}).join("");
+function drawSetup(){$("girls").innerHTML=Object.keys(FG.GIRLS).map(k=>{const G=FG.GIRLS[k];return `<div class="gc${OPT.girl===k?" on":""}" data-girl="${k}">${S.art?`<img class="pimg" src="art/${k}.webp" alt="">`:girlArt(k)}<b>${G.n}</b><div class="small">${"❤".repeat(G.hp)} · ${G.tag}</div><div class="small muted" style="margin-top:4px">⚡ ${esc(G.ult)}</div><div class="small" style="margin-top:4px">${unlocked(k)?"🎒 "+esc(FG.IT[G.item].n)+" in the item decks":"🔒 "+esc(FG.IT[G.item].n)+": win with her to unlock"}</div></div>`}).join("");
  $("diffSeg").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.d===OPT.diff));$("diffTxt").textContent=OPT.diff==="extreme"?"Harsher Horror track and only 5 Time a turn.":"The standard game. Best for your first nights at camp.";
  $("epicSw").checked=OPT.epic;$("coachSw").checked=OPT.coach}
 $("girls").onclick=e=>{const c=e.target.closest("[data-girl]");if(c){OPT.girl=c.dataset.girl;drawSetup()}};
@@ -672,7 +681,7 @@ function render(){if(!G)return;const g=G;
 function phaseStrip(g){const P=[["action","Action"],["plan","Plan"],["killer","Killer"],["terror","Terror"],["panic","Panic"],["up","Upkeep"]];const cur=g.ph==="killer"?["killer","terror","panic","up"]:[g.ph];return `<div class="phs">${P.map(([k,l])=>`<span class="${cur.includes(k)?"on":""}">${l}</span>`).join("")}</div>`}
 function renderKiller(g){const K=g.K;const pips=Array.from({length:K.max},(_,i)=>`<span class="pip${i<K.hp?"":" x"}"></span>`).join("")+` <span class="ftok${K.ftok==="white"?" w":""}" title="Final Health token"></span>`;
  const bl=FG.BL.map((b,i)=>`<div class="${i===K.bl?"on":""}">${i}<i>⚔${b[0]} 👣${b[1]}</i></div>`).join("");
- setH($("killerBox"),`<div class="kb"><div class="por">${hansArt()}</div><div><div class="nm">HANS <small>the Butcher</small></div><div class="pips">${pips}</div></div>
+ setH($("killerBox"),`<div class="kb"><div class="por">${S.art?`<img src="art/hans.webp" alt="Hans">`:hansArt()}</div><div><div class="nm">HANS <small>the Butcher</small></div><div class="pips">${pips}</div></div>
  <div style="grid-column:1/-1"><div class="small muted" style="font-weight:800;letter-spacing:.08em">BLOODLUST · attack ${FG.atkVal(g)} · move ${FG.moveVal(g)}</div><div class="bl">${bl}</div>
  <div class="slots2"><div class="slot${K.dpRev?" rev":""}" data-info="dp">${K.dpRev?`<b>${esc(FG.DP[K.dp].n)}</b>${esc(FG.DP[K.dp].txt)}${FG.DP[K.dp].ours?A():""}${K.dp2?`<br><b>${esc(FG.DP[K.dp2].n)}</b>${esc(FG.DP[K.dp2].txt)}${FG.DP[K.dp2].ours?A():""}`:""}`:"<b>Dark Power</b>face down · revealed at Bloodlust 5"}</div>
  <div class="slot${K.finRev?" rev":""}" data-info="fin">${K.finRev?`<b>${esc(FG.FIN[K.fin].n)}</b>${esc(FG.FIN[K.fin].txt)}`:`<b>Finale</b>face down · ${g.terror.length} Terror card${g.terror.length===1?"":"s"} left`}</div>
@@ -753,7 +762,7 @@ function record(g){const done=LS.get("fg_done",[]);const id=g.rs+"|"+g.moves;if(
   if(R.byGirl.laurie&&R.byGirl.laurie.w&&R.byGirl.reiko&&R.byGirl.reiko.w)set("both");if(!g.coachUsed)set("nocoach");if(!g.stats.dead)set("nodead");g.newAch=un}
  LS.set("fg_rec",R)}
 function overHTML(g){record(g);const win=g.ended==="win";const Gl=FG.GIRLS[g.girl];
- return `<div class="tcard${win?" ecard":""}" style="max-width:none"><div class="k">${win?"SHE SURVIVED":"THE END?"}</div><h3>${win?esc(Gl.n.toUpperCase())+" KILLED HANS":"HANS GOT "+esc(Gl.n.toUpperCase())}</h3><p>${esc(g.why)}${g.coachUsed?" · 🎓":""}</p></div>
+ return `<div class="tcard${win?" ecard":""}" style="max-width:none">${S.art?`<img class="endimg" src="art/${win?"win":"lose"}.webp" alt="">`:""}<div class="k">${win?"SHE SURVIVED":"THE END?"}</div><h3>${win?esc(Gl.n.toUpperCase())+" KILLED HANS":"HANS GOT "+esc(Gl.n.toUpperCase())}</h3><p>${esc(g.why)}${g.coachUsed?" · 🎓":""}</p></div>
  ${(g.newAch||[]).length?`<div class="card"><b>🏆 New achievement${g.newAch.length>1?"s":""}</b>${g.newAch.map(k=>{const a=ACH.find(x=>x[0]===k);return `<div class="ach"><span class="i">${a[1]}</span><div><b>${a[2]}</b><div class="small muted">${a[3]}</div></div></div>`}).join("")}</div>`:""}
  <div class="card"><table class="sc"><tr><td>Turns survived</td><td>${g.turn}</td></tr><tr><td>Victims saved</td><td>${g.stats.saved}</td></tr><tr><td>Victims killed</td><td>${g.stats.dead}</td></tr><tr><td>Damage dealt to Hans</td><td>${g.stats.dmg}</td></tr><tr><td>Damage taken</td><td>${g.stats.hurt}</td></tr><tr><td>Cards played</td><td>${g.stats.cards}</td></tr><tr><td>Hans' Dark Power</td><td>${esc(FG.DP[g.K.dp].n)}</td></tr><tr><td>Finale</td><td>${esc(FG.FIN[g.K.fin].n)}</td></tr></table></div>
  <button class="btn" id="again">🎬 Another take</button><button class="btn sec" id="toMenu">Main menu</button>`}
@@ -764,7 +773,7 @@ function recSheet(){const R=LS.get("fg_rec",{plays:0,wins:0,coach:0,byGirl:{},hi
  <h3>Achievements</h3>${ACH.map(a=>`<div class="ach${R.ach[a[0]]?"":" off"}"><span class="i">${a[1]}</span><div><b>${a[2]}</b><div class="small muted">${a[3]}</div></div></div>`).join("")}
  <h3>Recent films</h3>${(R.hist||[]).map(h=>`<div class="small">${new Date(h.d).toLocaleDateString()} · ${esc(FG.GIRLS[h.girl].n)} · ${h.win?"✅ survived":"💀 died"} · turn ${h.turn} · saved ${h.saved}${h.diff==="extreme"?" · ☠️":""}${h.coach?" · 🎓":""}</div>`).join("")||'<p class="muted">No films yet.</p>'}`)}
 $("mRec").onclick=recSheet;
-$("posterArt").innerHTML=posterArt();
+function fgArt(){document.body.classList.toggle("fgart",!!S.art);$("posterArt").innerHTML=S.art?`<img class="posterimg" src="art/title.webp" alt="">`:posterArt()}fgArt();
 </script>
 <script>/* gn-fullscreen v1: ⤢ button in the game's top bar (or a small corner button) */(function(){if(window.__gnfs)return;window.__gnfs=1;
 var d=document,de=d.documentElement,can=!!(d.fullscreenEnabled||d.webkitFullscreenEnabled),ios=/iPhone|iPod/.test(navigator.userAgent),site=/github\.io$/.test(location.hostname);
