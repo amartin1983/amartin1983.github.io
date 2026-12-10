@@ -21,6 +21,10 @@ h1,h2,h3{font-family:var(--disp);margin:0;font-weight:700}
 .card{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));border:1px solid var(--line);border-radius:16px;padding:12px;margin:10px 0}
 .muted{color:var(--muted)}.small{font-size:12.5px}
 .title{text-align:center;padding:14px 0 6px}
+/* jpart v1 */
+body.jpart #game{background:linear-gradient(rgba(30,8,12,.72),rgba(30,8,12,.82)),url(art/table.webp) center/cover fixed}
+body.jpart .title{background:linear-gradient(180deg,rgba(30,8,12,.05),rgba(30,8,12,.75)),url(art/title.webp) center 30%/cover;border-radius:18px;padding:70px 10px 12px;margin-top:8px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+
 .title h1{font-size:50px;letter-spacing:.08em;color:var(--gold);text-shadow:0 3px 0 #5a1010,0 6px 14px rgba(0,0,0,.5)}
 .title .sub{color:var(--muted);margin-top:4px;font-style:italic;font-family:var(--disp);font-size:17px}
 .crest{display:flex;justify-content:center;gap:4px;margin-bottom:6px}.crest .mc{width:40px}
@@ -384,7 +388,7 @@ function setH(el,h){if(el.__h===h)return false;el.__h=h;el.innerHTML=h;return tr
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const QS=new URLSearchParams(location.search),FAST=QS.has("fast");
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const S=Object.assign({replay:true,sound:true,anim:true,counts:true,undo:true,recap:true,bazaar:false,timer:false,timerSec:90},LS.get("jp2_set",{}));
+const S=Object.assign({art:true,replay:true,sound:true,anim:true,counts:true,undo:true,recap:true,bazaar:false,timer:false,timerSec:90},LS.get("jp2_set",{}));
 const saveS=()=>LS.set("jp2_set",S);
 const T=JP.T,GOODS=JP.GOODS;
 /* ---------- hand-drawn art (Angel's picks, Dec 4 2026: Diamonds A, Gold A, Silver A, Cloth B, Spice A, Leather B, Camel A, Seal B) ---------- */
@@ -401,10 +405,17 @@ const ICON={
 };
 const FR={D:"#c22745",G:"#c99312",S:"#7d8994",C:"#7a3fc0",P:"#2f8a4b",L:"#8a5029",K:"#b9873f"};
 const NM={D:"DIAMONDS",G:"GOLD",S:"SILVER",C:"CLOTH",P:"SPICE",L:"LEATHER",K:"CAMEL"};
-function face(t){const c=FR[t];return `<svg viewBox="0 0 64 88" aria-hidden="true"><rect x="1" y="1" width="62" height="86" rx="7" fill="#fbf3e2" stroke="${c}" stroke-width="2.5"/><rect x="5" y="5" width="54" height="78" rx="5" fill="none" stroke="${c}" stroke-width=".9" stroke-dasharray="3 2"/><path d="M8 17 Q32 3 56 17" fill="none" stroke="${c}" stroke-width="1" opacity=".55"/><circle cx="32" cy="9" r="1.6" fill="${c}" opacity=".7"/><g transform="translate(8,16) scale(1)">${ICON[t]}</g><text x="32" y="78" text-anchor="middle" font-size="8" font-weight="800" letter-spacing=".6" fill="${c}" font-family="Georgia,serif">${NM[t]}</text></svg>`}
-const BACK=`<svg viewBox="0 0 64 88" aria-hidden="true"><rect x="1" y="1" width="62" height="86" rx="7" fill="#7a1530" stroke="#e9b949" stroke-width="2"/><rect x="6" y="6" width="52" height="76" rx="4" fill="none" stroke="#e9b949" stroke-width=".8"/>${[...Array(5)].map((_,r)=>[...Array(4)].map((_,c)=>`<rect x="${13+c*12}" y="${14+r*14}" width="5" height="5" transform="rotate(45 ${15.5+c*12} ${16.5+r*14})" fill="#e9b949" opacity=".35"/>`).join("")).join("")}<circle cx="32" cy="44" r="11" fill="#7a1530" stroke="#e9b949" stroke-width="1.5"/><path d="M32 36 L34 42 L40 42 L35 46 L37 52 L32 48 L27 52 L29 46 L24 42 L30 42Z" fill="#e9b949"/></svg>`;
+/* jpart v1: painted card art (ElevenLabs, Dec 9 2026). ⚙️ Extras → Painted art */
+const ARTF={D:"diamonds",G:"gold",S:"silver",C:"cloth",P:"spice",L:"leather",K:"camel"};
+function face(t){if(S.art)return artFace(t);return face0(t)}
+function artFace(t){const c=FR[t];return `<svg viewBox="0 0 64 88" aria-hidden="true"><defs><clipPath id="jc${t}"><rect x="4" y="4" width="56" height="66" rx="4"/></clipPath></defs><rect x="1" y="1" width="62" height="86" rx="7" fill="#fbf3e2" stroke="${c}" stroke-width="2.5"/><image href="art/${ARTF[t]}.webp" x="4" y="4" width="56" height="66" preserveAspectRatio="xMidYMid slice" clip-path="url(#jc${t})"/><rect x="4" y="4" width="56" height="66" rx="4" fill="none" stroke="${c}" stroke-width="1"/><text x="32" y="80.5" text-anchor="middle" font-size="8" font-weight="800" letter-spacing=".6" fill="${c}" font-family="Georgia,serif">${NM[t]}</text></svg>`}
+function face0(t){const c=FR[t];return `<svg viewBox="0 0 64 88" aria-hidden="true"><rect x="1" y="1" width="62" height="86" rx="7" fill="#fbf3e2" stroke="${c}" stroke-width="2.5"/><rect x="5" y="5" width="54" height="78" rx="5" fill="none" stroke="${c}" stroke-width=".9" stroke-dasharray="3 2"/><path d="M8 17 Q32 3 56 17" fill="none" stroke="${c}" stroke-width="1" opacity=".55"/><circle cx="32" cy="9" r="1.6" fill="${c}" opacity=".7"/><g transform="translate(8,16) scale(1)">${ICON[t]}</g><text x="32" y="78" text-anchor="middle" font-size="8" font-weight="800" letter-spacing=".6" fill="${c}" font-family="Georgia,serif">${NM[t]}</text></svg>`}
+const BACK0=`<svg viewBox="0 0 64 88" aria-hidden="true"><rect x="1" y="1" width="62" height="86" rx="7" fill="#7a1530" stroke="#e9b949" stroke-width="2"/><rect x="6" y="6" width="52" height="76" rx="4" fill="none" stroke="#e9b949" stroke-width=".8"/>${[...Array(5)].map((_,r)=>[...Array(4)].map((_,c)=>`<rect x="${13+c*12}" y="${14+r*14}" width="5" height="5" transform="rotate(45 ${15.5+c*12} ${16.5+r*14})" fill="#e9b949" opacity=".35"/>`).join("")).join("")}<circle cx="32" cy="44" r="11" fill="#7a1530" stroke="#e9b949" stroke-width="1.5"/><path d="M32 36 L34 42 L40 42 L35 46 L37 52 L32 48 L27 52 L29 46 L24 42 L30 42Z" fill="#e9b949"/></svg>`;
+const back=()=>S.art?`<svg viewBox="0 0 64 88" aria-hidden="true"><defs><clipPath id="jcb"><rect x="1" y="1" width="62" height="86" rx="7"/></clipPath></defs><image href="art/back.webp" x="0" y="0" width="64" height="88" preserveAspectRatio="xMidYMid slice" clip-path="url(#jcb)"/><rect x="1" y="1" width="62" height="86" rx="7" fill="none" stroke="#e9b949" stroke-width="2"/></svg>`:BACK0;
 const ico=(t,cls)=>`<svg class="ico${cls?" "+cls:""}" viewBox="0 0 48 48" aria-hidden="true">${ICON[t]}</svg>`;
 
+function jpArt(){document.body.classList.toggle("jpart",!!S.art);$("crest").innerHTML=$("crest2").innerHTML=["D","G","C","K"].map(t=>`<span class="mc">${face(t)}</span>`).join("")}
+setTimeout(jpArt,0);
 $("crest").innerHTML=$("crest2").innerHTML=["D","G","C","K"].map(t=>`<span class="mc">${face(t)}</span>`).join("");
 const tokC=t=>FR[t];
 /* ---------- sound ---------- */
@@ -429,6 +440,7 @@ const lvlName=b=>b===4?"Maharaja":b===3?"easy":"normal";
 /* ---------- extras ---------- */
 function extrasSheet(){const tg=(k,l,s)=>`<label class="tg"><span>${l}${s?`<br><span class="small muted">${s}</span>`:""}</span><input type="checkbox" class="sw" data-s="${k}" ${S[k]?"checked":""}></label>`;
  sheet(`<h3>⚙️ Extras</h3><p class="small muted">Just for this device.</p>
+ ${tg("art","Painted art","Painted card pictures, card backs, a market title picture and a rug on the table")}
  ${tg("replay","Show the other player's move","After their turn, the market shows what they took and gave, with a caption. Tap to clear.")}
  ${tg("anim","Motion","Cards slide into hands, tokens fly when you sell")}
  ${tg("counts","Table counts","Cards left in the deck and tokens left for each good")}
@@ -439,7 +451,7 @@ function extrasSheet(){const tg=(k,l,s)=>`<label class="tg"><span>${l}${s?`<br><
  ${tg("timer","Turn timer (this device)","The computer plays for you when it runs out")}
  <div class="row" style="padding:6px 0"><span class="grow">Timer length</span><select id="tSec" style="width:auto">${[30,60,90,120,180].map(s=>`<option ${S.timerSec==s?"selected":""} value="${s}">${s} s</option>`).join("")}</select></div>
  <p class="small muted">Online games use the timer set when the game was created.</p>`);
- $("sheetIn").querySelectorAll("[data-s]").forEach(i=>i.onchange=()=>{S[i.dataset.s]=i.checked;saveS();if(G)render()});$("tSec").onchange=e=>{S.timerSec=+e.target.value;saveS()}}
+ $("sheetIn").querySelectorAll("[data-s]").forEach(i=>i.onchange=()=>{S[i.dataset.s]=i.checked;saveS();jpArt();if(G)render()});$("tSec").onchange=e=>{S.timerSec=+e.target.value;saveS()}}
 $("mSet").onclick=extrasSheet;
 /* ---------- rules ---------- */
 function rulesSheet(){sheet(`<h3>📜 How to play Jaipur</h3>
@@ -508,7 +520,7 @@ function render(){if(!G)return;const g=G,d=JP.dec(g);
 function renderOpps(g,v,d){const list=g.P.map((P,p)=>({P,p})).filter(x=>x.p!==v);
  const h=list.map(({P,p})=>{const here=(MODE==="online"||MODE==="tv")&&!P.bot?`<span class="dot${isHere(P.id)?"":" off"}"></span>`:"";const turn=d.who===p;
   return `<div class="op${turn?" turn":""}" data-pl="${p}"><div class="hd">${here}<span class="nm">${esc(P.name)}${P.bot===2?" 🤖 (auto)":P.bot?" 🤖"+(P.bot===4?" Maharaja":P.bot===3?" easy":""):""}</span>${P.coach?`<span class="cbadge">🎓 Coach</span>`:""}${turn&&g.ph==="play"?'<span class="small muted">· thinking…</span>':""}${sealsH(P)}</div>
-  <div class="stat"><span><span class="backs">${[...Array(Math.min(P.hand.length,7))].map(()=>`<span>${BACK}</span>`).join("")}</span>&nbsp;${P.hand.length} in hand</span><span>${ico("K")} ${P.herd}</span><span>₹ ${rup(P)}</span><span><span class="bt">?</span> ${P.bonus.length}</span></div></div>`}).join("");
+  <div class="stat"><span><span class="backs">${[...Array(Math.min(P.hand.length,7))].map(()=>`<span>${back()}</span>`).join("")}</span>&nbsp;${P.hand.length} in hand</span><span>${ico("K")} ${P.herd}</span><span>₹ ${rup(P)}</span><span><span class="bt">?</span> ${P.bonus.length}</span></div></div>`}).join("");
  setH($("opps"),h)}
 function renderBoard(g){const h=`<div class="board">${GOODS.map(t=>{const a=g.tokens[t];return `<div class="tc" data-tok="${t}">${ico(t)}<span class="tok" style="--c:${tokC(t)}">${a.length?a[0]:"–"}</span>${a.length>1?`<span class="tok sm" style="--c:${tokC(t)};opacity:.7">${a[1]}</span>`:'<span class="tok sm z" style="--c:#555"></span>'}${S.counts?`<span class="nx">${a.length} left</span>`:""}</div>`}).join("")}</div>
  <div class="bon"><span>Bonus 3 <span class="bt">${g.bonus[3].length}</span></span><span>4 <span class="bt">${g.bonus[4].length}</span></span><span>5+ <span class="bt">${g.bonus[5].length}</span></span>${S.counts?`<span>Deck ${g.deck.length}</span>`:""}<span>${ico("K")} most: +5</span></div>`;
