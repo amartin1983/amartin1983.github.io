@@ -1,0 +1,137 @@
+/* Game Night "two phones" online play for 2-player games (Dec 2026). Website only.
+   One small panel: your name, Create (or join nearby / invite / code), a room with code + QR + Share/AirDrop.
+   The game starts by itself as soon as the second phone sits down.
+   Firebase: online/<game>/g/<gid>/{cfg,seats/<uid>,here/<uid>,st:{v,s}}  (covered by the `online` rule).
+   The game gives an adapter:
+     GNDuo.setup({game,title,
+       fresh(players)  -> state object for a new match; players=[{uid,name},{uid,name}] in seat order
+       rematch(state)  -> state for the next match (e.g. colors swapped)
+       apply(state,seat,first) -> show this state; seat = this phone's player index (-1 = watching)
+       left()          -> this phone left the online game (go back to the menu)
+       mount           -> element id on the game's menu for the nearby/invite cards (optional)})
+   and calls GNDuo.push(state) after every local move. */
+(function(){
+  const CFG={apiKey:"AIzaSyDnpQSau4WYf-v8MO2MwZxY0MtEkaqe0-s",authDomain:"nb-game-night.firebaseapp.com",databaseURL:"https://nb-game-night-default-rtdb.firebaseio.com",projectId:"nb-game-night",storageBucket:"nb-game-night.firebasestorage.app",messagingSenderId:"945812072823",appId:"1:945812072823:web:cbd8adb267291cbc9a9972"};
+  const FBV="10.12.2",QS=new URLSearchParams(location.search);
+  const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const loadS=src=>new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error("load "+src));document.head.appendChild(s)});
+  const lsName={get(){try{return localStorage.getItem("gn_name")||JSON.parse(localStorage.getItem("cit_name")||'""')||""}catch(e){return localStorage.getItem("gn_name")||""}},set(v){try{localStorage.setItem("gn_name",v)}catch(e){}}};
+  const D={A:null,db:null,uid:null,gid:null,cfg:null,seats:{},here:{},v:0,st:null,seat:-1,offs:[],hb:0,panel:null,view:"home",starting:false};
+  let fbP=null;
+  function fb(){if(!fbP)fbP=(async()=>{const mock=QS.get("fbmock");if(mock)await loadS(mock);else for(const x of["app","auth","database"])await loadS(`https://www.gstatic.com/firebasejs/${FBV}/firebase-${x}-compat.js`);
+    const fz=window.firebase;if(!fz.apps.length)fz.initializeApp(CFG);const auth=fz.auth();if(!auth.currentUser)await auth.signInAnonymously();D.uid=auth.currentUser.uid;D.db=fz.database();return D.db})().catch(e=>{fbP=null;throw e});return fbP}
+  const R=p=>D.db.ref("online/"+D.A.game+"/"+p);
+  const gidNew=()=>{const a="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<5;i++)s+=a[Math.floor(Math.random()*a.length)];return s};
+  const url=gid=>location.origin+location.pathname+"?g="+gid+"&j=1"+(QS.get("fbmock")?"&fbmock="+encodeURIComponent(QS.get("fbmock")):"")+(QS.get("spot")?"&spot="+encodeURIComponent(QS.get("spot")):"");
+  const seatList=()=>Object.keys(D.seats).map(u=>Object.assign({uid:u},D.seats[u])).sort((a,b)=>a.t-b.t);
+
+  function css(){if(document.getElementById("gnduo-css"))return;const s=document.createElement("style");s.id="gnduo-css";s.textContent=`
+#gnduo{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.6);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:max(16px,env(safe-area-inset-top)) 14px 24px;font:16px/1.4 system-ui,-apple-system,sans-serif;color:#f4f1ea}
+#gnduo .gd-card{width:min(420px,100%);background:#1d2230;border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:18px 18px 16px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+#gnduo h2{margin:0 0 4px;font-size:22px}#gnduo .gd-sub{opacity:.7;font-size:14px;margin:0 0 14px}
+#gnduo label{display:block;font-size:13px;opacity:.75;margin:10px 0 4px}
+#gnduo input{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:#11151f;color:inherit;font:inherit}
+#gnduo .gd-b{display:block;width:100%;margin:10px 0 0;padding:13px;border:0;border-radius:14px;font:700 17px system-ui,sans-serif;background:#3fbf73;color:#06210f;cursor:pointer}
+#gnduo .gd-b.gd-s{background:rgba(255,255,255,.1);color:inherit;font-weight:600;font-size:15px}
+#gnduo .gd-row{display:flex;gap:8px;align-items:center}#gnduo .gd-row input{flex:1}#gnduo .gd-row .gd-b{width:auto;margin:0;padding:12px 16px}
+#gnduo .gd-code{font:800 34px/1 ui-monospace,Menlo,monospace;letter-spacing:6px;text-align:center;margin:6px 0 10px}
+#gnduo .gd-qr{display:flex;justify-content:center;margin:6px 0}#gnduo .gd-qr svg,#gnduo .gd-qr img{width:170px;height:170px;background:#fff;border-radius:10px;padding:6px}
+#gnduo .gd-seat{display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.06);margin:6px 0}
+#gnduo .gd-dot{width:9px;height:9px;border-radius:50%;background:#3fbf73}#gnduo .gd-wait{text-align:center;opacity:.8;margin:12px 0 0}
+#gnduo .gd-x{float:right;background:none;border:0;color:inherit;font-size:22px;opacity:.7;cursor:pointer}
+#gnduo .gd-or{text-align:center;opacity:.5;font-size:13px;margin:14px 0 2px}`;document.head.appendChild(s)}
+
+  function panel(){css();if(!D.panel){D.panel=document.createElement("div");D.panel.id="gnduo";document.body.appendChild(D.panel);
+      D.panel.addEventListener("click",onClick)}return D.panel}
+  function close(){if(D.panel){D.panel.remove();D.panel=null}}
+  function draw(){const p=panel();
+    if(D.view==="home"){
+      p.innerHTML=`<div class="gd-card"><button class="gd-x" data-d="close" aria-label="Close">✕</button><h2>📱 Two phones</h2><p class="gd-sub">Each of you plays ${esc(D.A.title)} on your own phone.</p>
+      <div id="gnduoLink"></div>
+      <label>Your name</label><input id="gdName" maxlength="16" value="${esc(lsName.get())}" placeholder="Your name">
+      <button class="gd-b" data-d="create">Create a game</button>
+      <div class="gd-or">or join with a code</div>
+      <div class="gd-row"><input id="gdCode" maxlength="5" placeholder="CODE" style="text-transform:uppercase;letter-spacing:3px"><button class="gd-b gd-s" data-d="code">Join</button></div></div>`;
+      if(window.GNLink)GNLink.mountTo(document.getElementById("gnduoLink"));
+    }else if(D.view==="room"){
+      const ss=seatList(),u=url(D.gid);
+      p.innerHTML=`<div class="gd-card"><h2>Waiting for player 2</h2><p class="gd-sub">Phones on your Wi-Fi will see a Join button. Or scan, share, or type the code.</p>
+      <div class="gd-code">${esc(D.gid)}</div><div class="gd-qr" id="gdQR"></div>
+      <button class="gd-b gd-s" data-d="share">📲 Share / AirDrop the link</button>
+      ${ss.map(s=>`<div class="gd-seat"><span class="gd-dot"></span><b style="flex:1">${esc(s.name)}</b>${s.uid===D.uid?"<small>(you)</small>":""}</div>`).join("")}
+      <p class="gd-wait">The game starts as soon as they join.</p>
+      <button class="gd-b gd-s" data-d="leave">✕ Cancel</button></div>`;
+      qr(document.getElementById("gdQR"),u);
+    }else if(D.view==="name"){
+      p.innerHTML=`<div class="gd-card"><h2>Join ${esc((D.cfg&&D.cfg.hostName)||"the")} game</h2><label>Your name</label><input id="gdName" maxlength="16" value="${esc(lsName.get())}"><button class="gd-b" data-d="sit">Join</button><button class="gd-b gd-s" data-d="leave">✕ Cancel</button></div>`;
+    }else if(D.view==="full"){
+      p.innerHTML=`<div class="gd-card"><h2>That game is full</h2><p class="gd-sub">Two players are already in it.</p><button class="gd-b" data-d="watch">👀 Watch</button><button class="gd-b gd-s" data-d="leave">✕ Back</button></div>`;
+    }else if(D.view==="msg"){p.innerHTML=`<div class="gd-card"><h2>${esc(D.msg)}</h2><button class="gd-b gd-s" data-d="close">OK</button></div>`}
+  }
+  let qrLib=null;async function qr(el,u){if(!el)return;try{if(!window.qrcode){if(!qrLib)qrLib=loadS("https://unpkg.com/qrcode-generator@1.4.4/qrcode.js");await qrLib}const q=qrcode(0,"M");q.addData(u);q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:2})}catch(e){el.innerHTML=""}}
+  const nameIn=()=>{const e=document.getElementById("gdName");const n=(e?e.value:lsName.get()).trim();if(n)lsName.set(n);return n};
+
+  async function onClick(e){const b=e.target.closest("[data-d]");if(!b)return;const a=b.dataset.d;
+    if(a==="close"){close();return}
+    if(a==="create"){const n=nameIn();if(!n){document.getElementById("gdName").focus();return}await GN.create(n);return}
+    if(a==="code"){const c=(document.getElementById("gdCode").value||"").trim().toUpperCase();if(c.length<4)return;nameIn();GN.join(c);return}
+    if(a==="share"){const u=url(D.gid),text=`Play ${D.A.title} with me!`;if(navigator.share)navigator.share({title:D.A.title,text,url:u}).catch(()=>{});else{try{navigator.clipboard.writeText(u)}catch(_){}}return}
+    if(a==="leave"){GN.leave();return}
+    if(a==="sit"){const n=nameIn();if(!n)return;sit(n);return}
+    if(a==="watch"){close();return}
+  }
+
+  function stop(){D.offs.forEach(f=>f());D.offs=[];clearInterval(D.hb);if(D.gid&&D.uid){try{R("g/"+D.gid+"/here/"+D.uid).remove()}catch(e){}}}
+  async function listen(gid){stop();D.gid=gid;D.cfg=null;D.seats={};D.here={};D.v=0;D.st=null;D.seat=-1;
+    const on=(p,cb)=>{const r=R("g/"+gid+"/"+p);r.on("value",cb);D.offs.push(()=>r.off("value",cb))};
+    await new Promise(res=>{let got=0;on("cfg",s=>{D.cfg=s.val();if(!got){got=1;res()}else if(!D.cfg){D.msg="That game was closed.";D.view="msg";draw();GN.leave(true)}})});
+    on("seats",s=>{D.seats=s.val()||{};seatsChanged()});
+    on("here",s=>{D.here=s.val()||{};if(D.A.presence)try{D.A.presence(GN.oppHere())}catch(e){}});
+    on("st",s=>{const v=s.val();if(!v)return;if(v.v<D.v)return;const first=!D.st;D.v=v.v;try{D.st=JSON.parse(v.s)}catch(e){return}
+      if(window.GNLink)GNLink.stop(gid);
+      const ps=(D.st&&D.st.players)||[];D.seat=ps.findIndex(p=>p.uid===D.uid);close();D.A.apply(D.st.state,D.seat,first)});
+    const hr=R("g/"+gid+"/here/"+D.uid);hr.set(Date.now());try{hr.onDisconnect().remove()}catch(e){}D.hb=setInterval(()=>hr.set(Date.now()),25000);
+    try{history.replaceState(null,"",location.pathname+"?g="+gid+(QS.get("fbmock")?"&fbmock="+encodeURIComponent(QS.get("fbmock")):"")+(QS.get("spot")?"&spot="+encodeURIComponent(QS.get("spot")):""))}catch(e){}
+  }
+  function seatsChanged(){const ss=seatList();
+    if(window.GNLink&&D.seats[D.uid])GNLink.remember(ss.filter(x=>x.uid!==D.uid));
+    if(!D.st&&D.view==="room")draw();
+    /* host starts the match as soon as two are seated */
+    if(!D.st&&D.cfg&&D.cfg.host===D.uid&&ss.length>=2&&!D.starting){D.starting=true;if(window.GNLink)GNLink.stop(D.gid);
+      const players=ss.slice(0,2).map(s=>({uid:s.uid,name:s.name}));
+      const st={players,state:D.A.fresh(players)};
+      R("g/"+D.gid+"/st").transaction(cur=>cur?undefined:{v:1,s:JSON.stringify(st)}).then(()=>{D.starting=false}).catch(()=>{D.starting=false})}}
+  async function sit(n){const ss=seatList();if(D.seats[D.uid]){D.view="room";draw();return}
+    if(ss.length>=2){D.view="full";draw();return}
+    await R("g/"+D.gid+"/seats/"+D.uid).set({name:n,t:Date.now()});if(!D.st){D.view="room";draw()}}
+
+  const GN={
+    setup(a){D.A=a;
+      const isSite=/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);if(!isSite)return false;
+      loadS("../remote/gn-link.js").then(fb).then(()=>{if(!window.GNLink)return;
+        GNLink.init({game:a.game,title:a.title,db:D.db,uid:D.uid,mount:a.mount?document.getElementById(a.mount):null,join:gid=>GN.join(gid),quick:()=>GN.create(lsName.get()||"Player")})}).catch(()=>{});
+      if(QS.get("g"))GN.join(QS.get("g").toUpperCase());
+      return true},
+    available(){return /(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)},
+    open(){D.view="home";draw();fb().catch(()=>{D.msg="Couldn't connect. Check your internet.";D.view="msg";draw()})},
+    async create(name){await fb();const gid=gidNew();name=name||lsName.get()||"Player";lsName.set(name);
+      await R("g/"+gid+"/cfg").set({host:D.uid,hostName:name,created:Date.now()});
+      await listen(gid);await R("g/"+gid+"/seats/"+D.uid).set({name,t:Date.now()});
+      D.view="room";draw();if(window.GNLink)GNLink.created(gid,name,2)},
+    async join(gid){try{await fb()}catch(e){D.msg="Couldn't connect. Check your internet.";D.view="msg";draw();return}
+      await listen(gid);if(!D.cfg){D.msg="No game with code "+gid+".";D.view="msg";draw();GN.leave(true);return}
+      if(D.st){const ps=D.st.players||[];if(ps.some(p=>p.uid===D.uid))return;/* already playing */D.view="full";draw();return}
+      const n=lsName.get();if(D.seats[D.uid]){D.view="room";draw()}else if(n)sit(n);else{D.view="name";draw()}},
+    async push(state){if(!D.gid||!D.st)return false;const players=D.st.players,v=D.v;const s=JSON.stringify({players,state});
+      const res=await R("g/"+D.gid+"/st").transaction(cur=>{if(cur&&cur.v!==v)return;return{v:v+1,s}});return !!(res&&res.committed)},
+    async rematch(){if(!D.st)return;const ps=D.st.players.slice().reverse();const v=D.v;const s=JSON.stringify({players:ps,state:D.A.rematch?D.A.rematch(D.st.state,ps):D.A.fresh(ps)});
+      await R("g/"+D.gid+"/st").transaction(cur=>{if(cur&&cur.v!==v)return;return{v:v+1,s}})},
+    leave(quiet){const gid=D.gid,host=D.cfg&&D.cfg.host===D.uid,started=!!D.st;stop();
+      if(gid&&!started){try{R("g/"+gid+"/seats/"+D.uid).remove();if(host){R("g/"+gid).remove()}}catch(e){}if(window.GNLink)GNLink.stop(gid)}
+      D.gid=null;D.st=null;D.seat=-1;D.cfg=null;if(!quiet)close();try{history.replaceState(null,"",location.pathname+(QS.get("fbmock")?"?fbmock="+encodeURIComponent(QS.get("fbmock")):""))}catch(e){}
+      if(D.A&&D.A.left)D.A.left()},
+    get on(){return !!(D.gid&&D.st)},get seat(){return D.seat},get gid(){return D.gid},
+    oppHere(){const ps=(D.st&&D.st.players)||[];const o=ps.find(p=>p.uid!==D.uid);return !!(o&&D.here[o.uid]&&Date.now()-D.here[o.uid]<70000)}
+  };
+  window.GNDuo=GN;
+})();

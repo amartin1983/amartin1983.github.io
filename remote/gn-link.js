@@ -43,7 +43,8 @@
   }
 
   function draw(){
-    if(!S.mount)return;
+    const els=[...document.querySelectorAll("[data-gnlink]")];if(S.mount&&!els.includes(S.mount))els.push(S.mount);
+    if(!els.length)return;
     const now=Date.now(),items=[];
     for(const gid in S.inv){const x=S.inv[gid];if(!x||now-x.t>FRESH||S.dismiss[gid])continue;
       items.push(`<div class="gnl-card hot"><span class="gnl-t">🎲 <b>${esc(x.name)}</b> wants to play ${esc(x.title)}<small>Invite from your last game together</small></span><button data-gnj="${esc(gid)}" data-gng="${esc(x.game)}">Join</button><button class="gnl-x" data-gnx="${esc(gid)}" aria-label="Dismiss">✕</button></div>`)}
@@ -51,10 +52,11 @@
       items.push(`<div class="gnl-card hot"><span class="gnl-t">📶 <b>${esc(x.name)}</b> is starting ${esc(x.title)}<small>On your Wi-Fi</small></span><button data-gnj="${esc(gid)}" data-gng="${esc(x.game)}">Join</button><button class="gnl-x" data-gnx="${esc(gid)}" aria-label="Dismiss">✕</button></div>`)}
     const ps=L.get().slice(0,4);
     if(S.quick&&ps.length) items.push(`<div class="gnl-row">${ps.map(p=>`<button data-gnp="${esc(p.uid)}">▶ Play ${esc(p.name)} again</button>`).join("")}</div>`);
-    S.mount.innerHTML=items.length?`<div class="gnl">${items.join("")}</div>`:"";
-    S.mount.querySelectorAll("[data-gnj]").forEach(b=>b.onclick=()=>go(b.dataset.gnj,b.dataset.gng));
-    S.mount.querySelectorAll("[data-gnx]").forEach(b=>b.onclick=()=>{S.dismiss[b.dataset.gnx]=1;draw()});
-    S.mount.querySelectorAll("[data-gnp]").forEach(b=>b.onclick=()=>{const p=L.get().find(x=>x.uid===b.dataset.gnp);if(p){S.pending=p;S.quick()}});
+    const html=items.length?`<div class="gnl">${items.join("")}</div>`:"";
+    for(const m of els){if(m.__gnl===html)continue;m.__gnl=html;m.innerHTML=html;
+    m.querySelectorAll("[data-gnj]").forEach(b=>b.onclick=()=>go(b.dataset.gnj,b.dataset.gng));
+    m.querySelectorAll("[data-gnx]").forEach(b=>b.onclick=()=>{S.dismiss[b.dataset.gnx]=1;draw()});
+    m.querySelectorAll("[data-gnp]").forEach(b=>b.onclick=()=>{const p=L.get().find(x=>x.uid===b.dataset.gnp);if(p){S.pending=p;S.quick()}});}
   }
   function go(gid,game){
     try{R("invite/"+S.uid+"/"+gid).remove()}catch(e){}
@@ -92,7 +94,7 @@
       if(ch){L.set(ps.slice(0,6));draw()}
     },
     partners:()=>L.get(),
-    redraw:draw
+    redraw:draw,mountTo(el){if(el)el.setAttribute('data-gnlink','');draw()}
   };
   window.GNLink=GN;
 })();

@@ -112,6 +112,7 @@ input[type=text]{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--lin
 </head>
 <body>
 <div id="app"></div>
+<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js"><\/script>')</script>
 <script>
 {
 "use strict";
@@ -207,9 +208,10 @@ function newGame(opts){const hand=()=>{const h={};for(const t of ORDER)h[t]=T[t]
 /* ===================== APP ===================== */
 const KEY="hive_v1";
 let S={mode:"pp",n1:"Player 1",n2:"Player 2",me:"Player",color:"w",level:"sharp",x:{M:false,L:false,P:false},tq:false,score:{},snd:true};
+let ON=false,SEAT=-1,DUO=false,lastOver=null;
 let G=null,P=[],hist=[],screen="setup",sel=null,ov=null,thinking=false,FAST=false,view={z:1,x:0,y:0},toastT=0,fitBox=null,lastNames=null;
 try{const sv=JSON.parse(localStorage.getItem(KEY)||"null");if(sv){Object.assign(S,sv.S||{});if(sv.G&&!sv.G.over){G=sv.G;P=sv.P;hist=sv.hist||[]}}}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({S,G:G&&!G.over?G:null,P,hist:hist.slice(-40)}))}catch(e){}}
+function save(){if(ON)return;try{localStorage.setItem(KEY,JSON.stringify({S,G:G&&!G.over?G:null,P,hist:hist.slice(-40)}))}catch(e){}}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const app=$("app");
@@ -248,7 +250,7 @@ function describe(m,c){if(m.k==="X")return`${nameOf(c)} had no legal move and pa
  if(m.k==="P")return`${nameOf(c)} placed a ${nm}`;
  if(m.k==="T"){const own=p.c===c;return`${nameOf(c)}'s Pillbug moved ${own?"their":"the other"} ${nm}`}
  return`${nameOf(c)} moved a ${nm}${hgt(G.b,m.to)>1?" on top of the hive":""}`}
-function play(m,from){if(!G||G.over)return"Game over";const c=G.cur;
+function play(m,from){if(!G||G.over)return"Game over";const c=G.cur;if(ON&&c!==SEAT)return"Not your turn";
  const ok=MOVES.find(x=>x.k===m.k&&x.to===m.to&&(x.k!=="P"||x.t===m.t)&&(x.k==="P"||x.k==="X"||x.f===m.f)&&(x.k!=="T"||!m.p||x.p===m.p));
  if(!ok&&!(m.k==="X"&&MOVES.length===0))return"That move isn't allowed";
  hist.push(JSON.stringify({G,sel:null}));if(hist.length>60)hist.shift();
@@ -259,7 +261,7 @@ function play(m,from){if(!G||G.over)return"Game over";const c=G.cur;
  else snd(ok&&ok.k==="P"?"place":"move");
  refreshMoves();
  if(!G.over&&MOVES.length===0){const n=nameOf(G.cur);G.log.push(`${n} has no legal move and must pass`);doMove(G,{k:"X"});G.n++;refreshMoves();toast(`${n} can't move or place, so they pass.`)}
- save();render();queueAI();return true}
+ save();if(ON){lastOver=G.over?G.n:null;GNDuo.push({G,P})}render();queueAI();return true}
 function queueAI(){if(!G||G.over||!isAI(G.cur)||thinking)return;thinking=true;render();
  setTimeout(()=>{const m=aiPick(G,P[G.cur].level||"sharp",FAST?120:900);thinking=false;play(m,"ai")},FAST?0:450)}
 function undo(){if(!hist.length||thinking)return;let h;do{h=JSON.parse(hist.pop());G=h.G}while(isAI(G.cur)&&hist.length);
@@ -295,18 +297,19 @@ function boardSVG(){const b=G.b,tg=targetsFor(sel),src=(!G.over&&!isAI(G.cur)&&!
   h+=`<g data-k="${k}" data-tgt="1" transform="translate(${x.toFixed(3)},${y.toFixed(3)})"><polygon points="${H92}" fill="${top?"rgba(255,210,74,.22)":"rgba(245,179,36,.16)"}" stroke="#ffd24a" stroke-width=".07" stroke-dasharray="${top?"0":".2 .12"}"/><circle r=".16" fill="${m.k==="T"?"#7fb6c4":"#ffd24a"}"/></g>`}
  if(!keys.length&&!tg.size)h+=`<text x="0" y=".2" text-anchor="middle" font-size=".5" fill="#e4cda6" font-family="Nunito,sans-serif" font-weight="800">Tap a bug below to start the hive</text>`;
  return`<svg id="bd" viewBox="${vb.map(v=>v.toFixed(3)).join(" ")}" xmlns="http://www.w3.org/2000/svg" font-family="Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif">${h}</svg>`}
-function strip(c){const hd=G.hand[c],on=!G.over&&G.cur===c,mine=on&&!isAI(c)&&!thinking;
+function strip(c){const hd=G.hand[c],on=!G.over&&G.cur===c,mine=on&&!isAI(c)&&!thinking&&(!ON||c===SEAT);
  const can=new Set(MOVES.filter(m=>m.k==="P").map(m=>m.t));
  const items=ORDER.filter(t=>hd[t]>0).map(t=>`<button class="tp ${sel&&sel.t===t&&on?"sel":""} ${CB&&CB.m.k==="P"&&CB.m.t===t&&on&&!sel?"cglow":""}" data-tray="${t}" ${mine&&can.has(t)?"":"disabled"} title="${T[t].n}">${trayIcon(c,t)}<i>${hd[t]}</i></button>`).join("");
  const q=!queenIn(G,c)?(G.turns[c]===3&&on?" · Queen now!":" · Queen in hand"):"";
  return`<div class="ps ${on?"on":""}"><div class="nm"><b>${c===0?"⚪":"⚫"} ${esc(nameOf(c))}${isAI(c)?" 🤖":""}</b><small>${colorName(c)}${q}</small>${P[c]&&P[c].coach?`<span class="cbadge" style="margin:2px 0 0;align-self:flex-start">🎓 Coach</span>`:""}</div><div class="tray">${items||`<span class="none">All bugs on the board</span>`}</div></div>`}
 function statusLine(){if(G.over){const w=G.over.w;return w<0?"🤝 Both queens surrounded: it's a draw":`🏆 ${esc(nameOf(w))} wins!`}
  const c=G.cur;if(thinking||isAI(c))return`🤖 Computer is thinking…`;
+ if(ON&&c!==SEAT)return`${c===0?"⚪":"⚫"} Waiting for ${esc(nameOf(c))}…<small>${GNDuo.oppHere()?"Their phone is connected. You'll hear a ding when it's your turn.":"📵 Their phone looks offline. The game waits for them."}</small>`;
  let sm="";if(sel&&sel.t)sm=`Placing a ${T[sel.t].n}. Tap a glowing space.`;else if(sel&&sel.f){const p=topOf(G.b,sel.f);const tg=targetsFor(sel);sm=p?`${T[p.t].n}: ${tg.size} place${tg.size===1?"":"s"} to go. Tap one.`:""}
  else if(!queenIn(G,c)&&G.turns[c]===3)sm="This is your 4th turn: the Queen Bee must go in now.";
  else if(!queenIn(G,c))sm="Place a bug from your tray. You can move bugs once your Queen is down.";
  else sm="Tap a bug in your tray to place it, or a glowing bug on the board to move it.";
- return`${c===0?"⚪":"⚫"} ${esc(nameOf(c))}'s turn<small>${sm}</small>`}
+ return`${c===0?"⚪":"⚫"} ${ON?"Your turn":esc(nameOf(c))+"'s turn"}<small>${sm}</small>`}
 
 /* ===================== 🎓 COACH (Hive is all open information) ===================== */
 let CS={c1:false,c2:false},CH={k:"",v:null};
@@ -347,34 +350,35 @@ function coachPanel(who,best,alt,close,canShow){const li=a=>`<ul>${a.map(x=>`<li
    <div class="r2">${canShow?`<button class="btn sm go" data-act="cshow">👉 Show me</button>`:""}<button class="btn sm" data-act="coff">I've got it from here</button></div></div>`}
 
 /* screens */
-function setupHTML(){const ai=S.mode==="ai",pb=(k,v,l,s)=>`<button data-set="${k}" data-v="${v}" aria-pressed="${S[k]===v}">${l}${s?`<small>${s}</small>`:""}</button>`;
+function setupHTML(){if(S.mode==="on"&&!DUO)S.mode="pp";const ai=S.mode==="ai",onl=S.mode==="on",pb=(k,v,l,s)=>`<button data-set="${k}" data-v="${v}" aria-pressed="${S[k]===v}">${l}${s?`<small>${s}</small>`:""}</button>`;
  const can=G&&!G.over;
- return`${/github\.io$/.test(location.hostname)?`<a href="../" style="position:relative;margin:2px 0 -6px;display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(0,0,0,.28);border:2px solid rgba(255,255,255,.22);color:inherit;font:800 14px/1 system-ui,sans-serif;text-decoration:none">🏠 Game Night</a>`:""}<h1>Hive</h1><div class="sub">Surround the Queen Bee</div>
+ return`${/github\.io$/.test(location.hostname)?`<a href="../" style="position:relative;margin:2px 0 -6px;display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(0,0,0,.28);border:2px solid rgba(255,255,255,.22);color:inherit;font:800 14px/1 system-ui,sans-serif;text-decoration:none">🏠 Game Night</a>`:""}<h1>Hive</h1><div class="sub">Surround the Queen Bee</div><div data-gnlink style="margin-top:10px"></div>
  ${can?`<div class="box"><h3>Game in progress</h3><p class="hint">${esc(nameOf(0))} vs ${esc(nameOf(1))} · turn ${G.n+1}</p><button class="btn go wide" data-act="resume">▶ Resume game</button></div>`:""}
- <div class="box"><h3>How do you want to play?</h3><div class="seg" style="--n:2">${pb("mode","pp","👥 Two players","One phone, tablet or TV")}${pb("mode","ai","🤖 Vs computer","Play alone")}</div>
+ <div class="box"><h3>How do you want to play?</h3><div class="seg" style="--n:${DUO?3:2}">${pb("mode","pp","👥 Two players","One phone, tablet or TV")}${DUO?pb("mode","on","📱 Two phones","Each on your own"):""}${pb("mode","ai","🤖 Vs computer","Play alone")}</div>
  ${ai?`<div class="lbl">Your name</div><input type="text" id="me" value="${esc(S.me)}" maxlength="16">
   <div class="lbl">Your color (White goes first)</div><div class="seg">${pb("color","w","⚪ White")}${pb("color","b","⚫ Black")}${pb("color","r","🎲 Random")}</div>
   <div class="lbl">Computer</div><div class="seg" style="--n:2">${pb("level","easy","🐣 Easy","Relaxed, makes mistakes")}${pb("level","sharp","🧠 Sharp","Looks a move ahead")}</div>`
+ :onl?`<p class="hint">Each of you plays on your own phone. Create a game and the other phone taps <b>Join</b> (same Wi-Fi), scans the QR code, or gets the link by AirDrop. Whoever creates the game is ⚪ White and goes first; rematches swap colors.</p>`
  :`<div class="lbl">⚪ White (goes first)</div><input type="text" id="n1" value="${esc(S.n1)}" maxlength="16"><div class="lbl">⚫ Black</div><input type="text" id="n2" value="${esc(S.n2)}" maxlength="16">
   <p class="hint">Everything in Hive is out in the open, so just play on one screen. Playing on the TV? Open the 📱 Remote and each phone can move its own bugs.</p>`}</div>
- <div class="box"><h3>🎓 First time playing?</h3><p class="hint" style="margin-top:0">Coach mode suggests the best move and a runner-up on each turn, and explains why. It can only be turned on here, before the game.</p>
+ ${onl?"":`<div class="box"><h3>🎓 First time playing?</h3><p class="hint" style="margin-top:0">Coach mode suggests the best move and a runner-up on each turn, and explains why. It can only be turned on here, before the game.</p>
   <div class="ctog"><button class="btn" data-act="c1" aria-pressed="${!!CS.c1}">${CS.c1?"🎓 Coach on":"Coach off"}: ${ai?"you":"⚪ "+esc(S.n1||"White")}</button>${ai?"":`<button class="btn" data-act="c2" aria-pressed="${!!CS.c2}">${CS.c2?"🎓 Coach on":"Coach off"}: ⚫ ${esc(S.n2||"Black")}</button>`}</div>
-  ${CS.c1||(!ai&&CS.c2)?`<p class="cwarn">⚠️ Heads up: ${ai?"a 🎓 badge marks your name":"your opponent will be told. A 🎓 badge shows next to your name"} for the whole game. If you turn Coach off mid-game, it stays off.</p>`:""}</div>
+  ${CS.c1||(!ai&&CS.c2)?`<p class="cwarn">⚠️ Heads up: ${ai?"a 🎓 badge marks your name":"your opponent will be told. A 🎓 badge shows next to your name"} for the whole game. If you turn Coach off mid-game, it stays off.</p>`:""}</div>`}
  <div class="box"><h3>Bonus bugs</h3><p class="hint" style="margin-top:0">The three official expansion pieces. Add any of them for a sneakier game.</p>
   ${["M","L","P"].map(t=>`<label class="chk"><input type="checkbox" data-x="${t}" ${S.x[t]?"checked":""}><span>${T[t].n}<small>${t==="M"?"Copies the moves of any bug it touches":t==="L"?"Walks 2 steps over the hive, then 1 down":"Moves 1 step, or lifts a touching bug over itself"}</small></span></label>`).join("")}
   <label class="chk"><input type="checkbox" data-tq ${S.tq?"checked":""}><span>Tournament opening<small>No Queen Bee on your first turn</small></span></label></div>
- <button class="btn go wide" data-act="start" style="font-size:19px;padding:15px">🐝 Start game</button>
+ <button class="btn go wide" data-act="${onl?"online":"start"}" style="font-size:19px;padding:15px">${onl?"📱 Play on two phones":"🐝 Start game"}</button>
  <div class="row" style="margin-top:10px"><button class="btn" data-act="rules" style="flex:1">📖 How to play</button><a class="btn" href="../" style="flex:1;text-align:center;text-decoration:none;color:inherit">🏠 Game Night</a></div>
  ${Object.keys(S.score).length?`<div class="box" style="margin-top:14px"><h3>Score this session</h3>${Object.entries(S.score).map(([n,w])=>`<div class="row" style="justify-content:space-between"><b>${esc(n)}</b><span>${w}</span></div>`).join("")}<button class="btn" data-act="clrscore" style="margin-top:8px;font-size:13px;padding:8px 12px">Reset score</button></div>`:""}`}
 let CB=null;
-function gameHTML(){const bottom=P[1]&&!P[1].ai&&P[0]&&P[0].ai?1:0,topc=1-bottom;
+function gameHTML(){const bottom=ON?(SEAT===1?1:0):P[1]&&!P[1].ai&&P[0]&&P[0].ai?1:0,topc=1-bottom;
  CB=!G.over&&!thinking&&!isAI(G.cur)&&coachOn(G.cur)?coachPick():null;window.__hvCB=CB;
  return`<div class="bar"><button class="ib" data-act="menu" title="Menu">☰</button><div class="t">Hive</div><button class="ib" data-act="snd" title="Sound">${S.snd?"🔊":"🔇"}</button><button class="ib" data-act="rules" title="Rules">?</button></div>
  ${strip(topc)}
  <div class="bw" id="bw">${boardSVG()}<div class="zm"><button data-z="in" aria-label="Zoom in">+</button><button data-z="fit" aria-label="Fit">⤢</button><button data-z="out" aria-label="Zoom out">−</button></div></div>
  ${strip(bottom)}
  <div class="st"><div class="tx">${statusLine()}</div></div>
- <div class="acts"><button class="btn" data-act="undo" ${hist.length&&!thinking?"":"disabled"}>↶ Undo</button>${sel?`<button class="btn" data-act="cancel">✕ Cancel</button>`:""}<button class="btn" data-act="log">📜 Moves</button>${G.over?`<button class="btn go" data-act="again">🔁 Rematch</button>`:`<button class="btn" data-act="draw">🤝 Draw</button>`}</div>${CB?coachPanel(nameOf(G.cur),CB.best,CB.alt,CB.close,CB.m.k!=="X"):""}`}
+ <div class="acts">${ON?"":`<button class="btn" data-act="undo" ${hist.length&&!thinking?"":"disabled"}>↶ Undo</button>`}${sel?`<button class="btn" data-act="cancel">✕ Cancel</button>`:""}<button class="btn" data-act="log">📜 Moves</button>${G.over?`<button class="btn go" data-act="again">🔁 Rematch</button>`:ON?"":`<button class="btn" data-act="draw">🤝 Draw</button>`}</div>${CB?coachPanel(nameOf(G.cur),CB.best,CB.alt,CB.close,CB.m.k!=="X"):""}`}
 function rulesHTML(){const ic=t=>`<svg viewBox="-1.05 -1.1 2.1 2.2">${tile({c:0,t})}</svg>`;
  const bugs=[["Q","Moves 1 space by sliding. Must be placed by your 4th turn. You can't move any bug until your Queen is down.","Keep a gap or two around her. If she gets boxed in on 5 sides she's in big trouble."],
  ["B","Moves 1 space, but can climb on top of the hive. A bug under a Beetle is pinned and the stack counts as the Beetle's color for placing.","Sit a Beetle on the enemy Queen: she can't move and it counts as one of her six sides."],
@@ -395,12 +399,12 @@ function overHTML(){const w=G.over.w;const sc=Object.entries(S.score).map(([n,v]
  return`<div class="ov" data-ov><div class="sheet win"><div class="big">${w<0?"🤝":"🏆"}</div><h2>${w<0?"It's a draw!":esc(nameOf(w))+" wins!"}</h2>
  <p>${w<0?"Both Queens were surrounded on the same move.":`${esc(nameOf(1-w))}'s Queen Bee is completely surrounded.`} ${G.n} turns.</p>
  <div class="score">${sc}</div>
- <button class="btn go wide" data-act="again">🔁 Rematch (swap colors)</button><button class="btn wide" data-act="look">👀 Look at the board</button><button class="btn wide" data-act="menu">⚙️ New setup</button></div></div>`}
+ <button class="btn go wide" data-act="again">🔁 Rematch (swap colors)</button><button class="btn wide" data-act="look">👀 Look at the board</button><button class="btn wide" data-act="menu">${ON?"🚪 Leave the online game":"⚙️ New setup"}</button></div></div>`}
 function logHTML(){return`<div class="ov" data-ov><div class="sheet"><div class="row" style="justify-content:space-between"><h2>Moves</h2><button class="ib" data-act="close">✕</button></div>
  <div class="log" style="max-height:60vh">${G.log.length?G.log.map((l,i)=>`<div>${i+1}. ${esc(l)}</div>`).join(""):"No moves yet."}</div></div></div>`}
 function render(){if(screen==="game"&&G){app.innerHTML=gameHTML();bindBoard()}else{screen="setup";app.innerHTML=setupHTML()}
  if(ov==="rules")app.insertAdjacentHTML("beforeend",rulesHTML());else if(ov==="over"&&G&&G.over)app.insertAdjacentHTML("beforeend",overHTML());else if(ov==="log"&&G)app.insertAdjacentHTML("beforeend",logHTML());
- if(window.__hvHook)try{window.__hvHook()}catch(e){}}
+ if(window.GNLink)GNLink.redraw();if(window.__hvHook)try{window.__hvHook()}catch(e){}}
 /* board input: tap, drag to pan, pinch/wheel to zoom */
 function bindBoard(){const svg=$("bd");if(!svg)return;const pts=new Map();let start=null,moved=false,pinch=null;
  const toUser=(cx,cy)=>{const r=svg.getBoundingClientRect(),vb=vbox(),s=Math.max(vb[2]/r.width,vb[3]/r.height);return[(cx-r.left)*s,(cy-r.top)*s,s]};
@@ -416,7 +420,7 @@ function bindBoard(){const svg=$("bd");if(!svg)return;const pts=new Map();let st
  svg.addEventListener("pointerup",up);svg.addEventListener("pointercancel",up);
  svg.addEventListener("wheel",e=>{e.preventDefault();view.z=Math.min(4,Math.max(.5,view.z*(e.deltaY<0?1.15:1/1.15)));redrawBoard()},{passive:false})}
 function redrawBoard(){const svg=$("bd");if(!svg)return;svg.setAttribute("viewBox",vbox().map(v=>v.toFixed(3)).join(" "))}
-function tapCell(k){if(!G||G.over||isAI(G.cur)||thinking)return;const tg=targetsFor(sel);
+function tapCell(k){if(!G||G.over||isAI(G.cur)||thinking)return;if(ON&&G.cur!==SEAT){toast(`Waiting for ${nameOf(G.cur)} to move.`);return}const tg=targetsFor(sel);
  if(tg.has(k)){const m=tg.get(k);play(m,"tap");return}
  if(sources().has(k)){sel=sel&&sel.f===k?null:{f:k};snd("tap");render();return}
  const st=G.b[k];if(st){const d=st.slice().reverse().map((p,i)=>`${colorName(p.c)} ${T[p.t].n}${i===0&&st.length>1?" (on top)":""}`).join(", under it: ");
@@ -433,13 +437,14 @@ app.addEventListener("click",e=>{const t=e.target.closest("button,[data-ov]");if
  else if(a==="resume"){screen="game";refreshMoves();render();queueAI()}
  else if(a==="rules"){ov="rules";render()}
  else if(a==="close"){ov=null;render()}
- else if(a==="menu"){ov=null;screen="setup";save();render()}
+ else if(a==="menu"){if(ON){if(G&&!G.over&&!confirm("Leave this online game? You can rejoin from the same link."))return;GNDuo.leave();return}ov=null;screen="setup";save();render()}
+ else if(a==="online"){readNames();GNDuo.open()}
  else if(a==="snd"){S.snd=!S.snd;save();render()}
  else if(a==="undo")undo();
  else if(a==="cancel"){sel=null;render()}
  else if(a==="log"){ov="log";render()}
  else if(a==="look"){ov=null;render()}
- else if(a==="again"){newMatch(true)}
+ else if(a==="again"){if(ON){GNDuo.rematch();return}newMatch(true)}
  else if(a==="c1"){readNames();CS.c1=!CS.c1;render()}else if(a==="c2"){readNames();CS.c2=!CS.c2;render()}
  else if(a==="cshow"){if(CB&&CB.m){const m=CB.m;sel=m.k==="P"?{t:m.t}:m.k==="T"?{f:m.f}:{f:m.f};snd("tap");render()}}
  else if(a==="coff"){const c=G.cur;P[c].coach=false;G.log.push(`${nameOf(c)} turned Coach off`);save();toast(`Coach is off for ${nameOf(c)} for the rest of the game`);render()}
@@ -468,6 +473,19 @@ function remoteStart(names){if(names.length>2)return"Hive is for 2 players (or 1
 
 window.__hv={get G(){return G},get P(){return P},get S(){return S},get screen(){return screen},get MOVES(){return MOVES},T,legal,legalOrPass,doMove,undoMove,outcome,artic,aiPick,evalPos,newGame,newMatch,play,remoteSnap,remoteAct,remoteStart,render,tapCell,set fast(v){FAST=v}};
 if(G){screen="setup"}
+/* ===================== TWO PHONES (website only; remote/gn-duo.js) ===================== */
+function duoApply(st,seat,first){const prevN=G&&ON?G.n:-1,wasMine=ON&&G&&G.cur===SEAT;G=st.G;P=st.P;SEAT=seat;ON=true;hist=[];thinking=false;screen="game";
+ if(first||G.n<prevN){sel=null;ov=null;view={z:1,x:0,y:0};fitBox=null}
+ refreshMoves();if(sel&&G.cur!==SEAT)sel=null;
+ if(G.over&&lastOver!==G.n){lastOver=G.n;const w=G.over.w;const key=w<0?"Draws":nameOf(w);if(!first){S.score[key]=(S.score[key]||0)+1}ov="over";if(!first)snd(w<0?"lose":w===SEAT?"win":"lose")}
+ else if(!G.over&&!first&&G.n>prevN&&prevN>=0){snd(G.cur===SEAT?"place":"move");if(G.cur===SEAT&&!wasMine){try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}}
+ render()}
+function duoLeft(){ON=false;SEAT=-1;G=null;P=[];ov=null;screen="setup";
+ try{const sv=JSON.parse(localStorage.getItem(KEY)||"null");if(sv&&sv.G&&!sv.G.over){G=sv.G;P=sv.P;hist=sv.hist||[]}}catch(e){}refreshMoves();render()}
+if(window.GNDuo)DUO=GNDuo.setup({game:"hive",title:"Hive",
+ fresh:players=>({G:newGame({x:Object.assign({},S.x),tq:!!S.tq}),P:players.map(p=>({name:p.name,uid:p.uid}))}),
+ rematch:(st,players)=>({G:newGame(st.G.opts),P:players.map(p=>({name:p.name,uid:p.uid}))}),
+ apply:duoApply,left:duoLeft,presence:()=>{if(ON&&screen==="game"&&!ov)render()}});
 refreshMoves();render();
 }
 </script>
