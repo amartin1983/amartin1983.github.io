@@ -111,6 +111,7 @@ svg.sh{display:block}
 </head>
 <body>
 <div id="app"></div>
+<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js"><\/script>')</script>
 <div class="toast" id="toast" hidden></div>
 <script>
 "use strict";
@@ -133,7 +134,8 @@ const OR=PD.map((_,i)=>orients(i));
 /* ---------- state ---------- */
 const S=Object.assign({n1:"",n2:"",mode:"pass",level:"normal",sound:true},ls.get("pw-set",{}));
 let G=ls.get("pw-save",null),screen=G&&G.players?"game":"setup",modal=null,FAST=false,aiT=null,PL={sel:null,rot:0,flip:0,x:null,y:null},peek=false;
-const saveSet=()=>ls.set("pw-set",{n1:S.n1,n2:S.n2,mode:S.mode,level:S.level,sound:S.sound});const save=()=>ls.set("pw-save",G);
+const saveSet=()=>ls.set("pw-set",{n1:S.n1,n2:S.n2,mode:S.mode,level:S.level,sound:S.sound});let ON=false,SEAT=-1,DUO=false,pushT=0;
+const save=()=>{if(ON){clearTimeout(pushT);pushT=setTimeout(()=>{if(ON&&G)GNDuo.push(G)},0);return}ls.set("pw-save",G)};
 let AC=null;function tone(f,d,t,v,w){if(!S.sound||FAST)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const s=AC.currentTime+(w||0),o=AC.createOscillator(),g=AC.createGain();o.type=t||"sine";o.frequency.setValueAtTime(f,s);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v||.1,s+.01);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d+.05)}catch(e){}}
 const SFX={tap(){tone(700,.05,"triangle",.05)},place(){tone(330,.08,"triangle",.1);tone(495,.1,"triangle",.08,.06)},coin(n){for(let k=0;k<Math.min(n||1,6);k++)tone(1200+k*80,.07,"square",.035,k*.05)},bad(){tone(180,.15,"square",.05)},win(){[523,659,784,1046].forEach((f,k)=>tone(f,.25,"triangle",.1,k*.12))},stitch(){tone(900,.03,"sawtooth",.03);tone(1100,.03,"sawtooth",.03,.06)}};
 
@@ -220,19 +222,21 @@ function coachPanel(who,best,alt,close,canShow){const li=a=>`<ul>${a.map(x=>`<li
 const $=s=>document.querySelector(s);
 function shape(pid,cell,color){const c=CELLS[pid],w=Math.max(...c.map(p=>p[0]))+1,h=Math.max(...c.map(p=>p[1]))+1,col=color||G.col[pid]||"#888",inc=PD[pid][2];
   return`<svg class="sh" width="${w*cell}" height="${h*cell}" viewBox="0 0 ${w*cell} ${h*cell}" aria-hidden="true">${c.map(([x,y],k)=>`<rect x="${x*cell+1}" y="${y*cell+1}" width="${cell-2}" height="${cell-2}" rx="2" fill="${col}" stroke="rgba(0,0,0,.25)"/><rect x="${x*cell+3.5}" y="${y*cell+3.5}" width="${cell-7}" height="${cell-7}" rx="1" fill="none" stroke="rgba(255,255,255,.5)" stroke-dasharray="2 2"/>${k<inc?`<circle cx="${x*cell+cell/2}" cy="${y*cell+cell/2}" r="${cell*.22}" fill="#3f8ee8" stroke="#bfe0ff"/>`:""}`).join("")}</svg>`}
-function render(){const app=$("#app");if(screen==="setup"||!G){app.innerHTML=setupView();return}app.innerHTML=gameView()+overlay();aiTurn()}
-function setupView(){const m=S.mode;return`${/github\.io$/.test(location.hostname)?`<a href="../" style="position:relative;margin:2px 0 -6px;display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(0,0,0,.28);border:2px solid rgba(255,255,255,.22);color:inherit;font:800 14px/1 system-ui,sans-serif;text-decoration:none">🏠 Game Night</a>`:""}<h1>Patch<span>work</span></h1><div class="sub">Sew the best quilt. Spend buttons, spend time.</div>
- <div class="box"><h3>How do you want to play?</h3><div class="seg" style="--n:3">
+function render(){const app=$("#app");if(screen==="setup"||!G){app.innerHTML=setupView();if(window.GNLink)GNLink.redraw();return}app.innerHTML=gameView()+overlay();aiTurn()}
+function setupView(){if(S.mode==="duo"&&!DUO)S.mode="pass";const m=S.mode;return`${/github\.io$/.test(location.hostname)?`<a href="../" style="position:relative;margin:2px 0 -6px;display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(0,0,0,.28);border:2px solid rgba(255,255,255,.22);color:inherit;font:800 14px/1 system-ui,sans-serif;text-decoration:none">🏠 Game Night</a>`:""}<h1>Patch<span>work</span></h1><div class="sub">Sew the best quilt. Spend buttons, spend time.</div><div data-gnlink style="margin-top:10px"></div>
+ <div class="box"><h3>How do you want to play?</h3><div class="seg" style="--n:${DUO?4:3}">
   <button data-mode="pass" aria-pressed="${m==="pass"}">🤝 Two players<small>Share one device</small></button>
+  ${DUO?`<button data-mode="duo" aria-pressed="${m==="duo"}">📱 Two phones<small>Each on your own</small></button>`:""}
   <button data-mode="ai" aria-pressed="${m==="ai"}">🤖 Vs computer<small>Play alone</small></button>
   <button data-mode="tv" aria-pressed="${m==="tv"}">📺 TV + phones<small>Sew on your phone</small></button></div>
+  ${m==="duo"?`<p class="hint">Each of you sews on your own phone. Create a game and the other phone taps <b>Join</b> (same Wi-Fi), scans the QR code, or gets the link by AirDrop. Rematches swap who starts.</p>`:""}
   ${m==="tv"?`<p class="hint">Open this on the TV and tap 📱 Remote; each player buys and places patches from their own phone (Game Night site). Everything is public in Patchwork, so the TV can play any turn too.</p>`:""}</div>
- <div class="box"><h3>Players</h3><div class="lbl">🟡 ${m==="ai"?"Your name":"Player 1"}</div><input type="text" id="n1" maxlength="16" placeholder="Angel" value="${esc(S.n1)}">
-  ${m==="ai"?`<div class="lbl">Computer</div><div class="seg" style="--n:2"><button data-level="easy" aria-pressed="${S.level==="easy"}">😊 Relaxed</button><button data-level="normal" aria-pressed="${S.level==="normal"}">🧠 Sharp</button></div>`:`<div class="lbl">🟢 Player 2</div><input type="text" id="n2" maxlength="16" placeholder="Maria" value="${esc(S.n2)}">`}</div>
- ${m!=="tv"?`<div class="box"><h3>🎓 First time playing?</h3><p class="hint" style="margin-top:0">Coach mode suggests the best move and a runner-up on each turn, and explains why. It can only be turned on here, before the game.</p>
+ ${m==="duo"?"":`<div class="box"><h3>Players</h3><div class="lbl">🟡 ${m==="ai"?"Your name":"Player 1"}</div><input type="text" id="n1" maxlength="16" placeholder="Angel" value="${esc(S.n1)}">
+  ${m==="ai"?`<div class="lbl">Computer</div><div class="seg" style="--n:2"><button data-level="easy" aria-pressed="${S.level==="easy"}">😊 Relaxed</button><button data-level="normal" aria-pressed="${S.level==="normal"}">🧠 Sharp</button></div>`:`<div class="lbl">🟢 Player 2</div><input type="text" id="n2" maxlength="16" placeholder="Maria" value="${esc(S.n2)}">`}</div>`}
+ ${m!=="tv"&&m!=="duo"?`<div class="box"><h3>🎓 First time playing?</h3><p class="hint" style="margin-top:0">Coach mode suggests the best move and a runner-up on each turn, and explains why. It can only be turned on here, before the game.</p>
   <div class="ctog"><button class="btn" data-act="c1" aria-pressed="${!!S.c1}">${S.c1?"🎓 Coach on":"Coach off"}: ${m==="ai"?"you":esc(S.n1||"Player 1")}</button>${m==="pass"?`<button class="btn" data-act="c2" aria-pressed="${!!S.c2}">${S.c2?"🎓 Coach on":"Coach off"}: ${esc(S.n2||"Player 2")}</button>`:""}</div>
   ${S.c1||(m==="pass"&&S.c2)?`<p class="cwarn">⚠️ Heads up: ${m==="ai"?"a 🎓 badge marks your name":"your opponent will be told. A 🎓 badge shows next to your name"} for the whole game. If you turn Coach off mid-game, it stays off.</p>`:""}</div>`:""}
- <button class="btn go block" data-act="start">Start sewing</button><p class="err" id="err"></p>
+ <button class="btn go block" data-act="${m==="duo"?"online":"start"}">${m==="duo"?"📱 Play on two phones":"Start sewing"}</button><p class="err" id="err"></p>
  <div class="row" style="margin-top:10px"><button class="btn sp" data-act="rules">📜 How to play</button><button class="btn" data-act="sound">${S.sound?"🔊":"🔇"}</button></div>`}
 function track(){const pct=v=>`calc(14px + (100% - 40px) * ${v/END})`;const[a,b]=P();
   return`<div class="track">${INC.map(m=>`<i class="m" style="left:${pct(m)}" title="Button income"></i>`).join("")}${LEA.map((m,k)=>k>=G.leaN?`<i class="lt" style="left:${pct(m)}" title="Leather patch"></i>`:"").join("")}<span class="end">🏁</span>
@@ -241,7 +245,7 @@ function quilt(i,interactive,small){const p=P()[i],gh=new Set(),bad=new Set();le
   if(interactive&&PL.sel!=null&&PL.x!=null){const o=orient(CELLS[PL.sel],PL.rot,PL.flip);ok=fits(i,PL.sel,{c:o},PL.x,PL.y);o.forEach(([cx,cy])=>{const X=PL.x+cx,Y=PL.y+cy;if(X<N&&Y<N)(ok?gh:bad).add(Y*N+X)})}
   return`<div class="quilt ${small?"small":""}">${p.board.map((v,j)=>{const cls=v==null?"":v==="L"?"f leather":"f";const st=v!=null&&v!=="L"?`--pc:${G.col[v]}`:gh.has(j)?`--pc:${G.col[PL.sel]}`:"";
    return`<button class="c ${cls} ${p.inc[j]?"btn1":""} ${gh.has(j)?"gh":""} ${bad.has(j)?"bad":""} ${interactive&&PL.sel==null&&CC&&CC.cells&&CC.cells.has(j)?"ct":""}" style="${st}" ${interactive?`data-cell="${j}"`:"tabindex=-1 disabled"} aria-label="square ${j%N+1},${Math.floor(j/N)+1}"></button>`}).join("")}</div>`}
-function gameView(){const a=active(),me=G.need?G.need.p:a,p=P()[me],ch=choices(),human=!p.ai&&!G.over&&(G.mode!=="tv"||peek);
+function gameView(){const a=active(),me=G.need?G.need.p:a,p=P()[me],ch=choices(),human=!p.ai&&!G.over&&(G.mode!=="tv"||peek)&&(!ON||me===SEAT);
   CC=human&&coachOn(me)?coachPick(me):null;CM=CC&&CC.mv;
   let h=`<div class="top"><span class="t">Patch<span style="color:var(--yel)">work</span></span><span class="sp"></span><button class="ib" data-act="rules">📜</button><button class="ib" data-act="sound">${S.sound?"🔊":"🔇"}</button><button class="ib" data-act="menu">☰</button></div>`;
   h+=`<div class="pls">${P().map((q,k)=>`<div class="pl p${k} ${!G.over&&k===me?"turn":""}"><div class="nm"><i></i>${esc(q.name)}${q.ai?" 🤖":""}${G.coach&&G.coach[k]?`<span class="cbadge">🎓 Coach</span>`:""}</div><div class="st"><span><b>${q.buttons}</b> 🔘</span><span><b>+${q.income}</b> income</span><span><b>${empty(k)}</b> empty</span>${G.bonus===k?"<span>⭐ 7×7</span>":""}</div></div>`).join("")}</div>`;
@@ -253,6 +257,7 @@ function gameView(){const a=active(),me=G.need?G.need.p:a,p=P()[me],ch=choices()
   h+=`<div class="qw"><div><div class="row" style="margin-bottom:6px"><b>${esc(p.name)}'s quilt</b><span class="sp"></span>${G.bonus===me?"⭐":""}</div>${quilt(me,human,false)}</div>
    <div><div class="row" style="margin-bottom:6px"><b>${esc(P()[1-me].name)}'s quilt</b></div>${quilt(1-me,false,true)}</div></div>`;
   if(G.mode==="tv"&&!peek&&!G.over&&!p.ai){h+=`<div class="place"><div class="what">📱 ${esc(p.name)} is choosing on their phone</div><button class="btn block sm" data-act="peek">Play ${esc(p.name)}'s turn here</button></div>`;return h}
+  if(ON&&!G.over&&me!==SEAT){h+=`<div class="place"><div class="what">⏳ Waiting for ${esc(p.name)}…</div><p class="hint" style="margin:4px 0 0">${GNDuo.oppHere()?"Their phone is connected. Yours buzzes when it's your turn.":"📵 Their phone looks offline. The game waits for them."}</p></div>`;return h}
   if(human){if(G.need){h+=`<div class="place"><div class="what">🟫 Leather patch! Tap an empty square to sew it on.</div></div>`}
    else if(PL.sel!=null){const o=orient(CELLS[PL.sel],PL.rot,PL.flip),ok=PL.x!=null&&fits(me,PL.sel,{c:o},PL.x,PL.y),d=PD[PL.sel];
     h+=`<div class="place"><div class="what">${PL.x==null?"Tap your quilt where the patch's top-left corner should go.":ok?`Sew it here for ${d[0]} 🔘 and ${d[1]} ⏳?`:"⚠️ It doesn't fit there."}</div>
@@ -274,13 +279,15 @@ function overlay(){let h="";
    <h4>End</h4><ul><li>When both players reach the end, score = buttons − 2 per empty square, +7 for the first player to fill a whole 7×7 area. Tie: whoever got to the end first wins.</li></ul>
    <h4>Tips</h4><ul><li>Patches with blue buttons pay you again and again, so buy them early.</li><li>Big, awkward patches are often cheap. Leave room for them.</li></ul>
    <button class="btn go block" data-act="close" style="margin-top:12px">Got it</button></div>`;
-  if(modal==="menu")h+=`<div class="modal-bg" data-act="close"></div><div class="modal"><h2>Menu</h2><button class="btn block" data-act="rules">📜 How to play</button><div style="height:8px"></div><button class="btn block" data-act="again">🔁 Restart this game</button><div style="height:8px"></div><button class="btn block" data-act="home">🚪 End game</button><div style="height:8px"></div><button class="btn go block" data-act="close">Back</button></div>`;
+  if(modal==="menu")h+=`<div class="modal-bg" data-act="close"></div><div class="modal"><h2>Menu</h2><button class="btn block" data-act="rules">📜 How to play</button><div style="height:8px"></div>${ON?"":`<button class="btn block" data-act="again">🔁 Restart this game</button><div style="height:8px"></div>`}<button class="btn block" data-act="home">${ON?"🚪 Leave the online game":"🚪 End game"}</button><div style="height:8px"></div><button class="btn go block" data-act="close">Back</button></div>`;
   return h}
 let tt=null;function toast(t){const e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,2400)}
 
 /* ---------- input ---------- */
 document.addEventListener("input",e=>{if(e.target.id==="n1")S.n1=e.target.value;if(e.target.id==="n2")S.n2=e.target.value;saveSet()});
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const d=b.dataset;
+  if(ON&&G&&!G.over&&(d.pick!=null||d.cell!=null||["sew","adv","rot","flip"].includes(d.act))&&(G.need?G.need.p:active())!==SEAT){toast(`Waiting for ${P()[G.need?G.need.p:active()].name}.`);return}
+  if(d.act==="online"){saveSet();GNDuo.open();return}
   if(d.mode){S.mode=d.mode;saveSet();SFX.tap();render();return}if(d.level){S.level=d.level;saveSet();render();return}
   if(d.pick!=null){PL={sel:+d.pick,rot:0,flip:0,x:null,y:null};SFX.tap();render();return}
   if(d.cell!=null){const j=+d.cell,x=j%N,y=Math.floor(j/N),i=G.need?G.need.p:active();
@@ -298,6 +305,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||
   else if(a==="sew"){const i=active(),r=place(i,PL.sel,PL.rot,PL.flip,PL.x,PL.y);if(r){toast(r);return}PL={sel:null,rot:0,flip:0,x:null,y:null};if(G.mode==="tv")peek=false;render()}
   else if(a==="adv"){advance(active());if(G.mode==="tv")peek=false;render()}
   else if(a==="peek"){peek=true;render()}
+  else if(a==="again"&&ON){if(G.over)GNDuo.rematch();modal=null;render()}
+  else if(a==="home"&&ON){if(G&&!G.over&&!confirm("Leave this online game? You can rejoin from the same link."))return;modal=null;GNDuo.leave()}
   else if(a==="again"){clearTimeout(aiT);S.mode=G.mode;S.c1=G.coach&&G.coach[0];S.c2=G.coach&&G.coach[1];newGame();modal=null;PL={sel:null,rot:0,flip:0,x:null,y:null};render()}
   else if(a==="home"){clearTimeout(aiT);G=null;ls.set("pw-save",null);screen="setup";modal=null;render()}
 });
@@ -314,7 +323,19 @@ function remoteAct(op,v,actor){if(!G)return false;const i=P().findIndex(q=>q.nam
   PL={sel:null,rot:0,flip:0,x:null,y:null};peek=false;render();return r||true}
 function remoteStart(names){S.mode=names.length===1?"ai":"tv";S.n1=names[0];S.n2=names[1]||"";saveSet();const r=newGame();if(r)return r;screen="game";render();return null}
 
-window.__pw={get G(){return G},get S(){return S},get screen(){return screen},PD,CELLS,OR,active,choices,advance,place,aiMove,score,newGame,remoteSnap,remoteAct,remoteStart,render,orient,set fast(v){FAST=v}};
+/* ---------- 📱 two phones (website only; remote/gn-duo.js) ---------- */
+function duoFresh(players){const keep={n1:S.n1,n2:S.n2,mode:S.mode,c1:S.c1,c2:S.c2},old=G,wasOn=ON;
+ S.n1=players[0].name;S.n2=players[1].name.toLowerCase()===players[0].name.toLowerCase()?players[1].name+" 2":players[1].name;S.mode="pass";S.c1=S.c2=false;ON=true;
+ newGame();clearTimeout(pushT);const g=G;g.players.forEach((q,k)=>q.uid=players[k].uid);G=old;ON=wasOn;Object.assign(S,keep);return g}
+function duoApply(st,seat,first){const prev=ON&&G?JSON.stringify([G.players.map(q=>q.pos),G.need]):"",wasMine=ON&&G&&!G.over&&(G.need?G.need.p:active())===SEAT;
+ const wasOver=ON&&G&&G.over;G=st;SEAT=seat;ON=true;screen="game";clearTimeout(aiT);
+ if(first||!G.log.length){PL={sel:null,rot:0,flip:0,x:null,y:null};modal=null}
+ const mine=!G.over&&(G.need?G.need.p:active())===SEAT;if(!mine)PL={sel:null,rot:0,flip:0,x:null,y:null};
+ if(!first&&mine&&!wasMine){SFX.tap();try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}
+ render()}
+function duoLeft(){ON=false;SEAT=-1;G=ls.get("pw-save",null);screen="setup";modal=null;render()}
+if(window.GNDuo)DUO=GNDuo.setup({game:"patchwork",title:"Patchwork",fresh:duoFresh,rematch:(st,players)=>duoFresh(players),apply:duoApply,left:duoLeft,presence:()=>{if(ON&&screen==="game"&&!modal)render()}});
+window.__pw={get G(){return G},get ON(){return ON},get SEAT(){return SEAT},get S(){return S},get screen(){return screen},PD,CELLS,OR,active,choices,advance,place,aiMove,score,newGame,remoteSnap,remoteAct,remoteStart,render,orient,set fast(v){FAST=v}};
 render();
 }
 </script>
