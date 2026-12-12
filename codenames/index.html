@@ -533,6 +533,13 @@ html.tv .board{gap:clamp(8px,1vw,16px)}
 .tvrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .tvrow input{width:118px;font:700 22px var(--f-type);letter-spacing:.2em;text-transform:uppercase;text-align:center;border:1px solid var(--line);background:var(--panel);color:inherit;border-radius:10px;padding:8px}
 .tvwarn{color:var(--red);font-weight:700;margin:0}
+
+/* Painted agent cover cards + table (Classic theme, switchable in Settings) */
+html.cnart .cn.cov.art{background:var(--art) center 28%/cover no-repeat!important;border-color:transparent}
+html.cnart .cn.cov.art .cn-ico{display:none}
+html.cnart .cn.cov.art .cn-label{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);color:#fff;border-radius:0}
+html.cnart .cn.cov.art.c-tan .cn-label{background:rgba(60,40,20,.6)}
+html.cnart:not(.file) body{background:linear-gradient(rgba(8,12,10,.55),rgba(8,12,10,.7)),url(art/table.webp) center/cover fixed}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-agent" viewBox="0 0 48 48"><path d="M8 46c1-10 7-16 16-16s15 6 16 16z"/><path class="cut" d="M20.5 30.5L24 39l3.5-8.5z"/><circle cx="24" cy="21" r="7"/><path d="M14.5 15.5c.8-6.5 3.6-10 9.5-10s8.7 3.5 9.5 10z"/><ellipse cx="24" cy="16" rx="14" ry="3.2"/></symbol>
@@ -762,6 +769,10 @@ function loadGame(){
 /* ---------- ui state ---------- */
 let tab = ls.get("cn-tab","board"); if(!["board","key","words","rules"].includes(tab)) tab="board";
 let look = ls.get("cn-look","hq");
+let artOn = ls.get("cn-art",true);
+const ART_N={red:3,blue:3,green:3,tan:2,black:1};
+const artCov=c=>!!c&&artOn&&edition==="classic"&&G.mode==="classic";
+const artFor=(c,i)=>{const k=c==="green"?"blue":c;return `art/${k}${k==="black"?"":(i%ART_N[c])+1}.webp`};
 let soundOn = ls.get("cn-sound",true), volume = ls.get("cn-vol",60), syncOn = ls.get("cn-sync",true);
 let side = "A", reveal=false, keepShow=false, tint=false;
 let picking=false, selected=new Set(), flipIdx=new Set(), sheetFor=null, settingsOpen=false, poolQ="", noticeText="";
@@ -1028,10 +1039,10 @@ function boardTab(){
   const kcol = {red:"var(--red)",blue:"var(--blue)",green:"var(--green)",tan:"var(--tan)",black:"var(--ink)"};
   const cards = G.grid.map((w,i)=>{
     const c=G.covers[i], b=G.by[i]||{}, partial=!c&&(b.A||b.B);
-    const cls=["cn", c?`cov c-${c}`:"", partial?"partial":"", edition==="classic"&&PACKWORDS.has(w)?"packword":"", selected.has(i)?"sel":"", flipIdx.has(i)?"flip":""].join(" ");
+    const cls=["cn", c?`cov c-${c}`:"", artCov(c)?"art":"", partial?"partial":"", edition==="classic"&&PACKWORDS.has(w)?"packword":"", selected.has(i)?"sel":"", flipIdx.has(i)?"flip":""].join(" ");
     const icon = c ? ROLE_ICO[c] : (edition==="classic"?"i-agent":ED().logo);
     const marks = partial ? `<span class="cn-by">${["A","B"].filter(s=>b[s]).map(s=>`<span title="Bystander for Side ${s}'s clues">${ico("i-bystander")}${s}</span>`).join("")}</span>` : "";
-    return `<button class="${cls}" data-i="${i}" style="--kc:${kcol[keyArr[i]]}" aria-label="${esc(w)}${c?", covered by "+ROLE_NAME[c]:partial?", bystander for one side":""}">
+    return `<button class="${cls}" data-i="${i}" style="--kc:${kcol[keyArr[i]]}${artCov(c)?`;--art:url(${artFor(c,i)})`:""}" aria-label="${esc(w)}${c?", covered by "+ROLE_NAME[c]:partial?", bystander for one side":""}">
       <span class="cn-num">${edition==="loteria"?(ED_WORDS.loteria.indexOf(w)+1||""):""}</span><span class="cn-top">${ico(icon,"cn-ico")}<span class="cn-up">${esc(w)}</span></span>${marks}
       <span class="cn-label"><span class="cn-w">${esc(w)}</span></span></button>`;
   }).join("");
@@ -1158,7 +1169,8 @@ function settingsModal(){
       <p class="hint">Picking a theme deals a new grid. Linked devices switch too.</p></div>
     ${edition!=="classic"?"":`<div class="setrow"><div class="eyebrow">Look</div>
       ${opt("hq","Spy HQ","Dark briefing room. Easy on the eyes at night.",["#101722","#d6a64f","#d9533f","#4c8ae0","#ece1c6","#58ad6d","#273448"])}
-      ${opt("file","Classified","Manila case file with red stamps. Best in a bright room.",["#e2d3ae","#a8281d","#b9382a","#2c5d9f","#fbf6e8","#3c7f4d","#c6b388"])}</div>`}
+      ${opt("file","Classified","Manila case file with red stamps. Best in a bright room.",["#e2d3ae","#a8281d","#b9382a","#2c5d9f","#fbf6e8","#3c7f4d","#c6b388"])}
+      <button class="togrow" data-act="art" aria-pressed="${artOn}"><span class="sw"></span><span class="grow"><b>Painted agent cards</b><br><span class="small muted">Covered words get a painted spy, bystander or assassin card. Spy HQ also gets a painted table.</span></span></button></div>`}
     <div class="setrow"><div class="eyebrow">Sound</div>
       <button class="togrow" data-act="sound" aria-pressed="${soundOn}"><span class="sw"></span><span class="grow"><b>Sound effects</b><br><span class="small muted">Card flips, agents, bystanders, the assassin and wins.</span></span></button>
       <div class="vol">${ico("i-sound")}<input type="range" id="vol" min="0" max="100" step="5" value="${volume}" aria-label="Volume" ${soundOn?"":"disabled"}><span class="num" id="volnum">${volume}</span></div>
@@ -1227,7 +1239,7 @@ function spyKeyTab(){
 function render(){
   const hc=document.documentElement.classList;
   hc.toggle("tv", tvMode); if(tvMode&&tab==="key") tab="board";
-  hc.toggle("file", look==="file" && edition==="classic");
+  hc.toggle("file", look==="file" && edition==="classic");   hc.toggle("cnart", artOn && edition==="classic");
   Object.keys(EDS).forEach(k=>hc.toggle("ed-"+k, k===edition && k!=="classic"));
   const body = tab==="board"?boardTab():tab==="key"?keyTab():tab==="words"?wordsTab():rulesTab();
   const t=$("#toast"), tt=t&&!t.hidden?t.textContent:null;
@@ -1425,6 +1437,7 @@ document.addEventListener("click",e=>{
   else if(a==="closesettings"){ settingsOpen=false; render(); }
   else if(a==="edition"){ if(edition!==v){ edition=v; ls.set("cn-ed",edition); settingsOpen=false; newGame(G.mode); sfx("win"); } }
   else if(a==="setlook"){ look=v; ls.set("cn-look",look); render(); }
+  else if(a==="art"){ artOn=!artOn; ls.set("cn-art",artOn); render(); }
   else if(a==="sound"){ soundOn=!soundOn; ls.set("cn-sound",soundOn); render(); if(soundOn) sfx("flip"); }
   else if(a==="testsound"){ sfx("agent","red"); setTimeout(()=>sfx("bystander"),450); }
   else if(a==="sync"){ syncOn=!syncOn; ls.set("cn-sync",syncOn); if(syncOn) joinRoom(); else leaveRoom().then(render); render(); }
