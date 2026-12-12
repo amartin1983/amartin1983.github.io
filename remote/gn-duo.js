@@ -122,15 +122,16 @@
       await listen(gid);if(!D.cfg){D.msg="No game with code "+gid+".";D.view="msg";draw();GN.leave(true);return}
       if(D.st){const ps=D.st.players||[];if(ps.some(p=>p.uid===D.uid))return;/* already playing */D.view="full";draw();return}
       const n=lsName.get();if(D.seats[D.uid]){D.view="room";draw()}else if(n)sit(n);else{D.view="name";draw()}},
-    async push(state){if(!D.gid||!D.st)return false;const players=D.st.players,v=D.v;const s=JSON.stringify({players,state});
-      const res=await R("g/"+D.gid+"/st").transaction(cur=>{if(cur&&cur.v!==v)return;return{v:v+1,s}});return !!(res&&res.committed)},
+    /* redo(latestState) -> new state: optional, re-applies this phone's action if the other phone moved at the same moment */
+    async push(state,redo,baseV){if(!D.gid||!D.st)return false;const players=D.st.players,v=baseV!=null?baseV:D.v;const s=JSON.stringify({players,state});
+      const res=await R("g/"+D.gid+"/st").transaction(cur=>{if(cur&&cur.v!==v){if(!redo)return;let o;try{o=JSON.parse(cur.s)}catch(e){return}const ns=redo(o.state);if(!ns)return;return{v:cur.v+1,s:JSON.stringify({players:o.players,state:ns})}}return{v:v+1,s}});return !!(res&&res.committed)},
     async rematch(){if(!D.st)return;const ps=D.st.players.slice().reverse();const v=D.v;const s=JSON.stringify({players:ps,state:D.A.rematch?D.A.rematch(D.st.state,ps):D.A.fresh(ps)});
       await R("g/"+D.gid+"/st").transaction(cur=>{if(cur&&cur.v!==v)return;return{v:v+1,s}})},
     leave(quiet){const gid=D.gid,host=D.cfg&&D.cfg.host===D.uid,started=!!D.st;stop();
       if(gid&&!started){try{R("g/"+gid+"/seats/"+D.uid).remove();if(host){R("g/"+gid).remove()}}catch(e){}if(window.GNLink)GNLink.stop(gid)}
       D.gid=null;D.st=null;D.seat=-1;D.cfg=null;if(!quiet)close();try{history.replaceState(null,"",location.pathname+(QS.get("fbmock")?"?fbmock="+encodeURIComponent(QS.get("fbmock")):""))}catch(e){}
       if(D.A&&D.A.left)D.A.left()},
-    get on(){return !!(D.gid&&D.st)},get seat(){return D.seat},get gid(){return D.gid},
+    get on(){return !!(D.gid&&D.st)},get version(){return D.v},get seat(){return D.seat},get gid(){return D.gid},
     oppHere(){const ps=(D.st&&D.st.players)||[];const o=ps.find(p=>p.uid!==D.uid);return !!(o&&D.here[o.uid]&&Date.now()-D.here[o.uid]<70000)}
   };
   window.GNDuo=GN;

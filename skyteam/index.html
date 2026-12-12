@@ -103,6 +103,7 @@ input[type=text]{width:100%;background:#0d151d;border:1px solid var(--line);bord
 </head>
 <body>
 <div id="app"></div>
+<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js"><\/script>')</script>
 <div class="toast" id="toast" hidden></div>
 <script>
 "use strict";
@@ -123,7 +124,8 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const S=Object.assign({p:"",c:"",mode:"pass",air:"yul",sound:true},ls.get("st-set",{}));
 let G=ls.get("st-save",null),screen=G&&G.planes?"game":"setup",modal=null,sel=null,delta=0,FAST=false,peek=false;
-const saveSet=()=>ls.set("st-set",{p:S.p,c:S.c,mode:S.mode,air:S.air,sound:S.sound});const save=()=>ls.set("st-save",G);
+const saveSet=()=>ls.set("st-set",{p:S.p,c:S.c,mode:S.mode,air:S.air,sound:S.sound});let ON=false,SEAT=-1,DUO=false,pushT=0,REDO=null;const MYW=()=>SEAT===1?"C":"P";
+const save=()=>{if(ON){clearTimeout(pushT);const g=G,bv=GNDuo.version;pushT=setTimeout(()=>{const rd=REDO;REDO=null;if(ON&&g)GNDuo.push(g,rd,bv)},0);return}ls.set("st-save",G)};
 let AC=null;function tone(f,d,t,v,w){if(!S.sound||FAST)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const s=AC.currentTime+(w||0),o=AC.createOscillator(),g=AC.createGain();o.type=t||"sine";o.frequency.setValueAtTime(f,s);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v||.1,s+.01);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d+.05)}catch(e){}}
 const SFX={tap(){tone(800,.04,"triangle",.05)},click(){tone(1200,.03,"square",.04)},ding(){tone(1320,.25,"sine",.08);tone(990,.3,"sine",.05,.12)},
  radio(){tone(600,.05,"square",.04);tone(900,.05,"square",.04,.08);tone(600,.05,"square",.04,.16)},bad(){tone(140,.5,"sawtooth",.08)},win(){[523,659,784,1046,1318].forEach((f,k)=>tone(f,.3,"triangle",.1,k*.12))},roll(){for(let k=0;k<5;k++)tone(300+Math.random()*300,.03,"square",.03,k*.04)}};
@@ -177,18 +179,19 @@ function startPlacing(){G.phase="place";save()}
 
 /* ---------- view ---------- */
 const $=s=>document.querySelector(s);
-function me(){if(G.mode==="solo")return G.reroll?(G.reroll.P==="pick"?"P":G.reroll.C==="pick"?"C":G.turn):G.turn;if(G.mode==="tv")return peek?G.turn:null;return G.turn}
-function render(){const app=$("#app");if(screen==="setup"||!G){app.innerHTML=setupView();return}app.innerHTML=gameView()+overlay()}
-function setupView(){const m=S.mode;return`${/github\.io$/.test(location.hostname)?`<a href="../" style="position:relative;margin:2px 0 -6px;display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(0,0,0,.28);border:2px solid rgba(255,255,255,.22);color:inherit;font:800 14px/1 system-ui,sans-serif;text-decoration:none">🏠 Game Night</a>`:""}<h1><span class="p">Sky</span> <span class="c">Team</span></h1><div class="sub">Land the plane together, without saying a number.</div>
- <div class="box"><h3>How are you flying?</h3><div class="seg" style="--n:3">
+function me(){if(G.mode==="duo"){const w=MYW();return (G.reroll&&G.reroll[w]==="pick")||(!G.reroll&&G.turn===w)?w:null}if(G.mode==="solo")return G.reroll?(G.reroll.P==="pick"?"P":G.reroll.C==="pick"?"C":G.turn):G.turn;if(G.mode==="tv")return peek?G.turn:null;return G.turn}
+function render(){const app=$("#app");if(screen==="setup"||!G){app.innerHTML=setupView();if(window.GNLink)GNLink.redraw();return}app.innerHTML=gameView()+overlay()}
+function setupView(){if(S.mode==="duo"&&!DUO)S.mode="pass";const m=S.mode;return`${/github\.io$/.test(location.hostname)?`<a href="../" style="position:relative;margin:2px 0 -6px;display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(0,0,0,.28);border:2px solid rgba(255,255,255,.22);color:inherit;font:800 14px/1 system-ui,sans-serif;text-decoration:none">🏠 Game Night</a>`:""}<h1><span class="p">Sky</span> <span class="c">Team</span></h1><div class="sub">Land the plane together, without saying a number.</div><div data-gnlink style="margin-top:10px"></div>
+ <div class="box"><h3>How are you flying?</h3><div class="seg" style="--n:${DUO?4:3}">
   <button data-mode="pass" aria-pressed="${m==="pass"}">🤝 One device<small>Hand it over each turn</small></button>
+  ${DUO?`<button data-mode="duo" aria-pressed="${m==="duo"}">📱 Two phones<small>Dice on your own</small></button>`:""}
   <button data-mode="tv" aria-pressed="${m==="tv"}">📺 TV + phones<small>Dice on your phone</small></button>
   <button data-mode="solo" aria-pressed="${m==="solo"}">🧑‍✈️ Solo<small>Fly both seats</small></button></div>
-  <p class="hint">${m==="tv"?"Open this on the TV and tap 📱 Remote. Each of you sees only your own dice on your phone (Game Night site).":m==="pass"?"The device hides the other player's dice between turns. Hand it over after every die.":"Practice alone: you see and place both sets of dice."}</p></div>
- <div class="box"><h3>Crew</h3><div class="lbl" style="color:var(--pil)">🔵 Pilot</div><input type="text" id="np" maxlength="16" placeholder="Angel" value="${esc(S.p)}">
-  <div class="lbl" style="color:var(--cop)">🟠 Co-pilot</div><input type="text" id="nc" maxlength="16" placeholder="Maria" value="${esc(S.c)}"></div>
+  <p class="hint">${m==="duo"?"Each of you sees only your own dice, on your own phone. Create a game and the other phone taps Join (same Wi-Fi), scans the QR code, or gets the link by AirDrop. Whoever creates the game is the 🔵 Pilot; Fly again swaps seats.":m==="tv"?"Open this on the TV and tap 📱 Remote. Each of you sees only your own dice on your phone (Game Night site).":m==="pass"?"The device hides the other player's dice between turns. Hand it over after every die.":"Practice alone: you see and place both sets of dice."}</p></div>
+ ${m==="duo"?"":`<div class="box"><h3>Crew</h3><div class="lbl" style="color:var(--pil)">🔵 Pilot</div><input type="text" id="np" maxlength="16" placeholder="Angel" value="${esc(S.p)}">
+  <div class="lbl" style="color:var(--cop)">🟠 Co-pilot</div><input type="text" id="nc" maxlength="16" placeholder="Maria" value="${esc(S.c)}"></div>`}
  <div class="box"><h3>Approach</h3><div class="seg" style="--n:3">${Object.entries(AIRPORTS).map(([k,a])=>`<button data-air="${k}" aria-pressed="${S.air===k}">${k==="easy"?"🟢":k==="yul"?"🟡":"🔴"} ${a.name.split(" ")[0]}<small>${a.planes.reduce((x,y)=>x+y,0)} planes</small></button>`).join("")}</div></div>
- <button class="btn go block" data-act="start">Take off ✈️</button><p class="err" id="err"></p>
+ <button class="btn go block" data-act="start">${m==="duo"?"📱 Play on two phones":"Take off ✈️"}</button><p class="err" id="err"></p>
  <div class="row" style="margin-top:10px"><button class="btn sp" data-act="rules">📘 How to play</button><button class="btn" data-act="sound">${S.sound?"🔊":"🔇"}</button></div>`}
 function axisSvg(){const a=G.axis,ang=a*22;return`<svg width="120" height="66" viewBox="0 0 120 66" aria-label="Axis ${a}">
   <path d="M10 60 A50 50 0 0 1 110 60" fill="none" stroke="#34475c" stroke-width="6"/>
@@ -216,10 +219,12 @@ function gameView(){const w=me(),A=G.A;
   if(G.over)return h;
   h+=`<div class="dock">`;
   if(G.phase==="talk"){h+=`<div class="who">Round ${G.r+1}: talk strategy now</div><p class="msg">Discuss priorities (no dice numbers yet). Then go silent and roll.${REROLL_AT.includes(G.r)?" 🎲 You picked up a reroll token.":""}</p><button class="btn go block" data-act="go">🤫 Roll the dice. No more talking</button></div>`;return h}
+  if(G.mode==="duo"&&!w){const m=MYW(),wait=G.reroll?(G.reroll.P==="pick"?"P":"C"):G.turn;
+   h+=`<div class="who ${wait}">⏳ ${esc(G.names[wait])} is ${G.reroll?"picking dice to reroll":"placing a die"}</div><div class="tray">${G.dice[m].map((v,k)=>`<button class="die ${m} ${G.used[m][k]?"used":""}" disabled>${v}</button>`).join("")}</div><p class="msg">Your dice. No talking! ${GNDuo.oppHere()?"Your phone buzzes when it's your turn.":"📵 Their phone looks offline. The game waits for them."}</p></div>`;return h}
   if(G.mode==="tv"&&!peek){h+=`<div class="who ${G.turn}">${esc(G.names[G.turn])} is placing a die</div><p class="msg">Dice are on your phones.</p><button class="btn sm block" data-act="peek">${esc(G.names[G.turn])} has no phone: place here</button></div>`;return h}
   if(G.reroll&&G.reroll[w]==="pick"){h+=`<div class="who ${w}">${esc(G.names[w])}: pick dice to reroll</div><div class="tray">${G.dice[w].map((v,k)=>`<button class="die ${w} ${G.used[w][k]?"used":""} ${(G.rsel[w]||[]).includes(k)?"sel":""}" ${G.used[w][k]?"disabled":`data-rr="${k}"`}>${v}</button>`).join("")}</div><button class="btn go block" data-act="rrgo">Reroll ${(G.rsel[w]||[]).length} dice</button></div>`;return h}
   const mine=G.dice[w],stuck=sel!=null&&!(()=>{for(let d=-G.coffee;d<=G.coffee;d++){const v=mine[sel]+d;if(v>=1&&v<=6&&anyLegal(w,v))return true}return false})();
-  h+=`<div class="who ${w}">${esc(G.names[w])}'s turn${G.mode!=="solo"?" 🤫":""}</div>
+  h+=`<div class="who ${w}">${G.mode==="duo"?"Your turn 🤫":esc(G.names[w])+"'s turn"+(G.mode!=="solo"?" 🤫":"")}</div>
    <div class="tray">${mine.map((v,k)=>`<button class="die ${w} ${G.used[w][k]?"used":""} ${sel===k?"sel":""}" ${G.used[w][k]?"disabled":`data-die="${k}"`}>${sel===k?v+delta:v}</button>`).join("")}</div>
    <div class="cof">${sel!=null&&G.coffee?`☕ <button class="btn sm" data-act="d-" ${delta>-G.coffee?"":"disabled"}>−1</button> <b>${delta>0?"+":""}${delta}</b> <button class="btn sm" data-act="d+" ${delta<G.coffee?"":"disabled"}>+1</button>`:""}${G.rerolls?`<button class="btn sm" data-act="reroll">🎲 Use reroll (${G.rerolls})</button>`:""}</div>
    <p class="msg">${sel==null?"Tap one of your dice, then a glowing space.":stuck?`No space fits this die. <button class="btn sm" data-act="discard">Set it aside</button>`:"Tap a glowing space."}</p></div>`;
@@ -253,6 +258,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||
   if(d.sid){const w=me(),r=place(w,sel,d.sid,delta);if(r){toast(r);SFX.bad();return}sel=null;delta=0;if(G.mode==="tv")peek=false;render();return}
   if(d.rr!=null){const w=me(),k=+d.rr,a=G.rsel[w]||(G.rsel[w]=[]);const j=a.indexOf(k);j>=0?a.splice(j,1):a.push(k);render();return}
   const a=d.act;if(!a)return;
+  if(a==="start"&&S.mode==="duo"){saveSet();if(window.GNDuo)GNDuo.open();return}
+  if(ON&&G&&!G.over&&["discard","reroll","rrgo","d+","d-"].includes(a)&&!me()){toast(`Waiting for ${G.names[G.turn]}.`);return}
   if(a==="start"){saveSet();const r=newGame();if(r){$("#err").textContent=r;return}screen="game";sel=null;render()}
   else if(a==="sound"){S.sound=!S.sound;saveSet();render()}else if(a==="rules"){modal="rules";render()}else if(a==="menu"){modal="menu";render()}else if(a==="close"){modal=null;render()}
   else if(a==="go"){startPlacing();render()}
@@ -261,7 +268,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||
   else if(a==="d+"){delta++;render()}else if(a==="d-"){delta--;render()}
   else if(a==="discard"){const r=discard(me(),sel);if(r)toast(r);sel=null;delta=0;render()}
   else if(a==="reroll"){const r=useReroll(me());if(r)toast(r);sel=null;render()}
-  else if(a==="rrgo"){const w=me();doReroll(w,G.rsel[w]||[]);if(G.mode==="pass")G.cover=true;save();render()}
+  else if(a==="rrgo"){const w=me();if(ON){const idx=(G.rsel[w]||[]).slice();REDO=st=>{const g0=G,o0=ON;G=st;ON=false;let out=null;try{if(doReroll(w,idx)==="")out=G}finally{G=g0;ON=o0}return out}}doReroll(w,G.rsel[w]||[]);if(G.mode==="pass")G.cover=true;save();render()}
+  else if(a==="again"&&ON){if(G.over)GNDuo.rematch();modal=null;render()}
+  else if(a==="home"&&ON){if(!G.over&&!confirm("Leave this flight? You can rejoin from the same link."))return;modal=null;GNDuo.leave()}
   else if(a==="again"){S.mode=G.mode;S.air=G.air;newGame();modal=null;sel=null;render()}
   else if(a==="home"){G=null;ls.set("st-save",null);screen="setup";modal=null;render()}
 });
@@ -279,7 +288,18 @@ function remoteAct(op,v,actor){if(!G)return false;v=v||{};const w=["P","C"].find
   peek=false;sel=null;delta=0;render();return r||true}
 function remoteStart(names){S.mode=names.length===1?"solo":"tv";S.p=names[0];S.c=names[1]||"Co-pilot";saveSet();const r=newGame();if(r)return r;screen="game";render();return null}
 
-window.__st={get G(){return G},get S(){return S},get screen(){return screen},SP,legal,anyLegal,place,discard,useReroll,doReroll,startPlacing,checks,newGame,remoteSnap,remoteAct,remoteStart,render,set fast(v){FAST=v}};
+/* ---------- 📱 two phones (website only; remote/gn-duo.js) ---------- */
+function duoFresh(players){const keep={p:S.p,c:S.c,mode:S.mode},old=G,wasOn=ON;
+ S.p=players[0].name;S.c=players[1].name.toLowerCase()===players[0].name.toLowerCase()?players[1].name+" 2":players[1].name;S.mode="duo";ON=true;
+ newGame();clearTimeout(pushT);const g=G;G=old;ON=wasOn;Object.assign(S,keep);return g}
+function duoApply(st,seat,first){const prevMe=ON&&G&&!G.over?me():null,old=ON&&G?G:null;G=st;SEAT=seat;ON=true;screen="game";peek=false;
+ if(first||!old||old.r!==G.r){sel=null;delta=0;if(!first&&G.r!==(old&&old.r))SFX.roll();if(first)modal=null}
+ const now=G.over?null:me();if(!now){sel=null;delta=0}
+ if(!first&&now&&!prevMe){SFX.ding&&SFX.ding();try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}
+ render()}
+function duoLeft(){ON=false;SEAT=-1;G=ls.get("st-save",null);screen="setup";modal=null;render()}
+if(window.GNDuo)DUO=GNDuo.setup({game:"skyteam",title:"Sky Team",fresh:duoFresh,rematch:(st,players)=>duoFresh(players),apply:duoApply,left:duoLeft,presence:()=>{if(ON&&screen==="game"&&!modal)render()}});
+window.__st={get ON(){return ON},get SEAT(){return SEAT},me,get G(){return G},get S(){return S},get screen(){return screen},SP,legal,anyLegal,place,discard,useReroll,doReroll,startPlacing,checks,newGame,remoteSnap,remoteAct,remoteStart,render,set fast(v){FAST=v}};
 render();
 }
 </script>
