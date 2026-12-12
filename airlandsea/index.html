@@ -128,6 +128,7 @@ footer{text-align:center;margin-top:20px}footer a{color:#5b5236;font-weight:900}
 </head>
 <body>
 <div id="app"></div>
+<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js"><\/script>')</script>
 <div id="coverRoot"></div>
 <div id="privRoot"></div>
 <script>
@@ -365,22 +366,23 @@ function coachPanel(who,best,alt,close,canShow){const li=a=>`<ul>${a.map(x=>`<li
 
 /* ================= STATE / FLOW ================= */
 let CMV=null,screen="menu",G=null,err="",homeArmed=0,sel=null,viewer=null,covered=false,P=null,seenK="",aiT=null;
-const saveGame=()=>{if(G&&G.phase!=="over")store.set("als_game",G);else store.del("als_game")};
+let ON=false,SEAT=-1,DUO=false,pushT=0;
+const saveGame=()=>{if(ON){clearTimeout(pushT);pushT=setTimeout(()=>{if(ON&&G)GNDuo.push(G)},0);return}if(G&&G.phase!=="over")store.set("als_game",G);else store.del("als_game")};
 function names(){const a=(S.n1||"").trim().slice(0,14)||"Player 1",b=S.mode==="ai"?(S.level==="easy"?"Recruit AI":"General AI"):((S.n2||"").trim().slice(0,14)||"Player 2");return[a,b]}
 function newMatch(nm,mode){mode=mode||S.mode;const n=nm||names();if(norm(n[0])===norm(n[1]))n[1]+=" 2";
  G={mode,level:S.level,names:n,coach:[mode!=="tv"&&!!CS.c1,mode==="pp"&&!!CS.c2],vp:[0,0],first:Math.random()<.5?0:1,order:shuffle(T3.slice()),battle:1,hist:[],log:[],stats:[0,1].map(()=>({up:0,down:0,flips:0,wd:0,won:0})),t0:Date.now()};
  E.deal(G);E.log(G,`— Battle 1 — ${G.names[G.first]} is 1st player. Theaters: ${G.order.map(t=>TN[t]).join(" · ")}`);
- screen="game";sel=null;viewer=G.mode==="ai"?0:null;covered=G.mode==="pp";P=null;const cw=G.names.filter((x,k)=>G.coach[k]);if(cw.length){E.log(G,`🎓 Coach is on for ${cw.join(" and ")}`);toast(`🎓 Coach is on for ${cw.join(" and ")}`)}saveGame();SFX.bugle();render();schedule();return true}
+ screen="game";sel=null;viewer=G.mode==="ai"?0:G.mode==="duo"?SEAT:null;covered=G.mode==="pp";P=null;const cw=G.names.filter((x,k)=>G.coach[k]);if(cw.length){E.log(G,`🎓 Coach is on for ${cw.join(" and ")}`);toast(`🎓 Coach is on for ${cw.join(" and ")}`)}saveGame();SFX.bugle();render();schedule();return true}
 const dec=()=>G&&E.decision(G);
 function human(i){return!(G.mode==="ai"&&i===1)}
 function doAct(who,key){if(!G)return false;const ok=E.act(G,who,key);if(!ok)return false;sel=null;fx();if(G.mode==="pp"){const D=dec();if(D&&D.who!==viewer){covered=true;viewer=null}}
  if(G.phase!=="play")onEnd();saveGame();render();schedule();return true}
 function fx(){const f=G.fx;if(!f)return;if(f.k==="place")SFX.place();else if(f.k==="flip")SFX.flipc();else if(f.k==="disc"){SFX.discard();flash("rgba(168,50,42,.25)")}}
 function onEnd(){const r=G.res;if(r.how==="withdraw")SFX.retreat();else SFX.boom();
- if(G.phase==="over"){setTimeout(()=>{SFX.win();confetti(["#4b5320","#d9a21b","#a8322a","#2c5d8f"])},FAST?0:500)}covered=false;viewer=G.mode==="ai"?0:null}
+ if(G.phase==="over"){setTimeout(()=>{SFX.win();confetti(["#4b5320","#d9a21b","#a8322a","#2c5d8f"])},FAST?0:500)}covered=false;viewer=G.mode==="ai"?0:G.mode==="duo"?SEAT:null}
 function schedule(){clearTimeout(aiT);if(!G||G.mode!=="ai"||G.phase!=="play")return;const D=dec();if(!D||D.who!==1)return;
  aiT=setTimeout(()=>{if(!G||G.phase!=="play")return;const D2=dec();if(!D2||D2.who!==1)return;const k=aiPick(G,1,G.level);if(k)doAct(1,k)},FAST?0:(D.kind==="turn"?900:650))}
-function nextBattle(){if(!E.next(G))return;sel=null;covered=G.mode==="pp";viewer=G.mode==="ai"?0:null;SFX.deal();saveGame();render();schedule()}
+function nextBattle(){if(!E.next(G))return;sel=null;covered=G.mode==="pp";viewer=G.mode==="ai"?0:G.mode==="duo"?SEAT:null;SFX.deal();saveGame();render();schedule()}
 function withdrawVP(p){const left=G.hands[p].length;return S.beginner?1:(p===G.first?WD1(left):WD2(left))}
 
 /* ================= VIEW HELPERS ================= */
@@ -396,17 +398,19 @@ function label(g,o,who){if(o.w)return`🏳️ Withdraw (opponent scores ${who===
 
 /* ================= VIEWS ================= */
 const sw=(k,on)=>`<button class="sw ${on?"on":""}" data-act="tog" data-k="${k}" aria-label="${k}" aria-pressed="${on}"></button>`;
-function vMenu(){const saved=store.get("als_game",null);
- return`${/github\.io$/.test(location.hostname)?`<a href="../" style="position:relative;margin:2px 0 -6px;display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(0,0,0,.28);border:2px solid rgba(255,255,255,.22);color:inherit;font:800 14px/1 system-ui,sans-serif;text-decoration:none">🏠 Game Night</a>`:""}<h1 class="logo">AIR, LAND<br>&amp; SEA</h1><div class="tagl">A WAR IN 18 CARDS · 2 PLAYERS</div>
+function vMenu(){if(S.mode==="duo"&&!DUO)S.mode="ai";const saved=store.get("als_game",null);
+ return`${/github\.io$/.test(location.hostname)?`<a href="../" style="position:relative;margin:2px 0 -6px;display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(0,0,0,.28);border:2px solid rgba(255,255,255,.22);color:inherit;font:800 14px/1 system-ui,sans-serif;text-decoration:none">🏠 Game Night</a>`:""}<h1 class="logo">AIR, LAND<br>&amp; SEA</h1><div class="tagl">A WAR IN 18 CARDS · 2 PLAYERS</div><div data-gnlink style="margin:10px 0"></div>
  ${saved&&saved.names?`<button class="btn" data-act="resume">▶ Resume (${esc(saved.names[0])} ${saved.vp[0]} – ${saved.vp[1]} ${esc(saved.names[1])})</button>`:""}
  <div class="panel"><h3>How are you playing?</h3><div class="seg">
   <button class="opt ${S.mode==="ai"?"on":""}" data-act="set" data-k="mode" data-v="ai">🤖 Vs computer<small>Play alone</small></button>
   <button class="opt ${S.mode==="pp"?"on":""}" data-act="set" data-k="mode" data-v="pp">🤝 Pass &amp; play<small>One tablet</small></button>
-  <button class="opt ${S.mode==="tv"?"on":""}" data-act="set" data-k="mode" data-v="tv">📺 TV + phones<small>Hands on phones</small></button></div></div>
- <div class="panel"><h3>Commanders</h3><input type="text" data-set="n1" placeholder="Your name" value="${esc(S.n1)}" maxlength="14">
+  ${DUO?`<button class="opt ${S.mode==="duo"?"on":""}" data-act="set" data-k="mode" data-v="duo">📱 Two phones<small>Each on your own</small></button>`:""}
+  <button class="opt ${S.mode==="tv"?"on":""}" data-act="set" data-k="mode" data-v="tv">📺 TV + phones<small>Hands on phones</small></button></div>
+  ${S.mode==="duo"?`<p class="small" style="margin:8px 0 0">Each of you holds your hand on your own phone. Create a game and the other phone taps <b>Join</b> (same Wi-Fi), scans the QR code, or gets the link by AirDrop.</p>`:""}</div>
+ ${S.mode==="duo"?"":`<div class="panel"><h3>Commanders</h3><input type="text" data-set="n1" placeholder="Your name" value="${esc(S.n1)}" maxlength="14">
   ${S.mode==="ai"?`<div class="seg" style="margin-top:8px"><button class="opt ${S.level==="easy"?"on":""}" data-act="set" data-k="level" data-v="easy">🪖 Recruit<small>Easy</small></button><button class="opt ${S.level==="sharp"?"on":""}" data-act="set" data-k="level" data-v="sharp">🎖️ General<small>Sharp</small></button></div>`
-   :`<input type="text" data-set="n2" placeholder="Second player" value="${esc(S.n2)}" maxlength="14" style="margin-top:8px">${S.mode==="tv"?`<p class="small" style="margin:6px 0 0">Or tap 📱 Remote, pick 👥 Lobby, and let the two phones join.</p>`:""}`}</div>
- ${S.mode!=="tv"?`<div class="panel"><h3>🎓 First time playing?</h3><p class="small" style="margin-top:0">Coach mode suggests the best move and a runner-up on each turn, and explains why. It can only be turned on here, before the war.</p>
+   :`<input type="text" data-set="n2" placeholder="Second player" value="${esc(S.n2)}" maxlength="14" style="margin-top:8px">${S.mode==="tv"?`<p class="small" style="margin:6px 0 0">Or tap 📱 Remote, pick 👥 Lobby, and let the two phones join.</p>`:""}`}</div>`}
+ ${S.mode!=="tv"&&S.mode!=="duo"?`<div class="panel"><h3>🎓 First time playing?</h3><p class="small" style="margin-top:0">Coach mode suggests the best move and a runner-up on each turn, and explains why. It can only be turned on here, before the war.</p>
   <div class="ctog"><button class="opt ${CS.c1?"on":""}" data-act="c1">${CS.c1?"🎓 Coach on":"Coach off"}: ${S.mode==="ai"?"you":esc(S.n1||"Player 1")}</button>${S.mode==="pp"?`<button class="opt ${CS.c2?"on":""}" data-act="c2">${CS.c2?"🎓 Coach on":"Coach off"}: ${esc(S.n2||"Player 2")}</button>`:""}</div>
   ${CS.c1||(S.mode==="pp"&&CS.c2)?`<p class="cwarn">⚠️ Heads up: ${S.mode==="ai"?"a 🎓 badge marks your name":"your opponent will be told. A 🎓 badge shows next to your name"} for the whole war. If you turn Coach off mid-game, it stays off.</p>`:""}</div>`:""}
  <div class="panel"><h3>Extras</h3>
@@ -417,7 +421,7 @@ function vMenu(){const saved=store.get("als_game",null);
   <div class="swtch">💡 Tips ${sw("tips",S.tips)}</div>
   <div class="swtch">🔊 Sound effects ${sw("sound",S.sound)}</div></div>
  ${err?`<p class="err">${esc(err)}</p>`:""}
- <button class="btn" data-act="start">🎖️ To battle</button><button class="btn ghost" data-act="rules">📜 How to play</button>
+ <button class="btn" data-act="start">${S.mode==="duo"?"📱 Play on two phones":"🎖️ To battle"}</button><button class="btn ghost" data-act="rules">📜 How to play</button>
  <footer><a href="../">‹ Back to Game Night</a></footer>`}
 function vRules(){return`<div class="top"><button class="ib" data-act="home">‹ Back</button><span class="t">How to play</span></div><div class="panel rules">
  <h3>Goal</h3><p>First to 12 points wins the war. A battle is won by controlling 2 of the 3 theaters once both hands are empty (6 points), or when your opponent withdraws.</p>
@@ -430,19 +434,19 @@ function vRules(){return`<div class="top"><button class="ib" data-act="home">‹
  <button class="btn" data-act="home">Got it</button>`}
 function topBar(){return`<div class="top"><button class="ib ${homeArmed>Date.now()?"arm":""}" data-act="quit">${homeArmed>Date.now()?"Tap again to quit":"✕"}</button><span class="t">${G.phase==="play"?`Battle ${G.battle}`:"Air, Land &amp; Sea"}</span><button class="ib" data-act="rules2">📜</button><button class="ib" data-act="snd">${S.sound?"🔊":"🔇"}</button><button class="ib" data-act="fs">⛶</button></div>`}
 function scoreBar(){const D=dec();return`<div class="score">${[0,1].map(i=>`<div class="sc ${i?"r":""} ${D&&D.who===i?"turn":""}">${i?"":`<span class="cm ${G.first===i?"c1":"c2"}">${G.first===i?"1st":"2nd"}</span> `}${esc(G.names[i])}${G.coach&&G.coach[i]?`<span class="cbadge">🎓 Coach</span>`:""} <b>${G.vp[i]}</b>${i?` <span class="cm ${G.first===i?"c1":"c2"}">${G.first===i?"1st":"2nd"}</span>`:""}<div class="small">🂠 ${G.hands[i].length} in hand${G.air[i]===2?" · 🪂 Air Drop":""}</div></div>`).join(`<div class="vs">of ${S.beginner?3:12}</div>`)}</div>`}
-function board(D,canAct){const me=viewer,hl={};let tg={};
+function board(D,canAct){const me=viewer,hl={},bot=G.mode==="duo"&&SEAT===1?1:0;let tg={};
  if(canAct&&D&&D.kind==="turn"&&sel){D.list.filter(o=>o.d&&o.d.id===sel).forEach(o=>{hl[o.d.t]=hl[o.d.t]||{};hl[o.d.t][o.d.up?"up":"down"]=o.k})}
  if(canAct&&D&&D.kind!=="turn")D.list.forEach(o=>{if(o.f)tg[o.f.t+o.f.o]=o.k});
- const col=t=>{const rows=[1,0].map(ow=>{const s=G.st[t][ow];return`<div class="stk ${ow===1?"top":""}">${s.map((c,i)=>{const isTop=i===s.length-1,st=E.str(G,t,ow,i),k=isTop&&tg[t+ow];
+ const col=t=>{const rows=[1-bot,bot].map(ow=>{const s=G.st[t][ow];return`<div class="stk ${ow!==bot?"top":""}">${s.map((c,i)=>{const isTop=i===s.length-1,st=E.str(G,t,ow,i),k=isTop&&tg[t+ow];
     const fresh=G.fx&&G.fx.t===t&&G.fx.p===ow&&isTop&&Date.now()-G.fx.at<1500;
     return cardH(c.id,{down:!c.up,s:st,mine:!c.up&&me===ow,cls:`p${ow} ${k?"tgt":""} ${k&&CMV&&CMV.k===k?"cglow":""} ${c.up&&st>C[c.id].s?"boost":""} ${fresh?"new":""}`,attr:k?`data-act="opt" data-k="${k}" role="button"`:""})}).join("")}</div>`});
    const a=E.total(G,t,0),b=E.total(G,t,1),cw=E.ctrl(G,t),H=hl[t];
    const tl=(i,v)=>`<div class="tot ${cw===i?"w":""}"><span>${esc(G.names[i])}</span><b>${v}</b></div>`;
-   return`<div class="th ${H?"hl":""}">${rows[0]}<div class="mid">${S.totals?tl(1,b):""}<div class="thh ${t}">${TI[t]} ${TN[t].toUpperCase()}</div>${S.totals?tl(0,a)+`${a===b?`<div class="ctl">tie → 1st player</div>`:""}`:""}
+   return`<div class="th ${H?"hl":""}">${rows[0]}<div class="mid">${S.totals?(bot?tl(0,a):tl(1,b)):""}<div class="thh ${t}">${TI[t]} ${TN[t].toUpperCase()}</div>${S.totals?(bot?tl(1,b):tl(0,a))+`${a===b?`<div class="ctl">tie → 1st player</div>`:""}`:""}
     ${H?`${H.up?`<button class="tbtn ${CMV&&CMV.k===H.up?"cglow":""}" data-act="opt" data-k="${H.up}">Play face up</button>`:""}${H.down?`<button class="tbtn fd ${CMV&&CMV.k===H.down?"cglow":""}" data-act="opt" data-k="${H.down}">Face down (2)</button>`:""}`:""}</div>${rows[1]}</div>`};
  return`<div class="board">${G.order.map(col).join("")}</div>`}
 function promptH(D,canAct){if(!D)return"";const who=G.names[D.who];
- if(D.kind==="turn"){if(!canAct)return`<div class="prompt">${G.mode==="tv"?`🎖️ <b>${esc(who)}</b>'s move${phoneOf(who)?" (on their phone)":""}`:`🤖 <b>${esc(who)}</b> is thinking...`}</div>`;
+ if(D.kind==="turn"){if(!canAct)return`<div class="prompt">${G.mode==="duo"?`⏳ Waiting for <b>${esc(who)}</b>…<br><small>${GNDuo.oppHere()?"Their phone is connected. Yours buzzes when it's your turn.":"📵 Their phone looks offline. The game waits for them."}</small>`:G.mode==="tv"?`🎖️ <b>${esc(who)}</b>'s move${phoneOf(who)?" (on their phone)":""}`:`🤖 <b>${esc(who)}</b> is thinking...`}</div>`;
    return`<div class="prompt">🎖️ <b>${esc(who)}</b>: ${sel?(S.helper?"tap a highlighted button in a theater":"pick a theater"):"pick a card from your hand"}</div>`}
  let x=`<div class="prompt">⚡ <b>${esc(who)}</b>: ${kindTxt[D.kind]||D.kind}</div>`;
  if(canAct&&D.kind==="reinf"&&G.deck.length)x+=`<div style="max-width:160px;margin:6px auto">${cardH(G.deck[0])}</div>`;
@@ -451,9 +455,9 @@ function promptH(D,canAct){if(!D)return"";const who=G.names[D.who];
 function advisor(D){if(!S.advisor||!D||D.kind!=="turn"||S.beginner)return"";const p=D.who,c=withdrawVP(p),held=T3.filter(t=>E.ctrl(G,t)===p).length;
  return`<div class="adv">🏳️ Withdraw now: ${esc(G.names[1-p])} scores <b>${c}</b>. Lose the battle: they score <b>6</b>. You hold ${held} of 3 theaters right now.</div>`}
 function vGame(){if(G.phase!=="play")return vEnd();const D=dec();
- const canAct=!!D&&((G.mode==="ai"&&D.who===0)||(G.mode==="pp"&&!covered&&viewer===D.who));
+ const canAct=!!D&&((G.mode==="ai"&&D.who===0)||(G.mode==="pp"&&!covered&&viewer===D.who)||(G.mode==="duo"&&ON&&D.who===SEAT));
  const CB=canAct&&coachOn(D.who)?coachPick(D):null;CMV=CB;
- let hand="";if(viewer!=null&&(G.mode==="ai"||!covered)){const h=G.hands[viewer];hand=`<div class="panel"><h3>${esc(G.names[viewer])}'s hand</h3><div class="hand">${h.map(id=>cardH(id,{cls:(sel===id?"sel ":"")+(CB&&CB.id===id&&sel!==id?"cglow":""),attr:canAct&&D.kind==="turn"?`data-act="pick" data-id="${id}" role="button"`:""})).join("")||`<p class="small">Empty</p>`}</div>
+ let hand="";if(viewer!=null&&viewer>=0&&(G.mode==="ai"||G.mode==="duo"||!covered)){const h=G.hands[viewer];hand=`<div class="panel"><h3>${esc(G.names[viewer])}'s hand</h3><div class="hand">${h.map(id=>cardH(id,{cls:(sel===id?"sel ":"")+(CB&&CB.id===id&&sel!==id?"cglow":""),attr:canAct&&D.kind==="turn"?`data-act="pick" data-id="${id}" role="button"`:""})).join("")||`<p class="small">Empty</p>`}</div>
    ${canAct&&D.kind==="turn"?`<button class="btn rd ${CB&&CB.k==="w"?"cglow":""}" data-act="opt" data-k="w">🏳️ Withdraw</button>`:""}</div>`}
  let tv="";if(G.mode==="tv"&&D&&!phoneOf(G.names[D.who]))tv=`<button class="btn" data-act="priv" data-i="${D.who}">🤫 ${esc(G.names[D.who])}: play this turn here</button>`;
  const tip=S.tips&&canAct&&D.kind==="turn"&&G.turnNo<=2?`<div class="tip">Playing face down hides a card (strength 2) in ANY theater. Face up must match the theater, but fires its ability.</div>`:"";
@@ -483,18 +487,18 @@ const phoneOf=name=>{try{const L=window.GNR&&window.GNR.lobby;if(!L||window.GNR.
 
 function render(){let h;if(screen==="rules")h=vRules();else if(screen==="game"&&G)h=vGame();else{screen="menu";h=vMenu()}
  const k=G&&screen==="game"?G.phase+G.battle+G.log.length:"";app.classList.toggle("seen",k===seenK);seenK=k;
- const y=window.scrollY;app.innerHTML=h;window.scrollTo(0,y);coverRoot.innerHTML=vCover();privRoot.innerHTML=vPriv();document.body.style.overflow=(coverRoot.innerHTML||privRoot.innerHTML)?"hidden":""}
+ const y=window.scrollY;app.innerHTML=h;window.scrollTo(0,y);coverRoot.innerHTML=vCover();privRoot.innerHTML=vPriv();if(window.GNLink)GNLink.redraw();document.body.style.overflow=(coverRoot.innerHTML||privRoot.innerHTML)?"hidden":""}
 const ACT={
  set(b){S[b.dataset.k]=b.dataset.v;save();render()},tog(b){S[b.dataset.k]=!S[b.dataset.k];save();if(b.dataset.k==="sound")unmute();render()},
- start(){ac();if(S.mode==="tv"&&window.GNR&&GNR.mode==="lobby"&&GNR.lobby&&GNR.lobby.size>=1){err="Start from the phone lobby (▶ Start game).";render();return}newMatch()},
- again(){ac();newMatch(G.names,G.mode)},
- resume(){const g=store.get("als_game",null);if(!g||!g.names)return render();G=g;screen="game";viewer=G.mode==="ai"?0:null;covered=G.mode==="pp";render();schedule()},
+ start(){ac();if(S.mode==="duo"){if(window.GNDuo)GNDuo.open();return}if(S.mode==="tv"&&window.GNR&&GNR.mode==="lobby"&&GNR.lobby&&GNR.lobby.size>=1){err="Start from the phone lobby (▶ Start game).";render();return}newMatch()},
+ again(){ac();if(ON){if(G.phase==="over")GNDuo.rematch();return}newMatch(G.names,G.mode)},
+ resume(){const g=store.get("als_game",null);if(!g||!g.names)return render();G=g;screen="game";viewer=G.mode==="ai"?0:G.mode==="duo"?SEAT:null;covered=G.mode==="pp";render();schedule()},
  rules(){screen="rules";render()},rules2(){screen="rules";render()},
- home(){screen=G&&G.phase!=="over"&&screen==="rules"?"game":"menu";if(screen==="menu"&&G&&G.phase==="over")G=null;render()},
- quit(){if(homeArmed>Date.now()){homeArmed=0;clearTimeout(aiT);G=null;P=null;store.del("als_game");screen="menu";render();return}homeArmed=Date.now()+2500;render();setTimeout(render,2600)},
+ home(){if(ON&&screen!=="rules"){GNDuo.leave();return}screen=G&&G.phase!=="over"&&screen==="rules"?"game":"menu";if(screen==="menu"&&G&&G.phase==="over")G=null;render()},
+ quit(){if(homeArmed>Date.now()&&ON){homeArmed=0;GNDuo.leave();return}if(homeArmed>Date.now()){homeArmed=0;clearTimeout(aiT);G=null;P=null;store.del("als_game");screen="menu";render();return}homeArmed=Date.now()+2500;render();setTimeout(render,2600)},
  fs(){fs()},snd(){S.sound=!S.sound;save();render()},
  pick(b){const id=b.dataset.id;sel=sel===id?null:id;SFX.tap();render()},
- opt(b){const D=dec();if(D)doAct(D.who,b.dataset.k)},
+ opt(b){const D=dec();if(!D)return;if(ON&&D.who!==SEAT){toast(`Waiting for ${G.names[D.who]}.`);return}doAct(D.who,b.dataset.k)},
  c1(){CS.c1=!CS.c1;render()},c2(){CS.c2=!CS.c2;render()},
  cshow(){if(CMV&&CMV.id){sel=CMV.id;render()}else toast("Tap the glowing option")},
  coff(){const D=dec();if(!D)return;const k=D.who;G.coach[k]=false;if(k===0)CS.c1=false;else CS.c2=false;E.log(G,`${G.names[k]} turned Coach off`);saveGame();toast(`Coach is off for ${G.names[k]} for the rest of the war`);render()},
@@ -521,7 +525,19 @@ function remoteAct(op,v,actor){if(!G)return false;const i=G.names.findIndex(n=>n
 function remoteStart(list){if(list.length===1){S.mode="ai";S.n1=list[0];save();return newMatch([list[0],S.level==="easy"?"Recruit AI":"General AI"],"ai")?null:"Couldn't start."}
  if(list.length!==2)return"Air, Land & Sea is for 2 players (or 1 vs the computer).";S.mode="tv";save();newMatch([list[0],list[1]],"tv");return null}
 
-window.__als={get G(){return G},get S(){return S},get screen(){return screen},E,C,ACT,newMatch,dec,doAct,aiPick,evalFor,remoteSnap,remoteAct,remoteStart,render,nextBattle,WD1,WD2,set fast(v){FAST=v}};
+/* ================= 📱 TWO PHONES (website only; remote/gn-duo.js) ================= */
+function duoFresh(players){const n=players.map(p=>p.name.slice(0,14));if(norm(n[0])===norm(n[1]))n[1]+=" 2";
+ const g={mode:"duo",level:S.level,names:n,uids:players.map(p=>p.uid),coach:[false,false],vp:[0,0],first:Math.random()<.5?0:1,order:shuffle(T3.slice()),battle:1,hist:[],log:[],stats:[0,1].map(()=>({up:0,down:0,flips:0,wd:0,won:0})),t0:Date.now()};
+ E.deal(g);E.log(g,`— Battle 1 — ${g.names[g.first]} is 1st player. Theaters: ${g.order.map(t=>TN[t]).join(" · ")}`);return g}
+function duoApply(st,seat,first){const old=ON&&G?G:null;G=st;SEAT=seat;ON=true;screen="game";viewer=seat>=0?seat:null;covered=false;P=null;clearTimeout(aiT);
+ if(first||!old||old.battle!==G.battle||old.t0!==G.t0){sel=null;if(!first)SFX.deal()}
+ const D=dec();if(!D||D.who!==SEAT)sel=null;
+ if(old&&old.log.length!==G.log.length&&old.t0===G.t0){if(G.phase==="play")fx();else if(old.phase==="play")onEnd();
+  if(D&&D.who===SEAT&&(!old.phase||E.decision(old)?.who!==SEAT)){try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}}
+ render()}
+function duoLeft(){ON=false;SEAT=-1;G=null;P=null;screen="menu";render()}
+if(window.GNDuo)DUO=GNDuo.setup({game:"airlandsea",title:"Air, Land & Sea",fresh:duoFresh,rematch:(st,players)=>duoFresh(players),apply:duoApply,left:duoLeft,presence:()=>{if(ON&&screen==="game")render()}});
+window.__als={get ON(){return ON},get SEAT(){return SEAT},get G(){return G},get S(){return S},get screen(){return screen},E,C,ACT,newMatch,dec,doAct,aiPick,evalFor,remoteSnap,remoteAct,remoteStart,render,nextBattle,WD1,WD2,set fast(v){FAST=v}};
 render();
 }
 </script>
