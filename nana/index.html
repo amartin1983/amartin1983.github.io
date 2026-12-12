@@ -99,7 +99,8 @@ body.tv .wrap{max-width:1300px}body.tv .gridtv{display:grid;grid-template-column
  <section id="menu">
   <a class="homepill" href="../">🏠 Game Night</a>
   <div class="title"><div class="crest" id="crest"></div><h1>NANA<small>七</small></h1><div class="sub">Find the trios · flip the 7s · 2–6 players</div></div>
-  <button class="btn" id="mLocal">▶ Play on this device</button>
+  <div id="gnLink"></div>
+   <button class="btn" id="mLocal">▶ Play on this device</button>
   <button class="btn tq" id="mOnline">🌐 Play online <span class="online" style="background:#f6eedc;color:#23305e">Online</span></button>
   <button class="btn sec" id="mTV">📺 Show on a TV</button>
   <button class="btn sec hidden" id="mResume">↩ Resume game on this device</button>
@@ -138,7 +139,7 @@ body.tv .wrap{max-width:1300px}body.tv .gridtv{display:grid;grid-template-column
   <a class="homepill" href="../">🏠 Game Night</a>
   <div class="title"><h1 style="font-size:30px" id="rmName">Game</h1><div class="sub"><span class="online">🌐 Online</span> <span id="rmInfo"></span></div></div>
   <div class="card" style="text-align:center"><div class="qr" id="rmQR"></div><div class="small muted" id="rmLink" style="word-break:break-all"></div>
-   <div class="row" style="justify-content:center"><button class="btn sm" id="rmShare">📲 Share link</button><button class="btn sm sec" id="rmCopy">Copy</button></div></div>
+   <div class="row" style="justify-content:center"><button class="btn sm" id="rmShare">📲 Share / AirDrop</button><button class="btn sm sec" id="rmCopy">Copy</button></div></div>
   <div class="card" id="rmJoin"><h3>Join this game</h3><input type="text" id="rmMyName" maxlength="16" placeholder="Your name" style="margin:6px 0"><button class="btn" id="rmJoinBtn">Join</button></div>
   <div class="card"><h3>Seats <span id="rmCount" class="muted"></span></h3><div id="rmSeats"></div>
    <div class="row" id="rmHostRow"><button class="btn sm sec" id="rmAddBot">+ Computer</button><button class="btn sm sec" id="rmDelBot">− Computer</button></div></div>
@@ -417,7 +418,7 @@ $("tMenu").onclick=()=>{const hostAuto=(MODE==="online"||MODE==="tv")&&NET.isHos
  if($("xShare"))$("xShare").onclick=()=>shareLink("Come play Nana!");
  $("xSet").onclick=extrasSheet;if($("xNew"))$("xNew").onclick=()=>{closeSheet();seats.forEach(s=>s.coach=false);drawSeats();show("setup")};
  $("xQuit").onclick=()=>{closeSheet();leaveGame()}};
-function leaveGame(){clearTimeout(botT);clearTimeout(timerT);if(NET.on)netStop();MODE=null;G=null;document.title="Nana";
+function leaveGame(){if(window.GNLink)GNLink.stop(NET.gid);clearTimeout(botT);clearTimeout(timerT);if(NET.on)netStop();MODE=null;G=null;document.title="Nana";
  if(LS.get("nana_local",null)&&LS.get("nana_local",{}).ph!=="over")$("mResume").classList.remove("hidden");show("menu")}
 /* ---------- view helpers ---------- */
 function humans(){return G.P.map((P,i)=>P.bot?-1:i).filter(i=>i>=0)}
@@ -585,6 +586,7 @@ $("gCreate").onclick=async()=>{const nm=myName();if(!nm&&!NET.tv){tip("Type your
  await ref("g/"+gid+"/cfg").set(cfg);
  if(!NET.tv)await ref("g/"+gid+"/seats/"+NET.uid).set({name:nm,t:Date.now()});
  await ref("lobby/"+gid).set({name:cfg.name,host:NET.uid,hostName:NET.tv?"📺 TV":nm,created:cfg.created,status:"open",max,mode,teams,n:NET.tv?0:1,who:NET.tv?{}:{[NET.uid]:1}});
+ if(window.GNLink&&!NET.tv)GNLink.created(gid,nm,max);
  goRoom(gid)};
 /* room + game sync */
 let offs=[];
@@ -592,7 +594,7 @@ async function goRoom(gid){if(lobOff){lobOff();lobOff=null}await fb();netStop();
  history.replaceState(null,"","?g="+gid+(NET.tv?"&tv=1":"")+(QS.get("fbmock")?"&fbmock="+encodeURIComponent(QS.get("fbmock")):"")+(FAST?"&fast=1":""));
  const on=(p,cb)=>{const r=ref("g/"+gid+"/"+p);r.on("value",cb);offs.push(()=>r.off("value",cb))};
  on("cfg",s=>{NET.cfg=s.val();if(!NET.cfg){tip("That game was deleted.");leaveGame();return}NET.isHost=NET.cfg.host===NET.uid;if(G)render();else drawRoom()});
- on("seats",s=>{NET.seats=s.val()||{};drawRoom()});
+ on("seats",s=>{NET.seats=s.val()||{};drawRoom();gnSeats()});
  on("here",s=>{NET.here=s.val()||{};if(G)render();else drawRoom()});
  on("st",s=>{const v=s.val();if(!v){if(G){G=null}show("room");drawRoom();return}onState(v)});
  if(!NET.tv){const hr=ref("g/"+gid+"/here/"+NET.uid);hr.set(Date.now());try{hr.onDisconnect().remove()}catch(e){}NET.hb=setInterval(()=>hr.set(Date.now()),25000)}
@@ -632,7 +634,7 @@ $("rmStart").onclick=async()=>{const c=NET.cfg,ss=seatList();let bots=c.botN||0;
 async function netRematch(){const g0=G;const players=g0.P.map(P=>({name:P.name,id:P.id,bot:P.bot,coach:P.coach}));const g=NA.newGame({players,opts:{spicy:g0.o.spicy,teams:g0.teams},seed:(Math.random()*2**31)|0});
  await ref("g/"+NET.gid+"/st").set({v:(NET.v||0)+1,ts:Date.now(),s:JSON.stringify(g)});await ref("lobby/"+NET.gid+"/status").set("playing")}
 let prevWho=-2,flashT=null;
-function onState(v){if(v.v<NET.v&&v.v!==1)return;const first=!G;NET.v=v.v;NET.ts=v.ts||Date.now();
+function onState(v){if(window.GNLink&&NET.isHost)GNLink.stop(NET.gid);if(v.v<NET.v&&v.v!==1)return;const first=!G;NET.v=v.v;NET.ts=v.ts||Date.now();
  try{G=JSON.parse(v.s)}catch(e){return}
  MODE=NET.tv?"tv":"online";NET.me=G.P.findIndex(P=>P.id===NET.uid);
  if($("game").classList.contains("hidden"))show("game");
@@ -659,8 +661,16 @@ function netSchedule(g,d){clearTimeout(netTimer);if(d.who<0)return;const P=g.P[d
  if(NET.cfg.timer>0){const ms=deadline()-Date.now();
   if(ms<=0){netTimer=setTimeout(()=>{if(NET.v!==v||!G)return;netMove(botMove(G),d.who)},d.who===NET.me?0:(vis?quick+800:10000));return}
   netTimer=setTimeout(()=>render(),Math.min(ms,1000))}}
+/* ---------- quick linking: same Wi-Fi + remembered partners (website only; remote/gn-link.js) ---------- */
+function gnSeats(){if(!window.GNLink||!NET.cfg)return;const ss=seatList();if(NET.seats[NET.uid])GNLink.remember(ss.filter(x=>x.uid!==NET.uid));if(NET.cfg.host===NET.uid&&ss.length+(NET.cfg.botN||0)>=NET.cfg.max)GNLink.stop(NET.gid)}
+async function joinGame(gid){await goRoom(gid);for(let i=0;i<40&&!NET.cfg;i++)await new Promise(r=>setTimeout(r,150));const n=LS.get("cit_name","");
+ if(!NET.cfg||NET.tv||G||NET.seats[NET.uid]||!n||seatList().length+(NET.cfg.botN||0)>=NET.cfg.max)return;$("rmMyName").value=n;$("rmJoinBtn").click()}
+async function quickPartner(){NET.tv=false;document.body.classList.remove("tv");await openLobby();if(!myName()){tip("Type your name, then tap Create");$("myName").focus();return}
+ const m=$("gMax");if([...m.options].some(o=>o.value==="2"))m.value="2";$("gBots").checked=false;$("gCreate").click()}
+if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)&&!QS.has("tv"))
+ loadS("../remote/gn-link.js").then(fb).then(()=>GNLink.init({game:"nana",title:"Nana",db:NET.db,uid:NET.uid,mount:$("gnLink"),join:joinGame,quick:quickPartner})).catch(()=>{});
 /* ---------- boot ---------- */
-if(QS.get("g")){NET.tv=QS.has("tv");if(NET.tv)document.body.classList.add("tv");goRoom(QS.get("g").toUpperCase()).catch(()=>{tip("Couldn't connect");show("menu")})}
+if(QS.get("g")){NET.tv=QS.has("tv");if(NET.tv)document.body.classList.add("tv");(QS.get("j")&&!NET.tv?joinGame:goRoom)(QS.get("g").toUpperCase()).catch(()=>{tip("Couldn't connect");show("menu")})}
 else if(QS.has("tv")){NET.tv=true;document.body.classList.add("tv");openLobby()}
 window.__nana={get G(){return G},NA,choose,get NET(){return NET},get MODE(){return MODE}};
 
