@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Two Rooms and a Boom</title>
+<meta name="theme-color" content="#141019">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+:root{--bg:#141019;--panel:#211a29;--line:rgba(255,255,255,.14);--ink:#f6f1ea;--mut:#b7adbf;--red:#e0342c;--red2:#ff6a5c;--blue:#2f6fe4;--blue2:#7fb0ff;--grey:#8c8a93;--gold:#ffc83d;--ok:#3fbf73;--display:"Impact","Haettenschweiler","Arial Narrow Bold",system-ui,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{min-height:100vh;background:radial-gradient(circle at 15% -10%,rgba(224,52,44,.28),transparent 45%),radial-gradient(circle at 85% -10%,rgba(47,111,228,.28),transparent 45%),var(--bg) fixed}
+#app{max-width:560px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 14px 90px}
+h1.logo{font:400 46px/0.95 var(--display);letter-spacing:1px;margin:10px 0 4px;text-align:center;text-transform:uppercase}
+h1.logo .r{color:var(--red2)}h1.logo .b{color:var(--blue2)}h1.logo .boom{display:block;font-size:30px;color:var(--gold)}
+.tag{text-align:center;color:var(--mut);margin:0 0 14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin:12px 0}
+.panel h3{margin:0 0 10px;font-size:17px}
+.seg{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:8px}
+.opt{border:2px solid var(--line);background:rgba(255,255,255,.04);color:inherit;border-radius:14px;padding:10px 6px;font:700 15px system-ui,sans-serif;cursor:pointer;text-align:center}
+.opt small{display:block;font-weight:400;color:var(--mut);font-size:12px;margin-top:3px}
+.opt.on{border-color:var(--gold);background:rgba(255,200,61,.12)}
+.btn{display:block;width:100%;margin:10px 0 0;padding:14px;border:0;border-radius:16px;font:800 18px system-ui,sans-serif;background:var(--gold);color:#241a00;cursor:pointer}
+.btn.s{background:rgba(255,255,255,.1);color:var(--ink);font-weight:700;font-size:16px}
+.btn.r{background:var(--red);color:#fff}.btn.b{background:var(--blue);color:#fff}.btn.ok{background:var(--ok);color:#03200f}
+.btn:disabled{opacity:.4}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+input[type=text],input[type=number]{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#120e17;color:inherit;font:inherit}
+.small{font-size:13px;color:var(--mut)}.hint{font-size:14px;color:var(--mut);margin:8px 0 0}
+.err{color:#ff8b80;font-weight:700;margin:8px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-size:14px;cursor:pointer;color:inherit}
+.chip.on{border-color:var(--gold);background:rgba(255,200,61,.14)}
+.chip .x{opacity:.6}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}.dot.r{background:var(--red)}.dot.b{background:var(--blue)}.dot.g{background:var(--grey)}
+.pl{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:12px;background:rgba(255,255,255,.05);margin:6px 0}
+.pl b{flex:1}.pl button{border:0;background:rgba(255,255,255,.1);color:inherit;border-radius:9px;padding:6px 10px;font:inherit;cursor:pointer}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:8px}.top .t{flex:1;font:400 22px var(--display);letter-spacing:.5px;text-transform:uppercase}
+.ib{border:1px solid var(--line);background:rgba(255,255,255,.06);color:inherit;border-radius:12px;padding:8px 11px;font-size:17px;cursor:pointer}
+.roomtag{display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:18px;padding:12px 16px;background:linear-gradient(135deg,#3a2b45,#271d30);border:1px solid var(--line)}
+.roomtag .rn{font:400 34px/1 var(--display);letter-spacing:1px}
+.clock{font:800 44px/1 ui-monospace,Menlo,monospace;text-align:right}.clock.low{color:var(--red2)}.clock small{display:block;font:600 12px system-ui;color:var(--mut);text-align:right;margin-top:4px}
+.card{position:relative;border-radius:20px;min-height:250px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.4);user-select:none;-webkit-user-select:none}
+.card.r{background:linear-gradient(160deg,#ff5248,#a8170f)}.card.b{background:linear-gradient(160deg,#4f8cff,#1840a3)}.card.g{background:linear-gradient(160deg,#a9a7b0,#55535c)}
+.card .team{font:800 13px system-ui;letter-spacing:2px;text-transform:uppercase;opacity:.9}
+.card .nm{font:400 42px/1 var(--display);letter-spacing:1px;text-transform:uppercase;margin:8px 0}
+.card .d{font-size:16px;line-height:1.35}
+.card .ic{position:absolute;right:-10px;bottom:-24px;font-size:130px;opacity:.18}
+.card.down{background:repeating-linear-gradient(45deg,#2a2232 0 14px,#31283b 14px 28px);border:2px dashed rgba(255,255,255,.25);align-items:center;justify-content:center;text-align:center;color:var(--mut);cursor:pointer}
+.card.down .nm{font-size:26px;color:var(--ink)}
+.cond{margin-top:10px;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.25);font-size:14px}
+#full{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.85)}
+#full .in{width:min(440px,100%)}
+#full .colorbig{border-radius:24px;height:min(70vh,520px);display:flex;flex-direction:column;align-items:center;justify-content:center;font:400 54px/1 var(--display);letter-spacing:2px;text-transform:uppercase;color:#fff}
+#full .colorbig.r{background:var(--red)}#full .colorbig.b{background:var(--blue)}#full .colorbig.g{background:var(--grey)}
+.banner{border-radius:16px;padding:14px;text-align:center;font-weight:800;font-size:18px;margin:10px 0}
+.banner.go{background:rgba(255,200,61,.16);border:2px solid var(--gold)}
+.banner.hostage{background:rgba(224,52,44,.2);border:2px solid var(--red2);font-size:22px}
+.banner small{display:block;font-weight:400;font-size:14px;color:var(--mut);margin-top:4px}
+.rooms{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rooms .rm{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:10px}
+.rooms .rm h4{margin:0 0 6px;font:400 20px var(--display);letter-spacing:.5px}
+.who{display:flex;align-items:center;gap:6px;padding:5px 0;font-size:15px;border-bottom:1px solid rgba(255,255,255,.06)}
+.who:last-child{border:0}.who .w{margin-left:auto;font-weight:800}.who.win .w{color:var(--ok)}.who.lose .w{color:#ff8b80}
+.big{font:400 40px/1 var(--display);text-align:center;letter-spacing:1px;text-transform:uppercase;margin:10px 0}
+.big.r{color:var(--red2)}.big.b{color:var(--blue2)}
+.tvwrap{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+.tvwrap .rn{font:400 min(14vw,120px)/1 var(--display);letter-spacing:3px}
+.tvwrap .ck{font:800 min(28vw,280px)/1 ui-monospace,Menlo,monospace;margin:10px 0}
+.tvwrap .ck.low{color:var(--red2)}
+.tvwrap .sub{font-size:min(4.5vw,34px);color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000;color:#fff;padding:10px 16px;border-radius:12px;z-index:60;font-size:15px;max-width:90vw}
+.qr{display:flex;justify-content:center;margin:8px 0}.qr svg{width:170px;height:170px;background:#fff;border-radius:10px;padding:6px}
+.code{font:800 34px/1 ui-monospace,Menlo,monospace;letter-spacing:6px;text-align:center;margin:6px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tog{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06)}.tog:last-child{border:0}.tog span{flex:1}
+.sw{width:46px;height:28px;border-radius:999px;background:rgba(255,255,255,.18);position:relative;border:0;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{background:var(--ok)}.sw.on::after{left:21px}
+.boom{position:fixed;inset:0;z-index:70;pointer-events:none;background:radial-gradient(circle,#fff6c9 0,#ffb21e 25%,#e0342c 55%,transparent 75%);animation:boom 1.4s ease-out forwards}
+@keyframes boom{0%{opacity:0;transform:scale(.2)}15%{opacity:1}100%{opacity:0;transform:scale(2.2)}}
+footer{text-align:center;margin:24px 0 0}footer a{color:var(--mut)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="fullRoot"></div>
+<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-link.js"><\/script>')</script>
+<script>
+{
+"use strict";
+/* ===================== CARDS (our own wording of the official Two Rooms and a Boom rules) ===================== */
+const CARDS={
+ pres:{n:"President",t:"b",ic:"🎩",d:"You're the Blue Team's VIP. Blue wins if you end the game away from the Bomber."},
+ bomb:{n:"Bomber",t:"r",ic:"💣",d:"You're the Red Team's VIP. Red wins if you end the game in the same room as the President."},
+ blue:{n:"Blue Team",t:"b",ic:"🔵",d:"Find the President and keep them away from the Bomber."},
+ red:{n:"Red Team",t:"r",ic:"🔴",d:"Find the Bomber and get them into the President's room."},
+ gamb:{n:"Gambler",t:"g",ic:"🎲",d:"At the end, before anyone reveals, you predict which team won (Red, Blue or neither). You win only if you're right."},
+ doc:{n:"Doctor",t:"b",ic:"🩺",d:"The President must card share with you before the game ends. If they don't, the President dies (Red wins)."},
+ eng:{n:"Engineer",t:"r",ic:"🔧",d:"The Bomber must card share with you before the game ends. If they don't, the bomb never goes off (Red can't win by the bomb)."},
+ nurse:{n:"Nurse",t:"b",ic:"💉",d:"Backup Doctor: if the Doctor card is buried, you become the Doctor."},
+ tink:{n:"Tinkerer",t:"r",ic:"🛠️",d:"Backup Engineer: if the Engineer card is buried, you become the Engineer."},
+ dau:{n:"President's Daughter",t:"b",ic:"👧",d:"Backup President: if the President card is buried, you become the President."},
+ mart:{n:"Martyr",t:"r",ic:"🧨",d:"Backup Bomber: if the Bomber card is buried, you become the Bomber."},
+ spyB:{n:"Spy",t:"b",show:"r",ic:"🕵️",d:"You're on the BLUE team, but your card is red. A color share shows red. Play along, or not."},
+ spyR:{n:"Spy",t:"r",show:"b",ic:"🕵️",d:"You're on the RED team, but your card is blue. A color share shows blue. Play along, or not."},
+ coyB:{n:"Coy Boy",t:"b",ic:"😳",c:"coy",d:"You may ONLY color share. No card shares, and no showing your card or color to a group."},
+ coyR:{n:"Coy Boy",t:"r",ic:"😳",c:"coy",d:"You may ONLY color share. No card shares, and no showing your card or color to a group."},
+ shyB:{n:"Shy Guy",t:"b",ic:"🙈",c:"shy",d:"You can't show any part of your card to anyone, ever."},
+ shyR:{n:"Shy Guy",t:"r",ic:"🙈",c:"shy",d:"You can't show any part of your card to anyone, ever."},
+ negB:{n:"Negotiator",t:"b",ic:"🤝",c:"savvy",d:"You may ONLY card share. No color shares."},
+ negR:{n:"Negotiator",t:"r",ic:"🤝",c:"savvy",d:"You may ONLY card share. No color shares."},
+ parB:{n:"Paranoid",t:"b",ic:"😰",c:"para",d:"You may ONLY card share, and only once all game."},
+ parR:{n:"Paranoid",t:"r",ic:"😰",c:"para",d:"You may ONLY card share, and only once all game."},
+ agB:{n:"Agent",t:"b",ic:"🕶️",d:"Once per game, you can force another player to privately card share with you."},
+ agR:{n:"Agent",t:"r",ic:"🕶️",d:"Once per game, you can force another player to privately card share with you."},
+ angB:{n:"Angel",t:"b",ic:"😇",d:"Honest: you must always tell the truth."},
+ angR:{n:"Angel",t:"r",ic:"😇",d:"Honest: you must always tell the truth."},
+ demB:{n:"Demon",t:"b",ic:"😈",d:"Liar: you must always lie."},
+ demR:{n:"Demon",t:"r",ic:"😈",d:"Liar: you must always lie."},
+ clB:{n:"Clown",t:"b",ic:"🤡",d:"You must smile the whole game."},
+ clR:{n:"Clown",t:"r",ic:"🤡",d:"You must smile the whole game."},
+ miB:{n:"Mime",t:"b",ic:"🤐",d:"You can't speak. Gestures and pointing are fine."},
+ miR:{n:"Mime",t:"r",ic:"🤐",d:"You can't speak. Gestures and pointing are fine."},
+ intern:{n:"Intern",t:"g",ic:"☕",d:"You win if you end the game in the President's room."},
+ rival:{n:"Rival",t:"g",ic:"😤",d:"You win if you end the game NOT in the President's room."},
+ surv:{n:"Survivor",t:"g",ic:"🏃",d:"You win if you end the game NOT in the Bomber's room."},
+ vict:{n:"Victim",t:"g",ic:"😵",d:"You win if you end the game in the Bomber's room."},
+ romeo:{n:"Romeo",t:"g",ic:"🌹",d:"You win if you end the game in the same room as Juliet AND the Bomber."},
+ juliet:{n:"Juliet",t:"g",ic:"💌",d:"You win if you end the game in the same room as Romeo AND the Bomber."},
+ hotp:{n:"Hot Potato",t:"g",ic:"🥔",c:"hot",d:"Anyone who card shares or color shares with you must trade cards with you (use the 🔁 button). Whoever holds the Hot Potato at the end loses."},
+ mi6:{n:"MI6",t:"g",ic:"🎯",d:"You win if you card share with both the President and the Bomber before the game ends."}
+};
+const TEAMN={r:"Red Team",b:"Blue Team",g:"Grey"};
+/* character packs: each adds the listed cards */
+const PACKS=[
+ {k:"docEng",n:"Doctor & Engineer",ids:["doc","eng"],hint:"President must card share with the Doctor; Bomber with the Engineer."},
+ {k:"spies",n:"Spies",ids:["spyB","spyR"]},
+ {k:"coy",n:"Coy Boys",ids:["coyB","coyR"]},
+ {k:"shy",n:"Shy Guys",ids:["shyB","shyR"]},
+ {k:"neg",n:"Negotiators",ids:["negB","negR"]},
+ {k:"para",n:"Paranoids",ids:["parB","parR"]},
+ {k:"agent",n:"Agents",ids:["agB","agR"]},
+ {k:"angel",n:"Angels",ids:["angB","angR"]},
+ {k:"demon",n:"Demons",ids:["demB","demR"]},
+ {k:"clown",n:"Clowns",ids:["clB","clR"]},
+ {k:"mime",n:"Mimes",ids:["miB","miR"]},
+ {k:"intRiv",n:"Intern & Rival",ids:["intern","rival"],grey:1},
+ {k:"survVic",n:"Survivor & Victim",ids:["surv","vict"],grey:1},
+ {k:"romjul",n:"Romeo & Juliet",ids:["romeo","juliet"],grey:1},
+ {k:"hotp",n:"Hot Potato",ids:["hotp"],grey:1,hint:"Card trading: don't mix with Doctor & Engineer."},
+ {k:"mi6",n:"MI6",ids:["mi6"],grey:1}
+];
+const PRESETS={basic:[],intro:["docEng","spies"],party:["docEng","spies","coy","shy","clown","mime"],chaos:["docEng","spies","coy","shy","neg","agent","angel","demon","intRiv","survVic"]};
+
+/* ===================== ENGINE ===================== */
+function hostTable(n){return n>=22?[3,2,1]:n>=11?[2,1,1]:[1,1,1]}
+function defaultRounds(n,adv){const h=hostTable(n);if(adv&&n>10)return[{m:5,h:h[0]},{m:4,h:h[0]},{m:3,h:h[0]},{m:2,h:h[1]},{m:1,h:h[2]}];return[{m:3,h:h[0]},{m:2,h:h[1]},{m:1,h:h[2]}]}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+/* build the deck for n players. returns {deck,buried,err} ; deck has n (+1 if bury) cards */
+function buildDeck(n,packs,bury){const ids=["pres","bomb"];let err="";
+ packs.forEach(k=>{const p=PACKS.find(x=>x.k===k);if(p)p.ids.forEach(i=>ids.push(i))});
+ if(bury){ids.push("dau","mart");if(ids.includes("doc"))ids.push("nurse","tink")}
+ const total=n+(bury?1:0);
+ let rest=total-ids.length;if(rest<0)return{err:`Too many characters for ${n} players. Turn some off.`};
+ if(rest%2===1){ids.push("gamb");rest--}
+ for(let i=0;i<rest/2;i++)ids.push("blue","red");
+ return{deck:shuffle(ids),err}}
+function deal(players,packs,bury){const n=players.length;const b=buildDeck(n,packs,bury);if(b.err)return{err:b.err};
+ let deck=b.deck.slice(),buried=null;
+ if(bury){/* linked cards can't be buried: bury a random plain Red/Blue/Gambler-type card */const ok=deck.map((c,i)=>["blue","red","gamb"].includes(c)?i:-1).filter(i=>i>=0);
+  const pick=ok.length?ok[Math.floor(Math.random()*ok.length)]:deck.length-1;buried=deck.splice(pick,1)[0]}
+ const order=shuffle(players.slice()),half=Math.ceil(n/2),as={};
+ order.forEach((p,i)=>{as[p.id]={c:deck[i],room:i<half?0:1,start:i<half?0:1}});
+ /* rooms: shuffle again so cards and rooms are independent */
+ const r=shuffle(players.map(p=>p.id));r.forEach((id,i)=>{as[id].room=i<half?0:1;as[id].start=as[id].room});
+ return{as,buried}}
+function roleHolder(as,id){return Object.keys(as).find(k=>as[k].c===id)}
+/* effective VIPs (backups take over if a primary is buried) */
+function vip(s){const as=s.as;let P=roleHolder(as,"pres"),B=roleHolder(as,"bomb"),D=roleHolder(as,"doc"),E=roleHolder(as,"eng");
+ if(!P)P=roleHolder(as,"dau");if(!B)B=roleHolder(as,"mart");if(!D&&s.packs.includes("docEng"))D=roleHolder(as,"nurse");if(!E&&s.packs.includes("docEng"))E=roleHolder(as,"tink");return{P,B,D,E}}
+/* end-of-game questions that only the players can answer */
+function questions(s){const v=vip(s),q=[];
+ if(v.D&&v.P)q.push({k:"docShare",who:v.P,q:`Did you card share with the ${CARDS[s.as[v.D].c].n}?`});
+ if(v.E&&v.B)q.push({k:"engShare",who:v.B,q:`Did you card share with the ${CARDS[s.as[v.E].c].n}?`});
+ const m=roleHolder(s.as,"mi6");if(m)q.push({k:"mi6",who:m,q:"Did you card share with BOTH the President and the Bomber?"});
+ return q}
+function result(s){const v=vip(s),as=s.as,ans=s.ans||{},room=id=>id&&as[id]?as[id].room:-1;
+ const presDead=!!v.P&&((v.D&&ans.docShare===false)||(v.B&&room(v.B)===room(v.P)&&(!v.E||ans.engShare!==false)));
+ const boom=!!v.B&&(!v.E||ans.engShare!==false);
+ const winner=presDead?"r":"b";
+ const why=!v.P?"No President this game.":(v.D&&ans.docShare===false)?`The President never card shared with the ${CARDS[as[v.D].c].n}, so the President didn't make it.`:presDead?"The Bomber ended in the President's room. BOOM!":(v.B&&room(v.B)===room(v.P)&&!boom)?`The Bomber was in the President's room, but never card shared with the ${CARDS[as[v.E].c].n}, so the bomb fizzled.`:"The President ended away from the Bomber.";
+ const per={};
+ Object.keys(as).forEach(id=>{const c=as[id].c,cd=CARDS[c];let w=false;
+  if(cd.t==="r"||cd.t==="b")w=cd.t===winner;
+  else if(c==="gamb")w=s.gamble===winner;
+  else if(c==="intern")w=room(id)===room(v.P);else if(c==="rival")w=room(id)!==room(v.P);
+  else if(c==="surv")w=room(id)!==room(v.B);else if(c==="vict")w=room(id)===room(v.B);
+  else if(c==="romeo"||c==="juliet"){const o=roleHolder(as,c==="romeo"?"juliet":"romeo");w=!!o&&room(o)===room(id)&&room(v.B)===room(id)}
+  else if(c==="hotp")w=false;else if(c==="mi6")w=ans.mi6===true;
+  per[id]=w});
+ return{winner,why,presDead,boom,per,P:v.P,B:v.B}}
+
+/* ===================== STATE + STORAGE ===================== */
+const QS=new URLSearchParams(location.search);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({mode:"phones",names:["","","","","",""],packs:["docEng","spies"],bury:false,adv:false,voice:true,sound:true,name:""},ls.get("tr-set",{}));
+const saveSet=()=>ls.set("tr-set",S);
+let screen="menu",L=null/* local (pass-one-phone) game */,ON=null/* online state */,toastT=0,full=null,err="",peekOK=false;
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s);
+function toast(m){clearTimeout(toastT);let t=$(".toast");if(!t){t=document.createElement("div");t.className="toast";document.body.appendChild(t)}t.textContent=m;toastT=setTimeout(()=>t.remove(),2600)}
+
+/* ===================== SOUND + VOICE ===================== */
+let AC=null;function tone(f,d,ty,v,w){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const t=AC.currentTime+(w||0),o=AC.createOscillator(),g=AC.createGain();o.type=ty||"sine";o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.1,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+const SFX={tap(){tone(700,.04,"triangle",.05)},tick(){tone(1200,.05,"square",.05)},alarm(){[0,.25,.5].forEach(w=>tone(880,.18,"square",.09,w))},go(){tone(523,.12,"sine",.1);tone(784,.2,"sine",.1,.12)},
+ boom(){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const n=AC.sampleRate*1.6,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.5);const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();f.type="lowpass";f.frequency.value=600;g.gain.value=.9;s.buffer=b;s.connect(f).connect(g).connect(AC.destination);s.start()}catch(e){}}};
+function say(t){if(!S.voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=1;speechSynthesis.speak(u)}catch(e){}}
+function unlock(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}}
+
+/* ===================== ONLINE (Firebase, website only) ===================== */
+const CFG={apiKey:"AIzaSyDnpQSau4WYf-v8MO2MwZxY0MtEkaqe0-s",authDomain:"nb-game-night.firebaseapp.com",databaseURL:"https://nb-game-night-default-rtdb.firebaseio.com",projectId:"nb-game-night",storageBucket:"nb-game-night.firebasestorage.app",messagingSenderId:"945812072823",appId:"1:945812072823:web:cbd8adb267291cbc9a9972"};
+const SITE=/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
+const loadS=src=>new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error("load"));document.head.appendChild(s)});
+const NET={db:null,uid:null,gid:null,offs:[],players:{},cfg:null,v:0,skew:0,tv:null};let fbP=null;
+function fb(){if(!fbP)fbP=(async()=>{const mock=QS.get("fbmock");if(mock)await loadS(mock);else for(const x of["app","auth","database"])await loadS(`https://www.gstatic.com/firebasejs/10.12.2/firebase-${x}-compat.js`);
+ const fz=window.firebase;if(!fz.apps.length)fz.initializeApp(CFG);const a=fz.auth();if(!a.currentUser)await a.signInAnonymously();NET.uid=a.currentUser.uid;NET.db=fz.database();
+ try{NET.db.ref(".info/serverTimeOffset").on("value",s=>{NET.skew=s.val()||0})}catch(e){}return NET.db})().catch(e=>{fbP=null;throw e});return fbP}
+const R=p=>NET.db.ref("online/tworooms/"+NET.gid+(p?"/"+p:""));
+const now=()=>Date.now()+NET.skew;
+const gidNew=()=>{const a="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<5;i++)s+=a[Math.floor(Math.random()*a.length)];return s};
+const joinURL=gid=>location.origin+location.pathname+"?g="+gid+["fbmock","spot"].filter(k=>QS.get(k)).map(k=>"&"+k+"="+encodeURIComponent(QS.get(k))).join("");
+function stopNet(){NET.offs.forEach(f=>f());NET.offs=[];if(NET.gid&&NET.uid){try{R("here/"+NET.uid).remove()}catch(e){}}}
+async function listen(gid){stopNet();NET.gid=gid;NET.players={};NET.cfg=null;ON=null;NET.v=0;
+ const on=(p,cb)=>{const r=R(p);r.on("value",cb);NET.offs.push(()=>r.off("value",cb))};
+ await new Promise(res=>{let got=0;on("cfg",s=>{NET.cfg=s.val();if(!got){got=1;res()}})});
+ on("players",s=>{NET.players=s.val()||{};if(window.GNLink&&NET.players[NET.uid])GNLink.remember(Object.keys(NET.players).filter(u=>u!==NET.uid&&!NET.players[u].tv).map(u=>({uid:u,name:NET.players[u].name})));render()});
+ on("st",s=>{const v=s.val();if(!v)return;if(v.v<NET.v)return;NET.v=v.v;const prev=ON;try{ON=JSON.parse(v.s)}catch(e){return}onState(prev);render()});
+ const hr=R("here/"+NET.uid);hr.set(Date.now());try{hr.onDisconnect().remove()}catch(e){}
+ try{history.replaceState(null,"",joinURL(gid).replace(location.origin,""))}catch(e){}}
+/* every change to the shared game goes through one transaction on the newest state */
+function act(fn){if(!NET.gid)return Promise.resolve(false);return R("st").transaction(cur=>{let s=null;try{s=cur?JSON.parse(cur.s):null}catch(e){}const r=fn(s);if(!r)return;return{v:(cur?cur.v:0)+1,s:JSON.stringify(r)}}).then(x=>!!(x&&x.committed)).catch(()=>false)}
+const isHost=()=>!!NET.cfg&&NET.cfg.host===NET.uid;
+const seated=()=>Object.keys(NET.players).filter(u=>!NET.players[u].tv).map(u=>({id:u,name:NET.players[u].name,t:NET.players[u].t})).sort((a,b)=>a.t-b.t);
+async function createRoom(){const n=(S.name||"").trim();if(!n){err="Type your name first.";render();return}await fb();const gid=gidNew();NET.gid=gid;
+ await R("cfg").set({host:NET.uid,hostName:n,created:Date.now()});await listen(gid);await R("players/"+NET.uid).set({name:n,t:Date.now()});
+ await act(()=>({phase:"lobby",packs:S.packs.slice(),bury:!!S.bury,adv:!!S.adv}));screen="online";render();if(window.GNLink)GNLink.created(gid,n,30)}
+async function joinRoom(gid,asTV){try{await fb()}catch(e){err="Couldn't connect. Check your internet.";render();return}
+ await listen(gid);if(!NET.cfg){err="No game with code "+gid+".";stopNet();NET.gid=null;screen="menu";render();return}
+ if(asTV!=null){NET.tv=asTV;await R("players/"+NET.uid).set({name:"Room "+(asTV+1)+" screen",tv:1,room:asTV,t:Date.now()});screen="tv";render();return}
+ screen="online";const n=(S.name||"").trim();if(!NET.players[NET.uid]&&n&&(!ON||ON.phase==="lobby"))await R("players/"+NET.uid).set({name:n,t:Date.now()});render()}
+function leaveRoom(){const gid=NET.gid;if(gid&&NET.uid&&(!ON||ON.phase==="lobby")){try{R("players/"+NET.uid).remove();if(isHost())R().remove()}catch(e){}}stopNet();NET.gid=null;ON=null;NET.tv=null;screen="menu";try{history.replaceState(null,"",location.pathname+["fbmock","spot"].filter(k=>QS.get(k)).map((k,i)=>(i?"&":"?")+k+"="+encodeURIComponent(QS.get(k))).join(""))}catch(e){}render()}
+
+/* ===================== SHARED GAME FLOW (online state or local state, same shape) =====================
+   s = {phase:"lobby"|"play"|"gamble"|"ask"|"reveal", players:[{id,name}], as:{id:{c,room,start}}, buried, packs, bury, rounds:[{m,h}], ri,
+        endsAt (ms) | null (waiting to start the round), leaders:{0:id,1:id}, picks:{0:[ids],1:[ids]}, moved:[ids of last exchange], gamble, ans, t0} */
+function startGame(s,players){const d=deal(players,s.packs,s.bury);if(d.err)return d.err;
+ Object.assign(s,{phase:"play",players:players.map(p=>({id:p.id,name:p.name})),as:d.as,buried:d.buried,rounds:defaultRounds(players.length,s.adv),ri:0,endsAt:null,leaders:{},picks:{},moved:[],gamble:null,ans:{},t0:Date.now(),swaps:0});return null}
+const timeLeft=(s,t)=>s.endsAt==null?null:Math.max(0,s.endsAt-t);
+const roundOver=(s,t)=>s.phase==="play"&&s.endsAt!=null&&s.endsAt<=t;
+const inRoom=(s,r)=>s.players.filter(p=>s.as[p.id].room===r);
+const nm=(s,id)=>{const p=s.players.find(x=>x.id===id);return p?p.name:"?"};
+function needH(s,r){const rd=s.rounds[s.ri];if(!rd)return 0;const cand=inRoom(s,r).filter(p=>p.id!==s.leaders[r]).length;return Math.min(rd.h,cand)}
+function canExchange(s,t){return roundOver(s,t)&&[0,1].every(r=>(s.picks[r]||[]).length===needH(s,r)&&s.leaders[r]!=null)}
+function doExchange(s){const moved=[];[0,1].forEach(r=>(s.picks[r]||[]).forEach(id=>{s.as[id].room=1-r;moved.push(id)}));s.moved=moved;s.picks={};s.endsAt=null;
+ if(s.ri>=s.rounds.length-1){s.phase=roleHolder(s.as,"gamb")?"gamble":questions(s).length?"ask":"reveal"}else s.ri++;return s}
+function afterGamble(s){s.phase=questions(s).length?"ask":"reveal";return s}
+
+/* ===================== VIEWS ===================== */
+function cardH(c,o){o=o||{};const cd=CARDS[c],col=cd.show||cd.t;return`<div class="card ${col}"><div><div class="team">${cd.t==="g"?"Grey · own goal":TEAMN[cd.t]+(cd.show?" (card looks "+(cd.show==="r"?"red":"blue")+")":"")}</div><div class="nm">${esc(cd.n)}</div><div class="d">${esc(cd.d)}</div></div><div class="ic">${cd.ic}</div></div>`}
+function menuV(){const site=SITE;return`${/github\.io$/.test(location.hostname)?`<a href="../" style="display:inline-flex;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.2);color:inherit;font:800 14px system-ui;text-decoration:none">🏠 Game Night</a>`:""}
+ <h1 class="logo"><span class="r">Two Rooms</span> <span class="b">and a</span><span class="boom">💥 BOOM 💥</span></h1><p class="tag">Red Team vs Blue Team · 6–30 players · two rooms</p>
+ <div data-gnlink></div>
+ <div class="panel"><h3>How are you playing?</h3><div class="seg" style="--n:3">
+  <button class="opt ${S.mode==="phones"?"on":""}" data-act="mode" data-v="phones">📱 Everyone's phone<small>Your card on your phone</small></button>
+  <button class="opt ${S.mode==="pass"?"on":""}" data-act="mode" data-v="pass">🤝 One phone<small>Pass it to deal</small></button>
+  <button class="opt ${S.mode==="timer"?"on":""}" data-act="mode" data-v="timer">⏱️ Room screen<small>TV or tablet timer</small></button></div>
+  <p class="hint">${S.mode==="phones"?(site?"The host creates a game. Everyone else taps Join (same Wi-Fi), scans the QR code, or types the code. Each phone holds one secret card with Color share / Card share buttons, the round timer, and hostage picks.":"Everyone's phone works on the Game Night website (amartin1983.github.io/tworooms). Here, use One phone."):S.mode==="pass"?"Type everyone's name, then pass the phone around: each player peeks at their card once. This phone runs the timer and the hostage exchanges. Players remember their card (or keep a slip of paper) for sharing.":(site?"Put a TV or tablet in each room. It joins a game by its code and shows that room's big countdown, the round, and how many hostages to send.":"Room screens work on the Game Night website.")}</p></div>
+ ${S.mode==="phones"&&site?`<div class="panel"><h3>Your name</h3><input type="text" id="myName" maxlength="16" value="${esc(S.name)}" placeholder="Your name">
+  <button class="btn" data-act="create">💣 Create a game</button>
+  <div class="row" style="margin-top:12px"><input type="text" id="code" maxlength="5" placeholder="CODE" style="text-transform:uppercase;letter-spacing:3px"><button class="btn s" style="margin:0" data-act="join">Join</button></div></div>`:""}
+ ${S.mode==="timer"&&site?`<div class="panel"><h3>Join as a room screen</h3><input type="text" id="code" maxlength="5" placeholder="GAME CODE" style="text-transform:uppercase;letter-spacing:3px"><div class="grid2" style="margin-top:10px"><button class="btn r" data-act="tv" data-v="0">Room 1</button><button class="btn b" data-act="tv" data-v="1">Room 2</button></div></div>`:""}
+ ${S.mode==="pass"?passSetupV():""}
+ ${err?`<p class="err">${esc(err)}</p>`:""}
+ <div class="panel"><h3>⚙️ This device</h3>
+  <div class="tog"><span>🗣️ Narrator voice<br><small class="small">Announces rounds, time warnings and the final boom</small></span><button class="sw ${S.voice?"on":""}" data-act="voice"></button></div>
+  <div class="tog"><span>🔊 Sound effects</span><button class="sw ${S.sound?"on":""}" data-act="sound"></button></div></div>
+ <button class="btn s" data-act="rules">📜 How to play</button>${histV()}
+ <footer><a href="../">‹ Back to Game Night</a></footer>`}
+function packsV(sel,bury,adv,n){const b=n?buildDeck(n,sel,bury):null;
+ return`<div class="panel"><h3>🃏 Characters</h3><div class="chips" style="margin-bottom:8px">${Object.keys(PRESETS).map(k=>`<button class="chip" data-act="preset" data-v="${k}">${{basic:"Basic",intro:"Intro",party:"Party",chaos:"Chaos"}[k]}</button>`).join("")}</div>
+ <p class="small" style="margin:0 0 6px">Always in: 🎩 President and 💣 Bomber. The rest of the deck is filled with plain Red and Blue Team cards (plus the 🎲 Gambler if the count is odd).</p>
+ <div class="chips">${PACKS.map(p=>`<button class="chip ${sel.includes(p.k)?"on":""}" data-act="pack" data-v="${p.k}"><span class="dot ${p.grey?"g":"r"}"></span>${p.grey?"":`<span class="dot b" style="margin-left:-4px"></span>`}${esc(p.n)}</button>`).join("")}</div>
+ ${PACKS.filter(p=>sel.includes(p.k)&&p.hint).map(p=>`<p class="hint">• ${esc(p.n)}: ${esc(p.hint)}</p>`).join("")}
+ <div class="tog" style="margin-top:8px"><span>⚰️ Bury a card<br><small class="small">One card is dealt to nobody. Adds the President's Daughter and Martyr as backups (and Nurse/Tinkerer with Doctor & Engineer).</small></span><button class="sw ${bury?"on":""}" data-act="bury"></button></div>
+ <div class="tog"><span>⏳ Advanced rounds (11+ players)<br><small class="small">5 rounds: 5, 4, 3, 2, 1 minutes instead of 3, 2, 1</small></span><button class="sw ${adv?"on":""}" data-act="adv"></button></div>
+ ${b?(b.err?`<p class="err">${esc(b.err)}</p>`:`<p class="hint">Deck for ${n} players: ${deckSummary(b.deck)}</p>`):""}</div>`}
+function deckSummary(d){const c={};d.forEach(x=>c[x]=(c[x]||0)+1);return Object.keys(c).map(k=>`${CARDS[k].ic} ${esc(CARDS[k].n)}${CARDS[k].t!=="g"&&!["pres","bomb","blue","red"].includes(k)?` (${CARDS[k].t==="r"?"red":"blue"})`:""}${c[k]>1?" ×"+c[k]:""}`).join(", ")}
+function passSetupV(){const names=S.names.filter(x=>x.trim());return`<div class="panel"><h3>👥 Players (${names.length})</h3>
+ ${S.names.map((x,i)=>`<div class="row" style="margin:6px 0"><input type="text" data-name="${i}" maxlength="14" value="${esc(x)}" placeholder="Player ${i+1}">${S.names.length>6?`<button class="ib" style="flex:none" data-act="delname" data-v="${i}">✕</button>`:""}</div>`).join("")}
+ <button class="btn s" data-act="addname">➕ Add player</button></div>${packsV(S.packs,S.bury,S.adv,names.length>=6?names.length:0)}
+ <button class="btn" data-act="passStart" ${names.length<6?"disabled":""}>💣 Deal the cards</button>${names.length<6?`<p class="hint">You need at least 6 players.</p>`:""}`}
+
+/* ----- online lobby ----- */
+function lobbyV(){const ps=seated(),host=isHost(),u=joinURL(NET.gid),s=ON||{packs:[],bury:false,adv:false};
+ return`<div class="top"><button class="ib" data-act="leave">✕</button><span class="t">Game ${esc(NET.gid)}</span><button class="ib" data-act="rules">📜</button></div>
+ <div class="panel" style="text-align:center"><div class="small">Join on the same Wi-Fi, scan, or type the code</div><div class="code">${esc(NET.gid)}</div><div class="qr" id="qr"></div>
+ <button class="btn s" data-act="share">📲 Share / AirDrop the link</button></div>
+ <div class="panel"><h3>👥 Players (${ps.length})</h3>${ps.map(p=>`<div class="pl"><b>${esc(p.name)}</b>${p.id===NET.cfg.host?"<small>👑 host</small>":""}${p.id===NET.uid?"<small>(you)</small>":""}${host&&p.id!==NET.uid?`<button data-act="kick" data-v="${p.id}">✕</button>`:""}</div>`).join("")}
+ ${!NET.players[NET.uid]?`<input type="text" id="myName" maxlength="16" value="${esc(S.name)}" placeholder="Your name"><button class="btn ok" data-act="sit">Join the game</button>`:""}
+ ${Object.keys(NET.players).filter(u=>NET.players[u].tv).length?`<p class="hint">📺 Room screens: ${Object.keys(NET.players).filter(u=>NET.players[u].tv).map(u=>"Room "+(NET.players[u].room+1)).join(", ")}</p>`:""}</div>
+ ${host?packsV(s.packs,s.bury,s.adv,ps.length>=6?ps.length:0)+`<button class="btn" data-act="deal" ${ps.length<6?"disabled":""}>💣 Deal the cards</button>${ps.length<6?`<p class="hint">Waiting for at least 6 players (${ps.length} so far).</p>`:""}`
+  :`<div class="panel"><h3>🃏 Characters</h3><p class="small" style="margin:0">${s.packs.length?PACKS.filter(p=>s.packs.includes(p.k)).map(p=>esc(p.n)).join(", "):"Basic game"}${s.bury?" · a card is buried":""}</p><p class="hint">Waiting for ${esc(NET.cfg.hostName)} to deal.</p></div>`}`}
+
+/* ----- one player's view during the game (online, and the peek in pass mode) ----- */
+function myCardV(s,id,showNow){const a=s.as[id],cd=CARDS[a.c];
+ const cond=cd.c==="shy"?"🙈 You can't share or show your card.":cd.c==="coy"?"😳 Color share only.":cd.c==="savvy"?"🤝 Card share only.":cd.c==="para"?`😰 Card share only, once. ${((s.pshare||{})[id]||0)?"(used)":""}`:"";
+ return`${showNow?cardH(a.c):`<div class="card down" data-act="peekcard"><div><div class="nm">Your card</div><div class="small">Tap and hold to look. Keep it hidden!</div></div></div>`}
+ <div class="grid2" style="margin-top:10px"><button class="btn s" data-act="colorshare" ${cd.c==="shy"||cd.c==="savvy"||cd.c==="para"?"disabled":""}>🎨 Color share</button><button class="btn s" data-act="cardshare" ${cd.c==="shy"||cd.c==="coy"||(cd.c==="para"&&((s.pshare||{})[id]||0))?"disabled":""}>🃏 Card share</button></div>
+ ${a.c==="hotp"&&ON?`<button class="btn s" data-act="potato">🔁 Trade cards with someone who shared</button>`:""}
+ ${cond?`<div class="cond">${cond}</div>`:""}`}
+function clockV(s,t){const tl=timeLeft(s,t),rd=s.rounds[s.ri];if(tl==null)return`<div class="clock">${rd.m}:00<small>Round ${s.ri+1} of ${s.rounds.length} · not started</small></div>`;
+ const sec=Math.ceil(tl/1000);return`<div class="clock ${sec<=30?"low":""}">${Math.floor(sec/60)}:${String(sec%60).padStart(2,"0")}<small>Round ${s.ri+1} of ${s.rounds.length}</small></div>`}
+function phoneGameV(){const s=ON,id=NET.uid,t=now();if(!s.as[id])return watchV(s,t);
+ const a=s.as[id],r=a.room,lead=s.leaders[r],amLead=lead===id,over=roundOver(s,t);
+ let h=`<div class="top"><button class="ib" data-act="menuq">✕</button><span class="t">Two Rooms</span><button class="ib" data-act="rules">📜</button><button class="ib" data-act="sound">${S.sound?"🔊":"🔇"}</button></div>`;
+ if(s.phase!=="play")return h+endV(s,id);
+ const moved=(s.moved||[]).includes(id)&&s.endsAt==null;
+ h+=`<div class="roomtag"><div><div class="small">You're in</div><div class="rn">ROOM ${r+1}</div></div>${clockV(s,t)}</div>`;
+ if(moved)h+=`<div class="banner hostage">🚶 You were sent to ROOM ${r+1}<small>Go there now. Don't talk on the way!</small></div>`;
+ h+=myCardV(s,id,false);
+ /* leader + hostages */
+ h+=`<div class="panel"><h3>👑 Room ${r+1} leader: ${lead?esc(nm(s,lead))+(amLead?" (you)":""):"none yet"}</h3>`;
+ if(!over){h+=`<p class="small" style="margin:0">${lead?"Point at someone and say \"I appoint you!\" to start a usurp vote. More than half the room pointing at one player makes them leader.":"Someone in the room appoints a leader. Nobody can appoint themselves."}</p>${amLead?"":`<button class="btn s" data-act="beleader">👑 I'm the leader now</button>`}`;
+  if(s.endsAt==null)h+=`<button class="btn" data-act="startround" ${amLead||isHost()?"":"disabled"}>▶ Start round ${s.ri+1} (${s.rounds[s.ri].m} min)</button>${amLead||isHost()?"":`<p class="hint">A leader or the host starts the timer.</p>`}`}
+ else{const need=needH(s,r),pk=s.picks[r]||[];
+  if(!lead)h+=`<p class="err">Time's up! Pick a leader for Room ${r+1} so they can choose hostages.</p><button class="btn s" data-act="beleader">👑 I'm the leader</button>`;
+  else if(amLead){h+=`<p style="margin:0 0 6px">⏰ Time's up. Pick <b>${need}</b> hostage${need>1?"s":""} to send to Room ${2-r}. You can't pick yourself, and choices are final.</p>`;
+   h+=inRoom(s,r).filter(p=>p.id!==id).map(p=>`<button class="pl" style="width:100%;border:2px solid ${pk.includes(p.id)?"var(--gold)":"transparent"};color:inherit;font:inherit" data-act="pick" data-v="${p.id}" ${pk.length>=need&&!pk.includes(p.id)?"disabled":""}><b style="text-align:left">${esc(p.name)}</b>${pk.includes(p.id)?"✅":""}</button>`).join("");
+   h+=`<p class="hint">${pk.length}/${need} picked. ${pk.length===need?"Waiting for the other room's leader…":""}</p>`}
+  else h+=`<p style="margin:0">⏰ Time's up. ${esc(nm(s,lead))} is picking ${need} hostage${need>1?"s":""}.${pk.includes(id)?" <b>You've been picked!</b>":""}</p>`;
+  if(canExchange(s,t))h+=`<button class="btn" data-act="exchange">🔁 Swap the hostages</button>`}
+ h+=`</div>`;
+ h+=`<div class="panel"><h3>Room ${r+1} right now</h3><div class="chips">${inRoom(s,r).map(p=>`<span class="chip">${p.id===lead?"👑 ":""}${esc(p.name)}</span>`).join("")}</div></div>`;
+ return h}
+function watchV(s,t){return`<div class="top"><button class="ib" data-act="leave">✕</button><span class="t">Watching</span></div><div class="panel"><p>This game already started. You can watch the timer.</p>${s.phase==="play"?clockV(s,t):""}</div>${s.phase!=="play"?endV(s,null):""}`}
+
+/* ----- end of game: gambler, questions, reveal ----- */
+function endV(s,me){let h="";const t=now();
+ if(s.phase==="gamble"){const g=roleHolder(s.as,"gamb");
+  h+=`<div class="banner go">🏁 The last exchange is done!<small>Stay in your rooms. The Gambler makes a prediction first.</small></div>`;
+  if(me===g||(!ON))h+=`<div class="panel"><h3>🎲 ${ON?"Gambler, which team won?":esc(nm(s,g))+" (Gambler): which team won?"}</h3><div class="grid2"><button class="btn r" data-act="gamble" data-v="r">Red</button><button class="btn b" data-act="gamble" data-v="b">Blue</button></div><button class="btn s" data-act="gamble" data-v="n">Neither</button></div>`;
+  else h+=`<div class="panel"><p>Waiting for the 🎲 Gambler to predict…</p>${isHost()?`<button class="btn s" data-act="gamble" data-v="skip">Skip (no prediction)</button>`:""}</div>`;
+  return h}
+ if(s.phase==="ask"){const qs=questions(s);h+=`<div class="banner go">One more thing before the reveal…</div>`;
+  qs.forEach(q=>{const a=(s.ans||{})[q.k];const mine=!ON||me===q.who;
+   h+=`<div class="panel"><h3>${ON?(mine?"":esc(nm(s,q.who))+": "):esc(nm(s,q.who))+": "}${esc(q.q)}</h3>${a!=null?`<p>Answered ✅</p>`:mine?`<div class="grid2"><button class="btn ok" data-act="ans" data-k="${q.k}" data-v="1">Yes</button><button class="btn s" data-act="ans" data-k="${q.k}" data-v="0">No</button></div>`:`<p class="small">Waiting for their answer…</p>`}</div>`});
+  if(isHost()||!ON)h+=`<button class="btn s" data-act="forcereveal">Reveal now</button>`;return h}
+ /* reveal */
+ const R2=result(s);
+ h+=`<div class="big ${R2.winner}">${R2.winner==="r"?"🔴 Red Team wins!":"🔵 Blue Team wins!"}</div><p style="text-align:center;margin:0 0 10px">${esc(R2.why)}</p>`;
+ if(me&&s.as[me]){const w=R2.per[me];h+=`<div class="banner ${w?"go":""}">${w?"🏆 You win!":"You lose this one."}<small>You were the ${esc(CARDS[s.as[me].c].n)} (${esc(TEAMN[CARDS[s.as[me].c].t])})</small></div>`}
+ if(s.gamble)h+=`<p class="hint" style="text-align:center">🎲 Gambler predicted: ${s.gamble==="r"?"Red":s.gamble==="b"?"Blue":"Neither"}</p>`;
+ h+=`<div class="rooms">${[0,1].map(r=>`<div class="rm"><h4>ROOM ${r+1}</h4>${inRoom(s,r).map(p=>{const c=s.as[p.id].c,cd=CARDS[c];return`<div class="who ${R2.per[p.id]?"win":"lose"}"><span class="dot ${cd.t}"></span>${cd.ic} <span><b>${esc(p.name)}</b><br><small class="small">${esc(cd.n)}</small></span><span class="w">${R2.per[p.id]?"WIN":"—"}</span></div>`}).join("")}</div>`).join("")}</div>`;
+ if(s.buried)h+=`<p class="hint">⚰️ Buried card: ${CARDS[s.buried].ic} ${esc(CARDS[s.buried].n)}</p>`;
+ if(!ON||isHost())h+=`<button class="btn" data-act="again">🔁 Play again (same players)</button>`;
+ h+=`<button class="btn s" data-act="${ON?"leave":"home"}">🏠 Main menu</button>`;
+ return h}
+
+/* ----- pass-one-phone game ----- */
+function passGameV(){const s=L,t=Date.now();
+ if(s.dealing!=null){const p=s.players[s.dealing];
+  if(s.dealShow)return`<div class="banner go">${esc(p.name)}, this is your card</div>${cardH(s.as[p.id].c)}<div class="banner">You start in ROOM ${s.as[p.id].room+1}</div><button class="btn" data-act="dealnext">I've got it. Hide it</button>`;
+  return`<div class="top"><span class="t">Dealing ${s.dealing+1} / ${s.players.length}</span></div><div class="panel" style="text-align:center;padding:40px 16px"><div style="font-size:60px">🤫</div><div class="big">${esc(p.name)}</div><p>Pass the phone to ${esc(p.name)}. Nobody else looks!</p><button class="btn" data-act="dealshow">I'm ${esc(p.name)}. Show my card</button></div>`}
+ if(s.peek!=null){const p=s.players.find(x=>x.id===s.peek);return s.peekShow?`<div class="banner">${esc(p.name)}</div>${cardH(s.as[p.id].c)}<button class="btn" data-act="peekdone">Hide it</button>`:`<div class="panel" style="text-align:center"><div class="big">${esc(p.name)}</div><button class="btn" data-act="peekshow">I'm ${esc(p.name)}. Show my card</button><button class="btn s" data-act="peekdone">Cancel</button></div>`}
+ let h=`<div class="top"><button class="ib" data-act="quitpass">✕</button><span class="t">Two Rooms</span><button class="ib" data-act="rules">📜</button><button class="ib" data-act="sound">${S.sound?"🔊":"🔇"}</button></div>`;
+ if(s.phase!=="play")return h+endV(s,null);
+ const over=roundOver(s,t);
+ h+=`<div class="roomtag"><div><div class="small">Round</div><div class="rn">${s.ri+1} / ${s.rounds.length}</div><div class="small">${s.rounds[s.ri].h} hostage${s.rounds[s.ri].h>1?"s":""} per room</div></div>${clockV(s,t)}</div>`;
+ if(s.endsAt==null)h+=`<button class="btn" data-act="startround">▶ Start round ${s.ri+1} (${s.rounds[s.ri].m} min)</button>`;
+ else if(!over)h+=`<button class="btn s" data-act="endround">⏩ End the round now</button>`;
+ if((s.moved||[]).length&&s.endsAt==null)h+=`<div class="banner hostage">🚶 Swapped: ${s.moved.map(id=>esc(nm(s,id))+" → Room "+(s.as[id].room+1)).join(", ")}</div>`;
+ h+=`<div class="rooms">${[0,1].map(r=>{const lead=s.leaders[r],pk=s.picks[r]||[],need=needH(s,r);
+   return`<div class="rm"><h4>ROOM ${r+1}</h4>${inRoom(s,r).map(p=>`<button class="pl" style="width:100%;border:2px solid ${pk.includes(p.id)?"var(--gold)":"transparent"};color:inherit;font:inherit;margin:4px 0" data-act="${over&&lead&&p.id!==lead?"ppick":"plead"}" data-v="${p.id}" data-r="${r}"><b style="text-align:left">${p.id===lead?"👑 ":""}${esc(p.name)}</b>${pk.includes(p.id)?"✅":""}</button>`).join("")}
+   <p class="small">${!lead?"Tap a name to make them leader.":over?`Leader: tap ${need} hostage${need>1?"s":""} (${pk.length}/${need})`:"Tap a name to change the leader."}</p></div>`}).join("")}</div>`;
+ if(canExchange(s,t))h+=`<button class="btn" data-act="exchange">🔁 Swap the hostages</button>`;
+ h+=`<button class="btn s" data-act="peekmenu">👀 Someone forgot their card</button>`;
+ return h}
+
+/* ----- room screen (TV / tablet) ----- */
+function tvV(){const s=ON,t=now(),r=NET.tv;
+ if(!s||s.phase==="lobby")return`<div class="tvwrap"><div class="rn">ROOM ${r+1}</div><div class="sub">Waiting for the host to deal · game ${esc(NET.gid)}</div><button class="btn s" style="max-width:240px" data-act="leave">✕ Leave</button></div>`;
+ if(s.phase!=="play"){const R2=s.phase==="reveal"?result(s):null;return`<div class="tvwrap"><div class="rn">${R2?(R2.winner==="r"?"🔴 RED WINS":"🔵 BLUE WINS"):"GAME OVER"}</div><div class="sub">${R2?esc(R2.why):"Waiting for the reveal…"}</div></div>`}
+ const tl=timeLeft(s,t),sec=tl==null?s.rounds[s.ri].m*60:Math.ceil(tl/1000),lead=s.leaders[r],over=roundOver(s,t),need=needH(s,r),pk=s.picks[r]||[];
+ return`<div class="tvwrap"><div class="rn" style="color:${r?"var(--blue2)":"var(--red2)"}">ROOM ${r+1}</div><div class="sub">Round ${s.ri+1} of ${s.rounds.length} · ${lead?"👑 "+esc(nm(s,lead)):"No leader yet"}</div>
+ <div class="ck ${sec<=30&&tl!=null?"low":""}">${Math.floor(sec/60)}:${String(sec%60).padStart(2,"0")}</div>
+ <div class="sub">${tl==null?"Waiting for a leader to start the round":over?`⏰ Time's up! Leader picks ${need} hostage${need>1?"s":""}${pk.length?": "+pk.map(id=>esc(nm(s,id))).join(", "):""}`:`${need} hostage${need>1?"s":""} at the end of this round`}</div></div>`}
+
+function rulesV(){return`<div class="top"><button class="ib" data-act="back">‹</button><span class="t">How to play</span></div><div class="panel">
+ <p><b>Goal.</b> Two teams, two rooms. 🔵 Blue wins if the 🎩 President ends the game away from the 💣 Bomber. 🔴 Red wins if they end in the same room.</p>
+ <p><b>Setup.</b> Everyone gets a secret card and a starting room (the app deals both). Split up into the two rooms.</p>
+ <p><b>Rounds.</b> 3 timed rounds: 3, 2, then 1 minute (advanced: 5, 4, 3, 2, 1 with 11+ players). Talk, bluff and share cards to find out who's who.</p>
+ <p><b>Sharing.</b> A <b>card share</b> shows your whole card to one person (and they show you theirs). A <b>color share</b> shows only your team color. If you ask to share and they say yes, you must share. Don't ask if you won't.</p>
+ <p><b>Leaders.</b> Each room needs a leader. Someone points and says "I appoint you!" (you can't appoint yourself). To replace a leader, players point at a new choice; more than half the room pointing at one player makes them leader.</p>
+ <p><b>Hostages.</b> When time's up, each leader picks hostages from their room (never themselves). The leaders meet between the rooms, then the hostages swap rooms. 6–10 players: 1 per round. 11–21: 2, 1, 1. 22+: 3, 2, 1.</p>
+ <p><b>The end.</b> After the last swap, the 🎲 Gambler (if any) predicts the winner, then everyone reveals. Grey characters each have their own goal.</p>
+ <p class="small">Characters in this app: ${Object.values(CARDS).filter((c,i,a)=>a.findIndex(x=>x.n===c.n)===i).map(c=>c.ic+" "+esc(c.n)).join(" · ")}</p></div>`}
+function histV(){const hs=ls.get("tr-hist",[]);if(!hs.length)return"";const r=hs.filter(x=>x.w==="r").length,b=hs.filter(x=>x.w==="b").length;
+ return`<div class="panel"><h3>📊 Game history</h3><p style="margin:0">🔴 Red ${r} · 🔵 Blue ${b} (${hs.length} game${hs.length>1?"s":""})</p>${hs.slice(-5).reverse().map(x=>`<div class="who"><span class="dot ${x.w}"></span>${new Date(x.t).toLocaleDateString()} · ${x.n} players<span class="w">${x.w==="r"?"Red":"Blue"}${x.me!=null?(x.me?" · you won":" · you lost"):""}</span></div>`).join("")}</div>`}
+function logGame(s,me){const hs=ls.get("tr-hist",[]);if(hs.some(x=>x.id===s.t0))return;const R2=result(s);hs.push({id:s.t0,t:Date.now(),n:s.players.length,w:R2.winner,me:me&&R2.per[me]!=null?R2.per[me]:null});ls.set("tr-hist",hs.slice(-50))}
+
+/* ===================== RENDER ===================== */
+let lastQR="";
+function render(){const app=$("#app");let h="";
+ if(screen==="rules")h=rulesV();
+ else if(screen==="tv")h=tvV();
+ else if(screen==="online"&&NET.gid){h=!ON||ON.phase==="lobby"?lobbyV():phoneGameV()}
+ else if(screen==="pass"&&L)h=passGameV();
+ else{screen="menu";h=menuV()}
+ const ae=document.activeElement,keep=ae&&ae.id&&ae.tagName==="INPUT"?{id:ae.id,s:ae.selectionStart}:null;
+ app.innerHTML=h;
+ if(keep){const e=document.getElementById(keep.id);if(e){e.focus();try{e.setSelectionRange(keep.s,keep.s)}catch(_){}}}
+ const qr=$("#qr");if(qr&&NET.gid)drawQR(qr,joinURL(NET.gid));
+ $("#fullRoot").innerHTML=full?fullV():"";
+ if(window.GNLink)GNLink.redraw()}
+let qrLib=null;async function drawQR(el,u){try{if(!window.qrcode){if(!qrLib)qrLib=loadS("https://unpkg.com/qrcode-generator@1.4.4/qrcode.js");await qrLib}const q=qrcode(0,"M");q.addData(u);q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:2})}catch(e){el.innerHTML=""}}
+function fullV(){const s=ON||L,id=full.id,c=s.as[id].c,cd=CARDS[c];
+ if(full.k==="color"){const col=cd.show||cd.t;return`<div id="full" data-act="closefull"><div class="in"><div class="colorbig ${col}">${col==="r"?"RED":col==="b"?"BLUE":"GREY"}<div style="font:600 16px system-ui;margin-top:14px">Color share · tap to hide</div></div></div></div>`}
+ if(full.k==="card")return`<div id="full" data-act="closefull"><div class="in">${cardH(c)}<p style="text-align:center;color:#fff">Card share · tap to hide</p></div></div>`;
+ if(full.k==="peek")return`<div id="full"><div class="in">${cardH(c)}<p style="text-align:center;color:#fff">Let go to hide</p></div></div>`;
+ if(full.k==="potato"){const r=s.as[id].room;return`<div id="full"><div class="in panel"><h3>🔁 Trade with who?</h3><p class="small">Only someone who just shared with you.</p>${inRoom(s,r).filter(p=>p.id!==id).map(p=>`<button class="btn s" data-act="potatoTo" data-v="${p.id}">${esc(p.name)}</button>`).join("")}<button class="btn s" data-act="closefull">Cancel</button></div></div>`}
+ return""}
+
+/* ===================== STATE CHANGES ===================== */
+let warned={};
+function onState(prev){const s=ON;if(!s)return;
+ if(prev&&prev.phase==="lobby"&&s.phase==="play"){SFX.go();if(speaks())say("Cards are dealt. Look at your card and go to your room.")}
+ if(prev&&prev.endsAt==null&&s.endsAt!=null){SFX.go();warned={};if(speaks())say(`Round ${s.ri+1}. ${s.rounds[s.ri].m} minute${s.rounds[s.ri].m>1?"s":""}. Go!`)}
+ if(prev&&prev.phase==="play"&&(prev.ri!==s.ri||(s.phase!=="play"))){const me=NET.uid;if(s.as&&(s.moved||[]).includes(me)){try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){}}if(speaks())say(s.phase==="play"?"Hostages, switch rooms now.":"That was the last exchange.")}
+ if(s.phase==="reveal"&&prev&&prev.phase!=="reveal"){const R2=result(s);if(R2.presDead){SFX.boom();flashBoom()}if(speaks())say(R2.winner==="r"?"Boom! Red Team wins.":"Blue Team wins!");if(s.as[NET.uid])logGame(s,NET.uid);else if(isHost())logGame(s,null)}
+ /* host finishes the exchange as soon as both leaders are done */
+ if(isHost()&&canExchange(s,now()))act(x=>x&&canExchange(x,now())?doExchange(x):null)}
+const speaks=()=>NET.tv!=null||isHost()||!ON;
+function flashBoom(){const d=document.createElement("div");d.className="boom";document.body.appendChild(d);setTimeout(()=>d.remove(),1500)}
+/* clock: re-render each second while a round is running; warnings */
+setInterval(()=>{const s=ON||(screen==="pass"?L:null);if(!s||s.phase!=="play"||s.endsAt==null)return;const t=ON?now():Date.now(),tl=s.endsAt-t,key=s.t0+"|"+s.ri;
+ warned[key]=warned[key]||{};const w=warned[key];
+ if(tl<=60000&&tl>55000&&!w.m&&s.rounds[s.ri].m>1){w.m=1;if(speaks())say("One minute left.")}
+ if(tl<=30000&&tl>25000&&!w.h){w.h=1;if(speaks())say("Thirty seconds.")}
+ if(tl<=10000&&tl>0)SFX.tick();
+ if(tl<=0&&!w.z){w.z=1;SFX.alarm();try{navigator.vibrate&&navigator.vibrate(300)}catch(e){}if(speaks()){const n=hostTable(s.players.length);say(`Time's up! Leaders, choose ${s.rounds[s.ri].h} hostage${s.rounds[s.ri].h>1?"s":""}.`)}
+  if(ON&&isHost()&&canExchange(s,t))act(x=>x&&canExchange(x,now())?doExchange(x):null)}
+ if(!full||full.k!=="peek")render()},1000);
+
+/* ===================== INPUT ===================== */
+document.addEventListener("input",e=>{const t=e.target;if(t.id==="myName"){S.name=t.value;saveSet()}if(t.dataset.name!=null){S.names[+t.dataset.name]=t.value;saveSet();const b=document.querySelector('[data-act="passStart"]');if(b){const n=S.names.filter(x=>x.trim()).length;b.disabled=n<6}}});
+document.addEventListener("focusout",e=>{if(e.target.dataset&&e.target.dataset.name!=null&&!(e.relatedTarget&&e.relatedTarget.tagName==="INPUT"))setTimeout(render,0)});
+/* hold to peek */
+document.addEventListener("pointerdown",e=>{const c=e.target.closest('[data-act="peekcard"]');if(!c)return;e.preventDefault();full={k:"peek",id:ON?NET.uid:null};if(full.id)render()});
+const endPeek=()=>{if(full&&full.k==="peek"){full=null;render()}};document.addEventListener("pointerup",endPeek);document.addEventListener("pointercancel",endPeek);
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;const a=b.dataset.act,v=b.dataset.v;unlock();if(a!=="peekcard")SFX.tap();err="";
+ const s=ON||L,me=ON?NET.uid:null,local=!ON;
+ const change=fn=>{if(ON)return act(fn);const r=fn(L);if(r)L=r;render();return Promise.resolve(true)};
+ switch(a){
+ case"mode":S.mode=v;saveSet();render();break;
+ case"voice":S.voice=!S.voice;saveSet();if(S.voice)say("Narrator on.");render();break;
+ case"sound":S.sound=!S.sound;saveSet();render();break;
+ case"rules":screen0=screen;screen="rules";render();break;
+ case"back":screen=screen0||"menu";render();break;
+ case"create":S.name=($("#myName")||{}).value||S.name;saveSet();createRoom();break;
+ case"join":{const c=(($("#code")||{}).value||"").trim().toUpperCase();if(c.length<4){err="Type the 5-letter code.";render();break}S.name=($("#myName")||{}).value||S.name;saveSet();joinRoom(c);break}
+ case"tv":{const c=(($("#code")||{}).value||"").trim().toUpperCase();if(c.length<4){err="Type the game code from the host's phone.";render();break}joinRoom(c,+v);break}
+ case"sit":{const n=(($("#myName")||{}).value||"").trim();if(!n)break;S.name=n;saveSet();await R("players/"+NET.uid).set({name:n,t:Date.now()});break}
+ case"kick":if(isHost())R("players/"+v).remove();break;
+ case"share":{const u=joinURL(NET.gid);if(navigator.share)navigator.share({title:"Two Rooms and a Boom",text:"Join my Two Rooms and a Boom game!",url:u}).catch(()=>{});else{try{navigator.clipboard.writeText(u);toast("Link copied")}catch(_){}}break}
+ case"leave":leaveRoom();break;
+ case"menuq":if(confirm("Leave this game? You can rejoin with the same link."))leaveRoom();break;
+ case"preset":case"pack":case"bury":case"adv":{const upd=o=>{if(a==="preset")o.packs=PRESETS[v].slice();else if(a==="pack"){const i=o.packs.indexOf(v);i>=0?o.packs.splice(i,1):o.packs.push(v)}else if(a==="bury")o.bury=!o.bury;else o.adv=!o.adv;return o};
+  if(ON){if(isHost())act(x=>x&&x.phase==="lobby"?upd(x):null);S.packs=(upd({packs:ON.packs.slice(),bury:ON.bury,adv:ON.adv})).packs}else{upd(S)}saveSet();render();break}
+ case"deal":{const ps=seated();await act(x=>{if(!x||x.phase!=="lobby")return null;const e2=startGame(x,ps);if(e2){err=e2;return null}return x});render();break}
+ case"addname":S.names.push("");saveSet();render();break;
+ case"delname":S.names.splice(+v,1);saveSet();render();break;
+ case"passStart":{const ps=S.names.map((x,i)=>({id:"p"+i,name:x.trim()})).filter(p=>p.name);const lower=ps.map(p=>p.name.toLowerCase());if(new Set(lower).size!==lower.length){err="Two players have the same name.";render();break}
+  const g={packs:S.packs.slice(),bury:S.bury,adv:S.adv};const e2=startGame(g,ps);if(e2){err=e2;render();break}g.dealing=0;g.dealShow=false;L=g;screen="pass";render();break}
+ case"dealshow":L.dealShow=true;render();break;
+ case"dealnext":L.dealShow=false;L.dealing++;if(L.dealing>=L.players.length){L.dealing=null;if(S.voice)say("Everyone has a card. Split into the two rooms, and choose a leader in each.")}render();break;
+ case"peekmenu":full=null;$("#fullRoot").innerHTML=`<div id="full"><div class="in panel"><h3>👀 Who needs to see their card?</h3>${L.players.map(p=>`<button class="btn s" data-act="peekwho" data-v="${p.id}">${esc(p.name)}</button>`).join("")}<button class="btn s" data-act="closefull">Cancel</button></div></div>`;break;
+ case"peekwho":L.peek=v;L.peekShow=false;$("#fullRoot").innerHTML="";render();break;
+ case"peekshow":L.peekShow=true;render();break;
+ case"peekdone":L.peek=null;L.peekShow=false;render();break;
+ case"quitpass":if(confirm("End this game?")){L=null;screen="menu";render()}break;
+ case"colorshare":full={k:"color",id:me};render();break;
+ case"cardshare":full={k:"card",id:me};render();if(ON&&CARDS[ON.as[me].c].c==="para")act(x=>{x.pshare=x.pshare||{};x.pshare[me]=(x.pshare[me]||0)+1;return x});break;
+ case"closefull":full=null;render();break;
+ case"potato":full={k:"potato",id:me};render();break;
+ case"potatoTo":{const to=v;full=null;await act(x=>{if(!x||x.phase!=="play"||!x.as[me]||!x.as[to]||x.as[me].c!=="hotp")return null;const c=x.as[me].c;x.as[me].c=x.as[to].c;x.as[to].c=c;x.swaps=(x.swaps||0)+1;return x});toast("Cards traded. Look at your new card!");render();break}
+ case"beleader":await change(x=>{if(!x||x.phase!=="play")return null;const r=x.as[me].room;x.leaders[r]=me;x.picks[r]=[];return x});break;
+ case"plead":await change(x=>{x.leaders[+b.dataset.r]=v;x.picks[+b.dataset.r]=[];return x});break;
+ case"startround":await change(x=>{if(!x||x.phase!=="play"||x.endsAt!=null)return null;x.endsAt=(ON?now():Date.now())+x.rounds[x.ri].m*60000;x.moved=[];return x});if(local){SFX.go();warned={};if(S.voice)say(`Round ${L.ri+1}. ${L.rounds[L.ri].m} minute${L.rounds[L.ri].m>1?"s":""}. Go!`)}break;
+ case"endround":await change(x=>{x.endsAt=Date.now()-1;return x});break;
+ case"pick":await act(x=>{if(!x||!roundOver(x,now()))return null;const r=x.as[me].room;if(x.leaders[r]!==me||v===me)return null;const pk=x.picks[r]=x.picks[r]||[];const i=pk.indexOf(v);if(i>=0)pk.splice(i,1);else if(pk.length<needH(x,r))pk.push(v);return x});break;
+ case"ppick":await change(x=>{const r=+b.dataset.r,pk=x.picks[r]=x.picks[r]||[];const i=pk.indexOf(v);if(i>=0)pk.splice(i,1);else if(pk.length<needH(x,r))pk.push(v);return x});break;
+ case"exchange":await change(x=>x&&canExchange(x,ON?now():Date.now())?doExchange(x):null);if(local){if(S.voice)say(L.phase==="play"?"Hostages, switch rooms now.":"That was the last exchange.");if(L.phase==="reveal")revealLocal()}break;
+ case"gamble":await change(x=>{if(!x||x.phase!=="gamble")return null;x.gamble=v==="skip"?null:v;return afterGamble(x)});if(local&&L.phase==="reveal")revealLocal();break;
+ case"ans":await change(x=>{if(!x||x.phase!=="ask")return null;x.ans=x.ans||{};x.ans[b.dataset.k]=v==="1";if(questions(x).every(q=>x.ans[q.k]!=null))x.phase="reveal";return x});if(local&&L.phase==="reveal")revealLocal();break;
+ case"forcereveal":await change(x=>{if(!x)return null;x.phase="reveal";return x});if(local)revealLocal();break;
+ case"again":if(ON){await act(x=>{if(!x)return null;const ps=x.players;const g={packs:x.packs,bury:x.bury,adv:x.adv};startGame(g,ps.filter(p=>NET.players[p.id]));return g})}else{const g={packs:L.packs,bury:L.bury,adv:L.adv};startGame(g,L.players);g.dealing=0;g.dealShow=false;L=g;render()}break;
+ case"home":L=null;screen="menu";render();break;
+ }});
+let screen0="menu";
+function revealLocal(){const R2=result(L);if(R2.presDead){SFX.boom();flashBoom()}if(S.voice)say(R2.winner==="r"?"Boom! Red Team wins.":"Blue Team wins!");logGame(L,null);render()}
+
+/* ===================== BOOT ===================== */
+if(SITE){fb().then(()=>{if(window.GNLink)GNLink.init({game:"tworooms",title:"Two Rooms and a Boom",db:NET.db,uid:NET.uid,mount:null,join:gid=>{S.mode="phones";joinRoom(gid)},quick:()=>{S.mode="phones";createRoom()}})}).catch(()=>{});
+ if(QS.get("g"))joinRoom(QS.get("g").toUpperCase(),QS.get("tv")!=null?+QS.get("tv"):undefined)}
+window.__tr={get ON(){return ON},get L(){return L},get NET(){return NET},result,buildDeck,deal,questions,startGame,doExchange,canExchange,render,set screen(v){screen=v},get screen(){return screen}};
+render();
+}
+</script>
+</body>
+</html>
