@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cockroach Poker</title>
+<meta name="theme-color" content="#2a1a12">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+:root{--bg:#2a1a12;--panel:#3a2418;--line:rgba(255,220,180,.16);--ink:#fff3e4;--mut:#c9a98a;--gold:#f2b632;--ok:#5fc46a;--red:#e8483c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{min-height:100vh;background:radial-gradient(circle at 50% 0%,#6b3a1f,transparent 60%),repeating-radial-gradient(circle at 50% 120%,rgba(255,255,255,.02) 0 10px,transparent 10px 30px),var(--bg) fixed}
+#app{max-width:640px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 12px 80px}
+.logo{font:900 42px/1 "Chalkduster","Trebuchet MS",system-ui;text-align:center;margin:16px 0 4px;color:var(--gold);transform:rotate(-2deg)}
+.tag{text-align:center;color:var(--mut);margin:4px 0 12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.panel h3{margin:0 0 10px;font-size:17px}
+.seg{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:8px}
+.opt{border:2px solid var(--line);background:rgba(255,255,255,.04);color:inherit;border-radius:14px;padding:10px 6px;font:700 15px system-ui;cursor:pointer;text-align:center}
+.opt small{display:block;font-weight:400;color:var(--mut);font-size:12px;margin-top:3px}.opt.on{border-color:var(--gold);background:rgba(242,182,50,.14)}
+.btn{display:block;width:100%;margin:10px 0 0;padding:14px;border:0;border-radius:14px;font:800 18px system-ui;background:var(--gold);color:#2a1800;cursor:pointer}
+.btn.s{background:rgba(255,255,255,.1);color:var(--ink);font-weight:700;font-size:16px}.btn.r{background:var(--red);color:#fff}.btn.g{background:var(--ok);color:#06210d}.btn:disabled{opacity:.35}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+input[type=text]{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#1d110a;color:inherit;font:inherit}
+.small{font-size:13px;color:var(--mut)}.hint{font-size:14px;color:var(--mut);margin:8px 0 0}.err{color:#ffaaa2;font-weight:700;margin:8px 0 0}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:6px}.top .t{flex:1;font:900 22px "Trebuchet MS",system-ui;color:var(--gold)}
+.ib{border:1px solid var(--line);background:rgba(255,255,255,.06);color:inherit;border-radius:12px;padding:8px 11px;font-size:17px;cursor:pointer}
+.bug{width:46px;height:64px;border-radius:8px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;font-size:26px;background:linear-gradient(160deg,#fff4e0,#e8cfa8);border:3px solid var(--k);box-shadow:0 3px 0 rgba(0,0,0,.35);flex:none;position:relative}
+.bug small{font:800 8px/1 system-ui;color:#3a2418;text-align:center;letter-spacing:-.3px}.bug.sel{transform:translateY(-8px);outline:3px solid var(--gold)}.bug.back{background:repeating-linear-gradient(45deg,#8a4a22 0 6px,#6b3a1a 6px 12px);border-color:#2a1a12}
+.bug .ct{position:absolute;top:-6px;right:-6px;background:#000;color:#fff;border-radius:999px;font:800 11px system-ui;padding:1px 5px}
+.hand{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+.types{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.types button{border:2px solid var(--line);background:rgba(255,255,255,.06);color:inherit;border-radius:12px;padding:8px 2px;font:700 13px system-ui;cursor:pointer}.types button span{display:block;font-size:24px}.types button.on{border-color:var(--gold);background:rgba(242,182,50,.18)}
+.pl{border-radius:14px;padding:8px;margin:6px 0;background:rgba(0,0,0,.2);border:2px solid transparent}.pl.turn{border-color:var(--gold)}.pl.lost{border-color:var(--red)}.pl.pick{cursor:pointer;border-color:var(--ok)}
+.pl .nm{display:flex;align-items:center;gap:6px;font-weight:800;margin-bottom:4px}.pl .nm small{margin-left:auto;font-weight:400;color:var(--mut)}
+.pl .fu{display:flex;gap:4px;flex-wrap:wrap}.pl .fu .bug{width:34px;height:46px;font-size:18px}.pl .fu .bug small{display:none}
+.chain{text-align:center;margin:8px 0}.chain .say{font:900 22px "Trebuchet MS",system-ui;margin-top:6px}
+.banner{border-radius:14px;padding:12px;text-align:center;font-weight:800;margin:8px 0;background:rgba(255,255,255,.06);border:2px solid var(--line)}
+.banner small{display:block;font-weight:400;color:var(--mut)}.banner.gold{border-color:var(--gold)}.banner.red{border-color:var(--red)}
+.cover{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.cover .nm{font:900 42px "Trebuchet MS",system-ui;margin:8px 0;color:var(--gold)}.cover .btn{max-width:340px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#000;color:#fff;padding:10px 16px;border-radius:12px;z-index:60;font-size:15px;max-width:90vw;text-align:center}
+.tog{display:flex;align-items:center;gap:10px;padding:8px 0}.tog span{flex:1}
+.sw{width:46px;height:28px;border-radius:999px;background:rgba(255,255,255,.18);position:relative;border:0;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}.sw.on{background:var(--ok)}.sw.on::after{left:21px}
+.log{font-size:13px;color:var(--mut)}
+footer{text-align:center;margin:24px 0 0}footer a{color:var(--mut)}
+#app.wide{max-width:1150px}.tvg{display:grid;grid-template-columns:1fr 1.4fr;gap:14px}.tvg .pl .fu .bug{width:48px;height:64px;font-size:26px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js"><\/script>')</script>
+<script>
+{
+"use strict";
+/* ============ RULES (Cockroach Poker: 8 critters × 8 cards) ============ */
+const BUGS=[["Cockroach","🪳","#7a4a22"],["Bat","🦇","#4a3a6b"],["Fly","🪰","#3a6b5a"],["Toad","🐸","#4a8a2a"],["Rat","🐀","#7a7a7a"],["Scorpion","🦂","#b85a1a"],["Spider","🕷️","#2a2a2a"],["Stink Bug","🐞","#c0392b"]];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function newGame(players){const n=players.length,d=[];for(let t=0;t<8;t++)for(let k=0;k<8;k++)d.push(t);shuffle(d);
+ const g={v:1,players:players.map(p=>({name:p.name,uid:p.uid||null})),hands:players.map(()=>[]),fu:players.map(()=>[0,0,0,0,0,0,0,0]),cur:Math.floor(Math.random()*n),ch:null,turn:0,t0:Date.now(),log:[],over:null};
+ d.forEach((c,i)=>g.hands[i%n].push(c));g.hands.forEach(h=>h.sort((a,b)=>a-b));lg(g,`🪳 ${g.players[g.cur].name} starts. Lie well!`);return g}
+function lg(g,t){g.log.push(t);if(g.log.length>40)g.log.shift()}
+/* chain: {card, from, to, claim, seen:[players who have handled it]} */
+function doGive(g,p,card,to,claim){if(g.over||g.ch||g.cur!==p)return"Not your turn";const h=g.hands[p],k=h.indexOf(card);if(k<0)return"Not in your hand";if(to===p)return"Pick someone else";if(!(claim>=0&&claim<8))return"Say what it is";
+ h.splice(k,1);g.ch={card,from:p,to,claim,seen:[p]};g.turn++;lg(g,`${g.players[p].name} → ${g.players[to].name}: “This is a ${BUGS[claim][0]}.”`);return""}
+function doCall(g,p,truth){const c=g.ch;if(!c||c.to!==p)return"Not your card";const real=c.card===c.claim,right=truth===real;const loser=right?c.from:p;
+ g.fu[loser][c.card]++;g.last={card:c.card,claim:c.claim,said:truth,right,loser,caller:p};g.ch=null;g.turn++;
+ lg(g,`${g.players[p].name} said “${truth?"true":"false"}”. It was a ${BUGS[c.card][0]}! ${g.players[loser].name} takes it.`);g.cur=loser;
+ if(g.fu[loser][c.card]>=4){const pl=BUGS[c.card][0]+(/(ch|sh)$/.test(BUGS[c.card][0])?"es":"s");g.over={loser,why:`four ${pl}`};lg(g,`💀 ${g.players[loser].name} has 4 ${pl} and loses!`);return""}
+ if(!g.hands[loser].length){g.over={loser,why:"no cards left to pass"};lg(g,`💀 ${g.players[loser].name} has no cards left and loses!`)}return""}
+function doPass(g,p,to,claim){const c=g.ch;if(!c||c.to!==p)return"Not your card";if(c.seen.includes(to)||to===p)return"They've already seen it";if(!(claim>=0&&claim<8))return"Say what it is";
+ c.seen.push(p);c.from=p;c.to=to;c.claim=claim;g.turn++;lg(g,`${g.players[p].name} peeked and passed to ${g.players[to].name}: “This is a ${BUGS[claim][0]}.”`);return""}
+const canPass=(g,p)=>g.ch&&g.players.some((_,i)=>i!==p&&!g.ch.seen.includes(i));
+
+/* ============ APP ============ */
+const QS=new URLSearchParams(location.search);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({mode:"phones",names:["","",""],sound:true},ls.get("cp-set",{}));const saveSet=()=>ls.set("cp-set",S);
+let G=null,screen="menu",ON=false,SEAT=-1,DUO=false,tvMode=false,err="",screen0="menu",sel=null,tgt=null,claim=null,peek=false,passing=false,cover=true,coverKey="";
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s);
+let toastT=0;function toast(m){clearTimeout(toastT);let t=$(".toast");if(!t){t=document.createElement("div");t.className="toast";document.body.appendChild(t)}t.textContent=m;toastT=setTimeout(()=>t.remove(),2600)}
+let AC=null;function tone(f,d,ty,v,w){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const t=AC.currentTime+(w||0),o=AC.createOscillator(),g=AC.createGain();o.type=ty||"sine";o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.1,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+const SFX={tap(){tone(800,.03,"triangle",.04)},slide(){tone(300,.1,"triangle",.06);tone(400,.08,"triangle",.05,.05)},reveal(){tone(880,.12,"sine",.07)},buzz(){tone(140,.4,"sawtooth",.08)}};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const nm=i=>esc(G.players[i].name);
+const bugH=(t,o)=>{o=o||{};return`<span class="bug ${o.cls||""}" style="--k:${BUGS[t][2]}" ${o.attr||""}>${BUGS[t][1]}<small>${BUGS[t][0]}</small>${o.ct?`<span class="ct">${o.ct}</span>`:""}</span>`};
+function typesH(){return`<div class="types">${BUGS.map((b,i)=>`<button class="${claim===i?"on":""}" data-act="claim" data-v="${i}"><span>${b[1]}</span>${b[0]}</button>`).join("")}</div>`}
+function playersH(me,pick){return G.players.map((p,i)=>{const can=pick&&pick.includes(i);const fu=G.fu[i];
+ return`<div class="pl ${G.over&&G.over.loser===i?"lost":""} ${!G.ch&&G.cur===i&&!G.over?"turn":""} ${G.ch&&G.ch.to===i?"turn":""} ${can?"pick":""}" ${can?`data-act="tgt" data-v="${i}"`:""}>
+ <div class="nm">${esc(p.name)}${i===me?" (you)":""}${can&&tgt===i?" ✓":""}<small>✋ ${G.hands[i].length}</small></div><div class="fu">${fu.map((n,t)=>n?bugH(t,{ct:n}):"").join("")||`<span class="small">no bugs yet</span>`}</div></div>`}).join("")}
+function chainH(me){const c=G.ch;if(!c)return"";return`<div class="chain">${bugH(0,{cls:"back"})}<div class="say">${nm(c.from)} → ${nm(c.to)}: “${BUGS[c.claim][1]} ${BUGS[c.claim][0]}!”</div><div class="small">Already handled by: ${c.seen.map(nm).join(", ")}</div></div>`}
+function lastH(){const L=G.last;if(!L||G.ch)return"";return`<div class="banner ${L.right?"gold":"red"}">${bugH(L.card)}<br>Claimed ${BUGS[L.claim][0]} · ${nm(L.caller)} said “${L.said?"true":"false"}” · ${nm(L.loser)} takes it</div>`}
+function myPartH(me){if(G.over||me<0)return"";const c=G.ch;
+ if(c&&c.to===me){if(passing){const pick=G.players.map((_,i)=>i).filter(i=>i!==me&&!c.seen.includes(i));return`<div class="banner gold">You peeked: it's really a <b>${BUGS[c.card][1]} ${BUGS[c.card][0]}</b>${bugH(c.card)}<small>Pick who gets it, and what you claim</small></div>${typesH()}<p class="small">Tap a player below (glowing).</p><button class="btn" data-act="dopass" ${tgt!=null&&claim!=null?"":"disabled"}>➡️ Pass it on</button><button class="btn s" data-act="unpass">Back</button>`}
+  return`<div class="banner gold">${nm(c.from)} says it's a <b>${BUGS[c.claim][1]} ${BUGS[c.claim][0]}</b>. Is that true?</div><div class="row"><button class="btn g" data-act="call" data-v="1">👍 True</button><button class="btn r" data-act="call" data-v="0">👎 False</button></div>${canPass(G,me)?`<button class="btn s" data-act="peek">👀 Peek and pass it on</button>`:`<p class="small" style="text-align:center">Everyone else has seen it, so you must call.</p>`}`}
+ if(!c&&G.cur===me){return`<div class="banner gold">Your turn: pick a card, a player, and what you'll claim</div><div class="hand">${G.hands[me].map((t,i)=>bugH(t,{cls:sel===i?"sel":"",attr:`data-act="sel" data-v="${i}"`})).join("")}</div>${sel!=null?typesH()+`<p class="small">Then tap a player below (glowing).</p><button class="btn" data-act="give" ${tgt!=null&&claim!=null?"":"disabled"}>🤫 Slide it over${claim!=null&&tgt!=null?`: “${BUGS[claim][0]}” to ${nm(tgt)}`:""}</button>`:""}`}
+ return`<div class="hand">${G.hands[me].map(t=>bugH(t)).join("")}</div>`}
+function head(){return`<div class="top"><button class="ib" data-act="quit">✕</button><span class="t">🪳 Cockroach Poker</span><button class="ib" data-act="rules">📜</button><button class="ib" data-act="sound">${S.sound?"🔊":"🔇"}</button></div>`}
+function overH(){return G.over?`<div class="banner red">💀 ${nm(G.over.loser)} loses with ${esc(G.over.why)}!<small>Everyone else wins 🎉</small></div>${(ON&&SEAT!==0)||tvMode?"":`<button class="btn" data-act="again">🔁 Play again</button>`}${tvMode?"":`<button class="btn s" data-act="home">🏠 Menu</button>`}`:""}
+function pickFor(me){if(me<0||G.over)return null;const c=G.ch;if(c&&c.to===me&&passing)return G.players.map((_,i)=>i).filter(i=>i!==me&&!c.seen.includes(i));if(!c&&G.cur===me&&sel!=null)return G.players.map((_,i)=>i).filter(i=>i!==me);return null}
+function view(me){if(me<0)return head()+overH()+`<div class="tvg"><div>${chainH(-1)}${lastH()}<div class="log">${G.log.slice(-6).reverse().map(esc).join("<br>")}</div></div><div>${playersH(-1)}</div></div>`;
+ return head()+overH()+chainH(me)+lastH()+myPartH(me)+playersH(me,pickFor(me))+`<div class="panel log">${G.log.slice(-5).reverse().map(esc).join("<br>")}</div>`}
+function passV(){if(G.over)return view(-1).replace('<div class="tvg">','<div>');const who=G.ch?G.ch.to:G.cur,key=who+":"+G.turn;
+ if(coverKey!==key){coverKey=key;cover=true}if(cover)return`<div class="cover"><div class="small">${G.ch?"Card for":"Pass the phone to"}</div><div class="nm">${nm(who)}</div>${G.ch?`<p>${nm(G.ch.from)} says: “${BUGS[G.ch.claim][1]} ${BUGS[G.ch.claim][0]}!”</p>`:""}<button class="btn" data-act="uncover">I'm ${nm(who)}</button></div>`;return view(who)}
+function gameV(){if(!G)return menuV();if(ON||tvMode)return view(ON?SEAT:-1);return passV()}
+function menuV(){return`${/github\.io$/.test(location.hostname)?`<a href="../" style="display:inline-flex;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.2);color:#fff;font:800 14px system-ui;text-decoration:none">🏠 Game Night</a>`:""}
+ <div class="logo">🪳 Cockroach Poker</div><p class="tag">2–6 players · “This is a… stink bug.” Liar!</p>
+ <div data-gnlink></div>
+ <div class="panel"><h3>How are you playing?</h3><div class="seg" style="--n:${DUO?3:2}">
+  ${DUO?`<button class="opt ${S.mode==="phones"?"on":""}" data-act="mode" data-v="phones">📱 Everyone's phone<small>Best: bluff face to face</small></button>`:""}
+  <button class="opt ${S.mode==="pass"?"on":""}" data-act="mode" data-v="pass">🤝 One phone<small>Pass it with the card</small></button>
+  ${DUO?`<button class="opt ${S.mode==="tv"?"on":""}" data-act="mode" data-v="tv">📺 TV + phones<small>Bug piles on TV</small></button>`:""}</div>
+  <p class="hint">${S.mode==="phones"?"The host creates the game; others tap Join (same Wi-Fi), scan the QR, or use the link. Say your claim out loud too!":S.mode==="tv"?"Create the game on a phone, then on the TV open Cockroach Poker → TV + phones, type the code and tap “Use this screen as the table.”":"The phone follows the card from player to player."}</p></div>
+ ${S.mode==="pass"||!DUO?`<div class="panel"><h3>👥 Players (2–6)</h3>${S.names.map((x,i)=>`<div class="row" style="margin:6px 0"><input type="text" data-name="${i}" maxlength="14" value="${esc(x)}" placeholder="Player ${i+1}">${S.names.length>2?`<button class="ib" style="flex:none" data-act="delname" data-v="${i}">✕</button>`:""}</div>`).join("")}${S.names.length<6?`<button class="btn s" data-act="addname">➕ Add player</button>`:""}</div>`:""}
+ <div class="panel"><div class="tog"><span>🔊 Sound</span><button class="sw ${S.sound?"on":""}" data-act="sound"></button></div></div>
+ ${err?`<p class="err">${esc(err)}</p>`:""}
+ <button class="btn" data-act="start">${S.mode==="pass"||!DUO?"🪳 Start":S.mode==="tv"?"📺 Open the game panel":"📱 Play on everyone's phone"}</button>
+ <button class="btn s" data-act="rules">📜 How to play</button><footer><a href="../">‹ Back to Game Night</a></footer>`}
+function rulesV(){return`<div class="top"><button class="ib" data-act="back">‹</button><span class="t">How to play</span></div><div class="panel">
+ <p><b>Cards.</b> 8 kinds of critters, 8 of each, all dealt out.</p>
+ <p><b>Your turn:</b> slide a card face down to someone and say what it is. You may lie!</p>
+ <p><b>The receiver</b> either calls “true” or “false”, or peeks and passes it on to someone who hasn't seen it, with a new claim.</p>
+ <p><b>Calling:</b> if you're right, the one who gave it to you takes the card face up. If you're wrong, you take it. Whoever takes it starts the next round.</p>
+ <p><b>You lose</b> with 4 of the same critter face up in front of you, or if it's your turn to give and you have no cards. Everyone else wins!</p>
+ <p class="small">With 2 players, nobody can pass a card on; it's pure bluffing.</p></div>`}
+function render(){const a=$("#app");a.className=tvMode&&screen==="game"?"wide":"";a.innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();if(window.GNLink)GNLink.redraw()}
+
+/* ============ ACTIONS ============ */
+function save(){if(!ON)ls.set("cp-game",G)}
+let pushT=0;function push(redo){clearTimeout(pushT);const g=G,bv=GNDuo.version;pushT=setTimeout(()=>{if(ON&&g)GNDuo.push(g,redo||null,bv)},0)}
+let lastT=-1;function fx(){if(!G||G.turn===lastT)return;lastT=G.turn;if(G.over)SFX.buzz();else if(G.ch)SFX.slide();else SFX.reveal()}
+function act(fn){const e=fn(G);if(e){toast(e);return false}sel=null;tgt=null;claim=null;passing=false;if(ON)push(st=>fn(st)?null:st);else save();fx();render();return true}
+const me=()=>ON?SEAT:G.ch?G.ch.to:G.cur;
+const ACT={
+ mode(b){S.mode=b.dataset.v;saveSet();render()},sound(){S.sound=!S.sound;saveSet();render()},
+ addname(){S.names.push("");saveSet();render()},delname(b){S.names.splice(+b.dataset.v,1);saveSet();render()},
+ rules(){screen0=screen;screen="rules";render()},back(){screen=screen0||"menu";render()},
+ start(){err="";if(DUO&&S.mode!=="pass"){GNDuo.open();return}const ps=S.names.map(x=>x.trim()).filter(Boolean).map(name=>({name}));
+  if(ps.length<2||ps.length>6){err="Cockroach Poker is for 2–6 players.";render();return}if(new Set(ps.map(p=>p.name.toLowerCase())).size!==ps.length){err="Two players have the same name.";render();return}
+  G=newGame(ps);lastT=G.turn;coverKey="";screen="game";save();render()},
+ uncover(){cover=false;render()},
+ sel(b){const i=+b.dataset.v;sel=sel===i?null:i;render()},claim(b){claim=+b.dataset.v;render()},tgt(b){tgt=+b.dataset.v;render()},
+ give(){const p=me(),card=G.hands[p][sel],t=tgt,c=claim;act(g=>doGive(g,p,card,t,c))},
+ call(b){const p=me(),v=b.dataset.v==="1";act(g=>doCall(g,p,v))},
+ peek(){passing=true;tgt=null;claim=null;render()},unpass(){passing=false;render()},
+ dopass(){const p=me(),t=tgt,c=claim;act(g=>doPass(g,p,t,c))},
+ again(){if(ON){GNDuo.rematch();return}G=newGame(G.players.map(p=>({name:p.name})));lastT=G.turn;coverKey="";save();render()},
+ home(){if(ON||tvMode){GNDuo.leave();return}G=null;screen="menu";localStorage.removeItem("cp-game");render()},
+ quit(){if(ON||tvMode){if(G&&!G.over&&!confirm("Leave this game? You can rejoin from the same link."))return;GNDuo.leave();return}if(G&&!G.over&&!confirm("End this game?"))return;G=null;screen="menu";localStorage.removeItem("cp-game");render()}
+};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;SFX.tap();const k=b.dataset.act;if(ACT[k])ACT[k](b)});
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset.name!=null){S.names[+t.dataset.name]=t.value;saveSet()}});
+
+/* ============ EVERYONE'S PHONE / TV (website only) ============ */
+function duoApply(st,seat,first){const old=G;G=st;SEAT=seat;ON=seat>=0;tvMode=seat<0;screen="game";if(!old||old.turn!==G.turn){sel=null;tgt=null;claim=null;passing=false}if(first)lastT=G.turn;else{fx();if(ON&&((G.ch&&G.ch.to===SEAT)||(!G.ch&&G.cur===SEAT)))buzz(80)}render()}
+function duoLeft(){ON=false;tvMode=false;SEAT=-1;G=null;screen="menu";render()}
+if(window.GNDuo)DUO=GNDuo.setup({game:"cockroachpoker",title:"Cockroach Poker",min:2,max:6,tv:true,fresh:ps=>newGame(ps),rematch:(st,ps)=>newGame(ps),apply:duoApply,left:duoLeft});
+if(!DUO&&S.mode!=="pass")S.mode="pass";
+const sv=ls.get("cp-game",null);if(sv&&!sv.over&&!QS.get("g")){G=sv;lastT=G.turn;screen="game"}
+window.__cp={get G(){return G},get SEAT(){return SEAT},newGame,doGive,doCall,doPass,canPass};
+render();
+}
+</script>
+<script>/* 🎓 tips for first-timers (party games): best-move coaching doesn't fit these, so they get tips */
+(function(){var K="gn_tips_hide_cockroachpoker",T=["Tell the truth sometimes, so nobody can read your bluffs.", "Watch everyone's face-up piles: give a player the critter they already have 3 of!", "Peeking and passing is safe information, and it puts the pressure on someone else.", "If someone keeps passing you the same claim, they might be fishing for your tell."],hide=false;try{hide=localStorage.getItem(K)==="1"}catch(e){}
+var st=document.createElement("style");st.textContent="#gnTipB{position:fixed;left:0;top:46%;z-index:9998;border:0;border-radius:0 14px 14px 0;background:#ffd75a;color:#3a2a00;font:900 15px system-ui,sans-serif;padding:9px 10px 9px 8px;box-shadow:2px 3px 12px rgba(0,0,0,.35);opacity:.92;cursor:pointer}#gnTipB.min{padding:6px 3px;font-size:11px;opacity:.45}#gnTipS{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}#gnTipS>div{background:#2a2418;color:#fbf3dc;border:2px solid #ffd75a;border-radius:18px 18px 0 0;max-width:560px;width:100%;padding:18px 18px calc(18px + env(safe-area-inset-bottom));font:500 16px/1.45 system-ui,sans-serif;max-height:80vh;overflow:auto}#gnTipS h3{margin:0 0 8px;color:#ffd75a;font:900 18px system-ui,sans-serif}#gnTipS ol{margin:0 0 12px 20px;padding:0}#gnTipS li{margin:6px 0}#gnTipS .r{display:flex;gap:8px}#gnTipS button{flex:1;border:0;border-radius:12px;padding:12px;font:800 15px system-ui,sans-serif;background:#ffd75a;color:#3a2a00;cursor:pointer}#gnTipS button.s{background:rgba(255,255,255,.12);color:#fbf3dc}";document.head.appendChild(st);
+var b=document.createElement("button");b.id="gnTipB";b.setAttribute("aria-label","Tips for first-timers");
+function draw(){b.className=hide?"min":"";b.textContent=hide?"🎓":"🎓 Tips"}draw();
+b.onclick=function(){if(hide){hide=false;try{localStorage.removeItem(K)}catch(e){}draw();return}var s=document.createElement("div");s.id="gnTipS";
+ s.innerHTML='<div><h3>🎓 Tips for first-timers</h3><ol>'+T.map(function(t){return"<li>"+t.replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})+"</li>"}).join("")+'</ol><div class="r"><button class="s" data-h="1">Shrink the 🎓 button</button><button>Got it</button></div></div>';
+ s.onclick=function(e){if(e.target===s||e.target.tagName==="BUTTON"){if(e.target.dataset&&e.target.dataset.h){hide=true;try{localStorage.setItem(K,"1")}catch(x){}draw()}s.remove()}};document.body.appendChild(s)};
+function add(){if(document.body)document.body.appendChild(b);else setTimeout(add,50)}add()})();</script>
+<script>/* gn-fullscreen v1: ⤢ button in the game's top bar (or a small corner button) */(function(){if(window.__gnfs)return;window.__gnfs=1;
+var d=document,de=d.documentElement,can=!!(d.fullscreenEnabled||d.webkitFullscreenEnabled),ios=/iPhone|iPod/.test(navigator.userAgent),site=/github\.io$/.test(location.hostname);
+var standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;
+if(standalone||(!can&&!(ios&&site)))return;
+var IN='<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" style="vertical-align:-.12em"><path d="M14 3h7v7M10 21H3v-7M21 3l-7 7M3 21l7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var OUT='<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" style="vertical-align:-.12em"><path d="M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function isFs(){return !!(d.fullscreenElement||d.webkitFullscreenElement)}
+function tipIOS(){var t=d.getElementById("gnfsTip");if(t){t.remove();return}t=d.createElement("div");t.id="gnfsTip";t.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999;max-width:330px;background:#1d1d1f;color:#fff;padding:12px 14px;border-radius:14px;font:600 14px/1.35 system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.4)";
+ t.innerHTML="iPhone doesn't allow full screen in the browser. For no bars: in Safari tap <b>Share</b> → <b>Add to Home Screen</b>, then open Game Night from your home screen.<div style='text-align:right;margin-top:6px;opacity:.7'>tap to close</div>";t.onclick=function(){t.remove()};d.body.appendChild(t)}
+function toggle(){if(!can){tipIOS();return}try{if(isFs()){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{var r=(de.requestFullscreen||de.webkitRequestFullscreen).call(de);if(r&&r.catch)r.catch(function(){})}}catch(e){}}
+function paint(b){var f=isFs();b.innerHTML=f?OUT:IN;b.title=f?"Exit full screen":"Full screen";b.setAttribute("aria-label",b.title)}
+function mk(cls){var b=d.createElement("button");b.type="button";b.className=cls;b.setAttribute("data-gnfs","1");b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();toggle()});paint(b);return b}
+var fl=null;function floatBtn(){if(fl)return fl;fl=mk("gnfs-float");fl.style.cssText="position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:9998;width:40px;height:40px;border-radius:12px;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:19px;display:none;align-items:center;justify-content:center;cursor:pointer;opacity:.75;backdrop-filter:blur(4px)";d.body.appendChild(fl);return fl}
+function vis(e){if(!e||!e.getClientRects().length)return false;var r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.top<140&&r.bottom>0}
+function place(){if(!d.body)return;var c=[].slice.call(d.querySelectorAll('#tMenu,.top .ib,header .ib,.ib[data-act="menu"],.ib[data-act="snd"],.ib[data-act="sound"],.ib[data-act="rules"],.ib[data-act="rules2"],.ib')).filter(function(e){return !e.hasAttribute("data-gnfs")&&vis(e)});
+ var a=c[0],f=floatBtn();
+ if(a){var p=a.parentNode,mine=p.querySelector('[data-gnfs]');if(!mine){var menu=p.querySelector('#tMenu,[data-act="menu"]')||null;var cls=(a.className||"").replace(/\b(on|active|sel)\b/g,"").trim();mine=mk(cls);if(menu&&menu.parentNode===p)p.insertBefore(mine,menu);else p.appendChild(mine)}f.style.display="none"}
+ else f.style.display="flex"}
+function repaint(){[].forEach.call(d.querySelectorAll('[data-gnfs]'),paint)}
+d.addEventListener("fullscreenchange",repaint);d.addEventListener("webkitfullscreenchange",repaint);
+setInterval(place,700);if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",place);else place()})();</script>
+
+</body>
+</html>
