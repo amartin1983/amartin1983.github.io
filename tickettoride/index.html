@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ticket to Ride</title>
+<meta name="theme-color" content="#1d3557">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+:root{--bg:#1d3557;--panel:#fff6e5;--line:#e6d2a8;--ink:#2a1a3a;--mut:#7a6a8a;--gold:#ffc83d;--ok:#2fbf71;--bad:#ff5a5f;--t0:#ff6b4a;--t1:#3fb4ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:#fff;font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{min-height:100vh;background:radial-gradient(circle at 30% 0%,#457b9d,transparent 60%),radial-gradient(circle at 100% 100%,#e6394655,transparent 55%),var(--bg) fixed}
+#app{max-width:620px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 12px 80px}
+.logo{font:900 52px/1 "Cooper Black","Georgia",serif;text-align:center;margin:16px 0 4px;color:var(--gold);text-shadow:0 4px 0 #1a0a33}
+.tag{text-align:center;color:#d6e4ef;margin:4px 0 12px}
+.panel{background:var(--panel);color:var(--ink);border-radius:18px;padding:14px;margin:10px 0}
+.panel h3{margin:0 0 10px;font-size:17px}
+.seg{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:8px}
+.opt{border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:14px;padding:10px 6px;font:700 15px system-ui;cursor:pointer;text-align:center}
+.opt small{display:block;font-weight:400;color:var(--mut);font-size:12px;margin-top:3px}.opt.on{border-color:var(--bg);background:#efe6ff}
+.btn{display:block;width:100%;margin:10px 0 0;padding:14px;border:0;border-radius:16px;font:800 18px system-ui;background:var(--gold);color:#2a1800;cursor:pointer}
+.btn.s{background:rgba(255,255,255,.15);color:#fff;font-weight:700;font-size:16px}.panel .btn.s{background:#efe2c6;color:var(--ink)}.btn.ok{background:var(--ok);color:#fff}.btn.no{background:rgba(255,255,255,.18);color:#fff}.btn:disabled{opacity:.35}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+input[type=text]{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit}
+.small{font-size:13px;color:#d6e4ef}.panel .small{color:var(--mut)}.hint{font-size:14px;color:var(--mut);margin:8px 0 0}.err{color:#ffc2c4;font-weight:700;margin:8px 0 0}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:6px}.top .t{flex:1;font:900 24px "Cooper Black",Georgia,serif;color:var(--gold)}
+.ib{border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:12px;padding:8px 11px;font-size:17px;cursor:pointer}
+.score{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}
+.tm{border-radius:14px;padding:8px;text-align:center;border:3px solid transparent}.tm.t0{background:#ff6b4a33}.tm.t1{background:#3fb4ff33}.tm.on{border-color:var(--gold)}
+.tm b{display:block;font:900 30px "Cooper Black",Georgia,serif}.tm small{color:#d6e4ef}
+.rule{background:rgba(0,0,0,.25);border-radius:14px;padding:10px;text-align:center;margin:6px 0}.rule b{display:block;font-size:20px;color:var(--gold)}
+.timer{font:900 64px/1 ui-monospace,Menlo,monospace;text-align:center;margin:4px 0}.timer.low{color:var(--bad)}
+.card{background:var(--panel);color:var(--ink);border-radius:20px;padding:24px 16px;text-align:center;margin:10px 0;box-shadow:0 10px 24px rgba(0,0,0,.35);border:6px solid var(--gold)}
+.card .nm{font:900 34px/1.1 "Cooper Black",Georgia,serif}.card .d{font-size:14px;color:var(--mut);margin-top:8px}
+.banner{border-radius:16px;padding:12px;text-align:center;font-weight:800;margin:8px 0;background:rgba(0,0,0,.25);border:2px solid rgba(255,255,255,.2)}
+.banner small{display:block;font-weight:400;color:#d6e4ef}.banner.gold{border-color:var(--gold)}
+.cover{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.cover .nm{font:900 42px "Cooper Black",Georgia,serif;margin:8px 0;color:var(--gold)}.cover .btn{max-width:340px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#000;color:#fff;padding:10px 16px;border-radius:12px;z-index:60;font-size:15px;max-width:90vw;text-align:center}
+.tog{display:flex;align-items:center;gap:10px;padding:8px 0}.tog span{flex:1}
+.sw{width:46px;height:28px;border-radius:999px;background:#d8c8a8;position:relative;border:0;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}.sw.on{background:var(--ok)}.sw.on::after{left:21px}
+.got{display:flex;flex-wrap:wrap;gap:4px}.got span{background:rgba(255,255,255,.15);border-radius:999px;padding:3px 9px;font-size:13px}
+footer{text-align:center;margin:24px 0 0}footer a{color:#d6e4ef}
+#app.wide{max-width:1100px}.tv .timer{font-size:150px}.tv .tm b{font-size:60px}.tv .rule b{font-size:36px}
+.map{display:block;width:100%;background:#7fb6d6;border-radius:16px;margin:6px 0;touch-action:manipulation}.ct{font:700 2.6px system-ui;fill:#222;text-anchor:middle;paint-order:stroke;stroke:#fffc;stroke-width:.7px}.ct.hot{fill:#b35c00;font-size:3px}.hit{cursor:pointer}
+.pls{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;margin:6px 0}.pl{background:rgba(0,0,0,.25);border-left:5px solid var(--pc);border-radius:10px;padding:5px 8px}.pl.on{outline:2px solid var(--gold)}.pl b{display:block;font-size:13px}.pl span{font-size:12px}
+.cards{display:flex;gap:5px;justify-content:center;margin:8px 0}.fc{flex:1;max-width:58px;height:64px;border-radius:10px;border:2px solid #fff6;background:#fff;font-size:28px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0}.fc small{font-size:11px;color:#333}.fc.deck{background:#2b4a6f;color:#fff}.fc.deck small{color:#fff}.fc:disabled{opacity:.45;cursor:default}
+.fc.cL{background:linear-gradient(135deg,#e53935,#fdd835,#43a047,#1e88e5,#8e24aa)}
+.hand{display:flex;flex-wrap:wrap;gap:6px}.hc{background:rgba(255,255,255,.15);border-radius:10px;padding:4px 8px;font-size:18px}.hc b{font-size:15px;margin-left:3px}
+.tix{display:flex;flex-direction:column;gap:4px}.tk{border:0;border-radius:10px;background:var(--panel);color:var(--ink);padding:7px 10px;text-align:left;font:600 14px system-ui;cursor:pointer}.tk b{float:right}.tk.ok{background:#c9f2d9}.tk.on{outline:3px solid var(--gold)}
+.pk{display:block;width:100%;text-align:left;margin:5px 0}.pk b{float:right}
+.sel{border:3px solid var(--gold)}.sel p{margin:4px 0}.pays{display:flex;flex-direction:column;gap:2px}.pays .btn{margin-top:6px;font-size:16px}
+.sh{margin:10px 0 4px;font-size:15px}.log{background:rgba(0,0,0,.25);border-radius:12px;padding:8px 10px;font-size:13px;color:#d6e4ef;margin:8px 0}
+.sl{padding:6px 0;border-bottom:1px solid var(--line)}.sl span{display:block;font-size:13px;color:var(--mut)}.sl small{display:block;font-size:12px;color:var(--mut)}
+.bt{background:#e8e2d4!important;color:#333;opacity:.45}.bt.on{opacity:1;background:#ffc83d!important}
+.tvg{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start}.tvm .map{height:calc(100vh - 90px);width:auto;max-width:62vw}.tvg .pls{grid-template-columns:1fr}.tvg .pl b{font-size:24px}.tvg .pl span{font-size:20px}.tvg .fc{height:90px;font-size:44px;max-width:80px}.tvg .banner{font-size:22px}.tvg .log{font-size:18px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js"><\/script>')</script>
+<script>
+{
+"use strict";
+/* ============ OUR OWN MAP: CALIFORNIA ============ */
+const CITIES={CC:["Crescent City",9,4],EU:["Eureka",6,19],RE:["Redding",31,14],CH:["Chico",37,27],UK:["Ukiah",11,33],LT:["Lake Tahoe",63,38],SA:["Sacramento",40,42],SR:["Santa Rosa",15,44],
+ SF:["San Francisco",14,56],OA:["Oakland",26,52],ST:["Stockton",43,55],SJ:["San Jose",28,66],MO:["Modesto",46,64],YO:["Yosemite",63,58],BI:["Bishop",81,60],MY:["Monterey",22,80],FR:["Fresno",55,77],
+ DV:["Death Valley",90,82],PR:["Paso Robles",34,96],BK:["Bakersfield",60,97],SB:["Santa Barbara",43,113],LA:["Los Angeles",62,120],BA:["Barstow",84,106],PS:["Palm Springs",89,125],SD:["San Diego",77,137]};
+const R=[["CC","EU",2,"X"],["CC","RE",4,"G"],["EU","RE",3,"O"],["EU","UK",3,"B"],["RE","CH",2,"R"],["RE","LT",5,"W"],["CH","SA",2,"Y"],["CH","UK",3,"P"],["UK","SR",2,"X"],["CH","LT",3,"K"],["SA","LT",3,"O"],["SA","SR",3,"G"],
+ ["SA","OA",2,"R",1],["SA","OA",2,"B",-1],["SA","ST",2,"X",1],["SA","ST",2,"X",-1],["SR","SF",2,"Y"],["SF","OA",1,"X",1],["SF","OA",1,"X",-1],["OA","ST",2,"P"],["SF","SJ",2,"K",1],["SF","SJ",2,"Y",-1],["OA","SJ",2,"O"],["ST","MO",1,"X"],
+ ["ST","YO",3,"W"],["LT","YO",3,"X"],["LT","BI",4,"R"],["YO","BI",3,"P"],["MO","FR",3,"B",1],["MO","FR",3,"W",-1],["SJ","MO",3,"R"],["SJ","MY",2,"G"],["MY","PR",3,"K"],["MY","FR",4,"X"],["YO","FR",2,"K"],["FR","BK",3,"O",1],["FR","BK",3,"G",-1],
+ ["FR","PR",3,"Y"],["BI","DV",3,"G"],["DV","BA",4,"K"],["BK","DV",5,"P"],["PR","SB",3,"R"],["PR","BK",3,"W"],["BK","BA",4,"Y"],["BK","LA",3,"R",1],["BK","LA",3,"P",-1],["SB","LA",3,"B",1],["SB","LA",3,"K",-1],["LA","BA",3,"W"],["LA","PS",3,"O"],
+ ["LA","SD",4,"G",1],["LA","SD",4,"Y",-1],["BA","PS",3,"P"],["PS","SD",3,"X"],["BK","SB",3,"X"]].map(([a,b,len,c,off],i)=>({i,a,b,len,c,off:off||0}));
+R.forEach(r=>{r.twin=r.off?R.find(q=>q!==r&&q.off&&((q.a===r.a&&q.b===r.b))):null;if(r.twin)r.twin=r.twin.i;else r.twin=-1});
+const PAIRS=[["CC","SF"],["CC","LA"],["CC","SD"],["EU","SA"],["EU","FR"],["RE","SF"],["RE","BK"],["RE","YO"],["CH","SJ"],["CH","BI"],["UK","MY"],["SR","LT"],["SR","SB"],["SA","LA"],["SA","SD"],["SA","DV"],["LT","MY"],["LT","PS"],
+ ["SF","SD"],["SF","YO"],["SF","DV"],["OA","BK"],["ST","SB"],["SJ","BA"],["MY","LA"],["FR","SD"],["YO","LA"],["BI","PR"],["MO","PS"],["PR","BA"],["SB","DV"],["EU","PS"],["BK","SD"],["CH","MY"]];
+function dist(a,b,cost){const d={},seen={};Object.keys(CITIES).forEach(k=>d[k]=1e9);d[a]=0;for(;;){let u=null;for(const k in d)if(!seen[k]&&(u==null||d[k]<d[u]))u=k;if(u==null||d[u]>=1e9)break;if(u===b)break;seen[u]=1;
+  R.forEach(r=>{if(r.a!==u&&r.b!==u)return;const v=r.a===u?r.b:r.a,c=cost?cost(r):r.len;if(c>=1e9)return;if(d[u]+c<d[v])d[v]=d[u]+c})}return d[b]}
+const TICKETS=PAIRS.map(([a,b])=>({a,b,p:dist(a,b)}));
+const COLS=["R","O","Y","G","B","P","K","W"],CE={R:"🟥",O:"🟧",Y:"🟨",G:"🟩",B:"🟦",P:"🟪",K:"⬛",W:"⬜",L:"🌈",X:"⬜"},CNAME={R:"Red",O:"Orange",Y:"Yellow",G:"Green",B:"Blue",P:"Purple",K:"Black",W:"White",L:"Rainbow",X:"Gray"};
+const HEX={R:"#e53935",O:"#fb8c00",Y:"#fdd835",G:"#43a047",B:"#1e88e5",P:"#8e24aa",K:"#263238",W:"#f5f5f5",X:"#9e9e9e"};
+const PC=["#ff4081","#00bfa5","#8d6e63","#3d5afe","#c0ca33"],PE=["🩷","🩵","🤎","💙","💚"];
+const PTS={1:1,2:2,3:4,4:7,5:10,6:15};
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+/* ============ RULES ============ */
+const emptyHand=()=>({R:0,O:0,Y:0,G:0,B:0,P:0,K:0,W:0,L:0});
+function newGame(players){const n=players.length,deck=[];COLS.forEach(c=>{for(let i=0;i<12;i++)deck.push(c)});for(let i=0;i<14;i++)deck.push("L");shuffle(deck);
+ const g={v:1,players:players.map(p=>({name:p.name,uid:p.uid||null,bot:!!p.bot,hand:emptyHand(),tickets:[],pending:[],trains:[0,0,30,28,25,22][n]||30,score:0})),
+  deck,disc:[],face:[],owned:{},tdeck:shuffle([...TICKETS.keys()]),cur:0,phase:"setup",drew:0,finalLeft:null,turn:0,log:[],over:null};
+ g.players.forEach(P=>{for(let i=0;i<4;i++)P.hand[g.deck.pop()]++;P.pending=[g.tdeck.pop(),g.tdeck.pop(),g.tdeck.pop()]});refillFace(g);return g}
+function drawOne(g){if(!g.deck.length){g.deck=shuffle(g.disc);g.disc=[]}return g.deck.pop()}
+function refillFace(g){let guard=0;for(;;){while(g.face.length<5){const c=drawOne(g);if(c==null)break;g.face.push(c)}if(g.face.filter(c=>c==="L").length>=3&&guard++<5&&g.deck.length+g.disc.length>=5){g.disc.push(...g.face);g.face=[]}else break}}
+function say(g,t){g.log.push(t);if(g.log.length>5)g.log.shift()}
+const nmP=(g,p)=>PE[p]+" "+g.players[p].name;
+function doKeep(g,p,keep){const P=g.players[p];if(!P.pending.length)return"Nothing to choose";const min=g.phase==="setup"?2:1;keep=[...new Set(keep)].filter(k=>k>=0&&k<P.pending.length);if(keep.length<min)return`Keep at least ${min}`;
+ if(g.phase!=="setup"&&p!==g.cur)return"Not your turn";keep.forEach(k=>P.tickets.push(P.pending[k]));P.pending.forEach((t,k)=>{if(!keep.includes(k))g.tdeck.unshift(t)});P.pending=[];g.turn++;
+ if(g.phase==="setup"){if(g.players.every(x=>!x.pending.length))g.phase="turn"}else{say(g,`🎫 ${nmP(g,p)} kept ${keep.length} ticket${keep.length>1?"s":""}`);endTurn(g)}return""}
+function canAct(g,p){if(g.phase!=="turn")return"Not now";if(p!==g.cur)return"Not your turn";if(g.players[p].pending.length)return"Choose your tickets first";return""}
+function doFace(g,p,i){const e=canAct(g,p);if(e)return e;const c=g.face[i];if(c==null)return"Empty";if(c==="L"&&g.drew)return"A face-up 🌈 must be your first card";
+ g.face.splice(i,1);g.players[p].hand[c]++;refillFace(g);g.turn++;if(c==="L"||g.drew||(!g.deck.length&&!g.disc.length&&!g.face.length)){say(g,`🃏 ${nmP(g,p)} drew cards`);endTurn(g)}else g.drew=1;return""}
+function doDeck(g,p){const e=canAct(g,p);if(e)return e;const c=drawOne(g);if(c==null)return"No cards left";g.players[p].hand[c]++;g.turn++;g.lastDeck=c;if(g.drew||(!g.deck.length&&!g.disc.length&&!g.face.length)){say(g,`🃏 ${nmP(g,p)} drew cards`);endTurn(g)}else g.drew=1;return""}
+function routeFree(g,r,p){if(g.owned[r.i]!=null)return false;if(r.twin>=0){const o=g.owned[r.twin];if(o!=null&&(o===p||g.players.length<4))return false}return true}
+function payOpts(P,r){const out=[];const cs=r.c==="X"?COLS:[r.c];cs.forEach(c=>{if(P.hand[c]+P.hand.L>=r.len&&P.hand[c]>0)out.push(c)});if(P.hand.L>=r.len)out.push("L");return out}
+function doClaim(g,p,ri,c){const e=canAct(g,p);if(e)return e;if(g.drew)return"Draw your second card";const r=R[ri],P=g.players[p];if(!r)return"?";if(!routeFree(g,r,p))return"That route is taken";if(P.trains<r.len)return"Not enough trains";
+ if(!payOpts(P,r).includes(c))return"You can't pay for it that way";let need=r.len;if(c!=="L"){const k=Math.min(P.hand[c],need);P.hand[c]-=k;need-=k;for(let i=0;i<k;i++)g.disc.push(c)}P.hand.L-=need;for(let i=0;i<need;i++)g.disc.push("L");
+ g.owned[ri]=p;P.trains-=r.len;P.score+=PTS[r.len];say(g,`🚂 ${nmP(g,p)} claimed ${CITIES[r.a][0]}–${CITIES[r.b][0]} (+${PTS[r.len]})`);g.turn++;endTurn(g);return""}
+function doTickets(g,p){const e=canAct(g,p);if(e)return e;if(g.drew)return"Draw your second card";if(!g.tdeck.length)return"No tickets left";const P=g.players[p];P.pending=g.tdeck.splice(-Math.min(3,g.tdeck.length));g.turn++;return""}
+function doPass(g,p){const e=canAct(g,p);if(e)return e;say(g,`⏭️ ${nmP(g,p)} passed`);endTurn(g);return""}
+function endTurn(g){g.drew=0;const P=g.players[g.cur];if(g.finalLeft!=null){g.finalLeft--;if(g.finalLeft<=0){finish(g);return}}else if(P.trains<=2){g.finalLeft=g.players.length;say(g,`🔔 ${nmP(g,g.cur)} has ${P.trains} trains left. Everyone gets one last turn!`)}
+ g.cur=(g.cur+1)%g.players.length;g.turn++}
+function connected(g,p,a,b){const par={};const f=x=>par[x]==null||par[x]===x?(par[x]=x):(par[x]=f(par[x]));R.forEach(r=>{if(g.owned[r.i]===p)par[f(r.a)]=f(r.b)});return f(a)===f(b)}
+function longest(g,p){const es=R.filter(r=>g.owned[r.i]===p);let best=0;const used=new Set();const go=(c,len)=>{if(len>best)best=len;es.forEach(r=>{if(used.has(r.i)||(r.a!==c&&r.b!==c))return;used.add(r.i);go(r.a===c?r.b:r.a,len+r.len);used.delete(r.i)})};
+ Object.keys(CITIES).forEach(c=>go(c,0));return best}
+function finish(g){const L=g.players.map((_,p)=>longest(g,p)),mL=Math.max(...L);
+ g.players.forEach((P,p)=>{let t=0;P.tix=P.tickets.map(id=>{const T=TICKETS[id],ok=connected(g,p,T.a,T.b);t+=ok?T.p:-T.p;return ok});P.route=P.score;P.tixPts=t;P.long=L[p];P.bonus=L[p]===mL&&mL>0?10:0;P.score+=t+P.bonus});
+ const m=Math.max(...g.players.map(P=>P.score));g.over={w:g.players.map((P,i)=>P.score===m?i:-1).filter(i=>i>=0)};g.phase="over";g.turn++}
+/* ============ BOT ============ */
+function botNeeds(g,p){const P=g.players[p],need=new Map();P.tickets.forEach(id=>{const T=TICKETS[id];if(connected(g,p,T.a,T.b))return;
+  const cost=r=>g.owned[r.i]===p?0:routeFree(g,r,p)?r.len:1e9;if(dist(T.a,T.b,cost)>=1e9)return;
+  // walk back the path
+  const d={},prev={},seen={};Object.keys(CITIES).forEach(k=>d[k]=1e9);d[T.a]=0;for(;;){let u=null;for(const k in d)if(!seen[k]&&(u==null||d[k]<d[u]))u=k;if(u==null||d[u]>=1e9||u===T.b)break;seen[u]=1;
+   R.forEach(r=>{if(r.a!==u&&r.b!==u)return;const v=r.a===u?r.b:r.a,c=cost(r);if(c>=1e9)return;if(d[u]+c<d[v]){d[v]=d[u]+c;prev[v]=r}})}
+  let c=T.b;while(c!==T.a&&prev[c]){const r=prev[c];if(g.owned[r.i]!==p)need.set(r.i,(need.get(r.i)||0)+1);c=r.a===c?r.b:r.a}});return[...need.keys()].map(i=>R[i])}
+function botTickets(g,p){const P=g.players[p],min=g.phase==="setup"?2:1;const sc=P.pending.map((id,k)=>{const T=TICKETS[id],cost=r=>g.owned[r.i]===p?0:routeFree(g,r,p)?r.len:1e9;return{k,d:dist(T.a,T.b,cost)-T.p*.3}}).sort((a,b)=>a.d-b.d);
+ return sc.filter((x,i)=>i<min||(x.d<6&&P.trains>15)).map(x=>x.k)}
+function botStep(g){const p=g.cur,P=g.players[p];if(P.pending.length)return{a:"keep",keep:botTickets(g,p)};
+ const need=botNeeds(g,p).filter(r=>r.len<=P.trains);
+ if(!g.drew){const can=need.filter(r=>payOpts(P,r).length).sort((a,b)=>b.len-a.len);if(can.length){const r=can[0],o=payOpts(P,r).sort((a,b)=>(a==="L")-(b==="L")||P.hand[b]-P.hand[a]);return{a:"claim",r:r.i,c:o[0]}}
+  if(!need.length){if(P.trains>12&&g.tdeck.length>=2)return{a:"tickets"};const any=R.filter(r=>routeFree(g,r,p)&&r.len<=P.trains&&payOpts(P,r).length).sort((a,b)=>b.len-a.len);if(any.length){const r=any[0];return{a:"claim",r:r.i,c:payOpts(P,r)[0]}}}}
+ const want={};need.forEach(r=>{if(r.c!=="X")want[r.c]=(want[r.c]||0)+r.len});const fi=g.face.findIndex(c=>c!=="L"&&want[c]&&P.hand[c]<want[c]);if(fi>=0)return{a:"face",i:fi};
+ if(!g.drew){const li=g.face.indexOf("L");if(li>=0&&Math.random()<.5)return{a:"face",i:li}}
+ if(g.deck.length||g.disc.length)return{a:"deck"};const any=g.face.findIndex(c=>c!=="L"||!g.drew);if(any>=0)return{a:"face",i:any};return{a:"pass"}}
+
+/* ============ APP ============ */
+const QS=new URLSearchParams(location.search);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({mode:"pass",names:["",""],bots:[false,true],sound:true},ls.get("tr-set",{}));const saveSet=()=>ls.set("tr-set",S);
+let G=null,screen="menu",ON=false,SEAT=-1,DUO=false,tvMode=false,err="",screen0="menu",cover=-1,selR=-1,keepSel=[],hl=null;
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s);
+let toastT=0;function toast(m){clearTimeout(toastT);let t=$(".toast");if(!t){t=document.createElement("div");t.className="toast";document.body.appendChild(t)}t.textContent=m;toastT=setTimeout(()=>t.remove(),2600)}
+let AC=null;function tone(f,d,ty,v,w){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const t=AC.currentTime+(w||0),o=AC.createOscillator(),g=AC.createGain();o.type=ty||"sine";o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.1,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+const SFX={tap(){tone(800,.03,"triangle",.04)},card(){tone(600,.05,"triangle",.05)},claim(){[392,523,659].forEach((f,i)=>tone(f,.12,"square",.04,i*.07))},win(){[523,659,784,1046].forEach((f,i)=>tone(f,.2,"triangle",.07,i*.09))},turn(){tone(1000,.08,"sine",.05)}};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const nm=i=>PE[i]+" "+esc(G.players[i].name)+(G.players[i].bot?" 🤖":"");
+function head(){return`<div class="top"><button class="ib" data-act="quit">✕</button><span class="t">Ticket to Ride</span><button class="ib" data-act="rules">📜</button><button class="ib" data-act="sound">${S.sound?"🔊":"🔇"}</button></div>`}
+function mapH(myTix){let s=`<svg class="map" viewBox="-2 -2 104 146">`;
+ s+=`<path d="M6,0 L34,0 L100,62 L100,118 L94,146 L70,146 L60,128 L44,118 L30,104 L22,88 L12,66 L6,50 L2,30 Z" fill="#e8dcc0" stroke="#b9a77d" stroke-width=".6"/>`;
+ R.forEach(r=>{const A=CITIES[r.a],B=CITIES[r.b];let x1=A[1],y1=A[2],x2=B[1],y2=B[2];const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,o=r.off*1.5;
+  x1+=ux*2.6-uy*o;y1+=uy*2.6+ux*o;x2-=ux*2.6+uy*o;y2-=uy*2.6-ux*o;const len=Math.hypot(x2-x1,y2-y1),seg=len/r.len,own=G.owned[r.i];
+  const col=own!=null?PC[own]:HEX[r.c],sel=selR===r.i;
+  s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${sel?"#ffc83d":"#00000055"}" stroke-width="${sel?3.6:2.8}" stroke-dasharray="${seg-.7} .7" stroke-linecap="butt"/>`;
+  s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${own!=null?2.2:1.8}" stroke-dasharray="${seg-1} 1" stroke-dashoffset="-.15"/>`;
+  if(own!=null)s+=`<circle cx="${(x1+x2)/2}" cy="${(y1+y2)/2}" r="1.5" fill="${PC[own]}" stroke="#fff" stroke-width=".6"/>`;
+  s+=`<line class="hit" data-act="route" data-v="${r.i}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="5"/>`});
+ const hot=new Set();(myTix||[]).forEach(id=>{hot.add(TICKETS[id].a);hot.add(TICKETS[id].b)});if(hl!=null){hot.clear();hot.add(TICKETS[hl].a);hot.add(TICKETS[hl].b)}
+ for(const k in CITIES){const[n,x,y]=CITIES[k];const h=hot.has(k);s+=`<circle cx="${x}" cy="${y}" r="${h?2.6:2}" fill="${h?"#ffc83d":"#fff"}" stroke="#333" stroke-width=".6"/><text x="${x}" y="${y-3}" class="ct${h?" hot":""}">${n}</text>`}
+ return s+`</svg>`}
+function handH(P){return`<div class="hand">${[...COLS,"L"].filter(c=>P.hand[c]).map(c=>`<span class="hc">${CE[c]}<b>${P.hand[c]}</b></span>`).join("")||`<span class="small">No cards</span>`}</div>`}
+function plH(){return`<div class="pls">${G.players.map((P,i)=>`<div class="pl ${i===G.cur&&G.phase==="turn"?"on":""}" style="--pc:${PC[i]}"><b>${nm(i)}</b><span>⭐${P.score} · 🚂${P.trains} · 🃏${Object.values(P.hand).reduce((a,b)=>a+b,0)} · 🎫${P.tickets.length}</span></div>`).join("")}</div>`}
+function tixH(p){const P=G.players[p];if(!P.tickets.length)return"";return`<div class="tix">${P.tickets.map(id=>{const T=TICKETS[id],ok=connected(G,p,T.a,T.b);return`<button class="tk ${ok?"ok":""} ${hl===id?"on":""}" data-act="hl" data-v="${id}">${ok?"✅":"🎫"} ${CITIES[T.a][0]} → ${CITIES[T.b][0]} <b>${T.p}</b></button>`}).join("")}</div>`}
+function pendH(p){const P=G.players[p],min=G.phase==="setup"?2:1;return`<div class="panel"><h3>🎫 Choose tickets (keep at least ${min})</h3><p class="hint">Connect both cities with your trains by the end for the points. Miss and you LOSE them.</p>${P.pending.map((id,k)=>{const T=TICKETS[id];return`<button class="opt pk ${keepSel.includes(k)?"on":""}" data-act="ksel" data-v="${k}">${keepSel.includes(k)?"☑️":"⬜"} ${CITIES[T.a][0]} → ${CITIES[T.b][0]} <b>${T.p} pts</b></button>`}).join("")}<button class="btn" data-act="keep" ${keepSel.length>=min?"":"disabled"}>Keep ${keepSel.length}</button></div>`+mapH(P.pending.concat(P.tickets))}
+function selH(p,my){if(selR<0)return"";const r=R[selR],P=G.players[p],own=G.owned[r.i];let h=`<div class="panel sel"><h3>${CITIES[r.a][0]} – ${CITIES[r.b][0]}</h3><p>${r.len} × ${CE[r.c]} ${CNAME[r.c]}${r.c==="X"?" (any one color)":""} · <b>${PTS[r.len]} pts</b></p>`;
+ if(own!=null)return h+`<p class="hint">Claimed by ${nm(own)}</p></div>`;if(!routeFree(G,r,p))return h+`<p class="hint">The twin route is taken${G.players.length<4?" (only one of a double route is used with 2–3 players)":""}.</p></div>`;
+ if(!my)return h+"</div>";if(G.drew)return h+`<p class="hint">Draw your second card first.</p></div>`;if(P.trains<r.len)return h+`<p class="hint">Not enough trains left.</p></div>`;
+ const o=payOpts(P,r);if(!o.length)return h+`<p class="hint">You need ${r.len} ${r.c==="X"?"cards of one color":CNAME[r.c]+" cards"} (🌈 count as any). Keep collecting!</p></div>`;
+ return h+`<div class="pays">${o.map(c=>{const use=c==="L"?0:Math.min(P.hand[c],r.len);return`<button class="btn ok" data-act="claim" data-v="${c}">🚂 Pay ${use?CE[c].repeat(use):""}${CE.L.repeat(r.len-use)}</button>`}).join("")}</div></div>`}
+function gameV(){if(!G)return menuV();let h=head();
+ if(G.phase==="setup"){if(tvMode)return h+`<div class="banner">Everyone is choosing tickets…</div>`+mapH();const p=ON?SEAT:G.players.findIndex(P=>P.pending.length&&!P.bot);
+  if(p<0||!G.players[p].pending.length)return h+`<div class="banner">Waiting for others to choose tickets…</div>`+mapH(ON?G.players[SEAT].tickets:[]);
+  if(!ON&&cover!==p)return coverV(p,"Choose your tickets");return h+`<div class="banner gold">${nm(p)}</div>`+pendH(p)}
+ if(G.over){const o=G.over;h+=`<div class="banner gold">🏆 ${o.w.map(nm).join(" & ")} win${o.w.length>1?"":"s"}!</div><div class="panel">${G.players.map((P,i)=>`<div class="sl"><b>${nm(i)}: ${P.score}</b><span>Routes ${P.route} · Tickets ${P.tixPts>=0?"+":""}${P.tixPts} · Longest train ${P.long}${P.bonus?" 🏅+10":""}</span><small>${P.tickets.map((id,k)=>`${P.tix[k]?"✅":"❌"} ${CITIES[TICKETS[id].a][0]}→${CITIES[TICKETS[id].b][0]} ${P.tix[k]?"+":"−"}${TICKETS[id].p}`).join("<br>")}</small></div>`).join("")}</div>`+mapH();
+  return h+((ON&&SEAT!==0)||tvMode?"":`<button class="btn" data-act="again">🔁 Play again</button>`)+(tvMode?"":`<button class="btn s" data-act="home">🏠 Menu</button>`)}
+ const cp=G.cur,CP=G.players[cp],viewer=ON?SEAT:tvMode?-1:cp,my=viewer===cp&&!CP.bot;
+ if(!ON&&!tvMode&&!CP.bot&&cover!==cp)return coverV(cp,"Your turn");
+ if(my&&CP.pending.length)return h+`<div class="banner gold">${nm(cp)}</div>`+pendH(cp);
+ if(tvMode)return h+`<div class="tvg"><div class="tvm">${mapH()}</div><div>${plH()}${G.finalLeft!=null?`<div class="banner gold">🔔 Final turns! ${G.finalLeft} left</div>`:""}<div class="banner">${nm(cp)}'s turn</div><div class="cards">${G.face.map(c=>`<div class="fc c${c}">${CE[c]}</div>`).join("")}<div class="fc deck">🂠<small>${G.deck.length}</small></div></div><div class="log">${G.log.map(esc).join("<br>")}</div></div></div>`;
+ h+=`<div>`+plH();
+ if(G.finalLeft!=null)h+=`<div class="banner gold">🔔 Final turns! ${G.finalLeft} left</div>`;
+ h+=`<div class="banner ${my?"gold":""}">${my?(ON?"Your turn!":nm(cp)+"'s turn")+`<small>${G.drew?"Draw 1 more card (not a face-up 🌈)":"Draw 2 cards, claim a route (tap it), or get tickets"}</small>`:nm(cp)+(CP.bot?" is thinking…":"'s turn")}</div>`;
+ h+=mapH(viewer>=0&&!G.players[viewer].bot?G.players[viewer].tickets:[]);
+ h+=selH(viewer>=0?viewer:cp,my);
+ h+=`<div class="cards">${G.face.map((c,i)=>`<button class="fc c${c}" data-act="face" data-v="${i}" ${my&&!(c==="L"&&G.drew)?"":"disabled"}>${CE[c]}</button>`).join("")}<button class="fc deck" data-act="deck" ${my&&(G.deck.length||G.disc.length)?"":"disabled"}>🂠<small>${G.deck.length}</small></button></div>`;
+ if(my&&!G.drew)h+=`<div class="row"><button class="btn s" data-act="tickets" ${G.tdeck.length?"":"disabled"}>🎫 Get more tickets (${G.tdeck.length} left)</button></div>`;
+ if(my&&!G.drew&&!G.deck.length&&!G.disc.length&&!G.face.length)h+=`<button class="btn s" data-act="pass">⏭️ Pass</button>`;
+ if(viewer>=0&&!G.players[viewer].bot){h+=`<h3 class="sh">Your cards</h3>`+handH(G.players[viewer])+`<h3 class="sh">Your tickets</h3>`+tixH(viewer)}
+ h+=`<div class="log">${G.log.slice(-3).map(esc).join("<br>")}</div>`;
+ return h+"</div>"}
+function coverV(p,why){return`<div class="cover"><div class="small">${why}: pass the phone to</div><div class="nm">${nm(p)}</div><button class="btn" data-act="cv" data-v="${p}">I'm ${esc(G.players[p].name)}</button></div>`}
+function menuV(){return`${/github\.io$/.test(location.hostname)?`<a href="../" style="display:inline-flex;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.2);color:#fff;font:800 14px system-ui;text-decoration:none">🏠 Game Night</a>`:""}
+ <div class="logo">Ticket to Ride</div><p class="tag">California map · 2–5 players · collect cards, claim routes · 45 min</p>
+ <div data-gnlink></div>
+ <div class="panel"><h3>How are you playing?</h3><div class="seg" style="--n:${DUO?3:1}">
+  <button class="opt ${S.mode==="pass"?"on":""}" data-act="mode" data-v="pass">🤝 One phone<small>Pass it, or play the computer</small></button>
+  ${DUO?`<button class="opt ${S.mode==="phones"?"on":""}" data-act="mode" data-v="phones">📱 Everyone's phone<small>Your cards stay on your phone</small></button><button class="opt ${S.mode==="tv"?"on":""}" data-act="mode" data-v="tv">📺 TV + phones<small>Big map on the TV</small></button>`:""}</div>
+  <p class="hint">${S.mode==="tv"?"Create the game on a phone, then on the TV open Ticket to Ride → TV + phones, type the code and tap “Use this screen as the table.”":S.mode==="phones"?"Everyone plays on their own phone. Cards and tickets stay secret.":"Pass the phone each turn (a cover screen hides your cards). Tap 🤖 to make a seat a computer player."}</p></div>
+ ${S.mode==="pass"||!DUO?`<div class="panel"><h3>👥 Players (2–5)</h3>${S.names.map((x,i)=>`<div class="row" style="margin:6px 0"><span style="flex:none">${PE[i]}</span><input type="text" data-name="${i}" maxlength="14" value="${esc(x)}" placeholder="${S.bots[i]?"Computer "+(i+1):"Player "+(i+1)}"><button class="ib bt ${S.bots[i]?"on":""}" style="flex:none" data-act="bot" data-v="${i}">🤖</button>${S.names.length>2?`<button class="ib" style="flex:none;background:#e8e2d4;color:#333" data-act="delname" data-v="${i}">✕</button>`:""}</div>`).join("")}${S.names.length<5?`<button class="btn s" data-act="addname">➕ Add player</button>`:""}</div>`:""}
+ <div class="panel"><div class="tog"><span>🔊 Sound</span><button class="sw ${S.sound?"on":""}" data-act="sound"></button></div></div>
+ ${err?`<p class="err">${esc(err)}</p>`:""}
+ <button class="btn" data-act="start">${S.mode==="pass"||!DUO?"🚂 Start":S.mode==="tv"?"📺 Open the game panel":"📱 Play on everyone's phone"}</button>
+ <button class="btn s" data-act="rules">📜 How to play</button><footer><a href="../">‹ Back to Game Night</a></footer>`}
+function rulesV(){return`<div class="top"><button class="ib" data-act="back">‹</button><span class="t">How to play</span></div><div class="panel">
+ <p><b>Start</b> with 4 train cards and 3 tickets (keep at least 2).</p>
+ <p><b>On your turn, do ONE:</b></p>
+ <p>🃏 <b>Draw 2 cards</b> from the 5 face-up or the deck. A face-up 🌈 counts as both draws.</p>
+ <p>🚂 <b>Claim a route:</b> tap it on the map and pay cards matching its color and length. Gray routes take any one color. 🌈 is wild.</p>
+ <p>🎫 <b>Get tickets:</b> draw 3, keep at least 1.</p>
+ <p><b>Points:</b> routes score 1/2/4/7/10 for 1–5 trains. Finished tickets add their points; unfinished ones subtract. The longest continuous train gets +10.</p>
+ <p><b>The end:</b> when someone has 2 or fewer trains, everyone gets one last turn.</p>
+ <p class="small">Double routes: with 2–3 players only one side can be used. The California map and tickets are our own. Trains: ${[30,28,25,22].map((t,i)=>`${i+2}p ${t}`).join(", ")}.</p></div>`}
+function render(){const a=$("#app");a.className=tvMode&&screen==="game"?"wide":"";a.innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();if(window.GNLink)GNLink.redraw()}
+
+/* ============ ACTIONS ============ */
+function save(){if(!ON)ls.set("tr-game",G)}
+let pushT=0;function push(redo){clearTimeout(pushT);const g=G,bv=GNDuo.version;pushT=setTimeout(()=>{if(ON&&g)GNDuo.push(g,redo||null,bv)},0)}
+let lastCur=-1,lastOver=false;function fx(){if(!G)return;if(G.over&&!lastOver){lastOver=true;SFX.win()}if(ON&&G.phase==="turn"&&G.cur===SEAT&&lastCur!==SEAT){SFX.turn();buzz(100)}lastCur=G.cur}
+function act(fn,snd){const before=G.cur;const e=fn(G);if(e){toast(e);return false}if(snd)SFX[snd]();if(G.cur!==before||G.phase!=="turn"){selR=-1;hl=null;cover=-1}keepSel=[];
+ if(ON)push(st=>fn(st)?null:st);else save();fx();render();botTick();return true}
+const me=()=>ON?SEAT:G.phase==="setup"?G.players.findIndex(P=>P.pending.length&&!P.bot):G.cur;
+let botT=0;function botTick(){clearTimeout(botT);if(ON||tvMode||!G||G.over)return;
+ if(G.phase==="setup"){const b=G.players.findIndex(P=>P.bot&&P.pending.length);if(b>=0){const g0=G;doKeep(g0,b,botTickets(g0,b));save();render();botTick()}return}
+ if(!G.players[G.cur].bot)return;botT=setTimeout(()=>{if(!G||G.over||!G.players[G.cur].bot)return;const b=botStep(G),p=G.cur;
+  act(g=>b.a==="keep"?doKeep(g,p,b.keep):b.a==="claim"?doClaim(g,p,b.r,b.c):b.a==="face"?doFace(g,p,b.i):b.a==="deck"?doDeck(g,p):b.a==="tickets"?doTickets(g,p):doPass(g,p),b.a==="claim"?"claim":"card")},window.__trFast?3:700)}
+const ACT={
+ mode(b){S.mode=b.dataset.v;saveSet();render()},sound(){S.sound=!S.sound;saveSet();render()},
+ bot(b){const i=+b.dataset.v;S.bots[i]=!S.bots[i];saveSet();render()},addname(){S.names.push("");S.bots.push(true);saveSet();render()},delname(b){const i=+b.dataset.v;S.names.splice(i,1);S.bots.splice(i,1);saveSet();render()},
+ rules(){screen0=screen;screen="rules";render()},back(){screen=screen0||"menu";render()},
+ start(){err="";if(DUO&&S.mode!=="pass"){GNDuo.open();return}const ps=S.names.map((x,i)=>({name:x.trim()||(S.bots[i]?"Computer "+(i+1):""),bot:!!S.bots[i]}));
+  if(ps.some(p=>!p.name)){err="Type a name for every player (or make them 🤖).";render();return}if(!ps.some(p=>!p.bot)){err="At least one person has to play!";render();return}
+  if(new Set(ps.map(p=>p.name.toLowerCase())).size!==ps.length){err="Two players have the same name.";render();return}
+  G=newGame(ps);screen="game";cover=-1;selR=-1;keepSel=[];lastOver=false;save();botTick();render()},
+ cv(b){cover=+b.dataset.v;render()},
+ ksel(b){const k=+b.dataset.v;keepSel=keepSel.includes(k)?keepSel.filter(x=>x!==k):keepSel.concat(k);render()},
+ keep(){const p=me(),k=keepSel.slice();act(g=>doKeep(g,p,k))},
+ route(b){const i=+b.dataset.v;selR=selR===i?-1:i;render()},
+ claim(b){const p=me(),r=selR,c=b.dataset.v;act(g=>doClaim(g,p,r,c),"claim")},
+ face(b){const p=me(),i=+b.dataset.v;act(g=>doFace(g,p,i),"card")},deck(){const p=me();if(act(g=>doDeck(g,p),"card")&&!ON&&G.lastDeck&&G.cur===p)toast("You drew "+CE[G.lastDeck]+" "+CNAME[G.lastDeck])},
+ tickets(){const p=me();act(g=>doTickets(g,p))},pass(){const p=me();act(g=>doPass(g,p))},
+ hl(b){const i=+b.dataset.v;hl=hl===i?null:i;render()},
+ again(){if(ON){GNDuo.rematch();return}G=newGame(G.players.map(p=>({name:p.name,bot:p.bot})));cover=-1;selR=-1;lastOver=false;save();botTick();render()},
+ home(){if(ON||tvMode){GNDuo.leave();return}clearTimeout(botT);G=null;screen="menu";localStorage.removeItem("tr-game");render()},
+ quit(){if(ON||tvMode){if(G&&!G.over&&!confirm("Leave this game? You can rejoin from the same link."))return;GNDuo.leave();return}if(G&&!G.over&&!confirm("End this game?"))return;clearTimeout(botT);G=null;screen="menu";localStorage.removeItem("tr-game");render()}
+};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;SFX.tap();const k=b.dataset.act;if(ACT[k])ACT[k](b)});
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset.name!=null){S.names[+t.dataset.name]=t.value;saveSet()}});
+
+/* ============ EVERYONE'S PHONE / TV (website only) ============ */
+function duoApply(st,seat,first){const was=G&&G.cur;G=st;SEAT=seat;ON=seat>=0;tvMode=seat<0;screen="game";if(was!==G.cur){selR=-1}if(first){lastCur=G.cur;lastOver=!!G.over}else fx();render()}
+function duoLeft(){ON=false;tvMode=false;SEAT=-1;G=null;screen="menu";render()}
+if(window.GNDuo)DUO=GNDuo.setup({game:"tickettoride",title:"Ticket to Ride",min:2,max:5,tv:true,fresh:ps=>newGame(ps),rematch:(st,ps)=>newGame(ps),apply:duoApply,left:duoLeft});
+if(!DUO&&S.mode!=="pass")S.mode="pass";
+while(S.bots.length<S.names.length)S.bots.push(true);
+const sv=ls.get("tr-game",null);if(sv&&!sv.over&&!QS.get("g")){G=sv;screen="game"}
+window.__tr={get G(){return G},get SEAT(){return SEAT},newGame,doKeep,doFace,doDeck,doClaim,doTickets,doPass,botStep,botTickets,TICKETS,R,payOpts,longest,connected};
+render();botTick();
+}
+</script>
+
+<script>/* 🎓 tips for first-timers (party games): best-move coaching doesn't fit these, so they get tips */
+(function(){var K="gn_tips_hide_tickettoride",T=["Pick tickets that share cities so one route network finishes several.", "Claim the long routes (5 trains = 10 points) when you can.", "Grab key routes near crowded cities early, before someone blocks you.", "Late in the game, only take new tickets you can surely finish.", "Watch the trains count: when someone hits 2 or fewer, it's the last round."],hide=false;try{hide=localStorage.getItem(K)==="1"}catch(e){}
+var st=document.createElement("style");st.textContent="#gnTipB{position:fixed;left:0;top:46%;z-index:9998;border:0;border-radius:0 14px 14px 0;background:#ffd75a;color:#3a2a00;font:900 15px system-ui,sans-serif;padding:9px 10px 9px 8px;box-shadow:2px 3px 12px rgba(0,0,0,.35);opacity:.92;cursor:pointer}#gnTipB.min{padding:6px 3px;font-size:11px;opacity:.45}#gnTipS{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}#gnTipS>div{background:#2a2418;color:#fbf3dc;border:2px solid #ffd75a;border-radius:18px 18px 0 0;max-width:560px;width:100%;padding:18px 18px calc(18px + env(safe-area-inset-bottom));font:500 16px/1.45 system-ui,sans-serif;max-height:80vh;overflow:auto}#gnTipS h3{margin:0 0 8px;color:#ffd75a;font:900 18px system-ui,sans-serif}#gnTipS ol{margin:0 0 12px 20px;padding:0}#gnTipS li{margin:6px 0}#gnTipS .r{display:flex;gap:8px}#gnTipS button{flex:1;border:0;border-radius:12px;padding:12px;font:800 15px system-ui,sans-serif;background:#ffd75a;color:#3a2a00;cursor:pointer}#gnTipS button.s{background:rgba(255,255,255,.12);color:#fbf3dc}";document.head.appendChild(st);
+var b=document.createElement("button");b.id="gnTipB";b.setAttribute("aria-label","Tips for first-timers");
+function draw(){b.className=hide?"min":"";b.textContent=hide?"🎓":"🎓 Tips"}draw();
+b.onclick=function(){if(hide){hide=false;try{localStorage.removeItem(K)}catch(e){}draw();return}var s=document.createElement("div");s.id="gnTipS";
+ s.innerHTML='<div><h3>🎓 Tips for first-timers</h3><ol>'+T.map(function(t){return"<li>"+t.replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})+"</li>"}).join("")+'</ol><div class="r"><button class="s" data-h="1">Shrink the 🎓 button</button><button>Got it</button></div></div>';
+ s.onclick=function(e){if(e.target===s||e.target.tagName==="BUTTON"){if(e.target.dataset&&e.target.dataset.h){hide=true;try{localStorage.setItem(K,"1")}catch(x){}draw()}s.remove()}};document.body.appendChild(s)};
+function add(){if(document.body)document.body.appendChild(b);else setTimeout(add,50)}add()})();</script>
+<script>/* gn-fullscreen v1: ⤢ button in the game's top bar (or a small corner button) */(function(){if(window.__gnfs)return;window.__gnfs=1;
+var d=document,de=d.documentElement,can=!!(d.fullscreenEnabled||d.webkitFullscreenEnabled),ios=/iPhone|iPod/.test(navigator.userAgent),site=/github\.io$/.test(location.hostname);
+var standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;
+if(standalone||(!can&&!(ios&&site)))return;
+var IN='<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" style="vertical-align:-.12em"><path d="M14 3h7v7M10 21H3v-7M21 3l-7 7M3 21l7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var OUT='<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" style="vertical-align:-.12em"><path d="M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function isFs(){return !!(d.fullscreenElement||d.webkitFullscreenElement)}
+function tipIOS(){var t=d.getElementById("gnfsTip");if(t){t.remove();return}t=d.createElement("div");t.id="gnfsTip";t.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999;max-width:330px;background:#1d1d1f;color:#fff;padding:12px 14px;border-radius:14px;font:600 14px/1.35 system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.4)";
+ t.innerHTML="iPhone doesn't allow full screen in the browser. For no bars: in Safari tap <b>Share</b> → <b>Add to Home Screen</b>, then open Game Night from your home screen.<div style='text-align:right;margin-top:6px;opacity:.7'>tap to close</div>";t.onclick=function(){t.remove()};d.body.appendChild(t)}
+function toggle(){if(!can){tipIOS();return}try{if(isFs()){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{var r=(de.requestFullscreen||de.webkitRequestFullscreen).call(de);if(r&&r.catch)r.catch(function(){})}}catch(e){}}
+function paint(b){var f=isFs();b.innerHTML=f?OUT:IN;b.title=f?"Exit full screen":"Full screen";b.setAttribute("aria-label",b.title)}
+function mk(cls){var b=d.createElement("button");b.type="button";b.className=cls;b.setAttribute("data-gnfs","1");b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();toggle()});paint(b);return b}
+var fl=null;function floatBtn(){if(fl)return fl;fl=mk("gnfs-float");fl.style.cssText="position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:9998;width:40px;height:40px;border-radius:12px;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:19px;display:none;align-items:center;justify-content:center;cursor:pointer;opacity:.75;backdrop-filter:blur(4px)";d.body.appendChild(fl);return fl}
+function vis(e){if(!e||!e.getClientRects().length)return false;var r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.top<140&&r.bottom>0}
+function place(){if(!d.body)return;var c=[].slice.call(d.querySelectorAll('#tMenu,.top .ib,header .ib,.ib[data-act="menu"],.ib[data-act="snd"],.ib[data-act="sound"],.ib[data-act="rules"],.ib[data-act="rules2"],.ib')).filter(function(e){return !e.hasAttribute("data-gnfs")&&vis(e)});
+ var a=c[0],f=floatBtn();
+ if(a){var p=a.parentNode,mine=p.querySelector('[data-gnfs]');if(!mine){var menu=p.querySelector('#tMenu,[data-act="menu"]')||null;var cls=(a.className||"").replace(/\b(on|active|sel)\b/g,"").trim();mine=mk(cls);if(menu&&menu.parentNode===p)p.insertBefore(mine,menu);else p.appendChild(mine)}f.style.display="none"}
+ else f.style.display="flex"}
+function repaint(){[].forEach.call(d.querySelectorAll('[data-gnfs]'),paint)}
+d.addEventListener("fullscreenchange",repaint);d.addEventListener("webkitfullscreenchange",repaint);
+setInterval(place,700);if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",place);else place()})();</script>
+
+</body>
+</html>
