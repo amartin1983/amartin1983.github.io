@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Decrypto</title>
+<meta name="theme-color" content="#07131c">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+:root{--bg:#07131c;--panel:#0f222f;--line:rgba(120,220,255,.18);--ink:#e6f6ff;--mut:#86a9bd;--cy:#3fd0ff;--red:#ff5a5f;--blue:#4b8bff;--ok:#36d399;--gold:#ffc857}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{min-height:100vh;background:radial-gradient(circle at 50% -10%,#12405a,transparent 60%),repeating-linear-gradient(0deg,rgba(63,208,255,.04) 0 1px,transparent 1px 4px),var(--bg) fixed}
+#app{max-width:640px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 12px 80px}
+.logo{font:900 50px/1 ui-monospace,"SF Mono",Menlo,monospace;text-align:center;margin:16px 0 4px;letter-spacing:6px;color:var(--cy);text-shadow:0 0 18px rgba(63,208,255,.6)}
+.tag{text-align:center;color:var(--mut);margin:4px 0 12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.panel h3{margin:0 0 10px;font-size:17px}
+.seg{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:8px}
+.opt{border:2px solid var(--line);background:rgba(255,255,255,.03);color:inherit;border-radius:14px;padding:10px 6px;font:700 15px system-ui;cursor:pointer;text-align:center}
+.opt small{display:block;font-weight:400;color:var(--mut);font-size:12px;margin-top:3px}.opt.on{border-color:var(--cy);background:rgba(63,208,255,.12)}
+.btn{display:block;width:100%;margin:10px 0 0;padding:14px;border:0;border-radius:14px;font:800 18px system-ui;background:var(--cy);color:#00222f;cursor:pointer}
+.btn.s{background:rgba(255,255,255,.09);color:var(--ink);font-weight:700;font-size:16px}.btn:disabled{opacity:.35}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+input[type=text]{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#04101a;color:inherit;font:inherit}
+.small{font-size:13px;color:var(--mut)}.hint{font-size:14px;color:var(--mut);margin:8px 0 0}.err{color:#ff9a9e;font-weight:700;margin:8px 0 0}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:6px}.top .t{flex:1;font:900 22px ui-monospace,Menlo,monospace;letter-spacing:4px;color:var(--cy)}
+.ib{border:1px solid var(--line);background:rgba(255,255,255,.05);color:inherit;border-radius:12px;padding:8px 11px;font-size:17px;cursor:pointer}
+.words{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.wd{border-radius:10px;background:#04101a;border:1px solid var(--line);padding:8px 4px;text-align:center}
+.wd b{display:block;font:900 22px ui-monospace,monospace;color:var(--cy)}.wd span{font:800 14px system-ui;text-transform:uppercase;word-break:break-word}
+.wd.hide span{color:transparent;text-shadow:0 0 8px rgba(255,255,255,.5)}
+.code{font:900 54px ui-monospace,monospace;letter-spacing:12px;text-align:center;color:var(--gold);margin:4px 0}
+.clues{display:grid;gap:6px;margin:6px 0}.clue{display:flex;align-items:center;gap:10px;background:#04101a;border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.clue b{font:900 20px system-ui;flex:1}.clue .pick{display:flex;gap:4px}.clue .pick button{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:inherit;font:900 17px ui-monospace,monospace;cursor:pointer}
+.clue .pick button.on{background:var(--cy);color:#00222f}
+.sheet{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.sheet>div{background:#04101a;border:1px solid var(--line);border-radius:10px;padding:6px;min-height:60px;font-size:13px}
+.sheet>div b{display:block;font:900 15px ui-monospace,monospace;color:var(--cy);margin-bottom:3px}
+.team{border-left:5px solid var(--k);padding-left:10px}
+.tok{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:6px 0}.tok span{background:rgba(255,255,255,.06);border-radius:999px;padding:6px 12px;font-weight:800}
+.banner{border-radius:14px;padding:12px;text-align:center;font-weight:800;margin:8px 0;background:rgba(255,255,255,.05);border:2px solid var(--line)}
+.banner small{display:block;font-weight:400;color:var(--mut)}.banner.ok{border-color:var(--ok)}.banner.bad{border-color:var(--red)}
+.cover{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.cover .nm{font:900 40px ui-monospace,monospace;margin:8px 0}.cover .btn{max-width:340px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#000;color:#fff;padding:10px 16px;border-radius:12px;z-index:60;font-size:15px;max-width:90vw;text-align:center}
+.tog{display:flex;align-items:center;gap:10px;padding:8px 0}.tog span{flex:1}
+.sw{width:46px;height:28px;border-radius:999px;background:rgba(255,255,255,.18);position:relative;border:0;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}.sw.on{background:var(--ok)}.sw.on::after{left:21px}
+footer{text-align:center;margin:24px 0 0}footer a{color:var(--mut)}
+#app.wide{max-width:1150px}.tvg{display:grid;grid-template-columns:1fr 1fr;gap:14px}.tvg .sheet>div{font-size:19px;min-height:120px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js"><\/script>')</script>
+<script>
+{
+"use strict";
+/* ============ KEYWORDS (our own list) ============ */
+const KW="airplane alien anchor angel apple arrow astronaut baby bacon ballet balloon banana bank bark bat beach bear bed bee bell bicycle bird blood boat bomb bone book boot bottle bow box brain bread bridge brush bubble bucket bug bull butter button cactus cake camera candle candy cannon canoe car card carpet castle cat cave chain chair cheese chef cherry chess chicken chimney chocolate circus city cliff clock cloud clown coach coffee coin comet computer cookie cop corn cow crab crown cup curtain dance desert diamond dice dinosaur doctor dog doll dolphin door dragon dream drum duck eagle earth egg elephant engine eye fairy fan farm feather fence fire fish flag flame flower flute fog football forest fork fountain fox frog ghost giant gift glass glove goat gold golf grape grass guitar gun hair hammer hand hat heart helicopter hell hero hole honey hook horn horse hospital hotel ice island jacket jail jam jet jungle key king kitchen kite knife knight ladder lake lamp laser lemon library light lion lock magic magnet mail map mask match medal milk mirror money monkey monster moon mountain mouse movie mud mummy museum music nail needle nest net night ninja nose nurse ocean octopus office oil orange owl paint palace pan panda paper parachute park parrot party pearl pen penguin piano pie pig pillow pilot pin pipe pirate pizza plane planet plate pocket poison police pool popcorn potato prince prison pumpkin puzzle pyramid queen rabbit race radio rain rainbow ring river robot rock rocket roof rope rose ruler sail salt sand satellite saw school science scissors sea seal shadow shark sheep shell ship shoe shop shower silver singer skeleton ski skull sky sleep smoke snake snow soap soldier soup space spider spoon spring spy square star statue steam stone storm straw street submarine sugar suit sun swamp sword table tail tank taxi tea teacher teeth telephone television temple tent thief thunder ticket tiger tire toast toilet tomato tongue tooth torch tower toy tractor train trap treasure tree truck trumpet turtle umbrella unicorn vampire violin volcano wall war watch water wave web wedding whale wheel whip whistle wind window wine wing winter witch wizard wolf worm yacht zebra zombie".split(" ");
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const TN=["Red","Blue"],TC=["#ff5a5f","#4b8bff"],TE=["🔴","🔵"];
+/* ============ RULES ============ */
+function newCode(){return shuffle([1,2,3,4]).slice(0,3)}
+function newGame(players){const w=shuffle(KW.slice());const g={v:1,players:players.map(p=>({name:p.name,uid:p.uid||null})),teams:[0,1].map(t=>({words:w.slice(t*4,t*4+4),white:0,black:0,hist:[]})),round:0,turn:0,t0:Date.now(),over:null};newRound(g);return g}
+const members=(g,t)=>g.players.map((_,i)=>i).filter(i=>i%2===t);
+const enc=(g,t)=>{const m=members(g,t);return m[(g.round-1)%m.length]};
+const teamOf=p=>p%2;
+function newRound(g){g.round++;g.code=[newCode(),newCode()];g.clues=[null,null];g.guess=[{dec:null,int:null},{dec:null,int:null}];g.res=[null,null];g.phase="clue";g.turn++}
+function doClues(g,p,t,cl){if(g.phase!=="clue")return"Not now";if(p!=null&&enc(g,t)!==p)return"Only the encryptor";if(g.clues[t])return"Already sent";cl=cl.map(x=>String(x||"").trim().slice(0,30));if(cl.some(x=>!x))return"Write all 3 clues";
+ g.clues[t]=cl;g.turn++;if(g.clues[0]&&g.clues[1])g.phase="guess0";return""}
+const guessT=g=>g.phase==="guess0"?0:g.phase==="guess1"?1:-1;
+/* team `by` guesses team `t`'s code: dec if by===t, int otherwise */
+function doGuess(g,p,by,arr){const t=guessT(g);if(t<0)return"Not now";if(p!=null&&teamOf(p)!==by)return"Not your team";if(p!=null&&by===t&&enc(g,t)===p)return"The encryptor waits";
+ if(!arr||arr.length!==3||arr.some(x=>!(x>=1&&x<=4))||new Set(arr).size!==3)return"Pick 3 different numbers";
+ const k=by===t?"dec":"int";if(k==="int"&&g.round===1)return"No intercepting in round 1";if(g.guess[t][k])return"Already locked in";g.guess[t][k]=arr.slice();g.turn++;
+ if(g.guess[t].dec&&(g.round===1||g.guess[t].int))resolve(g,t);return""}
+function resolve(g,t){const c=g.code[t],G=g.guess[t],same=a=>a&&a.every((x,i)=>x===c[i]);const intOk=g.round>1&&same(G.int),decOk=same(G.dec);
+ if(intOk)g.teams[1-t].white++;if(!decOk)g.teams[t].black++;g.res[t]={intOk,decOk};
+ g.teams[t].hist.push({clues:g.clues[t],code:c});g.phase=t===0?"res0":"res1";g.turn++}
+function doCont(g,p,turn){if(g.phase!=="res0"&&g.phase!=="res1")return"Not now";if(turn!=null&&turn!==g.turn)return"Already moved on";
+ if(g.phase==="res0"){g.phase="guess1";g.turn++;return""}
+ const T=g.teams,lost=T.map(x=>x.black>=2),won=T.map(x=>x.white>=2);
+ let w=null;if(won[0]&&!won[1]&&!lost[0])w=0;else if(won[1]&&!won[0]&&!lost[1])w=1;else if(lost[0]&&!lost[1]&&!won[0])w=1;else if(lost[1]&&!lost[0]&&!won[1])w=0;
+ else if(won.some(Boolean)||lost.some(Boolean)||g.round>=8){const s=T.map(x=>x.white-x.black);w=s[0]>s[1]?0:s[1]>s[0]?1:-1}
+ if(w!=null){g.over={w};g.phase="over";g.turn++;return""}newRound(g);return""}
+
+/* ============ APP ============ */
+const QS=new URLSearchParams(location.search);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({mode:"phones",names:["","","",""],sound:true},ls.get("dec-set",{}));const saveSet=()=>ls.set("dec-set",S);
+let G=null,screen="menu",ON=false,SEAT=-1,DUO=false,tvMode=false,err="",screen0="menu",pick=[[],[]],cov=null,peekWords=false;
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s);
+let toastT=0;function toast(m){clearTimeout(toastT);let t=$(".toast");if(!t){t=document.createElement("div");t.className="toast";document.body.appendChild(t)}t.textContent=m;toastT=setTimeout(()=>t.remove(),2600)}
+let AC=null;function tone(f,d,ty,v,w){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const t=AC.currentTime+(w||0),o=AC.createOscillator(),g=AC.createGain();o.type=ty||"sine";o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.1,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+const SFX={tap(){tone(900,.03,"square",.03)},beep(){tone(1200,.06,"square",.05);tone(1600,.06,"square",.04,.07)},good(){[660,880,1320].forEach((f,i)=>tone(f,.15,"square",.05,i*.07))},bad(){tone(180,.4,"sawtooth",.07)}};
+const nm=i=>esc(G.players[i].name);const tn=t=>`<span style="color:${TC[t]}">${TE[t]} ${TN[t]}</span>`;
+
+function wordsH(t,hide){return`<div class="words">${G.teams[t].words.map((w,i)=>`<div class="wd ${hide?"hide":""}"><b>${i+1}</b><span>${esc(w)}</span></div>`).join("")}</div>`}
+function sheetH(t){const H=G.teams[t].hist;return`<div class="sheet">${[1,2,3,4].map(k=>`<div><b>${k}</b>${H.map(h=>h.code.map((c,i)=>c===k?esc(h.clues[i]):null).filter(Boolean)).flat().map(x=>`<div>• ${x}</div>`).join("")}</div>`).join("")}</div>`}
+function tokH(){return`<div class="tok">${[0,1].map(t=>`<span style="color:${TC[t]}">${TE[t]} ${TN[t]}: ⚪ ${G.teams[t].white} · ⚫ ${G.teams[t].black}</span>`).join("")}<span>Round ${G.round}/8</span></div>`}
+function pickH(t,by){const sel=pick[by];const cl=G.clues[t];return`<div class="clues">${cl.map((c,i)=>`<div class="clue"><b>${esc(c)}</b><div class="pick">${[1,2,3,4].map(n=>`<button class="${sel[i]===n?"on":""}" data-act="pk" data-by="${by}" data-i="${i}" data-v="${n}">${n}</button>`).join("")}</div></div>`).join("")}</div>`}
+function teamsH(){return`<div class="row" style="align-items:flex-start">${[0,1].map(t=>`<div class="panel team" style="--k:${TC[t]};margin:4px 0"><b>${tn(t)}</b><div class="small">${members(G,t).map(nm).join(", ")}</div></div>`).join("")}</div>`}
+function phaseH(me){const ph=G.phase,mt=me>=0?teamOf(me):-1;
+ if(ph==="clue"){if(me>=0&&enc(G,mt)===me&&!G.clues[mt])return`<div class="panel"><h3>🔐 You're the encryptor. Your code:</h3><div class="code">${G.code[mt].join("·")}</div><p class="small">Write one clue for each number, in this order. Your team must decode it; the other team will try to intercept.</p>${[0,1,2].map(i=>`<div class="row" style="margin:6px 0"><b style="flex:none;width:30px;color:var(--gold);font:900 22px ui-monospace">${G.code[mt][i]}</b><input type="text" id="c${i}" maxlength="30" placeholder="Clue for ${G.teams[mt].words[G.code[mt][i]-1]}"></div>`).join("")}<button class="btn" data-act="clues">📡 Send clues</button></div>`;
+  return`<div class="banner">🔐 Encryptors are writing clues…<small>${[0,1].map(t=>`${tn(t)}: ${nm(enc(G,t))} ${G.clues[t]?"✓":"…"}`).join(" · ")}</small></div>`}
+ const t=guessT(G);
+ if(t>=0){let h=`<div class="banner">📡 ${tn(t)}'s transmission (by ${nm(enc(G,t))})<small>${G.round===1?"Round 1: no interception yet":"The other team tries to intercept first"}</small></div>`;
+  if(me<0)return h+`<div class="clues">${G.clues[t].map(c=>`<div class="clue"><b style="font-size:30px">${esc(c)}</b></div>`).join("")}</div><p class="small" style="text-align:center">${G.round>1?`Intercept: ${G.guess[t].int?"🔒 locked":"…"} · `:""}Decode: ${G.guess[t].dec?"🔒 locked":"…"}</p>`;
+  const by=mt,k=by===t?"dec":"int";
+  if(k==="dec"&&enc(G,t)===me)return h+`<div class="clues">${G.clues[t].map(c=>`<div class="clue"><b>${esc(c)}</b></div>`).join("")}</div><p class="hint" style="text-align:center">You're the encryptor. Stay silent while your team decodes!</p>`;
+  if(k==="int"&&G.round===1)return h+`<div class="clues">${G.clues[t].map(c=>`<div class="clue"><b>${esc(c)}</b></div>`).join("")}</div><p class="hint" style="text-align:center">No intercepting in round 1. Take notes!</p>`;
+  if(G.guess[t][k])return h+`<p style="text-align:center">🔒 Your team locked in <b>${G.guess[t][k].join("·")}</b>. Waiting…</p>`;
+  return h+`<p class="small">${k==="dec"?"Decode your teammate's clues: match each clue to one of YOUR keywords.":"Intercept: guess their code from their past clues (see their sheet)."}</p>${pickH(t,by)}<button class="btn" data-act="lock" data-by="${by}">🔒 Lock in ${k==="dec"?"decode":"intercept"} (team)</button>`}
+ if(ph==="res0"||ph==="res1"){const t=ph==="res0"?0:1,r=G.res[t];
+  return`<div class="banner ${r.decOk?"ok":"bad"}">${tn(t)}'s code was <b style="font:900 24px ui-monospace">${G.code[t].join("·")}</b><small>${r.decOk?"✅ Decoded by their team":"⚫ Miscommunication! "+TN[t]+" gets a black token"}${G.round>1?(r.intOk?" · ⚪ Intercepted! "+TN[1-t]+" gets a white token":" · Not intercepted"):""}</small></div>${me>=0||!ON&&!tvMode?`<button class="btn" data-act="cont">Continue ›</button>`:""}`}
+ if(ph==="over"){const w=G.over.w;return`<div class="banner ok">${w<0?"🤝 It's a tie!":"🏆 "+tn(w)+" wins!"}<small>⚪ = intercepts · ⚫ = miscommunications</small></div><div class="panel"><h3>The keywords were</h3>${[0,1].map(t=>`<p>${tn(t)}: ${G.teams[t].words.map((w,i)=>(i+1)+" "+esc(w)).join(" · ")}</p>`).join("")}</div>${(ON&&SEAT!==0)||tvMode?"":`<button class="btn" data-act="again">🔁 Play again</button>`}${tvMode?"":`<button class="btn s" data-act="home">🏠 Menu</button>`}`}
+ return""}
+function head(){return`<div class="top"><button class="ib" data-act="quit">✕</button><span class="t">DECRYPTO</span><button class="ib" data-act="rules">📜</button><button class="ib" data-act="sound">${S.sound?"🔊":"🔇"}</button></div>`}
+function seatV(me){let h=head()+tokH();if(me<0)return h+phaseH(-1)+`<div class="tvg">${[0,1].map(t=>`<div class="panel team" style="--k:${TC[t]}"><h3>${tn(t)} clue sheet</h3>${sheetH(t)}<p class="small">${members(G,t).map(nm).join(", ")}</p></div>`).join("")}</div>`;
+ const t=teamOf(me);h+=`<div class="panel team" style="--k:${TC[t]}"><h3>${tn(t)} · your keywords ${G.phase!=="over"?`<button class="ib" style="padding:3px 8px;font-size:13px" data-act="peekw">${peekWords?"🙈 hide":"👁️ show"}</button>`:""}</h3>${wordsH(t,!peekWords&&G.phase!=="over")}</div>`;
+ h+=phaseH(me);
+ h+=[t,1-t].map(x=>`<div class="panel team" style="--k:${TC[x]}"><h3>${tn(x)} clue sheet${x===t?" (yours)":" (theirs)"}</h3>${sheetH(x)}</div>`).join("");return h+teamsH()}
+/* ---- one phone: each private step is behind a cover for the right team / person ---- */
+function needPass(){const ph=G.phase;if(ph==="clue"){const t=[0,1].find(x=>!G.clues[x]);return t==null?null:{who:"enc",t,label:nm(enc(G,t))+" ("+TN[t]+" encryptor)"}}
+ const t=guessT(G);if(t>=0){if(G.round>1&&!G.guess[t].int)return{who:"int",t,by:1-t,label:"Team "+TN[1-t]};if(!G.guess[t].dec)return{who:"dec",t,by:t,label:"Team "+TN[t]+" (not "+G.players[enc(G,t)].name+")"}}return null}
+function passV(){const np=needPass();let h=head()+tokH();
+ if(G.phase==="clue"&&cov&&cov.start){return`<div class="cover"><div class="small">Before round 1: each team privately looks at its keywords</div>${[0,1].map(t=>`<button class="btn s" data-act="teamwords" data-v="${t}">${TE[t]} Team ${TN[t]}: show our words</button>`).join("")}<button class="btn" data-act="startok">Both teams have seen them</button></div>`}
+ if(cov&&cov.words!=null)return`<div class="cover"><div class="small">Only Team ${TN[cov.words]} looks</div>${wordsH(cov.words,false)}<button class="btn" data-act="closecov">Hide</button></div>`;
+ if(np){const key=np.who+np.t+G.round;if(!cov||cov.key!==key)return`<div class="cover"><div class="small">Pass the phone to</div><div class="nm" style="color:${TC[np.who==="int"?np.by:np.t]}">${esc(np.label)}</div><p class="hint">${np.who==="enc"?"Only the encryptor looks.":np.who==="int"?"Only Team "+TN[np.by]+" looks: intercept the other team's code.":"Only Team "+TN[np.t]+" looks (the encryptor stays quiet)."}</p><button class="btn" data-act="open" data-k="${key}">Show</button></div>`;
+  if(np.who==="enc")return h+phaseH(enc(G,np.t));
+  const t=np.t,by=np.by;return h+`<div class="panel team" style="--k:${TC[by]}"><h3>${tn(by)} keywords</h3>${wordsH(by,false)}</div><div class="banner">📡 ${tn(t)}'s clues</div><p class="small">${np.who==="dec"?"Decode your teammate's clues.":"Intercept their code using their clue sheet below."}</p>${pickH(t,by)}<button class="btn" data-act="lock" data-by="${by}">🔒 Lock in</button>`+`<div class="panel team" style="--k:${TC[t]}"><h3>${tn(t)} clue sheet</h3>${sheetH(t)}</div>`}
+ if(G.phase==="res0"||G.phase==="res1"||G.phase==="over")return h+phaseH(-2)+[0,1].map(x=>`<div class="panel team" style="--k:${TC[x]}"><h3>${tn(x)} clue sheet</h3>${sheetH(x)}</div>`).join("");return h}
+function gameV(){if(!G)return menuV();if(ON||tvMode)return seatV(ON?SEAT:-1);return passV()}
+function menuV(){return`${/github\.io$/.test(location.hostname)?`<a href="../" style="display:inline-flex;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.2);color:inherit;font:800 14px system-ui;text-decoration:none">🏠 Game Night</a>`:""}
+ <div class="logo">DECRYPTO</div><p class="tag">4–8 players · two teams · send coded messages without getting intercepted</p>
+ <div data-gnlink></div>
+ <div class="panel"><h3>How are you playing?</h3><div class="seg" style="--n:${DUO?3:2}">
+  ${DUO?`<button class="opt ${S.mode==="phones"?"on":""}" data-act="mode" data-v="phones">📱 Everyone's phone<small>Best way to play</small></button>`:""}
+  <button class="opt ${S.mode==="pass"?"on":""}" data-act="mode" data-v="pass">🤝 One phone<small>Pass between teams</small></button>
+  ${DUO?`<button class="opt ${S.mode==="tv"?"on":""}" data-act="mode" data-v="tv">📺 TV + phones<small>Clue sheets on TV</small></button>`:""}</div>
+  <p class="hint">${S.mode==="phones"?"Teams alternate by join order (1st, 3rd, 5th… are Red). Your phone shows your team's keywords; the encryptor's phone shows the code.":S.mode==="tv"?"Create the game on a phone, then on the TV open Decrypto → TV + phones, type the code and tap “Use this screen as the table.” The TV shows both clue sheets and each transmission.":"Teams alternate down the player list (1st, 3rd, 5th… are Red). The phone goes to the right team for every secret step."}</p></div>
+ ${S.mode==="pass"||!DUO?`<div class="panel"><h3>👥 Players (4–8)</h3>${S.names.map((x,i)=>`<div class="row" style="margin:6px 0"><span style="flex:none">${TE[i%2]}</span><input type="text" data-name="${i}" maxlength="14" value="${esc(x)}" placeholder="Player ${i+1}">${S.names.length>4?`<button class="ib" style="flex:none" data-act="delname" data-v="${i}">✕</button>`:""}</div>`).join("")}${S.names.length<8?`<button class="btn s" data-act="addname">➕ Add player</button>`:""}</div>`:""}
+ <div class="panel"><div class="tog"><span>🔊 Sound</span><button class="sw ${S.sound?"on":""}" data-act="sound"></button></div></div>
+ ${err?`<p class="err">${esc(err)}</p>`:""}
+ <button class="btn" data-act="start">${S.mode==="pass"||!DUO?"🔐 Start":S.mode==="tv"?"📺 Open the game panel":"📱 Play on everyone's phone"}</button>
+ <button class="btn s" data-act="rules">📜 How to play</button><footer><a href="../">‹ Back to Game Night</a></footer>`}
+function rulesV(){return`<div class="top"><button class="ib" data-act="back">‹</button><span class="t">HOW TO PLAY</span></div><div class="panel">
+ <p><b>Teams.</b> Two teams each have 4 secret keywords, numbered 1–4.</p>
+ <p><b>Each round</b> one player per team is the encryptor. They get a 3-digit code (like 4·1·3) and write one clue per number that hints at that keyword.</p>
+ <p><b>Decode.</b> Their teammates must turn the clues back into the code. Wrong = a ⚫ miscommunication token.</p>
+ <p><b>Intercept.</b> From round 2, the other team guesses the code first using all the clues seen so far. Right = a ⚪ interception token.</p>
+ <p><b>Win</b> with 2 ⚪. <b>Lose</b> with 2 ⚫. After 8 rounds (or if both happen at once), the best ⚪ minus ⚫ wins.</p>
+ <p><b>Clues</b> must relate to the meaning of the keyword. No spelling, rhyming or private jokes only your team gets.</p>
+ <p class="small">Keywords are our own list.</p></div>`}
+function render(){const a=$("#app");a.className=tvMode&&screen==="game"?"wide":"";const keep=[0,1,2].map(i=>$("#c"+i)?$("#c"+i).value:null);a.innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();keep.forEach((v,i)=>{if(v!=null&&$("#c"+i))$("#c"+i).value=v});if(window.GNLink)GNLink.redraw()}
+
+/* ============ ACTIONS ============ */
+function save(){if(!ON)ls.set("dec-game",G)}
+let pushT=0;function push(redo){clearTimeout(pushT);const g=G,bv=GNDuo.version;pushT=setTimeout(()=>{if(ON&&g)GNDuo.push(g,redo||null,bv)},0)}
+let lastPh="";function fx(){if(!G)return;const k=G.phase+G.round;if(k===lastPh)return;lastPh=k;if(/^res/.test(G.phase)){const r=G.res[G.phase==="res0"?0:1];r.decOk&&!r.intOk?SFX.good():SFX.bad()}else SFX.beep()}
+function act(fn){const e=fn(G);if(e){toast(e);return false}if(ON)push(st=>fn(st)?null:st);else save();fx();render();return true}
+const ACT={
+ mode(b){S.mode=b.dataset.v;saveSet();render()},sound(){S.sound=!S.sound;saveSet();render()},
+ addname(){S.names.push("");saveSet();render()},delname(b){S.names.splice(+b.dataset.v,1);saveSet();render()},
+ rules(){screen0=screen;screen="rules";render()},back(){screen=screen0||"menu";render()},
+ start(){err="";if(DUO&&S.mode!=="pass"){GNDuo.open();return}const ps=S.names.map(x=>x.trim()).filter(Boolean).map(name=>({name}));
+  if(ps.length<4||ps.length>8){err="Decrypto is for 4–8 players.";render();return}if(new Set(ps.map(p=>p.name.toLowerCase())).size!==ps.length){err="Two players have the same name.";render();return}
+  G=newGame(ps);cov={start:true};pick=[[],[]];screen="game";save();render()},
+ peekw(){peekWords=!peekWords;render()},
+ clues(){const cl=[0,1,2].map(i=>($("#c"+i)||{}).value);const p=ON?SEAT:null,t=ON?teamOf(SEAT):[0,1].find(x=>!G.clues[x]);if(act(g=>doClues(g,p,t,cl)))cov=null},
+ pk(b){const by=+b.dataset.by,i=+b.dataset.i,v=+b.dataset.v;pick[by][i]=pick[by][i]===v?null:v;render()},
+ lock(b){const by=+b.dataset.by,arr=pick[by].slice(0,3),p=ON?SEAT:null;if(act(g=>doGuess(g,p,by,arr))){pick[by]=[];cov=null}},
+ cont(){const t=G.turn;act(g=>doCont(g,ON?SEAT:null,t))},
+ teamwords(b){cov={start:true,words:+b.dataset.v};render()},closecov(){cov=cov&&cov.start?{start:true}:null;render()},startok(){cov=null;render()},
+ open(b){cov={key:b.dataset.k};render()},
+ again(){if(ON){GNDuo.rematch();return}G=newGame(G.players.map(p=>({name:p.name})));cov={start:true};save();render()},
+ home(){if(ON||tvMode){GNDuo.leave();return}G=null;screen="menu";localStorage.removeItem("dec-game");render()},
+ quit(){if(ON||tvMode){if(G&&G.phase!=="over"&&!confirm("Leave this game? You can rejoin from the same link."))return;GNDuo.leave();return}if(G&&G.phase!=="over"&&!confirm("End this game?"))return;G=null;screen="menu";localStorage.removeItem("dec-game");render()}
+};
+/* the start-of-game word peek for one team in one-phone mode */
+const _pv=passV;passV=function(){if(cov&&cov.start&&cov.words!=null)return`<div class="cover"><div class="small">Only Team ${TN[cov.words]} looks</div>${wordsH(cov.words,false)}<button class="btn" data-act="closecov">Hide</button></div>`;return _pv()};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;SFX.tap();const k=b.dataset.act;if(ACT[k])ACT[k](b)});
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset.name!=null){S.names[+t.dataset.name]=t.value;saveSet()}});
+
+/* ============ EVERYONE'S PHONE / TV (website only) ============ */
+function duoApply(st,seat,first){const old=G;G=st;SEAT=seat;ON=seat>=0;tvMode=seat<0;screen="game";if(!old||old.phase!==G.phase||old.round!==G.round)pick=[[],[]];if(first)lastPh=G.phase+G.round;else fx();
+ if(document.activeElement&&/^c\d$/.test(document.activeElement.id)&&old&&old.phase===G.phase)return;render()}
+function duoLeft(){ON=false;tvMode=false;SEAT=-1;G=null;screen="menu";render()}
+if(window.GNDuo)DUO=GNDuo.setup({game:"decrypto",title:"Decrypto",min:4,max:8,tv:true,fresh:ps=>newGame(ps),rematch:(st,ps)=>newGame(ps),apply:duoApply,left:duoLeft});
+if(!DUO&&S.mode!=="pass")S.mode="pass";
+const sv=ls.get("dec-game",null);if(sv&&sv.phase!=="over"&&!QS.get("g")){G=sv;screen="game";lastPh=G.phase+G.round}
+window.__dec={get G(){return G},get SEAT(){return SEAT},newGame,doClues,doGuess,doCont,enc,teamOf,guessT};
+render();
+}
+</script>
+</body>
+</html>
