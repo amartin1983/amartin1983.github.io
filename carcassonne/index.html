@@ -52,6 +52,13 @@ footer{text-align:center;margin:24px 0 0}footer a{color:#e3ead2}
 .log{background:rgba(0,0,0,.25);border-radius:12px;padding:8px 10px;font-size:13px;color:#e3ead2;margin:8px 0}
 .bt{background:#e8e2d4!important;color:#333;opacity:.45}.bt.on{opacity:1;background:#ffc83d!important}
 .wide .bwrap{max-height:none}.tvg{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start}.tvb{max-height:none;background:transparent}.tvg .pls{flex-direction:column}.tvg .pl b{font-size:22px}.tvg .pl span{font-size:18px}.tvg .cur{width:140px;height:140px}.tvg .banner{font-size:22px}.tvg .log{font-size:17px}
+
+/* ===== PC layout (wide screen + mouse) ===== */
+#app.pc{max-width:none;padding:12px 20px 16px}body:has(#app.pc) #gnTipB{top:auto;bottom:16px}
+.pcg{display:grid;grid-template-columns:340px 1fr;gap:18px;align-items:start}
+.pc .bwrap{max-height:calc(100vh - 90px);height:calc(100vh - 90px);margin:0}.pc .pls{flex-direction:column}.pc .pl{flex:none}.pc .pl b{font-size:16px}.pc .pl span{font-size:15px}
+.pc .cur{width:120px;height:120px}.pc .spot:hover{fill:#ffc83d55}.pc #pendTile{cursor:pointer}.pc .mo:hover circle{fill:#fff}
+.keys{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:#e3ead2;margin:8px 4px}.keys kbd{background:#fff;color:#000;border-radius:5px;padding:1px 6px;font:700 12px system-ui;box-shadow:0 2px 0 #999}
 </style>
 </head>
 <body>
@@ -93,7 +100,7 @@ function newGame(players){const deck=[];for(const t in T)for(let i=0;i<T[t].n;i+
  drawTile(g);return g}
 function drawTile(g){g.tile=null;while(g.deck.length){const t=g.deck.pop();if(spots(g.board,t).length){g.tile=t;break}g.burned++;say(g,"🗑️ A tile that fit nowhere was removed")}if(!g.tile)finish(g)}
 function say(g,t){g.log.push(t);if(g.log.length>6)g.log.shift()}
-const PC=["#e53935","#1e88e5","#fdd835","#43a047","#212121"],PE=["🔴","🔵","🟡","🟢","⚫"];
+const PCOL=["#e53935","#1e88e5","#fdd835","#43a047","#212121"],PE=["🔴","🔵","🟡","🟢","⚫"];
 const nmP=(g,p)=>PE[p]+" "+g.players[p].name;
 function doPlace(g,p,x,y,r){if(g.phase!=="place")return"Not now";if(p!==g.cur)return"Not your turn";if(!canPlace(g.board,x,y,g.tile,r))return"Doesn't fit there";g.board[key(x,y)]={t:g.tile,r,m:[]};g.last={x,y};g.phase="meeple";g.turn++;return""}
 function meepleOpts(g,p){const{x,y}=g.last,tl=g.board[key(x,y)];if(!tl||g.players[p].meeples<1)return[];return feats(tl.t,tl.r).map((F,fi)=>fi).filter(fi=>!region(g.board,x,y,fi).men.length)}
@@ -118,7 +125,7 @@ function botPlan(g){const p=g.cur,me=g.players[p];let best=null,bv=-1e9;const le
 /* ============ APP ============ */
 const QS=new URLSearchParams(location.search);
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const S=Object.assign({mode:"pass",names:["",""],bots:[false,true],sound:true,zoom:56},ls.get("cc-set",{}));const saveSet=()=>ls.set("cc-set",S);
+const S=Object.assign({mode:"pass",names:["",""],bots:[false,true],sound:true,zoom:56,zoomPC:88},ls.get("cc-set",{}));const saveSet=()=>ls.set("cc-set",S);
 let G=null,screen="menu",ON=false,SEAT=-1,DUO=false,tvMode=false,err="",screen0="menu",rot=0,pend=null,scrolled="";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=s=>document.querySelector(s);
@@ -141,25 +148,27 @@ function tileArt(t,r){r=r||0;let up="";const D=T[t];let s=`<rect width="100" hei
 function featPos(t,fi){const F=T[t].f[fi];if(F.k==="m")return[50,46];if(F.k==="c"){if(F.e.length===1){const m=MID[F.e[0]];return[m[0]+(50-m[0])*.32,m[1]+(50-m[1])*.32]}if(F.e.length===4)return[50,50];const ax=F.e.reduce((a,e)=>a+MID[e][0],0)/F.e.length,ay=F.e.reduce((a,e)=>a+MID[e][1],0)/F.e.length;return[ax+(50-ax)*.15,ay+(50-ay)*.15]}
  if(F.e.length===2){const[a,b]=F.e;const mx=(MID[a][0]+MID[b][0])/2,my=(MID[a][1]+MID[b][1])/2;return[(mx+50)/2+ (MID[a][0]-50)*.25,(my+50)/2+(MID[a][1]-50)*.25]}const m=MID[F.e[0]];return[m[0]+(50-m[0])*.42,m[1]+(50-m[1])*.42]}
 function rotPt([x,y],r){for(let i=0;i<r;i++)[x,y]=[100-y,x];return[x,y]}
-function meepleSvg(x,y,p,num){return`<g transform="translate(${x},${y})"><path d="M0,-15 a6,6 0 1 1 0.1,0 M-13,13 L-9,-2 L-15,-4 L-12,-9 L12,-9 L15,-4 L9,-2 L13,13 L4,13 L0,5 L-4,13Z" fill="${PC[p]}" stroke="#fff" stroke-width="2.5"/></g>`}
+function meepleSvg(x,y,p,num){return`<g transform="translate(${x},${y})"><path d="M0,-15 a6,6 0 1 1 0.1,0 M-13,13 L-9,-2 L-15,-4 L-12,-9 L12,-9 L15,-4 L9,-2 L13,13 L4,13 L0,5 L-4,13Z" fill="${PCOL[p]}" stroke="#fff" stroke-width="2.5"/></g>`}
 function boardH(my){const b=G.board,ks=Object.keys(b).map(k=>k.split(",").map(Number));let x0=Math.min(...ks.map(k=>k[0]))-1,x1=Math.max(...ks.map(k=>k[0]))+1,y0=Math.min(...ks.map(k=>k[1]))-1,y1=Math.max(...ks.map(k=>k[1]))+1;
- const Z=tvMode?Math.max(30,Math.min(90,Math.floor(Math.min((innerWidth*.68)/(x1-x0+1),(innerHeight-110)/(y1-y0+1))))):S.zoom,W=(x1-x0+1)*Z,H=(y1-y0+1)*Z;
+ const Z=PC?S.zoomPC:tvMode?Math.max(30,Math.min(90,Math.floor(Math.min((innerWidth*.68)/(x1-x0+1),(innerHeight-110)/(y1-y0+1))))):S.zoom,W=(x1-x0+1)*Z,H=(y1-y0+1)*Z;
  let s=`<svg class="board" width="${W}" height="${H}" viewBox="${x0*100} ${y0*100} ${(x1-x0+1)*100} ${(y1-y0+1)*100}">`;
  for(const k in b){const[x,y]=k.split(",").map(Number),tl=b[k];s+=`<g transform="translate(${x*100},${y*100})">${tileArt(tl.t,tl.r)}`;
   tl.m.forEach(m=>{const[px,py]=rotPt(featPos(tl.t,m.f),tl.r);s+=meepleSvg(px,py,m.p)});if(G.last&&G.last.x===x&&G.last.y===y)s+=`<rect width="100" height="100" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="10 6"/>`;s+=`</g>`}
  if(my&&G.phase==="place"&&G.tile){spots(b,G.tile).forEach(sp=>{const ok=sp.rs.includes(rot);s+=`<rect class="spot ${ok?"ok":""}" data-act="spot" data-x="${sp.x}" data-y="${sp.y}" x="${sp.x*100+4}" y="${sp.y*100+4}" width="92" height="92" rx="8"/>`});
-  if(pend)s+=`<g transform="translate(${pend.x*100},${pend.y*100})" opacity=".92" id="pendTile">${tileArt(G.tile,pend.r)}<rect width="100" height="100" fill="none" stroke="#ffc83d" stroke-width="7"/></g>`}
+  if(pend)s+=`<g transform="translate(${pend.x*100},${pend.y*100})" opacity=".92" id="pendTile" ${PC?`data-act="place"`:""}>${tileArt(G.tile,pend.r)}<rect width="100" height="100" fill="none" stroke="#ffc83d" stroke-width="7"/></g>`}
  if(my&&G.phase==="meeple"){const{x,y}=G.last,tl=b[key(x,y)];meepleOpts(G,G.cur).forEach(fi=>{const[px,py]=rotPt(featPos(tl.t,fi),tl.r);s+=`<g class="mo" data-act="meeple" data-v="${fi}" transform="translate(${x*100+px},${y*100+py})"><circle r="15" fill="#ffc83d" stroke="#000" stroke-width="2"/><text y="6" text-anchor="middle" font-size="17" font-weight="900">${fi+1}</text></g>`})}
  return s+`</svg>`}
 function trayH(my){if(!G.tile)return"";return`<div class="tray"><svg viewBox="0 0 100 100" class="cur">${tileArt(G.tile,pend?pend.r:rot)}</svg>
  <div class="tb">${my?`<button class="btn s" data-act="rot">↻ Rotate</button>${pend?`<button class="btn ok" data-act="place">✓ Place here</button>`:`<p class="small">Tap a glowing space on the map${spots(G.board,G.tile).some(s=>s.rs.includes(rot))?"":" (or rotate)"}.</p>`}`:`<p class="small">${nm(G.cur)} is placing this tile</p>`}<p class="small">🂠 ${G.deck.length} tiles left</p></div></div>`}
 function meepleH(){const{x,y}=G.last,tl=G.board[key(x,y)],opts=meepleOpts(G,G.cur);const F=feats(tl.t,tl.r);
  return`<div class="panel"><h3>Place a meeple? (${G.players[G.cur].meeples} left)</h3>${opts.map(fi=>{const R=region(G.board,x,y,fi),k=F[fi].k;return`<button class="btn s" data-act="meeple" data-v="${fi}">${fi+1}. ${k==="c"?"🏰 City":k==="r"?"🛣️ Road":"⛪ Monastery"} <small>(${k==="m"?R.n+1+" now":R.tiles+" tile"+(R.tiles>1?"s":"")}${R.done?", finished!":""})</small></button>`}).join("")}${opts.length?"":`<p class="hint">${G.players[G.cur].meeples?"Every feature on this tile is already taken.":"You have no meeples left. Finish a feature to get them back!"}</p>`}<button class="btn" data-act="meeple" data-v="-1">No meeple</button></div>`}
-function plH(){return`<div class="pls">${G.players.map((P,i)=>`<div class="pl ${i===G.cur&&!G.over?"on":""}" style="--pc:${PC[i]}"><b>${nm(i)}</b><span>⭐${P.score} · ${"♟".repeat(P.meeples)||"no meeples"}</span></div>`).join("")}</div>`}
+function plH(){return`<div class="pls">${G.players.map((P,i)=>`<div class="pl ${i===G.cur&&!G.over?"on":""}" style="--pc:${PCOL[i]}"><b>${nm(i)}</b><span>⭐${P.score} · ${"♟".repeat(P.meeples)||"no meeples"}</span></div>`).join("")}</div>`}
 function gameV(){if(!G)return menuV();let h=`<div class="top"><button class="ib" data-act="quit">✕</button><span class="t">Carcassonne</span>${tvMode?"":`<button class="ib" data-act="zoom">🔍</button>`}<button class="ib" data-act="rules">📜</button><button class="ib" data-act="sound">${S.sound?"🔊":"🔇"}</button></div>`;
  if(G.over){const o=G.over;return h+`<div class="banner gold">🏆 ${o.w.map(nm).join(" & ")} win${o.w.length>1?"":"s"}!<small>${G.players.map((P,i)=>`${nm(i)}: ${P.score}`).join(" · ")}</small></div>`+`<div class="bwrap">${boardH(false)}</div><div class="log">${G.log.map(esc).join("<br>")}</div>`+((ON&&SEAT!==0)||tvMode?"":`<button class="btn" data-act="again">🔁 Play again</button>`)+(tvMode?"":`<button class="btn s" data-act="home">🏠 Menu</button>`)}
  const cp=G.cur,CP=G.players[cp],viewer=ON?SEAT:tvMode?-1:cp,my=viewer===cp&&!CP.bot;
  if(tvMode)return h+`<div class="tvg"><div class="bwrap tvb">${boardH(false)}</div><div>${plH()}<div class="banner">${nm(cp)}'s turn</div>${trayH(false)}<div class="log">${G.log.map(esc).join("<br>")}</div></div></div>`;
+ if(PC){const ban=`<div class="banner ${my?"gold":""}">${my?(ON?"Your turn!":nm(cp)+"'s turn")+`<small>${G.phase==="place"?"Hover a glowing space, then click":"Click a number to place a meeple, or skip"}</small>`:nm(cp)+(CP.bot?" is thinking…":"'s turn")}</div>`;
+  return h+`<div class="pcg"><div>${plH()}${ban}${G.phase==="place"?trayH(my):my?meepleH():""}<div class="keys"><span><kbd>R</kbd>, right-click or wheel+<kbd>Shift</kbd> rotate</span><span><kbd>Enter</kbd> place</span><span><kbd>1</kbd>–<kbd>4</kbd> meeple</span><span><kbd>N</kbd> no meeple</span><span><kbd>+</kbd>/<kbd>−</kbd> zoom</span><span>🖱️ drag the map to look around</span></div><div class="log">${G.log.slice(-6).map(esc).join("<br>")}</div></div><div class="bwrap" id="bw">${boardH(my)}</div></div>`}
  h+=plH()+`<div class="banner ${my?"gold":""}">${my?(ON?"Your turn!":nm(cp)+"'s turn")+`<small>${G.phase==="place"?"Place the tile":"Put a meeple on the tile you placed (tap a number) or skip"}</small>`:nm(cp)+(CP.bot?" is thinking…":"'s turn")}</div>`;
  h+=`<div class="bwrap" id="bw">${boardH(my)}</div>`;
  if(G.phase==="place")h+=trayH(my);else if(my)h+=meepleH();
@@ -183,9 +192,10 @@ function rulesV(){return`<div class="top"><button class="ib" data-act="back">‹
  <p><b>Most meeples on a feature</b> takes the points (ties share).</p>
  <p><b>Game end:</b> unfinished features score 1 per tile/shield; monasteries 1 + each neighbor.</p>
  <p class="small">72 base-game tiles (no farmers). Tile art is our own.</p></div>`}
-function render(){const a=$("#app");a.className=tvMode&&screen==="game"?"wide":"";a.innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();if(window.GNLink)GNLink.redraw();
+let PC=false;const pcCheck=()=>innerWidth>=1000&&matchMedia("(hover:hover) and (pointer:fine)").matches;
+function render(){PC=pcCheck()&&!tvMode&&screen==="game";const a=$("#app");a.className=tvMode&&screen==="game"?"wide":PC?"pc":"";a.innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();if(window.GNLink)GNLink.redraw();
  const bw=$("#bw");if(bw&&G){const want=pend?"p"+pend.x+","+pend.y:"l"+G.last.x+","+G.last.y+G.turn;if(want!==scrolled){scrolled=want;const b=G.board,ks=Object.keys(b).map(k=>k.split(",").map(Number)),x0=Math.min(...ks.map(k=>k[0]))-1,y0=Math.min(...ks.map(k=>k[1]))-1,fx=(pend||G.last).x,fy=(pend||G.last).y;
-  bw.scrollLeft=(fx-x0+.5)*S.zoom-bw.clientWidth/2;bw.scrollTop=(fy-y0+.5)*S.zoom-bw.clientHeight/2}else if(window.__bwPos){bw.scrollLeft=__bwPos[0];bw.scrollTop=__bwPos[1]}}}
+  const zz=PC?S.zoomPC:S.zoom;bw.scrollLeft=(fx-x0+.5)*zz-bw.clientWidth/2;bw.scrollTop=(fy-y0+.5)*zz-bw.clientHeight/2}else if(window.__bwPos){bw.scrollLeft=__bwPos[0];bw.scrollTop=__bwPos[1]}}}
 document.addEventListener("scroll",e=>{if(e.target&&e.target.id==="bw")window.__bwPos=[e.target.scrollLeft,e.target.scrollTop]},true);
 
 /* ============ ACTIONS ============ */
@@ -197,7 +207,7 @@ const me=()=>ON?SEAT:G.cur;
 let botT=0;function botTick(){clearTimeout(botT);if(ON||tvMode||!G||G.over||!G.players[G.cur].bot)return;botT=setTimeout(()=>{if(!G||G.over||!G.players[G.cur].bot)return;const p=G.cur;
  if(G.phase==="place"){const m=botPlan(G);G.__plan=m;act(g=>doPlace(g,p,m.x,m.y,m.r),"place")}else{const m=G.__plan;delete G.__plan;act(g=>doMeeple(g,p,m&&meepleOpts(g,p).includes(m.fi)?m.fi:-1))}},window.__ccFast?3:650)}
 const ACT={
- mode(b){S.mode=b.dataset.v;saveSet();render()},sound(){S.sound=!S.sound;saveSet();render()},zoom(){S.zoom=S.zoom===56?80:S.zoom===80?40:56;saveSet();scrolled="";render()},
+ mode(b){S.mode=b.dataset.v;saveSet();render()},sound(){S.sound=!S.sound;saveSet();render()},zoom(){if(PC)S.zoomPC=S.zoomPC>=110?64:S.zoomPC+24;else S.zoom=S.zoom===56?80:S.zoom===80?40:56;saveSet();scrolled="";render()},
  bot(b){const i=+b.dataset.v;S.bots[i]=!S.bots[i];saveSet();render()},addname(){S.names.push("");S.bots.push(true);saveSet();render()},delname(b){const i=+b.dataset.v;S.names.splice(i,1);S.bots.splice(i,1);saveSet();render()},
  rules(){screen0=screen;screen="rules";render()},back(){screen=screen0||"menu";render()},
  start(){err="";if(DUO&&S.mode!=="pass"){GNDuo.open();return}const ps=S.names.map((x,i)=>({name:x.trim()||(S.bots[i]?"Computer "+(i+1):""),bot:!!S.bots[i]}));
@@ -212,6 +222,20 @@ const ACT={
  home(){if(ON||tvMode){GNDuo.leave();return}clearTimeout(botT);G=null;screen="menu";localStorage.removeItem("cc-game");render()},
  quit(){if(ON||tvMode){if(G&&!G.over&&!confirm("Leave this game? You can rejoin from the same link."))return;GNDuo.leave();return}if(G&&!G.over&&!confirm("End this game?"))return;clearTimeout(botT);G=null;screen="menu";localStorage.removeItem("cc-game");render()}
 };
+/* ---- PC: hover preview, rotate, keys, drag the map ---- */
+addEventListener("resize",()=>{if(screen==="game"&&pcCheck()!==PC)render()});
+const myTurn=()=>G&&!G.over&&G.cur===me()&&!G.players[G.cur].bot;
+document.addEventListener("mouseover",e=>{if(!PC||!myTurn()||G.phase!=="place")return;const s=e.target.closest&&e.target.closest("[data-act=spot]");if(!s)return;const x=+s.dataset.x,y=+s.dataset.y;if(pend&&pend.x===x&&pend.y===y)return;ACT.spot(s)});
+document.addEventListener("contextmenu",e=>{if(PC&&pend&&e.target.closest(".bwrap")){e.preventDefault();ACT.rot()}});
+document.addEventListener("wheel",e=>{if(PC&&pend&&e.shiftKey&&e.target.closest(".bwrap")){e.preventDefault();ACT.rot()}},{passive:false});
+let drag=null;document.addEventListener("mousedown",e=>{const bw=e.target.closest&&e.target.closest("#bw");if(!PC||!bw||e.button!==0||e.target.closest("[data-act]"))return;drag={x:e.clientX,y:e.clientY,l:bw.scrollLeft,t:bw.scrollTop,bw};bw.style.cursor="grabbing"});
+document.addEventListener("mousemove",e=>{if(!drag)return;drag.bw.scrollLeft=drag.l-(e.clientX-drag.x);drag.bw.scrollTop=drag.t-(e.clientY-drag.y)});
+document.addEventListener("mouseup",()=>{if(drag){drag.bw.style.cursor="";drag=null}});
+document.addEventListener("keydown",e=>{if(screen!=="game"||!G||e.target.tagName==="INPUT")return;const k=e.key.toLowerCase();
+ if(PC&&(k==="+"||k==="="||k==="-")){S.zoomPC=Math.max(48,Math.min(140,S.zoomPC+(k==="-"?-12:12)));saveSet();scrolled="";render();return}
+ if(!myTurn())return;
+ if(G.phase==="place"){if(k==="r"){ACT.rot();return}if(k==="enter"&&pend){ACT.place();return}if(k==="escape"&&pend){pend=null;render();return}}
+ if(G.phase==="meeple"){if(/^[1-4]$/.test(k)){const fi=+k-1;if(meepleOpts(G,G.cur).includes(fi))ACT.meeple({dataset:{v:fi}});else toast("Can't put a meeple on "+k);return}if(k==="n"||k==="0"||k==="enter"){ACT.meeple({dataset:{v:-1}})}}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;SFX.tap();const k=b.dataset.act;if(ACT[k])ACT[k](b)});
 document.addEventListener("input",e=>{const t=e.target;if(t.dataset.name!=null){S.names[+t.dataset.name]=t.value;saveSet()}});
 addEventListener("resize",()=>{if(tvMode)render()});
