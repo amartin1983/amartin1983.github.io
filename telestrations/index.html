@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Telestrations</title>
+<meta name="theme-color" content="#ffd23f">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+:root{--bg:#ffd23f;--panel:#fff;--line:#e6d9a8;--ink:#1d1d1f;--mut:#6b6455;--acc:#2a6fdb;--red:#e5484d;--ok:#22a06b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{min-height:100vh;background:repeating-linear-gradient(0deg,rgba(0,0,0,.035) 0 1px,transparent 1px 28px),var(--bg)}
+#app{max-width:600px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 12px 80px}
+.logo{font:900 44px/1 "Marker Felt","Chalkboard SE","Comic Sans MS",system-ui;text-align:center;margin:16px 0 4px;transform:rotate(-2deg)}
+.tag{text-align:center;color:var(--mut);margin:4px 0 12px}
+.panel{background:var(--panel);border:2px solid var(--ink);border-radius:18px;padding:14px;margin:10px 0;box-shadow:4px 4px 0 var(--ink)}
+.panel h3{margin:0 0 10px;font-size:17px}
+.seg{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:8px}
+.opt{border:2px solid var(--line);background:#fff;color:inherit;border-radius:14px;padding:10px 6px;font:700 15px system-ui;cursor:pointer;text-align:center}
+.opt small{display:block;font-weight:400;color:var(--mut);font-size:12px;margin-top:3px}.opt.on{border-color:var(--acc);background:#eef4ff}
+.btn{display:block;width:100%;margin:10px 0 0;padding:14px;border:2px solid var(--ink);border-radius:16px;font:800 18px system-ui;background:var(--acc);color:#fff;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.btn.s{background:#fff;color:var(--ink);font-weight:700;font-size:16px}.btn.ok{background:var(--ok)}.btn:disabled{opacity:.4}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+input[type=text]{width:100%;padding:13px;border-radius:12px;border:2px solid var(--ink);background:#fff;color:inherit;font:600 18px system-ui}
+.small{font-size:13px;color:var(--mut)}.hint{font-size:14px;color:var(--mut);margin:8px 0 0}.err{color:var(--red);font-weight:700;margin:8px 0 0}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:6px}.top .t{flex:1;font:900 24px "Marker Felt","Chalkboard SE",system-ui}
+.ib{border:2px solid var(--ink);background:#fff;color:inherit;border-radius:12px;padding:7px 10px;font-size:17px;cursor:pointer}
+.page{background:#fff;border:2px solid var(--ink);border-radius:8px;padding:10px;margin:8px 0;position:relative;box-shadow:4px 4px 0 rgba(0,0,0,.15)}
+.page .by{font:700 12px system-ui;color:var(--mut);margin-bottom:4px}
+.page .w{font:900 30px/1.1 "Marker Felt","Chalkboard SE",system-ui;text-align:center;padding:16px 4px;word-break:break-word}
+canvas{width:100%;aspect-ratio:1;display:block;background:#fff;touch-action:none;border-radius:4px}
+.tools{display:flex;gap:8px;margin-top:6px}.tools button{flex:1;border:2px solid var(--ink);background:#fff;border-radius:10px;padding:8px;font:700 14px system-ui;cursor:pointer}
+.timer{font:900 20px ui-monospace,monospace;text-align:center}.timer.low{color:var(--red)}
+.who{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.who span{background:#fff;border:2px solid var(--ink);border-radius:999px;padding:4px 10px;font:700 13px system-ui}.who span.done{background:#c9f0db}
+.banner{border-radius:16px;padding:12px;text-align:center;font-weight:800;margin:8px 0;background:#fff;border:2px solid var(--ink)}
+.banner small{display:block;font-weight:400;color:var(--mut)}
+.cover{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.cover .nm{font:900 42px "Marker Felt","Chalkboard SE",system-ui;margin:8px 0}.cover .btn{max-width:340px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#000;color:#fff;padding:10px 16px;border-radius:12px;z-index:60;font-size:15px;max-width:90vw;text-align:center}
+.tog{display:flex;align-items:center;gap:10px;padding:8px 0}.tog span{flex:1}
+.sw{width:46px;height:28px;border-radius:999px;background:#d8cfa6;position:relative;border:2px solid var(--ink);cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;border:1px solid var(--ink);transition:.2s}.sw.on{background:var(--ok)}.sw.on::after{left:20px}
+footer{text-align:center;margin:24px 0 0}footer a{color:var(--ink)}
+#app.wide{max-width:900px}.tv .page .w{font-size:60px}.tv canvas{max-width:520px;margin:0 auto}.tv .page:first-child canvas{max-width:260px}
+.arrow{text-align:center;font-size:22px;margin:-4px 0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js"><\/script>')</script>
+<script>
+{
+"use strict";
+/* ============ WORDS (our own list, fun to draw) ============ */
+const WORDS=("alien abduction,angry chef,banana split,bank robber,bat cave,bedtime story,belly flop,birthday party,black hole,blind date,bubble bath,bunk bed,cactus hug,campfire,car wash,cat nap,chicken nugget,class clown,couch potato,cowboy boots,crowd surfing,dance battle,dentist,dinosaur egg,dog walker,dragon,drive-thru,electric guitar,escalator,face mask,fairy tale,fire drill,fish tank,flat tire,food fight,frog prince,game night,garage sale,ghost town,gingerbread house,haircut,haunted house,headache,hide and seek,high five,hot tub,ice cream truck,igloo,jellyfish,jet lag,jungle gym,karaoke,king of the hill,lawn mower,lemonade stand,lighthouse,limbo,lost and found,magic trick,mermaid,moon landing,mummy,ninja,nose bleed,octopus hug,pajama party,paper airplane,pillow fight,pirate treasure,pizza delivery,popcorn,quicksand,rainbow,road trip,robot dog,roller coaster,sandcastle,scarecrow,selfie,sleepwalking,snowball fight,spa day,speed bump,spider web,stage fright,sunburn,superhero,surfing,taco tuesday,tooth fairy,traffic jam,treehouse,tug of war,unicorn,vampire,volcano,waterslide,wedding cake,werewolf,wizard,yard sale,yoga,zombie,zoo,bowling,camping,dog park,first day of school,fortune teller,hamster wheel,hula hoop,jack-in-the-box,lightning,marathon,piggy bank,pinata,polar bear,rocket ship,scuba diver,skydiving,slow motion,sneeze,snowman,soap opera,spaghetti,submarine,sumo wrestler,swimming pool,teddy bear,time machine,tornado,tow truck,trampoline,tug boat,vacuum cleaner,video game,waiter,washing machine,water balloon,whale,windmill,yawn,bigfoot,bald eagle,airport security,ant farm,bath time,beach ball,brain freeze,broken heart,bug spray,cannonball,carousel,cheerleader,chopsticks,cotton candy,crash landing,crying baby,cuckoo clock,daydream,diving board,doghouse,dust bunny,earthquake,family photo,ferris wheel,fishing,flamingo,garden gnome,gold medal,grandma,hammock,hiccups,homework,ice skating,jack-o-lantern,juggler,kangaroo,kite,lazy river,lunch box,magnet,map,mirror,monster truck,night owl,olympics,peacock,photobomb,pogo stick,puppet show,race car,sandwich,seesaw,shark attack,shooting star,sloth,snail mail,snorkel,spelling bee,stop sign,sushi,tailgate,talent show,telescope,tightrope,toaster,toothbrush,tree frog,umbrella,vending machine,walrus,wheelbarrow,wishing well").split(",");
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+/* ============ RULES: book b starts with player b's word; at step k player p works on book (p-k mod n) ============ */
+function newGame(players,opt){const n=players.length,w=shuffle(WORDS.slice());
+ const g={v:1,players:players.map(p=>({name:p.name,uid:p.uid||null})),books:players.map((_,i)=>({owner:i,pages:[{t:"word",v:w[i]}]})),spare:w.slice(n,n+n*3),step:0,phase:"play",subs:{},timer:opt.timer||0,stepAt:Date.now(),rv:{b:0,pg:0},turn:0,t0:Date.now(),swapped:{}};return g}
+const nP=g=>g.players.length;
+const steps=g=>nP(g);/* each book gets one page from every player: draw, guess, draw, ... */
+const bookOf=(g,p,k)=>((p-(k==null?g.step:k))%nP(g)+nP(g))%nP(g);
+const kind=k=>k%2===0?"draw":"guess";
+const prevPage=(g,p)=>{const b=g.books[bookOf(g,p)];return b.pages[b.pages.length-1]};
+function doSwap(g,p){if(g.step!==0||g.phase!=="play")return"Only before you start";if(g.swapped[p])return"Only one new word";if(g.subs[p])return"Already done";g.swapped[p]=true;g.books[p].pages[0].v=g.spare.pop()||"rubber duck";g.turn++;return""}
+function doSubmit(g,p,data){if(g.phase!=="play")return"Not now";if(g.subs[p])return"Already done";const k=kind(g.step);
+ if(k==="draw"&&(!data||!data.length))return"Draw something first";if(k==="guess"){data=String(data||"").trim().slice(0,40);if(!data)return"Type your guess"}
+ g.subs[p]=k==="draw"?{t:"draw",by:p,s:data}:{t:"guess",by:p,v:data};g.turn++;
+ if(Object.keys(g.subs).length>=nP(g)){g.players.forEach((_,i)=>g.books[bookOf(g,i)].pages.push(g.subs[i]));g.subs={};g.step++;g.stepAt=Date.now();
+  if(g.step>=steps(g)){g.phase="reveal";g.rv={b:0,pg:0}}}return""}
+function doReveal(g,p,dir,expect){if(g.phase!=="reveal")return"Not now";if(expect&&JSON.stringify(g.rv)!==expect)return"Already moved";const r=g.rv,b=g.books[r.b];
+ if(dir>0){if(r.pg<b.pages.length-1)r.pg++;else if(r.b<nP(g)-1){r.b++;r.pg=0}else{g.phase="done"}}else{if(r.pg>0)r.pg--;else if(r.b>0){r.b--;r.pg=g.books[r.b].pages.length-1}}g.turn++;return""}
+
+/* ============ APP ============ */
+const QS=new URLSearchParams(location.search);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({mode:"phones",names:["","","",""],sound:true,timer:0},ls.get("tel-set",{}));const saveSet=()=>ls.set("tel-set",S);
+let G=null,screen="menu",ON=false,SEAT=-1,DUO=false,tvMode=false,err="",screen0="menu",passP=0,passOpen=false,mine=[],drawing=false,cur=[];
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s);
+let toastT=0;function toast(m){clearTimeout(toastT);let t=$(".toast");if(!t){t=document.createElement("div");t.className="toast";document.body.appendChild(t)}t.textContent=m;toastT=setTimeout(()=>t.remove(),2600)}
+let AC=null;function tone(f,d,ty,v,w){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const t=AC.currentTime+(w||0),o=AC.createOscillator(),g=AC.createGain();o.type=ty||"sine";o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.1,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+const SFX={tap(){tone(700,.04,"triangle",.04)},page(){tone(400,.08,"triangle",.07);tone(600,.08,"triangle",.05,.06)},done(){[523,659,784].forEach((f,i)=>tone(f,.18,"triangle",.08,i*.07))}};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const nm=i=>esc(G.players[i].name);
+
+function pageH(pg,id){if(pg.t==="word")return`<div class="page"><div class="by">📕 ${nm(id.owner)}'s secret word</div><div class="w">${esc(pg.v)}</div></div>`;
+ if(pg.t==="guess")return`<div class="page"><div class="by">✏️ ${nm(pg.by)} guessed</div><div class="w">${esc(pg.v)}</div></div>`;
+ return`<div class="page"><div class="by">🖍️ ${nm(pg.by)} drew</div><canvas class="show" data-d="${id.key}" width="600" height="600"></canvas></div>`}
+const SHOW={};
+function paint(cv,strokes,extra){const x=cv.getContext("2d"),W=cv.width;x.fillStyle="#fff";x.fillRect(0,0,W,W);x.lineCap="round";x.lineJoin="round";x.strokeStyle="#1d1d1f";x.lineWidth=W*.012;
+ strokes.concat(extra?[extra]:[]).forEach(s=>{if(!s.length)return;x.beginPath();s.forEach((p,i)=>i?x.lineTo(p[0]*W,p[1]*W):x.moveTo(p[0]*W,p[1]*W));if(s.length===1)x.lineTo(s[0][0]*W+.5,s[0][1]*W);x.stroke()})}
+function paintAll(){document.querySelectorAll("canvas.show").forEach(c=>{const d=SHOW[c.dataset.d];if(d)paint(c,d)});const cv=$("#cv");if(cv)paint(cv,mine,cur)}
+function timerH(){if(!G.timer||G.phase!=="play")return"";const s=Math.max(0,G.timer-Math.round((Date.now()-G.stepAt)/1000));return`<div class="timer ${s<=10?"low":""}" id="tmr">⏱ ${s}s</div>`}
+/* the task for player p at the current step */
+function taskH(p){const k=kind(G.step),b=G.books[bookOf(G,p)],prev=b.pages[b.pages.length-1];
+ if(G.subs[p])return`<div class="banner">✅ Done! Waiting for the others…<small>${whoH()}</small></div>`;
+ let h=`<div class="banner">${k==="draw"?"🖍️ Draw this":"✏️ What is this drawing?"}<small>Page ${G.step+1} of ${steps(G)} · ${nm(b.owner)}'s book</small></div>${timerH()}`;
+ if(k==="draw"){h+=prev.t==="word"?`<div class="page"><div class="by">Your secret word</div><div class="w">${esc(prev.v)}</div></div>${G.step===0&&!G.swapped[p]?`<button class="btn s" data-act="swap">🔄 New word (once)</button>`:""}`:`<div class="page"><div class="by">${nm(prev.by)} guessed</div><div class="w">${esc(prev.v)}</div></div>`;
+  h+=`<div class="page"><canvas id="cv" width="600" height="600"></canvas><div class="tools"><button data-act="undo">↩️ Undo</button><button data-act="clear">🗑️ Clear</button></div></div><button class="btn ok" data-act="submit">✅ Done drawing</button>`}
+ else{SHOW["prev"]=prev.s;h+=`<div class="page"><div class="by">${nm(prev.by)} drew</div><canvas class="show" data-d="prev" width="600" height="600"></canvas></div><input type="text" id="gIn" maxlength="40" placeholder="Your guess" autocomplete="off"><button class="btn ok" data-act="submit">✅ Submit guess</button>`}
+ return h}
+function whoH(){return`<div class="who">${G.players.map((p,i)=>`<span class="${G.subs[i]?"done":""}">${G.subs[i]?"✓ ":""}${esc(p.name)}</span>`).join("")}</div>`}
+function revealH(tv){const r=G.rv,b=G.books[r.b];let h=`<div class="banner">📖 ${nm(b.owner)}'s book<small>Book ${r.b+1} of ${nP(G)} · page ${r.pg+1} of ${b.pages.length}</small></div>`;
+ const from=tv?Math.max(0,r.pg-1):0;b.pages.slice(from,r.pg+1).forEach((pg,j)=>{const i=from+j;const key="b"+r.b+"p"+i;if(pg.t==="draw")SHOW[key]=pg.s;h+=(j?`<div class="arrow">⬇️</div>`:"")+pageH(pg,{owner:b.owner,key})});return h}
+function head(){return`<div class="top"><button class="ib" data-act="quit">✕</button><span class="t">Telestrations</span><button class="ib" data-act="rules">📜</button><button class="ib" data-act="sound">${S.sound?"🔊":"🔇"}</button></div>`}
+function revealCtl(){const host=ON?true:!tvMode;return host?`<div class="row"><button class="btn s" data-act="rv" data-v="-1">‹ Back</button><button class="btn" data-act="rv" data-v="1">Next page ›</button></div>`:""}
+function doneH(){return`<div class="banner">🎉 That's every book!<small>Which chain went the most wrong?</small></div>${(ON&&SEAT!==0)||tvMode?"":`<button class="btn" data-act="again">🔁 New game</button>`}${tvMode?"":`<button class="btn s" data-act="home">🏠 Menu</button>`}`}
+function seatV(me){let h=head();if(G.phase==="done")return h+doneH();
+ if(G.phase==="reveal"){const r=revealH(me<0);return h+`<div class="${me<0?"tv":""}">${revealCtl()}${r}</div>`}
+ if(me<0)return h+`<div class="banner">${kind(G.step)==="draw"?"🖍️ Everyone is drawing…":"✏️ Everyone is guessing…"}<small>Page ${G.step+1} of ${steps(G)}</small></div>${timerH()}${whoH()}<p class="hint" style="text-align:center">The books are revealed here at the end.</p>`;
+ return h+taskH(me)}
+function passV(){if(G.phase==="done")return head()+doneH();if(G.phase==="reveal")return head()+revealCtl()+revealH();
+ const p=G.players.findIndex((_,i)=>!G.subs[i]);if(p<0)return"";if(!passOpen||passP!==p){passP=p;passOpen=false;return`<div class="cover"><div class="small">Page ${G.step+1} of ${steps(G)} · pass the phone to</div><div class="nm">${nm(p)}</div><p class="hint">No peeking at the earlier pages!</p><button class="btn" data-act="popen">I'm ${nm(p)}</button></div>`}
+ return head()+taskH(p)}
+function gameV(){if(!G)return menuV();if(ON||tvMode)return seatV(ON?SEAT:-1);return passV()}
+function menuV(){return`${/github\.io$/.test(location.hostname)?`<a href="../" style="display:inline-flex;gap:6px;padding:8px 13px;border-radius:999px;background:#fff;border:2px solid var(--ink);color:inherit;font:800 14px system-ui;text-decoration:none">🏠 Game Night</a>`:""}
+ <div class="logo">Telestrations</div><p class="tag">4–12 players · the telephone game, sketched out</p>
+ <div data-gnlink></div>
+ <div class="panel"><h3>How are you playing?</h3><div class="seg" style="--n:${DUO?3:2}">
+  ${DUO?`<button class="opt ${S.mode==="phones"?"on":""}" data-act="mode" data-v="phones">📱 Everyone's phone<small>Best: everyone at once</small></button>`:""}
+  <button class="opt ${S.mode==="pass"?"on":""}" data-act="mode" data-v="pass">🤝 One phone<small>Pass for every page</small></button>
+  ${DUO?`<button class="opt ${S.mode==="tv"?"on":""}" data-act="mode" data-v="tv">📺 TV + phones<small>Big reveal on TV</small></button>`:""}</div>
+  <p class="hint">${S.mode==="phones"?"Everyone draws and guesses at the same time on their own phone, then you flip through every book together.":S.mode==="tv"?"Create the game on a phone, then on the TV open Telestrations → TV + phones, type the code and tap “Use this screen as the table.” The books are revealed on the TV.":"One phone gets passed around for every page. Slower, but it works!"}</p></div>
+ ${S.mode==="pass"||!DUO?`<div class="panel"><h3>👥 Players (4–12)</h3>${S.names.map((x,i)=>`<div class="row" style="margin:6px 0"><input type="text" data-name="${i}" maxlength="14" value="${esc(x)}" placeholder="Player ${i+1}">${S.names.length>4?`<button class="ib" style="flex:none" data-act="delname" data-v="${i}">✕</button>`:""}</div>`).join("")}${S.names.length<12?`<button class="btn s" data-act="addname">➕ Add player</button>`:""}</div>`:""}
+ <div class="panel"><h3>⚙️ Options</h3><div class="tog"><span>⏱ Timer per page</span><div class="seg" style="--n:3;flex:none;width:200px">${[0,60,90].map(t=>`<button class="opt ${S.timer===t?"on":""}" data-act="timer" data-v="${t}">${t?t+"s":"Off"}</button>`).join("")}</div></div>
+  <div class="tog"><span>🔊 Sound</span><button class="sw ${S.sound?"on":""}" data-act="sound"></button></div></div>
+ ${err?`<p class="err">${esc(err)}</p>`:""}
+ <button class="btn" data-act="start">${S.mode==="pass"||!DUO?"🖍️ Start":S.mode==="tv"?"📺 Open the game panel":"📱 Play on everyone's phone"}</button>
+ <button class="btn s" data-act="rules">📜 How to play</button><footer><a href="../">‹ Back to Game Night</a></footer>`}
+function rulesV(){return`<div class="top"><button class="ib" data-act="back">‹</button><span class="t">How to play</span></div><div class="panel">
+ <p><b>Your book.</b> Everyone gets a secret word and draws it on the first page.</p>
+ <p><b>Pass it on.</b> Books move to the next player. If you get a drawing, write what you think it is. If you get a guess, draw it. Keep going until every book has a page from everyone.</p>
+ <p><b>Reveal.</b> Flip through each book from the start and watch "birthday party" turn into "angry penguin."</p>
+ <p><b>No letters or numbers</b> in your drawings!</p>
+ <p class="small">The words are our own list. There's no winner. It's about the laughs (pick your favorite chain at the end).</p></div>`}
+function render(){const a=$("#app");a.className=tvMode&&screen==="game"?"wide":"";const keep=$("#gIn")?$("#gIn").value:null,foc=document.activeElement&&document.activeElement.id==="gIn";a.innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();if(keep!=null&&$("#gIn")){$("#gIn").value=keep;if(foc)$("#gIn").focus()}paintAll();if(window.GNLink)GNLink.redraw()}
+
+/* ============ DRAWING ============ */
+function ptOf(e){const r=$("#cv").getBoundingClientRect();return[Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))].map(v=>Math.round(v*1000)/1000)}
+document.addEventListener("pointerdown",e=>{if(e.target.id!=="cv")return;e.preventDefault();drawing=true;cur=[ptOf(e)];e.target.setPointerCapture(e.pointerId);paintAll()});
+document.addEventListener("pointermove",e=>{if(!drawing)return;const p=ptOf(e),l=cur[cur.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])>.005){cur.push(p);paint($("#cv"),mine,cur)}});
+document.addEventListener("pointerup",()=>{if(!drawing)return;drawing=false;let s=cur;cur=[];while(s.length>150)s=s.filter((_,i)=>i%2===0||i===s.length-1);mine.push(s);paintAll()});
+
+/* ============ ACTIONS ============ */
+function save(){if(!ON)ls.set("tel-game",G)}
+let pushT=0;function push(redo){clearTimeout(pushT);const g=G,bv=GNDuo.version;pushT=setTimeout(()=>{if(ON&&g)GNDuo.push(g,redo||null,bv)},0)}
+let lastStep=-1;function fx(){if(!G)return;if(G.step!==lastStep||G.phase!=="play"){if(lastStep>=0&&G.step!==lastStep){SFX.page();buzz(60)}lastStep=G.step;mine=[]}}
+function act(fn){const e=fn(G);if(e){toast(e);return false}if(ON)push(st=>fn(st)?null:st);else save();fx();render();return true}
+const meP=()=>ON?SEAT:passP;
+function submit(auto){const p=meP();if(G.subs[p])return;const k=kind(G.step);const data=k==="draw"?mine.slice():(($("#gIn")||{}).value||(auto?"???":""));
+ if(auto&&k==="draw"&&!data.length)data.push([[.5,.5],[.501,.5]]);if(act(g=>doSubmit(g,p,data))){mine=[];passOpen=false;if(G.phase==="done"||G.phase==="reveal")SFX.done()}}
+const ACT={
+ mode(b){S.mode=b.dataset.v;saveSet();render()},sound(){S.sound=!S.sound;saveSet();render()},timer(b){S.timer=+b.dataset.v;saveSet();render()},
+ addname(){S.names.push("");saveSet();render()},delname(b){S.names.splice(+b.dataset.v,1);saveSet();render()},
+ rules(){screen0=screen;screen="rules";render()},back(){screen=screen0||"menu";render()},
+ start(){err="";if(DUO&&S.mode!=="pass"){GNDuo.open();return}const ps=S.names.map(x=>x.trim()).filter(Boolean).map(name=>({name}));
+  if(ps.length<4||ps.length>12){err="Telestrations is for 4–12 players.";render();return}if(new Set(ps.map(p=>p.name.toLowerCase())).size!==ps.length){err="Two players have the same name.";render();return}
+  G=newGame(ps,{timer:S.timer});lastStep=0;mine=[];screen="game";save();render()},
+ popen(){passOpen=true;G.stepAt=G.timer?Date.now():G.stepAt;render()},
+ swap(){const p=meP();act(g=>doSwap(g,p))},
+ undo(){mine.pop();paintAll()},clear(){mine=[];paintAll()},
+ submit(){submit(false)},
+ rv(b){const d=+b.dataset.v,ex=JSON.stringify(G.rv);act(g=>doReveal(g,meP(),d,ex));SFX.page()},
+ again(){if(ON){GNDuo.rematch();return}G=newGame(G.players.map(p=>({name:p.name})),{timer:S.timer});lastStep=0;mine=[];save();render()},
+ home(){if(ON||tvMode){GNDuo.leave();return}G=null;screen="menu";localStorage.removeItem("tel-game");render()},
+ quit(){if(ON||tvMode){if(G&&G.phase==="play"&&!confirm("Leave this game? You can rejoin from the same link."))return;GNDuo.leave();return}if(G&&G.phase!=="done"&&!confirm("End this game?"))return;G=null;screen="menu";localStorage.removeItem("tel-game");render()}
+};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;SFX.tap();const k=b.dataset.act;if(ACT[k])ACT[k](b)});
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset.name!=null){S.names[+t.dataset.name]=t.value;saveSet()}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="gIn")ACT.submit()});
+setInterval(()=>{if(!G||G.phase!=="play"||!G.timer||screen!=="game")return;const el=$("#tmr");const s=Math.max(0,G.timer-Math.round((Date.now()-G.stepAt)/1000));if(el){el.textContent="⏱ "+s+"s";el.classList.toggle("low",s<=10)}
+ if(s===0&&!tvMode&&(ON||passOpen)&&!G.subs[meP()]&&!drawing)submit(true)},500);
+
+/* ============ EVERYONE'S PHONE / TV (website only) ============ */
+function duoApply(st,seat,first){G=st;SEAT=seat;ON=seat>=0;tvMode=seat<0;screen="game";if(first)lastStep=G.step;fx();if(drawing)return;render()}
+function duoLeft(){ON=false;tvMode=false;SEAT=-1;G=null;screen="menu";render()}
+if(window.GNDuo)DUO=GNDuo.setup({game:"telestrations",title:"Telestrations",min:4,max:12,tv:true,fresh:ps=>newGame(ps,{timer:S.timer}),rematch:(st,ps)=>newGame(ps,{timer:st.timer}),apply:duoApply,left:duoLeft});
+if(!DUO&&S.mode!=="pass")S.mode="pass";
+const sv=ls.get("tel-game",null);if(sv&&sv.phase!=="done"&&!QS.get("g")){G=sv;lastStep=G.step;screen="game"}
+window.__tel={get G(){return G},get SEAT(){return SEAT},newGame,doSubmit,doReveal,bookOf,kind};
+render();
+}
+</script>
+</body>
+</html>
