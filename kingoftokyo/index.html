@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>King of Tokyo</title>
+<meta name="theme-color" content="#1b1530">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+:root{--bg:#1b1530;--panel:#fff6e5;--line:#e6d2a8;--ink:#2a1a3a;--mut:#7a6a8a;--gold:#ffc83d;--ok:#2fbf71;--bad:#ff5a5f;--t0:#ff6b4a;--t1:#3fb4ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:#fff;font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{min-height:100vh;background:radial-gradient(circle at 50% 0%,#5b2a86,transparent 60%),radial-gradient(circle at 100% 100%,#d9480f66,transparent 55%),var(--bg) fixed}
+#app{max-width:620px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 12px 80px}
+.logo{font:900 52px/1 "Cooper Black","Georgia",serif;text-align:center;margin:16px 0 4px;color:var(--gold);text-shadow:0 4px 0 #1a0a33}
+.tag{text-align:center;color:#ddd2f0;margin:4px 0 12px}
+.panel{background:var(--panel);color:var(--ink);border-radius:18px;padding:14px;margin:10px 0}
+.panel h3{margin:0 0 10px;font-size:17px}
+.seg{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:8px}
+.opt{border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:14px;padding:10px 6px;font:700 15px system-ui;cursor:pointer;text-align:center}
+.opt small{display:block;font-weight:400;color:var(--mut);font-size:12px;margin-top:3px}.opt.on{border-color:var(--bg);background:#efe6ff}
+.btn{display:block;width:100%;margin:10px 0 0;padding:14px;border:0;border-radius:16px;font:800 18px system-ui;background:var(--gold);color:#2a1800;cursor:pointer}
+.btn.s{background:rgba(255,255,255,.15);color:#fff;font-weight:700;font-size:16px}.panel .btn.s{background:#efe2c6;color:var(--ink)}.btn.ok{background:var(--ok);color:#fff}.btn.no{background:rgba(255,255,255,.18);color:#fff}.btn:disabled{opacity:.35}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+input[type=text]{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit}
+.small{font-size:13px;color:#ddd2f0}.panel .small{color:var(--mut)}.hint{font-size:14px;color:var(--mut);margin:8px 0 0}.err{color:#ffc2c4;font-weight:700;margin:8px 0 0}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:6px}.top .t{flex:1;font:900 24px "Cooper Black",Georgia,serif;color:var(--gold)}
+.ib{border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:12px;padding:8px 11px;font-size:17px;cursor:pointer}
+.score{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}
+.tm{border-radius:14px;padding:8px;text-align:center;border:3px solid transparent}.tm.t0{background:#ff6b4a33}.tm.t1{background:#3fb4ff33}.tm.on{border-color:var(--gold)}
+.tm b{display:block;font:900 30px "Cooper Black",Georgia,serif}.tm small{color:#ddd2f0}
+.rule{background:rgba(0,0,0,.25);border-radius:14px;padding:10px;text-align:center;margin:6px 0}.rule b{display:block;font-size:20px;color:var(--gold)}
+.timer{font:900 64px/1 ui-monospace,Menlo,monospace;text-align:center;margin:4px 0}.timer.low{color:var(--bad)}
+.card{background:var(--panel);color:var(--ink);border-radius:20px;padding:24px 16px;text-align:center;margin:10px 0;box-shadow:0 10px 24px rgba(0,0,0,.35);border:6px solid var(--gold)}
+.card .nm{font:900 34px/1.1 "Cooper Black",Georgia,serif}.card .d{font-size:14px;color:var(--mut);margin-top:8px}
+.banner{border-radius:16px;padding:12px;text-align:center;font-weight:800;margin:8px 0;background:rgba(0,0,0,.25);border:2px solid rgba(255,255,255,.2)}
+.banner small{display:block;font-weight:400;color:#ddd2f0}.banner.gold{border-color:var(--gold)}
+.cover{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.cover .nm{font:900 42px "Cooper Black",Georgia,serif;margin:8px 0;color:var(--gold)}.cover .btn{max-width:340px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#000;color:#fff;padding:10px 16px;border-radius:12px;z-index:60;font-size:15px;max-width:90vw;text-align:center}
+.tog{display:flex;align-items:center;gap:10px;padding:8px 0}.tog span{flex:1}
+.sw{width:46px;height:28px;border-radius:999px;background:#d8c8a8;position:relative;border:0;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}.sw.on{background:var(--ok)}.sw.on::after{left:21px}
+.got{display:flex;flex-wrap:wrap;gap:4px}.got span{background:rgba(255,255,255,.15);border-radius:999px;padding:3px 9px;font-size:13px}
+footer{text-align:center;margin:24px 0 0}footer a{color:#ddd2f0}
+#app.wide{max-width:1100px}.tv .timer{font-size:150px}.tv .tm b{font-size:60px}.tv .rule b{font-size:36px}
+.pls{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}.pl{position:relative;border:2px solid transparent;background:rgba(0,0,0,.3);color:#fff;border-radius:14px;padding:6px 4px;text-align:center;font:inherit;cursor:pointer}.pl.on{border-color:var(--gold)}.pl.tk{background:#d9480f66}.pl.out{opacity:.35;filter:grayscale(1)}
+.pl .av{font-size:28px;display:block;line-height:1.1}.pl b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pl .st{font:800 13px system-ui;white-space:nowrap}.pl small{position:absolute;top:3px;left:5px;font-size:11px}.tb{position:absolute;top:-8px;right:-4px;background:#d9480f;font:900 9px system-ui;border-radius:6px;padding:2px 4px}
+.tokyo{display:flex;align-items:center;gap:10px;justify-content:center;background:linear-gradient(90deg,#d9480f,#9c1a6b);border-radius:14px;padding:8px;margin:6px 0;font-weight:800}.tokyo b{font-size:18px}
+.dice{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0}.die{width:48px;height:48px;border-radius:12px;border:3px solid transparent;background:#fff;color:#1b1530;font:900 24px system-ui;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 0 #0006;padding:0}.die.blank{background:rgba(255,255,255,.15);color:#fff6}.die.kp{border-color:var(--gold);transform:translateY(-6px);box-shadow:0 8px 12px #0008}.die:disabled{cursor:default}
+.f0,.f1,.f2{color:#1b1530}.f3{background:#fff6c2}.f4{background:#ffd2c2}.f5{background:#ffd6e2}
+.log{background:rgba(0,0,0,.25);border-radius:12px;padding:8px 10px;font-size:13px;color:#ddd2f0;margin:8px 0;min-height:20px}
+.sh{margin:10px 0 4px;font-size:15px}.shop{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.kc{background:var(--panel);color:var(--ink);border-radius:12px;padding:8px 6px 40px;position:relative;border-top:6px solid #7b4dbb;min-height:130px}.kc.d{border-top-color:#d9480f}.kc.empty{display:flex;align-items:center;justify-content:center;color:var(--mut);padding:8px}
+.kn{font:900 14px system-ui}.kd{font-size:12px;margin-top:4px;line-height:1.25}.kk{font-size:10px;color:var(--mut);text-transform:uppercase;margin-top:4px}.buy{position:absolute;left:6px;right:6px;bottom:6px;border:0;border-radius:10px;padding:6px;font:900 14px system-ui;background:var(--gold);color:#2a1800;text-align:center;cursor:pointer}span.buy{background:#eee}.buy:disabled{opacity:.35}
+.lr{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);font-size:14px}.lr span{text-align:right;color:var(--mut)}
+.bt{background:#e8e2d4!important;color:#333;opacity:.45}.bt.on{opacity:1;background:#ffc83d!important}
+.tv .pls{grid-template-columns:repeat(6,1fr)}.tv .pl .av{font-size:56px}.tv .pl b{font-size:20px}.tv .pl .st{font-size:20px}.tv .die{width:96px;height:96px;font-size:48px}.tv .log{font-size:20px}.tv .kn{font-size:20px}.tv .kd{font-size:16px}.tv .tokyo b{font-size:30px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js"><\/script>')</script>
+<script>
+{
+"use strict";
+/* ============ MONSTERS + CARDS (our own) ============ */
+const MON=[["🦖","Rexa"],["🐙","Squiddo"],["🤖","Mechabot"],["🐉","Drako"],["🦍","Bonk"],["👽","Zorg"]];
+const FACE=["1","2","3","⚡","🥊","❤️"];
+const CARDS=[
+ {n:"Ferry Ride",c:4,k:"d",d:"+2 ⭐"},{n:"Corner Store",c:5,k:"d",d:"+3 ⭐"},{n:"Tall Tower",c:6,k:"d",d:"+4 ⭐"},{n:"Bandages",c:3,k:"d",d:"+2 ❤️"},{n:"Power Plant",c:6,k:"d",d:"+2 ⭐ and +3 ❤️"},
+ {n:"Tank Brawl",c:4,k:"d",d:"+4 ⭐, but you take 3 damage"},{n:"Oil Spill",c:6,k:"d",d:"+2 ⭐ and everyone else takes 3 damage"},{n:"Stunt Jet",c:5,k:"d",d:"+5 ⭐, but you take 4 damage"},{n:"Panic!",c:7,k:"d",d:"Everyone else loses 5 ⭐"},{n:"Sky Bomb",c:4,k:"d",d:"Everyone (you too!) takes 3 damage"},
+ {n:"Thick Hide",c:4,k:"k",d:"Ignore attacks of exactly 1 damage"},{n:"Extra Arm",c:5,k:"k",d:"Your attacks deal +1 damage"},{n:"Extra Head",c:7,k:"k",d:"Roll 7 dice instead of 6"},{n:"Lucky Charm",c:5,k:"k",d:"Get 4 rolls each turn instead of 3"},
+ {n:"Battery Belly",c:4,k:"k",d:"+1 ⚡ at the end of your turn"},{n:"Tokyo Picnic",c:3,k:"k",d:"You can heal with ❤️ while in Tokyo"},{n:"Star Collector",c:4,k:"k",d:"+1 ⭐ whenever you score stars from dice"},{n:"Landlord",c:4,k:"k",d:"+1 extra ⭐ when you start your turn in Tokyo"},
+ {n:"Spiked Shell",c:4,k:"k",d:"When a monster hits you, it takes 1 damage"},{n:"Coupon Book",c:3,k:"k",d:"Cards cost you 1 ⚡ less"},{n:"Regrowth",c:5,k:"k",d:"Heal 1 ❤️ at the start of your turn"},{n:"Bully",c:5,k:"k",d:"+1 ⭐ whenever your attack deals damage"},
+ {n:"Giant Size",c:4,k:"k",d:"Your max ❤️ becomes 12, and heal 2 now"},{n:"Charge Up",c:3,k:"k",d:"+1 extra ⚡ when you roll any ⚡"}];
+const DECK=[...CARDS.keys(),0,1,3,4,6];const has=(P,name)=>P.cards.some(i=>CARDS[i].n===name);
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const R6=()=>Math.floor(Math.random()*6);
+/* ============ RULES ============ */
+function newGame(players){const mons=shuffle([0,1,2,3,4,5]);const g={v:1,players:players.map((p,i)=>({name:p.name,uid:p.uid||null,bot:!!p.bot,mon:mons[i],hp:10,vp:0,en:0,cards:[],out:false})),
+ cur:0,tokyo:-1,deck:shuffle(DECK.slice()),shop:[],phase:"roll",dice:[],keep:[],rolls:0,yieldBy:-1,log:[],over:null,turn:0};g.shop=[g.deck.pop(),g.deck.pop(),g.deck.pop()];return g}
+const maxHp=P=>has(P,"Giant Size")?12:10,nDice=P=>has(P,"Extra Head")?7:6,maxRolls=P=>has(P,"Lucky Charm")?4:3,cost=(P,id)=>Math.max(0,CARDS[id].c-(has(P,"Coupon Book")?1:0));
+const alive=g=>g.players.map((p,i)=>p.out?-1:i).filter(i=>i>=0);
+const mn=(g,i)=>MON[g.players[i].mon][0]+" "+g.players[i].name;
+function say(g,t){g.log.push(t);if(g.log.length>6)g.log.shift()}
+function hurt(g,t,n,by){const P=g.players[t];if(P.out||n<=0)return 0;if(by!=null&&n===1&&has(P,"Thick Hide"))return 0;P.hp-=n;
+ if(by!=null&&has(P,"Spiked Shell")&&!g.players[by].out){g.players[by].hp-=1;if(g.players[by].hp<=0)ko(g,by)}
+ if(P.hp<=0)ko(g,t);return n}
+function ko(g,t){const P=g.players[t];if(P.out)return;P.hp=0;P.out=true;if(g.tokyo===t)g.tokyo=-1;say(g,`💀 ${mn(g,t)} is knocked out!`)}
+function checkWin(g){if(g.over)return true;const a=alive(g),w20=a.filter(i=>g.players[i].vp>=20);
+ if(w20.length){g.over={w:w20,why:"reached 20 ⭐"};g.phase="over";return true}if(a.length<=1){g.over={w:a,why:a.length?"is the last monster standing":""};g.phase="over";return true}return false}
+function startTurn(g){const P=g.players[g.cur];g.phase="roll";g.dice=[];g.keep=[];g.rolls=0;g.yieldBy=-1;
+ if(g.tokyo===g.cur){const s=2+(has(P,"Landlord")?1:0);P.vp+=s;say(g,`🏙️ ${mn(g,g.cur)} starts in Tokyo: +${s} ⭐`)}
+ if(has(P,"Regrowth"))P.hp=Math.min(maxHp(P),P.hp+1);checkWin(g)}
+function nextTurn(g){const P=g.players[g.cur];if(!P.out&&has(P,"Battery Belly"))P.en++;if(checkWin(g))return;let n=g.cur;do{n=(n+1)%g.players.length}while(g.players[n].out);g.cur=n;startTurn(g)}
+function doRoll(g,p,keep){if(g.phase!=="roll")return"Not now";if(p!==g.cur)return"Not your turn";const P=g.players[p];if(g.rolls>=maxRolls(P))return"No rolls left";
+ const nd=nDice(P);if(!g.dice.length)g.dice=Array(nd).fill(0).map(R6);else{while(g.dice.length<nd)g.dice.push(R6());g.dice=g.dice.map((d,i)=>keep&&keep[i]?d:R6())}g.keep=g.dice.map((_,i)=>!!(keep&&keep[i]&&g.rolls>0));g.rolls++;g.turn++;return""}
+function doResolve(g,p){if(g.phase!=="roll")return"Not now";if(p!==g.cur)return"Not your turn";if(!g.rolls)return"Roll first";const P=g.players[p],cnt=[0,0,0,0,0,0];g.dice.forEach(d=>cnt[d]++);const bits=[];
+ let st=0;for(let n=0;n<3;n++)if(cnt[n]>=3)st+=n+1+cnt[n]-3;if(st&&has(P,"Star Collector"))st++;if(st){P.vp+=st;bits.push(`+${st}⭐`)}
+ if(cnt[3]){const e=cnt[3]+(has(P,"Charge Up")?1:0);P.en+=e;bits.push(`+${e}⚡`)}
+ if(cnt[5]){if(g.tokyo!==p||has(P,"Tokyo Picnic")){const h=Math.min(maxHp(P),P.hp+cnt[5])-P.hp;P.hp+=h;if(h)bits.push(`+${h}❤️`)}else bits.push("(no healing in Tokyo)")}
+ let k=cnt[4];let attacked=-1;if(k){k+=has(P,"Extra Arm")?1:0;let dealt=0;
+  if(g.tokyo===p){alive(g).forEach(i=>{if(i!==p)dealt+=hurt(g,i,k,p)});bits.push(`🥊${k} to everyone outside Tokyo`)}
+  else if(g.tokyo>=0){attacked=g.tokyo;dealt+=hurt(g,attacked,k,p);bits.push(`🥊${k} to ${mn(g,attacked)}`)}
+  if(dealt&&has(P,"Bully")){P.vp++;bits.push("+1⭐ bully")}}
+ say(g,`${mn(g,p)} rolled: ${bits.join(", ")||"nothing useful"}`);g.turn++;
+ if(P.out){nextTurn(g);return""}if(checkWin(g))return"";
+ if(g.tokyo<0){g.tokyo=p;P.vp++;say(g,`🏙️ ${mn(g,p)} takes Tokyo: +1 ⭐`);g.phase="buy";checkWin(g);return""}
+ if(attacked>=0&&g.tokyo===attacked&&!g.players[attacked].out){g.phase="yield";g.yieldBy=attacked;return""}
+ g.phase="buy";return""}
+function doYield(g,p,leave){if(g.phase!=="yield")return"Not now";if(p!==g.yieldBy)return"Not your choice";if(leave){g.tokyo=g.cur;g.players[g.cur].vp++;say(g,`🏃 ${mn(g,p)} leaves Tokyo. ${mn(g,g.cur)} moves in: +1 ⭐`)}else say(g,`💪 ${mn(g,p)} stays in Tokyo`);g.phase="buy";g.yieldBy=-1;g.turn++;checkWin(g);return""}
+function draw(g,s){g.shop[s]=g.deck.length?g.deck.pop():null}
+function doBuy(g,p,s){if(g.phase!=="buy")return"Not now";if(p!==g.cur)return"Not your turn";const id=g.shop[s],P=g.players[p];if(id==null)return"Empty";if(P.en<cost(P,id))return"Not enough ⚡";
+ P.en-=cost(P,id);const C=CARDS[id];draw(g,s);say(g,`🃏 ${mn(g,p)} bought ${C.n}`);
+ if(C.k==="k"){P.cards.push(id);if(C.n==="Giant Size")P.hp=Math.min(12,P.hp+2)}
+ else{const others=alive(g).filter(i=>i!==p);switch(C.n){
+  case"Ferry Ride":P.vp+=2;break;case"Corner Store":P.vp+=3;break;case"Tall Tower":P.vp+=4;break;case"Bandages":P.hp=Math.min(maxHp(P),P.hp+2);break;
+  case"Power Plant":P.vp+=2;P.hp=Math.min(maxHp(P),P.hp+3);break;case"Tank Brawl":P.vp+=4;hurt(g,p,3);break;case"Oil Spill":P.vp+=2;others.forEach(i=>hurt(g,i,3));break;
+  case"Stunt Jet":P.vp+=5;hurt(g,p,4);break;case"Panic!":others.forEach(i=>g.players[i].vp=Math.max(0,g.players[i].vp-5));break;case"Sky Bomb":alive(g).forEach(i=>hurt(g,i,3));break}}
+ g.turn++;if(P.out){if(!checkWin(g))nextTurn(g);return""}checkWin(g);return""}
+function doSweep(g,p){if(g.phase!=="buy")return"Not now";if(p!==g.cur)return"Not your turn";const P=g.players[p];if(P.en<2)return"Costs 2 ⚡";if(!g.deck.length)return"No more cards";P.en-=2;[0,1,2].forEach(s=>draw(g,s));g.turn++;return""}
+function doEnd(g,p){if(g.phase!=="buy")return"Not now";if(p!==g.cur)return"Not your turn";g.turn++;nextTurn(g);return""}
+/* ============ BOT ============ */
+function botKeep(g){const P=g.players[g.cur],cnt=[0,0,0,0,0,0];g.dice.forEach(d=>cnt[d]++);const inT=g.tokyo===g.cur;
+ return g.dice.map(d=>{if(d<3)return cnt[d]>=3||(cnt[d]===2&&d>0);if(d===3)return true;if(d===4)return P.hp>4||inT;if(d===5)return!inT&&P.hp<maxHp(P)-1;return false})}
+function botStep(g){const p=g.cur,P=g.players[p];
+ if(g.phase==="yield"){const Y=g.players[g.yieldBy];return{a:"yield",leave:Y.hp<=5}}
+ if(g.phase==="roll"){if(!g.rolls)return{a:"roll",keep:[]};const keep=botKeep(g);if(g.rolls<maxRolls(P)&&keep.some(k=>!k))return{a:"roll",keep};return{a:"resolve"}}
+ if(g.phase==="buy"){let best=-1,bv=0;g.shop.forEach((id,s)=>{if(id==null||P.en<cost(P,id))return;const C=CARDS[id];let v=C.k==="k"?3:2;if(/take|Everyone \(you/.test(C.d)&&P.hp<=5)v=-9;if(/⭐/.test(C.d))v+=1;if(v>bv){bv=v;best=s}});
+  if(best>=0)return{a:"buy",s:best};return{a:"end"}}return null}
+
+/* ============ APP ============ */
+const QS=new URLSearchParams(location.search);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({mode:"pass",names:["",""],bots:[false,true],sound:true},ls.get("kt-set",{}));const saveSet=()=>ls.set("kt-set",S);
+let G=null,screen="menu",ON=false,SEAT=-1,DUO=false,tvMode=false,err="",screen0="menu",keep=[],cardsOf=null;
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s);
+let toastT=0;function toast(m){clearTimeout(toastT);let t=$(".toast");if(!t){t=document.createElement("div");t.className="toast";document.body.appendChild(t)}t.textContent=m;toastT=setTimeout(()=>t.remove(),2600)}
+let AC=null;function tone(f,d,ty,v,w){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const t=AC.currentTime+(w||0),o=AC.createOscillator(),g=AC.createGain();o.type=ty||"sine";o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.1,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+const SFX={tap(){tone(800,.03,"triangle",.04)},roll(){for(let i=0;i<6;i++)tone(300+Math.random()*500,.04,"square",.03,i*.04)},smash(){tone(90,.35,"sawtooth",.1);tone(60,.4,"square",.06,.05)},buy(){tone(700,.08,"sine",.06);tone(1050,.1,"sine",.06,.07)},win(){[523,659,784,1046].forEach((f,i)=>tone(f,.2,"triangle",.07,i*.09))},turn(){tone(1000,.08,"sine",.05)}};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const nm=i=>MON[G.players[i].mon][0]+" "+esc(G.players[i].name)+(G.players[i].bot?" 🤖":"");
+function head(){return`<div class="top"><button class="ib" data-act="quit">✕</button><span class="t">King of Tokyo</span><button class="ib" data-act="rules">📜</button><button class="ib" data-act="sound">${S.sound?"🔊":"🔇"}</button></div>`}
+function plH(){return`<div class="pls">${G.players.map((P,i)=>`<button class="pl ${i===G.cur&&!G.over?"on":""} ${P.out?"out":""} ${G.tokyo===i?"tk":""}" data-act="cards" data-v="${i}"><span class="av">${MON[P.mon][0]}</span><b>${esc(P.name)}${P.bot?" 🤖":""}</b><span class="st">❤️${P.hp} ⭐${P.vp} ⚡${P.en}</span>${G.tokyo===i?`<span class="tb">🏙️ TOKYO</span>`:""}${P.cards.length?`<small>🃏${P.cards.length}</small>`:""}</button>`).join("")}</div>`}
+function diceH(my){const P=G.players[G.cur],can=my&&G.phase==="roll"&&G.rolls>0&&G.rolls<maxRolls(P);if(!G.dice.length)return`<div class="dice">${Array(nDice(P)).fill(0).map(()=>`<div class="die blank">?</div>`).join("")}</div>`;
+ return`<div class="dice">${G.dice.map((d,i)=>`<button class="die f${d} ${(can?keep[i]:G.keep[i])?"kp":""}" data-act="keep" data-v="${i}" ${can?"":"disabled"}>${FACE[d]}</button>`).join("")}</div>`}
+function shopH(my){const P=G.players[G.cur];return`<div class="shop">${G.shop.map((id,s)=>id==null?`<div class="kc empty">—</div>`:`<div class="kc ${CARDS[id].k}"><div class="kn">${esc(CARDS[id].n)}</div><div class="kd">${esc(CARDS[id].d)}</div><div class="kk">${CARDS[id].k==="k"?"Keep":"Use now"}</div>${my?`<button class="buy" data-act="buy" data-v="${s}" ${P.en>=cost(P,id)?"":"disabled"}>⚡${cost(P,id)}</button>`:`<span class="buy">⚡${CARDS[id].c}</span>`}</div>`).join("")}</div>`}
+function myCardsH(i){const P=G.players[i];if(!P.cards.length)return"";return`<div class="panel"><h3>${nm(i)}'s cards</h3>${P.cards.map(id=>`<div class="lr"><b>${esc(CARDS[id].n)}</b><span>${esc(CARDS[id].d)}</span></div>`).join("")}</div>`}
+function gameV(){if(!G)return menuV();const me=ON?SEAT:tvMode?-1:G.cur;let h=head();
+ if(G.over){const o=G.over;return h+`<div class="banner gold">👑 ${o.w.length?o.w.map(nm).join(" & ")+" "+(o.w.length>1?"win! (both "+o.why+")":"wins! ("+o.why+")"):"Nobody survived!"}</div>`+plH()+`<div class="log">${G.log.map(esc).join("<br>")}</div>`+((ON&&SEAT!==0)||tvMode?"":`<button class="btn" data-act="again">🔁 Play again</button>`)+(tvMode?"":`<button class="btn s" data-act="home">🏠 Menu</button>`)}
+ const P=G.players[G.cur],my=me===G.cur&&!P.bot,yMine=G.phase==="yield"&&(ON?SEAT===G.yieldBy:!tvMode)&&!G.players[G.yieldBy].bot;
+ h+=`<div class="${tvMode?"tv":""}">`+plH();
+ h+=`<div class="tokyo"><span>🏙️ Tokyo</span><b>${G.tokyo>=0?nm(G.tokyo):"empty"}</b></div>`;
+ if(G.phase==="yield"){h+=`<div class="banner gold">🥊 ${nm(G.cur)} smashed Tokyo!<small>${nm(G.yieldBy)} has ❤️${G.players[G.yieldBy].hp}. Stay or leave Tokyo?</small></div>`;
+  if(yMine)h+=`<div class="row"><button class="btn ok" data-act="yield" data-v="0">💪 Stay</button><button class="btn" data-act="yield" data-v="1">🏃 Leave</button></div>`}
+ else h+=`<div class="banner ${my?"gold":""}">${my?(ON?"Your turn!":nm(G.cur)+"'s turn"):nm(G.cur)+(P.bot?" is thinking…":"'s turn")}<small>${G.phase==="roll"?(G.rolls?`Roll ${G.rolls} of ${maxRolls(P)}${my&&G.rolls<maxRolls(P)?" · tap dice to keep them":""}`:"Roll the dice!"):"Buy power cards with ⚡, then end your turn"}</small></div>`;
+ h+=diceH(my);
+ if(my&&G.phase==="roll"){const left=maxRolls(P)-G.rolls;h+=`<div class="row">${left>0?`<button class="btn" data-act="roll">🎲 ${G.rolls?"Reroll":"Roll"} (${left} left)</button>`:""}${G.rolls?`<button class="btn ok" data-act="resolve">✓ Use these dice</button>`:""}</div>`}
+ h+=`<div class="log">${G.log.slice(-3).map(esc).join("<br>")}</div>`;
+ h+=`<h3 class="sh">🃏 Power cards ${my&&G.phase==="buy"?`· you have ⚡${P.en}`:""}</h3>`+shopH(my&&G.phase==="buy");
+ if(my&&G.phase==="buy")h+=`<div class="row"><button class="btn s" data-act="sweep" ${P.en>=2&&G.deck.length?"":"disabled"}>🔄 New cards (⚡2)</button><button class="btn" data-act="end">End turn ▶</button></div>`;
+ if(!tvMode){const show=cardsOf!=null?cardsOf:(me>=0&&!G.players[me].bot?me:G.cur);h+=myCardsH(show)}
+ return h+"</div>"}
+function menuV(){return`${/github\.io$/.test(location.hostname)?`<a href="../" style="display:inline-flex;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.2);color:#fff;font:800 14px system-ui;text-decoration:none">🏠 Game Night</a>`:""}
+ <div class="logo">King of Tokyo</div><p class="tag">2–6 monsters · roll dice, smash, rule Tokyo · 30 min</p>
+ <div data-gnlink></div>
+ <div class="panel"><h3>How are you playing?</h3><div class="seg" style="--n:${DUO?3:1}">
+  <button class="opt ${S.mode==="pass"?"on":""}" data-act="mode" data-v="pass">🤝 One phone<small>Pass it, or play the computer</small></button>
+  ${DUO?`<button class="opt ${S.mode==="phones"?"on":""}" data-act="mode" data-v="phones">📱 Everyone's phone<small>Online, each on their own</small></button><button class="opt ${S.mode==="tv"?"on":""}" data-act="mode" data-v="tv">📺 TV + phones<small>Dice + monsters on TV</small></button>`:""}</div>
+  <p class="hint">${S.mode==="tv"?"Create the game on a phone, then on the TV open King of Tokyo → TV + phones, type the code and tap “Use this screen as the table.”":S.mode==="phones"?"Everyone plays on their own phone.":"Everything is public, so just pass the phone. Tap 🤖 to make a seat a computer monster."}</p></div>
+ ${S.mode==="pass"||!DUO?`<div class="panel"><h3>👥 Monsters (2–6)</h3>${S.names.map((x,i)=>`<div class="row" style="margin:6px 0"><input type="text" data-name="${i}" maxlength="14" value="${esc(x)}" placeholder="${S.bots[i]?"Computer "+(i+1):"Player "+(i+1)}"><button class="ib bt ${S.bots[i]?"on":""}" style="flex:none" data-act="bot" data-v="${i}">🤖</button>${S.names.length>2?`<button class="ib" style="flex:none;background:#e8e2d4;color:#333" data-act="delname" data-v="${i}">✕</button>`:""}</div>`).join("")}${S.names.length<6?`<button class="btn s" data-act="addname">➕ Add monster</button>`:""}</div>`:""}
+ <div class="panel"><div class="tog"><span>🔊 Sound</span><button class="sw ${S.sound?"on":""}" data-act="sound"></button></div></div>
+ ${err?`<p class="err">${esc(err)}</p>`:""}
+ <button class="btn" data-act="start">${S.mode==="pass"||!DUO?"🦖 Start":S.mode==="tv"?"📺 Open the game panel":"📱 Play on everyone's phone"}</button>
+ <button class="btn s" data-act="rules">📜 How to play</button><footer><a href="../">‹ Back to Game Night</a></footer>`}
+function rulesV(){return`<div class="top"><button class="ib" data-act="back">‹</button><span class="t">How to play</span></div><div class="panel">
+ <p><b>Win</b> by reaching 20 ⭐ or being the last monster standing. Everyone starts with 10 ❤️.</p>
+ <p><b>Roll 6 dice</b> up to 3 times, keeping any you like. Then:</p>
+ <p>1 / 2 / 3: three of a kind scores that many ⭐ (+1 per extra die). ⚡: energy for power cards. ❤️: heal (not in Tokyo). 🥊: smash!</p>
+ <p><b>Smash:</b> outside Tokyo, you hit the monster in Tokyo. In Tokyo, you hit everyone outside. When you're hit in Tokyo you can leave, and the attacker moves in.</p>
+ <p><b>Tokyo:</b> +1 ⭐ when you enter, +2 ⭐ when you start your turn there. If Tokyo is empty, you must move in.</p>
+ <p><b>Power cards:</b> buy with ⚡ after rolling. 🔄 2 ⚡ replaces all three.</p>
+ <p class="small">One Tokyo spot at every player count (no Tokyo Bay). Monsters and power cards are our own.</p></div>`}
+function render(){const a=$("#app");a.className=tvMode&&screen==="game"?"wide":"";a.innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();if(window.GNLink)GNLink.redraw()}
+
+/* ============ ACTIONS ============ */
+function save(){if(!ON)ls.set("kt-game",G)}
+let pushT=0;function push(redo){clearTimeout(pushT);const g=G,bv=GNDuo.version;pushT=setTimeout(()=>{if(ON&&g)GNDuo.push(g,redo||null,bv)},0)}
+let lastLog="",lastOver=false,lastCur=-1;function fx(){if(!G)return;const l=G.log[G.log.length-1]||"";if(l!==lastLog){if(/🥊|💀/.test(l))SFX.smash();lastLog=l}if(G.over&&!lastOver){SFX.win();lastOver=true}
+ if(ON&&!G.over&&((G.cur===SEAT&&lastCur!==SEAT&&G.phase==="roll")||(G.phase==="yield"&&G.yieldBy===SEAT))){SFX.turn();buzz(120)}lastCur=G.cur}
+function act(fn,snd){const e=fn(G);if(e){toast(e);return false}if(snd)SFX[snd]();if(G.phase!=="roll"||!G.rolls)keep=[];else keep=G.keep.slice();cardsOf=null;if(ON)push(st=>fn(st)?null:st);else save();fx();render();botTick();return true}
+const me=()=>ON?SEAT:G.cur;
+let botT=0;function botTick(){clearTimeout(botT);if(ON||tvMode||!G||G.over)return;const who=G.phase==="yield"?G.yieldBy:G.cur;if(!G.players[who].bot)return;
+ botT=setTimeout(()=>{if(!G||G.over)return;const b=botStep(G);if(!b)return;const k=b.keep;
+  act(g=>b.a==="roll"?doRoll(g,g.cur,k):b.a==="resolve"?doResolve(g,g.cur):b.a==="yield"?doYield(g,g.yieldBy,b.leave):b.a==="buy"?doBuy(g,g.cur,b.s):doEnd(g,g.cur),b.a==="roll"?"roll":b.a==="buy"?"buy":null)},window.__ktFast?5:800)}
+const ACT={
+ mode(b){S.mode=b.dataset.v;saveSet();render()},sound(){S.sound=!S.sound;saveSet();render()},
+ bot(b){const i=+b.dataset.v;S.bots[i]=!S.bots[i];saveSet();render()},addname(){S.names.push("");S.bots.push(true);saveSet();render()},delname(b){const i=+b.dataset.v;S.names.splice(i,1);S.bots.splice(i,1);saveSet();render()},
+ rules(){screen0=screen;screen="rules";render()},back(){screen=screen0||"menu";render()},
+ start(){err="";if(DUO&&S.mode!=="pass"){GNDuo.open();return}const ps=S.names.map((x,i)=>({name:x.trim()||(S.bots[i]?"Computer "+(i+1):""),bot:!!S.bots[i]}));
+  if(ps.some(p=>!p.name)){err="Type a name for every monster (or make them 🤖).";render();return}if(!ps.some(p=>!p.bot)){err="At least one person has to play!";render();return}
+  if(new Set(ps.map(p=>p.name.toLowerCase())).size!==ps.length){err="Two players have the same name.";render();return}
+  G=newGame(ps);screen="game";keep=[];cardsOf=null;lastOver=false;save();render();botTick()},
+ keep(b){const i=+b.dataset.v;keep[i]=!keep[i];render()},
+ roll(){const k=keep.slice();act(g=>doRoll(g,me(),k),"roll")},resolve(){act(g=>doResolve(g,me()))},
+ yield(b){const l=b.dataset.v==="1";act(g=>doYield(g,ON?SEAT:g.yieldBy,l))},
+ buy(b){const s=+b.dataset.v;act(g=>doBuy(g,me(),s),"buy")},sweep(){act(g=>doSweep(g,me()),"buy")},end(){act(g=>doEnd(g,me()))},
+ cards(b){const i=+b.dataset.v;cardsOf=cardsOf===i?null:i;render()},
+ again(){if(ON){GNDuo.rematch();return}G=newGame(G.players.map(p=>({name:p.name,bot:p.bot})));keep=[];lastOver=false;save();render();botTick()},
+ home(){if(ON||tvMode){GNDuo.leave();return}clearTimeout(botT);G=null;screen="menu";localStorage.removeItem("kt-game");render()},
+ quit(){if(ON||tvMode){if(G&&!G.over&&!confirm("Leave this game? You can rejoin from the same link."))return;GNDuo.leave();return}if(G&&!G.over&&!confirm("End this game?"))return;clearTimeout(botT);G=null;screen="menu";localStorage.removeItem("kt-game");render()}
+};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;SFX.tap();const k=b.dataset.act;if(ACT[k])ACT[k](b)});
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset.name!=null){S.names[+t.dataset.name]=t.value;saveSet()}});
+
+/* ============ EVERYONE'S PHONE / TV (website only) ============ */
+function duoApply(st,seat,first){const prevTurn=G&&G.cur;G=st;SEAT=seat;ON=seat>=0;tvMode=seat<0;screen="game";if(G.phase==="roll"&&G.rolls&&G.cur===SEAT){if(prevTurn!==G.cur||!keep.length)keep=G.keep.slice()}else keep=[];if(first){lastLog=G.log[G.log.length-1]||"";lastCur=G.cur;lastOver=!!G.over}else fx();render()}
+function duoLeft(){ON=false;tvMode=false;SEAT=-1;G=null;screen="menu";render()}
+if(window.GNDuo)DUO=GNDuo.setup({game:"kingoftokyo",title:"King of Tokyo",min:2,max:6,tv:true,fresh:ps=>newGame(ps),rematch:(st,ps)=>newGame(ps),apply:duoApply,left:duoLeft});
+if(!DUO&&S.mode!=="pass")S.mode="pass";
+while(S.bots.length<S.names.length)S.bots.push(true);
+const sv=ls.get("kt-game",null);if(sv&&!sv.over&&!QS.get("g")){G=sv;screen="game";keep=G.keep?G.keep.slice():[];lastOver=false}
+window.__kt={get G(){return G},get SEAT(){return SEAT},newGame,doRoll,doResolve,doYield,doBuy,doSweep,doEnd,botStep,CARDS,alive};
+render();botTick();
+}
+</script>
+
+<script>/* 🎓 tips for first-timers (party games): best-move coaching doesn't fit these, so they get tips */
+(function(){var K="gn_tips_hide_kingoftokyo",T=["Tokyo gives stars every turn but you can't heal there. Leave before your ❤️ gets low.", "Outside Tokyo, keep ❤️ dice to heal up while others fight.", "Three or four of the same number is a steady way to win on ⭐.", "Save ⚡ for keep cards early. They help every turn after.", "Watch for a monster close to 20 ⭐ and gang up on them."],hide=false;try{hide=localStorage.getItem(K)==="1"}catch(e){}
+var st=document.createElement("style");st.textContent="#gnTipB{position:fixed;left:0;top:46%;z-index:9998;border:0;border-radius:0 14px 14px 0;background:#ffd75a;color:#3a2a00;font:900 15px system-ui,sans-serif;padding:9px 10px 9px 8px;box-shadow:2px 3px 12px rgba(0,0,0,.35);opacity:.92;cursor:pointer}#gnTipB.min{padding:6px 3px;font-size:11px;opacity:.45}#gnTipS{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}#gnTipS>div{background:#2a2418;color:#fbf3dc;border:2px solid #ffd75a;border-radius:18px 18px 0 0;max-width:560px;width:100%;padding:18px 18px calc(18px + env(safe-area-inset-bottom));font:500 16px/1.45 system-ui,sans-serif;max-height:80vh;overflow:auto}#gnTipS h3{margin:0 0 8px;color:#ffd75a;font:900 18px system-ui,sans-serif}#gnTipS ol{margin:0 0 12px 20px;padding:0}#gnTipS li{margin:6px 0}#gnTipS .r{display:flex;gap:8px}#gnTipS button{flex:1;border:0;border-radius:12px;padding:12px;font:800 15px system-ui,sans-serif;background:#ffd75a;color:#3a2a00;cursor:pointer}#gnTipS button.s{background:rgba(255,255,255,.12);color:#fbf3dc}";document.head.appendChild(st);
+var b=document.createElement("button");b.id="gnTipB";b.setAttribute("aria-label","Tips for first-timers");
+function draw(){b.className=hide?"min":"";b.textContent=hide?"🎓":"🎓 Tips"}draw();
+b.onclick=function(){if(hide){hide=false;try{localStorage.removeItem(K)}catch(e){}draw();return}var s=document.createElement("div");s.id="gnTipS";
+ s.innerHTML='<div><h3>🎓 Tips for first-timers</h3><ol>'+T.map(function(t){return"<li>"+t.replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})+"</li>"}).join("")+'</ol><div class="r"><button class="s" data-h="1">Shrink the 🎓 button</button><button>Got it</button></div></div>';
+ s.onclick=function(e){if(e.target===s||e.target.tagName==="BUTTON"){if(e.target.dataset&&e.target.dataset.h){hide=true;try{localStorage.setItem(K,"1")}catch(x){}draw()}s.remove()}};document.body.appendChild(s)};
+function add(){if(document.body)document.body.appendChild(b);else setTimeout(add,50)}add()})();</script>
+<script>/* gn-fullscreen v1: ⤢ button in the game's top bar (or a small corner button) */(function(){if(window.__gnfs)return;window.__gnfs=1;
+var d=document,de=d.documentElement,can=!!(d.fullscreenEnabled||d.webkitFullscreenEnabled),ios=/iPhone|iPod/.test(navigator.userAgent),site=/github\.io$/.test(location.hostname);
+var standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;
+if(standalone||(!can&&!(ios&&site)))return;
+var IN='<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" style="vertical-align:-.12em"><path d="M14 3h7v7M10 21H3v-7M21 3l-7 7M3 21l7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var OUT='<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" style="vertical-align:-.12em"><path d="M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function isFs(){return !!(d.fullscreenElement||d.webkitFullscreenElement)}
+function tipIOS(){var t=d.getElementById("gnfsTip");if(t){t.remove();return}t=d.createElement("div");t.id="gnfsTip";t.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999;max-width:330px;background:#1d1d1f;color:#fff;padding:12px 14px;border-radius:14px;font:600 14px/1.35 system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.4)";
+ t.innerHTML="iPhone doesn't allow full screen in the browser. For no bars: in Safari tap <b>Share</b> → <b>Add to Home Screen</b>, then open Game Night from your home screen.<div style='text-align:right;margin-top:6px;opacity:.7'>tap to close</div>";t.onclick=function(){t.remove()};d.body.appendChild(t)}
+function toggle(){if(!can){tipIOS();return}try{if(isFs()){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{var r=(de.requestFullscreen||de.webkitRequestFullscreen).call(de);if(r&&r.catch)r.catch(function(){})}}catch(e){}}
+function paint(b){var f=isFs();b.innerHTML=f?OUT:IN;b.title=f?"Exit full screen":"Full screen";b.setAttribute("aria-label",b.title)}
+function mk(cls){var b=d.createElement("button");b.type="button";b.className=cls;b.setAttribute("data-gnfs","1");b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();toggle()});paint(b);return b}
+var fl=null;function floatBtn(){if(fl)return fl;fl=mk("gnfs-float");fl.style.cssText="position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:9998;width:40px;height:40px;border-radius:12px;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:19px;display:none;align-items:center;justify-content:center;cursor:pointer;opacity:.75;backdrop-filter:blur(4px)";d.body.appendChild(fl);return fl}
+function vis(e){if(!e||!e.getClientRects().length)return false;var r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.top<140&&r.bottom>0}
+function place(){if(!d.body)return;var c=[].slice.call(d.querySelectorAll('#tMenu,.top .ib,header .ib,.ib[data-act="menu"],.ib[data-act="snd"],.ib[data-act="sound"],.ib[data-act="rules"],.ib[data-act="rules2"],.ib')).filter(function(e){return !e.hasAttribute("data-gnfs")&&vis(e)});
+ var a=c[0],f=floatBtn();
+ if(a){var p=a.parentNode,mine=p.querySelector('[data-gnfs]');if(!mine){var menu=p.querySelector('#tMenu,[data-act="menu"]')||null;var cls=(a.className||"").replace(/\b(on|active|sel)\b/g,"").trim();mine=mk(cls);if(menu&&menu.parentNode===p)p.insertBefore(mine,menu);else p.appendChild(mine)}f.style.display="none"}
+ else f.style.display="flex"}
+function repaint(){[].forEach.call(d.querySelectorAll('[data-gnfs]'),paint)}
+d.addEventListener("fullscreenchange",repaint);d.addEventListener("webkitfullscreenchange",repaint);
+setInterval(place,700);if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",place);else place()})();</script>
+
+</body>
+</html>
