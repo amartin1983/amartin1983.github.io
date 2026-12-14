@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Quacks</title>
+<meta name="theme-color" content="#22163a">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+:root{--bg:#22163a;--panel:#fff6e5;--line:#e6d2a8;--ink:#2a1a3a;--mut:#7a6a8a;--gold:#ffc83d;--ok:#2fbf71;--bad:#ff5a5f;--t0:#ff6b4a;--t1:#3fb4ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:#fff;font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{min-height:100vh;background:radial-gradient(circle at 50% 0%,#3f7a3a88,transparent 55%),radial-gradient(circle at 100% 100%,#7a3db866,transparent 55%),var(--bg) fixed}
+#app{max-width:620px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 12px 80px}
+.logo{font:900 52px/1 "Cooper Black","Georgia",serif;text-align:center;margin:16px 0 4px;color:var(--gold);text-shadow:0 4px 0 #1a0a33}
+.tag{text-align:center;color:#ddd6ee;margin:4px 0 12px}
+.panel{background:var(--panel);color:var(--ink);border-radius:18px;padding:14px;margin:10px 0}
+.panel h3{margin:0 0 10px;font-size:17px}
+.seg{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:8px}
+.opt{border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:14px;padding:10px 6px;font:700 15px system-ui;cursor:pointer;text-align:center}
+.opt small{display:block;font-weight:400;color:var(--mut);font-size:12px;margin-top:3px}.opt.on{border-color:var(--bg);background:#efe6ff}
+.btn{display:block;width:100%;margin:10px 0 0;padding:14px;border:0;border-radius:16px;font:800 18px system-ui;background:var(--gold);color:#2a1800;cursor:pointer}
+.btn.s{background:rgba(255,255,255,.15);color:#fff;font-weight:700;font-size:16px}.panel .btn.s{background:#efe2c6;color:var(--ink)}.btn.ok{background:var(--ok);color:#fff}.btn.no{background:rgba(255,255,255,.18);color:#fff}.btn:disabled{opacity:.35}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+input[type=text]{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit}
+.small{font-size:13px;color:#ddd6ee}.panel .small{color:var(--mut)}.hint{font-size:14px;color:var(--mut);margin:8px 0 0}.err{color:#ffc2c4;font-weight:700;margin:8px 0 0}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:6px}.top .t{flex:1;font:900 24px "Cooper Black",Georgia,serif;color:var(--gold)}
+.ib{border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:12px;padding:8px 11px;font-size:17px;cursor:pointer}
+.score{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}
+.tm{border-radius:14px;padding:8px;text-align:center;border:3px solid transparent}.tm.t0{background:#ff6b4a33}.tm.t1{background:#3fb4ff33}.tm.on{border-color:var(--gold)}
+.tm b{display:block;font:900 30px "Cooper Black",Georgia,serif}.tm small{color:#ddd6ee}
+.rule{background:rgba(0,0,0,.25);border-radius:14px;padding:10px;text-align:center;margin:6px 0}.rule b{display:block;font-size:20px;color:var(--gold)}
+.timer{font:900 64px/1 ui-monospace,Menlo,monospace;text-align:center;margin:4px 0}.timer.low{color:var(--bad)}
+.card{background:var(--panel);color:var(--ink);border-radius:20px;padding:24px 16px;text-align:center;margin:10px 0;box-shadow:0 10px 24px rgba(0,0,0,.35);border:6px solid var(--gold)}
+.card .nm{font:900 34px/1.1 "Cooper Black",Georgia,serif}.card .d{font-size:14px;color:var(--mut);margin-top:8px}
+.banner{border-radius:16px;padding:12px;text-align:center;font-weight:800;margin:8px 0;background:rgba(0,0,0,.25);border:2px solid rgba(255,255,255,.2)}
+.banner small{display:block;font-weight:400;color:#ddd6ee}.banner.gold{border-color:var(--gold)}
+.cover{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.cover .nm{font:900 42px "Cooper Black",Georgia,serif;margin:8px 0;color:var(--gold)}.cover .btn{max-width:340px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#000;color:#fff;padding:10px 16px;border-radius:12px;z-index:60;font-size:15px;max-width:90vw;text-align:center}
+.tog{display:flex;align-items:center;gap:10px;padding:8px 0}.tog span{flex:1}
+.sw{width:46px;height:28px;border-radius:999px;background:#d8c8a8;position:relative;border:0;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}.sw.on{background:var(--ok)}.sw.on::after{left:21px}
+.got{display:flex;flex-wrap:wrap;gap:4px}.got span{background:rgba(255,255,255,.15);border-radius:999px;padding:3px 9px;font-size:13px}
+footer{text-align:center;margin:24px 0 0}footer a{color:#ddd6ee}
+#app.wide{max-width:1100px}.tv .timer{font-size:150px}.tv .tm b{font-size:60px}.tv .rule b{font-size:36px}
+.ch{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font:900 13px system-ui;color:#fff;text-shadow:0 1px 1px #0008;box-shadow:inset 0 -2px 0 #0004,0 0 0 2px #0003;vertical-align:middle}
+.cw{background:#f2f2f2;color:#333;text-shadow:none}.co{background:#ff9800}.cg{background:#3fa34d}.cr{background:#e53935}.cb{background:#1e78d6}.cy{background:#f9c80e;color:#3a2a00;text-shadow:none}.cp{background:#8e24aa}
+.ch.sm{width:100%;height:100%;font-size:10px}
+.pan{background:rgba(0,0,0,.28);border-radius:16px;padding:10px;margin:8px 0}.ph{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ph b{flex:1;font-size:16px}.ph span{font-weight:800;font-size:14px}
+.meter{position:relative;height:26px;background:rgba(255,255,255,.12);border-radius:999px;overflow:hidden;margin:8px 0}.meter i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#fff,#ffd54f);opacity:.55}.meter span{position:relative;z-index:1;display:block;text-align:center;font:900 15px/26px system-ui}.meter.hot i{background:linear-gradient(90deg,#ffd54f,#ff5a5f);opacity:.8}.meter.boom{background:#ff5a5f}
+.trk{display:grid;grid-template-columns:repeat(11,1fr);gap:3px}.sp{aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:9px}.sp.st{background:rgba(255,255,255,.03)}.sp.rb{box-shadow:inset 0 0 0 2px #e91e6377}.sp.sc{background:var(--gold);box-shadow:0 0 10px var(--gold)}.sp small{font-size:9px}
+.sv{text-align:center;margin:8px 0 4px;font-size:14px}.sv b{color:var(--gold)}
+.mini{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:8px 0}.mi{background:rgba(255,255,255,.1);border-radius:12px;padding:6px 8px}.mi.bm{background:#ff5a5f44}.mi b{display:block;font-size:13px}.mi span{font-size:12px}.mi small{display:block;font-size:11px;color:#ddd6ee}
+.rb{text-align:center;color:#ddd6ee;font-size:13px}.coins{text-align:center;font-weight:800;margin:6px 0}
+.shop{background:var(--panel);color:var(--ink);border-radius:14px;padding:6px}.srow{display:flex;align-items:center;gap:5px;padding:6px 2px;border-bottom:1px solid var(--line)}.srow:last-child{border:0}.sn{flex:1;font-weight:800;font-size:13px}.sn small{display:block;font-weight:400;font-size:11px;color:var(--mut);line-height:1.2}
+.sb{border:2px solid var(--line);background:#fff;border-radius:10px;padding:3px 5px;font:800 12px system-ui;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;color:var(--ink)}.sb:disabled{opacity:.3;cursor:default}
+.bag{margin:8px 0}.bag summary{cursor:pointer;color:#ddd6ee;padding:6px 0}.bag div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bt{background:#e8e2d4!important;color:#333;opacity:.45}.bt.on{opacity:1;background:#ffc83d!important}
+.tvp{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.tv .ph b{font-size:24px}.tv .mi b{font-size:20px}.tv .mi span{font-size:18px}.tv .meter span{font-size:20px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js"><\/script>')</script>
+<script>
+{
+"use strict";
+/* ============ DATA (our own chips, track and bonus die) ============ */
+const CH={w:{n:"Firecracker",e:"⚪",d:"Too many (over 7 total) and your pot explodes!"},o:{n:"Pumpkin",e:"🟠",d:"No special power. Cheap and steady."},g:{n:"Spider",e:"🟢",d:"If it's your last or second-to-last chip: +1 💎 at the end of the round."},
+ r:{n:"Toadstool",e:"🔴",d:"Moves +1 extra if 1–2 Pumpkins are in your pot, +2 if 3 or more."},b:{n:"Crow",e:"🔵",d:"Peek at 1/2/4 chips from your bag and add the best one (not a Firecracker)."},
+ y:{n:"Root",e:"🟡",d:"Placed right after a Firecracker? That Firecracker goes back in the bag."},p:{n:"Ghost",e:"🟣",d:"End of round: 1 Ghost = +1⭐, 2 = +1⭐ +1💎, 3+ = +2⭐ +1 💧."}};
+const PRICE={o:{1:3},g:{1:4,2:8,4:14},r:{1:6,2:10,4:16},b:{1:5,2:10,4:19},y:{1:8,2:12,4:18},p:{1:9}};
+const TRACK=53;const coinsAt=s=>Math.min(35,Math.floor(s*0.62)+(s>0?1:0)+Math.floor(s/12)),vpAt=s=>Math.min(15,Math.floor(s/3.5)),rubyAt=s=>s%6===5;
+const DIE=[["+1 ⭐",g=>g.vp++],["+1 ⭐",g=>g.vp++],["+2 ⭐",g=>g.vp+=2],["+1 💎",g=>g.ruby++],["+1 💧",g=>g.drop++],["+1 🟠 chip",g=>g.chips.push({c:"o",v:1})]];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+/* ============ RULES ============ */
+function newGame(players){const g={v:1,round:0,phase:"brew",players:players.map(p=>({name:p.name,uid:p.uid||null,bot:!!p.bot,chips:[{c:"w",v:1},{c:"w",v:1},{c:"w",v:1},{c:"w",v:1},{c:"w",v:2},{c:"w",v:2},{c:"w",v:3},{c:"o",v:1},{c:"g",v:1}],
+ bag:[],pot:[],pos:0,white:0,boom:false,done:false,vp:0,ruby:1,drop:0,flask:true,rats:0,coins:0,choice:null,bought:[],shopDone:false,res:null,peek:null})),turn:0,over:null,die:null};startRound(g);return g}
+function startRound(g){const lead=Math.max(...g.players.map(P=>P.vp));g.phase="brew";g.die=null;g.players.forEach(P=>{P.bag=shuffle(P.chips.map(x=>({...x})));P.pot=[];P.rats=Math.floor((lead-P.vp)/3);P.pos=P.drop+P.rats;P.white=0;P.boom=false;P.done=false;P.coins=0;P.choice=null;P.bought=[];P.shopDone=false;P.res=null;P.peek=null});g.turn++}
+const pumpkins=P=>P.pot.filter(x=>x.c==="o").length;
+function place(P,ch){let step=ch.v;if(ch.c==="r"){const n=pumpkins(P);step+=n>=3?2:n>=1?1:0}
+ const prev=P.pot[P.pot.length-1];P.pos=Math.min(TRACK-1,P.pos+step);P.pot.push({c:ch.c,v:ch.v,at:P.pos});
+ if(ch.c==="w"){P.white+=ch.v;if(P.white>7){P.boom=true;P.done=true}}
+ if(ch.c==="y"&&prev&&prev.c==="w"){P.white-=prev.v;P.bag.push({c:"w",v:prev.v});prev.back=true}
+ if(ch.c==="b"&&!P.boom){const look=P.bag.splice(0,Math.min(ch.v,P.bag.length));const best=look.filter(x=>x.c!=="w").sort((a,b)=>b.v-a.v)[0];P.peek={saw:look.map(x=>x.c+x.v),took:best?best.c+best.v:null};
+  look.forEach(x=>{if(x!==best)P.bag.push(x)});shuffle(P.bag);if(best)place(P,best)}
+ if(P.pos>=TRACK-1)P.done=true}
+function doDraw(g,p){if(g.phase!=="brew")return"Not now";const P=g.players[p];if(P.done)return"You're done this round";if(!P.bag.length){P.done=true;afterBrew(g);return""}
+ P.peek=null;const ch=P.bag.splice(Math.floor(Math.random()*P.bag.length),1)[0];place(P,ch);if(!P.bag.length)P.done=true;g.turn++;afterBrew(g);return""}
+function doStop(g,p){if(g.phase!=="brew")return"Not now";const P=g.players[p];if(P.done)return"Already stopped";P.done=true;g.turn++;afterBrew(g);return""}
+function doFlask(g,p){if(g.phase!=="brew")return"Not now";const P=g.players[p];if(P.done)return"Too late";if(!P.flask)return"Your flask is empty";const last=P.pot[P.pot.length-1];if(!last||last.c!=="w")return"Only right after a Firecracker";
+ P.pot.pop();P.white-=last.v;P.pos=P.pot.length?P.pot[P.pot.length-1].at:P.drop+P.rats;P.bag.push({c:"w",v:last.v});P.flask=false;g.turn++;return""}
+function afterBrew(g){if(!g.players.every(P=>P.done))return;
+ const score=P=>P.pos+1,ok=g.players.filter(P=>!P.boom);if(ok.length){const m=Math.max(...ok.map(score));const r=Math.floor(Math.random()*6);g.die={r,who:g.players.map((P,i)=>!P.boom&&score(P)===m?i:-1).filter(i=>i>=0)};g.die.who.forEach(i=>DIE[r][1](g.players[i]))}
+ g.players.forEach(P=>{const res=[];const s=score(P),last2=P.pot.slice(-2);const gr=last2.filter(x=>x.c==="g").length;if(gr){P.ruby+=gr;res.push(`🟢 +${gr}💎`)}
+  const pu=P.pot.filter(x=>x.c==="p").length;if(pu===1){P.vp++;res.push("🟣 +1⭐")}else if(pu===2){P.vp++;P.ruby++;res.push("🟣 +1⭐ +1💎")}else if(pu>=3){P.vp+=2;P.drop++;res.push("🟣 +2⭐ +1💧")}
+  if(rubyAt(s)){P.ruby++;res.push("💎 space +1💎")}P.res=res;
+  if(g.round===8){P.vp+=vpAt(s);P.coins=coinsAt(s);P.choice="vp"}else if(!P.boom){P.vp+=vpAt(s);P.coins=coinsAt(s);P.choice="both"}});
+ if(g.round===8){finish(g);return}g.phase="shop";g.turn++}
+function doChoose(g,p,k){if(g.phase!=="shop")return"Not now";const P=g.players[p];if(!P.boom||P.choice)return"Already chosen";const s=P.pos+1;if(k==="vp"){P.vp+=vpAt(s);P.choice="vp"}else{P.coins=coinsAt(s);P.choice="buy"}g.turn++;return""}
+function doBuy(g,p,c,v){if(g.phase!=="shop")return"Not now";const P=g.players[p];if(P.shopDone)return"Done already";if(P.choice!=="both"&&P.choice!=="buy")return P.choice?"You took ⭐ instead":"Choose ⭐ or 🛒 first";
+ const cost=PRICE[c]&&PRICE[c][v];if(!cost)return"?";if(P.bought.length>=2)return"Two chips max";if(P.bought.includes(c))return"Two different colors";if(cost>P.coins)return"Not enough 🪙";P.coins-=cost;P.bought.push(c);P.chips.push({c,v});g.turn++;return""}
+function doRuby(g,p,k){if(g.phase!=="shop")return"Not now";const P=g.players[p];if(P.ruby<2)return"Need 2 💎";if(k==="flask"){if(P.flask)return"Flask is full";P.flask=true}else{if(P.drop>=10)return"Max";P.drop++}P.ruby-=2;g.turn++;return""}
+function doShopDone(g,p){if(g.phase!=="shop")return"Not now";const P=g.players[p];if(P.boom&&!P.choice)return"Choose ⭐ or 🛒 first";P.shopDone=true;g.turn++;if(g.players.every(x=>x.shopDone)){g.round++;startRound(g)}return""}
+function finish(g){g.players.forEach(P=>{P.vp+=Math.floor(P.coins/5)+Math.floor(P.ruby/2)});const m=Math.max(...g.players.map(P=>P.vp));g.over={w:g.players.map((P,i)=>P.vp===m?i:-1).filter(i=>i>=0)};g.phase="over";g.turn++}
+/* ============ BOT ============ */
+function botBrew(P){if(P.done)return null;const last=P.pot[P.pot.length-1];if(last&&last.c==="w"&&P.flask&&P.white>=5&&!P.boom)return"flask";
+ const room=7-P.white,risk=P.bag.length?P.bag.filter(x=>x.c==="w"&&x.v>room).length/P.bag.length:0;return risk>0.28?"stop":"draw"}
+function botShop(g,P,p){if(P.boom&&!P.choice)return["choose",vpAt(P.pos+1)>=4||g.round>=7?"vp":"buy"];
+ if((P.choice==="both"||P.choice==="buy")&&P.bought.length<2){const pref=[["b",4],["r",4],["y",4],["g",4],["b",2],["r",2],["p",1],["y",2],["g",2],["r",1],["b",1],["y",1],["g",1],["o",1]];
+  for(const[c,v]of pref)if(!P.bought.includes(c)&&PRICE[c][v]<=P.coins)return["buy",c,v]}
+ if(P.ruby>=2)return["ruby",P.flask?"drop":"flask"];return["done"]}
+
+/* ============ APP ============ */
+const QS=new URLSearchParams(location.search);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({mode:"pass",names:["",""],bots:[false,true],sound:true},ls.get("qk-set",{}));const saveSet=()=>ls.set("qk-set",S);
+let G=null,screen="menu",ON=false,SEAT=-1,DUO=false,tvMode=false,err="",screen0="menu",cover=-1;
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s);
+let toastT=0;function toast(m){clearTimeout(toastT);let t=$(".toast");if(!t){t=document.createElement("div");t.className="toast";document.body.appendChild(t)}t.textContent=m;toastT=setTimeout(()=>t.remove(),2600)}
+let AC=null;function tone(f,d,ty,v,w){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const t=AC.currentTime+(w||0),o=AC.createOscillator(),g=AC.createGain();o.type=ty||"sine";o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.1,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+const SFX={tap(){tone(800,.03,"triangle",.04)},plop(){tone(420,.08,"sine",.08);tone(260,.12,"sine",.05,.05)},boom(){tone(70,.6,"sawtooth",.12);tone(110,.4,"square",.06,.05)},buy(){tone(900,.07,"sine",.06);tone(1300,.09,"sine",.05,.06)},win(){[523,659,784,1046].forEach((f,i)=>tone(f,.2,"triangle",.07,i*.09))}};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const nm=i=>esc(G.players[i].name)+(G.players[i].bot?" 🤖":"");
+const chip=(x,cls)=>`<span class="ch c${x.c} ${cls||""}">${x.v}</span>`;
+function head(){return`<div class="top"><button class="ib" data-act="quit">✕</button><span class="t">Quacks</span><button class="ib" data-act="rules">📜</button><button class="ib" data-act="sound">${S.sound?"🔊":"🔇"}</button></div>`}
+function statH(P){return`<span>⭐${P.vp}</span><span>💎${P.ruby}</span><span>💧${P.drop}</span><span>${P.flask?"🧪":"⚗️"}</span>`}
+function trackH(P){const by={};P.pot.forEach(x=>{if(!x.back)by[x.at]=x});const sc=P.pos+1,start=P.drop+P.rats;let h=`<div class="trk">`;
+ for(let s=0;s<TRACK;s++){const x=by[s];h+=`<div class="sp ${s===sc&&!P.boom?"sc":""} ${s<start?"st":""} ${rubyAt(s)?"rb":""}">${x?chip(x,"sm"):`<small>${s===start&&!P.pot.length?"💧":rubyAt(s)?"💎":""}</small>`}</div>`}return h+`</div>`}
+function brewH(p,mine){const P=G.players[p],sc=P.pos+1,bw=P.bag.filter(x=>x.c==="w");
+ let h=`<div class="pan"><div class="ph"><b>${nm(p)}</b>${statH(P)}</div>`;
+ h+=`<div class="meter ${P.white>=6?"hot":""} ${P.boom?"boom":""}"><span>⚪ ${P.white} / 7</span><i style="width:${Math.min(100,P.white/8*100)}%"></i></div>`;
+ h+=trackH(P);
+ h+=`<div class="sv">${P.boom?"💥 Exploded! ":""}Score space: <b>🪙${coinsAt(sc)} ⭐${vpAt(sc)}</b>${rubyAt(sc)?" 💎":""}${P.rats?` · 🐀 head start +${P.rats}`:""}</div>`;
+ if(P.peek)h+=`<p class="small">🔵 Crow peeked at ${P.peek.saw.length} chip${P.peek.saw.length>1?"s":""}${P.peek.took?`, added ${CH[P.peek.took[0]].e}${P.peek.took.slice(1)}`:", nothing good"}</p>`;
+ if(mine&&!P.done){const last=P.pot[P.pot.length-1];h+=`<div class="row"><button class="btn" data-act="draw">🫳 Draw a chip</button><button class="btn ok" data-act="stop">✋ Stop</button></div>`;
+  if(last&&last.c==="w"&&P.flask)h+=`<button class="btn s" data-act="flask">🧪 Use flask: put that Firecracker back</button>`;
+  h+=`<p class="small">In the bag: ${P.bag.length} chips · Firecrackers: ${bw.map(x=>x.v).join(", ")||"none"} · ${P.bag.length?Math.round(P.bag.filter(x=>x.c==="w"&&x.v>7-P.white).length/P.bag.length*100):0}% chance to explode next</p>`}
+ else if(mine)h+=`<p class="small" style="text-align:center">${P.boom?"💥 Your pot exploded.":"✋ You stopped."} Waiting for the others…</p>`;
+ return h+`</div>`}
+function miniH(){return`<div class="mini">${G.players.map((P,i)=>`<div class="mi ${P.boom?"bm":""}"><b>${nm(i)}</b><span>⭐${P.vp} · ⚪${P.white}/7 · 📍${P.pos+1}</span><small>${P.boom?"💥 exploded":P.done?"✋ stopped":G.phase==="brew"?"🫳 brewing…":P.shopDone?"✓ done":"🛒 shopping…"}</small></div>`).join("")}</div>`}
+function shopH(p,mine){const P=G.players[p];let h=`<div class="pan"><div class="ph"><b>${nm(p)}</b>${statH(P)}</div>`;
+ if(P.res&&P.res.length)h+=`<p class="small">${P.res.join(" · ")}</p>`;
+ if(P.boom&&!P.choice)return h+(mine?`<div class="banner">💥 Your pot exploded! Pick ONE:</div><div class="row"><button class="btn" data-act="choose" data-v="vp">⭐ Take ${vpAt(P.pos+1)} points</button><button class="btn s" data-act="choose" data-v="buy">🛒 Spend 🪙${coinsAt(P.pos+1)}</button></div>`:`<p class="small">Deciding…</p>`)+`</div>`;
+ if(P.choice==="vp")h+=`<p class="small">${P.boom?"Took the points (no shopping).":""}</p>`;
+ if(mine&&!P.shopDone){if(P.choice!=="vp"){h+=`<div class="coins">🪙 ${P.coins} to spend · ${2-P.bought.length} chip${P.bought.length===1?"":"s"} left (different colors)</div><div class="shop">`;
+  Object.keys(PRICE).forEach(c=>{h+=`<div class="srow"><span class="sn">${CH[c].e} ${CH[c].n}<small>${CH[c].d}</small></span>${Object.entries(PRICE[c]).map(([v,cost])=>`<button class="sb" data-act="buy" data-c="${c}" data-v="${v}" ${cost<=P.coins&&P.bought.length<2&&!P.bought.includes(c)?"":"disabled"}>${chip({c,v})}🪙${cost}</button>`).join("")}</div>`});h+=`</div>`}
+  h+=`<div class="row"><button class="btn s" data-act="ruby" data-v="drop" ${P.ruby>=2?"":"disabled"}>💎💎 → 💧 move start +1</button><button class="btn s" data-act="ruby" data-v="flask" ${P.ruby>=2&&!P.flask?"":"disabled"}>💎💎 → refill 🧪</button></div><button class="btn ok" data-act="sdone">✓ Done shopping</button>`}
+ else if(mine)h+=`<p class="small" style="text-align:center">✓ Done. Waiting for the others…</p>`;
+ if(P.bought.length)h+=`<p class="small">Bought: ${P.bought.map(c=>CH[c].e).join(" ")}</p>`;return h+`</div>`}
+function dieH(){if(!G.die)return"";return`<div class="banner">🎲 Bonus die for the furthest pot: <b>${DIE[G.die.r][0]}</b> to ${G.die.who.map(nm).join(" & ")}</div>`}
+function bagH(P){const cnt={};P.chips.forEach(x=>{const k=x.c+x.v;cnt[k]=(cnt[k]||0)+1});return`<details class="bag"><summary>👜 Your bag (${P.chips.length} chips)</summary><div>${Object.entries(cnt).sort().map(([k,n])=>`${chip({c:k[0],v:k.slice(1)})}×${n}`).join(" ")}</div><p class="small">${Object.keys(CH).map(c=>`${CH[c].e} ${CH[c].n}: ${CH[c].d}`).join("<br>")}</p></details>`}
+function gameV(){if(!G)return menuV();let h=head();
+ if(G.over){const o=G.over;return h+`<div class="banner gold">🏆 ${o.w.map(nm).join(" & ")} win${o.w.length>1?"":"s"}!<small>${G.players.map((P,i)=>`${nm(i)}: ${P.vp}⭐`).join(" · ")}</small></div>${dieH()}`+miniH()+`<p class="small" style="text-align:center">Last round: leftover 🪙 gave 1⭐ per 5, and 💎 1⭐ per 2.</p>`+((ON&&SEAT!==0)||tvMode?"":`<button class="btn" data-act="again">🔁 Play again</button>`)+(tvMode?"":`<button class="btn s" data-act="home">🏠 Menu</button>`)}
+ h+=`<div class="${tvMode?"tv":""}"><div class="rb">Round ${G.round+1} of 9 · ${G.phase==="brew"?"🫳 Brewing":"🛒 Shopping"}</div>`;
+ if(tvMode)return h+(G.phase==="shop"?dieH():"")+miniH()+`<div class="tvp">${G.players.map((_,i)=>brewH(i,false)).join("")}</div></div>`;
+ let p;if(ON)p=SEAT;else{p=G.phase==="brew"?G.players.findIndex(P=>!P.done&&!P.bot):G.players.findIndex(P=>!P.shopDone&&!P.bot);if(p<0)return h+`<p class="small">The computer is thinking…</p></div>`;
+  if(cover!==p)return`<div class="cover"><div class="small">${G.phase==="brew"?"🫳 Time to brew!":"🛒 Shopping time"} Pass the phone to</div><div class="nm">${nm(p)}</div><button class="btn" data-act="cv" data-v="${p}">I'm ${nm(p)}</button></div>`}
+ if(G.phase==="shop")h+=dieH();
+ h+=G.phase==="brew"?brewH(p,true):shopH(p,true);
+ h+=miniH()+bagH(G.players[p]);
+ return h+"</div>"}
+function menuV(){return`${/github\.io$/.test(location.hostname)?`<a href="../" style="display:inline-flex;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.2);color:#fff;font:800 14px system-ui;text-decoration:none">🏠 Game Night</a>`:""}
+ <div class="logo">Quacks</div><p class="tag">of Quedlinburg · 2–4 players · push-your-luck potion brewing · 45 min</p>
+ <div data-gnlink></div>
+ <div class="panel"><h3>How are you playing?</h3><div class="seg" style="--n:${DUO?3:1}">
+  <button class="opt ${S.mode==="pass"?"on":""}" data-act="mode" data-v="pass">🤝 One phone<small>Pass it, or play the computer</small></button>
+  ${DUO?`<button class="opt ${S.mode==="phones"?"on":""}" data-act="mode" data-v="phones">📱 Everyone's phone<small>Everyone brews at once</small></button><button class="opt ${S.mode==="tv"?"on":""}" data-act="mode" data-v="tv">📺 TV + phones<small>All pots on the TV</small></button>`:""}</div>
+  <p class="hint">${S.mode==="tv"?"Create the game on a phone, then on the TV open Quacks → TV + phones, type the code and tap “Use this screen as the table.”":S.mode==="phones"?"Everyone brews at the same time on their own phone.":"Each player brews in turn on the same phone. Tap 🤖 to make a seat a computer player."}</p></div>
+ ${S.mode==="pass"||!DUO?`<div class="panel"><h3>👥 Players (2–4)</h3>${S.names.map((x,i)=>`<div class="row" style="margin:6px 0"><input type="text" data-name="${i}" maxlength="14" value="${esc(x)}" placeholder="${S.bots[i]?"Computer "+(i+1):"Player "+(i+1)}"><button class="ib bt ${S.bots[i]?"on":""}" style="flex:none" data-act="bot" data-v="${i}">🤖</button>${S.names.length>2?`<button class="ib" style="flex:none;background:#e8e2d4;color:#333" data-act="delname" data-v="${i}">✕</button>`:""}</div>`).join("")}${S.names.length<4?`<button class="btn s" data-act="addname">➕ Add player</button>`:""}</div>`:""}
+ <div class="panel"><div class="tog"><span>🔊 Sound</span><button class="sw ${S.sound?"on":""}" data-act="sound"></button></div></div>
+ ${err?`<p class="err">${esc(err)}</p>`:""}
+ <button class="btn" data-act="start">${S.mode==="pass"||!DUO?"🧪 Start":S.mode==="tv"?"📺 Open the game panel":"📱 Play on everyone's phone"}</button>
+ <button class="btn s" data-act="rules">📜 How to play</button><footer><a href="../">‹ Back to Game Night</a></footer>`}
+function rulesV(){return`<div class="top"><button class="ib" data-act="back">‹</button><span class="t">How to play</span></div><div class="panel">
+ <p><b>9 rounds.</b> Everyone brews at the same time: draw chips from your bag one at a time. Each chip moves your potion forward by its number.</p>
+ <p><b>⚪ Firecrackers:</b> if they add up to more than 7, your pot explodes! Then you get points OR shopping this round, not both.</p>
+ <p><b>Stop</b> whenever you like. The space after your last chip shows your 🪙 coins and ⭐ points.</p>
+ <p><b>🛒 Shop:</b> buy up to 2 chips of different colors. Better chips make better potions.</p>
+ <p><b>💎 Rubies:</b> 2 💎 move your 💧 start one space forward for good, or refill your 🧪 flask (put back one Firecracker you just drew).</p>
+ <p><b>🐀 Head start:</b> players behind the leader start a little further along.</p>
+ <p><b>🎲 Bonus die:</b> the furthest pot that didn't explode rolls for a prize.</p>
+ <p class="small">Chips, track and die are our own (no fortune cards, no black chips).</p></div>`}
+function render(){const a=$("#app");a.className=tvMode&&screen==="game"?"wide":"";a.innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();if(window.GNLink)GNLink.redraw()}
+
+/* ============ ACTIONS ============ */
+function save(){if(!ON)ls.set("qk-game",G)}
+let pushT=0;function push(redo){clearTimeout(pushT);const g=G,bv=GNDuo.version;pushT=setTimeout(()=>{if(ON&&g)GNDuo.push(g,redo||null,bv)},0)}
+let lastOver=false;function fx(){if(G&&G.over&&!lastOver){lastOver=true;SFX.win()}}
+const me=()=>{if(ON)return SEAT;return G.phase==="brew"?G.players.findIndex(P=>!P.done&&!P.bot):G.players.findIndex(P=>!P.shopDone&&!P.bot)};
+function act(fn,snd){const p=me(),wasBoom=p>=0&&G.players[p].boom;const e=fn(G);if(e){toast(e);return false}if(snd)SFX[snd]();if(p>=0&&!wasBoom&&G.players[p].boom){SFX.boom();buzz([200,80,300])}
+ if(ON)push(st=>fn(st)?null:st);else save();fx();render();botTick();return true}
+let botT=0;function botTick(){clearTimeout(botT);if(ON||tvMode||!G||G.over)return;const bots=G.players.map((P,i)=>P.bot?i:-1).filter(i=>i>=0);if(!bots.length)return;
+ if(G.phase==="brew"){const b=bots.find(i=>!G.players[i].done);if(b==null)return;const humansLeft=G.players.some(P=>!P.bot&&!P.done);botT=setTimeout(()=>{if(!G||G.phase!=="brew")return;
+  let n=0;while(!G.players[b].done&&n++<60){const m=botBrew(G.players[b]);if(m==="flask")doFlask(G,b);else if(m==="stop")doStop(G,b);else doDraw(G,b)}save();render();botTick()},humansLeft?20:(window.__qkFast?5:500));return}
+ if(G.phase==="shop"){const b=bots.find(i=>!G.players[i].shopDone);if(b==null)return;botT=setTimeout(()=>{if(!G||G.phase!=="shop")return;let n=0;while(!G.players[b].shopDone&&n++<20){const P=G.players[b],m=botShop(G,P,b);
+  if(m[0]==="choose")doChoose(G,b,m[1]);else if(m[0]==="buy")doBuy(G,b,m[1],m[2]);else if(m[0]==="ruby")doRuby(G,b,m[1]);else doShopDone(G,b)}save();fx();render();botTick()},window.__qkFast?5:300)}}
+const ACT={
+ mode(b){S.mode=b.dataset.v;saveSet();render()},sound(){S.sound=!S.sound;saveSet();render()},
+ bot(b){const i=+b.dataset.v;S.bots[i]=!S.bots[i];saveSet();render()},addname(){S.names.push("");S.bots.push(true);saveSet();render()},delname(b){const i=+b.dataset.v;S.names.splice(i,1);S.bots.splice(i,1);saveSet();render()},
+ rules(){screen0=screen;screen="rules";render()},back(){screen=screen0||"menu";render()},
+ start(){err="";if(DUO&&S.mode!=="pass"){GNDuo.open();return}const ps=S.names.map((x,i)=>({name:x.trim()||(S.bots[i]?"Computer "+(i+1):""),bot:!!S.bots[i]}));
+  if(ps.some(p=>!p.name)){err="Type a name for every player (or make them 🤖).";render();return}if(!ps.some(p=>!p.bot)){err="At least one person has to play!";render();return}
+  if(new Set(ps.map(p=>p.name.toLowerCase())).size!==ps.length){err="Two players have the same name.";render();return}
+  G=newGame(ps);screen="game";cover=-1;lastOver=false;save();render();botTick()},
+ cv(b){cover=+b.dataset.v;render()},
+ draw(){const p=me();act(g=>doDraw(g,p),"plop")},stop(){const p=me();act(g=>doStop(g,p))},flask(){const p=me();act(g=>doFlask(g,p),"buy")},
+ choose(b){const p=me(),k=b.dataset.v;act(g=>doChoose(g,p,k))},buy(b){const p=me(),c=b.dataset.c,v=+b.dataset.v;act(g=>doBuy(g,p,c,v),"buy")},
+ ruby(b){const p=me(),k=b.dataset.v;act(g=>doRuby(g,p,k),"buy")},sdone(){const p=me();act(g=>doShopDone(g,p))},
+ again(){if(ON){GNDuo.rematch();return}G=newGame(G.players.map(p=>({name:p.name,bot:p.bot})));cover=-1;lastOver=false;save();render();botTick()},
+ home(){if(ON||tvMode){GNDuo.leave();return}clearTimeout(botT);G=null;screen="menu";localStorage.removeItem("qk-game");render()},
+ quit(){if(ON||tvMode){if(G&&!G.over&&!confirm("Leave this game? You can rejoin from the same link."))return;GNDuo.leave();return}if(G&&!G.over&&!confirm("End this game?"))return;clearTimeout(botT);G=null;screen="menu";localStorage.removeItem("qk-game");render()}
+};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;SFX.tap();const k=b.dataset.act;if(ACT[k])ACT[k](b)});
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset.name!=null){S.names[+t.dataset.name]=t.value;saveSet()}});
+
+/* ============ EVERYONE'S PHONE / TV (website only) ============ */
+function duoApply(st,seat,first){G=st;SEAT=seat;ON=seat>=0;tvMode=seat<0;screen="game";if(first)lastOver=!!G.over;else fx();render()}
+function duoLeft(){ON=false;tvMode=false;SEAT=-1;G=null;screen="menu";render()}
+if(window.GNDuo)DUO=GNDuo.setup({game:"quacks",title:"Quacks",min:2,max:4,tv:true,fresh:ps=>newGame(ps),rematch:(st,ps)=>newGame(ps),apply:duoApply,left:duoLeft});
+if(!DUO&&S.mode!=="pass")S.mode="pass";
+while(S.bots.length<S.names.length)S.bots.push(true);
+const sv=ls.get("qk-game",null);if(sv&&!sv.over&&!QS.get("g")){G=sv;screen="game";lastOver=false}
+window.__qk={get G(){return G},get SEAT(){return SEAT},newGame,doDraw,doStop,doFlask,doChoose,doBuy,doRuby,doShopDone,botBrew,botShop,coinsAt,vpAt};
+render();botTick();
+}
+</script>
+
+<script>/* 🎓 tips for first-timers (party games): best-move coaching doesn't fit these, so they get tips */
+(function(){var K="gn_tips_hide_quacks",T=["Check the explode % before each draw. Above 30% is risky.", "Save your 🧪 flask for when a big Firecracker pushes you to 6 or 7.", "Early rounds: buy chips. Late rounds: points matter more.", "🔵 Crows and 🔴 Toadstools move you far. They're worth the coins.", "Rubies add up: moving your 💧 start helps every round after."],hide=false;try{hide=localStorage.getItem(K)==="1"}catch(e){}
+var st=document.createElement("style");st.textContent="#gnTipB{position:fixed;left:0;top:46%;z-index:9998;border:0;border-radius:0 14px 14px 0;background:#ffd75a;color:#3a2a00;font:900 15px system-ui,sans-serif;padding:9px 10px 9px 8px;box-shadow:2px 3px 12px rgba(0,0,0,.35);opacity:.92;cursor:pointer}#gnTipB.min{padding:6px 3px;font-size:11px;opacity:.45}#gnTipS{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}#gnTipS>div{background:#2a2418;color:#fbf3dc;border:2px solid #ffd75a;border-radius:18px 18px 0 0;max-width:560px;width:100%;padding:18px 18px calc(18px + env(safe-area-inset-bottom));font:500 16px/1.45 system-ui,sans-serif;max-height:80vh;overflow:auto}#gnTipS h3{margin:0 0 8px;color:#ffd75a;font:900 18px system-ui,sans-serif}#gnTipS ol{margin:0 0 12px 20px;padding:0}#gnTipS li{margin:6px 0}#gnTipS .r{display:flex;gap:8px}#gnTipS button{flex:1;border:0;border-radius:12px;padding:12px;font:800 15px system-ui,sans-serif;background:#ffd75a;color:#3a2a00;cursor:pointer}#gnTipS button.s{background:rgba(255,255,255,.12);color:#fbf3dc}";document.head.appendChild(st);
+var b=document.createElement("button");b.id="gnTipB";b.setAttribute("aria-label","Tips for first-timers");
+function draw(){b.className=hide?"min":"";b.textContent=hide?"🎓":"🎓 Tips"}draw();
+b.onclick=function(){if(hide){hide=false;try{localStorage.removeItem(K)}catch(e){}draw();return}var s=document.createElement("div");s.id="gnTipS";
+ s.innerHTML='<div><h3>🎓 Tips for first-timers</h3><ol>'+T.map(function(t){return"<li>"+t.replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})+"</li>"}).join("")+'</ol><div class="r"><button class="s" data-h="1">Shrink the 🎓 button</button><button>Got it</button></div></div>';
+ s.onclick=function(e){if(e.target===s||e.target.tagName==="BUTTON"){if(e.target.dataset&&e.target.dataset.h){hide=true;try{localStorage.setItem(K,"1")}catch(x){}draw()}s.remove()}};document.body.appendChild(s)};
+function add(){if(document.body)document.body.appendChild(b);else setTimeout(add,50)}add()})();</script>
+<script>/* gn-fullscreen v1: ⤢ button in the game's top bar (or a small corner button) */(function(){if(window.__gnfs)return;window.__gnfs=1;
+var d=document,de=d.documentElement,can=!!(d.fullscreenEnabled||d.webkitFullscreenEnabled),ios=/iPhone|iPod/.test(navigator.userAgent),site=/github\.io$/.test(location.hostname);
+var standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;
+if(standalone||(!can&&!(ios&&site)))return;
+var IN='<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" style="vertical-align:-.12em"><path d="M14 3h7v7M10 21H3v-7M21 3l-7 7M3 21l7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var OUT='<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" style="vertical-align:-.12em"><path d="M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function isFs(){return !!(d.fullscreenElement||d.webkitFullscreenElement)}
+function tipIOS(){var t=d.getElementById("gnfsTip");if(t){t.remove();return}t=d.createElement("div");t.id="gnfsTip";t.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999;max-width:330px;background:#1d1d1f;color:#fff;padding:12px 14px;border-radius:14px;font:600 14px/1.35 system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.4)";
+ t.innerHTML="iPhone doesn't allow full screen in the browser. For no bars: in Safari tap <b>Share</b> → <b>Add to Home Screen</b>, then open Game Night from your home screen.<div style='text-align:right;margin-top:6px;opacity:.7'>tap to close</div>";t.onclick=function(){t.remove()};d.body.appendChild(t)}
+function toggle(){if(!can){tipIOS();return}try{if(isFs()){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{var r=(de.requestFullscreen||de.webkitRequestFullscreen).call(de);if(r&&r.catch)r.catch(function(){})}}catch(e){}}
+function paint(b){var f=isFs();b.innerHTML=f?OUT:IN;b.title=f?"Exit full screen":"Full screen";b.setAttribute("aria-label",b.title)}
+function mk(cls){var b=d.createElement("button");b.type="button";b.className=cls;b.setAttribute("data-gnfs","1");b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();toggle()});paint(b);return b}
+var fl=null;function floatBtn(){if(fl)return fl;fl=mk("gnfs-float");fl.style.cssText="position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:9998;width:40px;height:40px;border-radius:12px;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:19px;display:none;align-items:center;justify-content:center;cursor:pointer;opacity:.75;backdrop-filter:blur(4px)";d.body.appendChild(fl);return fl}
+function vis(e){if(!e||!e.getClientRects().length)return false;var r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.top<140&&r.bottom>0}
+function place(){if(!d.body)return;var c=[].slice.call(d.querySelectorAll('#tMenu,.top .ib,header .ib,.ib[data-act="menu"],.ib[data-act="snd"],.ib[data-act="sound"],.ib[data-act="rules"],.ib[data-act="rules2"],.ib')).filter(function(e){return !e.hasAttribute("data-gnfs")&&vis(e)});
+ var a=c[0],f=floatBtn();
+ if(a){var p=a.parentNode,mine=p.querySelector('[data-gnfs]');if(!mine){var menu=p.querySelector('#tMenu,[data-act="menu"]')||null;var cls=(a.className||"").replace(/\b(on|active|sel)\b/g,"").trim();mine=mk(cls);if(menu&&menu.parentNode===p)p.insertBefore(mine,menu);else p.appendChild(mine)}f.style.display="none"}
+ else f.style.display="flex"}
+function repaint(){[].forEach.call(d.querySelectorAll('[data-gnfs]'),paint)}
+d.addEventListener("fullscreenchange",repaint);d.addEventListener("webkitfullscreenchange",repaint);
+setInterval(place,700);if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",place);else place()})();</script>
+
+</body>
+</html>
