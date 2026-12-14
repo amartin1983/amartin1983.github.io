@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lost Cities</title>
+<meta name="theme-color" content="#1c2a24">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+:root{--bg:#1c2a24;--panel:#f2e6cc;--line:#c9b28a;--ink:#2b2114;--mut:#857252;--gold:#e0b04a;--ok:#3f8a3a;--red:#b8382a;
+ --y:#e6b520;--b:#2f6fd0;--w:#e8e4da;--g:#3d9a45;--r:#c83a2e;--p:#8a4fb0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:#f3ecdc;font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{min-height:100vh;background:radial-gradient(circle at 50% 0%,#3b5a49,transparent 60%),var(--bg) fixed}
+#app{max-width:640px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 10px 80px}
+.logo{font:900 50px/1 "Papyrus",Georgia,serif;text-align:center;margin:14px 0 2px;color:var(--gold);letter-spacing:2px;text-shadow:0 3px 0 #000}
+.tag{text-align:center;color:#c9d6cc;margin:4px 0 12px}
+.panel{background:var(--panel);color:var(--ink);border-radius:16px;padding:12px;margin:10px 0}
+.panel h3{margin:0 0 8px;font-size:16px}
+.seg{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:8px}
+.opt{border:2px solid var(--line);background:#fffaf0;color:var(--ink);border-radius:12px;padding:10px 6px;font:700 15px system-ui;cursor:pointer;text-align:center}
+.opt small{display:block;font-weight:400;color:var(--mut);font-size:12px;margin-top:3px}.opt.on{border-color:var(--ink);background:#eadcb8}
+.btn{display:block;width:100%;margin:10px 0 0;padding:14px;border:0;border-radius:14px;font:800 18px system-ui;background:var(--gold);color:#2a1800;cursor:pointer}
+.btn.s{background:rgba(255,255,255,.12);color:#fff;font-weight:700;font-size:16px}.btn:disabled{opacity:.35}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+input[type=text]{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#fffaf0;color:var(--ink);font:inherit}
+.small{font-size:13px;color:#c9d6cc}.panel .small{color:var(--mut)}.hint{font-size:14px;color:var(--mut);margin:8px 0 0}.err{color:#ffb0a8;font-weight:700;margin:8px 0 0}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:6px}.top .t{flex:1;font:900 24px "Papyrus",Georgia,serif;color:var(--gold)}
+.ib{border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:12px;padding:8px 11px;font-size:17px;cursor:pointer}
+.cd{width:44px;height:62px;border-radius:7px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;font:900 20px Georgia,serif;color:#fff;border:2px solid rgba(0,0,0,.35);box-shadow:0 2px 0 rgba(0,0,0,.3);position:relative;flex:none;text-shadow:0 1px 0 rgba(0,0,0,.4)}
+.cd small{font:700 9px system-ui;opacity:.9}.cd.y{background:linear-gradient(160deg,#f3cf55,#c79a12)}.cd.b{background:linear-gradient(160deg,#5b93e6,#1e4f9c)}.cd.w{background:linear-gradient(160deg,#fbf8f0,#c9c2b2);color:#3b3226;text-shadow:none}.cd.g{background:linear-gradient(160deg,#5fc068,#24702b)}.cd.r{background:linear-gradient(160deg,#e45d50,#8f2318)}.cd.p{background:linear-gradient(160deg,#b07ad3,#5e2e85)}
+.cd.back{background:repeating-linear-gradient(45deg,#6b4f2a 0 6px,#56401f 6px 12px)}
+.cd.sel{transform:translateY(-10px);outline:3px solid var(--gold)}.cd.play{outline:3px solid #7dff9a}
+.hand{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.hand .cd{width:40px;height:58px;cursor:pointer}
+.board{display:grid;grid-template-columns:repeat(var(--nc,5),1fr);gap:4px}
+.col{display:flex;flex-direction:column;align-items:center;min-height:60px}
+.col .cd{margin-top:-44px}.col .cd:first-child{margin-top:0}.col.opp{flex-direction:column-reverse}.col.opp .cd{margin-top:0;margin-bottom:-44px}.col.opp .cd:first-child{margin-bottom:0}
+.colsum{font:800 12px system-ui;color:#c9d6cc;text-align:center;margin:2px 0}
+.disc{display:grid;grid-template-columns:repeat(var(--nc,5),1fr);gap:4px;background:rgba(0,0,0,.25);border-radius:12px;padding:6px;margin:6px 0}
+.disc .slot{height:66px;border-radius:8px;border:2px dashed rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.disc .slot.can{border-color:#7dff9a;border-style:solid}
+.deck{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0}
+.deck .cd{cursor:pointer}.deck .cd.can{outline:3px solid #7dff9a}
+.acts{display:flex;gap:8px}.acts button{flex:1}
+.banner{border-radius:14px;padding:10px;text-align:center;font-weight:800;margin:8px 0;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.15)}
+.banner small{display:block;font-weight:400;color:#c9d6cc}.banner.gold{border-color:var(--gold)}
+.cover{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.cover .nm{font:900 42px "Papyrus",Georgia,serif;color:var(--gold);margin:8px 0}.cover .btn{max-width:340px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#000;color:#fff;padding:10px 16px;border-radius:12px;z-index:60;font-size:15px;max-width:90vw;text-align:center}
+.tog{display:flex;align-items:center;gap:10px;padding:8px 0}.tog span{flex:1}
+.sw{width:46px;height:28px;border-radius:999px;background:#c9b28a;position:relative;border:0;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}.sw.on{background:var(--ok)}.sw.on::after{left:21px}
+.score td{padding:4px 6px}.score{width:100%;border-collapse:collapse}
+footer{text-align:center;margin:24px 0 0}footer a{color:#c9d6cc}
+#app.wide{max-width:1000px}.tv .cd{width:62px;height:88px;font-size:28px}.tv .col .cd{margin-top:-62px}.tv .col.opp .cd{margin-bottom:-62px}.tv .col .cd:first-child{margin:0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js"><\/script>')</script>
+<script>
+{
+"use strict";
+/* ============ RULES (Lost Cities: 5 expeditions × 3 wagers + 2–10; optional 6th) ============ */
+const COLS=["y","b","w","g","r","p"],CN={y:"Desert",b:"Sea",w:"Himalaya",g:"Rainforest",r:"Volcano",p:"Lost City"},CE={y:"🏜️",b:"🌊",w:"🏔️",g:"🌴",r:"🌋",p:"🗿"};
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const cols=g=>COLS.slice(0,g.nc);
+function newRound(g){const d=[];cols(g).forEach(c=>{for(let i=0;i<3;i++)d.push(c+"0");for(let n=2;n<=10;n++)d.push(c+n)});shuffle(d);
+ g.deck=d;g.hands=[d.splice(0,8),d.splice(0,8)].map(sortH);g.exp=[{},{}];g.disc={};cols(g).forEach(c=>{g.exp[0][c]=[];g.exp[1][c]=[];g.disc[c]=[]});
+ g.step="play";g.justDisc=null;g.phase="play";g.turn++}
+function newGame(players,opt){const g={v:1,players:players.map(p=>({name:p.name,uid:p.uid||null,bot:!!p.bot})),nc:opt.six?6:5,rounds:opt.rounds||3,round:1,total:[0,0],hist:[],cur:0,turn:0,t0:Date.now(),log:[],over:null,first:Math.floor(Math.random()*2)};g.cur=g.first;newRound(g);return g}
+const col=c=>c[0],val=c=>+c.slice(1);
+function sortH(h){return h.sort((a,b)=>COLS.indexOf(col(a))-COLS.indexOf(col(b))||val(a)-val(b))}
+function lg(g,t){g.log.push(t);if(g.log.length>40)g.log.shift()}
+function canPlay(g,p,card){const e=g.exp[p][col(card)],top=e[e.length-1];if(!top)return true;return val(card)===0?val(top)===0:val(card)>val(top)}
+function doPlay(g,p,card,where){if(g.over||g.phase!=="play"||g.cur!==p||g.step!=="play")return"Not now";const h=g.hands[p],i=h.indexOf(card);if(i<0)return"Not in your hand";
+ if(where==="exp"){if(!canPlay(g,p,card))return"Expeditions go up: higher numbers only (wagers first)";h.splice(i,1);g.exp[p][col(card)].push(card);g.justDisc=null;lg(g,`${g.players[p].name} played ${val(card)||"🤝"} on ${CN[col(card)]}.`)}
+ else{h.splice(i,1);g.disc[col(card)].push(card);g.justDisc=col(card);lg(g,`${g.players[p].name} discarded ${val(card)||"🤝"} ${CN[col(card)]}.`)}
+ g.step="draw";g.turn++;return""}
+function doDraw(g,p,from){if(g.over||g.cur!==p||g.step!=="draw")return"Draw a card first";
+ if(from==="deck"){g.hands[p].push(g.deck.pop())}else{if(from===g.justDisc)return"You can't take back the card you just discarded";const pile=g.disc[from];if(!pile||!pile.length)return"That pile is empty";g.hands[p].push(pile.pop());lg(g,`${g.players[p].name} took from the ${CN[from]} discards.`)}
+ sortH(g.hands[p]);g.turn++;if(!g.deck.length){endRound(g);return""}g.step="play";g.cur=1-p;return""}
+function expScore(e){if(!e.length)return 0;const w=e.filter(c=>val(c)===0).length,s=e.reduce((a,c)=>a+val(c),0);return(s-20)*(1+w)+(e.length>=8?20:0)}
+function roundScore(g,p){return cols(g).reduce((a,c)=>a+expScore(g.exp[p][c]),0)}
+function endRound(g){const s=[0,1].map(p=>roundScore(g,p));g.total=g.total.map((t,i)=>t+s[i]);g.hist.push(s);g.phase="roundEnd";g.turn++;lg(g,`🏁 Round ${g.round}: ${g.players[0].name} ${s[0]}, ${g.players[1].name} ${s[1]}.`);
+ if(g.round>=g.rounds){const w=g.total[0]>g.total[1]?[0]:g.total[1]>g.total[0]?[1]:[0,1];g.over={w};g.phase="over"}}
+function doNext(g,p,turn){if(g.phase!=="roundEnd")return"Not now";if(turn!=null&&turn!==g.turn)return"Already moved on";g.round++;g.first=1-g.first;g.cur=g.first;newRound(g);return""}
+/* bot */
+function botPlay(g,p){const h=g.hands[p];let best=null;const left=g.deck.length;
+ h.forEach(card=>{const c=col(card),v=val(card),e=g.exp[p][c],top=e.length?val(e[e.length-1]):-1;const same=h.filter(x=>col(x)===c),pot=same.reduce((a,x)=>a+val(x),0);
+  if(canPlay(g,p,card)){let sc;if(!e.length){sc=pot+(v===0?6:0)-22-(left<20?15:0)}else sc=8-(v-Math.max(top,1))*1.5;if(v===0&&e.length===0&&pot<18)sc-=20;if(!best||sc>best.s)best={s:sc,card,where:"exp"}}
+  const oppTop=g.exp[1-p][c];const helps=oppTop.length&&(!oppTop.length||v>val(oppTop[oppTop.length-1]||c+"0"));let ds=-5-(helps?6:0)-(e.length&&v>top?4:0)-v*.2;if(!best||ds>best.s)best={s:ds,card,where:"disc"}});return best}
+function botDraw(g,p){let best="deck",bs=0;cols(g).forEach(c=>{if(c===g.justDisc)return;const pile=g.disc[c];if(!pile.length)return;const t=pile[pile.length-1],e=g.exp[p][c];if(e.length&&val(t)>val(e[e.length-1])){const s=6-(val(t)-val(e[e.length-1]));if(s>bs){bs=s;best=c}}});return best}
+
+/* ============ APP ============ */
+const QS=new URLSearchParams(location.search);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({mode:"phones",names:["",""],bot2:true,six:false,rounds:3,sound:true},ls.get("lc-set",{}));const saveSet=()=>ls.set("lc-set",S);
+let G=null,screen="menu",ON=false,SEAT=-1,DUO=false,tvMode=false,err="",screen0="menu",sel=null,cover=false,coverKey="";
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s);
+let toastT=0;function toast(m){clearTimeout(toastT);let t=$(".toast");if(!t){t=document.createElement("div");t.className="toast";document.body.appendChild(t)}t.textContent=m;toastT=setTimeout(()=>t.remove(),2600)}
+let AC=null;function tone(f,d,ty,v,w){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const t=AC.currentTime+(w||0),o=AC.createOscillator(),g=AC.createGain();o.type=ty||"sine";o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.1,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+const SFX={tap(){tone(800,.03,"triangle",.04)},card(){tone(500,.06,"triangle",.07)},win(){[523,659,784,1046].forEach((f,i)=>tone(f,.25,"triangle",.08,i*.09))}};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const nm=i=>esc(G.players[i].name);
+const cdH=(c,cls,attr)=>`<span class="cd ${col(c)} ${cls||""}" ${attr||""}>${val(c)||"🤝"}<small>${CE[col(c)]}</small></span>`;
+function boardH(me){const opp=1-me,C=cols(G);return`<div class="board" style="--nc:${G.nc}">${C.map(c=>`<div><div class="colsum">${G.exp[opp][c].length?expScore(G.exp[opp][c]):""}</div><div class="col opp">${G.exp[opp][c].map(x=>cdH(x)).join("")}</div></div>`).join("")}</div>
+ <div class="disc" style="--nc:${G.nc}">${C.map(c=>{const pile=G.disc[c],t=pile[pile.length-1],canD=myTurn(me)&&G.step==="draw"&&pile.length&&c!==G.justDisc;const canP=myTurn(me)&&G.step==="play"&&sel&&col(sel)===c;
+  return`<div class="slot ${canD||canP?"can":""}" ${canD?`data-act="draw" data-v="${c}"`:canP?`data-act="disc"`:""}>${t?cdH(t):`<span style="opacity:.5">${CE[c]}</span>`}</div>`}).join("")}</div>
+ <div class="board" style="--nc:${G.nc}">${C.map(c=>{const canP=myTurn(me)&&G.step==="play"&&sel&&col(sel)===c&&canPlay(G,me,sel);return`<div ${canP?`data-act="exp"`:""} style="${canP?"outline:3px solid #7dff9a;border-radius:8px;cursor:pointer":""}"><div class="col">${G.exp[me][c].map(x=>cdH(x)).join("")||`<span class="cd ${c}" style="opacity:.18"></span>`}</div><div class="colsum">${G.exp[me][c].length?expScore(G.exp[me][c]):""}</div></div>`}).join("")}</div>`}
+const myTurn=me=>me>=0&&!G.over&&G.phase==="play"&&G.cur===me&&!G.players[me].bot;
+function deckH(me){const can=myTurn(me)&&G.step==="draw";return`<div class="deck"><span class="cd back ${can?"can":""}" ${can?`data-act="draw" data-v="deck"`:""}>${G.deck.length}</span><span class="small">${can?"Draw: the deck or a discard pile":G.step==="draw"?"drawing…":""}</span></div>`}
+function statusH(me){if(G.phase==="over"){const w=G.over.w;return`<div class="banner gold">🏆 ${w.length>1?"It's a tie!":nm(w[0])+" wins!"}<small>${nm(0)} ${G.total[0]} · ${nm(1)} ${G.total[1]}</small></div>`}
+ if(G.phase==="roundEnd"){const s=G.hist[G.hist.length-1];return`<div class="banner gold">🏁 Round ${G.round} over<small>${nm(0)} ${s[0]} (total ${G.total[0]}) · ${nm(1)} ${s[1]} (total ${G.total[1]})</small></div>`}
+ return`<div class="banner">${myTurn(me)?(G.step==="play"?(sel?"Tap one of your expeditions (bottom) or its discard pile":"Your turn: pick a card to play or discard"):"Now draw a card"):(G.players[G.cur].bot?"🤖 ":"")+nm(G.cur)+(G.step==="play"?" is playing…":" is drawing…")}<small>Round ${G.round}/${G.rounds} · ${nm(0)} ${G.total[0]} · ${nm(1)} ${G.total[1]}</small></div>`}
+function endBtns(me){if(G.phase==="roundEnd")return tvMode?"":`<button class="btn" data-act="next">Next round ›</button>`;if(G.phase==="over")return((ON&&SEAT!==0)||tvMode?"":`<button class="btn" data-act="again">🔁 Play again</button>`)+(tvMode?"":`<button class="btn s" data-act="home">🏠 Menu</button>`);return""}
+function head(){return`<div class="top"><button class="ib" data-act="quit">✕</button><span class="t">Lost Cities</span><button class="ib" data-act="rules">📜</button><button class="ib" data-act="sound">${S.sound?"🔊":"🔇"}</button></div>`}
+function view(me){if(me<0)return head()+statusH(-1)+endBtns(-1)+`<div class="tv"><p class="small" style="text-align:center">${nm(1)} ▲</p>`+boardH(0).replace(/data-act="[^"]*"/g,"")+deckH(-1)+`<p class="small" style="text-align:center">${nm(0)} ▼</p></div>`;
+ let h=head()+statusH(me)+endBtns(me)+`<p class="small" style="text-align:center;margin:0">${G.players[1-me].bot?"🤖 ":""}${nm(1-me)}'s expeditions ▲ (${G.hands[1-me].length} cards in hand)</p>`+boardH(me)+deckH(me);
+ if(G.phase==="play"||G.phase==="roundEnd")h+=`<div class="hand">${G.hands[me].map(c=>cdH(c,(sel===c?"sel ":"")+(myTurn(me)&&G.step==="play"&&canPlay(G,me,c)?"":""),myTurn(me)&&G.step==="play"?`data-act="sel" data-v="${c}"`:"")).join("")}</div>`;
+ if(myTurn(me)&&G.step==="play"&&sel)h+=`<div class="acts"><button class="btn" data-act="exp" ${canPlay(G,me,sel)?"":"disabled"}>⬆️ Play on ${CN[col(sel)]}</button><button class="btn s" data-act="disc">🗑️ Discard</button></div>`;
+ if(G.phase==="roundEnd"||G.phase==="over")h+=`<div class="panel"><table class="score">${G.hist.map((s,i)=>`<tr><td>Round ${i+1}</td><td>${nm(0)} <b>${s[0]}</b></td><td>${nm(1)} <b>${s[1]}</b></td></tr>`).join("")}</table></div>`;
+ return h}
+function gameV(){if(!G)return menuV();if(ON||tvMode)return view(ON?SEAT:-1);
+ const human=G.players.findIndex(p=>p.bot)>=0?G.players.findIndex(p=>!p.bot):-1;if(human>=0)return view(human);
+ if(G.phase!=="play")return view(G.cur);const key=G.cur+":"+G.round+":"+G.deck.length+":"+G.step;if(G.step==="play"&&coverKey!==key){coverKey=key;cover=true}
+ if(cover)return`<div class="cover"><div class="small">Pass the phone to</div><div class="nm">${nm(G.cur)}</div><button class="btn" data-act="uncover">I'm ${nm(G.cur)}</button></div>`;return view(G.cur)}
+function menuV(){return`${/github\.io$/.test(location.hostname)?`<a href="../" style="display:inline-flex;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.2);color:#fff;font:800 14px system-ui;text-decoration:none">🏠 Game Night</a>`:""}
+ <div class="logo">Lost Cities</div><p class="tag">2 players · risky expeditions, one card at a time</p>
+ <div data-gnlink></div>
+ <div class="panel"><h3>How are you playing?</h3><div class="seg" style="--n:${DUO?3:2}">
+  ${DUO?`<button class="opt ${S.mode==="phones"?"on":""}" data-act="mode" data-v="phones">📱 Two phones<small>Hands stay secret</small></button>`:""}
+  <button class="opt ${S.mode==="pass"?"on":""}" data-act="mode" data-v="pass">🤝 One phone<small>vs computer or pass</small></button>
+  ${DUO?`<button class="opt ${S.mode==="tv"?"on":""}" data-act="mode" data-v="tv">📺 TV + phones<small>Expeditions on TV</small></button>`:""}</div>
+  <p class="hint">${S.mode==="phones"?"Create the game and send the code (or Join on the same Wi-Fi).":S.mode==="tv"?"Create the game on a phone, then on the TV open Lost Cities → TV + phones, type the code and tap “Use this screen as the table.”":"Play against the computer, or turn it off to pass the phone between two players."}</p></div>
+ ${S.mode==="pass"||!DUO?`<div class="panel"><h3>👥 Players</h3><div class="row" style="margin:6px 0"><input type="text" data-name="0" maxlength="14" value="${esc(S.names[0])}" placeholder="You"></div><div class="row" style="margin:6px 0"><input type="text" data-name="1" maxlength="14" value="${esc(S.names[1])}" placeholder="${S.bot2?"Computer":"Player 2"}"><button class="ib" style="flex:none;background:${S.bot2?"#3f8a3a":"rgba(0,0,0,.15)"};color:${S.bot2?"#fff":"#333"}" data-act="bot2">🤖</button></div></div>`:""}
+ <div class="panel"><h3>⚙️ Options</h3><div class="tog"><span>🗿 6th expedition<br><small class="small">The newer edition's purple cards</small></span><button class="sw ${S.six?"on":""}" data-act="six"></button></div>
+  <div class="tog"><span>Rounds</span><div class="seg" style="--n:2;width:130px;flex:none"><button class="opt ${S.rounds===1?"on":""}" data-act="rounds" data-v="1">1</button><button class="opt ${S.rounds===3?"on":""}" data-act="rounds" data-v="3">3</button></div></div>
+  <div class="tog"><span>🔊 Sound</span><button class="sw ${S.sound?"on":""}" data-act="sound"></button></div></div>
+ ${err?`<p class="err">${esc(err)}</p>`:""}
+ <button class="btn" data-act="start">${S.mode==="pass"||!DUO?"🧭 Start":S.mode==="tv"?"📺 Open the game panel":"📱 Play on two phones"}</button>
+ <button class="btn s" data-act="rules">📜 How to play</button><footer><a href="../">‹ Back to Game Night</a></footer>`}
+function rulesV(){return`<div class="top"><button class="ib" data-act="back">‹</button><span class="t">How to play</span></div><div class="panel">
+ <p><b>Cards.</b> Each expedition color has 3 wager cards 🤝 and cards 2–10. You hold 8.</p>
+ <p><b>Your turn:</b> 1) play a card onto your expedition of that color, OR discard it face up on that color's pile; 2) draw from the deck or the top of any discard pile (not the card you just discarded).</p>
+ <p><b>Expeditions</b> only go up: each card must be higher than the last. Wagers can only go in before any numbers.</p>
+ <p><b>Scoring.</b> Each expedition you started: (sum of numbers − 20) × (1 + wagers). 8+ cards earns +20. Starting an expedition costs 20, so don't start too many!</p>
+ <p><b>End.</b> A round ends when the last deck card is drawn. Usually 3 rounds.</p></div>`}
+function render(){const a=$("#app");a.className=tvMode&&screen==="game"?"wide":"";a.innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();if(window.GNLink)GNLink.redraw()}
+
+/* ============ ACTIONS ============ */
+function save(){if(!ON)ls.set("lc-game",G)}
+let pushT=0;function push(redo){clearTimeout(pushT);const g=G,bv=GNDuo.version;pushT=setTimeout(()=>{if(ON&&g)GNDuo.push(g,redo||null,bv)},0)}
+let lastT=-1;function fx(){if(!G||G.turn===lastT)return;lastT=G.turn;if(G.phase!=="play")SFX.win();else SFX.card()}
+function act(fn){const e=fn(G);if(e){toast(e);return false}sel=null;if(ON)push(st=>fn(st)?null:st);else save();fx();render();botTick();return true}
+let botT=0;function botTick(){clearTimeout(botT);if(!G||ON||tvMode||G.phase!=="play")return;const p=G.cur;if(!G.players[p].bot)return;botT=setTimeout(()=>{if(G.step==="play"){const m=botPlay(G,p);act(g=>doPlay(g,p,m.card,m.where))}else{const f=botDraw(G,p);act(g=>doDraw(g,p,f))}},700)}
+const me=()=>ON?SEAT:G.cur;
+const ACT={
+ mode(b){S.mode=b.dataset.v;saveSet();render()},sound(){S.sound=!S.sound;saveSet();render()},bot2(){S.bot2=!S.bot2;saveSet();render()},six(){S.six=!S.six;saveSet();render()},rounds(b){S.rounds=+b.dataset.v;saveSet();render()},
+ rules(){screen0=screen;screen="rules";render()},back(){screen=screen0||"menu";render()},
+ start(){err="";if(DUO&&S.mode!=="pass"){GNDuo.open();return}const ps=[{name:S.names[0].trim()||"You"},{name:S.names[1].trim()||(S.bot2?"Computer":"Player 2"),bot:S.bot2}];
+  if(ps[0].name.toLowerCase()===ps[1].name.toLowerCase()){err="Two players have the same name.";render();return}
+  G=newGame(ps,{six:S.six,rounds:S.rounds});lastT=G.turn;coverKey="";screen="game";save();render();botTick()},
+ uncover(){cover=false;render()},
+ sel(b){const c=b.dataset.v;sel=sel===c?null:c;render()},
+ exp(){if(!sel)return;const p=me(),c=sel;act(g=>doPlay(g,p,c,"exp"))},disc(){if(!sel)return;const p=me(),c=sel;act(g=>doPlay(g,p,c,"disc"))},
+ draw(b){const p=me(),f=b.dataset.v;act(g=>doDraw(g,p,f))},
+ next(){const t=G.turn;act(g=>doNext(g,me(),t))},
+ again(){if(ON){GNDuo.rematch();return}G=newGame(G.players.map(p=>({name:p.name,bot:p.bot})),{six:G.nc===6,rounds:G.rounds});lastT=G.turn;coverKey="";save();render();botTick()},
+ home(){if(ON||tvMode){GNDuo.leave();return}G=null;screen="menu";localStorage.removeItem("lc-game");render()},
+ quit(){if(ON||tvMode){if(G&&!G.over&&!confirm("Leave this game? You can rejoin from the same link."))return;GNDuo.leave();return}if(G&&!G.over&&!confirm("End this game?"))return;clearTimeout(botT);G=null;screen="menu";localStorage.removeItem("lc-game");render()}
+};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;SFX.tap();const k=b.dataset.act;if(ACT[k])ACT[k](b)});
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset.name!=null){S.names[+t.dataset.name]=t.value;saveSet()}});
+
+/* ============ TWO PHONES / TV (website only) ============ */
+function duoApply(st,seat,first){const old=G;G=st;SEAT=seat;ON=seat>=0;tvMode=seat<0;screen="game";if(!old||old.turn!==G.turn)sel=null;if(first)lastT=G.turn;else{fx();if(ON&&G.cur===SEAT&&G.step==="play"&&(!old||old.cur!==SEAT))buzz(70)}render()}
+function duoLeft(){ON=false;tvMode=false;SEAT=-1;G=null;screen="menu";render()}
+if(window.GNDuo)DUO=GNDuo.setup({game:"lostcities",title:"Lost Cities",min:2,max:2,tv:true,fresh:ps=>newGame(ps,{six:S.six,rounds:S.rounds}),rematch:(st,ps)=>newGame(ps,{six:st.nc===6,rounds:st.rounds}),apply:duoApply,left:duoLeft});
+if(!DUO&&S.mode!=="pass")S.mode="pass";
+const sv=ls.get("lc-game",null);if(sv&&!sv.over&&!QS.get("g")){G=sv;lastT=G.turn;screen="game"}
+window.__lc={get G(){return G},get SEAT(){return SEAT},newGame,doPlay,doDraw,doNext,botPlay,botDraw,expScore,canPlay};
+render();botTick();
+}
+</script>
+</body>
+</html>
