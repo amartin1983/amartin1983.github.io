@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Forbidden Island</title>
+<meta name="theme-color" content="#0b4f6c">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+:root{--bg:#0b4f6c;--panel:#f6efdc;--line:#cbb98d;--ink:#22303a;--mut:#6c7a80;--gold:#f2c230;--ok:#2f9e5b;--red:#d1452f;--sea:#0e6b8f;
+ --t0:#8a6a3a;--t1:#9fd3e8;--t2:#e8542f;--t3:#3a8fd6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:#fff;font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{min-height:100vh;background:radial-gradient(circle at 50% 30%,#1d8fb5,transparent 65%),repeating-radial-gradient(circle at 50% 30%,rgba(255,255,255,.03) 0 6px,transparent 6px 18px),var(--bg) fixed}
+#app{max-width:640px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 10px 80px}
+.logo{font:900 44px/1 "Papyrus",Georgia,serif;text-align:center;margin:14px 0 2px;color:#fff;text-shadow:0 3px 0 #06293a}
+.tag{text-align:center;color:#cfe9f3;margin:4px 0 12px}
+.panel{background:var(--panel);color:var(--ink);border-radius:16px;padding:12px;margin:10px 0}
+.panel h3{margin:0 0 8px;font-size:16px}
+.seg{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:8px}
+.opt{border:2px solid var(--line);background:#fffaf0;color:var(--ink);border-radius:12px;padding:10px 6px;font:700 15px system-ui;cursor:pointer;text-align:center}
+.opt small{display:block;font-weight:400;color:var(--mut);font-size:12px;margin-top:3px}.opt.on{border-color:var(--sea);background:#e3f3f8}
+.btn{display:block;width:100%;margin:10px 0 0;padding:14px;border:0;border-radius:14px;font:800 18px system-ui;background:var(--gold);color:#2a1800;cursor:pointer}
+.btn.s{background:rgba(255,255,255,.15);color:#fff;font-weight:700;font-size:16px}.panel .btn.s{background:#e9dfc6;color:var(--ink)}.btn:disabled{opacity:.35}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+input[type=text]{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#fffaf0;color:var(--ink);font:inherit}
+.small{font-size:13px;color:#cfe9f3}.panel .small{color:var(--mut)}.hint{font-size:14px;color:var(--mut);margin:8px 0 0}.err{color:#ffc4b8;font-weight:700;margin:8px 0 0}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:6px}.top .t{flex:1;font:900 22px "Papyrus",Georgia,serif}
+.ib{border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:12px;padding:8px 11px;font-size:17px;cursor:pointer}
+.isl{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:6px 0}
+.tl{aspect-ratio:1;border-radius:8px;position:relative;background:linear-gradient(160deg,#e8d6a6,#c8ae74);color:#3a2a10;padding:3px;font:700 clamp(7px,2.1vw,11px)/1.1 system-ui;overflow:hidden;box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.tl.fl{background:linear-gradient(160deg,#8fd0e8,#3d93b8);color:#06293a}
+.tl.sunk,.tl.sea{background:transparent;box-shadow:none}
+.tl.sunk::after{content:"🌊";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(14px,5vw,26px);opacity:.35}
+.tl .tr{position:absolute;right:2px;bottom:2px;font-size:clamp(11px,3.4vw,18px)}
+.tl .gate{position:absolute;left:2px;bottom:2px;font-size:clamp(9px,2.6vw,14px)}
+.tl .pw{position:absolute;top:34%;left:0;right:0;display:flex;justify-content:center;flex-wrap:wrap;gap:1px}
+.pwn{width:clamp(12px,3.8vw,20px);height:clamp(12px,3.8vw,20px);border-radius:50%;border:2px solid #fff;display:inline-flex;align-items:center;justify-content:center;font-size:clamp(7px,2.2vw,11px);box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.tl.can{outline:3px solid var(--gold);outline-offset:-3px;cursor:pointer}.tl.sh{outline:3px solid #7dff9a;outline-offset:-3px;cursor:pointer}
+.meter{display:flex;gap:2px;align-items:flex-end;justify-content:center;margin:4px 0}
+.meter i{width:18px;border-radius:3px 3px 0 0;background:rgba(255,255,255,.2);font-style:normal;font-size:9px;text-align:center;color:#fff}
+.meter i.on{background:linear-gradient(#5fc6e8,#1d8fb5)}.meter i.skull{background:#5a1a12}
+.trs{display:flex;gap:8px;justify-content:center;margin:4px 0}.trs span{font-size:24px;opacity:.25}.trs span.got{opacity:1;filter:drop-shadow(0 0 6px #fff)}
+.cards{display:flex;flex-wrap:wrap;gap:4px}
+.card{border-radius:8px;padding:4px 7px;font:800 13px system-ui;color:#fff;cursor:pointer;border:2px solid rgba(0,0,0,.2)}
+.card.c0{background:var(--t0)}.card.c1{background:#5aa9c9}.card.c2{background:var(--t2)}.card.c3{background:var(--t3)}.card.heli{background:#6b4fa0}.card.sand{background:#a07a3a}.card.sel{outline:3px solid var(--gold)}
+.pl{background:rgba(255,255,255,.1);border-radius:12px;padding:8px;margin:5px 0;border:2px solid transparent}.pl.turn{border-color:var(--gold)}
+.pl .nm{display:flex;align-items:center;gap:6px;font-weight:800;margin-bottom:4px}.pl .nm small{font-weight:400;color:#cfe9f3;margin-left:auto}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.acts button{border:0;border-radius:12px;padding:10px 4px;font:800 13px system-ui;background:#fff;color:var(--ink);cursor:pointer}.acts button.on{background:var(--gold)}.acts button:disabled{opacity:.35}
+.banner{border-radius:14px;padding:10px;text-align:center;font-weight:800;margin:8px 0;background:rgba(0,0,0,.25);border:2px solid rgba(255,255,255,.2)}
+.banner small{display:block;font-weight:400;color:#cfe9f3}.banner.red{border-color:var(--red);background:rgba(209,69,47,.3)}.banner.gold{border-color:var(--gold)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#000;color:#fff;padding:10px 16px;border-radius:12px;z-index:60;font-size:15px;max-width:90vw;text-align:center}
+.tog{display:flex;align-items:center;gap:10px;padding:8px 0}.tog span{flex:1}
+.sw{width:46px;height:28px;border-radius:999px;background:#cbb98d;position:relative;border:0;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}.sw.on{background:var(--ok)}.sw.on::after{left:21px}
+.log{font-size:13px;color:#cfe9f3}
+footer{text-align:center;margin:24px 0 0}footer a{color:#cfe9f3}
+#app.wide{max-width:1200px}.tvg{display:grid;grid-template-columns:1.3fr 1fr;gap:14px;align-items:start}.tvg .tl{font-size:13px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js"><\/script>')</script>
+<script>
+{
+"use strict";
+/* ============ CONTENT (our own names; same structure as the real game) ============ */
+const TRE=[["Earth Gem","🪨"],["Wind Idol","🌀"],["Fire Crystal","🔥"],["Ocean Cup","🏆"]];
+const ROLES={pilot:["Pilot","🛩️","#2f9e5b","Once per turn, fly to ANY tile for 1 action."],engineer:["Engineer","🔧","#d1452f","Shore up 2 tiles for 1 action."],explorer:["Explorer","🧭","#7f8c8d","Move and shore up diagonally too."],
+ diver:["Diver","🤿","#222","Swim through any number of flooded or sunken spaces for 1 action."],messenger:["Messenger","✉️","#ddd","Give treasure cards to anyone, anywhere."],navigator:["Navigator","🧭","#f2c230","Spend 1 action to move another player up to 2 tiles."]};
+ROLES.navigator[1]="🗺️";
+const TILES=[["Heli Pad",-1,"pilot"],["Copper Pier",-1,"engineer"],["Iron Pier",-1,"diver"],["Silver Pier",-1,"messenger"],["Bronze Pier",-1,"explorer"],["Golden Pier",-1,"navigator"],
+ ["Cave of Echoes",0],["Root Hollow",0],["Whispering Cliffs",1],["Gale Lookout",1],["Ember Cavern",2],["Smoke Grotto",2],["Coral Shrine",3],["Tide Temple",3],
+ ["Misty Marsh",-1],["Twilight Grove",-1],["Lost Lagoon",-1],["Crimson Woods",-1],["Watchtower",-1],["Dune Gardens",-1],["Phantom Rock",-1],["Old Observatory",-1],["Cliff Bridge",-1],["Breakers Point",-1]];
+const CELLS=[];[[2,3],[1,2,3,4],[0,1,2,3,4,5],[0,1,2,3,4,5],[1,2,3,4],[2,3]].forEach((cs,r)=>cs.forEach(c=>CELLS.push([r,c])));
+const DRAWS=[2,2,3,3,3,4,4,5,5];/* water levels 0..8, level 9 = death */
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+/* ============ RULES ============ */
+function newGame(players,opt){const roles=shuffle(Object.keys(ROLES)).slice(0,players.length);const order=shuffle(TILES.map((_,i)=>i));
+ const g={v:1,players:players.map((p,i)=>({name:p.name,uid:p.uid||null,role:roles[i]})),board:{},state:{},pos:[],hands:players.map(()=>[]),tdeck:[],tdisc:[],fdeck:[],fdisc:[],level:opt.level||1,captured:[false,false,false,false],
+  cur:0,acts:3,flew:false,phase:"act",pending:[],turn:0,t0:Date.now(),log:[],over:null};
+ CELLS.forEach(([r,c],k)=>{g.board[r+","+c]=order[k];g.state[order[k]]=0});
+ g.players.forEach((p,i)=>{const t=TILES.findIndex(x=>x[2]===p.role);g.pos[i]=t});
+ for(let k=0;k<4;k++)for(let i=0;i<5;i++)g.tdeck.push("t"+k);for(let i=0;i<3;i++)g.tdeck.push("heli");for(let i=0;i<2;i++)g.tdeck.push("sand");shuffle(g.tdeck);
+ g.fdeck=shuffle(TILES.map((_,i)=>i));for(let i=0;i<6;i++)floodOne(g,true);
+ g.players.forEach((_,i)=>{let n=0;while(n<2){const c=g.tdeck.pop();g.hands[i].push(c);n++}});for(let i=0;i<3;i++)g.tdeck.push("wr");shuffle(g.tdeck);
+ lg(g,`🏝️ The island is sinking! ${g.players[0].name} goes first.`);return g}
+function lg(g,t){g.log.push(t);if(g.log.length>60)g.log.shift()}
+const tName=i=>TILES[i][0];
+const cellOf=(g,t)=>{for(const k in g.board)if(g.board[k]===t)return k.split(",").map(Number);return null};
+const tileAt=(g,r,c)=>{const t=g.board[r+","+c];return t==null?null:t};
+const alive=(g,t)=>g.state[t]!==2;
+function nbr(g,t,diag){const[r,c]=cellOf(g,t),ds=[[1,0],[-1,0],[0,1],[0,-1]].concat(diag?[[1,1],[1,-1],[-1,1],[-1,-1]]:[]);return ds.map(([a,b])=>tileAt(g,r+a,c+b)).filter(x=>x!=null)}
+function moves(g,p){const role=g.players[p].role,at=g.pos[p];let set=new Set(nbr(g,at,role==="explorer").filter(t=>alive(g,t)));
+ if(role==="diver"){/* swim through flooded or sunken tiles */const seen=new Set([at]),st=[at];while(st.length){const x=st.pop();nbr(g,x,false).forEach(y=>{if(seen.has(y))return;seen.add(y);if(alive(g,y))set.add(y);if(g.state[y]!==0)st.push(y)})}}
+ set.delete(at);return[...set]}
+function flyTargets(g,p){return TILES.map((_,i)=>i).filter(t=>alive(g,t)&&t!==g.pos[p])}
+function shoreTargets(g,p){const role=g.players[p].role,at=g.pos[p];return[at].concat(nbr(g,at,role==="explorer")).filter(t=>g.state[t]===1)}
+function floodOne(g,setup){if(!g.fdeck.length){g.fdeck=shuffle(g.fdisc);g.fdisc=[]}const t=g.fdeck.pop();if(t==null)return;
+ if(g.state[t]===0){g.state[t]=1;g.fdisc.push(t);if(!setup)lg(g,`💧 ${tName(t)} floods.`)}else{g.state[t]=2;lg(g,`🌊 ${tName(t)} sinks!`);sunk(g,t)}}
+function sunk(g,t){const tr=TILES[t][1];if(t===0){lose(g,"The Heli Pad sank.");return}
+ if(tr>=0&&!g.captured[tr]){const both=TILES.map((x,i)=>i).filter(i=>TILES[i][1]===tr).every(i=>g.state[i]===2);if(both){lose(g,`Both ${TRE[tr][0]} temples sank before it was captured.`);return}}
+ g.players.forEach((_,i)=>{if(g.pos[i]===t)g.pending.push({k:"swim",p:i})})}
+function swimTargets(g,p){const role=g.players[p].role;if(role==="pilot")return flyTargets(g,p);if(role==="diver"){/* nearest tile */const at=g.pos[p];const[r0,c0]=cellOf(g,at);let best=99,out=[];TILES.forEach((_,i)=>{if(!alive(g,i))return;const[r,c]=cellOf(g,i);const d=Math.abs(r-r0)+Math.abs(c-c0);if(d<best){best=d;out=[i]}else if(d===best)out.push(i)});return out}
+ return nbr(g,g.pos[p],role==="explorer").filter(t=>alive(g,t))}
+function lose(g,why){if(g.over)return;g.over={win:false,why};g.phase="over";g.turn++;lg(g,"💀 "+why)}
+function needAct(g,p){if(g.over)return"The game is over";if(g.phase!=="act"||g.cur!==p)return"Not your turn";if(g.acts<=0)return"No actions left: end your turn";return""}
+function doMove(g,p,t){let e=needAct(g,p);if(e)return e;if(!moves(g,p).includes(t))return"Can't move there";g.pos[p]=t;use(g);lg(g,`${g.players[p].name} moved to ${tName(t)}.`);return""}
+function doFly(g,p,t){let e=needAct(g,p);if(e)return e;if(g.players[p].role!=="pilot"||g.flew)return"Only the Pilot, once per turn";if(!flyTargets(g,p).includes(t))return"Can't fly there";g.pos[p]=t;g.flew=true;use(g);lg(g,`🛩️ ${g.players[p].name} flew to ${tName(t)}.`);return""}
+function doShore(g,p,ts){let e=needAct(g,p);if(e)return e;const ok=shoreTargets(g,p);ts=[...new Set(ts)];if(!ts.length||ts.length>(g.players[p].role==="engineer"?2:1)||ts.some(t=>!ok.includes(t)))return"Can't shore up there";ts.forEach(t=>g.state[t]=0);use(g);lg(g,`🧱 ${g.players[p].name} shored up ${ts.map(tName).join(" and ")}.`);return""}
+function doGive(g,p,q,ci){let e=needAct(g,p);if(e)return e;const c=g.hands[p][ci];if(!c||c[0]!=="t")return"Only treasure cards can be given";if(q===p)return"Pick someone else";if(g.players[p].role!=="messenger"&&g.pos[q]!==g.pos[p])return"You must be on the same tile";
+ g.hands[p].splice(ci,1);g.hands[q].push(c);use(g);lg(g,`🤝 ${g.players[p].name} gave a ${TRE[+c[1]][0]} card to ${g.players[q].name}.`);if(g.hands[q].length>5)g.pending.unshift({k:"discard",p:q});return""}
+function doCapture(g,p){let e=needAct(g,p);if(e)return e;const tr=TILES[g.pos[p]][1];if(tr<0)return"You're not on a treasure temple";if(g.captured[tr])return"Already captured";const n=g.hands[p].filter(c=>c==="t"+tr).length;if(n<4)return"You need 4 "+TRE[tr][0]+" cards";
+ let k=0;g.hands[p]=g.hands[p].filter(c=>{if(c==="t"+tr&&k<4){k++;g.tdisc.push(c);return false}return true});g.captured[tr]=true;use(g);lg(g,`${TRE[tr][1]} ${g.players[p].name} captured the ${TRE[tr][0]}!`);return""}
+function doNav(g,p,q,t){let e=needAct(g,p);if(e)return e;if(g.players[p].role!=="navigator")return"Only the Navigator";if(q===p)return"Pick another player";const at=g.pos[q];
+ const one=nbr(g,at,false).filter(x=>alive(g,x)),two=new Set(one);one.forEach(x=>nbr(g,x,false).filter(y=>alive(g,y)).forEach(y=>two.add(y)));two.delete(at);if(!two.has(t))return"Up to 2 tiles away";g.pos[q]=t;use(g);lg(g,`🗺️ ${g.players[p].name} guided ${g.players[q].name} to ${tName(t)}.`);return""}
+function use(g){g.acts--;g.turn++}
+/* special cards: any time, by their holder */
+function doSand(g,p,ci,t){const c=g.hands[p][ci];if(c!=="sand")return"Not a sandbag";if(g.state[t]!==1)return"Pick a flooded tile";g.hands[p].splice(ci,1);g.tdisc.push(c);g.state[t]=0;g.turn++;lg(g,`🎒 ${g.players[p].name} sandbagged ${tName(t)}.`);afterSpecial(g,p);return""}
+function doHeli(g,p,ci,from,to,who){const c=g.hands[p][ci];if(c!=="heli")return"Not a helicopter card";
+ /* win check: everyone on the pad with all 4 treasures */
+ if(g.captured.every(Boolean)&&g.players.every((_,i)=>g.pos[i]===0)){g.hands[p].splice(ci,1);g.over={win:true};g.phase="over";g.turn++;lg(g,"🚁 Everyone flew off the island with all four treasures. You WIN!");return""}
+ if(!alive(g,to))return"That tile sank";const ws=(who||[]).filter(i=>g.pos[i]===from);if(!ws.length)return"Pick players on that tile";g.hands[p].splice(ci,1);g.tdisc.push(c);ws.forEach(i=>g.pos[i]=to);g.turn++;lg(g,`🚁 ${g.players[p].name} flew ${ws.map(i=>g.players[i].name).join(" & ")} to ${tName(to)}.`);afterSpecial(g,p);return""}
+function doDiscard(g,p,ci){const pd=g.pending[0];if(!pd||pd.k!=="discard"||pd.p!==p)return"No need to discard";g.tdisc.push(g.hands[p].splice(ci,1)[0]);g.turn++;if(g.hands[p].length<=5){g.pending.shift();cont(g)}return""}
+function afterSpecial(g,p){const pd=g.pending[0];if(pd&&pd.k==="discard"&&pd.p===p&&g.hands[p].length<=5){g.pending.shift();cont(g)}}
+function doSwim(g,p,t){const pd=g.pending[0];if(!pd||pd.k!=="swim"||pd.p!==p)return"Not your swim";if(!swimTargets(g,p).includes(t))return"Can't swim there";g.pos[p]=t;g.pending.shift();g.turn++;lg(g,`🏊 ${g.players[p].name} swam to ${tName(t)}.`);cont(g);return""}
+/* end of turn: draw 2 treasure cards, then flood */
+function doEnd(g,p){if(g.over||g.phase!=="act"||g.cur!==p)return"Not your turn";if(g.pending.length)return"Finish what's pending first";g.phase="draw";g.step=0;g.turn++;cont(g);return""}
+function cont(g){if(g.over)return;
+ while(true){if(g.pending.length){const pd=g.pending[0];if(pd.k==="swim"&&!swimTargets(g,pd.p).length){lose(g,`${g.players[pd.p].name} couldn't swim to safety.`);return}return}
+  if(g.phase==="draw"){if(g.step<2){g.step++;if(!g.tdeck.length){g.tdeck=shuffle(g.tdisc);g.tdisc=[]}const c=g.tdeck.pop();
+    if(c==="wr"){g.level++;g.tdisc.push(c);g.fdeck=g.fdeck.concat(shuffle(g.fdisc));g.fdisc=[];lg(g,`🌊 Waters Rise! Water level ${g.level+1}.`);if(g.level>=9){lose(g,"The water reached the skull.");return}}
+    else{g.hands[g.cur].push(c);if(g.hands[g.cur].length>5)g.pending.push({k:"discard",p:g.cur})}continue}
+   g.phase="flood";g.step=0;continue}
+  if(g.phase==="flood"){if(g.step<DRAWS[g.level]){g.step++;floodOne(g,false);if(g.over)return;continue}
+   g.cur=(g.cur+1)%g.players.length;g.acts=3;g.flew=false;g.phase="act";g.turn++;return}
+  return}}
+
+/* ============ APP ============ */
+const QS=new URLSearchParams(location.search);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({mode:"phones",names:["",""],level:1,sound:true},ls.get("fi-set",{}));const saveSet=()=>ls.set("fi-set",S);
+let G=null,screen="menu",ON=false,SEAT=-1,DUO=false,tvMode=false,err="",screen0="menu",M={k:"move",sel:[],q:null,ci:null,from:null};
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s);
+let toastT=0;function toast(m){clearTimeout(toastT);let t=$(".toast");if(!t){t=document.createElement("div");t.className="toast";document.body.appendChild(t)}t.textContent=m;toastT=setTimeout(()=>t.remove(),2800)}
+let AC=null;function tone(f,d,ty,v,w){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const t=AC.currentTime+(w||0),o=AC.createOscillator(),g=AC.createGain();o.type=ty||"sine";o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.1,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+const SFX={tap(){tone(800,.03,"triangle",.04)},step(){tone(500,.06,"triangle",.06)},water(){for(let i=0;i<5;i++)tone(200+i*40,.12,"sine",.05,i*.05)},sink(){tone(120,.5,"sawtooth",.07)},treasure(){[523,659,784,1046,1318].forEach((f,i)=>tone(f,.22,"triangle",.08,i*.08))}};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const nm=i=>esc(G.players[i].name);
+const pawn=i=>{const R=ROLES[G.players[i].role];return`<span class="pwn" style="background:${R[2]}" title="${esc(G.players[i].name)}">${R[1]}</span>`};
+const cardH=(c,i,attr)=>c[0]==="t"?`<span class="card c${c[1]} ${M.ci===i?"sel":""}" ${attr||""}>${TRE[+c[1]][1]} ${TRE[+c[1]][0]}</span>`:c==="heli"?`<span class="card heli ${M.ci===i?"sel":""}" ${attr||""}>🚁 Helicopter</span>`:`<span class="card sand ${M.ci===i?"sel":""}" ${attr||""}>🎒 Sandbags</span>`;
+/* which tiles light up for the viewer, and what tapping does */
+function targets(me){if(me<0||G.over)return{};const pd=G.pending[0];
+ if(pd&&pd.k==="swim"&&pd.p===me)return{set:swimTargets(G,me),act:"swim"};
+ if(M.k==="sand"&&M.ci!=null)return{set:TILES.map((_,i)=>i).filter(t=>G.state[t]===1),act:"sand"};
+ if(M.k==="heli"&&M.ci!=null)return M.from==null?{set:[...new Set(G.pos)],act:"heliFrom"}:{set:TILES.map((_,i)=>i).filter(t=>alive(G,t)&&t!==M.from),act:"heliTo"};
+ if(G.phase!=="act"||G.cur!==me||G.pending.length)return{};
+ if(M.k==="move")return{set:moves(G,me),act:"move"};if(M.k==="fly")return{set:flyTargets(G,me),act:"fly"};if(M.k==="shore")return{set:shoreTargets(G,me),act:"shore",sh:true};
+ if(M.k==="nav"&&M.q!=null){const at=G.pos[M.q],one=nbr(G,at,false).filter(x=>alive(G,x)),two=new Set(one);one.forEach(x=>nbr(G,x,false).filter(y=>alive(G,y)).forEach(y=>two.add(y)));two.delete(at);return{set:[...two],act:"nav"}}return{}}
+function islandH(me){const tg=targets(me),set=new Set(tg.set||[]);let h=`<div class="isl">`;
+ for(let r=0;r<6;r++)for(let c=0;c<6;c++){const t=tileAt(G,r,c);if(t==null){h+=`<div class="tl sea"></div>`;continue}const st=G.state[t],T=TILES[t];
+  const here=G.players.map((_,i)=>i).filter(i=>G.pos[i]===t);const on=set.has(t);
+  h+=`<div class="tl ${st===1?"fl":st===2?"sunk":""} ${on?(tg.sh||tg.act==="sand"?"sh":"can"):""} ${M.k==="shore"&&M.sel.includes(t)?"sh":""}" ${on?`data-act="tile" data-v="${t}"`:""}>${st===2?"":esc(T[0])}${st!==2&&T[1]>=0?`<span class="tr">${G.captured[T[1]]?"":TRE[T[1]][1]}</span>`:""}${st!==2&&T[2]?`<span class="gate">${t===0?"🚁":"⚓"}</span>`:""}<span class="pw">${here.map(pawn).join("")}</span></div>`}
+ return h+"</div>"}
+function meterH(){return`<div class="meter">${DRAWS.map((d,i)=>`<i class="${i<=G.level?"on":""}" style="height:${14+i*3}px">${d}</i>`).join("")}<i class="skull" style="height:44px">💀</i></div><p class="small" style="text-align:center;margin:0">Water level ${G.level+1}: ${DRAWS[G.level]} flood cards per turn</p>`}
+function trsH(){return`<div class="trs">${TRE.map((t,i)=>`<span class="${G.captured[i]?"got":""}" title="${t[0]}">${t[1]}</span>`).join("")}</div>`}
+function playersH(me){return G.players.map((p,i)=>{const R=ROLES[p.role];const mine=i===me;return`<div class="pl ${G.cur===i&&!G.over?"turn":""}"><div class="nm">${pawn(i)} ${nm(i)}${mine?" (you)":""} · ${R[0]}<small>📍 ${esc(tName(G.pos[i]))}</small></div>
+ <div class="small" style="margin-bottom:4px">${R[3]}</div><div class="cards">${G.hands[i].map((c,ci)=>cardH(c,mine?ci:-9,mine?`data-act="card" data-v="${ci}"`:"")).join("")||`<span class="small">no cards</span>`}</div></div>`}).join("")}
+function actsH(me){const pd=G.pending[0];
+ if(pd&&pd.k==="discard"&&pd.p===me)return`<div class="banner red">✋ Too many cards (${G.hands[me].length}/5)<small>Tap a card below to discard it (or use a 🚁 / 🎒 first)</small></div><div class="cards" style="justify-content:center">${G.hands[me].map((c,ci)=>cardH(c,-9,`data-act="discard" data-v="${ci}"`)).join("")}</div>`;
+ if(pd&&pd.k==="swim"&&pd.p===me)return`<div class="banner red">🏊 Your tile sank! Swim to a glowing tile.</div>`;
+ if(pd)return`<div class="banner">Waiting for ${nm(pd.p)} to ${pd.k==="swim"?"swim to safety":"discard"}…</div>`;
+ if(G.phase!=="act"||G.cur!==me)return`<div class="banner">${nm(G.cur)}'s turn (${G.acts} actions left)</div>`;
+ const R=G.players[me].role,tr=TILES[G.pos[me]][1],canCap=tr>=0&&!G.captured[tr]&&G.hands[me].filter(c=>c==="t"+tr).length>=4;
+ return`<div class="banner gold">Your turn: ${G.acts} action${G.acts===1?"":"s"} left</div><div class="acts">
+  <button class="${M.k==="move"?"on":""}" data-act="mode2" data-v="move">🚶 Move</button>
+  <button class="${M.k==="shore"?"on":""}" data-act="mode2" data-v="shore">🧱 Shore up${R==="engineer"?" ×2":""}</button>
+  <button class="${M.k==="give"?"on":""}" data-act="mode2" data-v="give">🤝 Give card</button>
+  ${R==="pilot"?`<button class="${M.k==="fly"?"on":""}" data-act="mode2" data-v="fly" ${G.flew?"disabled":""}>🛩️ Fly</button>`:""}
+  ${R==="navigator"?`<button class="${M.k==="nav"?"on":""}" data-act="mode2" data-v="nav">🗺️ Guide</button>`:""}
+  <button data-act="capture" ${canCap?"":"disabled"}>${tr>=0?TRE[tr][1]:"🏺"} Capture</button>
+  <button data-act="end">⏭️ End turn</button></div>
+  ${M.k==="shore"&&R==="engineer"?`<p class="small">Tap 1 or 2 flooded tiles, then <button class="ib" style="padding:4px 10px" data-act="shoreok">Shore ${M.sel.length}</button></p>`:""}
+  ${M.k==="give"?`<p class="small">Tap one of your treasure cards, then a player: ${G.players.map((p,i)=>i===me?"":`<button class="ib" style="padding:4px 10px" data-act="giveto" data-v="${i}">${pawn(i)} ${nm(i)}</button>`).join(" ")}</p>`:""}
+  ${M.k==="nav"?`<p class="small">Pick a player, then a tile up to 2 away: ${G.players.map((p,i)=>i===me?"":`<button class="ib" style="padding:4px 10px;${M.q===i?"outline:2px solid #fff":""}" data-act="navq" data-v="${i}">${pawn(i)} ${nm(i)}</button>`).join(" ")}</p>`:""}`}
+function specialH(me){if(me<0||M.ci==null)return"";const c=G.hands[me][M.ci];if(c==="heli"){const winNow=G.captured.every(Boolean)&&G.players.every((_,i)=>G.pos[i]===0);
+  if(winNow)return`<button class="btn" data-act="heliwin">🚁 Fly everyone off the island!</button>`;
+  return`<div class="banner">🚁 Helicopter: ${M.from==null?"tap the tile the players fly FROM":"tap where to land"}${M.from!=null?`<small>${G.players.map((p,i)=>G.pos[i]===M.from?`<label><input type="checkbox" data-who="${i}" checked> ${nm(i)}</label>`:"").join(" ")}</small>`:""}</div><button class="btn s" data-act="cancelc">Cancel</button>`}
+ if(c==="sand")return`<div class="banner">🎒 Sandbags: tap any flooded tile</div><button class="btn s" data-act="cancelc">Cancel</button>`;return""}
+function overH(){const o=G.over;return`<div class="banner ${o.win?"gold":"red"}">${o.win?"🎉 You escaped with all four treasures!":"💀 The island claimed you…"}<small>${o.win?"Great teamwork!":esc(o.why)}</small></div>${(ON&&SEAT!==0)||tvMode?"":`<button class="btn" data-act="again">🔁 Try again</button>`}${tvMode?"":`<button class="btn s" data-act="home">🏠 Menu</button>`}`}
+function head(){return`<div class="top"><button class="ib" data-act="quit">✕</button><span class="t">Forbidden Island</span><button class="ib" data-act="rules">📜</button><button class="ib" data-act="sound">${S.sound?"🔊":"🔇"}</button></div>`}
+function view(me){if(me<0)return head()+(G.over?overH():"")+`<div class="tvg"><div>${islandH(-1)}</div><div>${trsH()}${meterH()}${playersH(-1)}<div class="banner">${G.over?"":nm(G.cur)+"'s turn · "+G.acts+" actions left"}</div><div class="log">${G.log.slice(-6).reverse().map(esc).join("<br>")}</div></div></div>`;
+ return head()+(G.over?overH():"")+trsH()+islandH(me)+meterH()+(G.over?"":specialH(me)+actsH(me))+playersH(me)+`<div class="panel log" style="background:rgba(0,0,0,.2);color:#cfe9f3">${G.log.slice(-6).reverse().map(esc).join("<br>")}</div>`}
+/* one phone: whoever needs to act controls (co-op: nothing is secret) */
+function localMe(){const pd=G.pending[0];return pd?pd.p:G.cur}
+function gameV(){if(!G)return menuV();if(ON||tvMode)return view(ON?SEAT:-1);return view(localMe())}
+function menuV(){return`${/github\.io$/.test(location.hostname)?`<a href="../" style="display:inline-flex;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.2);color:#fff;font:800 14px system-ui;text-decoration:none">🏠 Game Night</a>`:""}
+ <div class="logo">Forbidden Island</div><p class="tag">Co-op · 2–4 players · grab the four treasures before the island sinks</p>
+ <div data-gnlink></div>
+ <div class="panel"><h3>How are you playing?</h3><div class="seg" style="--n:${DUO?3:2}">
+  ${DUO?`<button class="opt ${S.mode==="phones"?"on":""}" data-act="mode" data-v="phones">📱 Everyone's phone<small>Control your own adventurer</small></button>`:""}
+  <button class="opt ${S.mode==="pass"?"on":""}" data-act="mode" data-v="pass">🤝 One phone<small>Pass it, or play all roles solo</small></button>
+  ${DUO?`<button class="opt ${S.mode==="tv"?"on":""}" data-act="mode" data-v="tv">📺 TV + phones<small>The island on the TV</small></button>`:""}</div>
+  <p class="hint">${S.mode==="phones"?"The host creates the game; others tap Join (same Wi-Fi), scan the QR, or use the link.":S.mode==="tv"?"Create the game on a phone, then on the TV open Forbidden Island → TV + phones, type the code and tap “Use this screen as the table.”":"Pass the phone around, or control every adventurer yourself (true solo)."}</p></div>
+ ${S.mode==="pass"||!DUO?`<div class="panel"><h3>👥 Adventurers (2–4)</h3>${S.names.map((x,i)=>`<div class="row" style="margin:6px 0"><input type="text" data-name="${i}" maxlength="14" value="${esc(x)}" placeholder="Adventurer ${i+1}">${S.names.length>2?`<button class="ib" style="flex:none;background:#e9dfc6;color:#333" data-act="delname" data-v="${i}">✕</button>`:""}</div>`).join("")}${S.names.length<4?`<button class="btn s" data-act="addname">➕ Add adventurer</button>`:""}</div>`:""}
+ <div class="panel"><h3>🌊 Difficulty</h3><div class="seg" style="--n:4">${[["Novice",0],["Normal",1],["Elite",2],["Legendary",3]].map(([n,l])=>`<button class="opt ${S.level===l?"on":""}" data-act="lvl" data-v="${l}">${n}</button>`).join("")}</div>
+  <div class="tog"><span>🔊 Sound</span><button class="sw ${S.sound?"on":""}" data-act="sound"></button></div></div>
+ ${err?`<p class="err">${esc(err)}</p>`:""}
+ <button class="btn" data-act="start">${S.mode==="pass"||!DUO?"🏝️ Explore the island":S.mode==="tv"?"📺 Open the game panel":"📱 Play on everyone's phone"}</button>
+ <button class="btn s" data-act="rules">📜 How to play</button><footer><a href="../">‹ Back to Game Night</a></footer>`}
+function rulesV(){return`<div class="top"><button class="ib" data-act="back">‹</button><span class="t">How to play</span></div><div class="panel">
+ <p><b>Goal.</b> Capture all four treasures (${TRE.map(t=>t[1]).join(" ")}), get everyone to the 🚁 Heli Pad, and play a Helicopter card to escape.</p>
+ <p><b>Your turn: up to 3 actions</b> (move, shore up, give a card, capture), then draw 2 treasure cards, then flood tiles.</p>
+ <p><b>Move</b> one tile up/down/left/right. <b>Shore up</b> flips a flooded tile (blue) back to dry, on or next to you. <b>Give</b> a treasure card to someone on your tile. <b>Capture</b>: stand on a matching temple and turn in 4 matching cards.</p>
+ <p><b>Flooding.</b> Each flood card floods a tile; if it's already flooded, it sinks for good. Anyone on a sinking tile must swim to a neighbor.</p>
+ <p><b>Waters Rise!</b> cards raise the water level (more floods each turn) and put the flooded tiles back on top of the flood deck. Ouch.</p>
+ <p><b>Specials</b> (any time): 🚁 Helicopter moves players on one tile to any tile; 🎒 Sandbags shore up any tile. Hand limit: 5.</p>
+ <p><b>You lose</b> if both temples of an uncaptured treasure sink, the Heli Pad sinks, someone can't swim to safety, or the water reaches 💀.</p>
+ <p class="small">Tile, role and treasure names are our own; the rules match the real game.</p></div>`}
+function render(){const a=$("#app");a.className=tvMode&&screen==="game"?"wide":"";a.innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();if(window.GNLink)GNLink.redraw()}
+
+/* ============ ACTIONS ============ */
+function save(){if(!ON)ls.set("fi-game",G)}
+let pushT=0;function push(redo){clearTimeout(pushT);const g=G,bv=GNDuo.version;pushT=setTimeout(()=>{if(ON&&g)GNDuo.push(g,redo||null,bv)},0)}
+let lastLog=0;function fx(){if(!G)return;const n=G.log.length,news=G.log.slice(lastLog?Math.max(0,n-(n-lastLog)):n);if(n===lastLog)return;const txt=G.log.slice(-Math.min(6,Math.max(1,n-lastLog))).join(" ");lastLog=n;
+ if(/captured|WIN/.test(txt))SFX.treasure();else if(/sinks|💀/.test(txt)){SFX.sink();buzz([150,60,150])}else if(/floods|Rise/.test(txt))SFX.water();else SFX.step()}
+function act(fn){const e=fn(G);if(e){toast(e);return false}M={k:"move",sel:[],q:null,ci:null,from:null};if(ON)push(st=>fn(st)?null:st);else save();fx();render();return true}
+const me=()=>ON?SEAT:localMe();
+const ACT={
+ mode(b){S.mode=b.dataset.v;saveSet();render()},sound(){S.sound=!S.sound;saveSet();render()},lvl(b){S.level=+b.dataset.v;saveSet();render()},
+ addname(){S.names.push("");saveSet();render()},delname(b){S.names.splice(+b.dataset.v,1);saveSet();render()},
+ rules(){screen0=screen;screen="rules";render()},back(){screen=screen0||"menu";render()},
+ start(){err="";if(DUO&&S.mode!=="pass"){GNDuo.open();return}const ps=S.names.map(x=>x.trim()).filter(Boolean).map(name=>({name}));
+  if(ps.length<2||ps.length>4){err="Forbidden Island is for 2–4 adventurers (solo: type 2+ names and play them all).";render();return}if(new Set(ps.map(p=>p.name.toLowerCase())).size!==ps.length){err="Two players have the same name.";render();return}
+  G=newGame(ps,{level:S.level});lastLog=G.log.length;screen="game";save();render()},
+ mode2(b){M={k:b.dataset.v,sel:[],q:null,ci:null,from:null};render()},
+ tile(b){const t=+b.dataset.v,p=me(),tg=targets(p);
+  if(tg.act==="move")act(g=>doMove(g,p,t));else if(tg.act==="fly")act(g=>doFly(g,p,t));else if(tg.act==="swim")act(g=>doSwim(g,p,t));
+  else if(tg.act==="shore"){if(G.players[p].role==="engineer"){M.sel=M.sel.includes(t)?M.sel.filter(x=>x!==t):M.sel.concat(t).slice(-2);render()}else act(g=>doShore(g,p,[t]))}
+  else if(tg.act==="nav"){const q=M.q;act(g=>doNav(g,p,q,t))}
+  else if(tg.act==="sand"){const ci=M.ci;act(g=>doSand(g,p,ci,t))}
+  else if(tg.act==="heliFrom"){M.from=t;render()}
+  else if(tg.act==="heliTo"){const ci=M.ci,from=M.from,who=[...document.querySelectorAll("[data-who]")].filter(x=>x.checked).map(x=>+x.dataset.who);act(g=>doHeli(g,p,ci,from,t,who.length?who:g.players.map((_,i)=>i).filter(i=>g.pos[i]===from)))}},
+ shoreok(){const p=me(),ts=M.sel.slice();act(g=>doShore(g,p,ts))},
+ card(b){const ci=+b.dataset.v,c=G.hands[me()][ci];if(c==="heli"||c==="sand"){M={k:c,sel:[],q:null,ci,from:null};render();return}M.ci=M.ci===ci?null:ci;if(M.k!=="give")M.k="give";render()},
+ giveto(b){if(M.ci==null){toast("Tap a treasure card first");return}const p=me(),q=+b.dataset.v,ci=M.ci;act(g=>doGive(g,p,q,ci))},
+ navq(b){M.q=+b.dataset.v;render()},
+ capture(){const p=me();act(g=>doCapture(g,p))},
+ end(){const p=me();act(g=>doEnd(g,p))},
+ discard(b){const p=me(),ci=+b.dataset.v;act(g=>doDiscard(g,p,ci))},
+ heliwin(){const p=me(),ci=M.ci;act(g=>doHeli(g,p,ci,0,0,[]))},
+ cancelc(){M={k:"move",sel:[],q:null,ci:null,from:null};render()},
+ again(){if(ON){GNDuo.rematch();return}G=newGame(G.players.map(p=>({name:p.name})),{level:S.level});lastLog=G.log.length;save();render()},
+ home(){if(ON||tvMode){GNDuo.leave();return}G=null;screen="menu";localStorage.removeItem("fi-game");render()},
+ quit(){if(ON||tvMode){if(G&&!G.over&&!confirm("Leave this game? You can rejoin from the same link."))return;GNDuo.leave();return}if(G&&!G.over&&!confirm("End this game?"))return;G=null;screen="menu";localStorage.removeItem("fi-game");render()}
+};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;SFX.tap();const k=b.dataset.act;if(ACT[k])ACT[k](b)});
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset.name!=null){S.names[+t.dataset.name]=t.value;saveSet()}});
+
+/* ============ EVERYONE'S PHONE / TV (website only) ============ */
+function duoApply(st,seat,first){const old=G;G=st;SEAT=seat;ON=seat>=0;tvMode=seat<0;screen="game";if(!old||old.turn!==G.turn)M={k:"move",sel:[],q:null,ci:null,from:null};if(first)lastLog=G.log.length;else{fx();const pd=G.pending[0];if(ON&&((G.cur===SEAT&&G.phase==="act"&&(!old||old.cur!==SEAT))||(pd&&pd.p===SEAT)))buzz(80)}render()}
+function duoLeft(){ON=false;tvMode=false;SEAT=-1;G=null;screen="menu";render()}
+if(window.GNDuo)DUO=GNDuo.setup({game:"forbiddenisland",title:"Forbidden Island",min:2,max:4,tv:true,fresh:ps=>newGame(ps,{level:S.level}),rematch:(st,ps)=>newGame(ps,{level:S.level}),apply:duoApply,left:duoLeft});
+if(!DUO&&S.mode!=="pass")S.mode="pass";
+const sv=ls.get("fi-game",null);if(sv&&!sv.over&&!QS.get("g")){G=sv;lastLog=G.log.length;screen="game"}
+window.__fi={get G(){return G},get SEAT(){return SEAT},newGame,doMove,doShore,doGive,doCapture,doEnd,doSwim,doDiscard,doHeli,doSand,doFly,moves,shoreTargets,swimTargets,flyTargets,TILES};
+render();
+}
+</script>
+</body>
+</html>
