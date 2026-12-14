@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Azul</title>
+<meta name="theme-color" content="#0f3b5c">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+:root{--bg:#0f3b5c;--panel:#f3e7cf;--line:#c9b48a;--ink:#2a1f12;--mut:#7a6a4f;--gold:#e9b44c;--ok:#2f9e5b;--red:#d8432f;
+ --t0:#2b6fd6;--t1:#f2c230;--t2:#d8432f;--t3:#26262e;--t4:#5fc6c9}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:#fff;font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{min-height:100vh;background:radial-gradient(circle at 50% 0%,#1d6596,transparent 60%),repeating-conic-gradient(from 45deg,rgba(255,255,255,.025) 0 25%,transparent 0 50%) 0 0/48px 48px,var(--bg) fixed}
+#app{max-width:680px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 10px 80px}
+.logo{font:900 64px/1 Georgia,serif;text-align:center;margin:14px 0 2px;letter-spacing:8px;color:#fff;text-shadow:0 4px 0 #082233}
+.tag{text-align:center;color:#cfe3f1;margin:4px 0 12px}
+.panel{background:var(--panel);color:var(--ink);border-radius:18px;padding:12px;margin:10px 0;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.panel h3{margin:0 0 8px;font-size:16px}
+.seg{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:8px}
+.opt{border:2px solid var(--line);background:#fffaf0;color:var(--ink);border-radius:14px;padding:10px 6px;font:700 15px system-ui;cursor:pointer;text-align:center}
+.opt small{display:block;font-weight:400;color:var(--mut);font-size:12px;margin-top:3px}.opt.on{border-color:var(--t0);background:#e8f0ff}
+.btn{display:block;width:100%;margin:10px 0 0;padding:14px;border:0;border-radius:16px;font:800 18px system-ui;background:var(--gold);color:#2a1800;cursor:pointer}
+.btn.s{background:rgba(0,0,0,.08);color:var(--ink);font-weight:700;font-size:16px}.btn.w{background:rgba(255,255,255,.14);color:#fff}.btn:disabled{opacity:.35}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+input[type=text]{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#fffaf0;color:var(--ink);font:inherit}
+select{padding:10px;border-radius:10px;border:1px solid var(--line);background:#fffaf0;font:inherit}
+.small{font-size:13px;color:var(--mut)}.hint{font-size:14px;color:var(--mut);margin:8px 0 0}.err{color:#ffb4a8;font-weight:700;margin:8px 0 0}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:6px}.top .t{flex:1;font:900 26px Georgia,serif;letter-spacing:5px}
+.ib{border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:12px;padding:8px 11px;font-size:17px;cursor:pointer}
+.tile{width:var(--s,30px);height:var(--s,30px);border-radius:6px;display:inline-block;position:relative;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),inset 0 2px 0 rgba(255,255,255,.35);flex:none}
+.c0{background:linear-gradient(135deg,#4a8bf0,#1f58b5)}.c1{background:radial-gradient(circle at 30% 30%,#ffe27a,#e8a812)}.c2{background:linear-gradient(135deg,#f06a54,#b52c1c)}.c3{background:repeating-linear-gradient(45deg,#26262e 0 4px,#3a3a46 4px 8px)}.c4{background:linear-gradient(135deg,#9de8e8,#3fb0b4)}
+.c1::after{content:"";position:absolute;inset:25%;border:2px solid rgba(255,255,255,.6);border-radius:50%}
+.c4::after{content:"❋";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:rgba(0,0,0,.3);font-size:calc(var(--s,30px)*.55)}
+.first{background:#fff;color:#000;display:inline-flex;align-items:center;justify-content:center;font:900 15px system-ui;border:2px solid #000}
+.facs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:6px 0}
+.fac{width:96px;height:96px;border-radius:50%;background:radial-gradient(circle,#fff6e0,#e4cfa4);display:grid;grid-template-columns:1fr 1fr;place-items:center;padding:14px;box-shadow:0 5px 0 #b99b62,0 8px 14px rgba(0,0,0,.3)}
+.fac .tile{--s:30px;cursor:pointer}.fac .tile.hl,.center .tile.hl{outline:3px solid #fff;box-shadow:0 0 0 5px var(--ok)}
+.center{min-height:56px;border-radius:16px;background:rgba(0,0,0,.18);border:2px dashed rgba(255,255,255,.25);display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;padding:8px;margin:6px 0}
+.center .tile{cursor:pointer}
+.board{display:grid;grid-template-columns:auto auto;gap:10px;justify-content:center;align-items:start}
+.lines{display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.ln{display:flex;gap:3px;padding:2px;border-radius:8px}.ln.ok{background:rgba(47,158,91,.25);cursor:pointer;outline:2px solid var(--ok)}
+.slot{width:var(--s,30px);height:var(--s,30px);border-radius:6px;background:rgba(0,0,0,.1);border:1px dashed rgba(0,0,0,.25);flex:none}
+.wall{display:grid;grid-template-columns:repeat(5,auto);gap:3px}
+.wall .ghost{opacity:.22}
+.floor{display:flex;gap:3px;margin-top:8px;align-items:flex-end;flex-wrap:wrap;padding:4px;border-radius:8px}
+.floor.ok{outline:2px solid var(--red);background:rgba(216,67,47,.12);cursor:pointer}
+.floor .cell{display:flex;flex-direction:column;align-items:center;font:700 10px system-ui;color:var(--mut)}
+.pb{background:var(--panel);color:var(--ink);border-radius:16px;padding:10px;margin:8px 0;border:3px solid transparent}
+.pb.turn{border-color:var(--gold);box-shadow:0 0 0 3px rgba(233,180,76,.35)}
+.pb .hd{display:flex;align-items:center;gap:8px;font-weight:800;margin-bottom:6px}.pb .hd .sc{margin-left:auto;background:var(--ink);color:#fff;border-radius:999px;padding:3px 10px}
+.mini{--s:14px}.mini .tile,.mini .slot{border-radius:3px}.mini .lines,.mini .wall{gap:2px}.mini .ln{gap:2px}
+.others{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.banner{border-radius:16px;padding:10px;text-align:center;font-weight:800;margin:8px 0;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.25)}
+.banner small{display:block;font-weight:400;color:#cfe3f1}.banner.gold{border-color:var(--gold)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#000;color:#fff;padding:10px 16px;border-radius:12px;z-index:60;font-size:15px;max-width:90vw;text-align:center}
+.tog{display:flex;align-items:center;gap:10px;padding:8px 0}.tog span{flex:1}
+.sw{width:46px;height:28px;border-radius:999px;background:#c9b48a;position:relative;border:0;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}.sw.on{background:var(--ok)}.sw.on::after{left:21px}
+.score td{padding:4px 8px}.score{width:100%;border-collapse:collapse}
+footer{text-align:center;margin:24px 0 0}footer a{color:#cfe3f1}
+#app.wide{max-width:1250px}.tvg{display:grid;grid-template-columns:1fr 1.3fr;gap:14px;align-items:start}.tvg .others{grid-template-columns:1fr 1fr}.tvg .mini{--s:22px}.tvg .fac{width:120px;height:120px}.tvg .fac .tile{--s:38px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js"><\/script>')</script>
+<script>
+{
+"use strict";
+/* ============ RULES (Azul: 100 tiles, factory displays, pattern lines, 5×5 wall) ============ */
+const CN=["Blue","Yellow","Red","Black","Teal"];
+const FLOOR=[-1,-1,-2,-2,-2,-3,-3];
+const wallCol=(r,c)=>((c-r)%5+5)%5;/* color at wall row r col c */
+const colOf=(r,color)=>(color+r)%5;/* column where `color` goes in row r */
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function newBoard(){return{lines:[0,1,2,3,4].map(()=>({c:-1,n:0})),wall:[0,1,2,3,4].map(()=>[0,0,0,0,0]),floor:[],score:0}}
+function newGame(players){const n=players.length,bag=[];for(let c=0;c<5;c++)for(let i=0;i<20;i++)bag.push(c);
+ const g={v:1,players:players.map(p=>({name:p.name,uid:p.uid||null,bot:!!p.bot})),boards:players.map(newBoard),bag:shuffle(bag),lid:[],nf:{2:5,3:7,4:9}[n]||5,facs:[],center:[],firstIn:true,cur:Math.floor(Math.random()*n),phase:"pick",round:0,turn:0,t0:Date.now(),log:[],over:null,last:null};
+ fill(g);return g}
+function draw1(g){if(!g.bag.length){g.bag=shuffle(g.lid);g.lid=[]}return g.bag.pop()}
+function fill(g){g.round++;g.facs=[];for(let f=0;f<g.nf;f++){const t=[];for(let k=0;k<4;k++){const x=draw1(g);if(x!=null)t.push(x)}g.facs.push(t)}g.center=[];g.firstIn=true;g.phase="pick";g.turn++;lg(g,`🌅 Round ${g.round}: ${g.players[g.cur].name} starts.`)}
+function lg(g,t){g.log.push(t);if(g.log.length>40)g.log.shift()}
+/* can color go in line r of board b? */
+function lineOk(b,r,c){const L=b.lines[r];if(L.n>=r+1)return false;if(L.c>=0&&L.c!==c)return false;if(b.wall[r][colOf(r,c)])return false;return true}
+/* src: factory index or -1 for center; r: line index or -1 for floor */
+function doTake(g,p,src,c,r){if(g.phase!=="pick"||g.cur!==p)return"Not your turn";const pile=src<0?g.center:g.facs[src];if(!pile||!pile.includes(c))return"That color isn't there";
+ const b=g.boards[p];if(r>=0&&!lineOk(b,r,c))return"That line can't take "+CN[c];
+ const got=pile.filter(x=>x===c).length,rest=pile.filter(x=>x!==c);
+ if(src<0){g.center=rest;if(g.firstIn){g.firstIn=false;b.floor.push(-1)}}else{g.facs[src]=[];g.center.push(...rest)}
+ let k=got;if(r>=0){const L=b.lines[r];const room=r+1-L.n,put=Math.min(room,k);L.c=c;L.n+=put;k-=put}
+ for(let i=0;i<k;i++){if(b.floor.length<7)b.floor.push(c);else g.lid.push(c)}
+ g.last={p,src,c,got,r};lg(g,`${g.players[p].name} took ${got} ${CN[c]}${src<0?" from the center":""} → ${r>=0?"line "+(r+1):"floor"}${k&&r>=0?" ("+k+" to floor)":""}.`);g.turn++;
+ if(g.facs.every(f=>!f.length)&&!g.center.length){endRound(g);return""}
+ g.cur=(p+1)%g.players.length;return""}
+function scoreTile(w,r,c){let h=1,v=1;for(let x=c-1;x>=0&&w[r][x];x--)h++;for(let x=c+1;x<5&&w[r][x];x++)h++;for(let y=r-1;y>=0&&w[y][c];y--)v++;for(let y=r+1;y<5&&w[y][c];y++)v++;
+ if(h>1&&v>1)return h+v;return Math.max(h,v)}
+function endRound(g){let next=g.cur;const sum=[];
+ g.boards.forEach((b,p)=>{let gain=0;b.lines.forEach((L,r)=>{if(L.n===r+1){const c=colOf(r,L.c);b.wall[r][c]=1;gain+=scoreTile(b.wall,r,c);for(let i=0;i<r;i++)g.lid.push(L.c);b.lines[r]={c:-1,n:0}}});
+  let pen=0;b.floor.forEach((x,i)=>{pen+=FLOOR[i]||-3;if(x===-1)next=p;else g.lid.push(x)});b.floor=[];b.score=Math.max(0,b.score+gain+pen);sum.push(`${g.players[p].name} +${gain}${pen?" "+pen:""}`)});
+ lg(g,"🧱 Wall tiling: "+sum.join(", "));g.cur=next;g.turn++;
+ if(g.boards.some(b=>b.wall.some(row=>row.every(Boolean)))){final(g);return}
+ g.phase="tiled";g.tiledInfo=sum}
+function bonus(b){const w=b.wall;let rows=0,cols=0,colors=0;for(let r=0;r<5;r++)if(w[r].every(Boolean))rows++;for(let c=0;c<5;c++)if(w.every(row=>row[c]))cols++;
+ for(let k=0;k<5;k++){let all=true;for(let r=0;r<5;r++)if(!w[r][colOf(r,k)])all=false;if(all)colors++}return{rows,cols,colors,pts:rows*2+cols*7+colors*10}}
+function final(g){g.boards.forEach(b=>{b.bonus=bonus(b);b.score+=b.bonus.pts});const best=Math.max(...g.boards.map(b=>b.score));let w=g.players.map((_,i)=>i).filter(i=>g.boards[i].score===best);
+ if(w.length>1){const rows=w.map(i=>g.boards[i].bonus.rows),mr=Math.max(...rows);w=w.filter((_,k)=>rows[k]===mr)}g.over={w};g.phase="over";g.turn++;lg(g,"🏁 Game over!")}
+function doNextRound(g,p,turn){if(g.phase!=="tiled")return"Not now";if(turn!=null&&turn!==g.turn)return"Already moved on";fill(g);return""}
+/* simple bot: best immediate placement, avoids the floor */
+function botMove(g,p){const b=g.boards[p];let best=null;const srcs=[...g.facs.map((f,i)=>[i,f]),[-1,g.center]];
+ srcs.forEach(([s,pile])=>{[...new Set(pile)].forEach(c=>{const got=pile.filter(x=>x===c).length;
+  for(let r=-1;r<5;r++){if(r>=0&&!lineOk(b,r,c))continue;let over=got,fill=0,done=false;if(r>=0){const room=r+1-b.lines[r].n;fill=Math.min(room,got);over=got-fill;done=fill===room}
+   let v=fill*1.2+(done?3+r*.6:0)-over*1.6-(s<0&&g.firstIn?1.3:0)+(r>=0&&done?0:-(r>=0?(r+1-b.lines[r].n-fill)*.15:0))+Math.random()*.3;if(r<0)v-=2;
+   if(!best||v>best.v)best={v,s,c,r}}})});return best}
+
+/* ============ APP ============ */
+const QS=new URLSearchParams(location.search);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({mode:"phones",names:["",""],bots:[false,false],sound:true},ls.get("azul-set",{}));const saveSet=()=>ls.set("azul-set",S);
+let G=null,screen="menu",ON=false,SEAT=-1,DUO=false,tvMode=false,err="",screen0="menu",sel=null;
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s);
+let toastT=0;function toast(m){clearTimeout(toastT);let t=$(".toast");if(!t){t=document.createElement("div");t.className="toast";document.body.appendChild(t)}t.textContent=m;toastT=setTimeout(()=>t.remove(),2600)}
+let AC=null;function tone(f,d,ty,v,w){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const t=AC.currentTime+(w||0),o=AC.createOscillator(),g=AC.createGain();o.type=ty||"sine";o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.1,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+const SFX={tap(){tone(800,.03,"triangle",.04)},clack(){tone(1400,.03,"square",.05);tone(900,.05,"triangle",.06,.03)},tile(){[700,900,1150].forEach((f,i)=>tone(f,.12,"triangle",.06,i*.06))},win(){[523,659,784,1046].forEach((f,i)=>tone(f,.25,"triangle",.08,i*.09))}};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const nm=i=>esc(G.players[i].name);
+const tile=(c,attr,cls)=>c===-1?`<span class="tile first ${cls||""}" ${attr||""}>1</span>`:`<span class="tile c${c} ${cls||""}" ${attr||""}></span>`;
+
+function facsH(my){const hl=s=>sel&&sel.s===s;return`<div class="facs">${G.facs.map((f,i)=>`<div class="fac">${f.map(c=>tile(c,my?`data-act="pick" data-s="${i}" data-c="${c}"`:"",hl(i)&&sel.c===c?"hl":"")).join("")}</div>`).join("")}</div>
+ <div class="center">${G.firstIn?tile(-1):""}${G.center.slice().sort().map(c=>tile(c,my?`data-act="pick" data-s="-1" data-c="${c}"`:"",hl(-1)&&sel.c===c?"hl":"")).join("")||(G.firstIn?"":`<span class="small" style="color:#cfe3f1">center</span>`)}</div>`}
+function boardH(p,o){o=o||{};const b=G.boards[p],live=o.live&&sel;
+ const lines=b.lines.map((L,r)=>{const ok=live&&lineOk(b,r,sel.c);return`<div class="ln ${ok?"ok":""}" ${ok?`data-act="put" data-r="${r}"`:""}>${Array.from({length:r+1},(_,k)=>k>=r+1-L.n?tile(L.c):`<span class="slot"></span>`).join("")}</div>`}).join("");
+ const wall=b.wall.map((row,r)=>row.map((f,c)=>tile(wallCol(r,c),"",f?"":"ghost")).join("")).join("");
+ const floor=FLOOR.map((v,i)=>`<div class="cell">${b.floor[i]!=null?tile(b.floor[i]):`<span class="slot"></span>`}${o.mini?"":v}</div>`).join("");
+ return`<div class="pb ${G.cur===p&&G.phase==="pick"?"turn":""} ${o.mini?"mini":""}"><div class="hd">${G.cur===p&&G.phase==="pick"?"⏳ ":""}${G.players[p].bot?"🤖 ":""}${nm(p)}${o.me?" (you)":""}<span class="sc">${b.score}</span></div>
+  <div class="board"><div class="lines">${lines}</div><div class="wall">${wall}</div></div><div class="floor ${live?"ok":""}" ${live?`data-act="put" data-r="-1"`:""}>${floor}</div></div>`}
+function statusH(me){if(G.phase==="over"){const w=G.over.w;return`<div class="banner gold">🏆 ${w.map(nm).join(" & ")} win${w.length>1?"":"s"}!<small>Final scores include end bonuses</small></div>`}
+ if(G.phase==="tiled")return`<div class="banner gold">🧱 Round ${G.round} tiled!<small>${esc(G.tiledInfo.join(" · "))}</small></div>`;
+ return`<div class="banner">${G.cur===me?(sel?`Place ${CN[sel.c]}: tap a glowing line (or the floor)`:"Your turn: tap tiles of one color on a factory or the center"):`${G.players[G.cur].bot?"🤖 ":""}${nm(G.cur)} is choosing…`}<small>Round ${G.round} · 🛍️ ${G.bag.length} in bag</small></div>`}
+function finalH(){return`<div class="panel"><h3>🏁 Final scores</h3><table class="score">${G.players.map((p,i)=>({i,b:G.boards[i]})).sort((a,b)=>b.b.score-a.b.score).map(x=>`<tr><td><b>${nm(x.i)}</b></td><td class="small">rows ${x.b.bonus.rows}×2 · cols ${x.b.bonus.cols}×7 · colors ${x.b.bonus.colors}×10</td><td style="text-align:right"><b>${x.b.score}</b></td></tr>`).join("")}</table></div>`}
+function endBtns(me){if(G.phase==="tiled")return tvMode?"":`<button class="btn" data-act="nextr">Next round ›</button>`;
+ if(G.phase==="over")return finalH()+((ON&&SEAT!==0)||tvMode?"":`<button class="btn" data-act="again">🔁 Play again</button>`)+(tvMode?"":`<button class="btn w" data-act="home">🏠 Menu</button>`);return""}
+function head(){return`<div class="top"><button class="ib" data-act="quit">✕</button><span class="t">AZUL</span><button class="ib" data-act="rules">📜</button><button class="ib" data-act="sound">${S.sound?"🔊":"🔇"}</button></div>`}
+function view(me){const my=me>=0&&G.cur===me&&G.phase==="pick"&&!G.players[me].bot;const tv=me<0;
+ if(tv)return head()+statusH(-1)+endBtns(-1)+`<div class="tvg"><div>${facsH(false)}</div><div class="others">${G.players.map((_,i)=>boardH(i,{mini:true})).join("")}</div></div>`;
+ let h=head()+statusH(me)+endBtns(me)+facsH(my)+boardH(me,{live:my,me:true});
+ h+=`<div class="others">${G.players.map((_,i)=>i===me?"":boardH(i,{mini:true})).join("")}</div>`;
+ h+=`<div class="banner" style="text-align:left;font-weight:400"><small style="text-align:left">${G.log.slice(-4).reverse().map(esc).join("<br>")}</small></div>`;return h}
+function gameV(){if(!G)return menuV();if(ON||tvMode)return view(ON?SEAT:-1);/* one phone: show the board of whoever is up (no secrets in Azul) */
+ const human=G.players[G.cur].bot?G.players.findIndex(p=>!p.bot):G.cur;return view(human)}
+function menuV(){return`${/github\.io$/.test(location.hostname)?`<a href="../" style="display:inline-flex;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.2);color:#fff;font:800 14px system-ui;text-decoration:none">🏠 Game Night</a>`:""}
+ <div class="logo">AZUL</div><p class="tag">2–4 players · draft tiles and decorate the palace wall</p>
+ <div data-gnlink></div>
+ <div class="panel"><h3>How are you playing?</h3><div class="seg" style="--n:${DUO?3:2}">
+  ${DUO?`<button class="opt ${S.mode==="phones"?"on":""}" data-act="mode" data-v="phones">📱 Everyone's phone<small>Your board on your phone</small></button>`:""}
+  <button class="opt ${S.mode==="pass"?"on":""}" data-act="mode" data-v="pass">🤝 One phone<small>Pass, or vs computer</small></button>
+  ${DUO?`<button class="opt ${S.mode==="tv"?"on":""}" data-act="mode" data-v="tv">📺 TV + phones<small>Factories on the TV</small></button>`:""}</div>
+  <p class="hint">${S.mode==="phones"?"The host creates the game; others tap Join (same Wi-Fi), scan the QR, or use the link.":S.mode==="tv"?"Create the game on a phone, then on the TV open Azul → TV + phones, type the code and tap “Use this screen as the table.”":"Pass the phone each turn (Azul has no secrets). Mark any seat as 🤖 to play against the computer."}</p></div>
+ ${S.mode==="pass"||!DUO?`<div class="panel"><h3>👥 Players (2–4)</h3>${S.names.map((x,i)=>`<div class="row" style="margin:6px 0"><input type="text" data-name="${i}" maxlength="14" value="${esc(x)}" placeholder="${S.bots[i]?"Computer":"Player "+(i+1)}"><button class="ib" style="flex:none;background:${S.bots[i]?"#2f9e5b":"rgba(0,0,0,.12)"};color:${S.bots[i]?"#fff":"#333"}" data-act="bot" data-v="${i}">🤖</button>${S.names.length>2?`<button class="ib" style="flex:none;background:rgba(0,0,0,.12);color:#333" data-act="delname" data-v="${i}">✕</button>`:""}</div>`).join("")}${S.names.length<4?`<button class="btn s" data-act="addname">➕ Add player</button>`:""}</div>`:""}
+ <div class="panel"><div class="tog"><span>🔊 Sound</span><button class="sw ${S.sound?"on":""}" data-act="sound"></button></div></div>
+ ${err?`<p class="err">${esc(err)}</p>`:""}
+ <button class="btn" data-act="start">${S.mode==="pass"||!DUO?"🧱 Start":S.mode==="tv"?"📺 Open the game panel":"📱 Play on everyone's phone"}</button>
+ <button class="btn w" data-act="rules">📜 How to play</button><footer><a href="../">‹ Back to Game Night</a></footer>`}
+function rulesV(){return`<div class="top"><button class="ib" data-act="back">‹</button><span class="t">RULES</span></div><div class="panel">
+ <p><b>Pick tiles.</b> On your turn take ALL tiles of one color from one factory (the rest slide to the center) or all of one color from the center. The first player to take from the center also takes the <b>1</b> marker (it goes on your floor).</p>
+ <p><b>Place them</b> on one pattern line (rows hold 1–5). A line holds one color, and not a color already on that row of your wall. Extras fall to the floor line (−1, −1, −2, −2, −2, −3, −3).</p>
+ <p><b>Wall tiling.</b> When all tiles are taken, each full line moves one tile to its spot on the wall. It scores 1, or the length of the connected row plus column it joins. The rest of that line goes back to the box.</p>
+ <p><b>End.</b> The game ends after the round someone completes a horizontal wall row. Bonuses: +2 per full row, +7 per full column, +10 for all 5 of a color.</p>
+ <p>The player with the <b>1</b> marker starts the next round.</p></div>`}
+function render(){const a=$("#app");a.className=tvMode&&screen==="game"?"wide":"";a.innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();if(window.GNLink)GNLink.redraw()}
+
+/* ============ ACTIONS ============ */
+function save(){if(!ON)ls.set("azul-game",G)}
+let pushT=0;function push(redo){clearTimeout(pushT);const g=G,bv=GNDuo.version;pushT=setTimeout(()=>{if(ON&&g)GNDuo.push(g,redo||null,bv)},0)}
+let lastT=-1;function fx(){if(!G||G.turn===lastT)return;lastT=G.turn;if(G.phase==="over")SFX.win();else if(G.phase==="tiled")SFX.tile();else SFX.clack()}
+function act(fn){const e=fn(G);if(e){toast(e);return false}sel=null;if(ON)push(st=>fn(st)?null:st);else save();fx();render();botTick();return true}
+let botT=0;function botTick(){clearTimeout(botT);if(!G||ON||tvMode)return;if(G.phase==="pick"&&G.players[G.cur].bot){botT=setTimeout(()=>{const p=G.cur,m=botMove(G,p);if(m)act(g=>doTake(g,p,m.s,m.c,m.r))},900)}}
+const me=()=>ON?SEAT:G.cur;
+const ACT={
+ mode(b){S.mode=b.dataset.v;saveSet();render()},sound(){S.sound=!S.sound;saveSet();render()},
+ addname(){S.names.push("");S.bots.push(false);saveSet();render()},delname(b){const i=+b.dataset.v;S.names.splice(i,1);S.bots.splice(i,1);saveSet();render()},
+ bot(b){const i=+b.dataset.v;S.bots[i]=!S.bots[i];saveSet();render()},
+ rules(){screen0=screen;screen="rules";render()},back(){screen=screen0||"menu";render()},
+ start(){err="";if(DUO&&S.mode!=="pass"){GNDuo.open();return}const ps=S.names.map((x,i)=>({name:x.trim()||(S.bots[i]?"Computer "+(i+1):""),bot:!!S.bots[i]})).filter(p=>p.name);
+  if(ps.length<2||ps.length>4){err="Azul is for 2–4 players.";render();return}if(ps.every(p=>p.bot)){err="At least one human, please!";render();return}if(new Set(ps.map(p=>p.name.toLowerCase())).size!==ps.length){err="Two players have the same name.";render();return}
+  G=newGame(ps);lastT=G.turn;sel=null;screen="game";save();render();botTick()},
+ pick(b){if(G.phase!=="pick"||G.cur!==me())return;sel={s:+b.dataset.s,c:+b.dataset.c};render()},
+ put(b){if(!sel)return;const p=me(),s=sel.s,c=sel.c,r=+b.dataset.r;act(g=>doTake(g,p,s,c,r))},
+ nextr(){const t=G.turn;act(g=>doNextRound(g,me(),t))},
+ again(){if(ON){GNDuo.rematch();return}G=newGame(G.players.map(p=>({name:p.name,bot:p.bot})));lastT=G.turn;save();render();botTick()},
+ home(){if(ON||tvMode){GNDuo.leave();return}G=null;screen="menu";localStorage.removeItem("azul-game");render()},
+ quit(){if(ON||tvMode){if(G&&G.phase!=="over"&&!confirm("Leave this game? You can rejoin from the same link."))return;GNDuo.leave();return}if(G&&G.phase!=="over"&&!confirm("End this game?"))return;G=null;clearTimeout(botT);screen="menu";localStorage.removeItem("azul-game");render()}
+};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b){if(sel&&!e.target.closest(".pb")){sel=null;if(G&&screen==="game")render()}return}SFX.tap();const k=b.dataset.act;if(ACT[k])ACT[k](b)});
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset.name!=null){S.names[+t.dataset.name]=t.value;saveSet()}});
+
+/* ============ EVERYONE'S PHONE / TV (website only) ============ */
+function duoApply(st,seat,first){const old=G;G=st;SEAT=seat;ON=seat>=0;tvMode=seat<0;screen="game";if(!old||old.turn!==G.turn)sel=null;if(first)lastT=G.turn;else{fx();if(ON&&G.cur===SEAT&&G.phase==="pick"&&(!old||old.cur!==SEAT))buzz(70)}render()}
+function duoLeft(){ON=false;tvMode=false;SEAT=-1;G=null;screen="menu";render()}
+if(window.GNDuo)DUO=GNDuo.setup({game:"azul",title:"Azul",min:2,max:4,tv:true,fresh:ps=>newGame(ps),rematch:(st,ps)=>newGame(ps),apply:duoApply,left:duoLeft});
+if(!DUO&&S.mode!=="pass")S.mode="pass";
+const sv=ls.get("azul-game",null);if(sv&&sv.phase!=="over"&&!QS.get("g")){G=sv;lastT=G.turn;screen="game"}
+window.__az={get G(){return G},get SEAT(){return SEAT},newGame,doTake,doNextRound,botMove,lineOk};
+render();botTick();
+}
+</script>
+</body>
+</html>
