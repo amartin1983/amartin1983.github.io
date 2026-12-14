@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hanabi</title>
+<meta name="theme-color" content="#0d1030">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+:root{--bg:#0d1030;--panel:#171b45;--line:rgba(255,255,255,.14);--ink:#f5f2ff;--mut:#a9a7cf;--gold:#ffc94a;--ok:#3fbf73;--bad:#ff6b5e;
+ --cr:#e8453c;--cy:#f2c230;--cg:#33b36b;--cb:#3d7fe0;--cw:#e9e6f2;--cm:#b45cff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{min-height:100vh;background:radial-gradient(1px 1px at 12% 18%,#fff8,transparent 2px),radial-gradient(1px 1px at 72% 8%,#fff8,transparent 2px),radial-gradient(1.5px 1.5px at 40% 30%,#fff6,transparent 2px),radial-gradient(1px 1px at 88% 40%,#fff7,transparent 2px),radial-gradient(circle at 50% 120%,#2a1d5e,transparent 60%),var(--bg) fixed}
+#app{max-width:620px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 12px 80px}
+.logo{font:900 48px/1 Georgia,serif;letter-spacing:2px;text-align:center;margin:12px 0 2px;background:linear-gradient(90deg,var(--cr),var(--cy),var(--cg),var(--cb),var(--cm));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{text-align:center;color:var(--mut);margin:0 0 12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0}
+.panel h3{margin:0 0 10px;font-size:17px}
+.seg{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:8px}
+.opt{border:2px solid var(--line);background:rgba(255,255,255,.04);color:inherit;border-radius:14px;padding:10px 6px;font:700 15px system-ui,sans-serif;cursor:pointer;text-align:center}
+.opt small{display:block;font-weight:400;color:var(--mut);font-size:12px;margin-top:3px}.opt.on{border-color:var(--gold);background:rgba(255,201,74,.12)}
+.btn{display:block;width:100%;margin:10px 0 0;padding:14px;border:0;border-radius:16px;font:800 18px system-ui,sans-serif;background:var(--gold);color:#2a1d00;cursor:pointer}
+.btn.s{background:rgba(255,255,255,.1);color:var(--ink);font-weight:700;font-size:16px}.btn:disabled{opacity:.35}
+.btn.play{background:var(--ok);color:#03200f}.btn.disc{background:#ff8a5c;color:#2a0d00}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+input[type=text]{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0a0c26;color:inherit;font:inherit}
+.small{font-size:13px;color:var(--mut)}.hint{font-size:14px;color:var(--mut);margin:8px 0 0}.err{color:#ff8b80;font-weight:700;margin:8px 0 0}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:8px}.top .t{flex:1;font:900 22px Georgia,serif}
+.ib{border:1px solid var(--line);background:rgba(255,255,255,.06);color:inherit;border-radius:12px;padding:8px 11px;font-size:17px;cursor:pointer}
+.tok{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:4px 0 8px;font-weight:800}
+.tok span{display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.07)}
+.fw{display:grid;grid-template-columns:repeat(var(--n,5),1fr);gap:6px;margin:6px 0}
+.pile{border-radius:12px;min-height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:900 30px Georgia,serif;border:2px dashed rgba(255,255,255,.2);position:relative}
+.pile small{font:700 11px system-ui;opacity:.8}
+.c-r{--k:var(--cr)}.c-y{--k:var(--cy)}.c-g{--k:var(--cg)}.c-b{--k:var(--cb)}.c-w{--k:var(--cw)}.c-m{--k:var(--cm)}
+.pile.has{border:0;background:var(--k);color:#111;box-shadow:0 0 22px color-mix(in srgb,var(--k) 60%,transparent)}
+.pile.c-m.has{background:linear-gradient(135deg,var(--cr),var(--cy),var(--cg),var(--cb),var(--cm))}
+.hand{display:flex;gap:6px;flex-wrap:nowrap}
+.card{flex:1;min-width:0;aspect-ratio:2/3;max-width:76px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:900 28px Georgia,serif;position:relative;cursor:pointer;border:2px solid transparent;user-select:none}
+.card.face{background:var(--k);color:#151515}.card.c-m.face{background:linear-gradient(160deg,var(--cr),var(--cy),var(--cg),var(--cb),var(--cm))}.card.c-w.face{color:#2a2a3a}
+.card.back{background:repeating-linear-gradient(45deg,#232866 0 8px,#2b3178 8px 16px);color:#fff}
+.card .kn{position:absolute;left:3px;right:3px;bottom:3px;display:flex;justify-content:center;gap:2px;font:800 11px system-ui}
+.card .kn i{width:10px;height:10px;border-radius:50%;background:var(--k);display:inline-block;border:1px solid #0006}
+.card .kn b{background:#0007;color:#fff;border-radius:5px;padding:0 4px}
+.card.back .big{font-size:26px}.card.back .q{opacity:.35}
+.card.sel{border-color:var(--gold);transform:translateY(-6px)}
+.card.hit{box-shadow:0 0 0 3px var(--gold),0 0 18px var(--gold)}
+.card.fresh{animation:pop .5s}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.08)}}
+.pl{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:8px;margin:8px 0}
+.pl.turn{border-color:var(--gold)}.pl.pick{border-color:var(--ok)}
+.pl .nm{display:flex;align-items:center;gap:6px;font-weight:800;margin:0 0 6px}
+.pl .nm small{font-weight:400;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:rgba(255,255,255,.08);color:inherit;border-radius:999px;padding:8px 12px;font:700 15px system-ui;cursor:pointer}
+.chip.col{background:var(--k);color:#111;border:0}.chip.c-m.col{background:linear-gradient(90deg,var(--cr),var(--cy),var(--cg),var(--cb),var(--cm))}
+.log{max-height:170px;overflow:auto;font-size:14px}.log div{padding:3px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.disc{display:flex;flex-wrap:wrap;gap:4px}.disc span{min-width:22px;height:28px;border-radius:6px;background:var(--k);color:#151515;font:900 15px Georgia,serif;display:inline-flex;align-items:center;justify-content:center;padding:0 4px}
+.disc span.c-m{background:linear-gradient(160deg,var(--cr),var(--cy),var(--cg),var(--cb),var(--cm))}
+.banner{border-radius:16px;padding:12px;text-align:center;font-weight:800;margin:8px 0;background:rgba(255,201,74,.14);border:2px solid var(--gold)}
+.banner small{display:block;font-weight:400;color:var(--mut)}
+.cover{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.cover .who{font:900 40px Georgia,serif;margin:8px 0}
+.big{font:900 46px Georgia,serif;text-align:center;margin:6px 0}
+.tv .card{max-width:110px;font-size:40px}.tv .pile{min-height:120px;font-size:48px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#000;color:#fff;padding:10px 16px;border-radius:12px;z-index:60;font-size:15px;max-width:90vw}
+.tog{display:flex;align-items:center;gap:10px;padding:8px 0}.tog span{flex:1}
+.sw{width:46px;height:28px;border-radius:999px;background:rgba(255,255,255,.18);position:relative;border:0;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}.sw.on{background:var(--ok)}.sw.on::after{left:21px}
+footer{text-align:center;margin:24px 0 0}footer a{color:var(--mut)}
+.boom{position:fixed;pointer-events:none;z-index:70;width:8px;height:8px;border-radius:50%}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js"><\/script>')</script>
+<script>
+{
+"use strict";
+/* ============ RULES (official Hanabi: 50 cards, 8 clue tokens, 3 fuses) ============ */
+const COLS=["r","y","g","b","w"],CN={r:"Red",y:"Yellow",g:"Green",b:"Blue",w:"White",m:"Rainbow"},DIST=[1,1,1,2,2,3,3,4,4,5];
+const handSize=n=>n<=3?5:4;
+function newDeck(rain){const cs=rain?COLS.concat("m"):COLS;let id=0;const d=[];cs.forEach(c=>DIST.forEach(n=>d.push({id:id++,c,n})));for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return d}
+function newGame(players,opt){const rain=!!opt.rain,d=newDeck(rain),hs=handSize(players.length);
+ const g={v:1,cols:rain?COLS.concat("m"):COLS.slice(),rain,players:players.map(p=>({name:p.name,uid:p.uid||null})),deck:d,hands:[],stacks:{},clues:8,fuses:3,cur:0,final:null,disc:[],log:[],over:null,last:null,turn:0,t0:Date.now()};
+ g.cols.forEach(c=>g.stacks[c]=0);
+ g.players.forEach((p,i)=>{g.hands[i]=[];for(let k=0;k<hs;k++)g.hands[i].push(drawK(g))});
+ g.cur=Math.floor(Math.random()*players.length);log(g,`🎆 ${g.players[g.cur].name} goes first.`);return g}
+function drawK(g){const c=g.deck.pop();return c?Object.assign(c,{kc:null,kn:null,nc:[],nn:[]}):null}
+const score=g=>Object.values(g.stacks).reduce((a,b)=>a+b,0);
+const maxScore=g=>g.cols.length*5;
+function log(g,t){g.log.push(t);if(g.log.length>60)g.log.shift()}
+function endTurn(g){g.turn++;
+ if(score(g)===maxScore(g)){g.over={why:"perfect"};return}
+ if(g.final!=null){g.final--;if(g.final<=0){g.over={why:"deck"};return}}
+ else if(!g.deck.length){g.final=g.players.length;log(g,"🃏 The deck is empty! Everyone gets one last turn.")}
+ g.cur=(g.cur+1)%g.players.length}
+function drawInto(g,p,idx){const c=drawK(g);if(c)g.hands[p].splice(idx,0,c)}
+/* actions: return "" if OK, otherwise the reason */
+function doPlay(g,p,i){if(g.over||g.cur!==p)return"Not your turn";const c=g.hands[p][i];if(!c)return"No card";g.hands[p].splice(i,1);
+ const ok=g.stacks[c.c]===c.n-1;
+ if(ok){g.stacks[c.c]=c.n;if(c.n===5&&g.clues<8)g.clues++;g.last={t:"play",p,c,ok:true};log(g,`🎆 ${g.players[p].name} played ${CN[c.c]} ${c.n}.${c.n===5?" Firework complete!":""}`)}
+ else{g.fuses--;g.disc.push(c);g.last={t:"play",p,c,ok:false};log(g,`💥 ${g.players[p].name} played ${CN[c.c]} ${c.n}. It didn't fit! ${g.fuses} fuse${g.fuses===1?"":"s"} left.`);if(g.fuses<=0){g.over={why:"fuse"};return""}}
+ drawInto(g,p,0);endTurn(g);return""}
+function doDisc(g,p,i){if(g.over||g.cur!==p)return"Not your turn";if(g.clues>=8)return"All 8 clue tokens are in the box. You can't discard now.";const c=g.hands[p][i];if(!c)return"No card";
+ g.hands[p].splice(i,1);g.disc.push(c);g.clues++;g.last={t:"disc",p,c};log(g,`🗑️ ${g.players[p].name} discarded ${CN[c.c]} ${c.n}.`);drawInto(g,p,0);endTurn(g);return""}
+function doClue(g,p,to,kind,val){if(g.over||g.cur!==p)return"Not your turn";if(to===p)return"You can't clue yourself";if(g.clues<=0)return"No clue tokens left. Play or discard instead.";
+ const h=g.hands[to],hit=[];h.forEach((c,i)=>{const m=kind==="c"?(c.c===val||c.c==="m"):c.n===+val;if(m)hit.push(i)});
+ if(!hit.length)return"That clue must point at at least one card.";
+ h.forEach((c,i)=>{const m=hit.includes(i);if(kind==="c"){if(m){if(c.c==="m"&&val!=="m"){/* rainbow touched by a color clue */c.rc=(c.rc||[]);if(!c.rc.includes(val))c.rc.push(val);if(c.rc.length>1)c.kc="m";else c.kc=val;}else c.kc=val}else if(!c.nc.includes(val))c.nc.push(val)}else{if(m)c.kn=+val;else if(!c.nn.includes(+val))c.nn.push(+val)}});
+ g.clues--;g.last={t:"clue",p,to,kind,val,hit:hit.map(i=>h[i].id)};
+ log(g,`💡 ${g.players[p].name} told ${g.players[to].name}: ${hit.length===1?"this card is":"these "+hit.length+" cards are"} ${kind==="c"?CN[val]:val+(hit.length===1?"":"s")}.`);endTurn(g);return""}
+function verdict(s,max){const r=[[0,"Oh no… the crowd boos."],[6,"Poor. Hisses from the crowd."],[11,"Honorable, but forgettable."],[16,"Excellent! The crowd is thrilled."],[21,"Amazing! They'll talk about it for years."],[25,"Legendary! Everyone is speechless."]];
+ if(max>25&&s===max)return"Legendary rainbow show!";let t=r[0][1];r.forEach(([a,b])=>{if(s>=a)t=b});return t}
+
+/* ============ APP STATE ============ */
+const QS=new URLSearchParams(location.search);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({mode:"phones",names:["","",""],rain:false,sound:true,showKnown:true},ls.get("hb-set",{}));const saveSet=()=>ls.set("hb-set",S);
+let G=null,screen="menu",ON=false,SEAT=-1,DUO=false,pushT=0,sel=null,target=null,cover=false,err="",tvMode=false;
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s);
+let toastT=0;function toast(m){clearTimeout(toastT);let t=$(".toast");if(!t){t=document.createElement("div");t.className="toast";document.body.appendChild(t)}t.textContent=m;toastT=setTimeout(()=>t.remove(),2600)}
+/* sound */
+let AC=null;function tone(f,d,ty,v,w){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const t=AC.currentTime+(w||0),o=AC.createOscillator(),g=AC.createGain();o.type=ty||"sine";o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.1,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+const SFX={tap(){tone(720,.04,"triangle",.05)},clue(){tone(660,.12,"sine",.09);tone(990,.15,"sine",.07,.1)},good(){[523,659,784,1046].forEach((f,i)=>tone(f,.25,"triangle",.09,i*.07))},bad(){tone(150,.4,"sawtooth",.1);tone(110,.5,"sawtooth",.08,.15)},disc(){tone(300,.12,"triangle",.07)},turn(){tone(880,.1,"sine",.08);tone(1320,.14,"sine",.06,.1)}};
+function burst(col){const k=getComputedStyle(document.documentElement).getPropertyValue("--c"+col)||"#ffc94a";for(let i=0;i<26;i++){const d=document.createElement("div");d.className="boom";d.style.background=k;const x=innerWidth/2,y=innerHeight*.3,a=Math.random()*6.28,r=60+Math.random()*120;d.style.left=x+"px";d.style.top=y+"px";document.body.appendChild(d);d.animate([{transform:"translate(0,0)",opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r+40}px)`,opacity:0}],{duration:900+Math.random()*400,easing:"cubic-bezier(.2,.7,.3,1)"}).onfinish=()=>d.remove()}}
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+
+/* ============ VIEWS ============ */
+const kcls=c=>"c-"+c;
+function knowH(c){if(!S.showKnown)return"";const parts=[];if(c.kc)parts.push(`<i class="${kcls(c.kc)}"></i>`);if(c.kn)parts.push(`<b>${c.kn}</b>`);return parts.length?`<div class="kn">${parts.join("")}</div>`:""}
+function faceH(c,o){o=o||{};return`<div class="card face ${kcls(c.c)} ${o.cls||""}" ${o.attr||""}>${c.n}${knowH(c)}</div>`}
+function backH(c,i,o){o=o||{};const k=c.kc||c.kn;return`<div class="card back ${c.kc?kcls(c.kc):""} ${o.cls||""}" ${o.attr||""} style="${c.kc?"background:linear-gradient(var(--k),var(--k)) top/100% 8px no-repeat,repeating-linear-gradient(45deg,#232866 0 8px,#2b3178 8px 16px)":""}"><span class="big ${c.kn?"":"q"}">${c.kn||"?"}</span>${S.showKnown&&c.kc?`<div class="kn"><b>${CN[c.kc]}</b></div>`:""}</div>`}
+function pilesH(){return`<div class="fw" style="--n:${G.cols.length}">${G.cols.map(c=>`<div class="pile ${kcls(c)} ${G.stacks[c]?"has":""}">${G.stacks[c]||""}<small>${CN[c]}</small></div>`).join("")}</div>`}
+function tokensH(){return`<div class="tok"><span>💡 ${G.clues}/8</span><span>💥 ${"❤️".repeat(G.fuses)}${"🖤".repeat(3-G.fuses)}</span><span>🃏 ${G.deck.length}</span><span>🎆 ${score(G)}/${maxScore(G)}</span></div>${G.final!=null&&!G.over?`<div class="banner">Last round!<small>${G.final} turn${G.final>1?"s":""} left</small></div>`:""}`}
+function discH(){if(!G.disc.length)return"";const s=G.disc.slice().sort((a,b)=>a.c<b.c?-1:a.c>b.c?1:a.n-b.n);return`<div class="panel"><h3>🗑️ Discards (${G.disc.length})</h3><div class="disc">${s.map(c=>`<span class="${kcls(c.c)}">${c.n}</span>`).join("")}</div></div>`}
+function logH(n){return`<div class="panel"><h3>📜 What happened</h3><div class="log">${G.log.slice(-(n||8)).reverse().map(t=>`<div>${esc(t)}</div>`).join("")}</div></div>`}
+function lastHit(id){return G.last&&G.last.t==="clue"&&G.last.hit.includes(id)}
+/* the table as seen by player `me` (or the TV when me = -1) */
+function tableH(me){const n=G.players.length,yourTurn=me>=0&&G.cur===me&&!G.over;let h="";
+ h+=tokensH()+pilesH();
+ if(G.last&&G.last.t==="clue"&&!G.over)h+=`<p class="small" style="text-align:center;margin:2px 0 6px">${esc(G.log[G.log.length-1]||"")}</p>`;
+ const order=me>=0?[...Array(n-1)].map((_,k)=>(me+1+k)%n):[...Array(n)].map((_,k)=>k);
+ order.forEach(p=>{const isT=yourTurn&&target===p;
+  h+=`<div class="pl ${G.cur===p&&!G.over?"turn":""} ${isT?"pick":""}" ${yourTurn?`data-act="target" data-v="${p}"`:""}><div class="nm">${G.cur===p&&!G.over?"⏳ ":""}${esc(G.players[p].name)}${yourTurn?`<small>${isT?"giving a clue…":"tap to give a clue"}</small>`:""}</div>
+   <div class="hand">${G.hands[p].map(c=>me<0?backH(c,0,{cls:lastHit(c.id)?"hit":""}):faceH(c,{cls:lastHit(c.id)?"hit":""})).join("")}</div>
+   ${isT?clueBtns(p):""}</div>`});
+ if(me>=0){h+=`<div class="pl ${yourTurn?"turn":""}"><div class="nm">🙈 Your hand<small>${yourTurn?(sel!=null?"Play or discard it?":"Tap one of your cards, or a teammate to give a clue"):`Waiting for ${esc(G.players[G.cur].name)}…`}</small></div>
+   <div class="hand">${G.hands[me].map((c,i)=>backH(c,i,{cls:(sel===i&&yourTurn?"sel ":"")+(lastHit(c.id)?"hit":""),attr:yourTurn?`data-act="mine" data-v="${i}"`:""})).join("")}</div>
+   ${yourTurn&&sel!=null?`<div class="row" style="margin-top:8px"><button class="btn play" style="margin:0" data-act="play">🎆 Play it</button><button class="btn disc" style="margin:0" data-act="disc" ${G.clues>=8?"disabled":""}>🗑️ Discard (+💡)</button></div>`:""}</div>`}
+ return h}
+function clueBtns(p){const h=G.hands[p],cs=G.cols.filter(c=>c!=="m"&&h.some(x=>x.c===c||x.c==="m")),ns=[1,2,3,4,5].filter(n=>h.some(x=>x.n===n));
+ return`<div style="margin-top:8px">${G.clues<=0?`<p class="err">No clue tokens. Play or discard instead.</p>`:`<div class="chips">${cs.map(c=>`<button class="chip col ${kcls(c)}" data-act="clue" data-k="c" data-v="${c}">${CN[c]}</button>`).join("")}${ns.map(n=>`<button class="chip" data-act="clue" data-k="n" data-v="${n}">${n}s</button>`).join("")}</div>`}<button class="btn s" data-act="untarget">Cancel</button></div>`}
+function overH(){const s=score(G),why=G.over.why==="fuse"?"💥 The third fuse blew. The show is over!":G.over.why==="perfect"?"🎆 Every firework is complete!":"🃏 Out of cards. Final turns are done.";
+ const fs=G.over.why==="fuse";return`<div class="big">${fs?"0":s} / ${maxScore(G)}</div><p style="text-align:center;margin:0">${why}</p><p style="text-align:center;color:var(--gold);font-weight:800">${fs?"When the third fuse blows, the score is 0 (official rule). You had "+s+" points of fireworks.":esc(verdict(s,maxScore(G)))}</p>
+ ${ON&&SEAT!==0&&SEAT>=0?`<p class="hint" style="text-align:center">Waiting for ${esc(G.players[0].name)} to start a new show…</p>`:`<button class="btn" data-act="again">🔁 Play again</button>`}<button class="btn s" data-act="home">🏠 Menu</button>`}
+function gameV(){if(!G)return menuV();const me=ON?SEAT:tvMode?-1:G.cur;
+ if(!ON&&!tvMode&&cover&&!G.over)return`<div class="cover"><div class="small">Pass the phone to</div><div class="who">${esc(G.players[G.cur].name)}</div><p class="hint">Don't look at your own cards. That's the whole game!</p>${G.log.length?`<p class="small">Last: ${esc(G.log[G.log.length-1])}</p>`:""}<button class="btn" style="max-width:320px" data-act="uncover">I'm ${esc(G.players[G.cur].name)}</button></div>`;
+ let h=`<div class="top"><button class="ib" data-act="quit">✕</button><span class="t">Hanabi</span><button class="ib" data-act="rules">📜</button><button class="ib" data-act="sound">${S.sound?"🔊":"🔇"}</button></div>`;
+ if(G.over)h+=overH();
+ else if(ON&&SEAT>=0&&G.cur===SEAT)h+=`<div class="banner">Your turn!<small>Give a clue, play a card, or discard</small></div>`;
+ h+=`<div class="${tvMode||(ON&&SEAT<0)?"tv":""}">${tableH(G.over?-1:me)}</div>`;
+ if(G.over)h+=allHandsH();
+ h+=discH()+logH();return h}
+function allHandsH(){return`<div class="panel"><h3>Everyone's hands</h3>${G.players.map((p,i)=>`<div class="nm" style="margin:6px 0 4px;font-weight:800">${esc(p.name)}</div><div class="hand">${G.hands[i].map(c=>faceH(c)).join("")}</div>`).join("")}</div>`}
+function menuV(){const site=/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname),names=S.names.filter(x=>x.trim());
+ return`${/github\.io$/.test(location.hostname)?`<a href="../" style="display:inline-flex;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.2);color:inherit;font:800 14px system-ui;text-decoration:none">🏠 Game Night</a>`:""}
+ <div class="logo">HANABI</div><p class="tag">Co-op fireworks · 2–5 players · you see everyone's cards but your own</p>
+ <div data-gnlink></div>
+ <div class="panel"><h3>How are you playing?</h3><div class="seg" style="--n:${DUO?3:2}">
+  ${DUO?`<button class="opt ${S.mode==="phones"?"on":""}" data-act="mode" data-v="phones">📱 Everyone's phone<small>Each holds their own hand</small></button>`:""}
+  <button class="opt ${S.mode==="pass"?"on":""}" data-act="mode" data-v="pass">🤝 One phone<small>Pass it around</small></button>
+  ${DUO?`<button class="opt ${S.mode==="tv"?"on":""}" data-act="mode" data-v="tv">📺 TV + phones<small>Table on the TV</small></button>`:""}</div>
+  <p class="hint">${S.mode==="phones"?"The host creates a game; everyone else taps Join (same Wi-Fi), scans the QR code, or gets the link. Your own cards stay hidden on your phone; you see everyone else's.":S.mode==="tv"?"Create the game on a phone as usual. Then open Hanabi on the TV, tap 📺 TV + phones → Play, type the game code and tap “Use this screen as the table.” The TV shows the fireworks, tokens and log (no hands).":"Pass the phone each turn. A cover screen keeps your own cards hidden from you."}</p></div>
+ ${S.mode==="pass"||!DUO?`<div class="panel"><h3>👥 Players (2–5)</h3>${S.names.map((x,i)=>`<div class="row" style="margin:6px 0"><input type="text" data-name="${i}" maxlength="14" value="${esc(x)}" placeholder="Player ${i+1}">${S.names.length>2?`<button class="ib" style="flex:none" data-act="delname" data-v="${i}">✕</button>`:""}</div>`).join("")}${S.names.length<5?`<button class="btn s" data-act="addname">➕ Add player</button>`:""}</div>`:""}
+ <div class="panel"><h3>⚙️ Options</h3>
+  <div class="tog"><span>🌈 Rainbow fireworks<br><small class="small">A 6th color (10 cards). Every color clue also points at rainbow cards. Max 30.</small></span><button class="sw ${S.rain?"on":""}" data-act="rain"></button></div>
+  <div class="tog"><span>🧠 Show clue reminders on cards<br><small class="small">Off = memory only, like the real game</small></span><button class="sw ${S.showKnown?"on":""}" data-act="known"></button></div>
+  <div class="tog"><span>🔊 Sound</span><button class="sw ${S.sound?"on":""}" data-act="sound"></button></div></div>
+ ${err?`<p class="err">${esc(err)}</p>`:""}
+ <button class="btn" data-act="start">${S.mode==="pass"||!DUO?"🎆 Start the show":S.mode==="tv"?"📺 Open the game panel":"📱 Play on everyone's phone"}</button>
+ <button class="btn s" data-act="rules">📜 How to play</button>${histH()}
+ <footer><a href="../">‹ Back to Game Night</a></footer>`}
+function rulesV(){return`<div class="top"><button class="ib" data-act="back">‹</button><span class="t">How to play</span></div><div class="panel">
+ <p><b>Goal.</b> Together, build five fireworks (red, yellow, green, blue, white), each from 1 up to 5 in order. Score = the top card of each firework (max 25).</p>
+ <p><b>The twist.</b> You hold your cards facing away from you: you see everyone else's cards but never your own.</p>
+ <p><b>On your turn, do one thing:</b></p>
+ <p>💡 <b>Give a clue</b> (spend 1 of 8 clue tokens): tell one teammate about ONE color or ONE number in their hand, pointing at <i>all</i> their cards of it. ("These two are blue.")</p>
+ <p>🗑️ <b>Discard</b> a card to get a clue token back (not when all 8 are back).</p>
+ <p>🎆 <b>Play</b> a card. If it's the next number for its color, it joins the firework (finishing a 5 gives a clue token back). If not, a fuse burns and the card is discarded. Three fuses and the show is over with 0 points.</p>
+ <p><b>The end.</b> When the deck runs out, everyone gets one last turn. Or win early with all fireworks complete.</p>
+ <p><b>Deck.</b> Each color: three 1s, two each of 2, 3 and 4, one 5. Hands: 5 cards with 2–3 players, 4 cards with 4–5.</p>
+ <p class="small">No hinting with your face or voice beyond the clue itself!</p></div>`}
+function histH(){const hs=ls.get("hb-hist",[]);if(!hs.length)return"";const best=Math.max(...hs.map(x=>x.s));return`<div class="panel"><h3>📊 Your shows</h3><p style="margin:0">Best: <b>${best}</b> · ${hs.length} game${hs.length>1?"s":""}</p>${hs.slice(-5).reverse().map(x=>`<div class="small">${new Date(x.t).toLocaleDateString()} · ${x.n} players · ${x.s}/${x.m}${x.f?" (fuses blew)":""}</div>`).join("")}</div>`}
+function logGame(){const hs=ls.get("hb-hist",[]);if(hs.some(x=>x.id===G.t0))return;hs.push({id:G.t0,t:Date.now(),n:G.players.length,s:G.over.why==="fuse"?0:score(G),m:maxScore(G),f:G.over.why==="fuse"});ls.set("hb-hist",hs.slice(-50))}
+
+function render(){const app=$("#app");app.innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();if(window.GNLink)GNLink.redraw()}
+
+/* ============ ACTIONS ============ */
+function afterMove(before){const L=G.last;if(L){if(L.t==="play"){if(L.ok){SFX.good();burst(L.c.c)}else{SFX.bad();buzz([80,50,80])}}else if(L.t==="clue")SFX.clue();else SFX.disc()}
+ sel=null;target=null;if(G.over){logGame()}
+ if(ON){push()}else{save();if(!G.over&&!tvMode)cover=true}render()}
+function save(){if(!ON)ls.set("hb-game",G)}
+function push(){clearTimeout(pushT);const g=G,bv=GNDuo.version;pushT=setTimeout(()=>{if(ON&&g)GNDuo.push(g,null,bv)},0)}
+const ACT={
+ mode(b){S.mode=b.dataset.v;saveSet();render()},
+ rain(){S.rain=!S.rain;saveSet();render()},known(){S.showKnown=!S.showKnown;saveSet();render()},
+ sound(){S.sound=!S.sound;saveSet();render()},
+ addname(){S.names.push("");saveSet();render()},delname(b){S.names.splice(+b.dataset.v,1);saveSet();render()},
+ rules(){screen0=screen;screen="rules";render()},back(){screen=screen0||"menu";render()},
+ start(){err="";if(DUO&&S.mode!=="pass"){GNDuo.open();return}const ps=S.names.map(x=>x.trim()).filter(Boolean).map(name=>({name}));
+  if(ps.length<2){err="Type at least 2 names.";render();return}if(new Set(ps.map(p=>p.name.toLowerCase())).size!==ps.length){err="Two players have the same name.";render();return}
+  G=newGame(ps,{rain:S.rain});screen="game";cover=true;save();render()},
+ uncover(){cover=false;SFX.turn();render()},
+ mine(b){const i=+b.dataset.v;sel=sel===i?null:i;target=null;render()},
+ target(b){const p=+b.dataset.v;target=target===p?null:p;sel=null;render()},
+ untarget(){target=null;render()},
+ play(){if(sel==null)return;const me=ON?SEAT:G.cur,e=doPlay(G,me,sel);if(e){toast(e);return}afterMove()},
+ disc(){if(sel==null)return;const me=ON?SEAT:G.cur,e=doDisc(G,me,sel);if(e){toast(e);return}afterMove()},
+ clue(b){const me=ON?SEAT:G.cur,e=doClue(G,me,target,b.dataset.k,b.dataset.v);if(e){toast(e);return}afterMove()},
+ again(){if(ON){GNDuo.rematch();return}const ps=G.players.map(p=>({name:p.name}));ps.push(ps.shift());G=newGame(ps,{rain:G.rain});cover=true;save();render()},
+ home(){if(ON||tvMode){if(window.GNDuo)GNDuo.leave();return}G=null;screen="menu";localStorage.removeItem("hb-game");render()},
+ quit(){if(ON||tvMode){if(G&&!G.over&&!confirm("Leave this game? You can rejoin from the same link."))return;GNDuo.leave();return}if(G&&!G.over&&!confirm("End this game?"))return;G=null;screen="menu";localStorage.removeItem("hb-game");render()},
+ resume(){G=ls.get("hb-game",null);if(G){screen="game";cover=true}render()}
+};let screen0="menu";
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const k=b.dataset.act;if(k!=="target")SFX.tap();if(ACT[k])ACT[k](b)});
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset.name!=null){S.names[+t.dataset.name]=t.value;saveSet()}});
+
+/* ============ EVERYONE'S PHONE / TV (website only; remote/gn-duo.js) ============ */
+function duoApply(st,seat,first){const old=ON&&G?G:null;G=st;SEAT=seat;ON=seat>=0;tvMode=seat<0;screen="game";cover=false;
+ if(!old||old.turn!==G.turn||old.t0!==G.t0){sel=null;target=null}
+ if(old&&old.t0===G.t0&&old.turn!==G.turn&&G.last){const L=G.last;if(L.t==="play"){if(L.ok){SFX.good();burst(L.c.c)}else SFX.bad()}else if(L.t==="clue"){SFX.clue();if(L.to===SEAT)buzz([60,40,60])}else SFX.disc()}
+ if(!first&&!G.over&&G.cur===SEAT&&(!old||old.cur!==SEAT)){SFX.turn();buzz(80)}
+ if(G.over&&(!old||!old.over))logGame();
+ render()}
+function duoLeft(){ON=false;tvMode=false;SEAT=-1;G=null;screen="menu";render()}
+if(window.GNDuo)DUO=GNDuo.setup({game:"hanabi",title:"Hanabi",min:2,max:5,tv:true,
+ fresh:players=>newGame(players,{rain:S.rain}),rematch:(st,players)=>newGame(players,{rain:st.rain}),apply:duoApply,left:duoLeft});
+if(!DUO&&S.mode!=="pass")S.mode="pass";
+/* resume a saved one-phone game */
+const sv=ls.get("hb-game",null);if(sv&&!sv.over&&!QS.get("g")){G=sv;screen="game";cover=true}
+window.__hb={get G(){return G},get ON(){return ON},get SEAT(){return SEAT},doPlay,doDisc,doClue,newGame,score,render,ACT};
+render();
+}
+</script>
+</body>
+</html>

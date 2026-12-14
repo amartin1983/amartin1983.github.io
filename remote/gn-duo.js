@@ -51,7 +51,8 @@
       <label>Your name</label><input id="gdName" maxlength="16" value="${esc(lsName.get())}" placeholder="Your name">
       <button class="gd-b" data-d="create">Create a game</button>
       <div class="gd-or">or join with a code</div>
-      <div class="gd-row"><input id="gdCode" maxlength="5" placeholder="CODE" style="text-transform:uppercase;letter-spacing:3px"><button class="gd-b gd-s" data-d="code">Join</button></div></div>`;
+      <div class="gd-row"><input id="gdCode" maxlength="5" placeholder="CODE" style="text-transform:uppercase;letter-spacing:3px"><button class="gd-b gd-s" data-d="code">Join</button></div>
+      ${D.A.tv?`<button class="gd-b gd-s" data-d="tvjoin">📺 Use this screen as the table (no seat)</button>`:""}</div>`;
       if(window.GNLink)GNLink.mountTo(document.getElementById("gnduoLink"));
     }else if(D.view==="room"){
       const ss=seatList(),u=url(D.gid);
@@ -79,6 +80,7 @@
     if(a==="share"){const u=url(D.gid),text=`Play ${D.A.title} with me!`;if(navigator.share)navigator.share({title:D.A.title,text,url:u}).catch(()=>{});else{try{navigator.clipboard.writeText(u)}catch(_){}}return}
     if(a==="leave"){GN.leave();return}
     if(a==="start"){startNow();return}
+    if(a==="tvjoin"){const c=(document.getElementById("gdCode").value||"").trim().toUpperCase();if(c.length<4){document.getElementById("gdCode").focus();return}GN.watch(c);return}
     if(a==="sit"){const n=nameIn();if(!n)return;sit(n);return}
     if(a==="watch"){close();return}
   }
@@ -121,6 +123,10 @@
       await R("g/"+gid+"/cfg").set({host:D.uid,hostName:name,created:Date.now()});
       await listen(gid);await R("g/"+gid+"/seats/"+D.uid).set({name,t:Date.now()});
       D.view="room";draw();if(window.GNLink)GNLink.created(gid,name,2)},
+    /* a table screen (TV/tablet): follows the game without taking a seat; apply() gets seat -1 */
+    async watch(gid){try{await fb()}catch(e){D.msg="Couldn't connect.";D.view="msg";draw();return}D.watching=true;await listen(gid);
+      if(!D.cfg){D.msg="No game with code "+gid+".";D.view="msg";draw();GN.leave(true);return}
+      if(D.st){close();return}D.msg="📺 Table screen ready. The game shows here when the host starts it.";D.view="msg";draw()},
     async join(gid){try{await fb()}catch(e){D.msg="Couldn't connect. Check your internet.";D.view="msg";draw();return}
       await listen(gid);if(!D.cfg){D.msg="No game with code "+gid+".";D.view="msg";draw();GN.leave(true);return}
       if(D.st){const ps=D.st.players||[];if(ps.some(p=>p.uid===D.uid))return;/* already playing */D.view="full";draw();return}
