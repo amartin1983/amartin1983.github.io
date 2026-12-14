@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Mind</title>
+<meta name="theme-color" content="#14051f">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+:root{--bg:#14051f;--panel:rgba(255,255,255,.06);--line:rgba(255,255,255,.14);--ink:#f6efff;--mut:#b4a6c9;--acc:#ff4d6d;--acc2:#7c5cff;--ok:#36d399;--gold:#ffc857}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{min-height:100vh;background:radial-gradient(circle at 50% 30%,#4b1a6b,transparent 60%),radial-gradient(circle at 50% 120%,#7a1036,transparent 55%),var(--bg) fixed}
+#app{max-width:600px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 12px 80px}
+.logo{font:300 54px/1 Georgia,serif;letter-spacing:10px;text-align:center;margin:18px 0 4px;text-shadow:0 0 30px var(--acc2)}
+.tag{text-align:center;color:var(--mut);margin:4px 0 12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px;margin:10px 0}
+.panel h3{margin:0 0 10px;font-size:17px}
+.seg{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:8px}
+.opt{border:2px solid var(--line);background:rgba(255,255,255,.04);color:inherit;border-radius:14px;padding:10px 6px;font:700 15px system-ui;cursor:pointer;text-align:center}
+.opt small{display:block;font-weight:400;color:var(--mut);font-size:12px;margin-top:3px}.opt.on{border-color:var(--acc);background:rgba(255,77,109,.14)}
+.btn{display:block;width:100%;margin:10px 0 0;padding:14px;border:0;border-radius:16px;font:800 18px system-ui;background:var(--acc);color:#fff;cursor:pointer}
+.btn.s{background:rgba(255,255,255,.1);font-weight:700;font-size:16px}.btn.v{background:var(--acc2)}.btn:disabled{opacity:.35}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+input[type=text]{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0c0314;color:inherit;font:inherit}
+.small{font-size:13px;color:var(--mut)}.hint{font-size:14px;color:var(--mut);margin:8px 0 0}.err{color:#ff9aa9;font-weight:700;margin:8px 0 0}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:6px}.top .t{flex:1;font:300 24px Georgia,serif;letter-spacing:4px}
+.ib{border:1px solid var(--line);background:rgba(255,255,255,.06);color:inherit;border-radius:12px;padding:8px 11px;font-size:17px;cursor:pointer}
+.stat{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 8px}.stat span{background:rgba(255,255,255,.08);border-radius:999px;padding:6px 12px;font-weight:800}
+.pile{display:flex;align-items:center;justify-content:center;min-height:200px;position:relative}
+.big{width:130px;height:180px;border-radius:18px;background:linear-gradient(160deg,#fff,#f1e6ff);color:#2b0f3d;display:flex;align-items:center;justify-content:center;font:300 70px Georgia,serif;box-shadow:0 0 40px rgba(124,92,255,.6)}
+.big.empty{background:transparent;border:2px dashed var(--line);color:var(--mut);font-size:16px;box-shadow:none;text-align:center;padding:10px}
+.big.bad{box-shadow:0 0 50px var(--acc)}
+.big.pop{animation:pop .35s}@keyframes pop{0%{transform:scale(.7) translateY(30px);opacity:.3}}
+.trail{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px}.trail span{font:700 14px Georgia,serif;color:var(--mut)}
+.hand{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.c{width:62px;height:88px;border-radius:12px;background:linear-gradient(160deg,#fff,#efe3ff);color:#2b0f3d;display:flex;align-items:center;justify-content:center;font:300 34px Georgia,serif}
+.c.low{outline:3px solid var(--gold)}
+.playbtn{display:block;width:100%;margin:10px 0 0;padding:22px;border:0;border-radius:22px;font:800 24px system-ui;background:linear-gradient(135deg,var(--acc),#ff8a5c);color:#fff;cursor:pointer;box-shadow:0 8px 30px rgba(255,77,109,.4)}
+.playbtn:active{transform:scale(.97)}
+.pl{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.04);margin:5px 0}
+.pl b{font-weight:800}.pl small{color:var(--mut)}
+.seat{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seatbtn{border:0;border-radius:20px;padding:18px 8px;background:linear-gradient(135deg,var(--acc2),#a35cff);color:#fff;font:800 20px system-ui;cursor:pointer;min-height:110px}
+.seatbtn small{display:block;font:600 13px system-ui;opacity:.85;margin-top:4px}.seatbtn:disabled{opacity:.3}
+.banner{border-radius:16px;padding:12px;text-align:center;font-weight:800;margin:8px 0;background:rgba(255,255,255,.08);border:2px solid var(--line)}
+.banner small{display:block;font-weight:400;color:var(--mut)}.banner.bad{border-color:var(--acc);background:rgba(255,77,109,.14)}.banner.good{border-color:var(--ok);background:rgba(54,211,153,.12)}
+.cover{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.cover .nm{font:300 44px Georgia,serif;margin:8px 0}.cover .btn{max-width:340px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#000;color:#fff;padding:10px 16px;border-radius:12px;z-index:60;font-size:15px;max-width:90vw;text-align:center}
+.tog{display:flex;align-items:center;gap:10px;padding:8px 0}.tog span{flex:1}
+.sw{width:46px;height:28px;border-radius:999px;background:rgba(255,255,255,.18);position:relative;border:0;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}.sw.on{background:var(--ok)}.sw.on::after{left:21px}
+footer{text-align:center;margin:24px 0 0}footer a{color:var(--mut)}
+.tv .big{width:220px;height:300px;font-size:120px}.tv .pl{font-size:22px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js"><\/script>')</script>
+<script>
+{
+"use strict";
+/* ============ RULES (The Mind: cards 1–100, levels, lives, throwing stars) ============ */
+const MAXL={2:12,3:10,4:8},REWARD={2:"star",3:"life",5:"star",6:"life",8:"star",9:"life"};
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function deal(g){const d=shuffle(Array.from({length:100},(_,i)=>i+1));g.hands=g.players.map((_,i)=>d.slice(i*g.level,(i+1)*g.level).sort((a,b)=>a-b));g.pile=[];g.ready=g.players.map(()=>false);g.votes=g.players.map(()=>false);g.phase="ready";g.ev=null;g.turn++}
+function newGame(players,opt){const n=players.length,g={v:1,players:players.map(p=>({name:p.name,uid:p.uid||null})),level:opt.level||1,max:MAXL[n]||8,lives:n,stars:1,turn:0,t0:Date.now(),log:[],best:0};deal(g);return g}
+const left=g=>g.hands.reduce((a,h)=>a+h.length,0);
+function lg(g,t){g.log.push(t);if(g.log.length>40)g.log.shift()}
+function doReady(g,p){if(g.phase!=="ready")return"Not now";g.ready[p]=!g.ready[p];g.turn++;if(g.ready.every(Boolean)){g.phase="play";lg(g,`🧘 Level ${g.level} begins.`)}return""}
+function doPlay(g,p){if(g.phase!=="play")return"Not now";const h=g.hands[p];if(!h.length)return"You're out of cards";const n=h.shift();g.pile.push({n,p});g.turn++;
+ const lost=[];g.hands.forEach((hh,i)=>{while(hh.length&&hh[0]<n)lost.push({n:hh.shift(),p:i})});
+ g.ev={t:"play",n,p,lost};if(lost.length){g.lives--;lost.sort((a,b)=>a.n-b.n);lg(g,`💔 ${g.players[p].name} played ${n}, but ${lost.map(x=>g.players[x.p].name+" had "+x.n).join(", ")}. A life is lost.`);if(g.lives<=0){g.phase="over";g.best=Math.max(g.best,g.level-1);lg(g,"💀 Out of lives.");return""}}
+ checkDone(g);return""}
+function checkDone(g){if(left(g))return;g.best=Math.max(g.best,g.level);if(g.level>=g.max){g.phase="won";lg(g,"🏆 You beat every level!");return}
+ const r=REWARD[g.level];if(r==="star"&&g.stars<3)g.stars++;if(r==="life"&&g.lives<5)g.lives++;g.reward=r||null;g.phase="levelup";lg(g,`✨ Level ${g.level} cleared!${r?" Bonus "+(r==="star"?"⭐ throwing star":"❤️ life")+"!":""}`)}
+function doVote(g,p){if(g.phase!=="play")return"Not now";if(g.stars<=0)return"No throwing stars left";g.votes[p]=!g.votes[p];g.turn++;
+ if(g.votes.every(Boolean)){g.stars--;const shown=[];g.hands.forEach((h,i)=>{if(h.length)shown.push({n:h.shift(),p:i})});g.votes=g.votes.map(()=>false);g.ev={t:"star",shown};lg(g,`⭐ Throwing star! Everyone drops their lowest: ${shown.map(x=>g.players[x.p].name+" "+x.n).join(", ")}.`);checkDone(g)}return""}
+function doNext(g,p,t){if(g.phase!=="levelup")return"Not now";if(t!=null&&t!==g.turn)return"Already moved on";g.level++;g.reward=null;deal(g);return""}
+
+/* ============ APP ============ */
+const QS=new URLSearchParams(location.search);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({mode:"phones",names:["",""],sound:true},ls.get("mind-set",{}));const saveSet=()=>ls.set("mind-set",S);
+let G=null,screen="menu",ON=false,SEAT=-1,DUO=false,tvMode=false,err="",screen0="menu",peek=-1,peekShow=false,lastEvT=-1;
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s);
+let toastT=0;function toast(m){clearTimeout(toastT);let t=$(".toast");if(!t){t=document.createElement("div");t.className="toast";document.body.appendChild(t)}t.textContent=m;toastT=setTimeout(()=>t.remove(),2600)}
+let AC=null;function tone(f,d,ty,v,w){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const t=AC.currentTime+(w||0),o=AC.createOscillator(),g=AC.createGain();o.type=ty||"sine";o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.1,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+const SFX={tap(){tone(700,.04,"triangle",.04)},card(n){tone(220+n*6,.25,"sine",.1)},bad(){tone(140,.5,"sawtooth",.09);tone(100,.6,"sawtooth",.07,.2)},star(){[1400,1800,2200].forEach((f,i)=>tone(f,.12,"sine",.06,i*.05))},level(){[392,523,659,784,1046].forEach((f,i)=>tone(f,.3,"triangle",.08,i*.09))},ready(){tone(523,.3,"sine",.06);tone(659,.4,"sine",.05,.15)}};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const nm=i=>esc(G.players[i].name);
+
+function statH(){return`<div class="stat"><span>🧠 Level ${G.level}/${G.max}</span><span>❤️ ${G.lives}</span><span>⭐ ${G.stars}</span><span>🂠 ${left(G)} left</span></div>`}
+let popN=-1;function pileH(){const top=G.pile[G.pile.length-1],bad=G.ev&&G.ev.t==="play"&&G.ev.lost.length&&top&&G.ev.n===top.n;
+ return`<div class="pile"><div class="big ${top?"":"empty"} ${bad?"bad":""} ${top&&G.pile.length!==popN?"pop":""}">${top?top.n:G.phase==="ready"?"Focus…<br>tap ready together":"Play when it feels right"}</div></div>
+ ${G.pile.length>1?`<div class="trail">${G.pile.slice(-8,-1).map(x=>`<span>${x.n}</span>`).join("·")}</div>`:""}`}
+function evH(){const e=G.ev;if(!e)return"";if(e.t==="play"&&e.lost.length)return`<div class="banner bad">💔 Too soon! ${nm(e.p)} played ${e.n}<small>Dropped: ${e.lost.map(x=>nm(x.p)+" "+x.n).join(", ")}</small></div>`;
+ if(e.t==="star")return`<div class="banner">⭐ Throwing star!<small>${e.shown.map(x=>nm(x.p)+" dropped "+x.n).join(" · ")}</small></div>`;return""}
+function playersH(me){return G.players.map((p,i)=>`<div class="pl"><b>${esc(p.name)}${i===me?" (you)":""}</b><small>${G.phase==="ready"?(G.ready[i]?"✋ ready":"…"):G.hands[i].length+" card"+(G.hands[i].length===1?"":"s")}${G.votes[i]?" · ⭐ wants a star":""}</small></div>`).join("")}
+function endH(){const won=G.phase==="won";return`<div class="banner ${won?"good":"bad"}">${won?"🏆 You are one mind!":"💀 Game over"}<small>${won?"Every level cleared":"You reached level "+G.level+" of "+G.max}</small></div>
+ ${(ON&&SEAT!==0)||tvMode?`<p class="hint" style="text-align:center">Waiting for ${nm(0)}…</p>`:`<button class="btn" data-act="again">🔁 Play again</button>`}<button class="btn s" data-act="home">🏠 Menu</button>`}
+function head(){return`<div class="top"><button class="ib" data-act="quit">✕</button><span class="t">THE MIND</span><button class="ib" data-act="rules">📜</button><button class="ib" data-act="sound">${S.sound?"🔊":"🔇"}</button></div>`+statH()}
+/* everyone's phone + TV */
+function seatV(me){let h=head();if(G.phase==="over"||G.phase==="won")return h+endH()+`<div class="panel">${playersH(me)}</div>`;
+ h+=`<div class="${me<0?"tv":""}">`+evH()+pileH();
+ if(G.phase==="levelup")h+=`<div class="banner good">✨ Level ${G.level} cleared!${G.reward?`<small>Bonus: ${G.reward==="star"?"⭐ throwing star":"❤️ life"}</small>`:""}</div>${me>=0?`<button class="btn" data-act="next">Next level ›</button>`:""}`;
+ if(me>=0&&G.phase!=="levelup"){const h2=G.hands[me];
+  h+=`<div class="panel"><h3>Your cards</h3><div class="hand">${h2.map((n,i)=>`<div class="c ${i===0?"low":""}">${n}</div>`).join("")||`<span class="small">You're out. Watch the others…</span>`}</div>
+   ${G.phase==="ready"?`<button class="btn ${G.ready[me]?"s":"v"}" data-act="ready">${G.ready[me]?"✋ Ready (tap to undo)":"✋ I'm ready"}</button><p class="hint">Hand on the table, look at each other. The level starts when everyone is ready.</p>`:
+   h2.length?`<button class="playbtn" data-act="play">Play ${h2[0]}</button>`:""}
+   ${G.phase==="play"&&G.stars>0?`<button class="btn s" data-act="vote">${G.votes[me]?"⭐ Voted. Tap to cancel":"⭐ Propose a throwing star"}</button>`:""}</div>`}
+ h+=`<div class="panel">${playersH(me)}</div></div>`;
+ h+=`<div class="panel"><div class="small">${G.log.slice(-4).reverse().map(esc).join("<br>")}</div></div>`;return h}
+/* one phone in the middle: each player peeks at their cards privately, then taps their own button */
+function middleV(){let h=head();if(G.phase==="over"||G.phase==="won")return h+endH();
+ if(G.phase==="ready"){if(peek>=0){if(!peekShow)return`<div class="cover"><div class="small">Pass the phone to</div><div class="nm">${nm(peek)}</div><p class="hint">Only you look. Memorize your cards!</p><button class="btn" data-act="peekshow">Show my cards</button></div>`;
+   return`<div class="cover"><div class="small">${nm(peek)}, your cards:</div><div class="hand">${G.hands[peek].map(n=>`<div class="c">${n}</div>`).join("")}</div><button class="btn" data-act="peekdone">Got them. Hide</button></div>`}
+  const seen=G.ready.every(Boolean);
+  return h+evH()+`<div class="panel"><h3>🧘 Level ${G.level}: ${G.level} card${G.level>1?"s":""} each</h3><p class="small">Pass the phone so everyone can privately memorize their cards. Then put it in the middle of the table.</p>
+  ${G.players.map((p,i)=>`<div class="pl"><b>${esc(p.name)}</b>${G.ready[i]?`<small>✓ seen</small>`:`<button class="btn s" style="width:auto;margin:0;padding:8px 14px" data-act="peek" data-v="${i}">👁️ Peek</button>`}</div>`).join("")}
+  </div>${seen?"":`<p class="hint" style="text-align:center">Everyone peeks, then the level starts.</p>`}`}
+ h+=evH()+pileH();
+ if(G.phase==="levelup")return h+`<div class="banner good">✨ Level ${G.level} cleared!${G.reward?`<small>Bonus: ${G.reward==="star"?"⭐ throwing star":"❤️ life"}</small>`:""}</div><button class="btn" data-act="next">Next level ›</button>`;
+ h+=`<p class="hint" style="text-align:center">Tap YOUR name to play your lowest card.</p><div class="seat">${G.players.map((p,i)=>`<button class="seatbtn" data-act="mplay" data-v="${i}" ${G.hands[i].length?"":"disabled"}>${esc(p.name)}<small>${G.hands[i].length} left${G.votes[i]?" · ⭐":""}</small></button>`).join("")}</div>`;
+ if(G.stars>0)h+=`<div class="panel"><h3>⭐ Throwing star (${G.stars})</h3><p class="small">Everyone taps their name to agree. Each drops their lowest card face up.</p><div class="row" style="flex-wrap:wrap">${G.players.map((p,i)=>`<button class="btn ${G.votes[i]?"v":"s"}" style="margin:4px 0;min-width:40%" data-act="mvote" data-v="${i}">${esc(p.name)}${G.votes[i]?" ✓":""}</button>`).join("")}</div></div>`;
+ h+=`<button class="btn s" data-act="mpeek">🙈 Forgot my cards…</button>`;return h}
+function gameV(){if(!G)return menuV();if(ON||tvMode)return seatV(ON?SEAT:-1);return middleV()}
+function menuV(){return`${/github\.io$/.test(location.hostname)?`<a href="../" style="display:inline-flex;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.2);color:inherit;font:800 14px system-ui;text-decoration:none">🏠 Game Night</a>`:""}
+ <div class="logo">THE MIND</div><p class="tag">2–4 players · play every card in order… without talking</p>
+ <div data-gnlink></div>
+ <div class="panel"><h3>How are you playing?</h3><div class="seg" style="--n:${DUO?3:2}">
+  ${DUO?`<button class="opt ${S.mode==="phones"?"on":""}" data-act="mode" data-v="phones">📱 Everyone's phone<small>Best way to play</small></button>`:""}
+  <button class="opt ${S.mode==="pass"?"on":""}" data-act="mode" data-v="pass">🤝 One phone<small>In the middle</small></button>
+  ${DUO?`<button class="opt ${S.mode==="tv"?"on":""}" data-act="mode" data-v="tv">📺 TV + phones<small>Pile on the TV</small></button>`:""}</div>
+  <p class="hint">${S.mode==="phones"?"Each phone shows only its own cards and a big Play button. The host creates the game; others tap Join, scan the QR, or use the link.":S.mode==="tv"?"Create the game on a phone, then on the TV open The Mind → TV + phones, type the code and tap “Use this screen as the table.” The TV shows the pile, lives and stars.":"Everyone peeks at their cards privately, memorizes them, then the phone sits in the middle and you tap your own name to play your lowest card."}</p></div>
+ ${S.mode==="pass"||!DUO?`<div class="panel"><h3>👥 Players (2–4)</h3>${S.names.map((x,i)=>`<div class="row" style="margin:6px 0"><input type="text" data-name="${i}" maxlength="12" value="${esc(x)}" placeholder="Player ${i+1}">${S.names.length>2?`<button class="ib" style="flex:none" data-act="delname" data-v="${i}">✕</button>`:""}</div>`).join("")}${S.names.length<4?`<button class="btn s" data-act="addname">➕ Add player</button>`:""}</div>`:""}
+ <div class="panel"><div class="tog"><span>🔊 Sound</span><button class="sw ${S.sound?"on":""}" data-act="sound"></button></div></div>
+ ${err?`<p class="err">${esc(err)}</p>`:""}
+ <button class="btn" data-act="start">${S.mode==="pass"||!DUO?"🧠 Start":S.mode==="tv"?"📺 Open the game panel":"📱 Play on everyone's phone"}</button>
+ <button class="btn s" data-act="rules">📜 How to play</button><footer><a href="../">‹ Back to Game Night</a></footer>`}
+function rulesV(){return`<div class="top"><button class="ib" data-act="back">‹</button><span class="t">HOW TO PLAY</span></div><div class="panel">
+ <p><b>Goal.</b> Play all your cards (1–100) onto one pile, in rising order, as a team. No talking, no signals. You just feel the timing.</p>
+ <p><b>Levels.</b> In level 1 everyone has 1 card, level 2 two cards, and so on. Beat level 12 (2 players), 10 (3 players) or 8 (4 players) to win.</p>
+ <p><b>No turns.</b> Whoever thinks their lowest card is next just plays it.</p>
+ <p><b>Mistakes.</b> If a card is played while someone holds a lower one, you lose a ❤️ life and all those lower cards are dropped.</p>
+ <p><b>⭐ Throwing star.</b> If everyone agrees, each player drops their lowest card face up, which tells everyone a lot.</p>
+ <p><b>Start:</b> lives = number of players, 1 star. Bonuses after levels 2, 5, 8 (⭐) and 3, 6, 9 (❤️).</p>
+ <p><b>Focus.</b> Before each level everyone taps ready. Same idea as putting your hands on the table together.</p></div>`}
+function render(){const pn=G?G.pile.length:-1;$("#app").innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();popN=pn;if(window.GNLink)GNLink.redraw()}
+
+/* ============ ACTIONS ============ */
+function save(){if(!ON)ls.set("mind-game",G)}
+let pushT=0;function push(redo){clearTimeout(pushT);const g=G,bv=GNDuo.version;pushT=setTimeout(()=>{if(ON&&g)GNDuo.push(g,redo||null,bv)},0)}
+function act(fn){const e=fn(G);if(e){toast(e);return false}fx(null);if(ON)push(st=>fn(st)?null:st);else save();render();return true}
+function fx(old){/* sounds for whatever just changed */if(!G||G.turn===lastEvT)return;lastEvT=G.turn;const e=G.ev;
+ if(G.phase==="levelup"||G.phase==="won"){SFX.level();return}if(G.phase==="over"){SFX.bad();buzz([200,80,200]);return}
+ if(old&&old.phase==="ready"&&G.phase==="play"){SFX.ready();return}
+ if(e&&old!==undefined){if(e.t==="play"&&(!old||old.pile.length!==G.pile.length)){if(e.lost.length){SFX.bad();buzz([120,60,120])}else SFX.card(e.n)}else if(e.t==="star"&&(!old||old.stars!==G.stars))SFX.star()}}
+const ACT={
+ mode(b){S.mode=b.dataset.v;saveSet();render()},sound(){S.sound=!S.sound;saveSet();render()},
+ addname(){S.names.push("");saveSet();render()},delname(b){S.names.splice(+b.dataset.v,1);saveSet();render()},
+ rules(){screen0=screen;screen="rules";render()},back(){screen=screen0||"menu";render()},
+ start(){err="";if(DUO&&S.mode!=="pass"){GNDuo.open();return}const ps=S.names.map(x=>x.trim()).filter(Boolean).map(name=>({name}));
+  if(ps.length<2||ps.length>4){err="The Mind is for 2–4 players.";render();return}if(new Set(ps.map(p=>p.name.toLowerCase())).size!==ps.length){err="Two players have the same name.";render();return}
+  G=newGame(ps,{});lastEvT=G.turn;screen="game";save();render()},
+ ready(){act(g=>doReady(g,SEAT))},
+ play(){const n=G.hands[SEAT][0];act(g=>doPlay(g,SEAT))},
+ vote(){act(g=>doVote(g,SEAT))},
+ next(){const t=G.turn,me=ON?SEAT:0;act(g=>doNext(g,me,t))},
+ /* one phone */
+ peek(b){peek=+b.dataset.v;peekShow=false;render()},peekshow(){peekShow=true;render()},
+ peekdone(){const p=peek;peek=-1;peekShow=false;if(G.phase==="ready"){if(!G.ready[p])act(g=>doReady(g,p));else render()}else render()},
+ mpeek(){const who=prompt("Who forgot? Type your name");if(!who)return;const i=G.players.findIndex(p=>p.name.toLowerCase()===who.trim().toLowerCase());if(i<0){toast("No player called "+who);return}peek=i;peekShow=false;render()},
+ mplay(b){const p=+b.dataset.v;act(g=>doPlay(g,p))},mvote(b){const p=+b.dataset.v;act(g=>doVote(g,p))},
+ again(){if(ON){GNDuo.rematch();return}const ps=G.players.map(p=>({name:p.name}));G=newGame(ps,{});lastEvT=G.turn;save();render()},
+ home(){if(ON||tvMode){GNDuo.leave();return}G=null;screen="menu";localStorage.removeItem("mind-game");render()},
+ quit(){if(ON||tvMode){if(G&&G.phase!=="over"&&G.phase!=="won"&&!confirm("Leave this game? You can rejoin from the same link."))return;GNDuo.leave();return}if(G&&G.phase!=="over"&&!confirm("End this game?"))return;G=null;screen="menu";localStorage.removeItem("mind-game");render()}
+};
+/* the one-phone peek cover works while a level is running too (Forgot my cards) */
+const _mv=middleV;middleV=function(){if(G&&G.phase!=="ready"&&peek>=0){if(!peekShow)return`<div class="cover"><div class="small">Pass the phone to</div><div class="nm">${nm(peek)}</div><button class="btn" data-act="peekshow">Show my cards</button></div>`;return`<div class="cover"><div class="small">${nm(peek)}, your cards:</div><div class="hand">${G.hands[peek].map(n=>`<div class="c">${n}</div>`).join("")||"none"}</div><button class="btn" data-act="peekdone">Hide</button></div>`}return _mv()};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const k=b.dataset.act;if(k!=="play"&&k!=="mplay")SFX.tap();if(ACT[k])ACT[k](b)});
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset.name!=null){S.names[+t.dataset.name]=t.value;saveSet()}});
+
+/* ============ EVERYONE'S PHONE / TV (website only) ============ */
+function duoApply(st,seat,first){const old=ON&&G&&G.t0===st.t0?G:null;G=st;SEAT=seat;ON=seat>=0;tvMode=seat<0;screen="game";if(first)lastEvT=G.turn;else fx(old);render()}
+function duoLeft(){ON=false;tvMode=false;SEAT=-1;G=null;screen="menu";render()}
+if(window.GNDuo)DUO=GNDuo.setup({game:"themind",title:"The Mind",min:2,max:4,tv:true,fresh:ps=>newGame(ps,{}),rematch:(st,ps)=>newGame(ps,{}),apply:duoApply,left:duoLeft});
+if(!DUO&&S.mode!=="pass")S.mode="pass";
+const sv=ls.get("mind-game",null);if(sv&&sv.phase!=="over"&&sv.phase!=="won"&&!QS.get("g")){G=sv;lastEvT=G.turn;screen="game"}
+window.__mind={get G(){return G},get SEAT(){return SEAT},newGame,doReady,doPlay,doVote,doNext,left};
+render();
+}
+</script>
+</body>
+</html>
