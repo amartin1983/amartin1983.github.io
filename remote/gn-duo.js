@@ -17,7 +17,7 @@
   const loadS=src=>new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error("load "+src));document.head.appendChild(s)});
   const lsName={get(){try{return localStorage.getItem("gn_name")||JSON.parse(localStorage.getItem("cit_name")||'""')||""}catch(e){return localStorage.getItem("gn_name")||""}},set(v){try{localStorage.setItem("gn_name",v)}catch(e){}}};
   const D={A:null,db:null,uid:null,gid:null,cfg:null,seats:{},here:{},v:0,st:null,seat:-1,offs:[],hb:0,panel:null,view:"home",starting:false};
-  let fbP=null;
+  let fbP=null;const MAX=()=>(D.A&&D.A.max)||2,MIN=()=>(D.A&&D.A.min)||2;
   function fb(){if(!fbP)fbP=(async()=>{const mock=QS.get("fbmock");if(mock)await loadS(mock);else for(const x of["app","auth","database"])await loadS(`https://www.gstatic.com/firebasejs/${FBV}/firebase-${x}-compat.js`);
     const fz=window.firebase;if(!fz.apps.length)fz.initializeApp(CFG);const auth=fz.auth();if(!auth.currentUser)await auth.signInAnonymously();D.uid=auth.currentUser.uid;D.db=fz.database();return D.db})().catch(e=>{fbP=null;throw e});return fbP}
   const R=p=>D.db.ref("online/"+D.A.game+"/"+p);
@@ -55,17 +55,18 @@
       if(window.GNLink)GNLink.mountTo(document.getElementById("gnduoLink"));
     }else if(D.view==="room"){
       const ss=seatList(),u=url(D.gid);
-      p.innerHTML=`<div class="gd-card"><h2>Waiting for player 2</h2><p class="gd-sub">Phones on your Wi-Fi will see a Join button. Or scan, share, or type the code.</p>
+      const multi=MAX()>2,host=D.cfg&&D.cfg.host===D.uid,enough=ss.length>=MIN();
+      p.innerHTML=`<div class="gd-card"><h2>${multi?`Players: ${ss.length}`:"Waiting for player 2"}</h2><p class="gd-sub">Phones on your Wi-Fi will see a Join button. Or scan, share, or type the code.</p>
       <div class="gd-code">${esc(D.gid)}</div><div class="gd-qr" id="gdQR"></div>
       <button class="gd-b gd-s" data-d="share">📲 Share / AirDrop the link</button>
       ${ss.map(s=>`<div class="gd-seat"><span class="gd-dot"></span><b style="flex:1">${esc(s.name)}</b>${s.uid===D.uid?"<small>(you)</small>":""}</div>`).join("")}
-      <p class="gd-wait">The game starts as soon as they join.</p>
+      ${multi?(host?`<button class="gd-b" data-d="start" ${enough?"":"disabled"}>▶ Start with ${ss.length} player${ss.length>1?"s":""}</button><p class="gd-wait">${enough?`Up to ${MAX()} players. Start when everyone's in.`:`Need at least ${MIN()} players.`}</p>`:`<p class="gd-wait">Waiting for ${esc((D.cfg&&D.cfg.hostName)||"the host")} to start…</p>`):`<p class="gd-wait">The game starts as soon as they join.</p>`}
       <button class="gd-b gd-s" data-d="leave">✕ Cancel</button></div>`;
       qr(document.getElementById("gdQR"),u);
     }else if(D.view==="name"){
       p.innerHTML=`<div class="gd-card"><h2>Join ${esc((D.cfg&&D.cfg.hostName)||"the")} game</h2><label>Your name</label><input id="gdName" maxlength="16" value="${esc(lsName.get())}"><button class="gd-b" data-d="sit">Join</button><button class="gd-b gd-s" data-d="leave">✕ Cancel</button></div>`;
     }else if(D.view==="full"){
-      p.innerHTML=`<div class="gd-card"><h2>That game is full</h2><p class="gd-sub">Two players are already in it.</p><button class="gd-b" data-d="watch">👀 Watch</button><button class="gd-b gd-s" data-d="leave">✕ Back</button></div>`;
+      p.innerHTML=`<div class="gd-card"><h2>That game is full</h2><p class="gd-sub">${D.st?"It already started.":"All seats are taken."}</p><button class="gd-b" data-d="watch">👀 Watch</button><button class="gd-b gd-s" data-d="leave">✕ Back</button></div>`;
     }else if(D.view==="msg"){p.innerHTML=`<div class="gd-card"><h2>${esc(D.msg)}</h2><button class="gd-b gd-s" data-d="close">OK</button></div>`}
   }
   let qrLib=null;async function qr(el,u){if(!el)return;try{if(!window.qrcode){if(!qrLib)qrLib=loadS("https://unpkg.com/qrcode-generator@1.4.4/qrcode.js");await qrLib}const q=qrcode(0,"M");q.addData(u);q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:2})}catch(e){el.innerHTML=""}}
@@ -77,6 +78,7 @@
     if(a==="code"){const c=(document.getElementById("gdCode").value||"").trim().toUpperCase();if(c.length<4)return;nameIn();GN.join(c);return}
     if(a==="share"){const u=url(D.gid),text=`Play ${D.A.title} with me!`;if(navigator.share)navigator.share({title:D.A.title,text,url:u}).catch(()=>{});else{try{navigator.clipboard.writeText(u)}catch(_){}}return}
     if(a==="leave"){GN.leave();return}
+    if(a==="start"){startNow();return}
     if(a==="sit"){const n=nameIn();if(!n)return;sit(n);return}
     if(a==="watch"){close();return}
   }
@@ -97,12 +99,13 @@
     if(window.GNLink&&D.seats[D.uid])GNLink.remember(ss.filter(x=>x.uid!==D.uid));
     if(!D.st&&D.view==="room")draw();
     /* host starts the match as soon as two are seated */
-    if(!D.st&&D.cfg&&D.cfg.host===D.uid&&ss.length>=2&&!D.starting){D.starting=true;if(window.GNLink)GNLink.stop(D.gid);
-      const players=ss.slice(0,2).map(s=>({uid:s.uid,name:s.name}));
+    if(!D.st&&D.cfg&&D.cfg.host===D.uid&&MAX()===2&&ss.length>=2&&!D.starting)startNow()}
+  function startNow(){const ss=seatList();if(D.st||D.starting||ss.length<MIN())return;{D.starting=true;if(window.GNLink)GNLink.stop(D.gid);
+      const players=ss.slice(0,MAX()).map(s=>({uid:s.uid,name:s.name}));
       const st={players,state:D.A.fresh(players)};
       R("g/"+D.gid+"/st").transaction(cur=>cur?undefined:{v:1,s:JSON.stringify(st)}).then(()=>{D.starting=false}).catch(()=>{D.starting=false})}}
   async function sit(n){const ss=seatList();if(D.seats[D.uid]){D.view="room";draw();return}
-    if(ss.length>=2){D.view="full";draw();return}
+    if(ss.length>=MAX()){D.view="full";draw();return}
     await R("g/"+D.gid+"/seats/"+D.uid).set({name:n,t:Date.now()});if(!D.st){D.view="room";draw()}}
 
   const GN={
@@ -124,8 +127,11 @@
       const n=lsName.get();if(D.seats[D.uid]){D.view="room";draw()}else if(n)sit(n);else{D.view="name";draw()}},
     /* redo(latestState) -> new state: optional, re-applies this phone's action if the other phone moved at the same moment */
     async push(state,redo,baseV){if(!D.gid||!D.st)return false;const players=D.st.players,v=baseV!=null?baseV:D.v;const s=JSON.stringify({players,state});
-      const res=await R("g/"+D.gid+"/st").transaction(cur=>{if(cur&&cur.v!==v){if(!redo)return;let o;try{o=JSON.parse(cur.s)}catch(e){return}const ns=redo(o.state);if(!ns)return;return{v:cur.v+1,s:JSON.stringify({players:o.players,state:ns})}}return{v:v+1,s}});return !!(res&&res.committed)},
-    async rematch(){if(!D.st)return;const ps=D.st.players.slice().reverse();const v=D.v;const s=JSON.stringify({players:ps,state:D.A.rematch?D.A.rematch(D.st.state,ps):D.A.fresh(ps)});
+      const res=await R("g/"+D.gid+"/st").transaction(cur=>{if(cur&&cur.v!==v){if(!redo)return;let o;try{o=JSON.parse(cur.s)}catch(e){return}const ns=redo(o.state);if(!ns)return;return{v:cur.v+1,s:JSON.stringify({players:o.players,state:ns})}}return{v:v+1,s}});const ok=!!(res&&res.committed);
+      /* lost a race with the other phone: snap back to the shared state so this phone can try again */
+      if(!ok&&D.st&&D.A&&D.A.apply){try{D.A.apply(JSON.parse(JSON.stringify(D.st.state)),D.seat,false)}catch(e){}}
+      return ok},
+    async rematch(){if(!D.st)return;const ps=D.st.players.slice(1).concat(D.st.players.slice(0,1));/* next player starts (same as swapping for 2) */const v=D.v;const s=JSON.stringify({players:ps,state:D.A.rematch?D.A.rematch(D.st.state,ps):D.A.fresh(ps)});
       await R("g/"+D.gid+"/st").transaction(cur=>{if(cur&&cur.v!==v)return;return{v:v+1,s}})},
     leave(quiet){const gid=D.gid,host=D.cfg&&D.cfg.host===D.uid,started=!!D.st;stop();
       if(gid&&!started){try{R("g/"+gid+"/seats/"+D.uid).remove();if(host){R("g/"+gid).remove()}}catch(e){}if(window.GNLink)GNLink.stop(gid)}

@@ -177,6 +177,7 @@ textarea:focus{border-color:var(--gold)}
 </head>
 <body>
 <div id="app"></div>
+<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js"><\/script>')</script>
 <script>
 "use strict";
 {
@@ -344,18 +345,19 @@ function awards(){const A=[],ps=G.players;
 /* ================= VIEWS ================= */
 function opt(group,v,label,sub,cur){return`<button class="opt ${String(cur)===String(v)?"on":""}" data-act="${group}" data-v="${v}">${label}<small>${sub}</small></button>`}
 function chipsHTML(){return entities().map((e,i)=>`<span>${dotHTML({color:PCOL[i%PCOL.length]})}${esc(e.name)}${e.members.length?` <span class="small">(${e.members.length})</span>`:""}</span>`).join("")}
-function vHome(){
+function vHome(){if(S.device==="phones"&&!DUO)S.device="one";
   const people=S.mode==="teams"
     ?`<textarea data-set="teams" placeholder="Martins: Angel, Ignacio&#10;Garcias: Mom, Dad&#10;Cousins: Lupe, Beto">${esc(S.teams)}</textarea>
       <p class="small" style="margin:6px 0 0">One team per line: <b>Team name: players</b>. Players are optional; they take turns giving cues for their team. Each team places one cone together.</p>`
     :`<input type="text" data-set="players" value="${esc(S.players)}" placeholder="Angel, Ignacio, Mom, ..."><p class="small" style="margin:6px 0 0">2 to 12 players, separated by commas. Everyone takes a turn giving cues.</p>`;
-  return`${/github\.io$/.test(location.hostname)?`<a href="../" style="position:relative;margin:2px 0 -6px;display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(0,0,0,.28);border:2px solid rgba(255,255,255,.22);color:inherit;font:800 14px/1 system-ui,sans-serif;text-decoration:none">🏠 Game Night</a>`:""}<h1 class="logo"><span class="h">Hues</span><br>and Cues</h1>
+  return`${/github\.io$/.test(location.hostname)?`<a href="../" style="position:relative;margin:2px 0 -6px;display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(0,0,0,.28);border:2px solid rgba(255,255,255,.22);color:inherit;font:800 14px/1 system-ui,sans-serif;text-decoration:none">🏠 Game Night</a>`:""}<h1 class="logo"><span class="h">Hues</span><br>and Cues</h1><div data-gnlink style="margin:10px 0"></div>
   <p class="sub">480 colors. One clue. Can you find the shade?</p>
   <div class="panel"><h3>Play as</h3><div class="seg">${opt("mode","players","🙋 Players","Everyone for themselves",S.mode)}${opt("mode","teams","👥 Teams","Teams place together",S.mode)}</div>
     <div style="margin-top:10px">${people}</div><div class="pchips" id="pchips">${chipsHTML()}</div></div>
   <div class="panel"><h3>Board</h3><div class="seg">${opt("kids","false","🎨 Full","480 colors",String(!!S.kids))}${opt("kids","true","🧸 Kids","120 big colors",String(!!S.kids))}</div></div>
   <div class="panel"><h3>Cue turns each</h3><div class="seg">${opt("turns",1,"1 turn","Quick game",S.turns)}${opt("turns",2,"2 turns","Full game",S.turns)}</div></div>
-  <div class="panel"><h3>Play on</h3><div class="seg">${opt("device","one","📱 One phone","Pass it around",S.device)}${opt("device","tv","📺 TV + phone","Cue giver uses a code",S.device)}</div>
+  <div class="panel"><h3>Play on</h3><div class="seg" ${DUO?'style="grid-auto-flow:row;grid-template-columns:1fr 1fr"':""}>${opt("device","one","📱 One phone","Pass it around",S.device)}${opt("device","tv","📺 TV + phone","Cue giver uses a code",S.device)}${DUO?opt("device","phones","📲 Everyone's phone","Each on their own",S.device):""}</div>
+    ${S.device==="phones"?`<p class="small" style="margin:10px 0 0">The host creates a game; everyone else taps <b>Join</b> (same Wi-Fi), scans the QR code, or gets the link. The cue giver sees the secret card only on their phone, and each player places cones on their own phone. Everyone plays for themselves (no teams).</p>`:""}
     ${S.device==="tv"?`<p class="small" style="margin:10px 0 0">Show the board on the TV or laptop (sideways for the big layout). Each round shows a 5-letter code. The cue giver opens this page on their phone, taps <b>I'm the cue giver</b>, and types the code to see their secret card.</p>`:""}</div>
   <div class="panel swtch"><span>🔊 Sound effects<br><span class="small">Plays even on silent/vibrate. Turn your volume up.</span></span><button class="tg ${S.sound?"on":""}" data-act="sound">${S.sound?"On":"Off"}</button></div>
   <div class="err">${esc(err)}</div>
@@ -390,7 +392,7 @@ const MINI=`<button class="mini" data-act="move">🔀 Someone saw the card? Get 
 function undoBtn(){const k=G.cones[G.cones.length-1];return k?`<button class="mini" data-act="undo">↩️ Undo ${esc(P(k.p).name)}'s last cone</button>`:""}
 function cluesHTML(){return(G.clue1||G.clue2)?`<div class="clues">${G.clue1?`<div class="clue"><small>CLUE 1</small>${esc(G.clue1)}</div>`:""}${G.clue2?`<div class="clue"><small>CLUE 2</small>${esc(G.clue2)}</div>`:""}</div>`:""}
 function cgLine(){const e=P(G.cg);return TEAMS()&&e.members.length?`${dotHTML(e)} ${esc(G.cgName)} <span class="small">(${esc(e.name)})</span> gives the cues`:`${dotHTML(e)} ${esc(G.cgName)} gives the cues`}
-function vGame(){
+function vGame(){if(G.online){const v=vOnline();if(v)return v}
   const p=G.phase,cgN=esc(G.cgName);let hd="",bd="",bt="";
   if(p==="cue"){
     const mv=G.moved?`<p class="hint"><span class="moved">🔀 New card! ${S.device==="tv"?"Enter the new code.":"Cue giver, look again."}</span></p>`:"";
@@ -398,7 +400,7 @@ function vGame(){
       hd=`<div class="who">${cgLine()}</div>${mv}<div class="code">${G.code}</div><p class="hint">${cgN}: open this page on your phone, tap <b>I'm the cue giver</b> and enter the code.</p>`;
       bt=`<button class="btn" data-act="toclue1">Got my card →</button><button class="btn ghost" data-act="newcard">🔄 Different card</button>`;
     }else{
-      hd=`<div class="who">${cgLine()}</div>${mv||`<p class="hint">Hand ${cgN} the phone. <b>Everyone else, look away!</b></p>`}<div class="cover4">?</div>`;
+      hd=`<div class="who">${cgLine()}</div>${mv||`<p class="hint">${G.online?"You're the cue giver. Keep your screen hidden!":`Hand ${cgN} the phone. <b>Everyone else, look away!</b>`}</p>`}<div class="cover4">?</div>`;
       bt=`<button class="btn" data-act="peek">👀 Show my secret card</button>`;
     }
     bd=boardHTML({});
@@ -458,11 +460,22 @@ function vGame(){
   }
   return topBar()+`<div class="stage"><div class="hd">${hd}</div><div class="bd">${bd}</div><div class="bt">${bt}</div></div>`;
 }
+/* everyone's phone: what THIS phone shows while someone else acts (null = the normal screen) */
+function placer(){return G.phase==="place"?G.queue[G.qi]:-1}
+function vOnline(){const p=G.phase,me=SEAT,cgN=esc(G.cgName),wait=(h,b)=>topBar()+`<div class="stage"><div class="hd">${h}</div><div class="bd">${b||boardHTML({cones:G.cones})}</div><div class="bt"></div></div>`;
+  if(["cue","peek","clue1","clue2","pick"].includes(p)&&me!==G.cg){const c=p==="clue1"||p==="clue2";
+    return wait(`<div class="who">${cgLine()}</div><p class="hint">${p==="cue"||p==="peek"?`${cgN} is choosing a color. No peeking!`:c?`${cgN} is giving ${p==="clue1"?"a one-word":"a two-word"} clue…`:`${cgN} is picking their color…`}</p>${G.clue1?cluesHTML():""}`)}
+  if(p==="place"&&me!==placer()){const w=P(placer());return wait(`<div class="who">${dotHTML(w)} ${esc(w.name)} is placing a cone…</div>${cluesHTML()}<p class="hint">${placer()<0?"":"Your phone buzzes when it's your turn."}</p>`)}
+  if(p==="ready"&&me!==G.cg)return wait(`<div class="who">All cones are in! 🎨</div>${cluesHTML()}<p class="hint">Waiting for ${cgN} to reveal…</p>`);
+  return null}
+function duoMay(k){const p=G.phase,me=SEAT;if(["home","quit","again","fs","sound","rules","next"].includes(k))return true;
+  if(["peek","pick","newcard","move","toclue1","place1","place2","reveal","tvpick","undo"].includes(k))return me===G.cg;
+  if(["lsel","place"].includes(k))return me===placer();return true}
 const VIEWS={home:vHome,rules:vRules,cg:vCG,game:vGame};
 
 /* ================= RENDER / EVENTS ================= */
 const app=document.getElementById("app");
-function render(){after=null;app.innerHTML=VIEWS[screen]();bindGrid();if(after){const f=after;after=null;requestAnimationFrame(()=>setTimeout(f,40))}}
+function render(){after=null;app.innerHTML=VIEWS[screen]();bindGrid();if(window.GNLink)GNLink.redraw();if(after){const f=after;after=null;requestAnimationFrame(()=>setTimeout(f,40))}}
 function clearT(){timers.forEach(clearTimeout);timers=[]}
 function go(s){screen=s;clearT();render();window.scrollTo(0,0)}
 function setPhase(p){clearT();G.phase=p;G.quit=false;render();window.scrollTo(0,0)}
@@ -472,16 +485,16 @@ const ACT={
   turns:b=>{S.turns=+b.dataset.v;save();render()},
   device:b=>{S.device=b.dataset.v;save();render()},
   sound:()=>{S.sound=!S.sound;save();render();unmute();SFX.tap()},
-  start:()=>startGame(),
-  again:()=>startGame(),
+  start:()=>{if(S.device==="phones"){if(window.GNDuo)GNDuo.open();return}startGame()},
+  again:()=>{if(ON){GNDuo.rematch();return}startGame()},
   rules:()=>go("rules"),
-  home:()=>{err="";G=null;go("home")},
+  home:()=>{if(ON){GNDuo.leave();return}err="";G=null;go("home")},
   fs:()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}},
   cgphone:()=>{err="";cg={code:"",card:null};wake();go("cg");setTimeout(()=>{const i=document.getElementById("codein");if(i)i.focus()},50)},
   cgshow:()=>{const v=(document.getElementById("codein").value||"").toUpperCase().replace(/[^A-Z]/g,""),c=decode(v);
     if(!c){err=v.length!==5?"Codes are 5 letters.":"Hmm, that code doesn't look right. Check the TV.";cg.code=v;render();return}err="";cg={code:v,card:c};render()},
   cghide:()=>{cg={code:"",card:null};err="";render();setTimeout(()=>{const i=document.getElementById("codein");if(i)i.focus()},50)},
-  quit:b=>{if(G.quit){G=null;go("home")}else{G.quit=true;b.classList.add("armed");b.textContent="Tap again to quit";
+  quit:b=>{if(G.quit&&ON){GNDuo.leave();return}if(G.quit){G=null;go("home")}else{G.quit=true;b.classList.add("armed");b.textContent="Tap again to quit";
     setTimeout(()=>{if(G&&G.quit){G.quit=false;b.classList.remove("armed");b.textContent="⌂"}},3000)}},
   peek:()=>setPhase("peek"),
   pick:b=>{G.pick=+b.dataset.i;SFX.pick();render()},
@@ -501,14 +514,29 @@ const ACT={
   next:()=>{if(G.over)setPhase("over");else{newRound();G.disp=G.players.map(p=>p.score);setPhase("cue")}}
 };
 app.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;ac();const k=b.dataset.act;
-  if(!["lsel","pick","place","sound","undo"].includes(k))SFX.tap();if(ACT[k])ACT[k](b)});
+  if(ON&&G&&!duoMay(k)){return}
+  if(!["lsel","pick","place","sound","undo"].includes(k))SFX.tap();if(ACT[k])ACT[k](b);if(ON&&G&&!["home","quit","again","fs","sound","lsel"].includes(k))duoPush()});
 let warned="";
 app.addEventListener("input",e=>{const t=e.target;
   if(t.dataset.set){S[t.dataset.set]=t.value;save();const pc=document.getElementById("pchips");if(pc)pc.innerHTML=chipsHTML()}
   if(t.dataset.g&&G){G[t.dataset.g]=t.value;const w=document.getElementById("cwarn");if(w){const m=clueWarn(t.value,t.dataset.g==="clue1"?1:2);w.innerHTML=m;if(m&&m!==warned)SFX.warn();warned=m}}
   if(t.id==="codein"){const v=t.value.toUpperCase().replace(/[^A-Z]/g,"").slice(0,5);if(t.value!==v)t.value=v}});
 app.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="codein")ACT.cgshow()});
-window.__hc={get G(){return G},get S(){return S},ACT,encode,decode,setPhase,go,choose,clueWarn,paintName,parseTeams,render};
+/* ================= 📲 EVERYONE'S PHONE (website only; remote/gn-duo.js) ================= */
+let ON=false,SEAT=-1,DUO=false,pushT=0;
+function duoPush(){clearTimeout(pushT);const g=G,bv=GNDuo.version;pushT=setTimeout(()=>{if(ON&&g){g.quit=false;GNDuo.push(g,null,bv)}},0)}
+function duoFresh(players){const g0=G;setBoard(S.kids);
+ G={teams:false,kids:!!S.kids,online:true,players:players.map((e,i)=>({name:e.name,uid:e.uid,members:[],mi:0,color:PCOL[i%PCOL.length],score:0,exact:0,zeros:0,cgPts:0})),turn:0,hist:[]};
+ G.total=G.players.length*(+S.turns||1);G.disp=G.players.map(p=>p.score);newRound();const g=G;G=g0;return g}
+function duoApply(st,seat,first){const old=ON&&G?G:null;G=st;SEAT=seat;ON=true;if(KIDS!==!!G.kids)setBoard(G.kids);
+ const mine=(["cue","peek","clue1","clue2","ready"].includes(G.phase)&&G.cg===SEAT)||(G.phase==="place"&&placer()===SEAT);
+ const was=old&&((["cue","peek","clue1","clue2","ready"].includes(old.phase)&&old.cg===SEAT)||(old.phase==="place"&&old.queue&&old.queue[old.qi]===SEAT));
+ if(!first&&mine&&!was){try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}SFX.pick&&SFX.pick()}
+ if(G.phase!=="reveal")G.disp=G.players.map(p=>p.score);
+ if(screen!=="game"){wake();screen="game"}clearT();render()}
+function duoLeft(){ON=false;SEAT=-1;G=null;go("home")}
+if(window.GNDuo)DUO=GNDuo.setup({game:"huesandcues",title:"Hues and Cues",min:3,max:10,fresh:duoFresh,rematch:(st,players)=>duoFresh(players),apply:duoApply,left:duoLeft});
+window.__hc={get ON(){return ON},get SEAT(){return SEAT},placer,get G(){return G},get S(){return S},ACT,encode,decode,setPhase,go,choose,clueWarn,paintName,parseTeams,render};
 render();
 }
 </script>

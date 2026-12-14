@@ -117,6 +117,7 @@ footer{text-align:center;margin-top:22px}footer a{color:var(--muted);font-weight
 </head>
 <body>
 <div id="app"></div>
+<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js"><\/script>')</script>
 <div id="privRoot"></div>
 <script>
 "use strict";
@@ -211,7 +212,8 @@ const roster=()=>["duke","assassin","captain",G&&G.inq||!G&&S.inq?"inquisitor":"
 
 /* ================= STATE ================= */
 let screen="menu",G=null,err="",homeArmed=0,P=null,seenK="",wIv=null;
-const saveGame=()=>{if(G&&G.phase!=="over")store.set("co_game",G);else store.del("co_game")};
+let ON=false,SEAT=-1,DUO=false,pushT=0,REDO=null,BUILD=false;
+const saveGame=()=>{if(BUILD)return;if(ON){clearTimeout(pushT);const g=G,bv=GNDuo.version;pushT=setTimeout(()=>{const rd=REDO;REDO=null;if(ON&&g)GNDuo.push(g,rd,bv)},0);return}if(G&&G.phase!=="over")store.set("co_game",G);else store.del("co_game")};
 const N=()=>G.players.length;
 const nm=i=>G.players[i].name;
 const real=()=>G&&G.cards==="real";
@@ -267,9 +269,9 @@ function responders(){const p=G.pend;if(!p)return[];const L=live();
   if(p.stage==="bchal")return L.filter(i=>i!==p.block.by);return[]}
 function openWindow(stage){const p=G.pend;p.stage=stage;p.passes={};
   if(!responders().length){return windowClosed()}
-  p.wEnd=S.win&&!real()?Date.now()+S.winSecs*1000:null;startWin();saveGame();render();return true}
+  p.wEnd=(G.online?G.win:S.win)&&!real()?Date.now()+(G.online?G.winSecs:S.winSecs)*1000:null;startWin();saveGame();render();return true}
 function startWin(){stopWin();if(!G||!G.pend||!G.pend.wEnd)return;wIv=setInterval(()=>{if(!G||!G.pend||!G.pend.wEnd){stopWin();return}const left=G.pend.wEnd-Date.now(),el=document.getElementById("wbar");
-  if(el)el.style.transform=`scaleX(${Math.max(0,left/(S.winSecs*1000))})`;if(left<=0){stopWin();allPass()}},120)}
+  if(el)el.style.transform=`scaleX(${Math.max(0,left/(S.winSecs*1000))})`;if(left<=0){if(G.online&&SEAT!==0)return;stopWin();allPass()}},120)}
 function stopWin(){clearInterval(wIv);wIv=null}
 function pass(i){const p=G&&G.pend;if(!p||G.phase!=="turn"||!responders().includes(i)||p.passes[i])return false;p.passes[i]=1;if(responders().every(j=>p.passes[j]))return windowClosed();saveGame();render();return true}
 function allPass(){if(!G||!G.pend||G.phase!=="turn"||!G.pend.stage)return false;return windowClosed()}
@@ -334,7 +336,7 @@ function checkWin(){const L=live();if(L.length<=1){endGame(L[0]);return true}ret
 function finishTurn(){G.pend=null;stopWin();if(checkWin())return true;G.phase="turn";
   let n=G.cur;for(let k=0;k<N();k++){n=(n+1)%N();if(alive(n))break}G.cur=n;G.turnNo++;saveGame();render();
   const p=G.players[n];say(p.coins>=10?`${p.name}, you have ${p.coins} coins. You must coup.`:`${p.name}'s turn.`);return true}
-function endGame(w){G.phase="over";G.winner=w==null?-1:w;G.pend=null;stopWin();store.del("co_game");P=null;render();
+function endGame(w){G.phase="over";G.winner=w==null?-1:w;G.pend=null;stopWin();if(ON)saveGame();else store.del("co_game");P=null;render();
   if(w!=null){log(`🏆 ${nm(w)} rules the city!`);SFX.coup();setTimeout(()=>SFX.win(),FAST?0:500);confetti(["#e9b949","#f6efe1","#d6453a","#6a3aa6"]);say(`${nm(w)} wins. The city is theirs.`)}}
 
 /* real-cards: manual tracker helpers */
@@ -353,16 +355,17 @@ const phoneOf=name=>{try{const L=window.GNR&&window.GNR.lobby;if(!L||window.GNR.
 
 /* ================= VIEWS ================= */
 const sw=(k,on)=>`<button class="sw ${on?"on":""}" data-act="tog" data-k="${k}" aria-label="${k}" aria-pressed="${on}"></button>`;
-function vMenu(){const n=parseNames(S.names).length,saved=store.get("co_game",null);
-  return`${/github\.io$/.test(location.hostname)?`<a href="../" style="position:relative;margin:2px 0 -6px;display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(0,0,0,.28);border:2px solid rgba(255,255,255,.22);color:inherit;font:800 14px/1 system-ui,sans-serif;text-decoration:none">🏠 Game Night</a>`:""}<h1 class="logo">COUP</h1><div class="tagl">Bluff · Steal · Survive</div>
+function vMenu(){if(S.cards==="phones"&&!DUO)S.cards="app";const n=parseNames(S.names).length,saved=store.get("co_game",null);
+  return`${/github\.io$/.test(location.hostname)?`<a href="../" style="position:relative;margin:2px 0 -6px;display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(0,0,0,.28);border:2px solid rgba(255,255,255,.22);color:inherit;font:800 14px/1 system-ui,sans-serif;text-decoration:none">🏠 Game Night</a>`:""}<h1 class="logo">COUP</h1><div class="tagl">Bluff · Steal · Survive</div><div data-gnlink style="margin:10px 0"></div>
   ${saved&&saved.players?`<button class="btn" data-act="resume">▶ Resume game (turn ${saved.turnNo})</button>`:""}
-  <div class="panel"><h3>Players (${S.reform?"2–10":"2–6"})</h3><label class="small" for="names">Names in seating order, going around the table to the left</label>
+  ${S.cards==="phones"?"":`<div class="panel"><h3>Players (${S.reform?"2–10":"2–6"})</h3><label class="small" for="names">Names in seating order, going around the table to the left</label>
    <textarea id="names" data-set="names" placeholder="Angel, Maria, Leo, Sofia">${esc(S.names)}</textarea>
-   <p class="small" style="margin:6px 0 0">${n} player${n===1?"":"s"}${n===2?" · the first player starts with 1 coin":""}${n>6?` · ${n<=8?4:5} of each character`:""}</p></div>
+   <p class="small" style="margin:6px 0 0">${n} player${n===1?"":"s"}${n===2?" · the first player starts with 1 coin":""}${n>6?` · ${n<=8?4:5} of each character`:""}</p></div>`}
   <div class="panel"><h3>Rules</h3>
    <div class="swtch"><span>🔍 Inquisitor<small>Official variant: replaces the Ambassador</small></span>${sw("inq",S.inq)}</div>
    <div class="swtch"><span>⚖️ Reformation<small>Loyalists vs Reformists, Treasury, Conversion, Embezzle. Up to 10 players</small></span>${sw("reform",S.reform)}</div></div>
-  <div class="panel"><h3>How you play</h3><div class="seg"><button class="opt ${S.cards==="app"?"on":""}" data-act="set" data-k="cards" data-v="app">📱 App deals<small>Hidden cards on phones or pass the screen</small></button><button class="opt ${S.cards==="real"?"on":""}" data-act="set" data-k="cards" data-v="real">🃏 Our real cards<small>App tracks coins, turns and who's out</small></button></div></div>
+  <div class="panel"><h3>How you play</h3><div class="seg" ${DUO?'style="grid-auto-flow:row;grid-template-columns:1fr 1fr"':""}>${DUO?`<button class="opt ${S.cards==="phones"?"on":""}" data-act="set" data-k="cards" data-v="phones">📱 Everyone's phone<small>Your cards on your own phone</small></button>`:""}<button class="opt ${S.cards==="app"?"on":""}" data-act="set" data-k="cards" data-v="app">🤫 Pass the screen<small>App deals, one screen or TV</small></button><button class="opt ${S.cards==="real"?"on":""}" data-act="set" data-k="cards" data-v="real">🃏 Our real cards<small>App tracks coins, turns and who's out</small></button></div>
+   ${S.cards==="phones"?`<p class="small" style="margin:8px 0 0">The host creates a game; everyone else taps <b>Join</b> (same Wi-Fi), scans the QR code, or gets the link. Seating order = the order people join. Up to ${S.reform?10:6} players.</p>`:""}</div>
   <div class="panel"><h3>Extras</h3>
    <div class="swtch"><span>⏳ Challenge timer<small>Counts down while players decide to challenge or block</small></span>${sw("win",S.win)}</div>
    ${S.win?`<div class="swtch">Seconds to respond <select data-sel="winSecs">${[5,8,12,20].map(v=>`<option value="${v}" ${+S.winSecs===v?"selected":""}>${v} sec</option>`).join("")}</select></div>`:""}
@@ -370,7 +373,7 @@ function vMenu(){const n=parseNames(S.names).length,saved=store.get("co_game",nu
    <div class="swtch">🔊 Sound effects ${sw("sound",S.sound)}</div>
    <div class="swtch">💡 Helper tips ${sw("tips",S.tips)}</div></div>
   ${err?`<p class="err">${esc(err)}</p>`:""}
-  <button class="btn" data-act="start">👑 Seize power</button>
+  <button class="btn" data-act="start">${S.cards==="phones"?"📱 Play on everyone's phone":"👑 Seize power"}</button>
   <button class="btn ghost" data-act="rules">📜 How to play</button>
   <p class="small" style="text-align:center">Playing on a TV? Tap <b>📱 Remote</b> and use 👥 Lobby: your cards stay on your phone.</p>
   <footer><a href="../">‹ Back to Game Night</a></footer>`}
@@ -391,24 +394,26 @@ function seats(over){return`<div class="seats">${G.players.map((p,i)=>{const f=G
 function claimBox(){const p=G.pend;if(!p)return"";const A=ACTS[p.act],C=p.claim?CH[p.claim]:null;let h=`<div class="claimbox" style="--c:${C?C.c:"#e9b949"}"><div class="ci">${C?C.i:p.act==="aid"?"🤝":p.anti?"🏦":"💰"}</div><b>${esc(nm(p.by))}: ${esc(A.n)}${p.tgt!=null?` → ${esc(nm(p.tgt))}`:""}</b><span class="small">${C?`claims the ${C.n}`:p.anti?"claims they're NOT the Duke":""}</span></div>`;
   if(p.block)h+=`<div class="claimbox" style="--c:${CH[p.block.claim].c}"><div class="ci">${CH[p.block.claim].i}</div><b>🛡️ ${esc(nm(p.block.by))} blocks</b><span class="small">claims the ${CH[p.block.claim].n}</span></div>`;return h}
 function vGame(){const ph=G.phase,cur=G.cur,cp=G.players[cur];let A="";
-  if(ph==="turn"&&!G.pend){const must=cp.coins>=10,acts=Object.keys(ACTS).filter(a=>(a!=="examine"||G.inq)&&(a!=="exchange"||true)&&(!["convert","embezzle"].includes(a)||G.reform));
+  if(G.online&&ph==="turn"&&!G.pend&&cur!==SEAT){A=`<div class="who">⏳ ${esc(cp.name)}'s move</div><p class="hint">🪙 ${cp.coins} coins. ${GNDuo.oppHere()?"Your phone buzzes when you need to act.":""}</p>`}
+  else if(ph==="turn"&&!G.pend){const must=cp.coins>=10,acts=Object.keys(ACTS).filter(a=>(a!=="examine"||G.inq)&&(a!=="exchange"||true)&&(!["convert","embezzle"].includes(a)||G.reform));
     A=`<div class="who">${esc(cp.name)}, your move</div><p class="hint">${must?"10+ coins: you must Coup!":`🪙 ${cp.coins} coins${phoneOf(cp.name)?" · you can also act from your phone":""}`}</p>
-    ${!real()?`<button class="btn ghost" data-act="priv" data-i="${cur}">🤫 ${esc(cp.name)}: peek at your cards</button>`:""}
+    ${!real()&&!G.online?`<button class="btn ghost" data-act="priv" data-i="${cur}">🤫 ${esc(cp.name)}: peek at your cards</button>`:""}
     <div class="acts">${acts.map(a=>{const X=ACTS[a],C=X.cl?CH[X.cl]:null,needT=X.tgt||a==="convert";const e=needT?"":legal(cur,a);
       return`<button class="ab ${C?"claim":""}" style="${C?`--c:${C.c}`:""}" data-act="${needT?"pickT":"do"}" data-a="${a}" ${must&&a!=="coup"||(!needT&&e)?"disabled":""}><b>${C?C.i+" ":""}${X.n}</b><small>${esc(X.d)}${C?` · ${C.n}`:""}</small></button>`}).join("")}</div>
     ${G.pickA?`<div class="panel" style="margin-top:10px"><h3>${esc(ACTS[G.pickA].n)}: pick ${G.pickA==="convert"?"who switches":"a target"}</h3><div class="pl">${G.pickA==="convert"?`<button class="pc" data-act="tgt" data-i="${cur}">Myself<small>1 coin</small></button>`:""}${G.players.map((p,i)=>i!==cur&&alive(i)?`<button class="pc" data-act="tgt" data-i="${i}" ${legal(cur,G.pickA,i)?"disabled":""}>${esc(p.name)}<small>🪙 ${p.coins}${G.pickA==="convert"?" · 2 coins":""}</small></button>`:"").join("")}</div></div>`:""}
     ${tipH(G.turnNo<=3?"You can claim any character, even one you don't have. That's the game. But if someone challenges and you're bluffing, you lose a card.":"Watch the face-up cards: if two Dukes are already out, a third Duke claim is suspicious.")}`}
-  else if(ph==="turn"&&G.pend&&G.pend.stage){const p=G.pend,R=responders(),st=p.stage,bl=blockable(p.act);
+  else if(ph==="turn"&&G.pend&&G.pend.stage){const p=G.pend,RA=responders(),R=G.online?RA.filter(i=>i===SEAT):RA,st=p.stage,bl=blockable(p.act);
     A=claimBox()+`${G.pend.wEnd?`<div class="timer"><i id="wbar"></i></div>`:""}
      <p class="hint">${st==="chal"?"Anyone want to challenge?":st==="block"?(p.act==="aid"?"Any Duke want to block?":`${esc(nm(p.tgt))}, block?`):`Anyone want to challenge ${esc(nm(p.block.by))}'s block?`}</p>
      ${st!=="block"?`<div class="pl">${R.map(i=>`<button class="pc ch" data-act="chal" data-i="${i}" ${p.passes[i]?"disabled":""}>⚔️ ${esc(nm(i))}<small>${p.passes[i]?"passed":"challenges"}</small></button>`).join("")}</div>`
        :`<div class="pl">${R.map(i=>bl.map(k=>`<button class="pc bl" data-act="blk" data-i="${i}" data-k="${k}" ${p.passes[i]?"disabled":""}>🛡️ ${esc(nm(i))}<small>as ${CH[k].n}</small></button>`).join("")).join("")}</div>`}
-     <button class="btn ghost" data-act="allpass">${st==="block"?"No block ›":"No challenges ›"}</button>`}
+     ${G.online?(R.length&&!p.passes[SEAT]?`<button class="btn ghost" data-act="mypass">${st==="block"?"I won't block ›":"I won't challenge ›"}</button>`:`<p class="hint">⏳ Waiting for ${esc(RA.filter(i=>!p.passes[i]).map(nm).join(", ")||"…")}</p>`):`<button class="btn ghost" data-act="allpass">${st==="block"?"No block ›":"No challenges ›"}</button>`}`}
   else if(ph==="rchal"){const{c,who}=G.rchal;A=claimBox()+`<div class="who">⚔️ ${esc(nm(c))} challenges ${esc(nm(who))}</div><p class="hint">${esc(nm(who))}: show the card, or admit the bluff.</p><div class="row2"><button class="btn gr" data-act="rtruth" data-v="1">✔ They had it</button><button class="btn rd" data-act="rtruth" data-v="0">✖ Bluff!</button></div>`}
   else if(["lose","exchange","show","examine"].includes(ph)){const w=pendingP()[0],msg={lose:"must choose a card to lose",exchange:"is choosing which cards to keep",show:`is choosing a card to show ${esc(G.exam?nm(G.exam.i):"")}`,examine:"is looking at the card"}[ph];
-    A=(G.pend?claimBox():"")+`<div class="who">${ph==="lose"?"🃏":ph==="exchange"?"🔄":"🔍"} ${esc(nm(w))} ${msg}</div><p class="hint">${phoneOf(nm(w))?"On their phone.":"Pass them the screen."}</p>${phoneOf(nm(w))?"":`<button class="btn" data-act="priv" data-i="${w}">I'm ${esc(nm(w))}. Show me</button>`}`}
+    A=(G.pend?claimBox():"")+`<div class="who">${ph==="lose"?"🃏":ph==="exchange"?"🔄":"🔍"} ${esc(nm(w))} ${msg}</div>${G.online?(w===SEAT?`<button class="btn" data-act="priv" data-i="${w}">Choose now</button>`:`<p class="hint">⏳ On their phone.</p>`):`<p class="hint">${phoneOf(nm(w))?"On their phone.":"Pass them the screen."}</p>${phoneOf(nm(w))?"":`<button class="btn" data-act="priv" data-i="${w}">I'm ${esc(nm(w))}. Show me</button>`}`}`}
   else if(ph==="over")return vOver();
-  return`${topBar()}${G.reform?`<div class="bank">🏦 Treasury <b>${G.treas}</b></div>`:""}<div class="gwrap"><div>${A}</div><div>${seats()}<div class="panel"><h3>What happened</h3><ul class="log">${G.log.slice(-12).reverse().map(l=>`<li>${esc(l.t)}</li>`).join("")}</ul></div></div></div>`}
+  const MINE=G.online&&SEAT>=0&&G.players[SEAT]?`<div class="panel"><h3>🤫 Your cards${!alive(SEAT)?" (you're out)":""}</h3><div class="hand">${G.players[SEAT].hand.map(c=>cardH(c.k,c.up?"gone":"")).join("")}</div><p class="small" style="margin:6px 0 0">🪙 ${G.players[SEAT].coins} coins</p></div>`:"";
+  return`${topBar()}${G.reform?`<div class="bank">🏦 Treasury <b>${G.treas}</b></div>`:""}<div class="gwrap"><div>${A}${MINE}</div><div>${seats()}<div class="panel"><h3>What happened</h3><ul class="log">${G.log.slice(-12).reverse().map(l=>`<li>${esc(l.t)}</li>`).join("")}</ul></div></div></div>`}
 function vOver(){const w=G.winner;let h=`${topBar()}<div class="win">👑 ${w>=0?esc(nm(w))+" wins!":"Game over"}</div><p class="hint">The last one standing rules the city.</p>${seats(true)}`;
   if(!real())h+=`<div class="panel"><h3>Final cards</h3><div class="reveal">${G.players.map((p,i)=>`<div>${esc(p.name)}<small>${p.hand.map(c=>`${CH[c.k].i} ${CH[c.k].n}${c.up?" (lost)":""}`).join(" · ")}</small></div>`).join("")}</div></div>`;
   const aw=awards();if(aw.length)h+=`<div class="panel"><h3>Bluff stats</h3>${aw.map(a=>`<div class="aw"><span class="e">${a.e}</span><span>${esc(a.t)}: ${esc(a.w)}<small>${esc(a.d)}</small></span></div>`).join("")}</div>`;
@@ -435,7 +440,7 @@ function privBody(o,st){let h=`<div class="who">${esc(o.name)}${o.fac?` · ${o.f
   else if(o.act==="examine")h+=`<p class="hint">${esc(o.seen.who)} showed you:</p><div class="hand">${cardH(o.seen.k)}</div><div class="row2"><button class="btn ghost" data-pa="exam" data-v="0">Let them keep it</button><button class="btn rd" data-pa="exam" data-v="1">Make them swap it</button></div>`;
   else h+=`<p class="hint">🪙 ${o.coins} coins · your cards:</p><div class="hand">${o.hand.map(c=>cardH(c.k,c.up?"gone":"")).join("")}</div>`;
   return h}
-function openPriv(i){if(!G||real())return;P={i,step:"cover"};SFX.tap();renderPriv()}
+function openPriv(i){if(!G||real())return;if(G.online&&i!==SEAT)return;P={i,step:G.online?"open":"cover"};SFX.tap();renderPriv()}
 function renderPriv(){privRoot.innerHTML=vPriv();document.body.style.overflow=P?"hidden":""}
 function privAct(k,v){if(!P)return;const i=P.i;
   if(k==="open")P.step="open";else if(k==="close")P=null;
@@ -449,20 +454,23 @@ function privAct(k,v){if(!P)return;const i=P.i;
 /* ================= RENDER / ACTIONS ================= */
 function render(){let h;if(screen==="rules")h=vRules();else if(screen==="game"&&G)h=vGame();else{screen="menu";h=vMenu()}
   const k=G&&screen==="game"?G.phase+G.turnNo+(G.pend?G.pend.stage+(G.pend.block?"b":""):"")+G.log.length:"";app.classList.toggle("seen",k===seenK);seenK=k;
-  const y=window.scrollY;app.innerHTML=h;window.scrollTo(0,y);if(P)renderPriv()}
+  const y=window.scrollY;app.innerHTML=h;window.scrollTo(0,y);if(P)renderPriv();if(window.GNLink)GNLink.redraw()}
 const ACT={
   set(b){S[b.dataset.k]=b.dataset.v;save();render()},tog(b){S[b.dataset.k]=!S[b.dataset.k];save();if(b.dataset.k==="sound")unmute();render()},
-  start(){ac();newGame()},again(){ac();newGame()},
+  start(){ac();if(S.cards==="phones"){if(window.GNDuo)GNDuo.open();return}newGame()},again(){ac();if(ON){GNDuo.rematch();return}newGame()},
+  mypass(){if(ON)pass(SEAT)},
   resume(){const g=store.get("co_game",null);if(!g||!g.players){render();return}G=g;screen="game";wake();if(G.pend&&G.pend.wEnd){G.pend.wEnd=Date.now()+S.winSecs*1000;startWin()}render()},
-  rules(){screen="rules";window.scrollTo(0,0);render()},home(){screen="menu";stopWin();if(G&&G.phase==="over")G=null;window.scrollTo(0,0);render()},
-  quit(){if(homeArmed>Date.now()){homeArmed=0;stopWin();screen="menu";P=null;renderPriv();G=null;store.del("co_game");render();return}homeArmed=Date.now()+2500;render();setTimeout(render,2600)},
+  rules(){screen="rules";window.scrollTo(0,0);render()},home(){if(ON){GNDuo.leave();return}screen="menu";stopWin();if(G&&G.phase==="over")G=null;window.scrollTo(0,0);render()},
+  quit(){if(homeArmed>Date.now()&&ON){homeArmed=0;stopWin();P=null;renderPriv();GNDuo.leave();return}if(homeArmed>Date.now()){homeArmed=0;stopWin();screen="menu";P=null;renderPriv();G=null;store.del("co_game");render();return}homeArmed=Date.now()+2500;render();setTimeout(render,2600)},
   fs(){fs()},snd(){S.sound=!S.sound;save();if(!S.sound){try{speechSynthesis.cancel()}catch(e){}}render()},
   priv(b){openPriv(+b.dataset.i)},
   do(b){G.pickA=null;declare(G.cur,b.dataset.a)},pickT(b){G.pickA=G.pickA===b.dataset.a?null:b.dataset.a;render()},tgt(b){const a=G.pickA;G.pickA=null;if(!declare(G.cur,a,+b.dataset.i))render()},
   chal(b){challenge(+b.dataset.i)},blk(b){block(+b.dataset.i,b.dataset.k)},allpass(){allPass()},
   rtruth(b){realChal(b.dataset.v==="1")},rlose(b){realLoseBtn(+b.dataset.i)}
 };
-app.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;const k=b.dataset.act;if(k!=="priv")SFX.tap();if(ACT[k])ACT[k](b)});
+app.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;const k=b.dataset.act;if(k!=="priv")SFX.tap();
+  if(ON&&["chal","blk","mypass"].includes(k)){/* several phones may answer at once: re-apply this answer on the newest state if needed */const ds=Object.assign({},b.dataset);REDO=st=>{const g0=G;G=st;BUILD=true;let out=null;try{ACT[k]({dataset:ds});out=G}finally{G=g0;BUILD=false}return out}}
+  if(ACT[k])ACT[k](b)});
 app.addEventListener("input",e=>{const t=e.target;if(t.dataset.set){S[t.dataset.set]=t.value;save();clearTimeout(window.__coT);window.__coT=setTimeout(()=>{const a=document.activeElement,pos=a&&a.selectionStart;render();const n=document.getElementById("names");if(n&&a&&a.id==="names"){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}},500)}});
 app.addEventListener("change",e=>{const t=e.target;if(t.dataset.sel){S[t.dataset.sel]=+t.value;save();render()}});
 privRoot.addEventListener("click",e=>{const b=e.target.closest("[data-pa]");if(!b||b.disabled)return;SFX.tap();privAct(b.dataset.pa,b.dataset.v)});
@@ -485,7 +493,21 @@ function remoteAct(op,v,actor){if(!G)return false;const i=G.players.findIndex(q=
   if(op==="lose")return chooseLoss(i,+v.h);if(op==="xch")return doExchange(i,v.keep);if(op==="show")return showCard(i,+v.h);if(op==="exam")return examDecide(i,!!v.force);
   return false}
 
-window.__co={get G(){return G},get S(){return S},get screen(){return screen},ACT,newGame,legal,declare,pass,allPass,challenge,block,chooseLoss,doExchange,showCard,examDecide,responders,priv,pendingP,alive,remoteSnap,remoteAct,render,realChal,realLoseBtn,set fast(v){FAST=v}};
+/* ================= 📱 EVERYONE'S PHONE (website only; remote/gn-duo.js) ================= */
+function duoFresh(players){const keep={names:S.names},g0=G,s0=screen,p0=P;S.names=players.map(p=>p.name.replace(/,/g," ")).join(", ");BUILD=true;let g=null;
+ try{if(newGame()){g=G;g.online=true;g.win=!!S.win;g.winSecs=+S.winSecs||8;g.cards="app";g.players.forEach((q,k)=>q.uid=players[k].uid)}}finally{BUILD=false;Object.assign(S,keep);G=g0;screen=s0;P=p0}
+ return g}
+function duoApply(st,seat,first){const old=ON&&G?G:null;G=st;SEAT=seat;ON=true;screen="game";
+ const need=pendingP().includes(SEAT)||(G.phase==="turn"&&!G.pend&&G.cur===SEAT)||(G.pend&&G.pend.stage&&responders().includes(SEAT)&&!G.pend.passes[SEAT]);
+ const hadNeed=old&&(old.phase===G.phase)&&old.turnNo===G.turnNo&&JSON.stringify(old.pend)===JSON.stringify(G.pend);
+ if(pendingP().includes(SEAT)){if(!P||P.i!==SEAT)P={i:SEAT,step:"open"}}else if(P&&!(P.i===SEAT&&P.step==="open"&&!pendingP().length&&old&&old.phase===G.phase))P=null;
+ if(!first&&need&&!hadNeed){try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}SFX.claim&&SFX.claim()}
+ if(G.pend&&G.pend.wEnd)startWin();else stopWin();
+ if(old&&old.phase!=="over"&&G.phase==="over"){try{SFX.win&&SFX.win()}catch(e){}}
+ render()}
+function duoLeft(){ON=false;SEAT=-1;stopWin();G=null;P=null;renderPriv();screen="menu";render()}
+if(window.GNDuo)DUO=GNDuo.setup({game:"coup",title:"Coup",min:2,get max(){return S.reform?10:6},fresh:duoFresh,rematch:(st,players)=>duoFresh(players),apply:duoApply,left:duoLeft,presence:()=>{if(ON&&screen==="game")render()}});
+window.__co={get ON(){return ON},get SEAT(){return SEAT},get P(){return P},privAct,get G(){return G},get S(){return S},get screen(){return screen},ACT,newGame,legal,declare,pass,allPass,challenge,block,chooseLoss,doExchange,showCard,examDecide,responders,priv,pendingP,alive,remoteSnap,remoteAct,render,realChal,realLoseBtn,set fast(v){FAST=v}};
 render();
 }
 </script>

@@ -198,6 +198,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:24px}foote
 </head>
 <body>
 <div id="app"></div>
+<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js"><\/script>')</script>
 <script>
 "use strict";
 {
@@ -286,7 +287,8 @@ function bigFace(c){if(c.k==="n")return`<div class="face" style="--c:${NC[c.v]}"
 
 /* ================= GAME STATE ================= */
 let screen="menu",G=null,err="",homeArmed=0,toastT=null,pumping=false,lastSpot=0;
-const saveGame=()=>{if(G&&G.phase!=="over"&&!G.steps.length)store.set("f7_game",G);else if(!G||G.phase==="over")store.del("f7_game")};
+let ON=false,SEAT=-1,DUO=false,pushT=0,NOPUMP=false,BUILD=false;
+const saveGame=()=>{if(BUILD)return;if(ON){if(G&&G.steps.length&&!G.choice)return;clearTimeout(pushT);const g=G,bv=GNDuo.version;pushT=setTimeout(()=>{if(ON&&g)GNDuo.push(g,null,bv)},0);return}if(G&&G.phase!=="over"&&!G.steps.length)store.set("f7_game",G);else if(!G||G.phase==="over")store.del("f7_game")};
 const P=i=>G.R[i];
 const active=i=>G.R[i].st==="active";
 const activeList=()=>G.R.map((r,i)=>i).filter(active);
@@ -307,13 +309,13 @@ function newGame(){const n=names(S.names).map(x=>x.slice(0,16));
 function startRound(){G.round++;G.dealer=(G.dealer+1)%G.players.length;G.R=G.players.map(()=>({nums:[],mods:[],x2:false,sc:false,st:"active",f7:false,used:[]}));
   G.roundOver=false;G.def={};G.choice=null;G.spot=null;G.fx=null;G.cur=-1;G.phase="deal";G.after="deal";G.table=[];
   const n=G.players.length;G.steps=[];for(let k=1;k<=n;k++)G.steps.push({t:"deal",p:(G.dealer+k)%n});
-  render();say(`Round ${G.round}`);pump()}
+  render();if(NOPUMP){G.runner=G.dealer;return}say(`Round ${G.round}`);pump()}
 
 function drawCard(){if(!G.pile.length){if(!G.disc.length)return null;G.pile=shuffle(G.disc);G.disc=[];toast("🔀 <b>Reshuffle!</b> The discard pile is the new deck.")}return G.pile.pop()}
 
 async function pump(){if(pumping||!G)return;pumping=true;
   try{while(G&&G.steps.length&&!G.choice){const s=G.steps.shift();await doStep(s);if(!G)return}
-    if(G&&!G.choice&&!G.steps.length)afterSteps()}finally{pumping=false}}
+    if(G&&!G.choice&&!G.steps.length)afterSteps();else if(G&&G.choice)saveGame()}finally{pumping=false}}
 
 function afterSteps(){if(G.phase==="roundEnd"||G.phase==="over")return;
   if(G.roundOver){endRound();return}
@@ -381,7 +383,7 @@ function endRound(){const res=G.players.map((pl,i)=>{const pts=roundPts(i);retur
   Object.values(G.def).forEach(d=>G.disc.push(...d));G.def={};
   G.phase="roundEnd";G.steps=[];G.choice=null;G.cur=-1;G.over=G.players.some(p=>p.total>=G.target);
   saveGame();render()}
-function nextRound(){if(!G||G.phase!=="roundEnd")return;if(G.over){G.phase="over";store.del("f7_game");SFX.win();confetti(300,true);const w=winners();say(`${w.map(i=>G.players[i].name).join(" and ")} wins!`);render();return}startRound()}
+function nextRound(){if(!G||G.phase!=="roundEnd")return;if(G.over){G.phase="over";if(ON)saveGame();else store.del("f7_game");SFX.win();confetti(300,true);const w=winners();say(`${w.map(i=>G.players[i].name).join(" and ")} wins!`);render();return}startRound()}
 function winners(){const top=Math.max(...G.players.map(p=>p.total));return G.players.map((p,i)=>i).filter(i=>G.players[i].total===top)}
 
 /* ---------- toasts / rule pop-ups ---------- */
@@ -396,7 +398,7 @@ const opt=(key,val,label,small,cur)=>`<button class="opt ${String(cur)===String(
 const sw=(k,label,sub)=>`<div class="swtch"><span>${label}${sub?`<br><span class="small">${sub}</span>`:""}</span><button class="tg ${S[k]?"on":""}" data-act="tog" data-k="${k}">${S[k]?"On":"Off"}</button></div>`;
 function vMenu(){const resume=store.get("f7_game",null);
   return`${SITE?`<a href="../" style="position:relative;margin:2px 0 -6px;display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(0,0,0,.28);border:2px solid rgba(255,255,255,.22);color:inherit;font:800 14px/1 system-ui,sans-serif;text-decoration:none">🏠 Game Night</a>`:""}
-  <h1 class="logo">Flip <span>7</span></h1>
+  <h1 class="logo">Flip <span>7</span></h1><div data-gnlink style="margin:10px 0"></div>
   <div class="fan">${[12,7,3,9,0,5].map((v,i)=>`<span class="cd" style="--c:${NC[v]};transform:rotate(${(i-2.5)*9}deg) translateY(${Math.abs(i-2.5)*5}px)">${v}</span>`).join("")}</div>
   <p class="sub">Flip cards. Don't flip the same number twice. Know when to stop.</p>
   ${resume&&resume.players?`<button class="btn" style="background:var(--teal);box-shadow:0 5px 0 #1f7c8c" data-act="resume">▶ Resume game (round ${resume.round})</button>`:""}
@@ -411,7 +413,7 @@ function vMenu(){const resume=store.get("f7_game",null);
     ${sw("voice","📣 Announcer voice","Calls out busts, freezes and Flip 7s.")}
     ${sw("sound","🔊 Sound effects","Plays even on silent/vibrate. Turn your volume up.")}</div>
   <div class="err">${esc(err)}</div>
-  <button class="btn" data-act="start">Shuffle up & deal</button>
+  <button class="btn" data-act="start">Shuffle up & deal</button>${DUO?`<button class="btn" style="background:var(--teal);box-shadow:0 5px 0 #1f7c8c" data-act="online">📱 Everyone on their own phone</button><p class="hint" style="text-align:center;margin:6px 0 0">Each phone plays its own turns. Create a game; the others tap Join (same Wi-Fi), scan the QR code, or get the link.</p>`:""}
   <button class="btn ghost" data-act="rules">How to play</button>
   <footer><p>📲 Make it an app: on iPhone tap Share → <b>Add to Home Screen</b>. On Android tap ⋮ → <b>Add to Home screen</b>.</p>${SITE?`<a href="../">‹ Back to Game Night</a>`:""}</footer>`}
 
@@ -457,7 +459,9 @@ function spotHTML(){const s=G.spot;let h;
   return`<div class="spot" style="position:relative">${h}${st}</div>`}
 
 function actionHTML(){let h="";const n=G.players;
-  if(G.phase==="turn"){const i=G.cur,pl=n[i];h+=`<div class="who" style="color:${pl.color}">${esc(pl.name)}'s turn</div>`;
+  if(G.online&&G.phase==="turn"&&G.cur!==SEAT){const pl=n[G.cur];h+=`<div class="who" style="color:${pl.color}">⏳ ${esc(pl.name)}'s turn</div><p class="hint">They have <b>${roundPts(G.cur)}</b> this round. ${GNDuo.oppHere()?"Your phone buzzes on your turn.":""}</p>`}
+  else if(G.online&&G.phase==="choose"&&G.choice&&G.choice.p!==SEAT){const p=G.choice.p;h+=`<div class="who" style="color:${n[p].color}">⏳ ${esc(n[p].name)} drew ${esc(ANAME[G.choice.c.a])}</div><p class="hint">They're choosing who it goes to…</p>${spotHTML()}`}
+  else if(G.phase==="turn"){const i=G.cur,pl=n[i];h+=`<div class="who" style="color:${pl.color}">${esc(pl.name)}'s turn</div>`;
     h+=`<p class="hint">You have <b>${roundPts(i)}</b> this round${G.R[i].nums.length?` · ${G.R[i].nums.length} of 7 numbers`:""}.</p>`;
     h+=`<div class="spot"><div class="big"><div class="back" style="transform:none">7</div></div></div>`+meterHTML(i);
     if(S.kids){const k=kidsTip(i);h+=`<div class="tip ${k.w?"warn":""}">${k.t}</div>`}
@@ -486,7 +490,7 @@ function vRoundEnd(){const h=G.hist[G.hist.length-1],order=G.players.map((p,i)=>
   return`${topBar()}<h2>${f7>=0?`✨ ${esc(G.players[f7].name)} flipped 7!`:`Round ${G.round} done`}</h2>
   <div class="panel"><ul class="res">${order.map(i=>`<li><i class="dot" style="--c:${G.players[i].color}"></i><span>${esc(G.players[i].name)}</span><span class="d ${h.pts[i]?"p":"z"}">${h.pts[i]?"+"+h.pts[i]:"0"}</span><span class="how">${esc(breakdown(i))} · total <b style="color:var(--gold)">${G.players[i].total}</b></span></li>`).join("")}</ul></div>
   ${G.hist.length>1?`<div class="panel"><h3>The race</h3>${chartHTML()}</div>`:""}
-  <button class="btn" data-act="next">${G.over?"See who won 🏆":`Next round · ${esc(G.players[(G.dealer+1)%G.players.length].name)} deals`}</button>`}
+  ${G.online&&SEAT!==0?`<p class="hint" style="text-align:center">⏳ Waiting for ${esc(G.players[0].name)} to ${G.over?"show the winner":"start the next round"}…</p>`:`<button class="btn" data-act="next">${G.over?"See who won 🏆":`Next round · ${esc(G.players[(G.dealer+1)%G.players.length].name)} deals`}</button>`}`}
 
 function chartHTML(){const W=600,H=220,pad=30,R=G.hist.length,mx=Math.max(G.target,...G.players.map(p=>p.total));
   const x=r=>pad+(W-pad*2)*(r/Math.max(1,R)),y=v=>H-pad-(H-pad*2)*(v/mx);
@@ -512,7 +516,7 @@ function vOver(){const order=G.players.map((p,i)=>i).sort((a,b)=>G.players[b].to
   <button class="btn" data-act="again">Play again</button><button class="btn ghost" data-act="home">Change setup</button></div>`}
 
 function render(){let h;if(screen==="rules")h=vRules();else if(screen==="game"&&G)h=vGame();else{screen="menu";h=vMenu()}
-  const y=window.scrollY;app.innerHTML=h;window.scrollTo(0,y);
+  const y=window.scrollY;app.innerHTML=h;window.scrollTo(0,y);if(window.GNLink)GNLink.redraw();
   if(G&&G.spot)setTimeout(()=>{if(G&&G.spot)lastSpot=G.spot.id},0)}
 
 
@@ -556,16 +560,16 @@ function coachPanel(who,best,alt,close,canShow){const li=a=>`<ul>${a.map(x=>`<li
 const ACT={
   set(b){S[b.dataset.k]=+b.dataset.v;save();render()},
   tog(b){S[b.dataset.k]=!S[b.dataset.k];save();if(b.dataset.k==="sound")unmute();render()},
-  start(){ac();newGame()},again(){ac();newGame()},
+  start(){ac();newGame()},again(){ac();if(ON){GNDuo.rematch();return}newGame()},online(){ac();if(window.GNDuo)GNDuo.open()},
   resume(){const g=store.get("f7_game",null);if(!g||!g.players){render();return}G=g;CID=Math.max(CID,...[...G.pile,...G.disc].map(c=>c.id||0));screen="game";wake();
     if(G.phase==="choose"&&!G.choice)G.phase="turn";render();if(G.steps.length&&!G.choice)pump()},
   rules(){screen="rules";window.scrollTo(0,0);render()},
-  home(){screen="menu";if(G&&G.phase==="over")G=null;window.scrollTo(0,0);render()},
-  quit(){if(homeArmed>Date.now()){homeArmed=0;screen="menu";G=null;store.del("f7_game");document.body.classList.remove("sus");render();return}homeArmed=Date.now()+2500;render();setTimeout(render,2600)},
+  home(){if(ON){GNDuo.leave();return}screen="menu";if(G&&G.phase==="over")G=null;window.scrollTo(0,0);render()},
+  quit(){if(homeArmed>Date.now()&&ON){homeArmed=0;GNDuo.leave();return}if(homeArmed>Date.now()){homeArmed=0;screen="menu";G=null;store.del("f7_game");document.body.classList.remove("sus");render();return}homeArmed=Date.now()+2500;render();setTimeout(render,2600)},
   fs(){fs()},
-  hit(){ac();hit()},stay(){stay()},
-  pick(b){choose(+b.dataset.i)},
-  next(){nextRound()},
+  hit(){ac();if(ON&&G.cur!==SEAT)return;hit()},stay(){if(ON&&G.cur!==SEAT)return;stay()},
+  pick(b){if(ON&&(!G.choice||G.choice.p!==SEAT))return;choose(+b.dataset.i)},
+  next(){if(ON&&SEAT!==0){toast("The host starts the next round.");return}nextRound()},
   ctog(b){const k=b.dataset.n;if(CS.has(k))CS.delete(k);else CS.add(k);render()},
   coff(){const i=G.phase==="choose"&&G.choice?G.choice.p:G.cur;if(i<0)return;const pl=G.players[i];pl.coach=false;CS.delete(pl.name.toLowerCase());toast(`Coach is off for <b>${esc(pl.name)}</b> for the rest of the game`);render()}
 };
@@ -574,7 +578,20 @@ app.addEventListener("input",e=>{const t=e.target;if(t.dataset.set){S[t.dataset.
 app.addEventListener("change",e=>{if(e.target.dataset.set==="names"&&screen==="menu")render()});
 app.addEventListener("toggle",e=>{if(e.target.id==="trk")store.set("f7_trk",e.target.open)},true);
 document.addEventListener("keydown",e=>{if(screen!=="game"||!G||e.target.tagName==="INPUT")return;if(G.phase==="turn"){if(e.key==="h"||e.key===" "){ACT.hit();e.preventDefault()}else if(e.key==="s")ACT.stay()}else if(G.phase==="roundEnd"&&e.key==="Enter")nextRound()});
-window.__f7={get G(){return G},get S(){return S},get screen(){return screen},get busy(){return pumping},ACT,hit,stay,choose,canStay,riskFor,roundPts,nextRound,newGame,render,cardLabel,kidsTip,
+/* ================= 📱 EVERYONE'S PHONE (website only; remote/gn-duo.js) ================= */
+function duoFresh(players){const keep={names:S.names},g0=G,s0=screen;S.names=players.map(p=>p.name.replace(/,/g," ").slice(0,16)).join(", ");BUILD=true;NOPUMP=true;let g=null;
+ try{if(newGame()!==false&&G&&G!==g0){g=G;g.online=true;g.players.forEach((q,k)=>{q.uid=players[k].uid;q.coach=false})}}finally{BUILD=false;NOPUMP=false;Object.assign(S,keep);G=g0;screen=s0}
+ return g}
+function duoApply(st,seat,first){if(pumping)return;/* this phone is still animating its own move */const old=ON&&G?G:null;G=st;SEAT=seat;ON=true;screen="game";
+ if(G.runner!=null&&G.runner===SEAT&&G.steps.length&&!G.choice){G.runner=null;render();pump();return}
+ const mine=(G.phase==="turn"&&G.cur===SEAT)||(G.phase==="choose"&&G.choice&&G.choice.p===SEAT);
+ const was=old&&((old.phase==="turn"&&old.cur===SEAT)||(old.phase==="choose"&&old.choice&&old.choice.p===SEAT));
+ if(!first&&mine&&!was){buzz&&buzz([80]);SFX.flip&&SFX.flip()}
+ if(old&&old.phase!=="over"&&G.phase==="over"){try{SFX.win();confetti(300,true)}catch(e){}}
+ render()}
+function duoLeft(){ON=false;SEAT=-1;G=null;screen="menu";render()}
+if(window.GNDuo)DUO=GNDuo.setup({game:"flip7",title:"Flip 7",min:2,max:18,fresh:duoFresh,rematch:(st,players)=>duoFresh(players),apply:duoApply,left:duoLeft,presence:()=>{if(ON&&screen==="game")render()}});
+window.__f7={get ON(){return ON},get SEAT(){return SEAT},get G(){return G},get S(){return S},get screen(){return screen},get busy(){return pumping},ACT,hit,stay,choose,canStay,riskFor,roundPts,nextRound,newGame,render,cardLabel,kidsTip,
   set fast(v){FAST=!!v}};
 render();
 }

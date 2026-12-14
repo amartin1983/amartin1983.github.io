@@ -167,6 +167,7 @@ footer a{color:var(--gold)}
 </head>
 <body>
 <div id="app"></div>
+<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js"><\/script>')</script>
 <script src="cards.js"></script>
 <script>
 "use strict";
@@ -243,7 +244,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const names=s=>String(s||"").split(",").map(x=>x.trim()).filter(Boolean);
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function scoreFor(n,t){const d=Math.abs(n-t);return d<=B/2?4:d<=B*1.5?3:d<=B*2.5?2:0}
-const tName=k=>(k==="A"?S.teamA:S.teamB)||(k==="A"?"Team 1":"Team 2");
+const tName=k=>(G&&G.online?(k==="A"?G.tn[0]:G.tn[1]):(k==="A"?S.teamA:S.teamB))||(k==="A"?"Team 1":"Team 2");
+const MD=()=>G&&G.online?G.mode:S.mode;
 const deg=d=>d*1.8;
 const fmtDeg=d=>{const x=deg(d);return x<.6?"0°":(x<10?x.toFixed(1):Math.round(x))+"°"};
 function closeText(n,t){const x=deg(Math.abs(n-t));if(x<.6)return"Dead center! 🎯";
@@ -300,7 +302,7 @@ function bindDial(){
     if(y<=0)return x<0?0:100;return(1-Math.atan2(y,x)/Math.PI)*100};
   svg.addEventListener("pointerdown",e=>{drag=true;svg.classList.add("dragging");try{svg.setPointerCapture(e.pointerId)}catch(_){}ac();setNeedle(val(e));e.preventDefault()});
   svg.addEventListener("pointermove",e=>{if(drag){setNeedle(val(e));e.preventDefault()}});
-  const end=()=>{drag=false;svg.classList.remove("dragging")};svg.addEventListener("pointerup",end);svg.addEventListener("pointercancel",end);
+  const end=()=>{if(drag&&ON)duoPush(0);drag=false;svg.classList.remove("dragging")};svg.addEventListener("pointerup",end);svg.addEventListener("pointercancel",end);
 }
 function bindHold(){
   document.querySelectorAll("[data-hold]").forEach(b=>{
@@ -331,15 +333,20 @@ function syncDisp(){G.disp={A:G.scores.A,B:G.scores.B,coop:G.coop,left:G.left}}
 function drawCard(){if(G.di>=G.deck.length){shuffle(G.deck);G.di=0}G.card=G.deck[G.di++];G.seq++;if(G.slot!=null)G.code=encode(G.card.id,G.slot)}
 function newSlot(){G.slot=Math.floor(Math.random()*1000);G.target=slotT(G.slot);G.code=encode(G.card.id,G.slot)}
 function newRound(){drawCard();newSlot();G.needle=50;G.clue="";G.bet=null;G.res=null;G.quit=false;G.peeked=false;G.moved=false;G.phase="card"}
-function psychicName(){
-  if(S.mode==="teams"){const k=G.turn,pl=names(k==="A"?S.playersA:S.playersB);return pl.length?pl[G.psy[k]%pl.length]:null}
-  if(S.mode==="duo")return G.round%2===0?(S.p1||"Player 1"):(S.p2||"Player 2");
+function psySeat(){if(!G||!G.online)return -1;const pl=G.pl;
+  if(G.mode==="teams"){const k=G.turn,m=pl.map((p,i)=>i).filter(i=>pl[i].team===k);return m.length?m[G.psy[k]%m.length]:-1}
+  return G.round%pl.length}
+function guessers(){if(!G||!G.online)return[];const ps=psySeat(),pl=G.pl;if(G.mode==="teams"){const k=G.turn;return pl.map((p,i)=>i).filter(i=>pl[i].team===k&&i!==ps)}return pl.map((p,i)=>i).filter(i=>i!==ps)}
+function betters(){if(!G||!G.online)return[];const o=G.turn==="A"?"B":"A";return G.pl.map((p,i)=>i).filter(i=>G.pl[i].team===o)}
+function psychicName(){if(G&&G.online){const s=psySeat();return s>=0?G.pl[s].name:null}
+  if(MD()==="teams"){const k=G.turn,pl=names(k==="A"?S.playersA:S.playersB);return pl.length?pl[G.psy[k]%pl.length]:null}
+  if(MD()==="duo")return G.round%2===0?(S.p1||"Player 1"):(S.p2||"Player 2");
   const pl=names(S.coopPlayers);return pl.length?pl[G.round%pl.length]:null;
 }
-function whoLine(){const n=psychicName();return n?`${esc(n)}${S.mode==="teams"&&names(G.turn==="A"?S.playersA:S.playersB).length?` <span class="small">(${esc(tName(G.turn))})</span>`:""} is the psychic`:S.mode==="teams"?`${esc(tName(G.turn))}: pick a psychic`:"Pick a new psychic"}
+function whoLine(){const n=psychicName();return n?`${esc(n)}${MD()==="teams"&&names(G.turn==="A"?S.playersA:S.playersB).length?` <span class="small">(${esc(tName(G.turn))})</span>`:""} is the psychic`:MD()==="teams"?`${esc(tName(G.turn))}: pick a psychic`:"Pick a new psychic"}
 function resolve(){
   const pts=scoreFor(G.needle,G.target),r={pts},h={card:G.card,clue:G.clue,pts,dist:Math.abs(G.needle-G.target)};
-  if(S.mode==="teams"){
+  if(MD()==="teams"){
     const k=G.turn,o=k==="A"?"B":"A";r.team=k;r.other=o;h.team=k;G.scores[k]+=pts;
     if(G.bet){const right=G.target>G.needle;r.betCorrect=(G.bet==="right")===right;if(pts<4&&r.betCorrect){G.scores[o]+=1;r.steal=true;h.steal=true}}
     r.again=pts===4&&G.scores[k]<G.scores[o];
@@ -356,7 +363,7 @@ function rating(score,base){const p=score/(base*4);
 
 /* ================= VIEWS ================= */
 function opt(group,v,label,sub,cur){return`<button class="opt ${cur===v?"on":""}" data-act="${group}" data-v="${v}">${label}<small>${sub}</small></button>`}
-function vHome(){
+function vHome(){if(S.device==="phones"&&!DUO)S.device="one";
   let people="";
   if(S.mode==="teams")people=`<div class="row2"><div><label class="f">Team 1 name</label><input type="text" data-set="teamA" value="${esc(S.teamA)}" maxlength="18"></div>
     <div><label class="f">Team 2 name</label><input type="text" data-set="teamB" value="${esc(S.teamB)}" maxlength="18"></div></div>
@@ -371,12 +378,13 @@ function vHome(){
   const toggles=ORDER.map(k=>{const d=DECKS[k];return`<button class="tg ${S.decks[k]?"on":""}" data-act="deck" data-k="${k}">${d.icon} ${esc(d.name)}<small>${d.list.length}</small></button>`}).join("")+
     `<button class="tg ${S.decks.custom?"on":""}" data-act="deck" data-k="custom">✏️ My cards<small>${CUSTOM.length}</small></button>`;
   const list=CUSTOM.map((c,i)=>`<li><span>${esc(c[0])} ↔ ${esc(c[1])}</span><button data-act="delcard" data-i="${i}">✕</button></li>`).join("");
-  return`${/github\.io$/.test(location.hostname)?`<a href="../" style="position:relative;margin:2px 0 -6px;display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(0,0,0,.28);border:2px solid rgba(255,255,255,.22);color:inherit;font:800 14px/1 system-ui,sans-serif;text-decoration:none">🏠 Game Night</a>`:""}<h1 class="logo">Wave<span>length</span></h1>
+  return`${/github\.io$/.test(location.hostname)?`<a href="../" style="position:relative;margin:2px 0 -6px;display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(0,0,0,.28);border:2px solid rgba(255,255,255,.22);color:inherit;font:800 14px/1 system-ui,sans-serif;text-decoration:none">🏠 Game Night</a>`:""}<h1 class="logo">Wave<span>length</span></h1><div data-gnlink style="margin:10px 0"></div>
   <p class="sub">One clue. One dial. How in sync is your crew?</p>
   <div class="panel"><h3>Mode</h3><div class="seg">
     ${opt("mode","teams","Teams","First to 10",S.mode)}${opt("mode","coop","Co-op","All vs. the deck",S.mode)}${opt("mode","duo","2-Player","Take turns",S.mode)}</div></div>
-  <div class="panel"><h3>Play on</h3><div class="seg">
-    ${opt("device","one","📱 One phone","Pass it around",S.device)}${opt("device","tv","📺 TV + phone","Psychic uses a code",S.device)}</div>
+  <div class="panel"><h3>Play on</h3><div class="seg" ${DUO?'style="grid-auto-flow:row;grid-template-columns:1fr 1fr"':""}>
+    ${opt("device","one","📱 One phone","Pass it around",S.device)}${opt("device","tv","📺 TV + phone","Psychic uses a code",S.device)}${DUO?opt("device","phones","📲 Everyone's phone","Each on their own",S.device):""}</div>
+    ${S.device==="phones"?`<p class="small" style="margin:10px 0 0">The host creates a game; everyone else taps <b>Join</b> (same Wi-Fi), scans the QR code, or gets the link. The psychic sees the target only on their own phone, and the guessers turn the dial on theirs.${S.mode==="teams"?" Teams are split by join order: 1st, 3rd, 5th… on Team 1.":""}</p>`:""}
     ${S.device==="tv"?`<p class="small" style="margin:10px 0 0">Run the game on the TV or laptop (turn the screen sideways for the big layout). Each round shows a 5-letter code. The psychic opens this page on their phone, taps <b>I'm the psychic</b>, and types the code to see the card and target.</p>`:""}</div>
   <div class="panel"><h3>${S.mode==="teams"?"Teams":"Players"}</h3>${people}</div>
   <div class="panel"><h3>Card decks <span class="small">· ${on} cards on</span></h3><div class="toggles">${toggles}</div>
@@ -417,16 +425,16 @@ function vPsychic(){
     <div class="bt"><button class="btn hold" data-hold>👀 Hold to peek</button><button class="btn ghost" data-act="psyhide">Done: enter the next code</button></div></div>`;
 }
 function scoresHTML(bump){const D=G.disp;
-  return S.mode==="teams"
+  return MD()==="teams"
     ?["A","B"].map(k=>`<div class="sc ${G.turn===k&&G.phase!=="over"&&G.phase!=="reveal"?"turn":""}"><span>${esc(tName(k))}</span><b class="${bump&&bump.includes(k)?"bump":""}">${D[k]}</b></div>`).join("")
     :`<div class="sc"><span>Score</span><b class="${bump?"bump":""}">${D.coop}</b></div><div class="sc"><span>Cards left</span><b>${Math.max(0,D.left)}</b></div>`}
 function topBar(){
   const fs=document.fullscreenEnabled?`<button class="homeb" data-act="fs" title="Fullscreen">⛶</button>`:"";
   return`<div class="top"><button class="homeb ${G.quit?"armed":""}" data-act="quit">${G.quit?"Tap again to quit":"⌂"}</button>${fs}<div class="scores" id="scores">${scoresHTML()}</div></div>`;
 }
-function vGame(){
+function vGame(){if(G.online){const v=vOnline();if(v)return v}
   const p=G.phase,card=specHTML(G.card,G.seq);let hd="",dl="",bt="";
-  const teamLbl=S.mode==="teams"?esc(tName(G.turn)):"Team";
+  const teamLbl=MD()==="teams"?esc(tName(G.turn)):"Team";
   if(p==="card"&&S.device==="tv"){
     hd=`<div class="who">${whoLine()}</div><div class="code">${G.code}</div>
       ${G.moved?`<p class="hint"><span class="moved">🔀 Target moved! Psychic, enter the new code.</span></p>`:`<p class="hint">Psychic: open this page on your phone, tap <b>I'm the psychic</b> and enter the code.</p>`}${card}`;
@@ -434,7 +442,7 @@ function vGame(){
     bt=`<div class="row2"><button class="btn ghost" data-act="swap">🔄 New card</button><button class="btn ghost" data-act="newcode">🔀 Move target</button></div>
       <button class="btn" data-act="toguess">Psychic has a clue →</button>`;
   }else if(p==="card"){
-    hd=`<div class="who">${whoLine()}</div>${G.moved?`<p class="hint"><span class="moved">🔀 Target moved! Psychic, peek again.</span></p>`:`<p class="hint">Hand over the phone. <b>Everyone else, look away!</b></p>`}${card}`;
+    hd=`<div class="who">${whoLine()}</div>${G.moved?`<p class="hint"><span class="moved">🔀 Target moved! Psychic, peek again.</span></p>`:`<p class="hint">${G.online?"You're the psychic. Hold to peek at the target, and keep your screen hidden!":"Hand over the phone. <b>Everyone else, look away!</b>"}</p>`}${card}`;
     dl=dial({target:G.target});
     bt=`<button class="btn hold" data-hold>👀 Hold to peek</button>
       <div class="row2"><button class="btn ghost" data-act="swap">🔄 New card</button><button class="btn ${G.peeked?"":"hidden"}" id="afterpeek" data-act="hide">Got my clue →</button></div><button class="mini" data-act="move">🔀 Someone saw it? Move the target</button>`;
@@ -456,7 +464,7 @@ function vGame(){
   }else if(p==="reveal"){
     const r=G.res,lbl={4:"BULLSEYE!",3:"So close!",2:"On the board",0:"Way off!"}[r.pts];
     let lines="";
-    if(S.mode==="teams"){
+    if(MD()==="teams"){
       if(G.bet){if(r.pts===4)lines+=`<div class="line">Bullseye blocks ${esc(tName(r.other))}'s call</div>`;
         else lines+=`<div class="line ${r.steal?"good":"bad"}">${esc(tName(r.other))} called ${G.bet.toUpperCase()}: ${r.steal?"+1 point!":"no point"}</div>`}
       if(r.again&&!r.over)lines+=`<div class="line good">${esc(tName(r.team))} is still behind, so they go again!</div>`;
@@ -472,13 +480,13 @@ function vGame(){
         el.innerHTML=`<div class="pts p${r.pts}">${r.pts?"+"+r.pts:"0"}</div><div class="lbl">${lbl}</div><div class="close">${closeText(G.needle,G.target)}</div>${lines}`;
         if(nb)nb.classList.remove("hidden");
         if(r.pts===4){SFX.chime(4);confetti(170);if(svg)svg.classList.add("bull")}else if(r.pts){SFX.chime(r.pts)}else{SFX.buzz();if(svg)svg.classList.add("shake")}
-        const before=G.disp;syncDisp();const bump=S.mode==="teams"?["A","B"].filter(k=>G.disp[k]!==before[k]):(G.disp.coop!==before.coop);
+        const before=G.disp;syncDisp();const bump=MD()==="teams"?["A","B"].filter(k=>G.disp[k]!==before[k]):(G.disp.coop!==before.coop);
         const sc=document.getElementById("scores");if(sc)sc.innerHTML=scoresHTML(bump)},2250));
     };
   }else if(p==="over"){
     after=()=>{SFX.win();confetti(220)};
     const H=G.hist,best=H.length?H.reduce((a,b)=>b.dist<a.dist?b:a):null;
-    if(S.mode==="teams"){
+    if(MD()==="teams"){
       hd=`<div class="final"><div class="emo">🏆</div><h2>${esc(tName(G.winner))} wins!</h2><div class="big">${G.scores.A} – ${G.scores.B}</div>
         <p class="hint">${esc(tName("A"))} vs. ${esc(tName("B"))}</p></div>`;
     }else{
@@ -487,20 +495,29 @@ function vGame(){
     }
     const steals=H.filter(h=>h.steal).length;
     hd+=`<div class="hl"><div><b>${G.bulls}</b>bullseye${G.bulls===1?"":"s"}</div><div><b>${H.length}</b>cards played</div>
-      ${S.mode==="teams"?`<div class="wide"><b>${steals}</b>left/right steal${steals===1?"":"s"}</div>`:""}
-      ${best?`<div class="wide">🎯 Closest guess<b>${best.clue?"“"+esc(best.clue)+"”":esc(best.card.l)+" ↔ "+esc(best.card.r)}</b><span class="small">${fmtDeg(best.dist)} off${S.mode==="teams"?" · "+esc(tName(best.team)):""}</span></div>`:""}</div>`;
+      ${MD()==="teams"?`<div class="wide"><b>${steals}</b>left/right steal${steals===1?"":"s"}</div>`:""}
+      ${best?`<div class="wide">🎯 Closest guess<b>${best.clue?"“"+esc(best.clue)+"”":esc(best.card.l)+" ↔ "+esc(best.card.r)}</b><span class="small">${fmtDeg(best.dist)} off${MD()==="teams"?" · "+esc(tName(best.team)):""}</span></div>`:""}</div>`;
     dl=`<h2 style="font-size:24px">Highlight reel</h2><ul class="recap">${H.map(h=>`<li><span class="hb p${h.pts}">${h.pts}</span><div>
       <b>${esc(h.card.l)} ↔ ${esc(h.card.r)}</b>${h.clue?`<div>“${esc(h.clue)}”</div>`:""}
-      <div class="small">${fmtDeg(h.dist)} off${S.mode==="teams"?" · "+esc(tName(h.team))+(h.steal?" · stolen point":""):""}</div></div></li>`).join("")}</ul>`;
+      <div class="small">${fmtDeg(h.dist)} off${MD()==="teams"?" · "+esc(tName(h.team))+(h.steal?" · stolen point":""):""}</div></div></li>`).join("")}</ul>`;
     bt=`<button class="btn" data-act="again">Play again</button><button class="btn ghost" data-act="home">Change settings</button>`;
   }
   return topBar()+`<div class="stage"><div class="hd">${hd}</div><div class="dl">${dl}</div><div class="bt">${bt}</div></div>`;
 }
+/* everyone's phone: what THIS phone shows while it isn't its turn (null = use the normal screen) */
+function vOnline(){const p=G.phase,ps=psySeat(),me=SEAT,card=specHTML(G.card,G.seq),wait=(h,extra)=>topBar()+`<div class="stage"><div class="hd">${h}</div><div class="dl">${dial({needle:G.needle,needleOn:p==="guess"||p==="bet"})}</div><div class="bt">${extra||""}</div></div>`;
+  const pn=ps>=0?esc(G.pl[ps].name):"The psychic";
+  if(p==="card"&&me!==ps)return wait(`<div class="who">🔮 ${pn} is the psychic</div><p class="hint">They're looking at the target and thinking of a clue. Don't peek at their phone!</p>${card}`);
+  if(p==="clue"&&me!==ps)return wait(`<div class="who">🔮 ${pn} has a clue…</div><p class="hint">Get ready to guess.</p>${card}`);
+  if(p==="guess"&&!guessers().includes(me))return wait(`<div class="who">${MD()==="teams"?esc(tName(G.turn))+" guesses":"The team guesses"}</div>${G.clue?`<div class="clue"><small>THE CLUE</small>${esc(G.clue)}</div>`:""}<p class="hint">${me===ps?"No hints! Watch them turn the dial.":"Watch the dial."}</p>${card}`);
+  if(p==="bet"&&!betters().includes(me))return wait(`<div class="who">${esc(tName(G.turn==="A"?"B":"A"))} is calling left or right…</div>${card}`);
+  if(p==="over"&&me!==0)return null;
+  return null}
 const VIEWS={home:vHome,rules:vRules,psy:vPsychic,game:vGame};
 
 /* ================= RENDER / EVENTS ================= */
 const app=document.getElementById("app");
-function render(){after=null;app.innerHTML=VIEWS[screen]();bindDial();bindHold();if(after){const f=after;after=null;requestAnimationFrame(()=>setTimeout(f,40))}}
+function render(){after=null;app.innerHTML=VIEWS[screen]();bindDial();bindHold();if(window.GNLink)GNLink.redraw();if(after){const f=after;after=null;requestAnimationFrame(()=>setTimeout(f,40))}}
 function clearT(){timers.forEach(clearTimeout);timers=[]}
 function go(s){screen=s;clearT();render();window.scrollTo(0,0)}
 function setPhase(p){clearT();G.phase=p;G.quit=false;if(p!=="reveal")syncDisp();render();window.scrollTo(0,0)}
@@ -514,16 +531,16 @@ const ACT={
   addcard:()=>{const l=document.getElementById("cl").value.trim(),r=document.getElementById("cr").value.trim();if(!l||!r)return;
     CUSTOM.push([l,r]);store.set("wl_custom",CUSTOM);S.decks.custom=true;save();customOpen=true;render();const i=document.getElementById("cl");if(i)i.focus()},
   delcard:b=>{CUSTOM.splice(+b.dataset.i,1);store.set("wl_custom",CUSTOM);customOpen=true;render()},
-  start:()=>startGame(),
+  start:()=>{if(S.device==="phones"){if(window.GNDuo)GNDuo.open();return}startGame()},
   rules:()=>go("rules"),
-  home:()=>{err="";G=null;go("home")},
+  home:()=>{if(ON){GNDuo.leave();return}err="";G=null;go("home")},
   fs:()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}},
   psychic:()=>{err="";psy={code:"",show:false,res:null};wake();go("psy");setTimeout(()=>{const i=document.getElementById("codein");if(i)i.focus()},50)},
   psyshow:()=>{const v=(document.getElementById("codein").value||"").toUpperCase().replace(/[^A-Z]/g,"");const r=decode(v);
     if(!r){err=v.length!==5?"Codes are 5 letters.":"Hmm, that code doesn't look right. Check the TV.";psy.code=v;render();return}
     err="";psy={code:v,show:true,res:r};render()},
   psyhide:()=>{psy={code:"",show:false,res:null};err="";render();setTimeout(()=>{const i=document.getElementById("codein");if(i)i.focus()},50)},
-  quit:()=>{if(G.quit){G=null;go("home")}else{G.quit=true;const b=document.querySelector("[data-act=quit]");if(b){b.classList.add("armed");b.textContent="Tap again to quit"}
+  quit:()=>{if(G.quit&&ON){GNDuo.leave();return}if(G.quit){G=null;go("home")}else{G.quit=true;const b=document.querySelector("[data-act=quit]");if(b){b.classList.add("armed");b.textContent="Tap again to quit"}
     setTimeout(()=>{if(G&&G.quit){G.quit=false;const q=document.querySelector("[data-act=quit]");if(q){q.classList.remove("armed");q.textContent="⌂"}}},3000)}},
   swap:()=>{drawCard();G.peeked=false;render()},
   newcode:()=>{newSlot();G.moved=true;cheatAlert();render()},
@@ -531,19 +548,37 @@ const ACT={
   hide:()=>{G.moved=false;setPhase("clue")},
   toguess:()=>{G.moved=false;setPhase("guess")},
   nudge:b=>{setNeedle(G.needle+(+b.dataset.d),true);SFX.tick()},
-  lock:()=>{if(S.mode==="teams")setPhase("bet");else{resolve();setPhase("reveal")}},
+  lock:()=>{if(MD()==="teams")setPhase("bet");else{resolve();setPhase("reveal")}},
   bet:b=>{G.bet=b.dataset.v;resolve();setPhase("reveal")},
   next:()=>{if(G.res&&G.res.over)setPhase("over");else{newRound();setPhase("card")}},
-  again:()=>startGame()
+  again:()=>{if(ON){GNDuo.rematch();return}startGame()}
 };
 app.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;ac();const k=b.dataset.act;
-  if(k!=="nudge"&&k!=="sound")SFX.tap();if(ACT[k])ACT[k](b)});
+  if(k!=="nudge"&&k!=="sound")SFX.tap();if(ACT[k])ACT[k](b);if(ON&&G&&!["home","quit","again","fs","sound"].includes(k))duoPush(k==="nudge"?250:0)});
 app.addEventListener("input",e=>{const t=e.target;if(t.dataset.set){S[t.dataset.set]=t.value;save()}if(t.dataset.g&&G)G[t.dataset.g]=t.value;
   if(t.id==="codein"){const v=t.value.toUpperCase().replace(/[^A-Z]/g,"").slice(0,5);if(t.value!==v)t.value=v}});
 app.addEventListener("keydown",e=>{if(e.key==="Enter"){if(e.target.id==="codein")ACT.psyshow();else if(e.target.id==="cl"||e.target.id==="cr")ACT.addcard()}});
 document.addEventListener("keydown",e=>{if(screen==="game"&&G&&G.phase==="guess"&&(e.key==="ArrowLeft"||e.key==="ArrowRight")&&e.target.tagName!=="INPUT"){
   setNeedle(G.needle+(e.key==="ArrowLeft"?-1:1)*(e.shiftKey?5:1),true);SFX.tick();e.preventDefault()}});
-window.__wl={get G(){return G},get S(){return S},ACT,encode,decode,MASTER,setPhase,go,setNeedle,render,psychicName,names,tName};
+/* ================= 📲 EVERYONE'S PHONE (website only; remote/gn-duo.js) ================= */
+let ON=false,SEAT=-1,DUO=false,pushT=0,animKey="";
+function duoPush(ms){clearTimeout(pushT);const g=G,bv=GNDuo.version;pushT=setTimeout(()=>{if(ON&&g){g.quit=false;GNDuo.push(g,null,bv)}},ms||0)}
+function duoFresh(players){const cards=buildDeck();if(!cards.length)return null;
+ const g={deck:shuffle(cards.slice()),di:0,seq:0,scores:{A:0,B:0},turn:"A",psy:{A:0,B:0},round:0,coop:0,left:+S.coopCards||7,base:+S.coopCards||7,played:0,bulls:0,hist:[],
+  online:true,mode:players.length<3&&S.mode==="teams"?"duo":S.mode,tn:[S.teamA||"Team 1",S.teamB||"Team 2"],pl:players.map((p,i)=>({uid:p.uid,name:p.name,team:i%2?"B":"A"}))};
+ const g0=G;G=g;newRound();syncDisp();G=g0;return g}
+function duoApply(st,seat,first){const old=ON&&G?G:null;
+ /* only the needle moved: slide it without redrawing (keeps your finger's drag smooth) */
+ if(old&&old.phase==="guess"&&st.phase==="guess"&&old.seq===st.seq&&screen==="game"&&document.getElementById("needle")){G=st;SEAT=seat;setNeedle(G.needle,true);return}
+ G=st;SEAT=seat;ON=true;if(G.phase!=="reveal")syncDisp();
+ if(G.phase==="reveal"){const k=G.round+"|"+G.seq;if(animKey===k){/* already played the reveal here */}animKey=k}
+ const mine=(G.phase==="card"&&psySeat()===SEAT)||(G.phase==="guess"&&guessers().includes(SEAT))||(G.phase==="bet"&&betters().includes(SEAT));
+ const was=old&&((old.phase==="card"&&old.round===G.round&&psySeat()===SEAT)||(old.phase===G.phase));
+ if(!first&&mine&&!was){try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}}
+ if(screen!=="game"){wake();screen="game"}clearT();render()}
+function duoLeft(){ON=false;SEAT=-1;G=null;go("home")}
+if(window.GNDuo)DUO=GNDuo.setup({game:"wavelength",title:"Wavelength",min:2,max:12,fresh:duoFresh,rematch:(st,players)=>duoFresh(players),apply:duoApply,left:duoLeft});
+window.__wl={get ON(){return ON},get SEAT(){return SEAT},psySeat,guessers,betters,get G(){return G},get S(){return S},ACT,encode,decode,MASTER,setPhase,go,setNeedle,render,psychicName,names,tName};
 render();
 }
 </script>
