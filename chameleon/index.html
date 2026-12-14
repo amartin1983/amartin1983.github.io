@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Chameleon</title>
+<meta name="theme-color" content="#123d2a">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+:root{--bg:#123d2a;--panel:#fff8e8;--line:#e0cf9e;--ink:#1f2a1f;--mut:#6d7a62;--acc:#e8463c;--lime:#9be15d;--ok:#2f9e5b;--gold:#f2c230}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:#fff;font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{min-height:100vh;background:radial-gradient(circle at 70% 0%,#2f8a4e,transparent 55%),radial-gradient(circle at 0% 100%,#7a2e8a55,transparent 55%),var(--bg) fixed}
+#app{max-width:620px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 12px 80px}
+.logo{font:900 48px/1 "Arial Rounded MT Bold","Trebuchet MS",system-ui;text-align:center;margin:16px 0 4px;color:var(--lime);text-shadow:0 3px 0 #0a2416}
+.tag{text-align:center;color:#cfe6d4;margin:4px 0 12px}
+.panel{background:var(--panel);color:var(--ink);border-radius:18px;padding:14px;margin:10px 0}
+.panel h3{margin:0 0 10px;font-size:17px}
+.seg{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:8px}
+.opt{border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:14px;padding:10px 6px;font:700 15px system-ui;cursor:pointer;text-align:center}
+.opt small{display:block;font-weight:400;color:var(--mut);font-size:12px;margin-top:3px}.opt.on{border-color:var(--ok);background:#e9f7ec}
+.btn{display:block;width:100%;margin:10px 0 0;padding:14px;border:0;border-radius:16px;font:800 18px system-ui;background:var(--lime);color:#0a2416;cursor:pointer}
+.btn.s{background:rgba(255,255,255,.14);color:#fff;font-weight:700;font-size:16px}.panel .btn.s{background:#efe6cc;color:var(--ink)}.btn.r{background:var(--acc);color:#fff}.btn:disabled{opacity:.35}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+input[type=text]{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit}
+.small{font-size:13px;color:#cfe6d4}.panel .small{color:var(--mut)}.hint{font-size:14px;color:var(--mut);margin:8px 0 0}.err{color:#ffb4ae;font-weight:700;margin:8px 0 0}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:6px}.top .t{flex:1;font:900 24px "Trebuchet MS",system-ui;color:var(--lime)}
+.ib{border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:12px;padding:8px 11px;font-size:17px;cursor:pointer}
+.grid{display:grid;grid-template-columns:24px repeat(4,1fr);gap:4px;background:#fff8e8;border-radius:14px;padding:8px;color:var(--ink)}
+.grid .h{font:900 13px system-ui;color:var(--mut);display:flex;align-items:center;justify-content:center}
+.grid .w{background:#fff;border:2px solid var(--line);border-radius:8px;padding:7px 3px;text-align:center;font:800 clamp(11px,3.3vw,15px) system-ui;min-height:44px;display:flex;align-items:center;justify-content:center}
+.grid .w.sec{background:var(--lime);border-color:#4a8f1e}
+.grid .w.pick{cursor:pointer}.grid .w.pick:hover{border-color:var(--acc)}
+.topic{font:900 22px "Trebuchet MS",system-ui;text-align:center;margin:4px 0;color:#fff}
+.card{border-radius:16px;padding:16px;text-align:center;margin:8px 0;background:#fff;color:var(--ink);border:3px solid var(--lime)}
+.card .k{font:700 12px system-ui;letter-spacing:2px;text-transform:uppercase;color:var(--mut)}.card .w{font:900 32px "Trebuchet MS",system-ui}
+.card.cham{background:#2a0f33;color:#fff;border-color:#c86bff}.card.cham .k{color:#e5c4ff}
+.hidebtn{display:block;width:100%;padding:22px 14px;border-radius:16px;border:2px dashed rgba(255,255,255,.3);background:rgba(255,255,255,.05);color:#cfe6d4;font:700 17px system-ui;cursor:pointer;margin:8px 0}
+.clues{display:grid;gap:5px}.clue{display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.1);border-radius:10px;padding:8px 10px}.clue b{flex:1;font-size:18px}.clue.cur{outline:2px solid var(--gold)}
+.pl{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.08);margin:5px 0}
+.pl b{flex:1}.pl button{border:0;border-radius:10px;padding:7px 12px;background:var(--acc);color:#fff;font:700 13px system-ui;cursor:pointer}
+.banner{border-radius:16px;padding:12px;text-align:center;font-weight:800;margin:8px 0;background:rgba(0,0,0,.25);border:2px solid rgba(255,255,255,.2)}
+.banner small{display:block;font-weight:400;color:#cfe6d4}.banner.gold{border-color:var(--gold)}.banner.red{border-color:var(--acc)}.banner.green{border-color:var(--lime)}
+.cover{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.cover .nm{font:900 42px "Trebuchet MS",system-ui;margin:8px 0;color:var(--lime)}.cover .btn{max-width:340px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#000;color:#fff;padding:10px 16px;border-radius:12px;z-index:60;font-size:15px;max-width:90vw;text-align:center}
+.tog{display:flex;align-items:center;gap:10px;padding:8px 0}.tog span{flex:1}
+.sw{width:46px;height:28px;border-radius:999px;background:#d8c99e;position:relative;border:0;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}.sw.on{background:var(--ok)}.sw.on::after{left:21px}
+.score td{padding:4px 8px}.score{width:100%;border-collapse:collapse}
+footer{text-align:center;margin:24px 0 0}footer a{color:#cfe6d4}
+#app.wide{max-width:1150px}.tvg{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}.tvg .grid .w{font-size:22px;min-height:70px}.tvg .clue b{font-size:28px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js"><\/script>')</script>
+<script>
+{
+"use strict";
+/* ============ TOPICS (our own: 16 words each) ============ */
+const TOPICS={"Fast Food":"Burger Fries Pizza Taco Hot Dog Nuggets Milkshake Burrito Sub Onion Rings Fried Chicken Donut Nachos Pretzel Corn Dog Wings",
+ "Animals":"Lion Penguin Shark Elephant Monkey Snake Giraffe Owl Kangaroo Dolphin Panda Wolf Frog Bee Horse Turtle",
+ "Sports":"Soccer Basketball Baseball Football Tennis Golf Boxing Hockey Swimming Skiing Surfing Bowling Wrestling Volleyball Cycling Karate",
+ "Jobs":"Doctor Teacher Chef Pilot Firefighter Police Farmer Dentist Lawyer Plumber Astronaut Nurse Barber Mechanic Artist Judge",
+ "In the Kitchen":"Fridge Oven Toaster Blender Kettle Microwave Spoon Knife Fork Pan Plate Cup Sink Dishwasher Cutting Board Spatula",
+ "Movies Genres":"Horror Comedy Romance Western Sci-Fi Cartoon Musical Thriller Mystery Action Fantasy Documentary War Superhero Spy Disaster",
+ "Places in Town":"School Bank Library Park Hospital Mall Gym Church Zoo Museum Airport Beach Stadium Jail Cinema Gas Station",
+ "Weather & Sky":"Rain Snow Sun Cloud Wind Storm Tornado Rainbow Fog Hail Lightning Moon Star Comet Sunset Heat Wave",
+ "Clothes":"Hat Shirt Jeans Dress Socks Boots Scarf Gloves Jacket Shorts Tie Pajamas Hoodie Sandals Belt Swimsuit",
+ "Fruits & Veggies":"Apple Banana Orange Grape Strawberry Watermelon Pineapple Mango Carrot Broccoli Potato Tomato Onion Corn Lettuce Pepper",
+ "Holidays":"Christmas Halloween Easter Thanksgiving New Year Valentine's Birthday Fourth of July Hanukkah Diwali Mother's Day Wedding Graduation Cinco de Mayo Mardi Gras Day of the Dead",
+ "Fantasy":"Dragon Wizard Unicorn Elf Troll Fairy Giant Ghost Vampire Mermaid Witch Knight Castle Potion Goblin Phoenix",
+ "Transport":"Car Bus Train Plane Bike Boat Helicopter Truck Taxi Subway Rocket Scooter Skateboard Tractor Motorcycle Hot Air Balloon",
+ "At School":"Pencil Eraser Backpack Desk Teacher Recess Homework Test Lunch Bus Locker Gym Class Library Chalk Calculator Principal",
+ "Music":"Guitar Piano Drums Violin Trumpet Flute Microphone Concert Choir Rap Rock Jazz Opera Country DJ Karaoke",
+ "Body":"Head Hand Foot Eye Nose Mouth Ear Knee Elbow Hair Teeth Heart Brain Finger Shoulder Back",
+ "Video Games":"Racing Puzzle Shooter Platformer Sports Fighting Adventure Strategy Party Rhythm Horror Sandbox Arcade Card RPG Simulator",
+ "Around the House":"Sofa Bed Lamp TV Mirror Shower Toilet Rug Window Door Stairs Closet Garage Garden Pillow Clock",
+ "Desserts":"Cake Cookie Ice Cream Pie Brownie Cupcake Pudding Candy Chocolate Churro Flan Cheesecake Popsicle Pancake Waffle Muffin",
+ "Superpowers":"Flying Invisibility Strength Speed Telepathy Time Travel Shape Shift Healing Laser Eyes Teleport X-Ray Vision Fire Ice Talk to Animals Super Jump Mind Control"};
+/* split topic strings into 16 entries (multi-word entries are listed by known pairs) */
+const MULTI=["Hot Dog","Onion Rings","Fried Chicken","Corn Dog","Cutting Board","Sci-Fi","Gas Station","Heat Wave","New Year","Fourth of July","Mother's Day","Cinco de Mayo","Mardi Gras","Day of the Dead","Hot Air Balloon","Gym Class","Ice Cream","Time Travel","Shape Shift","Laser Eyes","X-Ray Vision","Talk to Animals","Super Jump","Mind Control","Movies Genres"];
+function split16(s){let out=[],t=s;MULTI.forEach(m=>{t=t.split(m).join(m.replace(/ /g,"_"))});out=t.split(" ").map(x=>x.replace(/_/g," "));return out}
+const TOP=Object.keys(TOPICS).map(k=>({name:k,words:split16(TOPICS[k])}));
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+/* ============ RULES ============ */
+function newRound(g){const n=g.players.length;g.round++;g.topic=g.deck.pop();if(g.deck.length===0)g.deck=shuffle(TOP.map((_,i)=>i));g.secret=Math.floor(Math.random()*16);
+ g.cham=Math.floor(Math.random()*n);g.dealer=(g.dealer+1)%n;g.start=(g.dealer+1)%n;g.clues={};g.step=0;g.phase="clues";g.votes={};g.res=null;g.guess=null;g.turn++;g.log=[`🦎 Round ${g.round}: ${TOP[g.topic].name}`]}
+function newGame(players){const g={v:1,players:players.map(p=>({name:p.name,uid:p.uid||null})),score:players.map(()=>0),deck:shuffle(TOP.map((_,i)=>i)),round:0,dealer:players.length-1,turn:0,t0:Date.now()};newRound(g);return g}
+const order=g=>g.players.map((_,k)=>(g.start+k)%g.players.length);
+const curClue=g=>order(g)[g.step];
+function doClue(g,p,txt){if(g.phase!=="clues"||curClue(g)!==p)return"Not your turn";const t=String(txt||"").trim().slice(0,30);if(!t)return"Say (or type) one word";if(/\s/.test(t)&&t.split(/\s+/).length>2)return"Just one word";
+ g.clues[p]=t;g.step++;g.turn++;if(g.step>=g.players.length)g.phase="vote";return""}
+function doVote(g,p,t){if(g.phase!=="vote")return"Not now";if(t===p)return"Not yourself";g.votes[p]=t;g.turn++;if(Object.keys(g.votes).length>=g.players.length)tally(g);return""}
+function tally(g){const c={};Object.values(g.votes).forEach(v=>c[v]=(c[v]||0)+1);const mx=Math.max(...Object.values(c));let top=Object.keys(c).filter(k=>c[k]===mx).map(Number);
+ /* ties: the dealer's vote decides among the tied players, else the first tied */const acc=top.length===1?top[0]:(top.includes(g.votes[g.dealer])?g.votes[g.dealer]:top[0]);g.accused=acc;g.voteCount=c;
+ if(acc!==g.cham){g.res={win:"cham",how:"escaped"};g.score[g.cham]+=2;g.phase="end"}else g.phase="guess";g.turn++}
+function setAccused(g,t){/* one phone: the table says who got caught */g.accused=t;if(t!==g.cham){g.res={win:"cham",how:"escaped"};g.score[g.cham]+=2;g.phase="end"}else g.phase="guess";g.turn++}
+function doGuess(g,p,i){if(g.phase!=="guess"||p!==g.cham)return"Only the chameleon guesses";g.guess=i;if(i===g.secret){g.res={win:"cham",how:"guessed"};g.score[g.cham]+=1}else{g.res={win:"team",how:"caught"};g.players.forEach((_,k)=>{if(k!==g.cham)g.score[k]+=2})}g.phase="end";g.turn++;return""}
+function doNext(g,p,turn){if(g.phase!=="end")return"Not now";if(turn!=null&&turn!==g.turn)return"Already moved on";newRound(g);return""}
+
+/* ============ APP ============ */
+const QS=new URLSearchParams(location.search);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({mode:"phones",names:["","",""],sound:true,typed:true},ls.get("ch-set",{}));const saveSet=()=>ls.set("ch-set",S);
+let G=null,screen="menu",ON=false,SEAT=-1,DUO=false,tvMode=false,err="",screen0="menu",show=false,passI=-1,passShow=false;
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s);
+let toastT=0;function toast(m){clearTimeout(toastT);let t=$(".toast");if(!t){t=document.createElement("div");t.className="toast";document.body.appendChild(t)}t.textContent=m;toastT=setTimeout(()=>t.remove(),2600)}
+let AC=null;function tone(f,d,ty,v,w){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const t=AC.currentTime+(w||0),o=AC.createOscillator(),g=AC.createGain();o.type=ty||"sine";o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.1,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+const SFX={tap(){tone(800,.03,"triangle",.04)},clue(){tone(660,.08,"sine",.06)},win(){[523,659,784,1046].forEach((f,i)=>tone(f,.22,"triangle",.08,i*.08))},lose(){tone(220,.3,"sawtooth",.06);tone(150,.4,"sawtooth",.05,.15)}};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const nm=i=>esc(G.players[i].name);
+const COLS="ABCD",ROWS="1234";
+function gridH(o){o=o||{};const W=TOP[G.topic].words;let h=`<div class="grid"><span></span>${[..."ABCD"].map(c=>`<span class="h">${c}</span>`).join("")}`;
+ for(let r=0;r<4;r++){h+=`<span class="h">${r+1}</span>`;for(let c=0;c<4;c++){const i=r*4+c;h+=`<span class="w ${o.sec&&i===G.secret?"sec":""} ${o.pick?"pick":""}" ${o.pick?`data-act="guess" data-v="${i}"`:""}>${esc(W[i])}</span>`}}return h+"</div>"}
+const coord=i=>"ABCD"[i%4]+(Math.floor(i/4)+1);
+function cardH(i){return i===G.cham?`<div class="card cham"><div class="k">You are</div><div class="w">🦎 The Chameleon</div><div class="small" style="color:#e5c4ff">Blend in! Listen to the clues and guess the secret word.</div></div>`:`<div class="card"><div class="k">Secret word (${coord(G.secret)})</div><div class="w">${esc(TOP[G.topic].words[G.secret])}</div><div class="small">Give a clue that proves you know it, without giving it away.</div></div>`}
+function cluesH(){return`<div class="clues">${order(G).map((p,k)=>`<div class="clue ${G.phase==="clues"&&k===G.step?"cur":""}"><span>${nm(p)}</span><b>${G.clues[p]!=null?esc(G.clues[p]):k===G.step&&G.phase==="clues"?"…":""}</b></div>`).join("")}</div>`}
+function statusH(me){if(G.phase==="clues"){const c=curClue(G);return`<div class="banner gold">${c===me?"💬 Your turn: give ONE word":"💬 "+nm(c)+" is giving a clue"}<small>${nm(G.dealer)} dealt · ${nm(G.start)} goes first</small></div>`}
+ if(G.phase==="vote")return`<div class="banner red">🔎 Discuss! Then vote: who's the chameleon?<small>${Object.keys(G.votes).length}/${G.players.length} voted</small></div>`;
+ if(G.phase==="guess")return`<div class="banner red">🎯 ${nm(G.cham)} was caught!<small>The chameleon can still escape by guessing the secret word.</small></div>`;
+ const r=G.res;return`<div class="banner ${r.win==="cham"?"red":"green"}">${r.win==="cham"?"🦎 The chameleon wins!":"🎉 The group wins!"}<small>${nm(G.cham)} was the chameleon. ${r.how==="escaped"?(G.accused!=null?nm(G.accused)+" was accused by mistake.":"They escaped."):r.how==="guessed"?"They guessed the word!":"They guessed “"+esc(TOP[G.topic].words[G.guess])+"”."} The word was <b>${esc(TOP[G.topic].words[G.secret])}</b>.</small></div>`}
+function scoreH(){return`<div class="panel"><h3>🏆 Score</h3><table class="score">${G.players.map((p,i)=>({i,s:G.score[i]})).sort((a,b)=>b.s-a.s).map(x=>`<tr><td>${nm(x.i)}</td><td style="text-align:right"><b>${x.s}</b></td></tr>`).join("")}</table><p class="small">Chameleon: +2 escaping, +1 caught but guessed. Everyone else: +2 for a catch.</p></div>`}
+function head(){return`<div class="top"><button class="ib" data-act="quit">✕</button><span class="t">🦎 The Chameleon</span><button class="ib" data-act="rules">📜</button><button class="ib" data-act="sound">${S.sound?"🔊":"🔇"}</button></div>`}
+function endBtns(){return(ON&&SEAT!==0)||tvMode?(tvMode?"":`<p class="small" style="text-align:center">Waiting for ${nm(0)}…</p>`):`<button class="btn" data-act="next">▶ Next round</button><button class="btn s" data-act="home">🏠 End game</button>`}
+function seatV(me){const tv=me<0;let side=statusH(me);
+ if(!tv&&G.phase!=="end")side+=show?cardH(me)+`<button class="btn s" data-act="hide">🙈 Hide my card</button>`:`<button class="hidebtn" data-act="show">👁️ Tap to see your secret card</button>`;
+ if(!tv&&G.phase==="clues"&&curClue(G)===me)side+=`<div class="row"><input type="text" id="clIn" maxlength="30" placeholder="Your one-word clue"><button class="btn" style="flex:none;width:auto;margin:0;padding:12px 16px" data-act="clue">Say it</button></div>`;
+ side+=cluesH();
+ if(!tv&&G.phase==="vote")side+=G.votes[me]!=null?`<p style="text-align:center">You voted for <b>${nm(G.votes[me])}</b>.</p>`:`<div>${G.players.map((p,i)=>i===me?"":`<div class="pl"><b>${esc(p.name)}</b><button data-act="vote" data-v="${i}">🦎 Chameleon!</button></div>`).join("")}</div>`;
+ if(G.phase==="end")side+=scoreH()+endBtns();
+ const pick=!tv&&G.phase==="guess"&&me===G.cham;
+ const grid=`<div class="topic">${esc(TOP[G.topic].name)}</div>${gridH({sec:G.phase==="end",pick})}${pick?`<p class="small" style="text-align:center">Tap the word you think is secret.</p>`:""}`;
+ if(tv)return head()+`<div class="tvg"><div>${grid}</div><div>${side}</div></div>`;
+ return head()+side+grid}
+function passV(){if(G.phase==="deal"){if(passI>=G.players.length){G.phase="clues";save();return passV()}
+  if(!passShow)return`<div class="cover"><div class="small">Pass the phone to</div><div class="nm">${nm(passI)}</div><button class="btn" data-act="pshow">Show my card</button></div>`;
+  return`<div class="cover" style="justify-content:flex-start;overflow:auto"><div class="topic">${esc(TOP[G.topic].name)}</div>${gridH()}${cardH(passI)}<button class="btn" data-act="pnext">Got it. Hide</button></div>`}
+ let h=head()+statusH(-1);
+ if(G.phase==="clues")h+=`<p class="hint" style="color:#cfe6d4;text-align:center">Go around the table out loud, starting with ${nm(G.start)}. Tap when each person has said their word.</p><button class="btn" data-act="pclue">✅ ${nm(curClue(G))} said their word</button>`+cluesH();
+ if(G.phase==="vote")h+=`<div class="panel"><p>On 3, point at the chameleon! Who got the most fingers? (Tie: ${nm(G.dealer)} decides.)</p>${G.players.map((p,i)=>`<div class="pl" style="background:#efe6cc;color:#1f2a1f"><b>${esc(p.name)}</b><button data-act="pacc" data-v="${i}">Accused</button></div>`).join("")}</div>`;
+ if(G.phase==="guess")h+=`<div class="cover" style="position:static;background:none;padding:0"><p>Hand the phone to <b>${nm(G.cham)}</b> to guess:</p></div>`;
+ if(G.phase==="end")h+=scoreH()+endBtns();
+ h+=`<div class="topic">${esc(TOP[G.topic].name)}</div>`+gridH({sec:G.phase==="end",pick:G.phase==="guess"});return h}
+function gameV(){if(!G)return menuV();if(ON||tvMode)return seatV(ON?SEAT:-1);return passV()}
+function menuV(){return`${/github\.io$/.test(location.hostname)?`<a href="../" style="display:inline-flex;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.2);color:#fff;font:800 14px system-ui;text-decoration:none">🏠 Game Night</a>`:""}
+ <div class="logo">🦎 The Chameleon</div><p class="tag">3–8 players · everyone knows the word but one</p>
+ <div data-gnlink></div>
+ <div class="panel"><h3>How are you playing?</h3><div class="seg" style="--n:${DUO?3:2}">
+  ${DUO?`<button class="opt ${S.mode==="phones"?"on":""}" data-act="mode" data-v="phones">📱 Everyone's phone<small>Secret card + clues</small></button>`:""}
+  <button class="opt ${S.mode==="pass"?"on":""}" data-act="mode" data-v="pass">🤝 One phone<small>Peek and pass</small></button>
+  ${DUO?`<button class="opt ${S.mode==="tv"?"on":""}" data-act="mode" data-v="tv">📺 TV + phones<small>Word grid on TV</small></button>`:""}</div>
+  <p class="hint">${S.mode==="phones"?"The host creates the game; others tap Join (same Wi-Fi), scan the QR, or use the link. Type your clue on your turn so it shows for everyone.":S.mode==="tv"?"Create the game on a phone, then on the TV open The Chameleon → TV + phones, type the code and tap “Use this screen as the table.”":"Everyone peeks at their card, then clues are said out loud."}</p></div>
+ ${S.mode==="pass"||!DUO?`<div class="panel"><h3>👥 Players (3–8)</h3>${S.names.map((x,i)=>`<div class="row" style="margin:6px 0"><input type="text" data-name="${i}" maxlength="14" value="${esc(x)}" placeholder="Player ${i+1}">${S.names.length>3?`<button class="ib" style="flex:none;background:#efe6cc;color:#333" data-act="delname" data-v="${i}">✕</button>`:""}</div>`).join("")}${S.names.length<8?`<button class="btn s" data-act="addname">➕ Add player</button>`:""}</div>`:""}
+ <div class="panel"><div class="tog"><span>🔊 Sound</span><button class="sw ${S.sound?"on":""}" data-act="sound"></button></div></div>
+ ${err?`<p class="err">${esc(err)}</p>`:""}
+ <button class="btn" data-act="start">${S.mode==="pass"||!DUO?"🦎 Start":S.mode==="tv"?"📺 Open the game panel":"📱 Play on everyone's phone"}</button>
+ <button class="btn s" data-act="rules">📜 How to play</button><footer><a href="../">‹ Back to Game Night</a></footer>`}
+function rulesV(){return`<div class="top"><button class="ib" data-act="back">‹</button><span class="t">How to play</span></div><div class="panel">
+ <p><b>The topic</b> shows 16 words. Everyone gets the secret word, except the 🦎 chameleon, who only sees the topic.</p>
+ <p><b>Clues.</b> Going around, each player says ONE word related to the secret word. Too obvious and the chameleon figures it out; too vague and people suspect you.</p>
+ <p><b>Vote.</b> Discuss, then point at who you think is the chameleon. A tie is decided by the dealer.</p>
+ <p><b>Wrong person?</b> The chameleon escapes (+2). <b>Caught?</b> The chameleon can still guess the secret word to escape (+1). Otherwise everyone else gets +2.</p>
+ <p class="small">Topics are our own list.</p></div>`}
+function render(){const a=$("#app");a.className=tvMode&&screen==="game"?"wide":"";a.innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();if(window.GNLink)GNLink.redraw()}
+
+/* ============ ACTIONS ============ */
+function save(){if(!ON)ls.set("ch-game",G)}
+let pushT=0;function push(redo){clearTimeout(pushT);const g=G,bv=GNDuo.version;pushT=setTimeout(()=>{if(ON&&g)GNDuo.push(g,redo||null,bv)},0)}
+let lastT=-1;function fx(){if(!G||G.turn===lastT)return;lastT=G.turn;if(G.phase==="end")G.res.win==="cham"?SFX.lose():SFX.win();else SFX.clue()}
+function act(fn){const e=fn(G);if(e){toast(e);return false}if(ON)push(st=>fn(st)?null:st);else save();fx();render();return true}
+const ACT={
+ mode(b){S.mode=b.dataset.v;saveSet();render()},sound(){S.sound=!S.sound;saveSet();render()},
+ addname(){S.names.push("");saveSet();render()},delname(b){S.names.splice(+b.dataset.v,1);saveSet();render()},
+ rules(){screen0=screen;screen="rules";render()},back(){screen=screen0||"menu";render()},
+ start(){err="";if(DUO&&S.mode!=="pass"){GNDuo.open();return}const ps=S.names.map(x=>x.trim()).filter(Boolean).map(name=>({name}));
+  if(ps.length<3||ps.length>8){err="The Chameleon is for 3–8 players.";render();return}if(new Set(ps.map(p=>p.name.toLowerCase())).size!==ps.length){err="Two players have the same name.";render();return}
+  G=newGame(ps);startPeek();screen="game";save();render()},
+ show(){show=true;render()},hide(){show=false;render()},
+ clue(){const v=($("#clIn")||{}).value;act(g=>doClue(g,SEAT,v))},
+ vote(b){const t=+b.dataset.v;act(g=>doVote(g,SEAT,t))},
+ guess(b){const i=+b.dataset.v;if(!confirm("Guess “"+TOP[G.topic].words[i]+"”?"))return;const p=ON?SEAT:G.cham;act(g=>doGuess(g,p,i))},
+ next(){const t=G.turn;show=false;act(g=>doNext(g,SEAT,t));startPeek();render()},
+ pshow(){passShow=true;render()},pnext(){passShow=false;passI++;render()},
+ pclue(){const p=curClue(G);act(g=>doClue(g,p,"(said aloud)"))},
+ pacc(b){setAccused(G,+b.dataset.v);save();fx();render()},
+ home(){if(ON||tvMode){GNDuo.leave();return}G=null;screen="menu";localStorage.removeItem("ch-game");render()},
+ quit(){if(ON||tvMode){if(G&&G.phase!=="end"&&!confirm("Leave this game? You can rejoin from the same link."))return;GNDuo.leave();return}if(G&&!confirm("End this game?"))return;G=null;screen="menu";localStorage.removeItem("ch-game");render()}
+};
+function startPeek(){if(ON||tvMode||!G)return;if(G.phase==="clues"&&G.step===0){G.phase="deal";passI=0;passShow=false;save()}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;SFX.tap();const k=b.dataset.act;if(ACT[k])ACT[k](b)});
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset.name!=null){S.names[+t.dataset.name]=t.value;saveSet()}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="clIn")ACT.clue()});
+
+/* ============ EVERYONE'S PHONE / TV (website only) ============ */
+function duoApply(st,seat,first){const old=G;G=st;SEAT=seat;ON=seat>=0;tvMode=seat<0;screen="game";if(old&&old.round!==G.round)show=false;if(first)lastT=G.turn;else{fx();if(ON&&G.phase==="clues"&&curClue(G)===SEAT&&(!old||curClue(old)!==SEAT||old.round!==G.round))buzz(70)}
+ const a=document.activeElement;if(a&&a.id==="clIn"&&old&&old.phase===G.phase&&curClue(G)===SEAT)return;render()}
+function duoLeft(){ON=false;tvMode=false;SEAT=-1;G=null;screen="menu";render()}
+if(window.GNDuo)DUO=GNDuo.setup({game:"chameleon",title:"The Chameleon",min:3,max:8,tv:true,fresh:ps=>newGame(ps),rematch:(st,ps)=>newGame(ps),apply:duoApply,left:duoLeft});
+if(!DUO&&S.mode!=="pass")S.mode="pass";
+const sv=ls.get("ch-game",null);if(sv&&!QS.get("g")){G=sv;screen="game";lastT=G.turn;if(G.phase==="deal"){passI=0;passShow=false}}
+window.__ch={get G(){return G},get SEAT(){return SEAT},newGame,doClue,doVote,doGuess,doNext,curClue,TOP};
+render();
+}
+</script>
+<script>/* 🎓 tips for first-timers (party games): best-move coaching doesn't fit these, so they get tips */
+(function(){var K="gn_tips_hide_chameleon",T=["Give a clue that fits the secret word but also 2–3 other words on the grid.", "If you go early, be extra vague. The chameleon is listening to every clue.", "Chameleon: copy the 'feel' of earlier clues and stay vague, like 'fancy' or 'summer'.", "Suspect the player whose clue doesn't quite fit any single word."],hide=false;try{hide=localStorage.getItem(K)==="1"}catch(e){}
+var st=document.createElement("style");st.textContent="#gnTipB{position:fixed;left:0;top:46%;z-index:9998;border:0;border-radius:0 14px 14px 0;background:#ffd75a;color:#3a2a00;font:900 15px system-ui,sans-serif;padding:9px 10px 9px 8px;box-shadow:2px 3px 12px rgba(0,0,0,.35);opacity:.92;cursor:pointer}#gnTipB.min{padding:6px 3px;font-size:11px;opacity:.45}#gnTipS{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}#gnTipS>div{background:#2a2418;color:#fbf3dc;border:2px solid #ffd75a;border-radius:18px 18px 0 0;max-width:560px;width:100%;padding:18px 18px calc(18px + env(safe-area-inset-bottom));font:500 16px/1.45 system-ui,sans-serif;max-height:80vh;overflow:auto}#gnTipS h3{margin:0 0 8px;color:#ffd75a;font:900 18px system-ui,sans-serif}#gnTipS ol{margin:0 0 12px 20px;padding:0}#gnTipS li{margin:6px 0}#gnTipS .r{display:flex;gap:8px}#gnTipS button{flex:1;border:0;border-radius:12px;padding:12px;font:800 15px system-ui,sans-serif;background:#ffd75a;color:#3a2a00;cursor:pointer}#gnTipS button.s{background:rgba(255,255,255,.12);color:#fbf3dc}";document.head.appendChild(st);
+var b=document.createElement("button");b.id="gnTipB";b.setAttribute("aria-label","Tips for first-timers");
+function draw(){b.className=hide?"min":"";b.textContent=hide?"🎓":"🎓 Tips"}draw();
+b.onclick=function(){if(hide){hide=false;try{localStorage.removeItem(K)}catch(e){}draw();return}var s=document.createElement("div");s.id="gnTipS";
+ s.innerHTML='<div><h3>🎓 Tips for first-timers</h3><ol>'+T.map(function(t){return"<li>"+t.replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})+"</li>"}).join("")+'</ol><div class="r"><button class="s" data-h="1">Shrink the 🎓 button</button><button>Got it</button></div></div>';
+ s.onclick=function(e){if(e.target===s||e.target.tagName==="BUTTON"){if(e.target.dataset&&e.target.dataset.h){hide=true;try{localStorage.setItem(K,"1")}catch(x){}draw()}s.remove()}};document.body.appendChild(s)};
+function add(){if(document.body)document.body.appendChild(b);else setTimeout(add,50)}add()})();</script>
+<script>/* gn-fullscreen v1: ⤢ button in the game's top bar (or a small corner button) */(function(){if(window.__gnfs)return;window.__gnfs=1;
+var d=document,de=d.documentElement,can=!!(d.fullscreenEnabled||d.webkitFullscreenEnabled),ios=/iPhone|iPod/.test(navigator.userAgent),site=/github\.io$/.test(location.hostname);
+var standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;
+if(standalone||(!can&&!(ios&&site)))return;
+var IN='<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" style="vertical-align:-.12em"><path d="M14 3h7v7M10 21H3v-7M21 3l-7 7M3 21l7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var OUT='<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" style="vertical-align:-.12em"><path d="M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function isFs(){return !!(d.fullscreenElement||d.webkitFullscreenElement)}
+function tipIOS(){var t=d.getElementById("gnfsTip");if(t){t.remove();return}t=d.createElement("div");t.id="gnfsTip";t.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999;max-width:330px;background:#1d1d1f;color:#fff;padding:12px 14px;border-radius:14px;font:600 14px/1.35 system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.4)";
+ t.innerHTML="iPhone doesn't allow full screen in the browser. For no bars: in Safari tap <b>Share</b> → <b>Add to Home Screen</b>, then open Game Night from your home screen.<div style='text-align:right;margin-top:6px;opacity:.7'>tap to close</div>";t.onclick=function(){t.remove()};d.body.appendChild(t)}
+function toggle(){if(!can){tipIOS();return}try{if(isFs()){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{var r=(de.requestFullscreen||de.webkitRequestFullscreen).call(de);if(r&&r.catch)r.catch(function(){})}}catch(e){}}
+function paint(b){var f=isFs();b.innerHTML=f?OUT:IN;b.title=f?"Exit full screen":"Full screen";b.setAttribute("aria-label",b.title)}
+function mk(cls){var b=d.createElement("button");b.type="button";b.className=cls;b.setAttribute("data-gnfs","1");b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();toggle()});paint(b);return b}
+var fl=null;function floatBtn(){if(fl)return fl;fl=mk("gnfs-float");fl.style.cssText="position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:9998;width:40px;height:40px;border-radius:12px;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:19px;display:none;align-items:center;justify-content:center;cursor:pointer;opacity:.75;backdrop-filter:blur(4px)";d.body.appendChild(fl);return fl}
+function vis(e){if(!e||!e.getClientRects().length)return false;var r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.top<140&&r.bottom>0}
+function place(){if(!d.body)return;var c=[].slice.call(d.querySelectorAll('#tMenu,.top .ib,header .ib,.ib[data-act="menu"],.ib[data-act="snd"],.ib[data-act="sound"],.ib[data-act="rules"],.ib[data-act="rules2"],.ib')).filter(function(e){return !e.hasAttribute("data-gnfs")&&vis(e)});
+ var a=c[0],f=floatBtn();
+ if(a){var p=a.parentNode,mine=p.querySelector('[data-gnfs]');if(!mine){var menu=p.querySelector('#tMenu,[data-act="menu"]')||null;var cls=(a.className||"").replace(/\b(on|active|sel)\b/g,"").trim();mine=mk(cls);if(menu&&menu.parentNode===p)p.insertBefore(mine,menu);else p.appendChild(mine)}f.style.display="none"}
+ else f.style.display="flex"}
+function repaint(){[].forEach.call(d.querySelectorAll('[data-gnfs]'),paint)}
+d.addEventListener("fullscreenchange",repaint);d.addEventListener("webkitfullscreenchange",repaint);
+setInterval(place,700);if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",place);else place()})();</script>
+
+</body>
+</html>
