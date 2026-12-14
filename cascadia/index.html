@@ -73,6 +73,17 @@ table.scp{width:100%;border-collapse:collapse;font-size:14px}table.scp td{paddin
 .homepill{display:none;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;background:var(--paper);border:2px solid var(--line);color:inherit;font:800 14px/1 system-ui,sans-serif;text-decoration:none;margin:4px 0 2px}body.site .homepill{display:inline-flex}
 .hexhero{display:block;margin:6px auto 0}
 @media(min-width:900px){.wrap{max-width:1000px}.gw{display:grid;grid-template-columns:400px 1fr;gap:14px;align-items:start}.mapw{height:74vh}}
+
+/* ===== PC (wide screen + mouse) ===== */
+.pckeys{display:none}
+@media (min-width:1100px) and (hover:hover) and (pointer:fine){
+ .wrap:has(#game:not(.hidden)){max-width:1640px}
+ #game .gw{grid-template-columns:clamp(380px,28vw,460px) 1fr;gap:20px}
+ #game .mapw{height:calc(100vh - 210px)}
+ #dispBox [data-a],#dispBox button{transition:transform .12s}#dispBox [data-a]:hover{transform:translateY(-3px)}
+ .pckeys{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;opacity:.85;margin:8px 4px}.pckeys kbd{background:#fff;color:#000;border-radius:5px;padding:1px 6px;font:700 11px system-ui;box-shadow:0 2px 0 #999}
+ body:has(#game:not(.hidden)) #gnTipB{top:auto;bottom:16px}
+}
 </style><style>/* gn-safe v1: keep content below the iPhone status bar when opened from the Home Screen */:root{--gnsat:env(safe-area-inset-top,0px)}html.gnsa body{padding-top:var(--gnsat)!important}html.gnsa .top{top:var(--gnsat)!important}html.gnsa .tip{top:calc(var(--gnsat) + 12px)!important}</style><script>try{if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone)document.documentElement.classList.add("gnsa")}catch(e){}</script>
 
 </head><body>
@@ -103,6 +114,7 @@ table.scp{width:100%;border-collapse:collapse;font-size:14px}table.scp td{paddin
    <div id="dispBox"></div>
    <div id="cardsBox"></div>
    <div id="panel"></div>
+   <div class="pckeys"><span><kbd>1</kbd>–<kbd>4</kbd> pick a pair</span><span><kbd>Q</kbd>/<kbd>E</kbd> or <kbd>R</kbd> rotate</span><span><kbd>Enter</kbd> confirm</span><span><kbd>Esc</kbd> cancel</span><span><kbd>Z</kbd> undo</span><span><kbd>+</kbd>/<kbd>−</kbd> zoom · <kbd>0</kbd> fit</span></div>
   </div><div>
    <div style="position:relative"><div class="mapw" id="mapw"><div id="mapBox" style="padding:0 0 60px"></div></div><div class="zm"><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">−</button><button id="zFit" aria-label="Fit" style="font-size:15px">⤢</button></div></div>
    <div class="card"><div class="row"><b class="grow">Field notes</b><button class="btn sm sec" id="logMore">More</button></div><div class="log" id="log"></div></div>
@@ -470,4 +482,16 @@ function repaint(){[].forEach.call(d.querySelectorAll('[data-gnfs]'),paint)}
 d.addEventListener("fullscreenchange",repaint);d.addEventListener("webkitfullscreenchange",repaint);
 setInterval(place,700);if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",place);else place()})();</script>
 
+<script>
+/* PC: keyboard shortcuts and "click" wording (wide screen + mouse only) */
+(function(){const isPC=()=>innerWidth>=1100&&matchMedia("(hover:hover) and (pointer:fine)").matches;const g=document.getElementById("game");if(!g)return;
+ new MutationObserver(()=>{if(!isPC())return;const w=document.createTreeWalker(g,NodeFilter.SHOW_TEXT);let x;while(x=w.nextNode()){if(/\b[Tt]ap\b/.test(x.nodeValue))x.nodeValue=x.nodeValue.replace(/\bTap\b/g,"Click").replace(/\btap\b/g,"click")}}).observe(g,{childList:true,subtree:true});
+ const press=a=>{const b=[...document.querySelectorAll(`#game [data-a="${a}"],#sheet:not(.hidden) [data-a="${a}"]`)].find(x=>x.offsetParent&&!x.disabled);if(b){b.click();return true}return false};
+ document.addEventListener("keydown",e=>{if(!isPC()||g.classList.contains("hidden")||/INPUT|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();
+  if(k==="escape"){const s=document.getElementById("sheet");if(s&&!s.classList.contains("hidden")){s.classList.add("hidden");return}press("cancel");return}
+  if(/^[1-4]$/.test(k)){const s=document.querySelector(`#game .tk[data-k="${+k-1}"]`);if(s){s.dispatchEvent(new MouseEvent("click",{bubbles:true}));return}}
+  if(k==="q")press("rl");else if(k==="e"||k==="r")press("rr");else if(k==="enter"){press("placego")||press("take")}else if(k==="z")press("undo");
+  else if(k==="+"||k==="=")document.getElementById("zIn").click();else if(k==="-")document.getElementById("zOut").click();else if(k==="0")document.getElementById("zFit").click()});
+})();
+</script>
 </body></html>
