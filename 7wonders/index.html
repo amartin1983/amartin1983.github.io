@@ -124,6 +124,19 @@ table.sc tr.tot td{font-weight:900;background:#f6e3ae}
 body.tv .wrap{max-width:1400px}body.tv .tvg{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
 body.tv .tvc{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:8px}
 @media(min-width:900px){body:not(.tv) .wrap{max-width:760px}.hand{grid-template-columns:repeat(7,1fr)}}
+
+/* ===== PC (wide screen + mouse): three columns while playing ===== */
+.pcol{display:contents}.pckeys{display:none}
+@media (min-width:1100px) and (hover:hover) and (pointer:fine){
+ body:not(.tv) .wrap:has(#game:not(.hidden)){max-width:1640px}
+ body:not(.tv) #game:not(.hidden){display:grid;grid-template-columns:minmax(300px,1fr) minmax(520px,1.55fr) minmax(300px,1fr);gap:0 20px;align-items:start}
+ body:not(.tv) #game>.top,body:not(.tv) #game>#gBanner,body:not(.tv) #game>#tvBox,body:not(.tv) #game>#tvQR{grid-column:1/-1}
+ body:not(.tv) .pcol{display:block;min-width:0}
+ body:not(.tv) .pcol.c .hand{grid-template-columns:repeat(4,1fr);gap:10px}
+ body:not(.tv) .hand>*{transition:transform .12s}body:not(.tv) .hand>*:hover{transform:translateY(-4px)}
+ .pckeys{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;opacity:.8;margin:8px 4px}.pckeys kbd{background:#fff;color:#000;border-radius:5px;padding:1px 6px;font:700 11px system-ui;box-shadow:0 2px 0 #999}
+ body:has(#game:not(.hidden)) #gnTipB{top:auto;bottom:16px}
+}
 </style><style>/* gn-safe v1: keep content below the iPhone status bar when opened from the Home Screen */:root{--gnsat:env(safe-area-inset-top,0px)}html.gnsa body{padding-top:var(--gnsat)!important}html.gnsa .top{top:var(--gnsat)!important}html.gnsa .tip{top:calc(var(--gnsat) + 12px)!important}</style><script>try{if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone)document.documentElement.classList.add("gnsa")}catch(e){}</script>
 </head>
 <body>
@@ -180,12 +193,12 @@ body.tv .tvc{background:var(--paper);border:1px solid var(--line);border-radius:
   <div class="top"><b>7 WONDERS</b><span id="tInfo"></span><span class="grow"></span><button class="ib" id="tRules" aria-label="How to play">📜</button><button class="ib" id="tSnd" aria-label="Sound">🔊</button><button class="ib" id="tMenu" aria-label="Menu">☰</button></div>
   <div id="gBanner"></div>
   <div id="tvBox"></div>
-  <div id="nbBox"></div>
+  <div class="pcol l"><div id="nbBox"></div>
   <div id="lastBox"></div>
-  <div id="panel"></div>
-  <div id="handBox"></div>
-  <div id="meBox"></div>
-  <div class="card"><div class="row"><b class="grow">Chronicle</b><button class="btn sm sec" id="logMore">More</button></div><div class="log" id="log"></div></div>
+  <div id="panel"></div></div>
+  <div class="pcol c"><div id="handBox"></div><div class="pckeys"><span>🖱️ Click a card for its choices</span><span>then <kbd>B</kbd> build · <kbd>W</kbd> wonder · <kbd>S</kbd> sell</span><span><kbd>Esc</kbd> close</span></div></div>
+  <div class="pcol r"><div id="meBox"></div>
+  <div class="card"><div class="row"><b class="grow">Chronicle</b><button class="btn sm sec" id="logMore">More</button></div><div class="log" id="log"></div></div></div>
   <div id="tvQR"></div>
  </section>
 </div>
@@ -871,4 +884,12 @@ function place(){if(!d.body)return;var c=[].slice.call(d.querySelectorAll('#tMen
 function repaint(){[].forEach.call(d.querySelectorAll('[data-gnfs]'),paint)}
 d.addEventListener("fullscreenchange",repaint);d.addEventListener("webkitfullscreenchange",repaint);
 setInterval(place,700);if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",place);else place()})();</script>
+<script>
+/* PC: Esc closes the pop-up sheet; say "click" instead of "tap" */
+(function(){const isPC=()=>innerWidth>=1100&&matchMedia("(hover:hover) and (pointer:fine)").matches;const g=document.getElementById("game");if(!g)return;
+ new MutationObserver(()=>{if(!isPC())return;const w=document.createTreeWalker(g,NodeFilter.SHOW_TEXT);let x;while(x=w.nextNode()){if(/\b[Tt]ap\b/.test(x.nodeValue))x.nodeValue=x.nodeValue.replace(/\bTap\b/g,"Click").replace(/\btap\b/g,"click")}}).observe(g,{childList:true,subtree:true})})();
+document.addEventListener("keydown",e=>{const s=document.getElementById("sheet");if(!s||s.classList.contains("hidden")||/INPUT|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();
+ if(k==="escape"){s.classList.add("hidden");return}const want={b:/^🏗\s*Build/,w:/^Wonder stage|^🏛/,s:/^🪙\s*Sell/}[k];if(!want)return;
+ const b=[...s.querySelectorAll(".btn")].find(x=>want.test(x.textContent.trim())&&!x.disabled&&!x.classList.contains("dis"));if(b)b.click()});
+</script>
 </body></html>
