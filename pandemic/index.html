@@ -80,6 +80,16 @@ table.st{width:100%;border-collapse:collapse}table.st td{padding:5px 6px;border-
 .hot{animation:hot 1.4s ease-in-out infinite}@keyframes hot{50%{opacity:.35}}
 body.fast .pop,body.fast .pulse,body.fast .hot{animation:none}
 .cubeG{transform-box:fill-box;transform-origin:center}
+
+/* ===== PC (wide screen + mouse) ===== */
+@media (min-width:1000px) and (hover:hover) and (pointer:fine){
+ .side{width:clamp(340px,26vw,440px)}
+ #map .lit,#map [data-c]{cursor:pointer}
+ .side .btn:hover,.side .card:hover{filter:brightness(1.08)}
+ .pckeys{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:#9fb8d3;margin:8px 4px}.pckeys kbd{background:#fff;color:#000;border-radius:5px;padding:1px 6px;font:700 11px system-ui;box-shadow:0 2px 0 #999}
+ body:has(#game:not(.hidden)) #gnTipB{top:auto;bottom:16px}
+}
+.pckeys{display:none}@media (min-width:1000px) and (hover:hover) and (pointer:fine){.pckeys{display:flex}}
 </style><style>/* gn-safe v1: keep content below the iPhone status bar when opened from the Home Screen */:root{--gnsat:env(safe-area-inset-top,0px)}html.gnsa body{padding-top:var(--gnsat)!important}html.gnsa .top{top:var(--gnsat)!important}html.gnsa .tip{top:calc(var(--gnsat) + 12px)!important}</style><script>try{if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone)document.documentElement.classList.add("gnsa")}catch(e){}</script>
 
 </head><body>
@@ -656,4 +666,15 @@ function repaint(){[].forEach.call(d.querySelectorAll('[data-gnfs]'),paint)}
 d.addEventListener("fullscreenchange",repaint);d.addEventListener("webkitfullscreenchange",repaint);
 setInterval(place,700);if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",place);else place()})();</script>
 
+<script>
+/* PC: wording, keys and zoom shortcuts (wide screen + mouse only) */
+(function(){const isPC=()=>innerWidth>=1000&&matchMedia("(hover:hover) and (pointer:fine)").matches;
+ const fix=n=>{if(!isPC())return;const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let x;while(x=w.nextNode()){if(/\bTap\b|\btap\b/.test(x.nodeValue))x.nodeValue=x.nodeValue.replace(/\bTap\b/g,"Click").replace(/\btap\b/g,"click")}};
+ const side=document.getElementById("side");if(side){new MutationObserver(()=>fix(side)).observe(side,{childList:true,subtree:true});
+  const k=document.createElement("div");k.className="pckeys";k.innerHTML='<span>🖱️ Scroll to zoom, drag to pan</span><span><kbd>+</kbd>/<kbd>−</kbd> zoom</span><span><kbd>0</kbd> whole map</span><span><kbd>Esc</kbd> close</span>';side.appendChild(k)}
+ document.addEventListener("keydown",e=>{if(!isPC()||e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA")return;const g=document.getElementById("game");if(!g||g.classList.contains("hidden"))return;
+  const k=e.key;if(k==="Escape"){const s=document.getElementById("sheet");if(s&&!s.classList.contains("hidden")&&!s.dataset.lock)s.classList.add("hidden");return}
+  if(k==="+"||k==="="){document.getElementById("zIn").click();return}if(k==="-"){document.getElementById("zOut").click();return}if(k==="0"){document.getElementById("zFit").click()}});
+})();
+</script>
 </body></html>
