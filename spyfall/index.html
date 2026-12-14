@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Spyfall</title>
+<meta name="theme-color" content="#101418">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+:root{--bg:#101418;--panel:#1a2027;--line:rgba(255,255,255,.12);--ink:#eef2f5;--mut:#93a1ae;--acc:#e23b3b;--gold:#f2c14e;--ok:#3cc27a;--paper:#f4ecd8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{min-height:100vh;background:repeating-linear-gradient(135deg,rgba(255,255,255,.015) 0 2px,transparent 2px 9px),radial-gradient(circle at 50% -10%,#3a1f1f,transparent 60%),var(--bg) fixed}
+#app{max-width:620px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 12px 80px}
+.logo{font:900 52px/1 Impact,"Arial Black",system-ui;letter-spacing:3px;text-align:center;margin:16px 0 2px;color:#fff}
+.logo span{color:var(--acc)}
+.tag{text-align:center;color:var(--mut);margin:4px 0 12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0}
+.panel h3{margin:0 0 10px;font-size:17px}
+.seg{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:8px}
+.opt{border:2px solid var(--line);background:rgba(255,255,255,.04);color:inherit;border-radius:14px;padding:10px 6px;font:700 15px system-ui;cursor:pointer;text-align:center}
+.opt small{display:block;font-weight:400;color:var(--mut);font-size:12px;margin-top:3px}.opt.on{border-color:var(--acc);background:rgba(226,59,59,.14)}
+.btn{display:block;width:100%;margin:10px 0 0;padding:14px;border:0;border-radius:16px;font:800 18px system-ui;background:var(--acc);color:#fff;cursor:pointer}
+.btn.s{background:rgba(255,255,255,.1);font-weight:700;font-size:16px}.btn.g{background:var(--gold);color:#2a1d00}.btn.ok{background:var(--ok);color:#02210f}.btn:disabled{opacity:.35}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+input[type=text]{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0b0e11;color:inherit;font:inherit}
+select{width:100%;padding:11px;border-radius:12px;border:1px solid var(--line);background:#0b0e11;color:inherit;font:inherit}
+.small{font-size:13px;color:var(--mut)}.hint{font-size:14px;color:var(--mut);margin:8px 0 0}.err{color:#ff8b80;font-weight:700;margin:8px 0 0}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:6px}.top .t{flex:1;font:900 24px Impact,"Arial Black",system-ui;letter-spacing:2px}
+.ib{border:1px solid var(--line);background:rgba(255,255,255,.06);color:inherit;border-radius:12px;padding:8px 11px;font-size:17px;cursor:pointer}
+.timer{font:900 64px/1 ui-monospace,Menlo,monospace;text-align:center;margin:6px 0;letter-spacing:2px}
+.timer.low{color:var(--acc);animation:blink 1s infinite}@keyframes blink{50%{opacity:.5}}
+.dossier{background:var(--paper);color:#2b2417;border-radius:8px;padding:18px 16px;margin:10px 0;box-shadow:0 10px 24px rgba(0,0,0,.4);position:relative;text-align:center;font-family:"Courier New",ui-monospace,monospace}
+.dossier::before{content:"TOP SECRET";position:absolute;top:10px;right:-6px;transform:rotate(12deg);border:3px solid var(--acc);color:var(--acc);font:900 13px system-ui;padding:2px 6px;border-radius:4px;opacity:.85}
+.dossier .k{font:700 12px system-ui;letter-spacing:2px;color:#7a6a4f;text-transform:uppercase}
+.dossier .loc{font:900 30px/1.1 Georgia,serif;margin:4px 0 10px}
+.dossier .role{font:700 20px "Courier New",monospace}
+.dossier.spy{background:#2a0f0f;color:#fff}.dossier.spy .k{color:#ffb3b3}.dossier.spy .loc{color:var(--acc);font-family:Impact,system-ui;font-size:46px}
+.dossier .em{font-size:44px}
+.hidebtn{display:block;width:100%;padding:28px 14px;border-radius:16px;border:2px dashed var(--line);background:rgba(255,255,255,.03);color:var(--mut);font:700 18px system-ui;cursor:pointer;margin:10px 0}
+.locs{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.locs button,.locs div{border:1px solid var(--line);background:rgba(255,255,255,.04);color:inherit;border-radius:10px;padding:8px;font:600 14px system-ui;text-align:left;cursor:pointer}
+.locs .x{opacity:.3;text-decoration:line-through}
+.pl{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.04);margin:5px 0}
+.pl b{flex:1}.pl small{color:var(--mut)}
+.pl button{border:0;border-radius:10px;padding:7px 11px;background:rgba(226,59,59,.25);color:#fff;font:700 13px system-ui;cursor:pointer}
+.banner{border-radius:16px;padding:12px;text-align:center;font-weight:800;margin:8px 0;background:rgba(255,255,255,.08);border:2px solid var(--line)}
+.banner small{display:block;font-weight:400;color:var(--mut)}.banner.red{border-color:var(--acc);background:rgba(226,59,59,.15)}.banner.green{border-color:var(--ok);background:rgba(60,194,122,.14)}
+.cover{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.cover .nm{font:900 44px Impact,system-ui;letter-spacing:1px;margin:8px 0}.cover .btn{max-width:340px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#000;color:#fff;padding:10px 16px;border-radius:12px;z-index:60;font-size:15px;max-width:90vw;text-align:center}
+.tog{display:flex;align-items:center;gap:10px;padding:8px 0}.tog span{flex:1}
+.sw{width:46px;height:28px;border-radius:999px;background:rgba(255,255,255,.18);position:relative;border:0;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}.sw.on{background:var(--ok)}.sw.on::after{left:21px}
+.score td{padding:4px 8px}.score{width:100%;border-collapse:collapse}.score tr:nth-child(odd){background:rgba(255,255,255,.04)}
+footer{text-align:center;margin:24px 0 0}footer a{color:var(--mut)}
+.tv .timer{font-size:150px}.tv .locs{grid-template-columns:repeat(4,1fr)}.tv .locs div{font-size:18px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js"><\/script>')</script>
+<script>
+{
+"use strict";
+/* ============ LOCATIONS (our own list and roles) ============ */
+const LOCS=[
+["✈️","Airplane",["Pilot","Flight attendant","Passenger in a middle seat","Air marshal","Crying baby's parent","First-class passenger","Mechanic"]],
+["🏦","Bank",["Teller","Manager","Security guard","Customer","Armored-truck driver","Loan officer","Robber"]],
+["🏖️","Beach",["Lifeguard","Surfer","Ice-cream seller","Tourist","Kid building a sandcastle","Photographer","Volleyball player"]],
+["🎪","Circus",["Clown","Acrobat","Lion tamer","Ringmaster","Juggler","Kid in the audience","Popcorn seller"]],
+["🏥","Hospital",["Surgeon","Nurse","Patient","Intern","Visitor","Janitor","Paramedic"]],
+["🏨","Hotel",["Receptionist","Bellhop","Guest","Housekeeper","Chef","Manager","Doorman"]],
+["🚢","Cruise ship",["Captain","Cook","DJ","Passenger","Lifeguard","Musician","Cabin steward"]],
+["🏫","School",["Teacher","Principal","Student","Janitor","Lunch lady","Coach","Substitute teacher"]],
+["🍕","Pizza place",["Pizza chef","Delivery driver","Cashier","Customer","Dishwasher","Owner","Food critic"]],
+["🎬","Movie theater",["Ticket taker","Projectionist","Usher","Couple on a date","Kid with popcorn","Film critic","Manager"]],
+["⚽","Soccer stadium",["Goalkeeper","Referee","Fan","Coach","Commentator","Mascot","Hot-dog seller"]],
+["🚓","Police station",["Detective","Officer","Suspect","Lawyer","Dispatcher","Reporter","Witness"]],
+["🌋","Volcano tour",["Guide","Geologist","Tourist","Helicopter pilot","Photographer","Park ranger","Kid"]],
+["🚀","Space station",["Astronaut","Commander","Scientist","Engineer","Space tourist","Doctor","Robot"]],
+["🏰","Castle",["King","Queen","Knight","Jester","Guard","Cook","Prisoner in the tower"]],
+["🛒","Supermarket",["Cashier","Shopper","Stock clerk","Butcher","Manager","Security guard","Kid begging for candy"]],
+["🎓","University",["Professor","Student","Dean","Librarian","Lab assistant","Coach","Exchange student"]],
+["⛪","Wedding",["Bride","Groom","Best man","Flower girl","Photographer","DJ","Uninvited guest"]],
+["🏴‍☠️","Pirate ship",["Captain","First mate","Cook","Lookout","Prisoner","Parrot keeper","Cabin boy"]],
+["🚂","Train",["Conductor","Engineer","Passenger","Food-cart attendant","Ticket inspector","Sleeping traveler","Musician"]],
+["🎢","Theme park",["Ride operator","Kid","Parent","Costumed character","Food vendor","Photographer","Security guard"]],
+["🏕️","Campground",["Camp counselor","Park ranger","Camper","Fisherman","Hiker","Scout","Bear watcher"]],
+["💈","Barbershop",["Barber","Customer","Shampoo assistant","Kid getting first haircut","Owner","Person waiting","Delivery person"]],
+["🏛️","Museum",["Curator","Tour guide","Security guard","Tourist","Art student","Painter","Gift-shop clerk"]],
+["🎰","Casino",["Dealer","Gambler","Bouncer","Bartender","Pit boss","Security camera watcher","Lucky tourist"]],
+["🧪","Science lab",["Scientist","Lab assistant","Test subject","Janitor","Inspector","Intern","Investor"]],
+["🐘","Zoo",["Zookeeper","Vet","Tourist","Kid","Photographer","Gift-shop clerk","Tour guide"]],
+["🎤","Concert",["Singer","Drummer","Fan in front row","Security guard","Sound tech","Merch seller","Manager"]],
+["🚒","Fire station",["Firefighter","Fire chief","Dispatcher","Rookie","Visiting kid","Paramedic","Dalmatian owner"]],
+["🍔","Fast-food drive-thru",["Cashier","Fry cook","Manager","Hungry driver","Kid in back seat","Delivery driver","Mystery shopper"]],
+["🏋️","Gym",["Personal trainer","Bodybuilder","Yoga teacher","Front desk","Beginner","Cleaner","Marathon runner"]],
+["⛷️","Ski resort",["Ski instructor","Snowboarder","Lift operator","Beginner skier","Ski patrol","Hot-cocoa seller","Tourist"]],
+["🛳️","Submarine",["Captain","Sonar operator","Cook","Engineer","Navigator","Diver","Radio operator"]],
+["🎨","Art class",["Teacher","Student","Model","Painter","Sculptor","Critic","Janitor"]],
+["🛬","Airport",["Security officer","Pilot","Traveler","Baggage handler","Customs officer","Coffee barista","Lost-and-found clerk"]],
+["🌮","Taco truck",["Cook","Cashier","Customer","Owner","Food blogger","Late-night snacker","Health inspector"]]
+];
+/* ============ RULES ============ */
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function newRound(g){const n=g.players.length,pool=g.inPlay,li=pool[Math.floor(Math.random()*pool.length)],L=LOCS[li],roles=shuffle(L[2].slice());
+ const spies=shuffle([...Array(n).keys()]).slice(0,g.opt.spies===2&&n>=6?2:1);
+ g.round++;g.loc=li;g.spies=spies;g.cards=g.players.map((_,i)=>spies.includes(i)?{spy:true}:{role:roles[i%roles.length]});
+ g.first=Math.floor(Math.random()*n);g.phase="play";g.secs=g.opt.min*60;g.endAt=Date.now()+g.secs*1000;g.paused=null;g.acc=null;g.accUsed=g.players.map(()=>false);g.votes={};g.res=null;g.turn++;
+ g.log=[`🔎 Round ${g.round}. ${g.players[g.first].name} asks the first question.`]}
+function newGame(players,opt){const n=players.length,cnt=Math.min(LOCS.length,opt.locs||LOCS.length);
+ const g={v:1,players:players.map(p=>({name:p.name,uid:p.uid||null})),opt:{min:opt.min||8,spies:opt.spies||1,locs:cnt},inPlay:shuffle([...LOCS.keys()]).slice(0,cnt).sort((a,b)=>LOCS[a][1].localeCompare(LOCS[b][1])),score:players.map(()=>0),round:0,turn:0,t0:Date.now()};
+ newRound(g);return g}
+const left=g=>g.phase!=="play"?0:g.paused!=null?g.paused:Math.max(0,Math.round((g.endAt-Date.now())/1000));
+function pause(g){if(g.paused==null)g.paused=Math.max(0,Math.round((g.endAt-Date.now())/1000))}
+function resume(g){if(g.paused!=null){g.endAt=Date.now()+g.paused*1000;g.paused=null}}
+/* accuse: everyone except the accused must agree */
+function doAccuse(g,p,t){if(g.phase!=="play"||g.acc)return"Not now";if(g.accUsed[p])return"You already made your accusation this round";if(t===p)return"You can't accuse yourself";
+ pause(g);g.acc={by:p,t,yes:{[p]:true},no:{}};g.accUsed[p]=true;g.turn++;return""}
+function doVoteAcc(g,p,yes){if(!g.acc)return"No accusation";if(p===g.acc.t)return"You're the one accused";delete g.acc.yes[p];delete g.acc.no[p];(yes?g.acc.yes:g.acc.no)[p]=true;g.turn++;
+ const voters=g.players.map((_,i)=>i).filter(i=>i!==g.acc.t);
+ if(Object.keys(g.acc.no).length){g.log.push(`❌ ${g.players[g.acc.by].name}'s accusation of ${g.players[g.acc.t].name} failed.`);g.acc=null;resume(g);return""}
+ if(voters.every(i=>g.acc.yes[i]))reveal(g,g.acc.t,"accused",g.acc.by);return""}
+function reveal(g,t,how,by){const spy=g.spies.includes(t);g.phase="end";g.paused=null;
+ if(spy){/* with two spies, catching one ends the round for the team */g.res={win:"team",how,t,by};g.players.forEach((_,i)=>{if(!g.spies.includes(i))g.score[i]+=1});if(by!=null&&!g.spies.includes(by))g.score[by]+=1}
+ else{g.res={win:"spy",how,t,by};g.spies.forEach(s=>g.score[s]+=how==="accused"?4:2)}
+ g.acc=null;g.turn++}
+function doSpyGuess(g,p,li){if(g.phase!=="play"&&g.phase!=="final")return"Not now";if(!g.spies.includes(p))return"Only the spy can do that";
+ g.phase="end";g.paused=null;g.acc=null;const ok=li===g.loc;g.res={win:ok?"spy":"team",how:"guess",t:p,guess:li};
+ if(ok)g.spies.forEach(s=>g.score[s]+=4);else g.players.forEach((_,i)=>{if(!g.spies.includes(i))g.score[i]+=1});g.turn++;return""}
+function doTimeUp(g){if(g.phase!=="play"||g.acc||left(g)>0)return"Not yet";g.phase="final";g.votes={};g.turn++;return""}
+function doFinalVote(g,p,t){if(g.phase!=="final")return"Not now";if(t===p)return"Not yourself";g.votes[p]=t;g.turn++;
+ const n=g.players.length;if(Object.keys(g.votes).length>=n){const c={};Object.values(g.votes).forEach(v=>c[v]=(c[v]||0)+1);const mx=Math.max(...Object.values(c)),top=Object.keys(c).filter(k=>c[k]===mx).map(Number);
+  if(top.length>1){g.phase="end";g.res={win:"spy",how:"tie"};g.spies.forEach(s=>g.score[s]+=2);g.turn++}else reveal(g,top[0],"final",null)}return""}
+function doNext(g,p,turn){if(g.phase!=="end")return"Not now";if(turn!=null&&turn!==g.turn)return"Already moved on";newRound(g);return""}
+
+/* ============ APP ============ */
+const QS=new URLSearchParams(location.search);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({mode:"phones",names:["","",""],sound:true,min:8,spies:1,locs:36},ls.get("spy-set",{}));const saveSet=()=>ls.set("spy-set",S);
+let G=null,screen="menu",ON=false,SEAT=-1,DUO=false,tvMode=false,err="",screen0="menu",show=false,passI=-1,passShow=false,crossed={},guessOpen=false,who=-1;
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s);
+let toastT=0;function toast(m){clearTimeout(toastT);let t=$(".toast");if(!t){t=document.createElement("div");t.className="toast";document.body.appendChild(t)}t.textContent=m;toastT=setTimeout(()=>t.remove(),2600)}
+let AC=null;function tone(f,d,ty,v,w){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const t=AC.currentTime+(w||0),o=AC.createOscillator(),g=AC.createGain();o.type=ty||"sine";o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.1,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+const SFX={tap(){tone(700,.04,"triangle",.04)},alarm(){[0,.25,.5].forEach(w=>tone(880,.18,"square",.07,w))},accuse(){tone(300,.2,"sawtooth",.07);tone(450,.25,"sawtooth",.06,.15)},win(){[523,659,784,1046].forEach((f,i)=>tone(f,.22,"triangle",.08,i*.08))},lose(){tone(200,.4,"sawtooth",.08);tone(140,.5,"sawtooth",.06,.2)}};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const nm=i=>esc(G.players[i].name);
+const mmss=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+
+function cardH(i){const c=G.cards[i],L=LOCS[G.loc];if(c.spy)return`<div class="dossier spy"><div class="em">🕵️</div><div class="k">You are</div><div class="loc">THE SPY</div><div class="small" style="color:#ffcccc">Figure out the location without getting caught.${G.spies.length>1?" There are 2 spies this round (you don't know who the other is).":""}</div></div>`;
+ return`<div class="dossier"><div class="em">${L[0]}</div><div class="k">Location</div><div class="loc">${esc(L[1])}</div><div class="k">Your role</div><div class="role">${esc(c.role)}</div></div>`}
+function locsH(clickable){return`<div class="locs">${G.inPlay.map(li=>clickable?`<button data-act="${clickable}" data-v="${li}" class="${crossed[li]?"x":""}">${LOCS[li][0]} ${esc(LOCS[li][1])}</button>`:`<div>${LOCS[li][0]} ${esc(LOCS[li][1])}</div>`).join("")}</div>`}
+function timerH(){const s=left(G);return`<div class="timer ${s<=60&&G.phase==="play"?"low":""}" id="tmr">${G.phase==="play"?mmss(s):G.phase==="final"?"0:00":"—"}</div>`}
+function accH(me){const a=G.acc;if(!a)return"";const voted=a.yes[me]?"yes":a.no[me]?"no":"";
+ return`<div class="banner red">🚨 ${nm(a.by)} accuses ${nm(a.t)} of being the spy!<small>Everyone except ${nm(a.t)} must agree. Timer paused.</small></div>
+ ${me>=0&&me!==a.t?`<div class="row"><button class="btn ok" data-act="accyes" ${voted==="yes"?"disabled":""}>👍 Agree</button><button class="btn s" data-act="accno">👎 Disagree</button></div>`:""}
+ <p class="small" style="text-align:center">Agreed: ${Object.keys(a.yes).map(i=>nm(+i)).join(", ")}</p>`}
+function resH(){const r=G.res,L=LOCS[G.loc],sp=G.spies.map(nm).join(" & ");
+ const msg=r.how==="guess"?(r.win==="spy"?`${nm(r.t)} was the spy and guessed the location!`:`${nm(r.t)} was the spy but guessed ${esc(LOCS[r.guess][1])}.`)
+  :r.how==="tie"?`The final vote was a tie. The spy escapes!`:r.win==="team"?`${nm(r.t)} WAS the spy! Caught.`:`${nm(r.t)} was innocent. The spy wins!`;
+ return`<div class="banner ${r.win==="team"?"green":"red"}">${r.win==="team"?"🎉 The team wins!":"🕵️ The spy wins!"}<small>${msg}</small></div>
+ <div class="dossier"><div class="em">${L[0]}</div><div class="k">The location was</div><div class="loc">${esc(L[1])}</div><div class="k">Spy</div><div class="role">${sp}</div></div>
+ <div class="panel"><h3>🏆 Score after ${G.round} round${G.round>1?"s":""}</h3><table class="score">${G.players.map((p,i)=>({p,i,s:G.score[i]})).sort((a,b)=>b.s-a.s).map(x=>`<tr><td>${esc(x.p.name)}${G.spies.includes(x.i)?" 🕵️":""}</td><td style="text-align:right"><b>${x.s}</b></td></tr>`).join("")}</table>
+ <p class="small">Spy: +2 if not caught, +4 for a right guess or framing an innocent. Team: +1 each, +1 more for whoever started the right accusation.</p></div>`}
+function head(){return`<div class="top"><button class="ib" data-act="quit">✕</button><span class="t">SPY<span style="color:var(--acc)">FALL</span></span><button class="ib" data-act="rules">📜</button><button class="ib" data-act="sound">${S.sound?"🔊":"🔇"}</button></div>`}
+/* everyone's phone */
+function seatV(me){let h=head();const tv=me<0;
+ if(G.phase==="end")return h+resH()+(tv?"":((ON&&SEAT!==0)?`<p class="hint" style="text-align:center">Waiting for ${nm(0)} to start the next round…</p>`:`<button class="btn" data-act="next">▶ Next round</button>`))+(tv?"":`<button class="btn s" data-act="home">🏠 End game</button>`);
+ h+=`<div class="${tv?"tv":""}">`+timerH();
+ if(G.phase==="final"){h+=`<div class="banner red">⏰ Time's up! Vote: who is the spy?</div>`;
+  if(!tv){h+=G.votes[me]!=null?`<p style="text-align:center">You voted for <b>${nm(G.votes[me])}</b>. Waiting for ${G.players.length-Object.keys(G.votes).length} more…</p>`:`<div class="panel">${G.players.map((p,i)=>i===me?"":`<div class="pl"><b>${esc(p.name)}</b><button data-act="fvote" data-v="${i}">🕵️ Vote</button></div>`).join("")}</div>`;
+   if(G.spies.includes(me))h+=`<button class="btn g" data-act="guessopen">🕵️ I'm the spy: guess the location now</button>`}
+  else h+=`<p class="small" style="text-align:center">${Object.keys(G.votes).length}/${G.players.length} voted</p>`}
+ else{h+=accH(tv?-1:me);if(!G.acc)h+=`<p class="small" style="text-align:center">Round ${G.round} · ${nm(G.first)} asks first${G.spies.length>1?" · 2 spies":""}</p>`}
+ if(!tv){h+=show?cardH(me)+`<button class="btn s" data-act="hide">🙈 Hide my card</button>`:`<button class="hidebtn" data-act="show">👁️ Tap to see your secret card</button>`;
+  if(G.phase==="play"&&!G.acc){if(G.cards[me].spy)h+=`<button class="btn g" data-act="guessopen">🕵️ Stop the game and guess the location</button>`;
+   h+=`<div class="panel"><h3>🚨 Accuse someone ${G.accUsed[me]?"<small class='small'>(used this round)</small>":"<small class='small'>(once per round)</small>"}</h3>${G.players.map((p,i)=>i===me?"":`<div class="pl"><b>${esc(p.name)}</b>${G.accUsed[me]?"":`<button data-act="accuse" data-v="${i}">Accuse</button>`}</div>`).join("")}</div>`}}
+ h+=`<div class="panel"><h3>📍 Possible locations</h3><p class="small">${tv?"":"Tap to cross off places you've ruled out (only on your phone)."}</p>${locsH(tv?null:"cross")}</div></div>`;return h}
+function guessV(){return head()+`<div class="banner red">🕵️ Guess the location<small>Right = spy +4. Wrong = the team wins.</small></div>${locsH("guess")}<button class="btn s" data-act="guessclose">Cancel</button>`}
+/* one phone: pass around to see cards, then the phone is the table timer */
+function passV(){if(G.phase==="deal"){if(passI>=G.players.length){G.phase="play";G.endAt=Date.now()+G.secs*1000;save();return passV()}
+  if(!passShow)return`<div class="cover"><div class="small">Pass the phone to</div><div class="nm">${nm(passI)}</div><p class="hint">Only you look!</p><button class="btn" data-act="pshow">I'm ${nm(passI)}: show my card</button></div>`;
+  return`<div class="cover" style="justify-content:flex-start;overflow:auto">${cardH(passI)}<button class="btn" data-act="pnext">Got it. Hide</button></div>`}
+ if(G.phase==="end")return head()+resH()+`<button class="btn" data-act="next">▶ Next round</button><button class="btn s" data-act="home">🏠 End game</button>`;
+ if(who>=0)return`<div class="cover"><div class="small">Spy check</div><div class="nm">${nm(who)}</div><p class="hint">Only ${nm(who)} looks!</p>${G.spies.includes(who)?`<button class="btn g" data-act="guessopen2">🕵️ I'm the spy: guess now</button>`:`<p>You're not the spy. Nice try 😉</p>`}<button class="btn s" data-act="whoclose">Back</button></div>`;
+ let h=head()+timerH();
+ if(G.phase==="final"){h+=`<div class="banner red">⏰ Time's up! Point at the spy on 3… Who got the most fingers?</div><div class="panel">${G.players.map((p,i)=>`<div class="pl"><b>${esc(p.name)}</b><button data-act="pfinal" data-v="${i}">Most votes</button></div>`).join("")}<button class="btn s" data-act="ptie">It was a tie</button></div>`}
+ else if(G.acc){const a=G.acc;h+=`<div class="banner red">🚨 ${nm(a.by)} accuses ${nm(a.t)}!<small>Did everyone else agree? (hands up)</small></div><div class="row"><button class="btn ok" data-act="pagree">Everyone agreed</button><button class="btn s" data-act="pdis">Someone disagreed</button></div>`}
+ else{h+=`<p class="small" style="text-align:center">Round ${G.round} · ${nm(G.first)} asks first</p>
+  <div class="panel"><h3>🚨 Accusation</h3><p class="small">Who's accusing whom?</p><div class="row"><select id="accBy">${G.players.map((p,i)=>`<option value="${i}" ${G.accUsed[i]?"disabled":""}>${esc(p.name)}${G.accUsed[i]?" (used)":""}</option>`).join("")}</select><span style="flex:none">→</span><select id="accT">${G.players.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join("")}</select></div><button class="btn" data-act="paccuse">Accuse</button></div>
+  <div class="panel"><h3>🕵️ Spy wants to guess?</h3><p class="small">Whoever wants to stop the game: tap your name. The phone only confirms it to you.</p><div class="row" style="flex-wrap:wrap">${G.players.map((p,i)=>`<button class="btn s" style="margin:4px 0;min-width:40%" data-act="who" data-v="${i}">${esc(p.name)}</button>`).join("")}</div></div>
+  <button class="btn s" data-act="peekagain">🙈 Someone forgot their card</button>`}
+ h+=`<div class="panel"><h3>📍 Possible locations</h3>${locsH(null)}</div>`;return h}
+function gameV(){if(!G)return menuV();if(guessOpen)return guessV();if(ON||tvMode)return seatV(ON?SEAT:-1);return passV()}
+function menuV(){return`${/github\.io$/.test(location.hostname)?`<a href="../" style="display:inline-flex;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.2);color:inherit;font:800 14px system-ui;text-decoration:none">🏠 Game Night</a>`:""}
+ <div class="logo">SPY<span>FALL</span></div><p class="tag">3–12 players · everyone knows the place… except the spy</p>
+ <div data-gnlink></div>
+ <div class="panel"><h3>How are you playing?</h3><div class="seg" style="--n:${DUO?3:2}">
+  ${DUO?`<button class="opt ${S.mode==="phones"?"on":""}" data-act="mode" data-v="phones">📱 Everyone's phone<small>Secret card on your phone</small></button>`:""}
+  <button class="opt ${S.mode==="pass"?"on":""}" data-act="mode" data-v="pass">🤝 One phone<small>Peek and pass</small></button>
+  ${DUO?`<button class="opt ${S.mode==="tv"?"on":""}" data-act="mode" data-v="tv">📺 TV + phones<small>Timer + locations on TV</small></button>`:""}</div>
+  <p class="hint">${S.mode==="phones"?"The host creates the game; others tap Join (same Wi-Fi), scan the QR, or use the link. Accuse and vote right on your phone.":S.mode==="tv"?"Create the game on a phone, then on the TV open Spyfall → TV + phones, type the code and tap “Use this screen as the table.” The TV shows the big timer and the location list.":"Pass the phone so everyone peeks at their card, then the phone becomes the table timer."}</p></div>
+ ${S.mode==="pass"||!DUO?`<div class="panel"><h3>👥 Players (3–12)</h3>${S.names.map((x,i)=>`<div class="row" style="margin:6px 0"><input type="text" data-name="${i}" maxlength="14" value="${esc(x)}" placeholder="Agent ${i+1}">${S.names.length>3?`<button class="ib" style="flex:none" data-act="delname" data-v="${i}">✕</button>`:""}</div>`).join("")}${S.names.length<12?`<button class="btn s" data-act="addname">➕ Add player</button>`:""}</div>`:""}
+ <div class="panel"><h3>⚙️ Options</h3>
+  <div class="row"><span>⏱ Round length</span><select data-set="min">${[5,6,7,8,9,10].map(m=>`<option ${S.min==m?"selected":""} value="${m}">${m} min</option>`).join("")}</select></div>
+  <div class="row" style="margin-top:8px"><span>📍 Locations in play</span><select data-set="locs">${[12,20,28,36].map(m=>`<option ${S.locs==m?"selected":""} value="${m}">${m===36?"All 36":m}</option>`).join("")}</select></div>
+  <div class="tog"><span>🕵️🕵️ Two spies with 6+ players<br><small class="small">The spies don't know each other</small></span><button class="sw ${S.spies===2?"on":""}" data-act="spies"></button></div>
+  <div class="tog"><span>🔊 Sound</span><button class="sw ${S.sound?"on":""}" data-act="sound"></button></div></div>
+ ${err?`<p class="err">${esc(err)}</p>`:""}
+ <button class="btn" data-act="start">${S.mode==="pass"||!DUO?"🔎 Start":S.mode==="tv"?"📺 Open the game panel":"📱 Play on everyone's phone"}</button>
+ <button class="btn s" data-act="rules">📜 How to play</button><footer><a href="../">‹ Back to Game Night</a></footer>`}
+function rulesV(){return`<div class="top"><button class="ib" data-act="back">‹</button><span class="t">HOW TO PLAY</span></div><div class="panel">
+ <p><b>Secret cards.</b> Everyone gets the same location and a role there, except the spy, who doesn't know where you are.</p>
+ <p><b>Questions.</b> The first player asks anyone a question ("Is it hot here?"). That person answers, then asks someone else (not the person who just asked them). Be vague enough not to tip off the spy, but clear enough to prove you're not the spy.</p>
+ <p><b>Accuse.</b> Once per round, each player may accuse someone. The timer pauses; if everyone else agrees, that person is revealed. Spy caught = team wins; innocent = spy wins.</p>
+ <p><b>Spy's guess.</b> Any time (not during a vote), the spy can stop the game and guess the location. Right = spy wins big; wrong = team wins.</p>
+ <p><b>Time's up.</b> Everyone votes for the spy. Most votes is revealed; a tie lets the spy escape.</p>
+ <p><b>Scoring.</b> Spy: +2 if not caught, +4 for a right guess or getting an innocent accused. Team: +1 each, +1 for whoever started a correct accusation.</p>
+ <p class="small">Locations and roles are our own list.</p></div>`}
+function render(){$("#app").innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();if(window.GNLink)GNLink.redraw()}
+
+/* ============ ACTIONS ============ */
+function save(){if(!ON)ls.set("spy-game",G)}
+let pushT=0;function push(redo){clearTimeout(pushT);const g=G,bv=GNDuo.version;pushT=setTimeout(()=>{if(ON&&g)GNDuo.push(g,redo||null,bv)},0)}
+function act(fn){const e=fn(G);if(e){toast(e);return false}if(ON)push(st=>fn(st)?null:st);else save();fx();render();return true}
+let lastPh="";function fx(){if(!G)return;const k=G.phase+G.round+(G.acc?"a":"");if(k===lastPh)return;const was=lastPh;lastPh=k;if(!was)return;
+ if(G.acc)SFX.accuse();else if(G.phase==="final"){SFX.alarm();buzz([200,100,200])}else if(G.phase==="end"){G.res.win==="team"?SFX.win():SFX.lose()}}
+const ACT={
+ mode(b){S.mode=b.dataset.v;saveSet();render()},sound(){S.sound=!S.sound;saveSet();render()},spies(){S.spies=S.spies===2?1:2;saveSet();render()},
+ addname(){S.names.push("");saveSet();render()},delname(b){S.names.splice(+b.dataset.v,1);saveSet();render()},
+ rules(){screen0=screen;screen="rules";render()},back(){screen=screen0||"menu";render()},
+ start(){err="";if(DUO&&S.mode!=="pass"){GNDuo.open();return}const ps=S.names.map(x=>x.trim()).filter(Boolean).map(name=>({name}));
+  if(ps.length<3){err="Spyfall needs 3–12 players.";render();return}if(new Set(ps.map(p=>p.name.toLowerCase())).size!==ps.length){err="Two players have the same name.";render();return}
+  G=newGame(ps,{min:S.min,spies:S.spies,locs:S.locs});startPass();screen="game";save();render()},
+ show(){show=true;render()},hide(){show=false;render()},
+ cross(b){const li=+b.dataset.v;crossed[li]=!crossed[li];render()},
+ accuse(b){const t=+b.dataset.v;if(!confirm("Accuse "+G.players[t].name+" of being the spy?"))return;act(g=>doAccuse(g,SEAT,t))},
+ accyes(){act(g=>doVoteAcc(g,SEAT,true))},accno(){act(g=>doVoteAcc(g,SEAT,false))},
+ guessopen(){guessOpen=true;render()},guessclose(){guessOpen=false;render()},
+ guess(b){const li=+b.dataset.v;if(!confirm("Guess "+LOCS[li][1]+"?"))return;guessOpen=false;const me=ON?SEAT:spyWho;act(g=>doSpyGuess(g,me,li))},
+ fvote(b){const t=+b.dataset.v;act(g=>doFinalVote(g,SEAT,t))},
+ next(){const t=G.turn;crossed={};show=false;act(g=>doNext(g,SEAT,t));if(!ON){startPass();render()}},
+ /* one phone */
+ pshow(){passShow=true;render()},pnext(){passShow=false;passI++;render()},peekagain(){const n=prompt("Who forgot? Type your name");if(!n)return;const i=G.players.findIndex(p=>p.name.toLowerCase()===n.trim().toLowerCase());if(i<0){toast("No player called "+n);return}who=-1;forgot=i;render()},
+ paccuse(){const by=+$("#accBy").value,t=+$("#accT").value;if(by===t){toast("Pick two different players");return}if(G.accUsed[by]){toast("They already accused this round");return}const e=doAccuse(G,by,t);if(e){toast(e);return}save();fx();render()},
+ pagree(){reveal(G,G.acc.t,"accused",G.acc.by);save();fx();render()},pdis(){G.log.push("❌ Accusation failed");G.acc=null;resume(G);save();fx();render()},
+ pfinal(b){reveal(G,+b.dataset.v,"final",null);save();fx();render()},ptie(){G.phase="end";G.res={win:"spy",how:"tie"};G.spies.forEach(s=>G.score[s]+=2);save();fx();render()},
+ who(b){who=+b.dataset.v;render()},whoclose(){who=-1;render()},guessopen2(){spyWho=who;who=-1;guessOpen=true;render()},
+ home(){if(ON||tvMode){GNDuo.leave();return}G=null;screen="menu";localStorage.removeItem("spy-game");render()},
+ quit(){if(ON||tvMode){if(G&&G.phase!=="end"&&!confirm("Leave this game? You can rejoin from the same link."))return;GNDuo.leave();return}if(G&&!confirm("End this game?"))return;G=null;screen="menu";localStorage.removeItem("spy-game");render()}
+};
+let spyWho=-1,forgot=-1;
+function startPass(){if(ON||tvMode)return;G.phase="deal";G.secs=G.opt.min*60;passI=0;passShow=false;crossed={};save()}
+/* "forgot my card" cover for one-phone mode */
+const _pv=passV;passV=function(){if(forgot>=0&&G.phase!=="deal"){return passShow?`<div class="cover" style="justify-content:flex-start;overflow:auto">${cardH(forgot)}<button class="btn" data-act="fhide">Hide</button></div>`:`<div class="cover"><div class="small">Pass the phone to</div><div class="nm">${nm(forgot)}</div><button class="btn" data-act="pshow2">Show my card</button></div>`}return _pv()};
+ACT.pshow2=()=>{passShow=true;render()};ACT.fhide=()=>{passShow=false;forgot=-1;render()};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;SFX.tap();const k=b.dataset.act;if(ACT[k])ACT[k](b)});
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset.name!=null){S.names[+t.dataset.name]=t.value;saveSet()}});
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.set){S[t.dataset.set]=+t.value;saveSet()}});
+/* clock: tick the timer text; when it hits 0, move to the final vote */
+setInterval(()=>{if(!G||screen!=="game")return;const el=$("#tmr");if(G.phase==="play"&&el){const s=left(G);el.textContent=mmss(s);el.classList.toggle("low",s<=60);
+  if(s===0&&!G.acc){if(ON){if(SEAT===0)act(g=>doTimeUp(g))}else if(!tvMode){doTimeUp(G);save();fx();render()}}}},500);
+
+/* ============ EVERYONE'S PHONE / TV (website only) ============ */
+function duoApply(st,seat,first){const old=G;G=st;SEAT=seat;ON=seat>=0;tvMode=seat<0;screen="game";if(old&&old.round!==G.round){show=false;crossed={};guessOpen=false}if(first)lastPh=G.phase+G.round+(G.acc?"a":"");else fx();render()}
+function duoLeft(){ON=false;tvMode=false;SEAT=-1;G=null;screen="menu";render()}
+if(window.GNDuo)DUO=GNDuo.setup({game:"spyfall",title:"Spyfall",min:3,max:12,tv:true,fresh:ps=>newGame(ps,{min:S.min,spies:S.spies,locs:S.locs}),rematch:(st,ps)=>newGame(ps,st.opt),apply:duoApply,left:duoLeft});
+if(!DUO&&S.mode!=="pass")S.mode="pass";
+const sv=ls.get("spy-game",null);if(sv&&!QS.get("g")){G=sv;screen="game";if(G.phase==="deal"){passI=0;passShow=false}}
+window.__spy={get G(){return G},get SEAT(){return SEAT},newGame,doAccuse,doVoteAcc,doSpyGuess,doTimeUp,doFinalVote,doNext,LOCS,left};
+render();
+}
+</script>
+</body>
+</html>
