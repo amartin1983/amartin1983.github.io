@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sagrada</title>
+<meta name="theme-color" content="#141a2e">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+:root{--bg:#141a2e;--panel:#fff6e5;--line:#e6d2a8;--ink:#2a1a3a;--mut:#7a6a8a;--gold:#ffc83d;--ok:#2fbf71;--bad:#ff5a5f;--t0:#ff6b4a;--t1:#3fb4ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:#fff;font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{min-height:100vh;background:radial-gradient(circle at 20% 0%,#1e88e555,transparent 55%),radial-gradient(circle at 80% 30%,#8e24aa44,transparent 55%),radial-gradient(circle at 40% 100%,#e5393544,transparent 55%),var(--bg) fixed}
+#app{max-width:620px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 12px 80px}
+.logo{font:900 52px/1 "Cooper Black","Georgia",serif;text-align:center;margin:16px 0 4px;color:var(--gold);text-shadow:0 4px 0 #1a0a33}
+.tag{text-align:center;color:#d6dcef;margin:4px 0 12px}
+.panel{background:var(--panel);color:var(--ink);border-radius:18px;padding:14px;margin:10px 0}
+.panel h3{margin:0 0 10px;font-size:17px}
+.seg{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:8px}
+.opt{border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:14px;padding:10px 6px;font:700 15px system-ui;cursor:pointer;text-align:center}
+.opt small{display:block;font-weight:400;color:var(--mut);font-size:12px;margin-top:3px}.opt.on{border-color:var(--bg);background:#efe6ff}
+.btn{display:block;width:100%;margin:10px 0 0;padding:14px;border:0;border-radius:16px;font:800 18px system-ui;background:var(--gold);color:#2a1800;cursor:pointer}
+.btn.s{background:rgba(255,255,255,.15);color:#fff;font-weight:700;font-size:16px}.panel .btn.s{background:#efe2c6;color:var(--ink)}.btn.ok{background:var(--ok);color:#fff}.btn.no{background:rgba(255,255,255,.18);color:#fff}.btn:disabled{opacity:.35}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+input[type=text]{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit}
+.small{font-size:13px;color:#d6dcef}.panel .small{color:var(--mut)}.hint{font-size:14px;color:var(--mut);margin:8px 0 0}.err{color:#ffc2c4;font-weight:700;margin:8px 0 0}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:6px}.top .t{flex:1;font:900 24px "Cooper Black",Georgia,serif;color:var(--gold)}
+.ib{border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:12px;padding:8px 11px;font-size:17px;cursor:pointer}
+.score{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}
+.tm{border-radius:14px;padding:8px;text-align:center;border:3px solid transparent}.tm.t0{background:#ff6b4a33}.tm.t1{background:#3fb4ff33}.tm.on{border-color:var(--gold)}
+.tm b{display:block;font:900 30px "Cooper Black",Georgia,serif}.tm small{color:#d6dcef}
+.rule{background:rgba(0,0,0,.25);border-radius:14px;padding:10px;text-align:center;margin:6px 0}.rule b{display:block;font-size:20px;color:var(--gold)}
+.timer{font:900 64px/1 ui-monospace,Menlo,monospace;text-align:center;margin:4px 0}.timer.low{color:var(--bad)}
+.card{background:var(--panel);color:var(--ink);border-radius:20px;padding:24px 16px;text-align:center;margin:10px 0;box-shadow:0 10px 24px rgba(0,0,0,.35);border:6px solid var(--gold)}
+.card .nm{font:900 34px/1.1 "Cooper Black",Georgia,serif}.card .d{font-size:14px;color:var(--mut);margin-top:8px}
+.banner{border-radius:16px;padding:12px;text-align:center;font-weight:800;margin:8px 0;background:rgba(0,0,0,.25);border:2px solid rgba(255,255,255,.2)}
+.banner small{display:block;font-weight:400;color:#d6dcef}.banner.gold{border-color:var(--gold)}
+.cover{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.cover .nm{font:900 42px "Cooper Black",Georgia,serif;margin:8px 0;color:var(--gold)}.cover .btn{max-width:340px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#000;color:#fff;padding:10px 16px;border-radius:12px;z-index:60;font-size:15px;max-width:90vw;text-align:center}
+.tog{display:flex;align-items:center;gap:10px;padding:8px 0}.tog span{flex:1}
+.sw{width:46px;height:28px;border-radius:999px;background:#d8c8a8;position:relative;border:0;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}.sw.on{background:var(--ok)}.sw.on::after{left:21px}
+.got{display:flex;flex-wrap:wrap;gap:4px}.got span{background:rgba(255,255,255,.15);border-radius:999px;padding:3px 9px;font-size:13px}
+footer{text-align:center;margin:24px 0 0}footer a{color:#d6dcef}
+#app.wide{max-width:1100px}.tv .timer{font-size:150px}.tv .tm b{font-size:60px}.tv .rule b{font-size:36px}
+.die{display:inline-flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:7px;font:900 18px system-ui;color:#fff;text-shadow:0 1px 2px #0008;box-shadow:inset 0 -3px 0 #0003}
+.cR{background:#e53935}.cY{background:#f9c80e;color:#3a2a00;text-shadow:none}.cG{background:#2e9d4a}.cB{background:#1e78d6}.cP{background:#8e24aa}
+.pool{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}.die.big{width:48px;height:48px;font-size:24px;cursor:pointer;border:3px solid transparent}.die.big.on{border-color:#fff;transform:translateY(-6px);box-shadow:0 0 0 3px var(--gold)}
+.win{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;background:#2b2238;border:6px solid #5a4a2a;border-radius:10px;padding:6px}.cell{aspect-ratio:1;border-radius:7px;background:#e9e4d8;display:flex;align-items:center;justify-content:center;padding:2px;border:0;font:inherit}
+.cell.rR{background:#f6b3b1}.cell.rY{background:#fbe7a0}.cell.rG{background:#a9dcb5}.cell.rB{background:#a9cdf2}.cell.rP{background:#d5ade2}.rn{font:900 22px system-ui;color:#555}
+.cell.ok{outline:3px solid var(--gold);box-shadow:0 0 12px var(--gold);cursor:pointer;animation:gl 1.2s infinite}@keyframes gl{50%{box-shadow:0 0 2px var(--gold)}}
+.win.sm{gap:2px;padding:3px;border-width:3px}.win.sm .cell{border-radius:3px}.win.sm .die{font-size:9px;border-radius:3px}.win.sm .rn{font-size:9px}
+.panel.dark{background:rgba(0,0,0,.3);color:#fff}.panel.dark .hint{color:#d6dcef}.fav{color:var(--gold);font-size:14px;letter-spacing:1px}
+.rb{text-align:center;color:#d6dcef;font-size:13px}.priv{display:block;width:100%;border:0;border-radius:12px;padding:10px;font:700 14px system-ui;background:rgba(255,255,255,.15);color:#fff;margin:6px 0;cursor:pointer}
+.sh{margin:12px 0 4px;font-size:15px}.tools,.goals{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tool{border:2px solid transparent;border-radius:12px;background:var(--panel);color:var(--ink);padding:7px 5px;text-align:left;font:inherit;cursor:pointer;position:relative}.tool.on{border-color:var(--gold)}.tool:disabled{opacity:.55;cursor:default}.tool b{display:block;font-size:13px}.tool small{display:block;font-size:11px;line-height:1.25;color:var(--mut)}.tool i{position:absolute;top:5px;right:6px;font-style:normal;color:#b8860b;font-size:11px}
+.goal{background:rgba(255,255,255,.12);border-radius:12px;padding:7px}.goal b{display:block;font-size:13px}.goal span{display:block;font-size:11px;color:#d6dcef;line-height:1.25}.goal i{font-style:normal;color:var(--gold);font-size:12px;font-weight:800}
+.others{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}.oth{background:rgba(0,0,0,.25);border:2px solid transparent;border-radius:12px;padding:6px;color:#fff;font:inherit;text-align:left;cursor:pointer}.oth.on{border-color:var(--gold)}.oth b{display:block;font-size:12px;margin-bottom:4px}
+.sl{padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}.sl b{font-size:14px}.sl span{display:block;color:var(--mut)}
+.bt{background:#e8e2d4!important;color:#333;opacity:.45}.bt.on{opacity:1;background:#ffc83d!important}
+.tv .others{grid-template-columns:repeat(4,1fr)}.tv .die.big{width:90px;height:90px;font-size:44px}.tv .win.sm .die{font-size:18px}.tv .oth b{font-size:20px}.tv .goal b{font-size:20px}.tv .goal span{font-size:16px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js"><\/script>')</script>
+<script>
+{
+"use strict";
+/* ============ DATA (our own windows, tools and goals) ============ */
+const COL=["R","Y","G","B","P"],CN={R:"Red",Y:"Yellow",G:"Green",B:"Blue",P:"Purple"};
+const PIPS=["","⚀","⚁","⚂","⚃","⚄","⚅"];
+const WNAMES=["Sunrise Arch","Rose Gate","Harbor Light","Midnight Choir","Lantern Hall","Garden Path","Saint's Rest","Copper Dome","Winter Chapel","Tide Window","Old Bell Tower","Summer Nave","Ivy Cloister","Starlit Apse","Market Spire","Fox Hollow"];
+const TOOLS=[{k:"nudge",n:"Nudge",d:"Change the die you picked by +1 or −1 (no 6→1 or 1→6)."},{k:"flip",n:"Flip",d:"Turn the die you picked to its opposite face (1↔6, 2↔5, 3↔4)."},{k:"reroll",n:"Reroll",d:"Reroll the die you picked."},
+ {k:"ignColor",n:"Color Blind",d:"This turn, ignore COLOR spaces on your window."},{k:"ignNum",n:"Shade Blind",d:"This turn, ignore NUMBER spaces on your window."},{k:"loner",n:"Loner",d:"This turn, place a die that does NOT touch any other die."}];
+const GOALS=[{k:"rowC",n:"Rainbow Rows",d:"Each full row with no repeated color",p:6},{k:"colC",n:"Rainbow Columns",d:"Each full column with no repeated color",p:5},{k:"rowN",n:"Mixed Rows",d:"Each full row with no repeated number",p:5},{k:"colN",n:"Mixed Columns",d:"Each full column with no repeated number",p:4},
+ {k:"low",n:"Soft Light",d:"Each pair of a 1 and a 2",p:2},{k:"mid",n:"Half Light",d:"Each pair of a 3 and a 4",p:2},{k:"high",n:"Bright Light",d:"Each pair of a 5 and a 6",p:2},{k:"allN",n:"Full Spectrum",d:"Each set of 1-2-3-4-5-6",p:5},{k:"allC",n:"Five Colors",d:"Each set of all 5 colors",p:4},{k:"diag",n:"Color Chains",d:"Each die touching a same-color die diagonally",p:1}];
+function rng(seed){let s=seed>>>0||1;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+function shuffle(a,r){r=r||Math.random;for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const orth=i=>{const r=i/5|0,c=i%5,o=[];if(r>0)o.push(i-5);if(r<3)o.push(i+5);if(c>0)o.push(i-1);if(c<4)o.push(i+1);return o};
+const near=i=>{const r=i/5|0,c=i%5,o=[];for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;const R=r+dr,C=c+dc;if(R>=0&&R<4&&C>=0&&C<5)o.push(R*5+C)}return o};
+function genWindow(seed){const r=rng(seed),K=[8,10,12,14][Math.floor(r()*4)],cells=Array(20).fill(null);let placed=0,tries=0;
+ while(placed<K&&tries<500){tries++;const i=Math.floor(r()*20);if(cells[i])continue;const x=r()<.5?{c:COL[Math.floor(r()*5)]}:{n:1+Math.floor(r()*6)};
+  if(orth(i).some(j=>cells[j]&&((x.c&&cells[j].c===x.c)||(x.n&&cells[j].n===x.n))))continue;cells[i]=x;placed++}
+ return{name:WNAMES[Math.floor(r()*WNAMES.length)],fav:{8:3,10:4,12:5,14:6}[K],cells}}
+/* ============ RULES ============ */
+function newGame(players){const n=players.length,r=Math.random;const bag=[];COL.forEach(c=>{for(let i=0;i<18;i++)bag.push(c)});shuffle(bag);
+ const privs=shuffle(COL.slice());const g={v:1,players:players.map((p,i)=>({name:p.name,uid:p.uid||null,bot:!!p.bot,priv:privs[i],opts:[genWindow(Math.random()*1e9|0),genWindow(Math.random()*1e9|0)],win:null,grid:Array(20).fill(null),fav:0})),
+  bag,round:0,pool:[],track:[],order:[],t:0,phase:"pattern",tools:shuffle([0,1,2,3,4,5]).slice(0,3).map(k=>({k,used:false})),goals:shuffle([...GOALS.keys()]).slice(0,3),mods:{},usedTool:false,turn:0,over:null,last:null};
+ return g}
+function doPattern(g,p,k){if(g.phase!=="pattern")return"Not now";const P=g.players[p];if(P.win)return"Already picked";const w=P.opts[k];if(!w)return"?";P.win=w;P.fav=w.fav;g.turn++;if(g.players.every(x=>x.win))startRound(g);return""}
+function startRound(g){const n=g.players.length;g.phase="draft";g.pool=[];for(let i=0;i<2*n+1;i++)g.pool.push({c:g.bag.pop(),v:1+Math.floor(Math.random()*6)});
+ const s=g.round%n,first=[...Array(n)].map((_,i)=>(s+i)%n);g.order=first.concat(first.slice().reverse());g.t=0;g.mods={};g.usedTool=false}
+const curP=g=>g.order[g.t];
+function legal(g,p,d,i,mods){const P=g.players[p],cell=P.win.cells[i];mods=mods||{};if(P.grid[i])return false;
+ if(cell&&cell.c&&!mods.ignColor&&cell.c!==d.c)return false;if(cell&&cell.n&&!mods.ignNum&&cell.n!==d.v)return false;
+ const any=P.grid.some(x=>x);if(!any){const r=i/5|0,c=i%5;if(!(r===0||r===3||c===0||c===4))return false}
+ else{const touch=near(i).some(j=>P.grid[j]);if(mods.loner?touch:!touch)return false}
+ if(orth(i).some(j=>P.grid[j]&&(P.grid[j].c===d.c||P.grid[j].v===d.v)))return false;return true}
+function endTurn(g){g.t++;g.mods={};g.usedTool=false;if(g.t>=g.order.length){g.track.push(g.pool.slice());g.pool=[];g.round++;if(g.round>=10){finish(g);return}startRound(g)}g.turn++}
+function doPlace(g,p,di,i){if(g.phase!=="draft")return"Not now";if(p!==curP(g))return"Not your turn";const d=g.pool[di];if(!d)return"Pick a die";if(!legal(g,p,d,i,g.mods))return"Can't place it there";
+ g.players[p].grid[i]={c:d.c,v:d.v};g.pool.splice(di,1);g.last={p,d,i};endTurn(g);return""}
+function doPass(g,p){if(g.phase!=="draft")return"Not now";if(p!==curP(g))return"Not your turn";g.last={p,pass:true};endTurn(g);return""}
+function toolCost(g,ti){return g.tools[ti].used?2:1}
+function doTool(g,p,ti,di,dir){if(g.phase!=="draft")return"Not now";if(p!==curP(g))return"Not your turn";if(g.usedTool)return"One tool per turn";const T=g.tools[ti];if(!T)return"?";const P=g.players[p],cost=toolCost(g,ti);if(P.fav<cost)return"Not enough favor";
+ const k=TOOLS[T.k].k,d=g.pool[di];if(["nudge","flip","reroll"].includes(k)&&!d)return"Pick a die first";
+ if(k==="nudge"){const nv=d.v+(dir>0?1:-1);if(nv<1||nv>6)return"Can't go past 1 or 6";d.v=nv}else if(k==="flip")d.v=7-d.v;else if(k==="reroll")d.v=1+Math.floor(Math.random()*6);else g.mods[k]=true;
+ P.fav-=cost;T.used=true;g.usedTool=true;g.turn++;return""}
+function scoreOf(g,p){const P=g.players[p],G=P.grid,res={goals:[],priv:0,fav:P.fav,empty:-G.filter(x=>!x).length};
+ const rows=[0,1,2,3].map(r=>[0,1,2,3,4].map(c=>G[r*5+c])),cols=[0,1,2,3,4].map(c=>[0,1,2,3].map(r=>G[r*5+c]));
+ const uniq=(line,f)=>line.every(x=>x)&&new Set(line.map(f)).size===line.length;const cntN=v=>G.filter(x=>x&&x.v===v).length,cntC=c=>G.filter(x=>x&&x.c===c).length;
+ g.goals.forEach(gi=>{const Q=GOALS[gi];let k=0;switch(Q.k){case"rowC":k=rows.filter(l=>uniq(l,x=>x.c)).length;break;case"colC":k=cols.filter(l=>uniq(l,x=>x.c)).length;break;case"rowN":k=rows.filter(l=>uniq(l,x=>x.v)).length;break;case"colN":k=cols.filter(l=>uniq(l,x=>x.v)).length;break;
+  case"low":k=Math.min(cntN(1),cntN(2));break;case"mid":k=Math.min(cntN(3),cntN(4));break;case"high":k=Math.min(cntN(5),cntN(6));break;case"allN":k=Math.min(...[1,2,3,4,5,6].map(cntN));break;case"allC":k=Math.min(...COL.map(cntC));break;
+  case"diag":k=G.filter((x,i)=>x&&near(i).filter(j=>orth(i).indexOf(j)<0).some(j=>G[j]&&G[j].c===x.c)).length;break}res.goals.push(k*Q.p)});
+ res.priv=G.filter(x=>x&&x.c===P.priv).reduce((a,x)=>a+x.v,0);res.total=res.goals.reduce((a,b)=>a+b,0)+res.priv+res.fav+res.empty;return res}
+function finish(g){g.phase="over";const sc=g.players.map((_,i)=>scoreOf(g,i).total),m=Math.max(...sc);g.over={sc,w:sc.map((x,i)=>x===m?i:-1).filter(i=>i>=0)}}
+/* ============ BOT ============ */
+function botMove(g){const p=curP(g),P=g.players[p];let best=null,bv=-1e9;g.pool.forEach((d,di)=>{for(let i=0;i<20;i++){if(!legal(g,p,d,i,{}))continue;const cell=P.win.cells[i];
+  let v=(cell?3:0)+(d.c===P.priv?d.v*.7:0)+Math.random()*.8;const before=scoreOf(g,p).goals.reduce((a,b)=>a+b,0);P.grid[i]=d;v+=scoreOf(g,p).goals.reduce((a,b)=>a+b,0)-before;
+  const blocked=orth(i).filter(j=>!P.grid[j]&&P.win.cells[j]&&((P.win.cells[j].c===d.c)||(P.win.cells[j].n===d.v))).length;v-=blocked*4;P.grid[i]=null;if(v>bv){bv=v;best={di,i}}}});return best}
+function botPattern(P){return P.opts[0].fav>=P.opts[1].fav?0:1}
+
+/* ============ APP ============ */
+const QS=new URLSearchParams(location.search);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({mode:"pass",names:["",""],bots:[false,true],sound:true},ls.get("sg-set",{}));const saveSet=()=>ls.set("sg-set",S);
+let G=null,screen="menu",ON=false,SEAT=-1,DUO=false,tvMode=false,err="",screen0="menu",sel=-1,peek=false,view=null,patCover=-1,toolPick=-1;
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s);
+let toastT=0;function toast(m){clearTimeout(toastT);let t=$(".toast");if(!t){t=document.createElement("div");t.className="toast";document.body.appendChild(t)}t.textContent=m;toastT=setTimeout(()=>t.remove(),2600)}
+let AC=null;function tone(f,d,ty,v,w){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const t=AC.currentTime+(w||0),o=AC.createOscillator(),g=AC.createGain();o.type=ty||"sine";o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.1,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+const SFX={tap(){tone(800,.03,"triangle",.04)},place(){tone(1200,.06,"sine",.06);tone(1800,.08,"sine",.04,.05)},tool(){tone(500,.1,"triangle",.06);tone(750,.1,"triangle",.05,.08)},win(){[523,659,784,1046].forEach((f,i)=>tone(f,.2,"triangle",.07,i*.09))},turn(){tone(1000,.08,"sine",.05)}};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const nm=i=>esc(G.players[i].name)+(G.players[i].bot?" 🤖":"");
+function head(){return`<div class="top"><button class="ib" data-act="quit">✕</button><span class="t">Sagrada</span><button class="ib" data-act="rules">📜</button><button class="ib" data-act="sound">${S.sound?"🔊":"🔇"}</button></div>`}
+const dieH=(d,cls,attrs)=>`<span class="die c${d.c} ${cls||""}" ${attrs||""}>${d.v}</span>`;
+function winH(w,grid,opt){opt=opt||{};return`<div class="win ${opt.sm?"sm":""}">${w.cells.map((cell,i)=>{const d=grid&&grid[i];const ok=opt.legal&&opt.legal.includes(i);
+ return`<${ok?"button":"div"} class="cell ${cell&&cell.c?"r"+cell.c:""} ${ok?"ok":""}" ${ok?`data-act="place" data-v="${i}"`:""}>${d?dieH(d):cell&&cell.n?`<span class="rn">${cell.n}</span>`:""}</${ok?"button":"div"}>`}).join("")}</div>`}
+const favH=n=>"●".repeat(n)||"0";
+function goalsH(){return`<div class="goals">${G.goals.map(gi=>`<div class="goal"><b>${GOALS[gi].n}</b><span>${GOALS[gi].d}</span><i>${GOALS[gi].p} pts</i></div>`).join("")}</div>`}
+function privH(p){const c=G.players[p].priv;return peek?`<button class="priv c${c}" data-act="peek">🔒 Secret goal: sum of all <b>${CN[c]}</b> dice (tap to hide)</button>`:`<button class="priv" data-act="peek">🔒 Tap to see your secret color</button>`}
+function toolsH(my){return`<div class="tools">${G.tools.map((T,ti)=>{const t=TOOLS[T.k],cost=toolCost(G,ti),P=G.players[curP(G)];return`<button class="tool ${toolPick===ti?"on":""}" data-act="tool" data-v="${ti}" ${my&&!G.usedTool&&P.fav>=cost?"":"disabled"}><b>${t.n}</b><small>${t.d}</small><i>${"●".repeat(cost)}</i></button>`}).join("")}</div>`}
+function patternV(p){const P=G.players[p];return head()+`<div class="banner gold">${nm(p)}: choose your window<small>Harder windows give more favor ●</small></div>`+privH(p)+P.opts.map((w,k)=>`<div class="panel"><h3>${esc(w.name)} <span class="fav">${favH(w.fav)}</span></h3>${winH(w)}<button class="btn" data-act="pattern" data-v="${k}">Choose ${esc(w.name)}</button></div>`).join("")}
+function scoreH(i){const r=scoreOf(G,i);return`<div class="sl"><b>${nm(i)}</b><span>${r.goals.join(" + ")} + ${CN[G.players[i].priv]} ${r.priv} + favor ${r.fav} ${r.empty} empty = <b>${r.total}</b></span></div>`}
+function gameV(){if(!G)return menuV();const me=ON?SEAT:tvMode?-1:null;
+ if(G.phase==="pattern"){if(tvMode)return head()+`<div class="banner">Everyone is choosing a window…<small>${G.players.filter(p=>p.win).length} of ${G.players.length} ready</small></div>`;
+  if(ON){if(G.players[SEAT].win)return head()+`<div class="banner">Waiting for others to choose…</div>`+winH(G.players[SEAT].win,G.players[SEAT].grid);return patternV(SEAT)}
+  const p=G.players.findIndex(x=>!x.win);if(patCover!==p)return`<div class="cover"><div class="small">Pass the phone</div><div class="nm">${nm(p)}</div><button class="btn" data-act="pcv" data-v="${p}">I'm ${nm(p)}</button></div>`;return patternV(p)}
+ let h=head();
+ if(G.over){const o=G.over;h+=`<div class="banner gold">🏆 ${o.w.map(nm).join(" & ")} win${o.w.length>1?"":"s"}!<small>${G.players.map((p,i)=>`${nm(i)}: ${o.sc[i]}`).join(" · ")}</small></div><div class="panel">${G.players.map((_,i)=>scoreH(i)).join("")}<p class="hint">Goals: ${G.goals.map(gi=>GOALS[gi].n).join(" + ")}</p></div>`;
+  h+=`<div class="others">${G.players.map((P,i)=>`<div class="oth"><b>${nm(i)} · ${CN[P.priv]}</b>${winH(P.win,P.grid,{sm:1})}</div>`).join("")}</div>`;
+  return h+((ON&&SEAT!==0)||tvMode?"":`<button class="btn" data-act="again">🔁 Play again</button>`)+(tvMode?"":`<button class="btn s" data-act="home">🏠 Menu</button>`)}
+ const cp=curP(G),CP=G.players[cp],viewer=ON?SEAT:tvMode?-1:cp,my=viewer===cp&&!CP.bot;
+ h+=`<div class="${tvMode?"tv":""}"><div class="rb">Round ${G.round+1} of 10 · turn ${G.t+1} of ${G.order.length}</div>`;
+ h+=`<div class="banner ${my?"gold":""}">${my?(ON?"Your turn!":nm(cp)+"'s turn")+`<small>${sel<0?"Pick a die":"Tap a glowing space"}${G.mods.ignColor?" · ignoring colors":""}${G.mods.ignNum?" · ignoring numbers":""}${G.mods.loner?" · not touching":""}</small>`:nm(cp)+(CP.bot?" is thinking…":"'s turn")}</div>`;
+ h+=`<div class="pool">${G.pool.map((d,i)=>dieH(d,(sel===i?"on ":"")+"big",my?`data-act="sel" data-v="${i}" role="button"`:"")).join("")}</div>`;
+ if(my&&toolPick>=0&&TOOLS[G.tools[toolPick].k].k==="nudge")h+=`<div class="row"><button class="btn s" data-act="nudge" data-v="-1">−1</button><button class="btn s" data-act="nudge" data-v="1">+1</button><button class="btn s" data-act="toolx">Cancel</button></div>`;
+ if(!tvMode){const show=view!=null?view:(viewer>=0&&!G.players[viewer].bot?viewer:cp),P=G.players[show];const lg=my&&show===cp&&sel>=0&&G.pool[sel]?[...Array(20).keys()].filter(i=>legal(G,cp,G.pool[sel],i,G.mods)):null;
+  h+=`<div class="panel dark"><h3>${show===viewer||(!ON&&show===cp)?"Your window":nm(show)+"'s window"}: ${esc(P.win.name)} <span class="fav">favor ${favH(P.fav)}</span></h3>${winH(P.win,P.grid,{legal:lg})}${lg&&!lg.length?`<p class="hint" style="color:#ffc2c4">That die fits nowhere. Pick another, use a tool, or pass.</p>`:""}</div>`;
+  if(my)h+=`<div class="row"><button class="btn s" data-act="pass">⏭️ Pass this turn</button></div>`;
+  if(show===viewer||(!ON&&show===cp&&!CP.bot))h+=privH(show)}
+ h+=`<h3 class="sh">🧰 Tools (pay favor ●)</h3>`+toolsH(my);
+ h+=`<h3 class="sh">🎯 Everyone scores</h3>`+goalsH();
+ h+=`<div class="others">${G.players.map((P,i)=>`<button class="oth ${i===cp?"on":""}" data-act="view" data-v="${i}"><b>${nm(i)} ${favH(P.fav)}</b>${winH(P.win,P.grid,{sm:1})}</button>`).join("")}</div>`;
+ return h+"</div>"}
+function menuV(){return`${/github\.io$/.test(location.hostname)?`<a href="../" style="display:inline-flex;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.2);color:#fff;font:800 14px system-ui;text-decoration:none">🏠 Game Night</a>`:""}
+ <div class="logo">Sagrada</div><p class="tag">1–4 players · draft dice, build a stained-glass window · 30 min</p>
+ <div data-gnlink></div>
+ <div class="panel"><h3>How are you playing?</h3><div class="seg" style="--n:${DUO?3:1}">
+  <button class="opt ${S.mode==="pass"?"on":""}" data-act="mode" data-v="pass">🤝 One phone<small>Pass it, or play the computer</small></button>
+  ${DUO?`<button class="opt ${S.mode==="phones"?"on":""}" data-act="mode" data-v="phones">📱 Everyone's phone<small>Online, each on their own</small></button><button class="opt ${S.mode==="tv"?"on":""}" data-act="mode" data-v="tv">📺 TV + phones<small>Dice pool + windows on TV</small></button>`:""}</div>
+  <p class="hint">${S.mode==="tv"?"Create the game on a phone, then on the TV open Sagrada → TV + phones, type the code and tap “Use this screen as the table.”":S.mode==="phones"?"Everyone plays on their own phone. Your secret color stays on your phone.":"Pass the phone. Your secret color hides behind 🔒. Tap 🤖 to make a seat a computer player."}</p></div>
+ ${S.mode==="pass"||!DUO?`<div class="panel"><h3>👥 Players (1–4)</h3>${S.names.map((x,i)=>`<div class="row" style="margin:6px 0"><input type="text" data-name="${i}" maxlength="14" value="${esc(x)}" placeholder="${S.bots[i]?"Computer "+(i+1):"Player "+(i+1)}"><button class="ib bt ${S.bots[i]?"on":""}" style="flex:none" data-act="bot" data-v="${i}">🤖</button>${S.names.length>1?`<button class="ib" style="flex:none;background:#e8e2d4;color:#333" data-act="delname" data-v="${i}">✕</button>`:""}</div>`).join("")}${S.names.length<4?`<button class="btn s" data-act="addname">➕ Add player</button>`:""}</div>`:""}
+ <div class="panel"><div class="tog"><span>🔊 Sound</span><button class="sw ${S.sound?"on":""}" data-act="sound"></button></div></div>
+ ${err?`<p class="err">${esc(err)}</p>`:""}
+ <button class="btn" data-act="start">${S.mode==="pass"||!DUO?"🪟 Start":S.mode==="tv"?"📺 Open the game panel":"📱 Play on everyone's phone"}</button>
+ <button class="btn s" data-act="rules">📜 How to play</button><footer><a href="../">‹ Back to Game Night</a></footer>`}
+function rulesV(){return`<div class="top"><button class="ib" data-act="back">‹</button><span class="t">How to play</span></div><div class="panel">
+ <p><b>Choose a window.</b> Colored spaces need that color; numbered spaces need that number. Harder windows give more favor ●.</p>
+ <p><b>10 rounds.</b> Each round, roll (2 × players + 1) dice. Take turns picking one and placing it, going around and then back (snake order).</p>
+ <p><b>Placing:</b> your first die goes on an edge or corner. After that, each die must touch another die (sides or corners). Dice side by side can't share a color or a number.</p>
+ <p><b>Tools</b> cost 1 favor the first time anyone uses them, then 2. One tool per turn. You can also pass.</p>
+ <p><b>Score:</b> the 3 shared goals + the total of your secret color's dice + leftover favor − 1 per empty space.</p>
+ <p class="small">Solo: play alone and try to beat your best. Windows, tools and goals are our own.</p></div>`}
+function render(){const a=$("#app");a.className=tvMode&&screen==="game"?"wide":"";a.innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();if(window.GNLink)GNLink.redraw()}
+
+/* ============ ACTIONS ============ */
+function save(){if(!ON)ls.set("sg-game",G)}
+let pushT=0;function push(redo){clearTimeout(pushT);const g=G,bv=GNDuo.version;pushT=setTimeout(()=>{if(ON&&g)GNDuo.push(g,redo||null,bv)},0)}
+let lastT=-1,lastOver=false;function fx(){if(!G)return;if(G.over&&!lastOver){lastOver=true;SFX.win()}if(ON&&G.phase==="draft"&&curP(G)===SEAT&&lastT!==G.round*100+G.t){SFX.turn();buzz(100)}lastT=G.phase==="draft"?G.round*100+G.t:-1}
+function act(fn,snd,keep){const e=fn(G);if(e){toast(e);return false}if(snd)SFX[snd]();if(!keep){sel=-1;toolPick=-1;view=null;peek=false}if(ON)push(st=>fn(st)?null:st);else save();fx();render();botTick();return true}
+const me=()=>ON?SEAT:curP(G);
+let botT=0;function botTick(){clearTimeout(botT);if(ON||tvMode||!G||G.over)return;
+ if(G.phase==="pattern"){const p=G.players.findIndex(x=>!x.win);if(p>=0&&G.players[p].bot){act(g=>doPattern(g,p,botPattern(g.players[p])))}return}
+ const cp=curP(G);if(!G.players[cp].bot)return;botT=setTimeout(()=>{if(!G||G.over||G.phase!=="draft"||curP(G)!==cp)return;const m=botMove(G);act(g=>m?doPlace(g,cp,m.di,m.i):doPass(g,cp),m?"place":null)},window.__sgFast?5:900)}
+const ACT={
+ mode(b){S.mode=b.dataset.v;saveSet();render()},sound(){S.sound=!S.sound;saveSet();render()},
+ bot(b){const i=+b.dataset.v;S.bots[i]=!S.bots[i];saveSet();render()},addname(){S.names.push("");S.bots.push(true);saveSet();render()},delname(b){const i=+b.dataset.v;S.names.splice(i,1);S.bots.splice(i,1);saveSet();render()},
+ rules(){screen0=screen;screen="rules";render()},back(){screen=screen0||"menu";render()},
+ start(){err="";if(DUO&&S.mode!=="pass"){GNDuo.open();return}const ps=S.names.map((x,i)=>({name:x.trim()||(S.bots[i]?"Computer "+(i+1):""),bot:!!S.bots[i]}));
+  if(ps.some(p=>!p.name)){err="Type a name for every player (or make them 🤖).";render();return}if(!ps.some(p=>!p.bot)){err="At least one person has to play!";render();return}
+  if(new Set(ps.map(p=>p.name.toLowerCase())).size!==ps.length){err="Two players have the same name.";render();return}
+  G=newGame(ps);screen="game";patCover=-1;sel=-1;lastOver=false;save();render();botTick()},
+ pcv(b){patCover=+b.dataset.v;peek=false;render()},
+ pattern(b){const k=+b.dataset.v,p=ON?SEAT:G.players.findIndex(x=>!x.win);act(g=>doPattern(g,p,k))},
+ peek(){peek=!peek;render()},
+ sel(b){sel=+b.dataset.v;if(toolPick>=0)useTool(toolPick);else render()},
+ place(b){const i=+b.dataset.v,di=sel;act(g=>doPlace(g,me(),di,i),"place")},
+ pass(){act(g=>doPass(g,me()))},
+ tool(b){const ti=+b.dataset.v,k=TOOLS[G.tools[ti].k].k;if(["nudge","flip","reroll"].includes(k)&&sel<0){toolPick=ti;toast("Now pick the die to use it on");render();return}useTool(ti)},
+ nudge(b){const dir=+b.dataset.v,ti=toolPick,di=sel;toolPick=-1;act(g=>doTool(g,me(),ti,di,dir),"tool",true)},
+ toolx(){toolPick=-1;render()},
+ view(b){const i=+b.dataset.v;view=view===i?null:i;render()},
+ again(){if(ON){GNDuo.rematch();return}G=newGame(G.players.map(p=>({name:p.name,bot:p.bot})));patCover=-1;sel=-1;lastOver=false;save();render();botTick()},
+ home(){if(ON||tvMode){GNDuo.leave();return}clearTimeout(botT);G=null;screen="menu";localStorage.removeItem("sg-game");render()},
+ quit(){if(ON||tvMode){if(G&&!G.over&&!confirm("Leave this game? You can rejoin from the same link."))return;GNDuo.leave();return}if(G&&!G.over&&!confirm("End this game?"))return;clearTimeout(botT);G=null;screen="menu";localStorage.removeItem("sg-game");render()}
+};
+function useTool(ti){const k=TOOLS[G.tools[ti].k].k;if(k==="nudge"){toolPick=ti;render();return}const di=sel;toolPick=-1;act(g=>doTool(g,me(),ti,di,0),"tool",true)}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;SFX.tap();const k=b.dataset.act;if(ACT[k])ACT[k](b)});
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset.name!=null){S.names[+t.dataset.name]=t.value;saveSet()}});
+
+/* ============ EVERYONE'S PHONE / TV (website only) ============ */
+function duoApply(st,seat,first){const was=G&&G.phase==="draft"?G.round*100+G.t:-2;G=st;SEAT=seat;ON=seat>=0;tvMode=seat<0;screen="game";const now=G.phase==="draft"?G.round*100+G.t:-1;if(now!==was){sel=-1;toolPick=-1}
+ if(first){lastT=now;lastOver=!!G.over}else fx();render()}
+function duoLeft(){ON=false;tvMode=false;SEAT=-1;G=null;screen="menu";render()}
+if(window.GNDuo)DUO=GNDuo.setup({game:"sagrada",title:"Sagrada",min:2,max:4,tv:true,fresh:ps=>newGame(ps),rematch:(st,ps)=>newGame(ps),apply:duoApply,left:duoLeft});
+if(!DUO&&S.mode!=="pass")S.mode="pass";
+while(S.bots.length<S.names.length)S.bots.push(true);
+const sv=ls.get("sg-game",null);if(sv&&!sv.over&&!QS.get("g")){G=sv;screen="game"}
+window.__sg={get G(){return G},get SEAT(){return SEAT},newGame,doPattern,doPlace,doPass,doTool,botMove,botPattern,scoreOf,legal,curP};
+render();botTick();
+}
+</script>
+
+<script>/* 🎓 tips for first-timers (party games): best-move coaching doesn't fit these, so they get tips */
+(function(){var K="gn_tips_hide_sagrada",T=["Start in a corner or edge space that's hard to fill later.", "Fill numbered and colored spaces early, while you still have choices.", "Before placing, check that you're not blocking a nearby space forever.", "High numbers in your secret color are worth the most.", "Save favor for when a die fits nowhere. Leftover favor is still 1 point each."],hide=false;try{hide=localStorage.getItem(K)==="1"}catch(e){}
+var st=document.createElement("style");st.textContent="#gnTipB{position:fixed;left:0;top:46%;z-index:9998;border:0;border-radius:0 14px 14px 0;background:#ffd75a;color:#3a2a00;font:900 15px system-ui,sans-serif;padding:9px 10px 9px 8px;box-shadow:2px 3px 12px rgba(0,0,0,.35);opacity:.92;cursor:pointer}#gnTipB.min{padding:6px 3px;font-size:11px;opacity:.45}#gnTipS{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}#gnTipS>div{background:#2a2418;color:#fbf3dc;border:2px solid #ffd75a;border-radius:18px 18px 0 0;max-width:560px;width:100%;padding:18px 18px calc(18px + env(safe-area-inset-bottom));font:500 16px/1.45 system-ui,sans-serif;max-height:80vh;overflow:auto}#gnTipS h3{margin:0 0 8px;color:#ffd75a;font:900 18px system-ui,sans-serif}#gnTipS ol{margin:0 0 12px 20px;padding:0}#gnTipS li{margin:6px 0}#gnTipS .r{display:flex;gap:8px}#gnTipS button{flex:1;border:0;border-radius:12px;padding:12px;font:800 15px system-ui,sans-serif;background:#ffd75a;color:#3a2a00;cursor:pointer}#gnTipS button.s{background:rgba(255,255,255,.12);color:#fbf3dc}";document.head.appendChild(st);
+var b=document.createElement("button");b.id="gnTipB";b.setAttribute("aria-label","Tips for first-timers");
+function draw(){b.className=hide?"min":"";b.textContent=hide?"🎓":"🎓 Tips"}draw();
+b.onclick=function(){if(hide){hide=false;try{localStorage.removeItem(K)}catch(e){}draw();return}var s=document.createElement("div");s.id="gnTipS";
+ s.innerHTML='<div><h3>🎓 Tips for first-timers</h3><ol>'+T.map(function(t){return"<li>"+t.replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})+"</li>"}).join("")+'</ol><div class="r"><button class="s" data-h="1">Shrink the 🎓 button</button><button>Got it</button></div></div>';
+ s.onclick=function(e){if(e.target===s||e.target.tagName==="BUTTON"){if(e.target.dataset&&e.target.dataset.h){hide=true;try{localStorage.setItem(K,"1")}catch(x){}draw()}s.remove()}};document.body.appendChild(s)};
+function add(){if(document.body)document.body.appendChild(b);else setTimeout(add,50)}add()})();</script>
+<script>/* gn-fullscreen v1: ⤢ button in the game's top bar (or a small corner button) */(function(){if(window.__gnfs)return;window.__gnfs=1;
+var d=document,de=d.documentElement,can=!!(d.fullscreenEnabled||d.webkitFullscreenEnabled),ios=/iPhone|iPod/.test(navigator.userAgent),site=/github\.io$/.test(location.hostname);
+var standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;
+if(standalone||(!can&&!(ios&&site)))return;
+var IN='<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" style="vertical-align:-.12em"><path d="M14 3h7v7M10 21H3v-7M21 3l-7 7M3 21l7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var OUT='<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" style="vertical-align:-.12em"><path d="M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function isFs(){return !!(d.fullscreenElement||d.webkitFullscreenElement)}
+function tipIOS(){var t=d.getElementById("gnfsTip");if(t){t.remove();return}t=d.createElement("div");t.id="gnfsTip";t.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999;max-width:330px;background:#1d1d1f;color:#fff;padding:12px 14px;border-radius:14px;font:600 14px/1.35 system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.4)";
+ t.innerHTML="iPhone doesn't allow full screen in the browser. For no bars: in Safari tap <b>Share</b> → <b>Add to Home Screen</b>, then open Game Night from your home screen.<div style='text-align:right;margin-top:6px;opacity:.7'>tap to close</div>";t.onclick=function(){t.remove()};d.body.appendChild(t)}
+function toggle(){if(!can){tipIOS();return}try{if(isFs()){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{var r=(de.requestFullscreen||de.webkitRequestFullscreen).call(de);if(r&&r.catch)r.catch(function(){})}}catch(e){}}
+function paint(b){var f=isFs();b.innerHTML=f?OUT:IN;b.title=f?"Exit full screen":"Full screen";b.setAttribute("aria-label",b.title)}
+function mk(cls){var b=d.createElement("button");b.type="button";b.className=cls;b.setAttribute("data-gnfs","1");b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();toggle()});paint(b);return b}
+var fl=null;function floatBtn(){if(fl)return fl;fl=mk("gnfs-float");fl.style.cssText="position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:9998;width:40px;height:40px;border-radius:12px;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:19px;display:none;align-items:center;justify-content:center;cursor:pointer;opacity:.75;backdrop-filter:blur(4px)";d.body.appendChild(fl);return fl}
+function vis(e){if(!e||!e.getClientRects().length)return false;var r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.top<140&&r.bottom>0}
+function place(){if(!d.body)return;var c=[].slice.call(d.querySelectorAll('#tMenu,.top .ib,header .ib,.ib[data-act="menu"],.ib[data-act="snd"],.ib[data-act="sound"],.ib[data-act="rules"],.ib[data-act="rules2"],.ib')).filter(function(e){return !e.hasAttribute("data-gnfs")&&vis(e)});
+ var a=c[0],f=floatBtn();
+ if(a){var p=a.parentNode,mine=p.querySelector('[data-gnfs]');if(!mine){var menu=p.querySelector('#tMenu,[data-act="menu"]')||null;var cls=(a.className||"").replace(/\b(on|active|sel)\b/g,"").trim();mine=mk(cls);if(menu&&menu.parentNode===p)p.insertBefore(mine,menu);else p.appendChild(mine)}f.style.display="none"}
+ else f.style.display="flex"}
+function repaint(){[].forEach.call(d.querySelectorAll('[data-gnfs]'),paint)}
+d.addEventListener("fullscreenchange",repaint);d.addEventListener("webkitfullscreenchange",repaint);
+setInterval(place,700);if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",place);else place()})();</script>
+
+</body>
+</html>
