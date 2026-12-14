@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cartographers</title>
+<meta name="theme-color" content="#efe1c1">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+:root{--bg:#efe1c1;--panel:#fbf3df;--line:#cdb88c;--ink:#3b2a14;--mut:#8a7550;--ok:#3f8a3a;--red:#b8382a;--gold:#c9952b;
+ --F:#4f8a3c;--V:#c0533a;--A:#e2b93b;--W:#4a8fc7;--M:#7a3fa0;--X:#8a7a66}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{min-height:100vh;background:radial-gradient(circle at 20% 0%,#fff7e3,transparent 60%),repeating-linear-gradient(45deg,rgba(120,90,40,.04) 0 2px,transparent 2px 10px),var(--bg)}
+#app{max-width:640px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 10px 80px}
+.logo{font:italic 900 46px/1 Georgia,serif;text-align:center;margin:14px 0 2px;letter-spacing:1px}
+.tag{text-align:center;color:var(--mut);margin:4px 0 12px}
+.panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
+.panel h3{margin:0 0 8px;font-size:16px}
+.seg{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:8px}
+.opt{border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:10px 6px;font:700 15px system-ui;cursor:pointer;text-align:center}
+.opt small{display:block;font-weight:400;color:var(--mut);font-size:12px;margin-top:3px}.opt.on{border-color:var(--ink);background:#f1e4c4}
+.btn{display:block;width:100%;margin:10px 0 0;padding:14px;border:0;border-radius:14px;font:800 18px system-ui;background:var(--ink);color:#fff;cursor:pointer}
+.btn.s{background:#e9dbb8;color:var(--ink);font-weight:700;font-size:16px}.btn.ok{background:var(--ok)}.btn:disabled{opacity:.35}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+input[type=text]{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#fff;color:inherit;font:inherit}
+.small{font-size:13px;color:var(--mut)}.hint{font-size:14px;color:var(--mut);margin:8px 0 0}.err{color:var(--red);font-weight:700;margin:8px 0 0}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:6px}.top .t{flex:1;font:italic 900 22px Georgia,serif}
+.ib{border:1px solid var(--line);background:#fff;color:inherit;border-radius:12px;padding:8px 11px;font-size:17px;cursor:pointer}
+.map{display:grid;grid-template-columns:repeat(11,1fr);gap:1px;background:#bba67a;border:3px solid #6b5432;border-radius:6px;padding:1px;touch-action:manipulation}
+.c{aspect-ratio:1;background:#f8eedb;position:relative;display:flex;align-items:center;justify-content:center;font-size:min(4.2vw,20px);cursor:pointer}
+.c.F{background:var(--F)}.c.V{background:var(--V)}.c.A{background:var(--A)}.c.W{background:var(--W)}.c.M{background:var(--M)}.c.X{background:var(--X)}
+.c.ru::after{content:"";position:absolute;inset:12%;border:2px dashed rgba(90,60,20,.55);border-radius:4px}
+.c.pv{outline:3px solid #fff;outline-offset:-3px;opacity:.8}.c.bad{outline:3px solid var(--red);outline-offset:-3px}
+.c .coin{position:absolute;right:1px;top:0;font-size:9px}
+.card{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:10px;display:flex;gap:10px;align-items:center}
+.card .nm{font:900 18px Georgia,serif}.card .tm{margin-left:auto;font:800 14px system-ui;background:#f1e4c4;border-radius:999px;padding:3px 9px}
+.opts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.ch{border:2px solid var(--line);background:#fff;border-radius:10px;padding:6px 9px;font:700 14px system-ui;cursor:pointer;display:flex;align-items:center;gap:6px}.ch.on{border-color:var(--ink);background:#f1e4c4}
+.sh{display:inline-grid;gap:1px}.sh i{width:9px;height:9px;background:var(--ink);display:block;border-radius:1px}.sh i.o{background:transparent}
+.ctl{display:flex;gap:6px;margin-top:8px}.ctl button{flex:1;border:2px solid var(--line);background:#fff;border-radius:10px;padding:9px 4px;font:700 14px system-ui;cursor:pointer}
+.edicts{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.ed{border:2px solid var(--line);background:#fff;border-radius:10px;padding:6px;font-size:11.5px;line-height:1.25}.ed b{display:block;font:900 13px Georgia,serif}.ed.now{border-color:var(--gold);background:#fff6dc}
+.seasons{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;text-align:center;font-size:12px}
+.seasons div{border-radius:10px;background:#fff;border:2px solid var(--line);padding:5px}.seasons div.now{border-color:var(--ink)}
+.seasons b{display:block;font-size:16px}
+.who{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.who span{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px;font:700 13px system-ui}.who span.done{background:#d8efcf}
+.banner{border-radius:14px;padding:10px;text-align:center;font-weight:800;margin:8px 0;background:#fff;border:2px solid var(--line)}
+.banner small{display:block;font-weight:400;color:var(--mut)}
+.cover{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.cover .nm{font:italic 900 40px Georgia,serif;margin:8px 0}.cover .btn{max-width:340px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#000;color:#fff;padding:10px 16px;border-radius:12px;z-index:60;font-size:15px;max-width:90vw;text-align:center}
+.tog{display:flex;align-items:center;gap:10px;padding:8px 0}.tog span{flex:1}
+.sw{width:46px;height:28px;border-radius:999px;background:#d6c59c;position:relative;border:0;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}.sw.on{background:var(--ok)}.sw.on::after{left:21px}
+.score td{padding:4px 6px}.score{width:100%;border-collapse:collapse;font-size:14px}.score tr:nth-child(odd){background:#f6ecd2}
+.minis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.minis .map{border-width:2px}.minis .c{font-size:8px;cursor:default}
+footer{text-align:center;margin:24px 0 0}footer a{color:var(--mut)}
+#app.wide{max-width:1250px}.tvg{display:grid;grid-template-columns:1fr 1.6fr;gap:14px}.tvg .minis{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js"><\/script>')</script>
+<script>
+{
+"use strict";
+/* ============ CONTENT (our own explore cards and edicts, in the style of the real game) ============ */
+const TN={F:["Forest","🌲"],V:["Village","🏠"],A:["Farm","🌾"],W:["Water","💧"],M:["Monster","👹"],X:["Mountain","⛰️"]};
+const MOUNT=[[1,3],[2,8],[5,5],[8,2],[9,7]],RUINS=[[1,5],[2,1],[2,9],[8,1],[8,9],[9,5]];
+const EXPLORE=[
+ {id:"orchard",n:"Orchard Path",t:2,terr:["F","A"],sh:[{c:[[0,0],[1,0],[1,1],[2,1]]}]},
+ {id:"hamlet",n:"Hamlet",t:1,terr:["V"],sh:[{c:[[0,0],[1,0],[0,1]],coin:1},{c:[[0,0],[0,1],[0,2],[1,0],[1,1]]}]},
+ {id:"rift",n:"Rift Lands",t:0,terr:["F","V","A","W","M"],sh:[{c:[[0,0]]}]},
+ {id:"river",n:"Great River",t:1,terr:["W"],sh:[{c:[[0,0],[1,0],[2,0]],coin:1},{c:[[0,2],[1,1],[1,2],[2,0],[2,1]]}]},
+ {id:"fields",n:"Farmland",t:1,terr:["A"],sh:[{c:[[0,0],[1,0]],coin:1},{c:[[0,1],[1,0],[1,1],[1,2],[2,1]]}]},
+ {id:"woods",n:"Woodland",t:1,terr:["F"],sh:[{c:[[0,0],[1,1]],coin:1},{c:[[0,0],[1,0],[2,0],[1,1]]}]},
+ {id:"fishing",n:"Fishing Village",t:2,terr:["V","W"],sh:[{c:[[0,0],[0,1],[0,2],[0,3]]}]},
+ {id:"homestead",n:"Homestead",t:2,terr:["V","A"],sh:[{c:[[0,0],[1,0],[2,0],[2,1]]}]},
+ {id:"stream",n:"Hinterland Stream",t:2,terr:["A","W"],sh:[{c:[[0,0],[0,1],[0,2],[1,0],[2,0]]}]},
+ {id:"treetop",n:"Treetop Village",t:2,terr:["F","V"],sh:[{c:[[0,2],[0,3],[1,0],[1,1],[1,2]]}]},
+ {id:"marsh",n:"Marshlands",t:2,terr:["F","W"],sh:[{c:[[0,0],[1,0],[1,1],[1,2],[2,0]]}]}];
+const RUINC=[{id:"temple",n:"Temple Ruins",ruin:1},{id:"outpost",n:"Outpost Ruins",ruin:1}];
+const AMBUSH=[{id:"a1",n:"Goblin Raid",c:[[0,0],[0,1],[1,1],[1,2]]},{id:"a2",n:"Troll Bridge",c:[[0,0],[1,0],[2,0],[2,1]]},{id:"a3",n:"Kobold Camp",c:[[0,1],[1,0],[1,1],[1,2]]},{id:"a4",n:"Gnoll Scouts",c:[[0,0],[1,1],[2,2]]}];
+const SEASONS=[["Spring",8,"AB"],["Summer",8,"BC"],["Autumn",7,"CD"],["Winter",6,"DA"]];
+const nb=(r,c)=>[[r-1,c],[r+1,c],[r,c-1],[r,c+1]].filter(([a,b])=>a>=0&&b>=0&&a<11&&b<11);
+const at=(m,r,c)=>m[r*11+c];
+function clusters(m,t){const seen=new Set(),out=[];for(let i=0;i<121;i++){if(m[i]!==t||seen.has(i))continue;const st=[i],cl=[];seen.add(i);while(st.length){const x=st.pop();cl.push(x);nb(Math.floor(x/11),x%11).forEach(([a,b])=>{const j=a*11+b;if(m[j]===t&&!seen.has(j)){seen.add(j);st.push(j)}})}out.push(cl)}return out}
+const EDICTS={A:[
+  {n:"Edge Woods",d:"1★ per forest on the edge of the map.",f:m=>{let s=0;for(let r=0;r<11;r++)for(let c=0;c<11;c++)if(at(m,r,c)==="F"&&(r===0||c===0||r===10||c===10))s++;return s}},
+  {n:"Hidden Groves",d:"1★ per forest with all 4 sides filled (or map edge).",f:m=>{let s=0;for(let r=0;r<11;r++)for(let c=0;c<11;c++)if(at(m,r,c)==="F"){const ns=nb(r,c);if(ns.every(([a,b])=>at(m,a,b)))s++}return s}}],
+ B:[{n:"Irrigation",d:"1★ per water next to a farm and per farm next to water.",f:m=>{let s=0;for(let r=0;r<11;r++)for(let c=0;c<11;c++){const x=at(m,r,c);if(x==="W"&&nb(r,c).some(([a,b])=>at(m,a,b)==="A"))s++;if(x==="A"&&nb(r,c).some(([a,b])=>at(m,a,b)==="W"))s++}return s}},
+  {n:"Mountain Springs",d:"2★ per water next to a mountain, 1★ per farm next to a mountain.",f:m=>{let s=0;for(let r=0;r<11;r++)for(let c=0;c<11;c++){const x=at(m,r,c);const nx=nb(r,c).some(([a,b])=>at(m,a,b)==="X");if(nx&&x==="W")s+=2;if(nx&&x==="A")s+=1}return s}}],
+ C:[{n:"Big Settlement",d:"1★ per village in your largest village cluster.",f:m=>Math.max(0,...clusters(m,"V").map(x=>x.length))},
+  {n:"Hamlet Clusters",d:"6★ per village cluster of 5 or more.",f:m=>clusters(m,"V").filter(x=>x.length>=5).length*6}],
+ D:[{n:"Full Lines",d:"6★ per completely filled row or column.",f:m=>{let s=0;for(let r=0;r<11;r++){let f=true;for(let c=0;c<11;c++)if(!at(m,r,c))f=false;if(f)s+=6}for(let c=0;c<11;c++){let f=true;for(let r=0;r<11;r++)if(!at(m,r,c))f=false;if(f)s+=6}return s}},
+  {n:"Wells",d:"1★ per empty space with all 4 sides filled (or map edge).",f:m=>{let s=0;for(let r=0;r<11;r++)for(let c=0;c<11;c++)if(!at(m,r,c)&&nb(r,c).every(([a,b])=>at(m,a,b)))s++;return s}}]};
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+/* shape transforms: rot 0..3, flip */
+function xform(cells,rot,flip){let c=cells.map(([r,q])=>[r,flip?-q:q]);for(let i=0;i<rot;i++)c=c.map(([r,q])=>[q,-r]);const r0=Math.min(...c.map(x=>x[0])),q0=Math.min(...c.map(x=>x[1]));return c.map(([r,q])=>[r-r0,q-q0])}
+function cellsAt(cells,r,c){return cells.map(([a,b])=>[a+r,b+c])}
+const fits=(m,cs)=>cs.every(([r,c])=>r>=0&&c>=0&&r<11&&c<11&&!m[r*11+c]);
+function anyFit(m,cells,needRuin,ruins){for(let rot=0;rot<4;rot++)for(const f of[false,true]){const s=xform(cells,rot,f);for(let r=0;r<11;r++)for(let c=0;c<11;c++){const cs=cellsAt(s,r,c);if(fits(m,cs)&&(!needRuin||cs.some(([a,b])=>ruins[a*11+b])))return true}}return false}
+/* ============ GAME ============ */
+function emptyMap(){const m=Array(121).fill("");MOUNT.forEach(([r,c])=>m[r*11+c]="X");return m}
+const RU=(()=>{const a=Array(121).fill(0);RUINS.forEach(([r,c])=>a[r*11+c]=1);return a})();
+function newGame(players){const ed={};"ABCD".split("").forEach(k=>ed[k]=Math.floor(Math.random()*2));
+ const g={v:1,players:players.map(p=>({name:p.name,uid:p.uid||null})),maps:players.map(emptyMap),coins:players.map(()=>0),mtCoin:players.map(()=>[]),scores:players.map(()=>[]),ed,
+  season:0,time:0,amb:shuffle(AMBUSH.map(a=>a.id)),deck:[],card:null,needRuin:false,done:{},turn:0,t0:Date.now(),log:[],over:null,monsterNote:null};
+ startSeason(g);return g}
+function lg(g,t){g.log.push(t);if(g.log.length>40)g.log.shift()}
+function startSeason(g){g.deck=shuffle(EXPLORE.map(e=>e.id).concat(RUINC.map(r=>r.id)).concat([g.amb[g.season]]));g.time=0;g.played=[];lg(g,`🗺️ ${SEASONS[g.season][0]} begins (${SEASONS[g.season][1]} time).`);flip(g)}
+const findCard=id=>EXPLORE.find(e=>e.id===id)||RUINC.find(e=>e.id===id)||AMBUSH.find(e=>e.id===id);
+function flip(g){g.done={};g.monsterNote=null;while(true){if(!g.deck.length){g.deck=shuffle(EXPLORE.map(e=>e.id))}const id=g.deck.pop();const k=findCard(id);g.played.push(id);
+  if(k.ruin){g.needRuin=true;lg(g,`🏛️ ${k.n}: the next shape must cover a ruins space if it can.`);continue}
+  if(AMBUSH.includes(k)){g.maps.forEach((m,p)=>placeMonster(g,p,k));g.monsterNote=k.n;lg(g,`👹 Ambush! ${k.n} attacks every map.`);continue}
+  g.card=id;g.turn++;return}}
+/* the monster goes where it hurts most: next to the most empty spaces */
+function placeMonster(g,p,k){const m=g.maps[p];let best=null;for(let rot=0;rot<4;rot++)for(const f of[false,true]){const s=xform(k.c,rot,f);for(let r=0;r<11;r++)for(let c=0;c<11;c++){const cs=cellsAt(s,r,c);if(!fits(m,cs))continue;
+   const set=new Set(cs.map(([a,b])=>a*11+b));let v=0;const adj=new Set();cs.forEach(([a,b])=>nb(a,b).forEach(([x,y])=>{const j=x*11+y;if(!set.has(j)&&!m[j])adj.add(j)}));v=adj.size+Math.random()*.5;if(!best||v>best.v)best={v,cs}}}
+ if(best)best.cs.forEach(([a,b])=>m[a*11+b]="M")}
+function doPlace(g,p,terr,si,rot,flipX,r,c){if(g.over||g.done[p])return"Already placed";const k=findCard(g.card);const m=g.maps[p];
+ let cells,coin=0;
+ if(si===-1){cells=[[0,0]];if(!["F","V","A","W","M"].includes(terr))return"Pick a terrain"}else{if(!k.terr.includes(terr))return"That terrain isn't on this card";const sh=k.sh[si];if(!sh)return"Pick a shape";cells=xform(sh.c,rot,flipX);coin=sh.coin||0}
+ const cs=cellsAt(cells,r,c);if(!fits(m,cs))return"It doesn't fit there";
+ if(si===-1){/* the 1×1 fallback is only allowed when no option of the card fits */const can=k.sh.some(s=>anyFit(m,s.c,g.needRuin,RU));if(can)return"A shape from the card still fits";}
+ else if(g.needRuin&&!cs.some(([a,b])=>RU[a*11+b])){const canR=k.sh.some(s=>anyFit(m,s.c,true,RU));if(canR)return"This shape must cover a ruins space";}
+ cs.forEach(([a,b])=>m[a*11+b]=terr);g.coins[p]+=coin;
+ MOUNT.forEach(([a,b],i)=>{if(!g.mtCoin[p].includes(i)&&nb(a,b).every(([x,y])=>m[x*11+y])){g.mtCoin[p].push(i);g.coins[p]++}});
+ g.done[p]=true;g.turn++;if(g.players.every((_,i)=>g.done[i]))endCard(g);return""}
+function endCard(g){const k=findCard(g.card);g.time+=k.t;g.needRuin=false;const S=SEASONS[g.season];
+ if(g.time>=S[1]){scoreSeason(g);g.season++;if(g.season>=4){final(g);return}startSeason(g);g.turn++;return}flip(g)}
+function monsterPen(m){const adj=new Set();for(let i=0;i<121;i++)if(m[i]==="M")nb(Math.floor(i/11),i%11).forEach(([a,b])=>{if(!m[a*11+b])adj.add(a*11+b)});return adj.size}
+function scoreSeason(g){const S=SEASONS[g.season];g.maps.forEach((m,p)=>{const a=EDICTS[S[2][0]][g.ed[S[2][0]]].f(m),b=EDICTS[S[2][1]][g.ed[S[2][1]]].f(m),co=g.coins[p],mo=-monsterPen(m);g.scores[p].push({a,b,co,mo,t:a+b+co+mo})});
+ lg(g,`🏆 ${S[0]} scored: `+g.players.map((pl,p)=>pl.name+" "+g.scores[p][g.season].t).join(", "));g.lastSeason=g.season}
+function final(g){const tot=g.scores.map(s=>s.reduce((a,x)=>a+x.t,0)),best=Math.max(...tot);g.over={tot,w:g.players.map((_,i)=>i).filter(i=>tot[i]===best)};g.card=null;g.turn++;
+ const solo=g.players.length===1;lg(g,"🏁 The map is finished!");}
+
+/* ============ APP ============ */
+const QS=new URLSearchParams(location.search);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({mode:"phones",names:[""],sound:true},ls.get("carto-set",{}));const saveSet=()=>ls.set("carto-set",S);
+let G=null,screen="menu",ON=false,SEAT=-1,DUO=false,tvMode=false,err="",screen0="menu",P={terr:null,si:0,rot:0,flip:false,r:null,c:null},passP=-1,passOpen=false;
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s);
+let toastT=0;function toast(m){clearTimeout(toastT);let t=$(".toast");if(!t){t=document.createElement("div");t.className="toast";document.body.appendChild(t)}t.textContent=m;toastT=setTimeout(()=>t.remove(),2800)}
+let AC=null;function tone(f,d,ty,v,w){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const t=AC.currentTime+(w||0),o=AC.createOscillator(),g=AC.createGain();o.type=ty||"sine";o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.1,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+const SFX={tap(){tone(800,.03,"triangle",.04)},draw(){for(let i=0;i<4;i++)tone(2000+Math.random()*800,.03,"sawtooth",.012,i*.03)},flip(){tone(500,.08,"triangle",.06)},monster(){tone(120,.4,"sawtooth",.08)},season(){[523,659,784].forEach((f,i)=>tone(f,.2,"triangle",.07,i*.08))}};
+const nm=i=>esc(G.players[i].name);
+const shapeH=cells=>{const R=Math.max(...cells.map(x=>x[0]))+1,C=Math.max(...cells.map(x=>x[1]))+1;let h=`<span class="sh" style="grid-template-columns:repeat(${C},9px)">`;for(let r=0;r<R;r++)for(let c=0;c<C;c++)h+=`<i class="${cells.some(x=>x[0]===r&&x[1]===c)?"":"o"}"></i>`;return h+"</span>"};
+function preview(me){const k=findCard(G.card);if(!k||P.r==null||!P.terr)return null;const cells=P.si===-1?[[0,0]]:xform(k.sh[P.si].c,P.rot,P.flip);const cs=cellsAt(cells,P.r,P.c);return{cs,ok:fits(G.maps[me],cs)}}
+function mapH(p,o){o=o||{};const m=G.maps[p],pv=o.live?preview(p):null,pvs=new Set(pv?pv.cs.map(([a,b])=>a*11+b):[]);
+ let h=`<div class="map">`;for(let i=0;i<121;i++){const r=Math.floor(i/11),c=i%11,x=m[i];let cls=x||"",inner=x?TN[x][1]:"";
+  if(pvs.has(i)){cls=(pv.ok&&!x?P.terr:(x||""))+" "+(pv.ok?"pv":"bad");inner=pv.ok?TN[P.terr][1]:inner}
+  h+=`<div class="c ${cls} ${RU[i]&&!x?"ru":""}" ${o.live?`data-act="cell" data-v="${i}"`:""}>${o.mini?"":inner}</div>`}return h+"</div>"}
+function seasonsH(p){return`<div class="seasons">${SEASONS.map((s,i)=>{const sc=p>=0&&G.scores[p][i];return`<div class="${G.season===i&&!G.over?"now":""}">${s[0]}<span class="small"> ${s[2][0]}+${s[2][1]}</span><b>${sc?sc.t:"·"}</b>${sc?`<span class="small">${sc.a}+${sc.b}+🪙${sc.co}${sc.mo?" "+sc.mo:""}</span>`:`<span class="small">⏳ ${s[1]}</span>`}</div>`}).join("")}</div>`}
+function edictsH(){const cur=G.over?"":SEASONS[Math.min(G.season,3)][2];return`<div class="edicts">${"ABCD".split("").map(k=>{const e=EDICTS[k][G.ed[k]];return`<div class="ed ${cur.includes(k)?"now":""}"><b>${k}. ${e.n}</b>${e.d}</div>`}).join("")}</div>`}
+function cardH(me){const k=findCard(G.card);if(!k)return"";const live=me>=0&&!G.done[me];const m=G.maps[me>=0?me:0];
+ const noFit=live&&!k.sh.some(s=>anyFit(m,s.c,false,RU));
+ let h=`<div class="card"><div><div class="nm">${esc(k.n)}</div><div class="small">${k.terr.map(t=>TN[t][1]+" "+TN[t][0]).join(" or ")}${G.needRuin?" · 🏛️ must cover ruins":""}</div></div><span class="tm">⏳ ${k.t}</span></div>`;
+ if(G.monsterNote)h+=`<div class="banner">👹 Ambush: ${esc(G.monsterNote)} appeared on every map!<small>Each empty space next to a monster costs 1★ every season</small></div>`;
+ if(!live)return h;
+ if(P.terr==null&&k.terr.length===1)P.terr=k.terr[0];
+ h+=`<div class="opts">${(noFit?["F","V","A","W","M"]:k.terr).map(t=>`<button class="ch ${P.terr===t?"on":""}" data-act="terr" data-v="${t}">${TN[t][1]} ${TN[t][0]}</button>`).join("")}</div>`;
+ if(noFit){P.si=-1;h+=`<p class="small">Nothing from this card fits! Place a single square of any terrain anywhere.</p>`}
+ else h+=`<div class="opts">${k.sh.map((s,i)=>`<button class="ch ${P.si===i?"on":""}" data-act="shape" data-v="${i}">${shapeH(xform(s.c,P.si===i?P.rot:0,P.si===i&&P.flip))}${s.coin?" 🪙":""}</button>`).join("")}</div>`;
+ h+=`<div class="ctl"><button data-act="rot">🔄 Rotate</button><button data-act="flip">↔️ Flip</button><button data-act="ok" style="background:${preview(me)&&preview(me).ok?"#3f8a3a":"#fff"};color:${preview(me)&&preview(me).ok?"#fff":"inherit"}">✅ Draw it</button></div><p class="small" style="margin:6px 0 0">Tap the map to position the shape. The top-left of the shape goes where you tap.</p>`;return h}
+function whoH(){return`<div class="who">${G.players.map((p,i)=>`<span class="${G.done[i]?"done":""}">${G.done[i]?"✓ ":""}${esc(p.name)}</span>`).join("")}</div>`}
+function headH(){return`<div class="top"><button class="ib" data-act="quit">✕</button><span class="t">Cartographers</span><button class="ib" data-act="rules">📜</button><button class="ib" data-act="sound">${S.sound?"🔊":"🔇"}</button></div>`}
+function statusH(){if(G.over)return"";const s=SEASONS[G.season];return`<div class="banner">${s[0]} · ⏳ ${G.time}/${s[1]} · scoring ${s[2][0]} + ${s[2][1]}<small>🪙 coins and 👹 monsters score every season</small></div>`}
+function overH(){const o=G.over;const solo=G.players.length===1;const best=ls.get("carto-best",0);
+ if(solo&&o.tot[0]>best)ls.set("carto-best",o.tot[0]);
+ return`<div class="banner">${solo?`🗺️ Final reputation: ${o.tot[0]}★${o.tot[0]>best?" (new best!)":` · best ${best}★`}`:`🏆 ${o.w.map(nm).join(" & ")} win${o.w.length>1?"":"s"} with ${o.tot[o.w[0]]}★!`}<small>${solo?(o.tot[0]>=60?"Legendary cartographer!":o.tot[0]>=45?"Great work, the queen is pleased.":o.tot[0]>=30?"A decent map.":"Keep exploring!"):""}</small></div>
+ <div class="panel"><table class="score">${G.players.map((_,i)=>i).sort((a,b)=>o.tot[b]-o.tot[a]).map(i=>`<tr><td><b>${nm(i)}</b></td>${G.scores[i].map(s=>`<td class="small">${s.t}</td>`).join("")}<td style="text-align:right"><b>${o.tot[i]}★</b></td></tr>`).join("")}</table></div>
+ ${(ON&&SEAT!==0)||tvMode?"":`<button class="btn" data-act="again">🔁 New map</button>`}${tvMode?"":`<button class="btn s" data-act="home">🏠 Menu</button>`}`}
+function view(me){if(me<0)return headH()+(G.over?overH():statusH()+cardH(-1)+whoH())+`<div class="tvg"><div>${edictsH()}</div><div class="minis">${G.players.map((p,i)=>`<div><b>${esc(p.name)}</b> <span class="small">🪙${G.coins[i]}</span>${mapH(i,{mini:true})}</div>`).join("")}</div></div>`;
+ let h=headH();if(G.over)h+=overH();else{h+=statusH()+cardH(me);if(G.done[me])h+=`<div class="banner">✅ Drawn! Waiting for the others…${whoH()}</div>`}
+ h+=mapH(me,{live:!G.over&&!G.done[me]})+`<p class="small" style="text-align:center;margin:4px 0">🪙 ${G.coins[me]} coins · 👹 −${monsterPen(G.maps[me])} right now</p>`+seasonsH(me)+edictsH();
+ if(G.players.length>1)h+=`<div class="minis" style="margin-top:8px">${G.players.map((p,i)=>i===me?"":`<div><b class="small">${esc(p.name)}</b>${mapH(i,{mini:true})}</div>`).join("")}</div>`;return h}
+function passV(){if(G.over||G.players.length===1)return view(0);const p=G.players.findIndex((_,i)=>!G.done[i]);if(p<0)return view(0);
+ if(passP!==p||!passOpen){passP=p;passOpen=false;return`<div class="cover"><div class="small">Pass the phone to</div><div class="nm">${nm(p)}</div><button class="btn" data-act="popen">I'm ${nm(p)}</button></div>`}return view(p)}
+function gameV(){if(!G)return menuV();if(ON||tvMode)return view(ON?SEAT:-1);return passV()}
+function menuV(){return`${/github\.io$/.test(location.hostname)?`<a href="../" style="display:inline-flex;gap:6px;padding:8px 13px;border-radius:999px;background:#fff;border:2px solid var(--line);color:inherit;font:800 14px system-ui;text-decoration:none">🏠 Game Night</a>`:""}
+ <div class="logo">Cartographers</div><p class="tag">1–12 players · map the queen's new lands, one season at a time</p>
+ <div data-gnlink></div>
+ <div class="panel"><h3>How are you playing?</h3><div class="seg" style="--n:${DUO?3:2}">
+  ${DUO?`<button class="opt ${S.mode==="phones"?"on":""}" data-act="mode" data-v="phones">📱 Everyone's phone<small>Everyone draws at once</small></button>`:""}
+  <button class="opt ${S.mode==="pass"?"on":""}" data-act="mode" data-v="pass">🧭 Solo / one phone<small>Play alone, or pass</small></button>
+  ${DUO?`<button class="opt ${S.mode==="tv"?"on":""}" data-act="mode" data-v="tv">📺 TV + phones<small>Cards + maps on TV</small></button>`:""}</div>
+  <p class="hint">${S.mode==="phones"?"Everyone draws the same shape on their own map at the same time. The host creates the game; others tap Join or scan the QR.":S.mode==="tv"?"Create the game on a phone, then on the TV open Cartographers → TV + phones, type the code and tap “Use this screen as the table.”":"One name = solo game (try to beat your best). More names = pass the phone for each card."}</p></div>
+ ${S.mode==="pass"||!DUO?`<div class="panel"><h3>👥 Players (1–6 on one phone)</h3>${S.names.map((x,i)=>`<div class="row" style="margin:6px 0"><input type="text" data-name="${i}" maxlength="14" value="${esc(x)}" placeholder="Cartographer ${i+1}">${S.names.length>1?`<button class="ib" style="flex:none" data-act="delname" data-v="${i}">✕</button>`:""}</div>`).join("")}${S.names.length<6?`<button class="btn s" data-act="addname">➕ Add player</button>`:""}</div>`:""}
+ <div class="panel"><div class="tog"><span>🔊 Sound</span><button class="sw ${S.sound?"on":""}" data-act="sound"></button></div><p class="small">Solo best: ${ls.get("carto-best",0)}★</p></div>
+ ${err?`<p class="err">${esc(err)}</p>`:""}
+ <button class="btn" data-act="start">${S.mode==="pass"||!DUO?"🗺️ Start mapping":S.mode==="tv"?"📺 Open the game panel":"📱 Play on everyone's phone"}</button>
+ <button class="btn s" data-act="rules">📜 How to play</button><footer><a href="../">‹ Back to Game Night</a></footer>`}
+function rulesV(){return`<div class="top"><button class="ib" data-act="back">‹</button><span class="t">How to play</span></div><div class="panel">
+ <p><b>Each card</b> shows terrain and shape choices. Everyone draws one on their own map (rotate or flip it; it can't overlap anything).</p>
+ <p><b>🪙 Coins</b> come from the smaller coin shapes and from filling all 4 sides of a mountain ⛰️. Coins score every season.</p>
+ <p><b>Seasons.</b> Each card has a time value. When a season's time runs out, it is scored with two edicts: Spring A+B, Summer B+C, Autumn C+D, Winter D+A.</p>
+ <p><b>🏛️ Ruins cards</b> make the next shape cover a ruins space if it can. If nothing fits at all, draw a single square of any terrain.</p>
+ <p><b>👹 Ambush!</b> A monster lands on your map where it hurts most. Every empty space next to a monster costs 1★ each season. Surround them!</p>
+ <p class="small">The cards and edicts here are our own designs in the style of the real game. Solo: try to beat your best score.</p></div>`}
+function render(){const a=$("#app");a.className=tvMode&&screen==="game"?"wide":"";a.innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();if(window.GNLink)GNLink.redraw()}
+
+/* ============ ACTIONS ============ */
+function save(){if(!ON)ls.set("carto-game",G)}
+let pushT=0;function push(redo){clearTimeout(pushT);const g=G,bv=GNDuo.version;pushT=setTimeout(()=>{if(ON&&g)GNDuo.push(g,redo||null,bv)},0)}
+let lastCard="";function fx(){if(!G)return;const k=G.season+":"+G.card+":"+(G.played?G.played.length:0);if(k===lastCard)return;const prevS=lastCard.split(":")[0];lastCard=k;P={terr:null,si:0,rot:0,flip:false,r:null,c:null};
+ if(G.over||prevS!==String(G.season))SFX.season();else if(G.monsterNote)SFX.monster();else SFX.flip()}
+function act(fn){const e=fn(G);if(e){toast(e);return false}if(ON)push(st=>fn(st)?null:st);else save();SFX.draw();passOpen=false;fx();render();return true}
+const meP=()=>ON?SEAT:G.players.length===1?0:passP;
+const ACT={
+ mode(b){S.mode=b.dataset.v;saveSet();render()},sound(){S.sound=!S.sound;saveSet();render()},
+ addname(){S.names.push("");saveSet();render()},delname(b){S.names.splice(+b.dataset.v,1);saveSet();render()},
+ rules(){screen0=screen;screen="rules";render()},back(){screen=screen0||"menu";render()},
+ start(){err="";if(DUO&&S.mode!=="pass"){GNDuo.open();return}const ps=S.names.map(x=>x.trim()).filter(Boolean).map(name=>({name}));
+  if(ps.length<1){err="Type at least one name.";render();return}if(new Set(ps.map(p=>p.name.toLowerCase())).size!==ps.length){err="Two players have the same name.";render();return}
+  G=newGame(ps);lastCard="";fx();screen="game";save();render()},
+ popen(){passOpen=true;render()},
+ terr(b){P.terr=b.dataset.v;render()},shape(b){const i=+b.dataset.v;if(P.si!==i){P.si=i;P.rot=0;P.flip=false}render()},
+ rot(){P.rot=(P.rot+1)%4;render()},flip(){P.flip=!P.flip;render()},
+ cell(b){const i=+b.dataset.v;P.r=Math.floor(i/11);P.c=i%11;if(!P.terr){const k=findCard(G.card);P.terr=k.terr[0]}render()},
+ ok(){const p=meP();if(P.r==null){toast("Tap the map where the shape goes");return}if(!P.terr){toast("Pick a terrain");return}const a=[P.terr,P.si,P.rot,P.flip,P.r,P.c];act(g=>doPlace(g,p,...a))},
+ again(){if(ON){GNDuo.rematch();return}G=newGame(G.players.map(p=>({name:p.name})));lastCard="";fx();save();render()},
+ home(){if(ON||tvMode){GNDuo.leave();return}G=null;screen="menu";localStorage.removeItem("carto-game");render()},
+ quit(){if(ON||tvMode){if(G&&!G.over&&!confirm("Leave this game? You can rejoin from the same link."))return;GNDuo.leave();return}if(G&&!G.over&&!confirm("End this game?"))return;G=null;screen="menu";localStorage.removeItem("carto-game");render()}
+};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;SFX.tap();const k=b.dataset.act;if(ACT[k])ACT[k](b)});
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset.name!=null){S.names[+t.dataset.name]=t.value;saveSet()}});
+
+/* ============ EVERYONE'S PHONE / TV (website only) ============ */
+function duoApply(st,seat,first){G=st;SEAT=seat;ON=seat>=0;tvMode=seat<0;screen="game";if(first){lastCard="";}fx();render()}
+function duoLeft(){ON=false;tvMode=false;SEAT=-1;G=null;screen="menu";render()}
+if(window.GNDuo)DUO=GNDuo.setup({game:"cartographers",title:"Cartographers",min:1,max:12,tv:true,fresh:ps=>newGame(ps),rematch:(st,ps)=>newGame(ps),apply:duoApply,left:duoLeft});
+if(!DUO&&S.mode!=="pass")S.mode="pass";
+const sv=ls.get("carto-game",null);if(sv&&!sv.over&&!QS.get("g")){G=sv;screen="game";lastCard=G.season+":"+G.card+":"+G.played.length}
+window.__ca={get G(){return G},get SEAT(){return SEAT},newGame,doPlace,findCard,xform,cellsAt,fits,anyFit,RU,EDICTS,monsterPen};
+render();
+}
+</script>
+</body>
+</html>
