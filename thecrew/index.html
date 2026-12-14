@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Crew</title>
+<meta name="theme-color" content="#070b1c">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+:root{--bg:#070b1c;--panel:#111833;--line:rgba(255,255,255,.14);--ink:#eef3ff;--mut:#9aa6cc;--gold:#ffcf4d;--ok:#3fd18a;--bad:#ff6b5e;
+ --cp:#ff6fb1;--cb:#4d9bff;--cg:#3fcf7a;--cy:#ffd23f;--cr:#9aa3b8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{min-height:100vh;background:radial-gradient(1px 1px at 10% 20%,#fff9,transparent 2px),radial-gradient(1px 1px at 80% 12%,#fff8,transparent 2px),radial-gradient(1.5px 1.5px at 55% 35%,#fff6,transparent 2px),radial-gradient(1px 1px at 30% 70%,#fff6,transparent 2px),radial-gradient(circle at 85% 110%,#3a1f63,transparent 55%),radial-gradient(circle at 0% 0%,#10284f,transparent 50%),var(--bg) fixed}
+#app{max-width:640px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 12px 80px}
+.logo{font:900 44px/1 "Trebuchet MS",system-ui;letter-spacing:3px;text-align:center;margin:14px 0 2px;color:#fff;text-shadow:0 0 20px #4d9bff}
+.logo small{display:block;font:700 14px system-ui;letter-spacing:6px;color:var(--mut);margin-top:6px}
+.tag{text-align:center;color:var(--mut);margin:6px 0 12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0}
+.panel h3{margin:0 0 10px;font-size:17px}
+.seg{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:8px}
+.opt{border:2px solid var(--line);background:rgba(255,255,255,.04);color:inherit;border-radius:14px;padding:10px 6px;font:700 15px system-ui,sans-serif;cursor:pointer;text-align:center}
+.opt small{display:block;font-weight:400;color:var(--mut);font-size:12px;margin-top:3px}.opt.on{border-color:var(--gold);background:rgba(255,207,77,.12)}
+.btn{display:block;width:100%;margin:10px 0 0;padding:14px;border:0;border-radius:16px;font:800 18px system-ui,sans-serif;background:var(--gold);color:#2a1d00;cursor:pointer}
+.btn.s{background:rgba(255,255,255,.1);color:var(--ink);font-weight:700;font-size:16px}.btn:disabled{opacity:.35}.btn.ok{background:var(--ok);color:#022}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+input[type=text]{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#060a1a;color:inherit;font:inherit}
+.small{font-size:13px;color:var(--mut)}.hint{font-size:14px;color:var(--mut);margin:8px 0 0}.err{color:#ff8b80;font-weight:700;margin:8px 0 0}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:6px}.top .t{flex:1;font:900 20px "Trebuchet MS",system-ui}
+.ib{border:1px solid var(--line);background:rgba(255,255,255,.06);color:inherit;border-radius:12px;padding:8px 11px;font-size:17px;cursor:pointer}
+.mbar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:2px 0 8px}
+.mbar span{padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.08);font:700 13px system-ui}
+.mbar span.warn{background:rgba(255,107,94,.18);color:#ffb3ab}
+.c-p{--k:var(--cp)}.c-b{--k:var(--cb)}.c-g{--k:var(--cg)}.c-y{--k:var(--cy)}.c-r{--k:var(--cr)}
+.card{width:44px;height:64px;flex:none;border-radius:9px;background:#fff;color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;font:900 24px "Trebuchet MS",system-ui;position:relative;border:3px solid var(--k);box-shadow:inset 0 -14px 0 var(--k);cursor:pointer;user-select:none}
+.card i{font:700 10px system-ui;font-style:normal;position:absolute;bottom:0;color:#111}
+.card.c-r{background:#1b2140;color:#fff;box-shadow:inset 0 -14px 0 #5c6584}.card.c-r i{color:#fff;font-size:11px}.card.sm.c-r{box-shadow:inset 0 -9px 0 #5c6584}
+.card.dim{opacity:.35}.card.sel{transform:translateY(-8px);outline:3px solid var(--gold)}.card.sm{width:34px;height:48px;font-size:18px;box-shadow:inset 0 -9px 0 var(--k);border-width:2px}.card.sm i{display:none}
+.card.lg{width:64px;height:92px;font-size:34px}
+.card .tk{position:absolute;top:-8px;right:-8px;min-width:20px;height:20px;border-radius:10px;background:var(--gold);color:#222;font:900 12px system-ui;display:flex;align-items:center;justify-content:center;padding:0 4px;border:2px solid #111}
+.card.done::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,40,25,.7);color:var(--ok);font-size:28px;border-radius:6px}
+.card.failc{outline:3px solid var(--bad)}
+.hand{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:6px 0}
+.pl{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:8px;margin:6px 0}
+.pl.turn{border-color:var(--gold);background:rgba(255,207,77,.06)}
+.pl .nm{display:flex;align-items:center;gap:6px;font-weight:800;margin-bottom:4px;flex-wrap:wrap}
+.pl .nm small{font-weight:400;color:var(--mut)}
+.pl .bits{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sig{display:flex;align-items:center;gap:4px;font:700 12px system-ui;color:var(--mut)}
+.trick{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;min-height:120px;align-items:center;background:radial-gradient(circle,#1a2550,transparent 70%);border-radius:18px;padding:8px}
+.trick .slot{display:flex;flex-direction:column;align-items:center;gap:3px;font:700 12px system-ui;color:var(--mut)}
+.trick .slot.win{color:var(--gold)}
+.banner{border-radius:16px;padding:12px;text-align:center;font-weight:800;margin:8px 0;background:rgba(255,207,77,.12);border:2px solid var(--gold)}
+.banner small{display:block;font-weight:400;color:var(--mut)}.banner.bad{border-color:var(--bad);background:rgba(255,107,94,.12)}.banner.good{border-color:var(--ok);background:rgba(63,209,138,.12)}
+.cover{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.cover .who{font:900 40px "Trebuchet MS",system-ui;margin:8px 0}
+.log{max-height:150px;overflow:auto;font-size:14px}.log div{padding:3px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#000;color:#fff;padding:10px 16px;border-radius:12px;z-index:60;font-size:15px;max-width:90vw;text-align:center}
+.tog{display:flex;align-items:center;gap:10px;padding:8px 0}.tog span{flex:1}
+.sw{width:46px;height:28px;border-radius:999px;background:rgba(255,255,255,.18);position:relative;border:0;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}.sw.on{background:var(--ok)}.sw.on::after{left:21px}
+.tasks{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:6px 0}
+.mgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}.mgrid button{border:1px solid var(--line);background:rgba(255,255,255,.05);color:inherit;border-radius:8px;padding:6px 0;font:700 13px system-ui;cursor:pointer}
+.mgrid button.done{background:rgba(63,209,138,.25)}.mgrid button.on{outline:2px solid var(--gold)}
+footer{text-align:center;margin:24px 0 0}footer a{color:var(--mut)}
+.tv .card{width:60px;height:88px;font-size:32px}.tv .trick{min-height:170px}.tv .card.sm{width:44px;height:64px;font-size:24px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js"><\/script>')</script>
+<script>
+{
+"use strict";
+/* ============ RULES (The Crew: 40 colored cards 1–9 in 4 colors + rockets 1–4) ============ */
+const COLS=["p","b","g","y"],CN={p:"Pink",b:"Blue",g:"Green",y:"Yellow",r:"Rocket"},CI={p:"🌸",b:"🔵",g:"🟢",y:"🟡",r:"🚀"};
+const TOKL={"1":"1","2":"2","3":"3","4":"4","5":"5",a1:"›",a2:"››",a3:"›››",a4:"››››",o:"Ω"};
+const TOKD={"1":"first task done","2":"second task done","3":"third task done","4":"fourth task done","5":"fifth task done",a1:"before the ›› task",a2:"after ›, before ›››",a3:"after ››",a4:"after ›››",o:"the very last task"};
+/* our own 50-mission campaign (not the printed logbook): tasks and order tokens ramp up; some missions forbid or blur signals */
+function rng(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296}}
+function mission(k){const r=rng(k*7919+13);const n=Math.min(10,1+Math.floor(k/4)+(k>=3?1:0)-(k>=8?1:0));
+ const tokN=k<3?0:Math.min(n,Math.floor((k+1)/5)+(k%3===0?1:0));const toks=[];
+ if(tokN){const kind=k<10?"num":k<16?(k%2?"arrow":"num"):["num","arrow","mix"][k%3];
+  if(kind==="num")for(let i=1;i<=Math.min(tokN,5);i++)toks.push(String(i));
+  else if(kind==="arrow")for(let i=1;i<=Math.min(tokN,4);i++)toks.push("a"+i);
+  else{for(let i=1;i<=Math.min(tokN-1,3);i++)toks.push(String(i));toks.push("o")}
+  if(k>=15&&!toks.includes("o")&&toks.length<n&&k%4===1)toks.push("o")}
+ const silent=k>=7&&k%7===0,dead=!silent&&k>=11&&k%5===1,lateSig=!silent&&!dead&&k>=24&&k%6===0;
+ const titles=["Liftoff","First orbit","Training run","Comms check","Debris field","Solar wind","Radio silence","Gravity assist","Ion storm","Dark side",
+  "Asteroid belt","Signal lost","Docking","Fuel leak","Cosmic rays","Long haul","Mars flyby","Red dust","Repair crew","Static",
+  "Jupiter's pull","Moons of ice","Overload","Blackout","Ring dive","Saturn","Cold sleep","Course fix","Uranus","Deep freeze",
+  "Neptune","Wormhole?","Lost probe","Edge of light","Kuiper belt","Ghost signal","Ice giant","Rescue","Hull breach","Last fuel",
+  "Planet Nine?","Echoes","Gravity well","Dark matter","The anomaly","Silent run","Final approach","Landing","Contact","Planet Nine"];
+ return{k,n,toks,silent,dead,lateSig,title:titles[k-1]||("Mission "+k)}}
+function shuffle(a,r){r=r||Math.random;for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function deck(){const d=[];COLS.forEach(c=>{for(let n=1;n<=9;n++)d.push({c,n})});for(let n=1;n<=4;n++)d.push({c:"r",n});return d}
+const same=(a,b)=>a&&b&&a.c===b.c&&a.n===b.n;
+const sortH=h=>h.sort((a,b)=>(a.c==="r")-(b.c==="r")||(a.c<b.c?-1:a.c>b.c?1:a.n-b.n));
+function newGame(players,opt){const k=opt.mission||1,M=mission(k),np=players.length,d=shuffle(deck());
+ const g={v:1,players:players.map(p=>({name:p.name,uid:p.uid||null})),mission:k,attempt:opt.attempt||1,camp:opt.camp||{},M,hands:[],phase:"draft",tasks:[],trick:[],won:Array(np).fill(0),sig:Array(np).fill(null),sigUsed:Array(np).fill(false),done:0,result:null,log:[],turn:0,t0:Date.now(),lastTrick:null};
+ for(let i=0;i<np;i++)g.hands[i]=[];d.forEach((c,i)=>g.hands[i%np].push(c));g.hands.forEach(sortH);
+ g.cmdr=g.hands.findIndex(h=>h.some(c=>c.c==="r"&&c.n===4));
+ const td=shuffle(deck().filter(c=>c.c!=="r")).slice(0,M.n),tk=shuffle(M.toks.slice());
+ g.tasks=td.map((c,i)=>({c:c.c,n:c.n,tok:tk[i]||null,owner:-1,done:false}));
+ g.cur=g.cmdr;g.lead=g.cmdr;lg(g,`🧑‍🚀 ${g.players[g.cmdr].name} has the 🚀4 and is commander. Pick tasks, starting with the commander.`);return g}
+function lg(g,t){g.log.push(t);if(g.log.length>60)g.log.shift()}
+function legal(g,p,i){const h=g.hands[p],c=h[i];if(!c)return false;if(!g.trick.length)return true;const led=g.trick[0].card.c;return c.c===led||!h.some(x=>x.c===led)}
+function doPick(g,p,ti){if(g.phase!=="draft"||g.cur!==p)return"Not your pick";const t=g.tasks[ti];if(!t||t.owner>=0)return"Taken";t.owner=p;lg(g,`📋 ${g.players[p].name} took ${CN[t.c]} ${t.n}${t.tok?" ("+TOKL[t.tok]+")":""}.`);
+ g.turn++;if(g.tasks.every(t=>t.owner>=0)){g.phase="play";g.cur=g.lead=g.cmdr;lg(g,"🚀 All tasks assigned. Commander leads the first trick.")}else g.cur=(g.cur+1)%g.players.length;return""}
+function sigPos(h,c){if(c.c==="r")return null;const s=h.filter(x=>x.c===c.c);if(s.length===1)return"only";const mx=Math.max(...s.map(x=>x.n)),mn=Math.min(...s.map(x=>x.n));return c.n===mx?"top":c.n===mn?"bottom":null}
+const POSL={top:"my highest",bottom:"my lowest",only:"my only one"};
+function canSignal(g,p){return g.phase==="play"&&!g.result&&!g.trick.length&&!g.sigUsed[p]&&!g.M.silent&&!(g.M.lateSig&&g.won.reduce((a,b)=>a+b,0)<1)}
+function doSignal(g,p,i){if(!canSignal(g,p))return"You can't signal now";const c=g.hands[p][i];const pos=c&&sigPos(g.hands[p],c);if(!pos)return c&&c.c==="r"?"Rockets can't be signaled.":"You can only signal your highest, lowest or only card of a color.";
+ g.sig[p]={c:c.c,n:c.n,pos};g.sigUsed[p]=true;g.turn++;lg(g,`📡 ${g.players[p].name} signals ${CN[c.c]} ${c.n}${g.M.dead?"":" ("+POSL[pos]+")"}.`);return""}
+function trickWinner(t){const r=t.filter(x=>x.card.c==="r");if(r.length)return r.reduce((a,b)=>b.card.n>a.card.n?b:a).p;const led=t[0].card.c;return t.filter(x=>x.card.c===led).reduce((a,b)=>b.card.n>a.card.n?b:a).p}
+function doPlayC(g,p,i){if(g.phase!=="play"||g.result||g.cur!==p)return"Not your turn";if(!legal(g,p,i))return"You must follow the color that was led.";
+ const c=g.hands[p].splice(i,1)[0];if(g.sig[p]&&same(g.sig[p],c))g.sig[p]=null;g.trick.push({p,card:c});g.turn++;g.lastTrick=null;
+ const np=g.players.length;if(g.trick.length<np){g.cur=(p+1)%np;return""}
+ const w=trickWinner(g.trick),before=g.done,now=[],failed=[];
+ g.trick.forEach(x=>{const t=g.tasks.find(t=>!t.done&&same(t,x.card));if(t){if(t.owner===w){t.done=true;now.push(t)}else failed.push(`${CN[t.c]} ${t.n} was ${g.players[t.owner].name}'s task, but ${g.players[w].name} won it`)}});
+ const after=before+now.length;g.done=after;
+ g.tasks.forEach(t=>{if(!t.tok)return;const k=+t.tok;
+  if(t.tok.length===1&&k){if(t.done&&now.includes(t)&&!(k>before&&k<=after))failed.push(`${CN[t.c]} ${t.n} had to be task #${k}`);if(!t.done&&after>=k)failed.push(`${CN[t.c]} ${t.n} had to be task #${k}`)}
+  if(t.tok==="o"&&now.includes(t)&&after<g.tasks.length)failed.push(`${CN[t.c]} ${t.n} (Ω) had to be the last task`);
+  if(t.tok[0]==="a"&&now.includes(t)){const m=+t.tok[1];g.tasks.forEach(u=>{if(u.tok&&u.tok[0]==="a"&&+u.tok[1]<m&&!u.done)failed.push(`${CN[t.c]} ${t.n} (${TOKL[t.tok]}) came before ${CN[u.c]} ${u.n} (${TOKL[u.tok]})`)})}});
+ g.won[w]++;g.lastTrick={cards:g.trick,w};lg(g,`🏆 ${g.players[w].name} won the trick${now.length?" and completed "+now.map(t=>CN[t.c]+" "+t.n).join(", "):""}.`);g.trick=[];g.cur=g.lead=w;
+ if(failed.length){g.result={win:false,why:[...new Set(failed)]};g.phase="over";lg(g,"💥 Mission failed: "+g.result.why[0])}
+ else if(g.tasks.every(t=>t.done)){g.result={win:true};g.phase="over";g.camp[g.mission]=Math.min(g.camp[g.mission]||99,g.attempt);lg(g,"🎉 Mission complete!")}
+ else if(g.hands.every(h=>!h.length)){g.result={win:false,why:["Out of cards before every task was done"]};g.phase="over"}
+ return""}
+
+/* ============ APP ============ */
+const QS=new URLSearchParams(location.search);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({mode:"phones",names:["","",""],sound:true,mission:1},ls.get("crew-set",{}));const saveSet=()=>ls.set("crew-set",S);
+let CAMP=ls.get("crew-camp",{});
+let G=null,screen="menu",ON=false,SEAT=-1,DUO=false,tvMode=false,sel=null,sigMode=false,cover=false,coverFor=-1,err="",screen0="menu",sigPicker=false,passSig=-1;
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s);
+let toastT=0;function toast(m){clearTimeout(toastT);let t=$(".toast");if(!t){t=document.createElement("div");t.className="toast";document.body.appendChild(t)}t.textContent=m;toastT=setTimeout(()=>t.remove(),2800)}
+let AC=null;function tone(f,d,ty,v,w){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const t=AC.currentTime+(w||0),o=AC.createOscillator(),g=AC.createGain();o.type=ty||"sine";o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.1,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+const SFX={tap(){tone(700,.04,"triangle",.05)},card(){tone(420,.06,"triangle",.07)},sig(){tone(1200,.08,"sine",.07);tone(1600,.1,"sine",.06,.09)},task(){[660,880,1100].forEach((f,i)=>tone(f,.18,"triangle",.08,i*.07))},win(){[523,659,784,1046,1318].forEach((f,i)=>tone(f,.3,"triangle",.09,i*.09))},fail(){tone(160,.5,"sawtooth",.1);tone(110,.6,"sawtooth",.08,.2)},turn(){tone(880,.08,"sine",.07);tone(1320,.12,"sine",.06,.08)}};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const wonTotal=g=>g.won.reduce((a,b)=>a+b,0);
+function fix(g){if(g&&!g.wonTotal)Object.defineProperty(g,"wonTotal",{value:()=>wonTotal(g),enumerable:false,configurable:true});return g}
+
+function cardH(c,o){o=o||{};return`<div class="card c-${c.c} ${o.cls||""}" ${o.attr||""}>${c.n}<i>${c.c==="r"?"🚀":CN[c.c]}</i>${o.tok?`<span class="tk">${TOKL[o.tok]}</span>`:""}</div>`}
+function taskH(t,o){return cardH(t,Object.assign({tok:t.tok,cls:"sm "+(t.done?"done ":"")+((o&&o.cls)||"")},o&&o.attr?{attr:o.attr}:{}))}
+function mbarH(){const M=G.M;return`<div class="mbar"><span>🛰️ Mission ${M.k}: ${esc(M.title)}</span><span>Try ${G.attempt}</span><span>📋 ${G.tasks.filter(t=>t.done).length}/${G.tasks.length}</span>${M.silent?`<span class="warn">🔇 No signals</span>`:""}${M.dead?`<span class="warn">🌫️ Dead zone: signals show no position</span>`:""}${M.lateSig?`<span class="warn">⏳ Signals only after the 1st trick</span>`:""}</div>`}
+function sigH(p){const s=G.sig[p];if(!s)return G.sigUsed[p]?`<span class="sig">📡 used</span>`:(G.M.silent?"":`<span class="sig">📡 ready</span>`);return`<span class="sig">📡 ${cardH(s,{cls:"sm"})} ${G.M.dead?"?":POSL[s.pos]}</span>`}
+function plH(p,me){const ts=G.tasks.filter(t=>t.owner===p);return`<div class="pl ${G.cur===p&&!G.result?"turn":""}"><div class="nm">${G.cur===p&&!G.result?"⏳ ":""}${p===G.cmdr?"🧑‍🚀 ":""}${esc(G.players[p].name)}${p===me?" (you)":""}<small>🂠 ${G.hands[p].length} · 🏆 ${G.won[p]}</small></div>
+ <div class="bits">${ts.length?`<div class="tasks" style="justify-content:flex-start;padding:2px 0">${ts.map(t=>taskH(t)).join("")}</div>`:`<span class="small">No tasks</span>`}${sigH(p)}</div></div>`}
+function trickH(me){const t=G.trick.length?G.trick:G.lastTrick?G.lastTrick.cards:[],w=!G.trick.length&&G.lastTrick?G.lastTrick.w:-1;
+ return`<div class="trick">${t.length?t.map(x=>`<div class="slot ${x.p===w?"win":""}">${cardH(x.card,{cls:"lg"})}${esc(G.players[x.p].name)}${x.p===w?" 🏆":""}</div>`).join(""):`<span class="small">${G.phase==="draft"?"Pick your tasks first":(G.lead===me?"You lead. Play any card":"Waiting for "+esc(G.players[G.lead].name)+" to lead")}</span>`}</div>${w>=0&&!G.result?`<p class="small" style="text-align:center;margin:4px 0">Last trick · ${esc(G.players[w].name)} leads next</p>`:""}`}
+function draftH(me){const open=G.tasks.map((t,i)=>({t,i})).filter(x=>x.t.owner<0),my=me>=0&&G.cur===me;
+ return`<div class="panel"><h3>📋 Task cards: ${my?"your pick!":esc(G.players[G.cur].name)+" is picking"}</h3><p class="small" style="margin:0 0 6px">Whoever owns a task must WIN the trick containing that card. Order tokens: 1–5 = that place among all tasks, › arrows = in arrow order, Ω = last task.</p>
+ <div class="tasks">${open.map(x=>taskH(x.t,{attr:my?`data-act="pick" data-v="${x.i}"`:""})).join("")}</div></div>`}
+function handH(me){const my=G.cur===me&&G.phase==="play"&&!G.result,h=G.hands[me],cs=canSignal(fix(G),me);
+ let hint=G.phase==="draft"?"Look at your cards before picking tasks":sigMode?"Tap the card to signal (your highest, lowest or only one of a color)":my?(sel!=null?"Tap again or press Play":"Your turn: tap a card to play"):`Waiting for ${esc(G.players[G.cur].name)}…`;
+ return`<div class="pl ${my?"turn":""}"><div class="nm">🃏 Your hand<small>${hint}</small></div><div class="hand">${h.map((c,i)=>{const ok=sigMode?!!sigPos(h,c):!my||legal(G,me,i);return cardH(c,{cls:(ok?"":"dim ")+(sel===i&&!sigMode?"sel":""),attr:`data-act="hc" data-v="${i}"`})}).join("")}</div>
+ ${my&&sel!=null&&!sigMode?`<button class="btn ok" data-act="play">Play ${CN[h[sel].c]} ${h[sel].n}</button>`:""}
+ ${passSig>=0?`<button class="btn s" data-act="sigcancel">Done, back to ${esc(G.players[G.cur].name)}</button>`:""}${cs?`<button class="btn s" data-act="sigmode">${sigMode?"Cancel signal":"📡 Signal a card (once per mission)"}</button>`:""}</div>`}
+function overH(){const r=G.result;return r.win?`<div class="banner good">🎉 Mission ${G.mission} complete!<small>${G.attempt===1?"First try!":"Took "+G.attempt+" tries"}</small></div>${amHost()?`<button class="btn" data-act="next">🚀 Mission ${G.mission+1}</button><button class="btn s" data-act="retry">Replay this mission</button>`:waitHost()}`
+ :`<div class="banner bad">💥 Mission failed<small>${esc(r.why[0])}</small></div>${amHost()?`<button class="btn" data-act="retry">🔁 Try again (try ${G.attempt+1})</button>`:waitHost()}`}
+const amHost=()=>ON?SEAT===0:!tvMode;const waitHost=()=>`<p class="hint" style="text-align:center">Waiting for ${esc(G.players[0].name)} to continue…</p>`;
+function gameV(){if(!G)return menuV();const me=ON?SEAT:tvMode?-1:passSig>=0?passSig:G.cur;
+ if(!ON&&!tvMode&&cover&&!G.result)return`<div class="cover"><div class="small">${passSig>=0?"Signal: pass the phone to":"Pass the phone to"}</div><div class="who">${esc(G.players[me].name)}</div><p class="hint">Keep your cards secret. No talking about your hand!</p>${G.log.length?`<p class="small">Last: ${esc(G.log[G.log.length-1])}</p>`:""}<button class="btn" style="max-width:320px" data-act="uncover">I'm ${esc(G.players[me].name)}</button>${passSig<0&&G.phase==="play"&&!G.trick.length&&!G.M.silent&&G.players.some((p,i)=>i!==G.cur&&canSignal(fix(G),i))?`<button class="btn s" style="max-width:320px" data-act="sigwho">📡 Someone else wants to signal first</button>`:""}${passSig>=0?`<button class="btn s" style="max-width:320px" data-act="sigcancel">Never mind</button>`:""}</div>`;
+ if(sigPicker)return`<div class="cover"><div class="small">Who wants to signal?</div>${G.players.map((p,i)=>i!==G.cur&&canSignal(fix(G),i)?`<button class="btn s" style="max-width:320px" data-act="sigpick" data-v="${i}">${esc(p.name)}</button>`:"").join("")}<button class="btn s" style="max-width:320px" data-act="sigcancel">Cancel</button></div>`;
+ let h=`<div class="top"><button class="ib" data-act="quit">✕</button><span class="t">The Crew</span><button class="ib" data-act="rules">📜</button><button class="ib" data-act="sound">${S.sound?"🔊":"🔇"}</button></div>`+mbarH();
+ const tv=me<0;
+ if(G.result)h+=overH();else if(!tv&&G.cur===me&&!sigMode)h+=`<div class="banner">${G.phase==="draft"?"Your pick!":"Your turn!"}<small>${G.phase==="draft"?"Take one task card":G.trick.length?"Follow the led color if you can":"You lead this trick"}</small></div>`;
+ h+=`<div class="${tv?"tv":""}">`;
+ if(G.phase==="draft"&&!G.result)h+=draftH(me);else h+=trickH(me);
+ const n=G.players.length,order=tv?[...Array(n)].map((_,k)=>k):[...Array(n-1)].map((_,k)=>(me+1+k)%n);
+ h+=order.map(p=>plH(p,me)).join("");
+ if(!tv){h+=plH(me,me);h+=handH(me)}
+ h+=`</div>`;
+ if(G.result)h+=`<div class="panel"><h3>Everyone's leftover cards</h3>${G.players.map((p,i)=>`<div class="small" style="margin-top:6px">${esc(p.name)}</div><div class="hand" style="justify-content:flex-start">${G.hands[i].map(c=>cardH(c,{cls:"sm"})).join("")||"<span class=small>none</span>"}</div>`).join("")}</div>`;
+ h+=`<div class="panel"><h3>📜 Log</h3><div class="log">${G.log.slice(-10).reverse().map(t=>`<div>${esc(t)}</div>`).join("")}</div></div>`;return h}
+function menuV(){const done=Object.keys(CAMP).length;
+ return`${/github\.io$/.test(location.hostname)?`<a href="../" style="display:inline-flex;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.2);color:inherit;font:800 14px system-ui;text-decoration:none">🏠 Game Night</a>`:""}
+ <div class="logo">THE CREW<small>CO-OP TRICK-TAKING IN SPACE</small></div><p class="tag">3–5 players · win tricks together to finish each mission</p>
+ <div data-gnlink></div>
+ <div class="panel"><h3>How are you playing?</h3><div class="seg" style="--n:${DUO?3:2}">
+  ${DUO?`<button class="opt ${S.mode==="phones"?"on":""}" data-act="mode" data-v="phones">📱 Everyone's phone<small>Your hand stays on your phone</small></button>`:""}
+  <button class="opt ${S.mode==="pass"?"on":""}" data-act="mode" data-v="pass">🤝 One phone<small>Pass it around</small></button>
+  ${DUO?`<button class="opt ${S.mode==="tv"?"on":""}" data-act="mode" data-v="tv">📺 TV + phones<small>Trick on the TV</small></button>`:""}</div>
+  <p class="hint">${S.mode==="phones"?"The host creates the game and picks the mission; others tap Join (same Wi-Fi), scan the QR, or use the link.":S.mode==="tv"?"Create the game on a phone. On the TV open The Crew, tap TV + phones → Open, type the game code and tap “Use this screen as the table.” The TV shows the trick, tasks and signals (never hands).":"Pass the phone each turn. A cover screen hides hands between players."}</p></div>
+ ${S.mode==="pass"||!DUO?`<div class="panel"><h3>👥 Crew (3–5)</h3>${S.names.map((x,i)=>`<div class="row" style="margin:6px 0"><input type="text" data-name="${i}" maxlength="14" value="${esc(x)}" placeholder="Astronaut ${i+1}">${S.names.length>3?`<button class="ib" style="flex:none" data-act="delname" data-v="${i}">✕</button>`:""}</div>`).join("")}${S.names.length<5?`<button class="btn s" data-act="addname">➕ Add player</button>`:""}</div>`:""}
+ <div class="panel"><h3>🛰️ Campaign: mission ${S.mission} <small class="small">(${done}/50 done)</small></h3><div class="mgrid">${Array.from({length:50},(_,i)=>`<button class="${CAMP[i+1]?"done":""} ${S.mission===i+1?"on":""}" data-act="msel" data-v="${i+1}">${i+1}</button>`).join("")}</div>
+  <p class="hint">${(()=>{const M=mission(S.mission);return`“${esc(M.title)}”: ${M.n} task${M.n>1?"s":""}${M.toks.length?", order tokens "+M.toks.map(t=>TOKL[t]).join(" "):""}${M.silent?", no signals":""}${M.dead?", dead zone":""}${M.lateSig?", signals only after the first trick":""}.`})()}</p></div>
+ <div class="panel"><div class="tog"><span>🔊 Sound</span><button class="sw ${S.sound?"on":""}" data-act="sound"></button></div></div>
+ ${err?`<p class="err">${esc(err)}</p>`:""}
+ <button class="btn" data-act="start">${S.mode==="pass"||!DUO?"🚀 Launch mission "+S.mission:S.mode==="tv"?"📺 Open the game panel":"📱 Play on everyone's phone"}</button>
+ <button class="btn s" data-act="rules">📜 How to play</button><footer><a href="../">‹ Back to Game Night</a></footer>`}
+function rulesV(){return`<div class="top"><button class="ib" data-act="back">‹</button><span class="t">How to play</span></div><div class="panel">
+ <p><b>Cards.</b> Pink, blue, green and yellow 1–9, plus rockets 1–4 (trumps). All 40 are dealt. Whoever holds 🚀4 is commander.</p>
+ <p><b>Tasks.</b> Starting with the commander, take turns picking task cards until all are taken. You must <b>win the trick</b> that contains each of your task cards. If someone else wins it, the mission fails.</p>
+ <p><b>Order tokens.</b> 1–5: that task must be done 1st, 2nd… of all tasks. ›, ››, ›››: done in arrow order. Ω: the very last task.</p>
+ <p><b>Tricks.</b> The leader plays any card. Others must follow the led color if they can; if not, play anything. Highest rocket wins; otherwise the highest card of the led color. The winner leads next.</p>
+ <p><b>No talking about your cards!</b> Your only way to share info is one 📡 <b>signal</b> per mission, made before a trick starts: show one non-rocket card and say whether it's your highest, lowest or only card of that color. The app checks it for you. You still play it normally later.</p>
+ <p><b>Mission complete</b> as soon as every task is done. Failed? Try again; the campaign remembers how many tries each mission took.</p>
+ <p class="small">Missions here are our own 50-mission campaign that ramps up like the real logbook (more tasks, order tokens, no-signal and dead-zone missions).</p></div>`}
+function render(){$("#app").innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();if(window.GNLink)GNLink.redraw()}
+
+function done(){const r=G.result;if(r){if(r.win){SFX.win();CAMP[G.mission]=Math.min(CAMP[G.mission]||99,G.attempt);ls.set("crew-camp",CAMP);if(S.mission===G.mission&&G.mission<50){S.mission=G.mission+1;saveSet()}}else{SFX.fail();buzz([90,60,90])}}}
+function after(prevLog){const L=G.log[G.log.length-1]||"";if(!G.result){if(/completed/.test(L)&&G.log.length!==prevLog)SFX.task()}
+ sel=null;sigMode=false;if(G.result)done();if(ON)push();else{save();if(!G.result&&!tvMode){cover=true;passSig=-1}}render()}
+function save(){if(!ON)ls.set("crew-game",G)}
+let pushT=0;function push(redo){clearTimeout(pushT);const g=G,bv=GNDuo.version;pushT=setTimeout(()=>{if(ON&&g)GNDuo.push(g,redo||null,bv)},0)}
+function act(fn){const pl=G.log.length,e=fn(fix(G));if(e){toast(e);return false}after(pl);return true}
+const ACT={
+ mode(b){S.mode=b.dataset.v;saveSet();render()},sound(){S.sound=!S.sound;saveSet();render()},
+ addname(){S.names.push("");saveSet();render()},delname(b){S.names.splice(+b.dataset.v,1);saveSet();render()},
+ msel(b){S.mission=+b.dataset.v;saveSet();render()},
+ rules(){screen0=screen;screen="rules";render()},back(){screen=screen0||"menu";render()},
+ start(){err="";if(DUO&&S.mode!=="pass"){GNDuo.open();return}const ps=S.names.map(x=>x.trim()).filter(Boolean).map(name=>({name}));
+  if(ps.length<3){err="The Crew needs 3–5 players.";render();return}if(new Set(ps.map(p=>p.name.toLowerCase())).size!==ps.length){err="Two players have the same name.";render();return}
+  G=newGame(ps,{mission:S.mission,attempt:1});screen="game";cover=true;save();render()},
+ uncover(){cover=false;SFX.turn();render()},
+ sigwho(){sigPicker=true;render()},sigpick(b){sigPicker=false;passSig=+b.dataset.v;cover=true;render()},sigcancel(){sigPicker=false;passSig=-1;cover=true;sigMode=false;render()},
+ pick(b){const me=ON?SEAT:G.cur,ti=+b.dataset.v;if(act(g=>doPick(g,me,ti))&&ON)push(st=>doPick(fix(st),me,ti)?null:st)},
+ hc(b){const me=ON?SEAT:passSig>=0?passSig:G.cur,i=+b.dataset.v;
+  if(sigMode){const e=doSignal(fix(G),me,i);if(e){toast(e);return}SFX.sig();sigMode=false;const c=G.sig[me];
+   if(ON){push(st=>{fix(st);const j=st.hands[me].findIndex(x=>same(x,c));return j<0||doSignal(st,me,j)?null:st})}else{save();if(passSig>=0){passSig=-1;cover=true}}render();return}
+  if(G.phase!=="play"||G.cur!==me||G.result)return;if(!legal(G,me,i)){toast("You must follow the color that was led.");return}
+  if(sel===i){ACT.play();return}sel=i;SFX.tap();render()},
+ sigmode(){sigMode=!sigMode;sel=null;render()},
+ play(){if(sel==null)return;const me=ON?SEAT:G.cur,c=G.hands[me][sel];SFX.card();act(g=>doPlayC(g,me,sel))},
+ retry(){again(G.mission,G.attempt+1)},next(){again(Math.min(50,G.mission+1),1)},
+ home(){if(ON||tvMode){GNDuo.leave();return}G=null;screen="menu";localStorage.removeItem("crew-game");render()},
+ quit(){if(ON||tvMode){if(G&&!G.result&&!confirm("Leave this game? You can rejoin from the same link."))return;GNDuo.leave();return}if(G&&!G.result&&!confirm("Abort this mission?"))return;G=null;screen="menu";localStorage.removeItem("crew-game");render()}
+};
+function again(k,att){if(ON){NEXT={mission:k,attempt:att};GNDuo.rematch();return}const ps=G.players.map(p=>({name:p.name}));G=newGame(ps,{mission:k,attempt:att});S.mission=k;saveSet();cover=true;sel=null;save();render()}
+let NEXT=null;
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const k=b.dataset.act;if(k!=="hc")SFX.tap();if(ACT[k])ACT[k](b)});
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset.name!=null){S.names[+t.dataset.name]=t.value;saveSet()}});
+
+/* ============ EVERYONE'S PHONE / TV (website only) ============ */
+function duoApply(st,seat,first){const old=ON&&G?G:null;G=fix(st);SEAT=seat;ON=seat>=0;tvMode=seat<0;screen="game";cover=false;
+ if(!old||old.turn!==G.turn||old.t0!==G.t0){sel=null;sigMode=false}
+ if(old&&old.t0===G.t0&&old.turn!==G.turn){const L=G.log[G.log.length-1]||"";if(G.result&&!old.result)done();else if(/signals/.test(L)&&G.log.length!==old.log.length)SFX.sig();else if(/completed/.test(L)&&G.log.length!==old.log.length)SFX.task();else SFX.card()}
+ if(!first&&!G.result&&G.cur===SEAT&&(!old||old.cur!==SEAT||old.turn!==G.turn)){SFX.turn();buzz(70)}
+ if(G.mission&&SEAT===0){S.mission=G.mission;saveSet()}
+ render()}
+function duoLeft(){ON=false;tvMode=false;SEAT=-1;G=null;screen="menu";render()}
+if(window.GNDuo)DUO=GNDuo.setup({game:"thecrew",title:"The Crew",min:3,max:5,tv:true,
+ fresh:players=>newGame(players,{mission:S.mission,attempt:1}),
+ rematch:(st,players)=>{const n=NEXT||{mission:st.mission,attempt:st.attempt+1};NEXT=null;/* keep seat order for a campaign */return newGame(players,{mission:n.mission,attempt:n.attempt,camp:st.camp})},
+ apply:duoApply,left:duoLeft});
+if(!DUO&&S.mode!=="pass")S.mode="pass";
+const sv=ls.get("crew-game",null);if(sv&&!sv.result&&!QS.get("g")){G=fix(sv);screen="game";cover=true}
+window.__crew={get G(){return G},get SEAT(){return SEAT},newGame,doPick,doPlayC,doSignal,legal,mission,fix,render,sigPos,canSignal};
+render();
+}
+</script>
+</body>
+</html>
