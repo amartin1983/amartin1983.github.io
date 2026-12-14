@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Love Letter</title>
+<meta name="theme-color" content="#3b0f1d">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+:root{--bg:#3b0f1d;--panel:#4d1727;--line:rgba(255,220,200,.16);--ink:#fff3ea;--mut:#e0b9aa;--gold:#e8c068;--red:#d8324f;--ok:#5fc48a;--card:#f7eddc}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{min-height:100vh;background:radial-gradient(circle at 50% -10%,#8a2340,transparent 60%),radial-gradient(circle at 50% 120%,#1d0710,transparent 60%),var(--bg) fixed}
+#app{max-width:640px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 12px 80px}
+.logo{font:italic 700 54px/1 "Snell Roundhand","Brush Script MT",Georgia,serif;text-align:center;margin:16px 0 2px;color:var(--gold);text-shadow:0 2px 0 #000}
+.tag{text-align:center;color:var(--mut);margin:4px 0 12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0}
+.panel h3{margin:0 0 10px;font-size:17px}
+.seg{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:8px}
+.opt{border:2px solid var(--line);background:rgba(255,255,255,.04);color:inherit;border-radius:14px;padding:10px 6px;font:700 15px system-ui;cursor:pointer;text-align:center}
+.opt small{display:block;font-weight:400;color:var(--mut);font-size:12px;margin-top:3px}.opt.on{border-color:var(--gold);background:rgba(232,192,104,.14)}
+.btn{display:block;width:100%;margin:10px 0 0;padding:14px;border:0;border-radius:16px;font:800 18px system-ui;background:var(--gold);color:#3a2300;cursor:pointer}
+.btn.s{background:rgba(255,255,255,.1);color:var(--ink);font-weight:700;font-size:16px}.btn:disabled{opacity:.35}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+input[type=text]{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#2a0a14;color:inherit;font:inherit}
+.small{font-size:13px;color:var(--mut)}.hint{font-size:14px;color:var(--mut);margin:8px 0 0}.err{color:#ffb0b0;font-weight:700;margin:8px 0 0}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:6px}.top .t{flex:1;font:italic 700 28px Georgia,serif;color:var(--gold)}
+.ib{border:1px solid var(--line);background:rgba(255,255,255,.06);color:inherit;border-radius:12px;padding:8px 11px;font-size:17px;cursor:pointer}
+.hand{display:flex;gap:12px;justify-content:center;margin:8px 0}
+.card{width:150px;min-height:210px;border-radius:14px;background:var(--card);color:#3a1a10;padding:10px;position:relative;border:3px solid #b8925a;box-shadow:0 8px 18px rgba(0,0,0,.4);cursor:pointer;display:flex;flex-direction:column}
+.card .v{position:absolute;top:6px;left:8px;width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;font:900 20px Georgia,serif;display:flex;align-items:center;justify-content:center;border:2px solid var(--gold)}
+.card .em{font-size:52px;text-align:center;margin:18px 0 2px}
+.card .n{font:700 19px Georgia,serif;text-align:center}
+.card .tx{font-size:12px;line-height:1.3;margin-top:6px;text-align:center;color:#5b3a2a}
+.card.sel{outline:4px solid var(--gold);transform:translateY(-6px)}.card.dim{opacity:.5}
+.mini{display:inline-flex;align-items:center;gap:3px;background:var(--card);color:#3a1a10;border-radius:7px;padding:2px 6px;font:800 13px Georgia,serif;margin:2px;border:1px solid #b8925a}
+.pl{border-radius:14px;padding:9px 10px;background:rgba(0,0,0,.2);border:2px solid var(--line);margin:6px 0}
+.pl.turn{border-color:var(--gold)}.pl.out{opacity:.45}.pl.pick{cursor:pointer;border-color:var(--ok)}
+.pl .nm{display:flex;align-items:center;gap:6px;font-weight:800}.pl .nm small{font-weight:400;color:var(--mut);margin-left:auto}
+.tok{color:#ff8fa8}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.chip{border:1px solid var(--line);background:rgba(255,255,255,.08);color:inherit;border-radius:999px;padding:9px 13px;font:700 15px system-ui;cursor:pointer}.chip.on{background:var(--gold);color:#3a2300}
+.banner{border-radius:16px;padding:12px;text-align:center;font-weight:800;margin:8px 0;background:rgba(255,255,255,.07);border:2px solid var(--line)}
+.banner small{display:block;font-weight:400;color:var(--mut)}.banner.gold{border-color:var(--gold)}.banner.green{border-color:var(--ok);background:rgba(95,196,138,.14)}.banner.red{border-color:var(--red);background:rgba(216,50,79,.18)}
+.secret{background:#1d0710;border:2px dashed var(--gold);border-radius:14px;padding:10px;text-align:center;margin:8px 0}
+.cover{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.cover .nm{font:italic 700 44px Georgia,serif;margin:8px 0;color:var(--gold)}.cover .btn{max-width:340px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#000;color:#fff;padding:10px 16px;border-radius:12px;z-index:60;font-size:15px;max-width:90vw;text-align:center}
+.tog{display:flex;align-items:center;gap:10px;padding:8px 0}.tog span{flex:1}
+.sw{width:46px;height:28px;border-radius:999px;background:rgba(255,255,255,.18);position:relative;border:0;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}.sw.on{background:var(--ok)}.sw.on::after{left:21px}
+.ref td{padding:3px 6px;font-size:13px;vertical-align:top}.ref{width:100%;border-collapse:collapse}
+.log{font-size:14px;color:var(--mut)}
+footer{text-align:center;margin:24px 0 0}footer a{color:var(--mut)}
+.tv .pl{font-size:20px}.tv .mini{font-size:18px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js"><\/script>')</script>
+<script>
+{
+"use strict";
+/* ============ CARDS (Love Letter 2019 edition: 21 cards) ============ */
+const C={0:["Spy","🕶️",2,"No effect when played. At round end, if you're the only player still in who played or discarded a Spy, gain a token."],
+ 1:["Guard","💂",6,"Name a card other than Guard. If the chosen player holds it, they're out."],
+ 2:["Priest","⛪",2,"Look at another player's hand."],
+ 3:["Baron","🎩",2,"Secretly compare hands with another player. Lower card is out."],
+ 4:["Handmaid","🧹",2,"Until your next turn, other players can't choose you."],
+ 5:["Prince","🤴",2,"Choose any player (even you). They discard their hand and draw a new card."],
+ 6:["Chancellor","📜",2,"Draw 2. Keep 1 of the 3 cards, put the other 2 on the bottom of the deck."],
+ 7:["King","👑",1,"Trade hands with another player."],
+ 8:["Countess","💃",1,"Must be played if you also hold the King or a Prince."],
+ 9:["Princess","👸",1,"If you play or discard her, you're out."]};
+const GOAL={2:6,3:5,4:4,5:3,6:3};
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const nP=g=>g.players.length;
+const alive=g=>g.players.map((_,i)=>i).filter(i=>!g.out[i]);
+function lg(g,t){g.log.push(t);if(g.log.length>50)g.log.shift()}
+function newRound(g,start){const d=[];Object.keys(C).forEach(v=>{for(let i=0;i<C[v][2];i++)d.push(+v)});shuffle(d);
+ g.aside=d.pop();g.faceUp=nP(g)===2?[d.pop(),d.pop(),d.pop()]:[];g.deck=d;g.hands=g.players.map(()=>[g.deck.pop()]);g.disc=g.players.map(()=>[]);g.out=g.players.map(()=>false);g.prot=g.players.map(()=>false);
+ g.phase="turn";g.cur=start;g.peek=null;g.chan=null;g.res=null;g.round++;g.turn++;g.hands[start].push(g.deck.pop());lg(g,`💌 Round ${g.round}. ${g.players[start].name} goes first.`)}
+function newGame(players){const g={v:1,players:players.map(p=>({name:p.name,uid:p.uid||null})),tokens:players.map(()=>0),round:0,turn:0,t0:Date.now(),log:[],over:null,goal:GOAL[players.length]||3};newRound(g,Math.floor(Math.random()*players.length));return g}
+const nm0=(g,i)=>g.players[i].name;const cn=v=>C[v][0];
+const targetsFor=(g,p,v)=>alive(g).filter(i=>(v===5||i!==p)&&!(g.prot[i]&&i!==p));
+function knock(g,i,why){g.out[i]=true;g.hands[i].forEach(v=>g.disc[i].push(v));g.hands[i]=[];lg(g,`💔 ${nm0(g,i)} is out${why?" ("+why+")":""}.`)}
+function mustCountess(h){return h.includes(8)&&(h.includes(7)||h.includes(5))}
+/* play card at index i of your 2-card hand */
+function doPlay(g,p,i,t,guess){if(g.phase!=="turn"||g.cur!==p)return"Not your turn";const h=g.hands[p];const v=h[i];if(v==null)return"No card";
+ if(mustCountess(h)&&v!==8)return"You must play the Countess (you hold the King or a Prince).";
+ const tg=targetsFor(g,p,v),needT=[1,2,3,5,7].includes(v);
+ if(needT&&tg.length){if(t==null||!tg.includes(t))return"Choose a player";}
+ if(v===1&&tg.length&&(guess==null||guess===1||!C[guess]))return"Name a card (not Guard)";
+ h.splice(i,1);g.disc[p].push(v);g.turn++;g.peek=null;g.last={p,v,t};const who=nm0(g,p);
+ const noT=needT&&!tg.length;
+ if(noT)lg(g,`${C[v][1]} ${who} played ${cn(v)}, but nobody could be chosen.`);
+ else switch(v){
+  case 0:lg(g,`🕶️ ${who} played the Spy.`);break;
+  case 1:if(g.hands[t][0]===guess){lg(g,`💂 ${who} guessed ${nm0(g,t)} has a ${cn(guess)}. Correct!`);knock(g,t)}else lg(g,`💂 ${who} guessed ${nm0(g,t)} has a ${cn(guess)}. Wrong.`);break;
+  case 2:g.peek={p,t,v:g.hands[t][0]};lg(g,`⛪ ${who} looked at ${nm0(g,t)}'s hand.`);break;
+  case 3:{const a=g.hands[p][0],b=g.hands[t][0];g.peek={p,t,v:b,baron:a};if(a>b){lg(g,`🎩 ${who} compared hands with ${nm0(g,t)} and won.`);knock(g,t,"had "+cn(b))}else if(b>a){lg(g,`🎩 ${who} compared hands with ${nm0(g,t)} and lost.`);knock(g,p,"had "+cn(a))}else lg(g,`🎩 ${who} and ${nm0(g,t)} tied. Nothing happens.`);break}
+  case 4:g.prot[p]=true;lg(g,`🧹 ${who} is protected until their next turn.`);break;
+  case 5:{const x=g.hands[t].pop();g.disc[t].push(x);lg(g,`🤴 ${who} made ${t===p?"themselves":nm0(g,t)} discard a ${cn(x)}.`);if(x===9)knock(g,t,"discarded the Princess");else g.hands[t].push(g.deck.length?g.deck.pop():g.aside);break}
+  case 6:{const n=Math.min(2,g.deck.length);for(let k=0;k<n;k++)h.push(g.deck.pop());lg(g,`📜 ${who} played the Chancellor and drew ${n}.`);if(n){g.phase="chan";return""}break}
+  case 7:{const x=g.hands[t];g.hands[t]=g.hands[p];g.hands[p]=x;lg(g,`👑 ${who} traded hands with ${nm0(g,t)}.`);break}
+  case 8:lg(g,`💃 ${who} played the Countess.`);break;
+  case 9:lg(g,`👸 ${who} played the Princess!`);knock(g,p);break}
+ endTurn(g);return""}
+function doChan(g,p,keep){if(g.phase!=="chan"||g.cur!==p)return"Not now";const h=g.hands[p];if(keep<0||keep>=h.length)return"Pick a card";const k=h[keep],rest=h.filter((_,i)=>i!==keep);g.hands[p]=[k];g.deck.unshift(...rest);g.phase="turn";g.turn++;lg(g,`📜 ${nm0(g,p)} kept one and put ${rest.length} on the bottom.`);endTurn(g);return""}
+function endTurn(g){const al=alive(g);if(al.length<=1||!g.deck.length){roundEnd(g);return}
+ let q=g.cur;do{q=(q+1)%nP(g)}while(g.out[q]);g.cur=q;g.prot[q]=false;g.hands[q].push(g.deck.pop());g.turn++}
+function roundEnd(g){const al=alive(g);let win;if(al.length===1)win=al;else{const mx=Math.max(...al.map(i=>g.hands[i][0]));win=al.filter(i=>g.hands[i][0]===mx)}
+ win.forEach(i=>g.tokens[i]++);const spies=al.filter(i=>g.disc[i].includes(0));let spy=null;if(spies.length===1){spy=spies[0];g.tokens[spy]++}
+ g.res={win,spy,hands:g.hands.map(h=>h[0]??null),byLast:al.length===1};g.phase="roundEnd";g.turn++;
+ lg(g,`💌 ${win.map(i=>nm0(g,i)).join(" & ")} won the round${al.length>1?" with the highest card":" as the last one standing"}.${spy!=null?" 🕶️ "+nm0(g,spy)+" gets a Spy bonus!":""}`);
+ const champ=g.players.map((_,i)=>i).filter(i=>g.tokens[i]>=g.goal);if(champ.length){g.over={w:champ};g.phase="over"}}
+function doNext(g,p,turn){if(g.phase!=="roundEnd")return"Not now";if(turn!=null&&turn!==g.turn)return"Already moved on";const w=g.res.win;newRound(g,w[Math.floor(Math.random()*w.length)]);return""}
+
+/* ============ APP ============ */
+const QS=new URLSearchParams(location.search);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({mode:"phones",names:["",""],sound:true},ls.get("ll-set",{}));const saveSet=()=>ls.set("ll-set",S);
+let G=null,screen="menu",ON=false,SEAT=-1,DUO=false,tvMode=false,err="",screen0="menu",sel=null,tgt=null,gs=null,cover=true,coverKey="",showRef=false;
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s);
+let toastT=0;function toast(m){clearTimeout(toastT);let t=$(".toast");if(!t){t=document.createElement("div");t.className="toast";document.body.appendChild(t)}t.textContent=m;toastT=setTimeout(()=>t.remove(),2800)}
+let AC=null;function tone(f,d,ty,v,w){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const t=AC.currentTime+(w||0),o=AC.createOscillator(),g=AC.createGain();o.type=ty||"sine";o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.1,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+const SFX={tap(){tone(700,.04,"triangle",.04)},card(){tone(500,.08,"triangle",.07);tone(700,.1,"triangle",.05,.05)},out(){tone(220,.35,"sawtooth",.07);tone(150,.4,"sawtooth",.05,.15)},win(){[523,659,784,1046].forEach((f,i)=>tone(f,.25,"triangle",.08,i*.08))}};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const nm=i=>esc(G.players[i].name);
+const cardH=(v,o)=>`<div class="card ${o&&o.cls||""}" ${o&&o.attr||""}><span class="v">${v}</span><div class="em">${C[v][1]}</div><div class="n">${C[v][0]}</div><div class="tx">${C[v][3]}</div></div>`;
+const mini=v=>`<span class="mini">${v} ${C[v][1]}</span>`;
+function playersH(me,pick){return G.players.map((p,i)=>{const can=pick&&pick.includes(i);
+ return`<div class="pl ${G.cur===i&&G.phase!=="roundEnd"&&G.phase!=="over"?"turn":""} ${G.out[i]?"out":""} ${can?"pick":""}" ${can?`data-act="tgt" data-v="${i}"`:""}>
+ <div class="nm">${G.out[i]?"💔 ":G.prot[i]?"🧹 ":""}${esc(p.name)}${i===me?" (you)":""}${tgt===i&&can?" ✓":""}<small><span class="tok">${"♥".repeat(G.tokens[i])}</span> ${G.tokens[i]}/${G.goal}</small></div>
+ <div>${G.disc[i].map(mini).join("")||`<span class="small">no cards played</span>`}</div></div>`}).join("")}
+function statusH(me){if(G.phase==="over")return`<div class="banner green">💘 ${G.over.w.map(nm).join(" & ")} won the princess's heart!<small>${G.goal} tokens of affection</small></div>`;
+ if(G.phase==="roundEnd"){const r=G.res;return`<div class="banner green">💌 ${r.win.map(nm).join(" & ")} won round ${G.round}${r.spy!=null?` · 🕶️ Spy bonus: ${nm(r.spy)}`:""}<small>${r.byLast?"Last one standing":"Final hands: "+alive(G).map(i=>nm(i)+" "+cn(r.hands[i])).join(", ")}</small></div>`}
+ return`<div class="banner gold">${G.cur===me?"Your turn: play one of your two cards":nm(G.cur)+"'s turn"}<small>🂠 ${G.deck.length} in deck${G.faceUp.length?" · set aside face up: "+G.faceUp.map(v=>cn(v)).join(", "):""}</small></div>`}
+function secretH(me){const k=G.peek;if(!k||k.p!==me)return"";return k.baron!=null?`<div class="secret">🎩 You had <b>${cn(k.baron)}</b> (${k.baron}); ${nm(k.t)} had <b>${cn(k.v)}</b> (${k.v}).</div>`:`<div class="secret">⛪ ${nm(k.t)} holds <b>${cn(k.v)}</b> (${k.v}). Shh!</div>`}
+function myTurnH(me){const h=G.hands[me];if(G.phase==="chan")return`<div class="panel"><h3>📜 Keep one card (the others go to the bottom)</h3><div class="hand" style="flex-wrap:wrap">${h.map((v,i)=>cardH(v,{attr:`data-act="keep" data-v="${i}"`})).join("")}</div></div>`;
+ let x=`<div class="hand">${h.map((v,i)=>cardH(v,{cls:sel===i?"sel":"",attr:`data-act="sel" data-v="${i}"`})).join("")}</div>`;
+ if(sel!=null){const v=h[sel],tg=targetsFor(G,me,v),needT=[1,2,3,5,7].includes(v);
+  if(needT&&tg.length)x+=`<p class="hint" style="text-align:center">${v===5?"Choose any player (even you):":"Choose a player:"} tap a name below${tgt!=null?` · <b>${nm(tgt)}</b>`:""}</p>`;
+  else if(needT)x+=`<p class="hint" style="text-align:center">Everyone else is protected. It will have no effect.</p>`;
+  if(v===1&&tg.length)x+=`<div class="chips">${[0,2,3,4,5,6,7,8,9].map(k=>`<button class="chip ${gs===k?"on":""}" data-act="gs" data-v="${k}">${k} ${C[k][0]}</button>`).join("")}</div>`;
+  x+=`<button class="btn" data-act="play">${C[v][1]} Play ${C[v][0]}</button>`}
+ else x+=`<p class="hint" style="text-align:center">Tap a card to play it.${mustCountess(h)?" (You must play the Countess.)":""}</p>`;return x}
+function refH(){return`<div class="panel"><h3 data-act="ref" style="cursor:pointer">📖 Card list ${showRef?"▲":"▼"}</h3>${showRef?`<table class="ref">${Object.keys(C).map(v=>`<tr><td><b>${v}</b></td><td>${C[v][1]} ${C[v][0]} ×${C[v][2]}</td><td>${C[v][3]}</td></tr>`).join("")}</table>`:""}</div>`}
+function head(){return`<div class="top"><button class="ib" data-act="quit">✕</button><span class="t">Love Letter</span><button class="ib" data-act="rules">📜</button><button class="ib" data-act="sound">${S.sound?"🔊":"🔇"}</button></div>`}
+function endBtns(me){const host=ON?SEAT===0:!tvMode;if(G.phase==="roundEnd")return tvMode?"":`<button class="btn" data-act="next">Next round ›</button>`;
+ if(G.phase==="over")return(host?`<button class="btn" data-act="again">🔁 Play again</button>`:tvMode?"":`<p class="hint" style="text-align:center">Waiting for ${nm(0)}…</p>`)+(tvMode?"":`<button class="btn s" data-act="home">🏠 Menu</button>`);return""}
+function seatV(me){const my=me>=0&&G.cur===me&&(G.phase==="turn"||G.phase==="chan")&&!G.out[me];const v=my&&sel!=null?G.hands[me][sel]:null;
+ const pick=my&&v!=null&&[1,2,3,5,7].includes(v)?targetsFor(G,me,v):null;
+ let h=head()+`<div class="${me<0?"tv":""}">`+statusH(me)+endBtns(me);
+ if(me>=0){h+=secretH(me);if(my)h+=myTurnH(me);else if(!G.out[me]&&G.hands[me].length&&G.phase!=="roundEnd"&&G.phase!=="over")h+=`<div class="hand">${cardH(G.hands[me][0])}</div>`;else if(G.out[me]&&G.phase==="turn")h+=`<p class="hint" style="text-align:center">You're out this round.</p>`}
+ h+=playersH(me,pick)+`</div>`+refH()+`<div class="panel log">${G.log.slice(-6).reverse().map(esc).join("<br>")}</div>`;return h}
+/* one phone: cover between turns (your hand is secret) */
+function passV(){if(peekFor>=0&&G.peek&&G.peek.p===peekFor)return`<div class="cover"><div class="small">Only ${nm(peekFor)} looks</div>${secretH(peekFor)}<button class="btn" data-act="peekdone">Got it. Hide</button></div>`;if(G.phase==="roundEnd"||G.phase==="over")return seatV(-1);
+ const me=G.cur,key="t"+G.cur+"r"+G.round+"n"+G.deck.length;if(coverKey!==key){coverKey=key;cover=true;sel=null;tgt=null;gs=null}
+ if(cover)return`<div class="cover"><div class="small">Pass the phone to</div><div class="nm">${nm(me)}</div>${G.log.length?`<p class="small">Last: ${esc(G.log[G.log.length-1])}</p>`:""}<button class="btn" data-act="uncover">I'm ${nm(me)}</button></div>`;
+ if(G.peek&&G.peek.p===me&&G.peekSeen!==G.turn){G.peekSeen=G.turn}
+ return seatV(me)}
+function gameV(){if(!G)return menuV();if(ON||tvMode)return seatV(ON?SEAT:-1);return passV()}
+function menuV(){return`${/github\.io$/.test(location.hostname)?`<a href="../" style="display:inline-flex;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.2);color:inherit;font:800 14px system-ui;text-decoration:none">🏠 Game Night</a>`:""}
+ <div class="logo">Love Letter</div><p class="tag">2–6 players · 21 cards · get your letter to the princess</p>
+ <div data-gnlink></div>
+ <div class="panel"><h3>How are you playing?</h3><div class="seg" style="--n:${DUO?3:2}">
+  ${DUO?`<button class="opt ${S.mode==="phones"?"on":""}" data-act="mode" data-v="phones">📱 Everyone's phone<small>Your card stays secret</small></button>`:""}
+  <button class="opt ${S.mode==="pass"?"on":""}" data-act="mode" data-v="pass">🤝 One phone<small>Pass each turn</small></button>
+  ${DUO?`<button class="opt ${S.mode==="tv"?"on":""}" data-act="mode" data-v="tv">📺 TV + phones<small>Discards on the TV</small></button>`:""}</div>
+  <p class="hint">${S.mode==="phones"?"The host creates the game; others tap Join (same Wi-Fi), scan the QR, or use the link.":S.mode==="tv"?"Create the game on a phone, then on the TV open Love Letter → TV + phones, type the code and tap “Use this screen as the table.”":"Pass the phone each turn; a cover screen hides your card from the others."}</p></div>
+ ${S.mode==="pass"||!DUO?`<div class="panel"><h3>👥 Players (2–6)</h3>${S.names.map((x,i)=>`<div class="row" style="margin:6px 0"><input type="text" data-name="${i}" maxlength="14" value="${esc(x)}" placeholder="Player ${i+1}">${S.names.length>2?`<button class="ib" style="flex:none" data-act="delname" data-v="${i}">✕</button>`:""}</div>`).join("")}${S.names.length<6?`<button class="btn s" data-act="addname">➕ Add player</button>`:""}</div>`:""}
+ <div class="panel"><div class="tog"><span>🔊 Sound</span><button class="sw ${S.sound?"on":""}" data-act="sound"></button></div></div>
+ ${err?`<p class="err">${esc(err)}</p>`:""}
+ <button class="btn" data-act="start">${S.mode==="pass"||!DUO?"💌 Start":S.mode==="tv"?"📺 Open the game panel":"📱 Play on everyone's phone"}</button>
+ <button class="btn s" data-act="rules">📜 How to play</button><footer><a href="../">‹ Back to Game Night</a></footer>`}
+function rulesV(){return`<div class="top"><button class="ib" data-act="back">‹</button><span class="t">How to play</span></div><div class="panel">
+ <p><b>Goal.</b> Be the last player standing, or hold the highest card when the deck runs out. Each round win earns a token of affection. First to 6 (2 players), 5 (3), 4 (4) or 3 (5–6) wins.</p>
+ <p><b>Setup.</b> One card is set aside face down. With 2 players, 3 more are set aside face up. Everyone draws 1 card.</p>
+ <p><b>Your turn.</b> Draw a card, then play one of your two cards and do what it says.</p>
+ <p><b>Out.</b> If you're knocked out, your card is revealed and you sit out the rest of the round.</p>
+ <p><b>Protection.</b> The Handmaid keeps others from choosing you until your next turn. If everyone else is protected, Guard / Priest / Baron / King do nothing, and the Prince must choose you.</p>
+ <p><b>Ties</b> at the end: everyone tied wins a token.</p></div>`+(()=>{showRef=true;return refH()})()}
+function render(){$("#app").innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();if(window.GNLink)GNLink.redraw()}
+
+/* ============ ACTIONS ============ */
+function save(){if(!ON)ls.set("ll-game",G)}
+let pushT=0;function push(redo){clearTimeout(pushT);const g=G,bv=GNDuo.version;pushT=setTimeout(()=>{if(ON&&g)GNDuo.push(g,redo||null,bv)},0)}
+let lastT=-1;function fx(){if(!G||G.turn===lastT)return;lastT=G.turn;const L=G.log[G.log.length-1]||"";if(G.phase==="over"||G.phase==="roundEnd")SFX.win();else if(/is out/.test(L)){SFX.out();buzz([100,50,100])}else SFX.card()}
+let peekFor=-1;function act(fn){const pc=G.cur,e=fn(G);if(e){toast(e);return false}if(!ON&&!tvMode&&G.peek&&G.peek.p===pc)peekFor=pc;sel=null;tgt=null;gs=null;if(ON)push(st=>fn(st)?null:st);else save();fx();render();return true}
+const me=()=>ON?SEAT:G.cur;
+const ACT={
+ mode(b){S.mode=b.dataset.v;saveSet();render()},sound(){S.sound=!S.sound;saveSet();render()},
+ addname(){S.names.push("");saveSet();render()},delname(b){S.names.splice(+b.dataset.v,1);saveSet();render()},
+ rules(){screen0=screen;screen="rules";render()},back(){screen=screen0||"menu";showRef=false;render()},ref(){showRef=!showRef;render()},
+ start(){err="";if(DUO&&S.mode!=="pass"){GNDuo.open();return}const ps=S.names.map(x=>x.trim()).filter(Boolean).map(name=>({name}));
+  if(ps.length<2||ps.length>6){err="Love Letter is for 2–6 players.";render();return}if(new Set(ps.map(p=>p.name.toLowerCase())).size!==ps.length){err="Two players have the same name.";render();return}
+  G=newGame(ps);lastT=G.turn;screen="game";coverKey="";save();render()},
+ uncover(){cover=false;render()},peekdone(){peekFor=-1;render()},
+ sel(b){const i=+b.dataset.v;sel=sel===i?null:i;tgt=null;gs=null;const v=sel!=null?G.hands[me()][sel]:null;if(v!=null){const tg=targetsFor(G,me(),v);if(tg.length===1&&[1,2,3,5,7].includes(v))tgt=tg[0]}render()},
+ tgt(b){tgt=+b.dataset.v;render()},gs(b){gs=+b.dataset.v;render()},
+ play(){const p=me(),i=sel,t=tgt,g2=gs;act(g=>doPlay(g,p,i,t,g2))},
+ keep(b){const p=me(),k=+b.dataset.v;act(g=>doChan(g,p,k))},
+ next(){const p=me(),t=G.turn;act(g=>doNext(g,p,t))},
+ again(){if(ON){GNDuo.rematch();return}G=newGame(G.players.map(p=>({name:p.name})));coverKey="";save();render()},
+ home(){if(ON||tvMode){GNDuo.leave();return}G=null;screen="menu";localStorage.removeItem("ll-game");render()},
+ quit(){if(ON||tvMode){if(G&&G.phase!=="over"&&!confirm("Leave this game? You can rejoin from the same link."))return;GNDuo.leave();return}if(G&&G.phase!=="over"&&!confirm("End this game?"))return;G=null;screen="menu";localStorage.removeItem("ll-game");render()}
+};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;SFX.tap();const k=b.dataset.act;if(ACT[k])ACT[k](b)});
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset.name!=null){S.names[+t.dataset.name]=t.value;saveSet()}});
+
+/* ============ EVERYONE'S PHONE / TV (website only) ============ */
+function duoApply(st,seat,first){const old=G;G=st;SEAT=seat;ON=seat>=0;tvMode=seat<0;screen="game";if(!old||old.turn!==G.turn){sel=null;tgt=null;gs=null}
+ if(first)lastT=G.turn;else{fx();if(ON&&G.cur===SEAT&&G.phase==="turn"&&(!old||old.cur!==SEAT))buzz(70)}render()}
+function duoLeft(){ON=false;tvMode=false;SEAT=-1;G=null;screen="menu";render()}
+if(window.GNDuo)DUO=GNDuo.setup({game:"loveletter",title:"Love Letter",min:2,max:6,tv:true,fresh:ps=>newGame(ps),rematch:(st,ps)=>newGame(ps),apply:duoApply,left:duoLeft});
+if(!DUO&&S.mode!=="pass")S.mode="pass";
+const sv=ls.get("ll-game",null);if(sv&&sv.phase!=="over"&&!QS.get("g")){G=sv;lastT=G.turn;screen="game"}
+window.__ll={get G(){return G},get SEAT(){return SEAT},newGame,doPlay,doChan,doNext,targetsFor,mustCountess,alive,C};
+render();
+}
+</script>
+</body>
+</html>
