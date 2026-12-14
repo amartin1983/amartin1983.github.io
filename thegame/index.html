@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Game</title>
+<meta name="theme-color" content="#14141c">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+:root{--bg:#14141c;--panel:#1f1f2b;--line:rgba(255,255,255,.12);--ink:#f3f1ff;--mut:#a3a0c0;--up:#ff7a3d;--dn:#3da8ff;--ok:#36d399;--bad:#ff5d6c;--gold:#ffd166}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{min-height:100vh;background:radial-gradient(circle at 20% 0%,#5a1f1f55,transparent 50%),radial-gradient(circle at 80% 100%,#1f3a5a66,transparent 50%),var(--bg) fixed}
+#app{max-width:620px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 12px 80px}
+.logo{font:900 56px/1 Impact,"Arial Black",system-ui;text-align:center;margin:16px 0 2px;letter-spacing:2px}
+.logo b{color:var(--up)}.logo i{color:var(--dn);font-style:normal}
+.tag{text-align:center;color:var(--mut);margin:4px 0 12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.panel h3{margin:0 0 10px;font-size:17px}
+.seg{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:8px}
+.opt{border:2px solid var(--line);background:rgba(255,255,255,.04);color:inherit;border-radius:14px;padding:10px 6px;font:700 15px system-ui;cursor:pointer;text-align:center}
+.opt small{display:block;font-weight:400;color:var(--mut);font-size:12px;margin-top:3px}.opt.on{border-color:var(--gold);background:rgba(255,209,102,.12)}
+.btn{display:block;width:100%;margin:10px 0 0;padding:14px;border:0;border-radius:14px;font:800 18px system-ui;background:var(--gold);color:#2a1d00;cursor:pointer}
+.btn.s{background:rgba(255,255,255,.1);color:var(--ink);font-weight:700;font-size:16px}.btn:disabled{opacity:.35}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+input[type=text]{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0d0d14;color:inherit;font:inherit}
+.small{font-size:13px;color:var(--mut)}.hint{font-size:14px;color:var(--mut);margin:8px 0 0}.err{color:#ff9aa4;font-weight:700;margin:8px 0 0}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:6px}.top .t{flex:1;font:900 26px Impact,system-ui;letter-spacing:1px}
+.ib{border:1px solid var(--line);background:rgba(255,255,255,.06);color:inherit;border-radius:12px;padding:8px 11px;font-size:17px;cursor:pointer}
+.piles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
+.pile{border-radius:14px;aspect-ratio:.68;display:flex;flex-direction:column;align-items:center;justify-content:center;font:900 34px Impact,system-ui;position:relative;border:3px solid transparent}
+.pile.up{background:linear-gradient(160deg,#ff9a5d,#c94e17)}.pile.dn{background:linear-gradient(160deg,#5dbaff,#1764c9)}
+.pile small{font:800 11px system-ui;opacity:.9;margin-top:4px}.pile .ar{position:absolute;top:6px;font-size:16px}
+.pile.can{border-color:#fff;cursor:pointer;box-shadow:0 0 18px rgba(255,255,255,.5)}.pile.back{border-color:var(--ok);box-shadow:0 0 18px var(--ok)}
+.pile .hold{position:absolute;bottom:4px;font:800 10px system-ui;background:#000a;border-radius:6px;padding:1px 4px}
+.hand{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+.card{width:52px;height:74px;border-radius:9px;background:linear-gradient(160deg,#fff,#dcd8f0);color:#1b1b28;display:flex;align-items:center;justify-content:center;font:900 26px Impact,system-ui;cursor:pointer;border:3px solid transparent;box-shadow:0 3px 0 #0006}
+.card.sel{border-color:var(--gold);transform:translateY(-8px)}
+.stats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.stats span{background:rgba(255,255,255,.07);border-radius:999px;padding:5px 12px;font-weight:800;font-size:14px}
+.pl{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:12px;background:rgba(255,255,255,.04);margin:5px 0;border:2px solid transparent}
+.pl.turn{border-color:var(--gold)}.pl b{flex:1}.pl small{color:var(--mut)}
+.banner{border-radius:14px;padding:12px;text-align:center;font-weight:800;margin:8px 0;background:rgba(255,255,255,.06);border:2px solid var(--line)}
+.banner small{display:block;font-weight:400;color:var(--mut)}.banner.good{border-color:var(--ok)}.banner.bad{border-color:var(--bad)}.banner.gold{border-color:var(--gold)}
+.cover{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.cover .nm{font:900 44px Impact,system-ui;margin:8px 0}.cover .btn{max-width:340px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#000;color:#fff;padding:10px 16px;border-radius:12px;z-index:60;font-size:15px;max-width:90vw;text-align:center}
+.tog{display:flex;align-items:center;gap:10px;padding:8px 0}.tog span{flex:1}
+.sw{width:46px;height:28px;border-radius:999px;background:rgba(255,255,255,.18);position:relative;border:0;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}.sw.on{background:var(--ok)}.sw.on::after{left:21px}
+.log{font-size:13px;color:var(--mut)}
+footer{text-align:center;margin:24px 0 0}footer a{color:var(--mut)}
+.tv .pile{font-size:70px}.tv .piles{max-width:900px;margin:0 auto}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js"><\/script>')</script>
+<script>
+{
+"use strict";
+/* ============ RULES (The Game: 98 cards 2–99, two piles up from 1, two down from 100) ============ */
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const HS=n=>n===1?8:n===2?7:6;
+function newGame(players){const d=shuffle(Array.from({length:98},(_,i)=>i+2)),n=players.length,hs=HS(n);
+ const g={v:1,players:players.map(p=>({name:p.name,uid:p.uid||null})),deck:d,hands:players.map(()=>d.splice(0,hs).sort((a,b)=>a-b)),piles:[1,1,100,100],hold:{},cur:0,played:0,turn:0,t0:Date.now(),log:[],over:null,last:null};
+ lg(g,`🃏 Good luck! Play the cards together. ${g.players[0].name} starts.`);return g}
+function lg(g,t){g.log.push(t);if(g.log.length>40)g.log.shift()}
+const UP=i=>i<2;
+function legal(g,card,i){const t=g.piles[i];return UP(i)?(card>t||card===t-10):(card<t||card===t+10)}
+const need=g=>g.deck.length?2:1;
+function anyMove(g,p){return g.hands[p].some(c=>[0,1,2,3].some(i=>legal(g,c,i)))}
+function doPlay(g,p,card,i){if(g.over||g.cur!==p)return"Not your turn";const h=g.hands[p],k=h.indexOf(card);if(k<0)return"Not in your hand";if(!legal(g,card,i))return UP(i)?"This pile goes UP (or exactly 10 lower)":"This pile goes DOWN (or exactly 10 higher)";
+ const back=UP(i)?card===g.piles[i]-10:card===g.piles[i]+10;h.splice(k,1);g.piles[i]=card;g.played++;g.last={i,card,back};g.turn++;lg(g,`${g.players[p].name} played ${card} on ${UP(i)?"⬆":"⬇"} pile ${i+1}${back?" (backwards trick! ✨)":""}.`);
+ if(!g.deck.length&&g.hands.every(x=>!x.length)){end(g);return""}
+ if(!h.length&&g.played>=need(g)){doDone(g,p);return""}
+ if(g.played<need(g)&&!anyMove(g,p)){end(g);return""}return""}
+function doDone(g,p){if(g.over||g.cur!==p)return"Not your turn";if(g.played<need(g)&&g.hands[p].length)return`Play at least ${need(g)} card${need(g)>1?"s":""} first`;
+ const hs=HS(g.players.length);while(g.hands[p].length<hs&&g.deck.length)g.hands[p].push(g.deck.pop());g.hands[p].sort((a,b)=>a-b);
+ g.played=0;g.last=null;g.turn++;let q=p;for(let k=0;k<g.players.length;k++){q=(q+1)%g.players.length;if(g.hands[q].length)break}g.cur=q;delete g.hold[q];
+ if(!g.hands[q].length){end(g);return""}if(!anyMove(g,q)){end(g);return""}return""}
+function doHold(g,p,i){if(g.over)return"Game over";if(g.hold[p]===i)delete g.hold[p];else g.hold[p]=i;g.turn++;return""}
+function end(g){const left=g.deck.length+g.hands.reduce((a,h)=>a+h.length,0);g.over={left};g.turn++;lg(g,left?`💥 Stuck! ${left} cards left.`:"🎉 You beat The Game!")}
+function rating(n){return n===0?"🏆 You beat The Game! Perfect!":n<10?"Excellent! Fewer than 10 left.":n<20?"Very good.":n<30?"Not bad.":"The Game won this time. Try again!"}
+
+/* ============ APP ============ */
+const QS=new URLSearchParams(location.search);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({mode:"phones",names:[""],sound:true},ls.get("tg-set",{}));const saveSet=()=>ls.set("tg-set",S);
+let G=null,screen="menu",ON=false,SEAT=-1,DUO=false,tvMode=false,err="",screen0="menu",sel=null,cover=false,coverKey="";
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s);
+let toastT=0;function toast(m){clearTimeout(toastT);let t=$(".toast");if(!t){t=document.createElement("div");t.className="toast";document.body.appendChild(t)}t.textContent=m;toastT=setTimeout(()=>t.remove(),2600)}
+let AC=null;function tone(f,d,ty,v,w){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const t=AC.currentTime+(w||0),o=AC.createOscillator(),g=AC.createGain();o.type=ty||"sine";o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.1,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+const SFX={tap(){tone(800,.03,"triangle",.04)},card(){tone(500,.07,"triangle",.07)},back(){[900,1200,1500].forEach((f,i)=>tone(f,.12,"sine",.06,i*.05))},win(){[523,659,784,1046,1318].forEach((f,i)=>tone(f,.25,"triangle",.08,i*.09))},lose(){tone(200,.4,"sawtooth",.07);tone(140,.5,"sawtooth",.05,.2)}};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const nm=i=>esc(G.players[i].name);
+const myTurn=me=>me>=0&&!G.over&&G.cur===me;
+function pilesH(me){const holds={};Object.entries(G.hold).forEach(([p,i])=>(holds[i]=holds[i]||[]).push(G.players[p].name));
+ return`<div class="piles">${G.piles.map((t,i)=>{const can=myTurn(me)&&sel!=null&&legal(G,sel,i);const back=can&&(UP(i)?sel===t-10:sel===t+10);
+  return`<div class="pile ${UP(i)?"up":"dn"} ${can?"can":""} ${back?"back":""}" ${can?`data-act="pile" data-v="${i}"`:me>=0&&!G.over?`data-act="hold" data-v="${i}"`:""}><span class="ar">${UP(i)?"⬆ 1→99":"⬇ 100→2"}</span>${t}<small>${back?"✨ back 10!":""}</small>${holds[i]?`<span class="hold">✋ ${esc(holds[i].join(", "))}</span>`:""}</div>`}).join("")}</div>`}
+function statsH(){return`<div class="stats"><span>🂠 ${G.deck.length} in deck</span><span>✋ ${G.hands.reduce((a,h)=>a+h.length,0)} in hands</span></div>`}
+function playersH(me){return G.players.map((p,i)=>`<div class="pl ${G.cur===i&&!G.over?"turn":""}"><b>${G.cur===i&&!G.over?"⏳ ":""}${nm(i)}${i===me?" (you)":""}</b><small>${G.hands[i].length} cards${G.hold[i]!=null?" · ✋ hold pile "+(G.hold[i]+1):""}</small></div>`).join("")}
+function head(){return`<div class="top"><button class="ib" data-act="quit">✕</button><span class="t">THE GAME</span><button class="ib" data-act="rules">📜</button><button class="ib" data-act="sound">${S.sound?"🔊":"🔇"}</button></div>`}
+function overH(){const n=G.over.left;return`<div class="banner ${n?"bad":"good"}">${esc(rating(n))}<small>${n} card${n===1?"":"s"} left</small></div>${(ON&&SEAT!==0)||tvMode?"":`<button class="btn" data-act="again">🔁 Play again</button>`}${tvMode?"":`<button class="btn s" data-act="home">🏠 Menu</button>`}`}
+function view(me){let h=head();if(G.over)h+=overH();
+ else h+=`<div class="banner ${myTurn(me)?"gold":""}">${myTurn(me)?`Your turn: play at least ${need(G)} (played ${G.played})`:nm(G.cur)+" is playing…"}<small>${me>=0?"Tap a pile to say ✋ “please don't play here” (no numbers!)":""}</small></div>`;
+ h+=`<div class="${me<0?"tv":""}">`+pilesH(me)+statsH()+`</div>`;
+ if(me>=0){h+=`<div class="hand">${G.hands[me].map(c=>`<div class="card ${sel===c?"sel":""}" ${myTurn(me)?`data-act="sel" data-v="${c}"`:""}>${c}</div>`).join("")||`<span class="small">No cards left</span>`}</div>`;
+  if(myTurn(me))h+=`<button class="btn" data-act="done" ${G.played<need(G)&&G.hands[me].length?"disabled":""}>✅ Done, draw back up</button>`}
+ h+=playersH(me)+`<div class="panel log">${G.log.slice(-5).reverse().map(esc).join("<br>")}</div>`;return h}
+function gameV(){if(!G)return menuV();if(ON||tvMode)return view(ON?SEAT:-1);if(G.over||G.players.length===1)return view(G.players.length===1?0:G.cur);
+ const key=G.cur+":"+G.deck.length;if(coverKey!==key&&G.played===0){coverKey=key;cover=true}if(cover)return`<div class="cover"><div class="small">Pass the phone to</div><div class="nm">${nm(G.cur)}</div><button class="btn" data-act="uncover">I'm ${nm(G.cur)}</button></div>`;return view(G.cur)}
+function menuV(){return`${/github\.io$/.test(location.hostname)?`<a href="../" style="display:inline-flex;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.2);color:#fff;font:800 14px system-ui;text-decoration:none">🏠 Game Night</a>`:""}
+ <div class="logo"><b>THE</b> <i>GAME</i></div><p class="tag">Co-op · 1–5 players · can you play all 98 cards?</p>
+ <div data-gnlink></div>
+ <div class="panel"><h3>How are you playing?</h3><div class="seg" style="--n:${DUO?3:2}">
+  ${DUO?`<button class="opt ${S.mode==="phones"?"on":""}" data-act="mode" data-v="phones">📱 Everyone's phone<small>Your hand stays secret</small></button>`:""}
+  <button class="opt ${S.mode==="pass"?"on":""}" data-act="mode" data-v="pass">🧍 Solo / one phone<small>Play alone, or pass</small></button>
+  ${DUO?`<button class="opt ${S.mode==="tv"?"on":""}" data-act="mode" data-v="tv">📺 TV + phones<small>Piles on the TV</small></button>`:""}</div>
+  <p class="hint">${S.mode==="phones"?"The host creates the game; others tap Join (same Wi-Fi), scan the QR, or use the link.":S.mode==="tv"?"Create the game on a phone, then on the TV open The Game → TV + phones, type the code and tap “Use this screen as the table.”":"One name = solo (8-card hand). More names = pass the phone."}</p></div>
+ ${S.mode==="pass"||!DUO?`<div class="panel"><h3>👥 Players (1–5)</h3>${S.names.map((x,i)=>`<div class="row" style="margin:6px 0"><input type="text" data-name="${i}" maxlength="14" value="${esc(x)}" placeholder="Player ${i+1}">${S.names.length>1?`<button class="ib" style="flex:none" data-act="delname" data-v="${i}">✕</button>`:""}</div>`).join("")}${S.names.length<5?`<button class="btn s" data-act="addname">➕ Add player</button>`:""}</div>`:""}
+ <div class="panel"><div class="tog"><span>🔊 Sound</span><button class="sw ${S.sound?"on":""}" data-act="sound"></button></div><p class="small">Best: ${ls.get("tg-best",null)==null?"no games yet":ls.get("tg-best")+" cards left"}</p></div>
+ ${err?`<p class="err">${esc(err)}</p>`:""}
+ <button class="btn" data-act="start">${S.mode==="pass"||!DUO?"🃏 Start":S.mode==="tv"?"📺 Open the game panel":"📱 Play on everyone's phone"}</button>
+ <button class="btn s" data-act="rules">📜 How to play</button><footer><a href="../">‹ Back to Game Night</a></footer>`}
+function rulesV(){return`<div class="top"><button class="ib" data-act="back">‹</button><span class="t">HOW TO PLAY</span></div><div class="panel">
+ <p><b>Goal.</b> Together, play all 98 cards (2–99) onto four piles.</p>
+ <p><b>Piles.</b> Two piles go UP from 1, two go DOWN from 100. Every card must be higher (⬆) or lower (⬇) than the top card.</p>
+ <p><b>✨ Backwards trick.</b> You may play a card exactly 10 lower on an ⬆ pile (or exactly 10 higher on a ⬇ pile) to reset it!</p>
+ <p><b>Your turn:</b> play at least 2 cards (just 1 once the deck is empty), as many as you like, then draw back up. Hand size: 8 solo, 7 with 2, 6 with 3–5.</p>
+ <p><b>No numbers!</b> You may not say what's in your hand. You can say “don't play on this pile” or “I can really help here”. Use the ✋ marker.</p>
+ <p><b>The end.</b> If someone can't play the cards they must, the game ends. Fewer than 10 left is excellent; 0 means you beat The Game.</p></div>`}
+function render(){$("#app").innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();if(window.GNLink)GNLink.redraw()}
+
+/* ============ ACTIONS ============ */
+function save(){if(!ON)ls.set("tg-game",G)}
+let pushT=0;function push(redo){clearTimeout(pushT);const g=G,bv=GNDuo.version;pushT=setTimeout(()=>{if(ON&&g)GNDuo.push(g,redo||null,bv)},0)}
+let lastT=-1;function fx(){if(!G||G.turn===lastT)return;lastT=G.turn;if(G.over){if(G.over.left)SFX.lose();else SFX.win();const b=ls.get("tg-best",null);if(b==null||G.over.left<b)ls.set("tg-best",G.over.left)}else if(G.last&&G.last.back)SFX.back();else SFX.card()}
+function act(fn){const e=fn(G);if(e){toast(e);return false}sel=null;if(ON)push(st=>fn(st)?null:st);else save();fx();render();return true}
+const me=()=>ON?SEAT:G.players.length===1?0:G.cur;
+const ACT={
+ mode(b){S.mode=b.dataset.v;saveSet();render()},sound(){S.sound=!S.sound;saveSet();render()},
+ addname(){S.names.push("");saveSet();render()},delname(b){S.names.splice(+b.dataset.v,1);saveSet();render()},
+ rules(){screen0=screen;screen="rules";render()},back(){screen=screen0||"menu";render()},
+ start(){err="";if(DUO&&S.mode!=="pass"){GNDuo.open();return}const ps=S.names.map(x=>x.trim()).filter(Boolean).map(name=>({name}));
+  if(ps.length<1||ps.length>5){err="The Game is for 1–5 players.";render();return}if(new Set(ps.map(p=>p.name.toLowerCase())).size!==ps.length){err="Two players have the same name.";render();return}
+  G=newGame(ps);lastT=G.turn;coverKey="";screen="game";save();render()},
+ uncover(){cover=false;render()},
+ sel(b){const c=+b.dataset.v;sel=sel===c?null:c;render()},
+ pile(b){const p=me(),c=sel,i=+b.dataset.v;act(g=>doPlay(g,p,c,i))},
+ hold(b){const p=me(),i=+b.dataset.v;act(g=>doHold(g,p,i))},
+ done(){const p=me();act(g=>doDone(g,p))},
+ again(){if(ON){GNDuo.rematch();return}G=newGame(G.players.map(p=>({name:p.name})));lastT=G.turn;coverKey="";save();render()},
+ home(){if(ON||tvMode){GNDuo.leave();return}G=null;screen="menu";localStorage.removeItem("tg-game");render()},
+ quit(){if(ON||tvMode){if(G&&!G.over&&!confirm("Leave this game? You can rejoin from the same link."))return;GNDuo.leave();return}if(G&&!G.over&&!confirm("End this game?"))return;G=null;screen="menu";localStorage.removeItem("tg-game");render()}
+};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;SFX.tap();const k=b.dataset.act;if(ACT[k])ACT[k](b)});
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset.name!=null){S.names[+t.dataset.name]=t.value;saveSet()}});
+
+/* ============ EVERYONE'S PHONE / TV (website only) ============ */
+function duoApply(st,seat,first){const old=G;G=st;SEAT=seat;ON=seat>=0;tvMode=seat<0;screen="game";if(!old||old.turn!==G.turn)sel=null;if(first)lastT=G.turn;else{fx();if(ON&&G.cur===SEAT&&(!old||old.cur!==SEAT))buzz(70)}render()}
+function duoLeft(){ON=false;tvMode=false;SEAT=-1;G=null;screen="menu";render()}
+if(window.GNDuo)DUO=GNDuo.setup({game:"thegame",title:"The Game",min:1,max:5,tv:true,fresh:ps=>newGame(ps),rematch:(st,ps)=>newGame(ps),apply:duoApply,left:duoLeft});
+if(!DUO&&S.mode!=="pass")S.mode="pass";
+const sv=ls.get("tg-game",null);if(sv&&!sv.over&&!QS.get("g")){G=sv;lastT=G.turn;screen="game"}
+window.__tg={get G(){return G},get SEAT(){return SEAT},newGame,doPlay,doDone,legal,anyMove,need};
+render();
+}
+</script>
+<script>/* 🎓 tips for first-timers (party games): best-move coaching doesn't fit these, so they get tips */
+(function(){var K="gn_tips_hide_thegame",T=["Play your best (closest) cards first and stop at the minimum when the rest are big jumps.", "Watch for ✨ backwards tricks: a card exactly 10 off can reset a pile. Save those!", "Use the ✋ marker to say “don't play here, I can help this pile”.", "Keep the gaps small. Every skipped number is a card that may never fit."],hide=false;try{hide=localStorage.getItem(K)==="1"}catch(e){}
+var st=document.createElement("style");st.textContent="#gnTipB{position:fixed;left:0;top:46%;z-index:9998;border:0;border-radius:0 14px 14px 0;background:#ffd75a;color:#3a2a00;font:900 15px system-ui,sans-serif;padding:9px 10px 9px 8px;box-shadow:2px 3px 12px rgba(0,0,0,.35);opacity:.92;cursor:pointer}#gnTipB.min{padding:6px 3px;font-size:11px;opacity:.45}#gnTipS{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}#gnTipS>div{background:#2a2418;color:#fbf3dc;border:2px solid #ffd75a;border-radius:18px 18px 0 0;max-width:560px;width:100%;padding:18px 18px calc(18px + env(safe-area-inset-bottom));font:500 16px/1.45 system-ui,sans-serif;max-height:80vh;overflow:auto}#gnTipS h3{margin:0 0 8px;color:#ffd75a;font:900 18px system-ui,sans-serif}#gnTipS ol{margin:0 0 12px 20px;padding:0}#gnTipS li{margin:6px 0}#gnTipS .r{display:flex;gap:8px}#gnTipS button{flex:1;border:0;border-radius:12px;padding:12px;font:800 15px system-ui,sans-serif;background:#ffd75a;color:#3a2a00;cursor:pointer}#gnTipS button.s{background:rgba(255,255,255,.12);color:#fbf3dc}";document.head.appendChild(st);
+var b=document.createElement("button");b.id="gnTipB";b.setAttribute("aria-label","Tips for first-timers");
+function draw(){b.className=hide?"min":"";b.textContent=hide?"🎓":"🎓 Tips"}draw();
+b.onclick=function(){if(hide){hide=false;try{localStorage.removeItem(K)}catch(e){}draw();return}var s=document.createElement("div");s.id="gnTipS";
+ s.innerHTML='<div><h3>🎓 Tips for first-timers</h3><ol>'+T.map(function(t){return"<li>"+t.replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})+"</li>"}).join("")+'</ol><div class="r"><button class="s" data-h="1">Shrink the 🎓 button</button><button>Got it</button></div></div>';
+ s.onclick=function(e){if(e.target===s||e.target.tagName==="BUTTON"){if(e.target.dataset&&e.target.dataset.h){hide=true;try{localStorage.setItem(K,"1")}catch(x){}draw()}s.remove()}};document.body.appendChild(s)};
+function add(){if(document.body)document.body.appendChild(b);else setTimeout(add,50)}add()})();</script>
+<script>/* gn-fullscreen v1: ⤢ button in the game's top bar (or a small corner button) */(function(){if(window.__gnfs)return;window.__gnfs=1;
+var d=document,de=d.documentElement,can=!!(d.fullscreenEnabled||d.webkitFullscreenEnabled),ios=/iPhone|iPod/.test(navigator.userAgent),site=/github\.io$/.test(location.hostname);
+var standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;
+if(standalone||(!can&&!(ios&&site)))return;
+var IN='<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" style="vertical-align:-.12em"><path d="M14 3h7v7M10 21H3v-7M21 3l-7 7M3 21l7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var OUT='<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" style="vertical-align:-.12em"><path d="M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function isFs(){return !!(d.fullscreenElement||d.webkitFullscreenElement)}
+function tipIOS(){var t=d.getElementById("gnfsTip");if(t){t.remove();return}t=d.createElement("div");t.id="gnfsTip";t.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999;max-width:330px;background:#1d1d1f;color:#fff;padding:12px 14px;border-radius:14px;font:600 14px/1.35 system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.4)";
+ t.innerHTML="iPhone doesn't allow full screen in the browser. For no bars: in Safari tap <b>Share</b> → <b>Add to Home Screen</b>, then open Game Night from your home screen.<div style='text-align:right;margin-top:6px;opacity:.7'>tap to close</div>";t.onclick=function(){t.remove()};d.body.appendChild(t)}
+function toggle(){if(!can){tipIOS();return}try{if(isFs()){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{var r=(de.requestFullscreen||de.webkitRequestFullscreen).call(de);if(r&&r.catch)r.catch(function(){})}}catch(e){}}
+function paint(b){var f=isFs();b.innerHTML=f?OUT:IN;b.title=f?"Exit full screen":"Full screen";b.setAttribute("aria-label",b.title)}
+function mk(cls){var b=d.createElement("button");b.type="button";b.className=cls;b.setAttribute("data-gnfs","1");b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();toggle()});paint(b);return b}
+var fl=null;function floatBtn(){if(fl)return fl;fl=mk("gnfs-float");fl.style.cssText="position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:9998;width:40px;height:40px;border-radius:12px;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:19px;display:none;align-items:center;justify-content:center;cursor:pointer;opacity:.75;backdrop-filter:blur(4px)";d.body.appendChild(fl);return fl}
+function vis(e){if(!e||!e.getClientRects().length)return false;var r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.top<140&&r.bottom>0}
+function place(){if(!d.body)return;var c=[].slice.call(d.querySelectorAll('#tMenu,.top .ib,header .ib,.ib[data-act="menu"],.ib[data-act="snd"],.ib[data-act="sound"],.ib[data-act="rules"],.ib[data-act="rules2"],.ib')).filter(function(e){return !e.hasAttribute("data-gnfs")&&vis(e)});
+ var a=c[0],f=floatBtn();
+ if(a){var p=a.parentNode,mine=p.querySelector('[data-gnfs]');if(!mine){var menu=p.querySelector('#tMenu,[data-act="menu"]')||null;var cls=(a.className||"").replace(/\b(on|active|sel)\b/g,"").trim();mine=mk(cls);if(menu&&menu.parentNode===p)p.insertBefore(mine,menu);else p.appendChild(mine)}f.style.display="none"}
+ else f.style.display="flex"}
+function repaint(){[].forEach.call(d.querySelectorAll('[data-gnfs]'),paint)}
+d.addEventListener("fullscreenchange",repaint);d.addEventListener("webkitfullscreenchange",repaint);
+setInterval(place,700);if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",place);else place()})();</script>
+
+</body>
+</html>
