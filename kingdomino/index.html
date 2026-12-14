@@ -57,6 +57,15 @@ input[type=text]{width:100%;padding:12px;border-radius:12px;border:1px solid var
 .score td{padding:4px 8px}.score{width:100%;border-collapse:collapse}
 footer{text-align:center;margin:24px 0 0}footer a{color:#e2f0d0}
 #app.wide{max-width:1250px}.tvg{display:grid;grid-template-columns:1fr 1.5fr;gap:14px;align-items:start}.tvg .others{grid-template-columns:1fr 1fr}.tvg .mini{--s:24px}
+
+/* ===== PC layout (wide screen + mouse) ===== */
+#app.pc{max-width:1560px;padding:14px 22px 30px}body:has(#app.pc) #gnTipB{top:auto;bottom:16px}
+.pcg{display:grid;grid-template-columns:minmax(300px,.8fr) minmax(480px,1.4fr) minmax(260px,.7fr);gap:22px;align-items:start}
+.pc .top .t{font-size:30px}.pc .banner{font-size:18px}
+.pc .lines{grid-template-columns:1fr}.pc .slot.pick:hover{outline:3px solid #fff;transform:scale(1.03)}.pc .slot{transition:transform .12s}
+.pc .pb.me{--s:clamp(46px,calc((100vh - 330px)/9),72px)}.pc .pb.me .hd{font-size:20px}.pc .kd .e.can:hover{background:rgba(242,194,48,.8)}
+.pc .side .others{grid-template-columns:1fr}.pc .side .mini{--s:20px}
+.keys{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:#e2f0d0;margin:8px 4px}.keys kbd{background:#fff;color:#000;border-radius:5px;padding:1px 6px;font:700 12px system-ui;box-shadow:0 2px 0 #999}
 </style>
 </head>
 <body>
@@ -144,14 +153,16 @@ function kdH(p,o){o=o||{};const k=G.grids[p],b=bounds(k);let cells="";const live
   const reach=Math.max(b.r1,r)-Math.min(b.r0,r)+1<=G.size&&Math.max(b.c1,c)-Math.min(b.c0,c)+1<=G.size;
   if(gh[key])cells+=`<span class="sq t${gh[key].t} ghost" data-act="cell" data-r="${r}" data-c="${c}"><span class="ic">${T[gh[key].t][1]}</span><span class="cr">${"👑".repeat(gh[key].c)}</span></span>`;
   else if(x)cells+=sq(x);else cells+=`<span class="e ${reach?"":"out"} ${can.has(key)?"can":""}" ${live&&can.has(key)?`data-act="cell" data-r="${r}" data-c="${c}"`:""}></span>`}
- const sc=scoreOf(G,p).s;return`<div class="pb ${curP(G)===p?"turn":""} ${o.mini?"mini":""}"><div class="hd">${kingH(p)}${G.players[p].bot?"🤖 ":""}${nm(p)}${o.me?" (you)":""}<span class="sc">${sc}</span></div><div class="kd" style="grid-template-columns:repeat(${C1-C0+1},var(--s,34px))">${cells}</div>
- ${live?`<div class="ctl">${ghost?`<button class="btn s" style="margin:0" data-act="rot">🔄 Rotate</button><button class="btn" style="margin:0" data-act="ok">✅ Place</button>`:`<p class="small" style="margin:0;flex:1">Tap a glowing square to place domino ${G.line[G.li].n} ${domH(G.line[G.li].n)}</p>`}</div>${!can.size?`<button class="btn s" data-act="discard">🗑️ It doesn't fit. Discard</button>`:""}`:""}</div>`}
+ const sc=scoreOf(G,p).s;return`<div class="pb ${curP(G)===p?"turn":""} ${o.mini?"mini":""} ${o.me?"me":""}"><div class="hd">${kingH(p)}${G.players[p].bot?"🤖 ":""}${nm(p)}${o.me?" (you)":""}<span class="sc">${sc}</span></div><div class="kd" style="grid-template-columns:repeat(${C1-C0+1},var(--s,34px))">${cells}</div>
+ ${live?`<div class="ctl">${ghost?`<button class="btn s" style="margin:0" data-act="rot">🔄 Rotate</button><button class="btn" style="margin:0" data-act="ok">✅ Place</button>`:`<p class="small" style="margin:0;flex:1">${PC?"Hover over a glowing square":"Tap a glowing square"} to place domino ${G.line[G.li].n} ${domH(G.line[G.li].n)}</p>`}</div>${!can.size?`<button class="btn s" data-act="discard">🗑️ It doesn't fit. Discard</button>`:""}`:""}</div>`}
 function statusH(me){if(G.over){const w=G.over.w;return`<div class="banner gold">🏆 ${w.map(nm).join(" & ")} built the best kingdom!<small>${G.players.map((_,i)=>nm(i)+" "+G.over.sc[i]).join(" · ")}</small></div>`}
  const p=curP(G);const what=G.step==="pick"?"choose a domino from the next line":"place domino "+G.line[G.li].n;
  return`<div class="banner">${p===me?"Your turn: "+what:(G.players[p].bot?"🤖 ":"")+nm(p)+"'s turn: "+what}<small>🂠 ${G.deck.length} left in the box · ${G.size}×${G.size} kingdoms</small></div>`}
 function endH(){if(!G.over)return"";return`<div class="panel"><h3>🏁 Scores</h3><table class="score">${G.players.map((_,i)=>{const s=scoreOf(G,i);return{i,s}}).sort((a,b)=>b.s.s-a.s.s).map(x=>`<tr><td><b>${nm(x.i)}</b><div class="small">${x.s.pr.filter(p=>p.pts).map(p=>T[p.t][1]+" "+p.size+"×"+p.cr).join(" · ")}${x.s.bonus.length?" · "+x.s.bonus.join(" · "):""}${G.discards[x.i]?" · 🗑️ "+G.discards[x.i]:""}</div></td><td style="text-align:right"><b>${x.s.s}</b></td></tr>`).join("")}</table></div>${(ON&&SEAT!==0)||tvMode?"":`<button class="btn" data-act="again">🔁 Play again</button>`}${tvMode?"":`<button class="btn w" data-act="home">🏠 Menu</button>`}`}
 function head(){return`<div class="top"><button class="ib" data-act="quit">✕</button><span class="t">Kingdomino</span><button class="ib" data-act="rules">📜</button><button class="ib" data-act="sound">${S.sound?"🔊":"🔇"}</button></div>`}
-function view(me){if(me<0)return head()+statusH(-1)+endH()+`<div class="tvg"><div>${linesH(-1)}</div><div class="others">${G.players.map((_,i)=>kdH(i,{mini:true})).join("")}</div></div>`;
+function view(me){if(PC&&me>=0){const live=!G.over&&curP(G)===me&&G.step==="place";
+  return head()+`<div class="pcg"><div>${statusH(me)}${G.over?"":linesH(me)}<div class="keys"><span>🖱️ Hover to preview, click to place</span><span><kbd>R</kbd> or right-click rotate</span><span><kbd>Enter</kbd> place</span><span><kbd>1</kbd>–<kbd>4</kbd> pick a domino</span><span><kbd>Esc</kbd> clear</span></div></div><div>${endH()}${kdH(me,{live,me:true})}</div><div class="side"><div class="others">${G.players.map((_,i)=>i===me?"":kdH(i,{mini:true})).join("")}</div></div></div>`}
+ if(me<0)return head()+statusH(-1)+endH()+`<div class="tvg"><div>${linesH(-1)}</div><div class="others">${G.players.map((_,i)=>kdH(i,{mini:true})).join("")}</div></div>`;
  const live=!G.over&&curP(G)===me&&G.step==="place";
  return head()+statusH(me)+endH()+(G.over?"":linesH(me))+kdH(me,{live,me:true})+`<div class="others">${G.players.map((_,i)=>i===me?"":kdH(i,{mini:true})).join("")}</div>`}
 function gameV(){if(!G)return menuV();if(ON||tvMode)return view(ON?SEAT:-1);const p=curP(G);const human=p<0||G.players[p].bot?G.players.findIndex(x=>!x.bot):p;return view(human)}
@@ -179,7 +190,9 @@ function rulesV(){return`<div class="top"><button class="ib" data-act="back">‹
  <p><b>Placing.</b> One side must touch your castle or a matching terrain. Your kingdom can't grow past 5×5. If it can't fit, it's discarded.</p>
  <p><b>Scoring.</b> Each area of connected matching terrain scores its size × the crowns in it.</p>
  <p>With 2 players each has 2 kings and 24 dominoes are used; with 3, 36 dominoes and 3 per line.</p></div>`}
-function render(){const a=$("#app");a.className=tvMode&&screen==="game"?"wide":"";a.innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();if(window.GNLink)GNLink.redraw()}
+let PC=false;const pcCheck=()=>innerWidth>=1000&&matchMedia("(hover:hover) and (pointer:fine)").matches;
+const covers=(g,r,c)=>{const[dr,dc]=DIRS[g.o];return(g.r===r&&g.c===c)||(g.r+dr===r&&g.c+dc===c)};
+function render(){PC=pcCheck()&&!tvMode&&screen==="game";const a=$("#app");a.className=tvMode&&screen==="game"?"wide":PC?"pc":"";a.innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();if(window.GNLink)GNLink.redraw()}
 
 /* ============ ACTIONS ============ */
 function save(){if(!ON)ls.set("kd-game",G)}
@@ -198,7 +211,8 @@ const ACT={
   G=newGame(ps,{mk:S.mk,harm:S.harm,big:S.big});lastT=G.turn;ghost=null;screen="game";save();render();botTick()},
  pick(b){const p=me(),i=+b.dataset.v;act(g=>doPick(g,p,i))},
  cell(b){const r=+b.dataset.r,c=+b.dataset.c,p=me(),n=G.line[G.li].n;
-  if(ghost&&ghost.r===r&&ghost.c===c){ACT.rot();return}
+  if(PC&&ghost&&covers(ghost,r,c)&&!b.__hover){ACT.ok();return}
+  if(ghost&&ghost.r===r&&ghost.c===c){if(b.__hover)return;ACT.rot();return}
   /* tapping a square puts the first half there in the first orientation that fits (or the second half, if that's the only way) */
   for(let o=0;o<4;o++)if(canPlace(G,p,n,r,c,o)){ghost={r,c,o};render();return}
   for(let o=0;o<4;o++){const[dr,dc]=DIRS[o];if(canPlace(G,p,n,r-dr,c-dc,o)){ghost={r:r-dr,c:c-dc,o};render();return}}},
@@ -212,6 +226,13 @@ const ACT={
  home(){if(ON||tvMode){GNDuo.leave();return}G=null;screen="menu";localStorage.removeItem("kd-game");render()},
  quit(){if(ON||tvMode){if(G&&!G.over&&!confirm("Leave this game? You can rejoin from the same link."))return;GNDuo.leave();return}if(G&&!G.over&&!confirm("End this game?"))return;clearTimeout(botT);G=null;screen="menu";localStorage.removeItem("kd-game");render()}
 };
+/* ---- PC: hover preview, right-click rotate, keyboard ---- */
+addEventListener("resize",()=>{if(screen==="game"&&pcCheck()!==PC)render()});
+document.addEventListener("mouseover",e=>{if(!PC||!G||G.over||G.step!=="place"||curP(G)!==me())return;const t=e.target.closest(".pb [data-act=cell]");if(!t)return;const r=+t.dataset.r,c=+t.dataset.c;if(ghost&&covers(ghost,r,c))return;ACT.cell({dataset:{r,c},__hover:1})});
+document.addEventListener("contextmenu",e=>{if(PC&&ghost&&e.target.closest(".kd")){e.preventDefault();ACT.rot()}});
+document.addEventListener("keydown",e=>{if(screen!=="game"||!G||G.over||e.target.tagName==="INPUT")return;const k=e.key.toLowerCase(),p=me();
+ if(G.step==="place"&&curP(G)===p){if(k==="r"&&ghost){ACT.rot();return}if(k==="enter"&&ghost){ACT.ok();return}if(k==="escape"&&ghost){ghost=null;render();return}}
+ if(G.step==="pick"&&curP(G)===p&&/^[1-4]$/.test(k)){const free=G.next?G.next.map((s,i)=>s.k<0?i:-1).filter(i=>i>=0):[];const i=free[+k-1];if(i!=null)ACT.pick({dataset:{v:i}})}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;SFX.tap();const k=b.dataset.act;if(ACT[k])ACT[k](b)});
 document.addEventListener("input",e=>{const t=e.target;if(t.dataset.name!=null){S.names[+t.dataset.name]=t.value;saveSet()}});
 
