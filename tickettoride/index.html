@@ -56,6 +56,14 @@ footer{text-align:center;margin:24px 0 0}footer a{color:#d6e4ef}
 .sl{padding:6px 0;border-bottom:1px solid var(--line)}.sl span{display:block;font-size:13px;color:var(--mut)}.sl small{display:block;font-size:12px;color:var(--mut)}
 .bt{background:#e8e2d4!important;color:#333;opacity:.45}.bt.on{opacity:1;background:#ffc83d!important}
 .tvg{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start}.tvm .map{height:calc(100vh - 90px);width:auto;max-width:62vw}.tvg .pls{grid-template-columns:1fr}.tvg .pl b{font-size:24px}.tvg .pl span{font-size:20px}.tvg .fc{height:90px;font-size:44px;max-width:80px}.tvg .banner{font-size:22px}.tvg .log{font-size:18px}
+
+/* ===== PC layout (wide screen + mouse) ===== */
+#app.pc{max-width:none;padding:12px 20px 16px}body:has(#app.pc) #gnTipB{top:auto;bottom:16px}
+.pcg{display:grid;grid-template-columns:auto minmax(360px,1fr);gap:20px;align-items:start}
+.pc .map{height:calc(100vh - 80px);width:auto;max-width:62vw;margin:0}.pc .hit:hover{stroke:#ffffff66}
+.pc .pls{grid-template-columns:1fr 1fr}.pc .fc{height:76px;max-width:70px;font-size:34px}.pc .fc:not(:disabled):hover{transform:translateY(-4px);box-shadow:0 6px 12px #0007}.pc .fc{transition:transform .12s}
+.pc .tk:hover{outline:3px solid var(--gold)}circle.hv2{fill:#ff4081;r:3.2px}text.hv2{fill:#c2185b;font-size:3.2px}.pc .side{max-height:calc(100vh - 80px);overflow:auto;padding-right:4px}
+.keys{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:#d6e4ef;margin:8px 4px}.keys kbd{background:#fff;color:#000;border-radius:5px;padding:1px 6px;font:700 12px system-ui;box-shadow:0 2px 0 #999}
 </style>
 </head>
 <body>
@@ -81,7 +89,7 @@ function dist(a,b,cost){const d={},seen={};Object.keys(CITIES).forEach(k=>d[k]=1
 const TICKETS=PAIRS.map(([a,b])=>({a,b,p:dist(a,b)}));
 const COLS=["R","O","Y","G","B","P","K","W"],CE={R:"🟥",O:"🟧",Y:"🟨",G:"🟩",B:"🟦",P:"🟪",K:"⬛",W:"⬜",L:"🌈",X:"⬜"},CNAME={R:"Red",O:"Orange",Y:"Yellow",G:"Green",B:"Blue",P:"Purple",K:"Black",W:"White",L:"Rainbow",X:"Gray"};
 const HEX={R:"#e53935",O:"#fb8c00",Y:"#fdd835",G:"#43a047",B:"#1e88e5",P:"#8e24aa",K:"#263238",W:"#f5f5f5",X:"#9e9e9e"};
-const PC=["#ff4081","#00bfa5","#8d6e63","#3d5afe","#c0ca33"],PE=["🩷","🩵","🤎","💙","💚"];
+const PCOL=["#ff4081","#00bfa5","#8d6e63","#3d5afe","#c0ca33"],PE=["🩷","🩵","🤎","💙","💚"];
 const PTS={1:1,2:2,3:4,4:7,5:10,6:15};
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 /* ============ RULES ============ */
@@ -150,16 +158,16 @@ function mapH(myTix){let s=`<svg class="map" viewBox="-2 -2 104 146">`;
  s+=`<path d="M6,0 L34,0 L100,62 L100,118 L94,146 L70,146 L60,128 L44,118 L30,104 L22,88 L12,66 L6,50 L2,30 Z" fill="#e8dcc0" stroke="#b9a77d" stroke-width=".6"/>`;
  R.forEach(r=>{const A=CITIES[r.a],B=CITIES[r.b];let x1=A[1],y1=A[2],x2=B[1],y2=B[2];const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,o=r.off*1.5;
   x1+=ux*2.6-uy*o;y1+=uy*2.6+ux*o;x2-=ux*2.6+uy*o;y2-=uy*2.6-ux*o;const len=Math.hypot(x2-x1,y2-y1),seg=len/r.len,own=G.owned[r.i];
-  const col=own!=null?PC[own]:HEX[r.c],sel=selR===r.i;
+  const col=own!=null?PCOL[own]:HEX[r.c],sel=selR===r.i;
   s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${sel?"#ffc83d":"#00000055"}" stroke-width="${sel?3.6:2.8}" stroke-dasharray="${seg-.7} .7" stroke-linecap="butt"/>`;
   s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${own!=null?2.2:1.8}" stroke-dasharray="${seg-1} 1" stroke-dashoffset="-.15"/>`;
-  if(own!=null)s+=`<circle cx="${(x1+x2)/2}" cy="${(y1+y2)/2}" r="1.5" fill="${PC[own]}" stroke="#fff" stroke-width=".6"/>`;
+  if(own!=null)s+=`<circle cx="${(x1+x2)/2}" cy="${(y1+y2)/2}" r="1.5" fill="${PCOL[own]}" stroke="#fff" stroke-width=".6"/>`;
   s+=`<line class="hit" data-act="route" data-v="${r.i}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="5"/>`});
  const hot=new Set();(myTix||[]).forEach(id=>{hot.add(TICKETS[id].a);hot.add(TICKETS[id].b)});if(hl!=null){hot.clear();hot.add(TICKETS[hl].a);hot.add(TICKETS[hl].b)}
- for(const k in CITIES){const[n,x,y]=CITIES[k];const h=hot.has(k);s+=`<circle cx="${x}" cy="${y}" r="${h?2.6:2}" fill="${h?"#ffc83d":"#fff"}" stroke="#333" stroke-width=".6"/><text x="${x}" y="${y-3}" class="ct${h?" hot":""}">${n}</text>`}
+ for(const k in CITIES){const[n,x,y]=CITIES[k];const h=hot.has(k);s+=`<circle data-city="${k}" cx="${x}" cy="${y}" r="${h?2.6:2}" fill="${h?"#ffc83d":"#fff"}" stroke="#333" stroke-width=".6"/><text data-city="${k}" x="${x}" y="${y-3}" class="ct${h?" hot":""}">${n}</text>`}
  return s+`</svg>`}
 function handH(P){return`<div class="hand">${[...COLS,"L"].filter(c=>P.hand[c]).map(c=>`<span class="hc">${CE[c]}<b>${P.hand[c]}</b></span>`).join("")||`<span class="small">No cards</span>`}</div>`}
-function plH(){return`<div class="pls">${G.players.map((P,i)=>`<div class="pl ${i===G.cur&&G.phase==="turn"?"on":""}" style="--pc:${PC[i]}"><b>${nm(i)}</b><span>⭐${P.score} · 🚂${P.trains} · 🃏${Object.values(P.hand).reduce((a,b)=>a+b,0)} · 🎫${P.tickets.length}</span></div>`).join("")}</div>`}
+function plH(){return`<div class="pls">${G.players.map((P,i)=>`<div class="pl ${i===G.cur&&G.phase==="turn"?"on":""}" style="--pc:${PCOL[i]}"><b>${nm(i)}</b><span>⭐${P.score} · 🚂${P.trains} · 🃏${Object.values(P.hand).reduce((a,b)=>a+b,0)} · 🎫${P.tickets.length}</span></div>`).join("")}</div>`}
 function tixH(p){const P=G.players[p];if(!P.tickets.length)return"";return`<div class="tix">${P.tickets.map(id=>{const T=TICKETS[id],ok=connected(G,p,T.a,T.b);return`<button class="tk ${ok?"ok":""} ${hl===id?"on":""}" data-act="hl" data-v="${id}">${ok?"✅":"🎫"} ${CITIES[T.a][0]} → ${CITIES[T.b][0]} <b>${T.p}</b></button>`}).join("")}</div>`}
 function pendH(p){const P=G.players[p],min=G.phase==="setup"?2:1;return`<div class="panel"><h3>🎫 Choose tickets (keep at least ${min})</h3><p class="hint">Connect both cities with your trains by the end for the points. Miss and you LOSE them.</p>${P.pending.map((id,k)=>{const T=TICKETS[id];return`<button class="opt pk ${keepSel.includes(k)?"on":""}" data-act="ksel" data-v="${k}">${keepSel.includes(k)?"☑️":"⬜"} ${CITIES[T.a][0]} → ${CITIES[T.b][0]} <b>${T.p} pts</b></button>`}).join("")}<button class="btn" data-act="keep" ${keepSel.length>=min?"":"disabled"}>Keep ${keepSel.length}</button></div>`+mapH(P.pending.concat(P.tickets))}
 function selH(p,my){if(selR<0)return"";const r=R[selR],P=G.players[p],own=G.owned[r.i];let h=`<div class="panel sel"><h3>${CITIES[r.a][0]} – ${CITIES[r.b][0]}</h3><p>${r.len} × ${CE[r.c]} ${CNAME[r.c]}${r.c==="X"?" (any one color)":""} · <b>${PTS[r.len]} pts</b></p>`;
@@ -177,6 +185,15 @@ function gameV(){if(!G)return menuV();let h=head();
  if(!ON&&!tvMode&&!CP.bot&&cover!==cp)return coverV(cp,"Your turn");
  if(my&&CP.pending.length)return h+`<div class="banner gold">${nm(cp)}</div>`+pendH(cp);
  if(tvMode)return h+`<div class="tvg"><div class="tvm">${mapH()}</div><div>${plH()}${G.finalLeft!=null?`<div class="banner gold">🔔 Final turns! ${G.finalLeft} left</div>`:""}<div class="banner">${nm(cp)}'s turn</div><div class="cards">${G.face.map(c=>`<div class="fc c${c}">${CE[c]}</div>`).join("")}<div class="fc deck">🂠<small>${G.deck.length}</small></div></div><div class="log">${G.log.map(esc).join("<br>")}</div></div></div>`;
+ if(PC){const vt=viewer>=0&&!G.players[viewer].bot;let side=plH();if(G.finalLeft!=null)side+=`<div class="banner gold">🔔 Final turns! ${G.finalLeft} left</div>`;
+  side+=`<div class="banner ${my?"gold":""}">${my?(ON?"Your turn!":nm(cp)+"'s turn")+`<small>${G.drew?"Draw 1 more card (not a face-up 🌈)":"Draw 2 cards, click a route to claim it, or get tickets"}</small>`:nm(cp)+(CP.bot?" is thinking…":"'s turn")}</div>`;
+  side+=selH(viewer>=0?viewer:cp,my);
+  side+=`<div class="cards">${G.face.map((c,i)=>`<button class="fc c${c}" data-act="face" data-v="${i}" ${my&&!(c==="L"&&G.drew)?"":"disabled"} title="${CNAME[c]} (key ${i+1})">${CE[c]}</button>`).join("")}<button class="fc deck" data-act="deck" ${my&&(G.deck.length||G.disc.length)?"":"disabled"} title="Deck (key D)">🂠<small>${G.deck.length}</small></button></div>`;
+  if(my&&!G.drew)side+=`<button class="btn s" data-act="tickets" ${G.tdeck.length?"":"disabled"}>🎫 Get more tickets (${G.tdeck.length} left)</button>`;
+  if(my&&!G.drew&&!G.deck.length&&!G.disc.length&&!G.face.length)side+=`<button class="btn s" data-act="pass">⏭️ Pass</button>`;
+  if(vt)side+=`<h3 class="sh">Your cards</h3>`+handH(G.players[viewer])+`<h3 class="sh">Your tickets <small style="font-weight:400">(hover to light up)</small></h3>`+tixH(viewer);
+  side+=`<div class="keys"><span><kbd>1</kbd>–<kbd>5</kbd> face-up card</span><span><kbd>D</kbd> deck</span><span><kbd>T</kbd> tickets</span><span><kbd>Enter</kbd> claim selected route</span><span><kbd>Esc</kbd> deselect</span></div><div class="log">${G.log.slice(-4).map(esc).join("<br>")}</div>`;
+  return h+`<div class="pcg"><div>${mapH(vt?G.players[viewer].tickets:[])}</div><div class="side">${side}</div></div>`}
  h+=`<div>`+plH();
  if(G.finalLeft!=null)h+=`<div class="banner gold">🔔 Final turns! ${G.finalLeft} left</div>`;
  h+=`<div class="banner ${my?"gold":""}">${my?(ON?"Your turn!":nm(cp)+"'s turn")+`<small>${G.drew?"Draw 1 more card (not a face-up 🌈)":"Draw 2 cards, claim a route (tap it), or get tickets"}</small>`:nm(cp)+(CP.bot?" is thinking…":"'s turn")}</div>`;
@@ -210,7 +227,8 @@ function rulesV(){return`<div class="top"><button class="ib" data-act="back">‹
  <p><b>Points:</b> routes score 1/2/4/7/10 for 1–5 trains. Finished tickets add their points; unfinished ones subtract. The longest continuous train gets +10.</p>
  <p><b>The end:</b> when someone has 2 or fewer trains, everyone gets one last turn.</p>
  <p class="small">Double routes: with 2–3 players only one side can be used. The California map and tickets are our own. Trains: ${[30,28,25,22].map((t,i)=>`${i+2}p ${t}`).join(", ")}.</p></div>`}
-function render(){const a=$("#app");a.className=tvMode&&screen==="game"?"wide":"";a.innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();if(window.GNLink)GNLink.redraw()}
+let PC=false;const pcCheck=()=>innerWidth>=1000&&matchMedia("(hover:hover) and (pointer:fine)").matches;
+function render(){PC=pcCheck()&&!tvMode&&screen==="game";const a=$("#app");a.className=tvMode&&screen==="game"?"wide":PC?"pc":"";a.innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();if(window.GNLink)GNLink.redraw()}
 
 /* ============ ACTIONS ============ */
 function save(){if(!ON)ls.set("tr-game",G)}
@@ -243,6 +261,14 @@ const ACT={
  home(){if(ON||tvMode){GNDuo.leave();return}clearTimeout(botT);G=null;screen="menu";localStorage.removeItem("tr-game");render()},
  quit(){if(ON||tvMode){if(G&&!G.over&&!confirm("Leave this game? You can rejoin from the same link."))return;GNDuo.leave();return}if(G&&!G.over&&!confirm("End this game?"))return;clearTimeout(botT);G=null;screen="menu";localStorage.removeItem("tr-game");render()}
 };
+/* ---- PC: ticket hover, keyboard ---- */
+addEventListener("resize",()=>{if(screen==="game"&&pcCheck()!==PC)render()});
+let hov=null;document.addEventListener("mouseover",e=>{if(!PC||!G)return;const tk=e.target.closest&&e.target.closest(".tk");const v=tk?+tk.dataset.v:null;if(v===hov)return;hov=v;
+ document.querySelectorAll(".hv2").forEach(x=>x.classList.remove("hv2"));if(v==null)return;[TICKETS[v].a,TICKETS[v].b].forEach(c=>document.querySelectorAll(`[data-city="${c}"]`).forEach(x=>x.classList.add("hv2")))});
+document.addEventListener("keydown",e=>{if(screen!=="game"||!G||G.phase!=="turn"||e.target.tagName==="INPUT"||(!ON&&cover!==G.cur))return;const k=e.key.toLowerCase();if(me()!==G.cur||G.players[G.cur].bot||G.players[G.cur].pending.length)return;
+ if(/^[1-5]$/.test(k)){const b=document.querySelector(`[data-act=face][data-v="${+k-1}"]`);if(b&&!b.disabled)ACT.face(b);return}
+ if(k==="d"){ACT.deck();return}if(k==="t"&&!G.drew){ACT.tickets();return}if(k==="escape"){selR=-1;render();return}
+ if(k==="enter"&&selR>=0){const b=document.querySelector("[data-act=claim]");if(b)ACT.claim(b)}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;SFX.tap();const k=b.dataset.act;if(ACT[k])ACT[k](b)});
 document.addEventListener("input",e=>{const t=e.target;if(t.dataset.name!=null){S.names[+t.dataset.name]=t.value;saveSet()}});
 
