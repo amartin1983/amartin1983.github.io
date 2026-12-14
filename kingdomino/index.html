@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kingdomino</title>
+<meta name="theme-color" content="#3d6b2a">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+:root{--bg:#3d6b2a;--panel:#f5ecd6;--line:#c9b07e;--ink:#2d2213;--mut:#7c6a4c;--gold:#f2c230;--ok:#2f9e5b;--red:#c8432f;
+ --W:#e9c84a;--F:#2f6b2c;--L:#3f86d1;--G:#8fcf5a;--S:#8b8066;--M:#4a4038;--C:#d9d2c3}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:#fff;font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{min-height:100vh;background:radial-gradient(circle at 50% -10%,#79a84d,transparent 60%),var(--bg) fixed}
+#app{max-width:680px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 10px 80px}
+.logo{font:900 52px/1 Georgia,serif;text-align:center;margin:14px 0 2px;color:var(--gold);text-shadow:0 3px 0 #1d3512}
+.tag{text-align:center;color:#e2f0d0;margin:4px 0 12px}
+.panel{background:var(--panel);color:var(--ink);border-radius:18px;padding:12px;margin:10px 0;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.panel h3{margin:0 0 8px;font-size:16px}
+.seg{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:8px}
+.opt{border:2px solid var(--line);background:#fffaf0;color:var(--ink);border-radius:14px;padding:10px 6px;font:700 15px system-ui;cursor:pointer;text-align:center}
+.opt small{display:block;font-weight:400;color:var(--mut);font-size:12px;margin-top:3px}.opt.on{border-color:var(--ok);background:#eaf7ee}
+.btn{display:block;width:100%;margin:10px 0 0;padding:14px;border:0;border-radius:16px;font:800 18px system-ui;background:var(--gold);color:#2a1800;cursor:pointer}
+.btn.s{background:rgba(0,0,0,.08);color:var(--ink);font-weight:700;font-size:16px}.btn.w{background:rgba(255,255,255,.16);color:#fff}.btn:disabled{opacity:.35}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+input[type=text]{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#fffaf0;color:var(--ink);font:inherit}
+.small{font-size:13px;color:var(--mut)}.hint{font-size:14px;color:var(--mut);margin:8px 0 0}.err{color:#ffd0c8;font-weight:700;margin:8px 0 0}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:6px}.top .t{flex:1;font:900 24px Georgia,serif;color:var(--gold)}
+.ib{border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:12px;padding:8px 11px;font-size:17px;cursor:pointer}
+.sq{width:var(--s,34px);height:var(--s,34px);position:relative;display:inline-flex;align-items:flex-end;justify-content:center;font-size:calc(var(--s,34px)*.32);line-height:1;padding-bottom:2px;flex:none}
+.tW{background:var(--W)}.tF{background:var(--F)}.tL{background:var(--L)}.tG{background:var(--G)}.tS{background:var(--S)}.tM{background:var(--M)}.tC{background:var(--C)}
+.sq .ic{position:absolute;top:8%;left:0;right:0;text-align:center;font-size:calc(var(--s,34px)*.42)}
+.sq .cr{color:#ffd84d;text-shadow:0 1px 0 #000;letter-spacing:-1px}
+.dom{display:inline-flex;border-radius:6px;overflow:hidden;box-shadow:0 3px 0 rgba(0,0,0,.35);border:2px solid #2d2213}
+.dom .sq{--s:38px}
+.lines{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lineh{font:800 13px system-ui;color:#e2f0d0;margin-bottom:4px;text-align:center}
+.slot{display:flex;align-items:center;gap:8px;padding:5px;border-radius:12px;background:rgba(0,0,0,.15);margin:5px 0;min-height:52px}
+.slot.pick{cursor:pointer;outline:3px solid var(--gold)}.slot .no{font:900 12px system-ui;color:#e2f0d0;width:20px;text-align:center}
+.king{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:14px;border:2px solid #fff;flex:none}
+.kd{display:grid;gap:1px;background:rgba(0,0,0,.25);padding:4px;border-radius:10px;justify-content:center;width:max-content;margin:0 auto}
+.kd .e{width:var(--s,34px);height:var(--s,34px);background:rgba(255,255,255,.08)}
+.kd .e.out{background:transparent}
+.kd .e.can{background:rgba(242,194,48,.45);cursor:pointer;outline:2px solid var(--gold);outline-offset:-2px}
+.kd .ghost{opacity:.75;outline:3px solid #fff;outline-offset:-3px}
+.pb{background:var(--panel);color:var(--ink);border-radius:16px;padding:10px;margin:8px 0;border:3px solid transparent}
+.pb.turn{border-color:var(--gold)}.pb .hd{display:flex;align-items:center;gap:8px;font-weight:800;margin-bottom:6px}.pb .hd .sc{margin-left:auto;background:var(--ink);color:#fff;border-radius:999px;padding:3px 10px}
+.mini{--s:16px}.mini .sq{font-size:7px}.mini .sq .cr{font-size:8px}.mini .sq .ic{display:none}
+.others{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.banner{border-radius:16px;padding:10px;text-align:center;font-weight:800;margin:8px 0;background:rgba(0,0,0,.2);border:2px solid rgba(255,255,255,.25)}
+.banner small{display:block;font-weight:400;color:#e2f0d0}.banner.gold{border-color:var(--gold)}
+.ctl{display:flex;gap:8px;margin-top:8px}.ctl button{flex:1}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#000;color:#fff;padding:10px 16px;border-radius:12px;z-index:60;font-size:15px;max-width:90vw;text-align:center}
+.tog{display:flex;align-items:center;gap:10px;padding:8px 0}.tog span{flex:1}
+.sw{width:46px;height:28px;border-radius:999px;background:#c9b07e;position:relative;border:0;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}.sw.on{background:var(--ok)}.sw.on::after{left:21px}
+.score td{padding:4px 8px}.score{width:100%;border-collapse:collapse}
+footer{text-align:center;margin:24px 0 0}footer a{color:#e2f0d0}
+#app.wide{max-width:1250px}.tvg{display:grid;grid-template-columns:1fr 1.5fr;gap:14px;align-items:start}.tvg .others{grid-template-columns:1fr 1fr}.tvg .mini{--s:24px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js"><\/script>')</script>
+<script>
+{
+"use strict";
+/* ============ DOMINOES (the 48 tiles: terrain + crowns) ============ */
+const T={W:["Wheat","🌾"],F:["Forest","🌲"],L:["Lake","🐟"],G:["Grassland","🐑"],S:["Swamp","🪷"],M:["Mine","⛏️"],C:["Castle","🏰"]};
+const RAW="WW WW FF FF FF FF LL LL LL GG GG SS WF WL WG WS FL FG W1F W1L W1G W1S W1M F1W F1W F1W F1W F1L F1G L1W L1W L1F L1F L1F L1F WG1 LG1 WS1 GS1 M1W WG2 LG2 WS2 GS2 M2W SM2 SM2 WM3".split(" ");
+const DOM=RAW.map((s,i)=>{const m=s.match(/^([A-Z])(\d?)([A-Z])(\d?)$/);return{n:i+1,a:{t:m[1],c:+(m[2]||0)},b:{t:m[3],c:+(m[4]||0)}}});
+const KC=["#d8432f","#2b6fd6","#f2c230","#8e44ad"];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+/* ============ RULES ============ */
+const N=9,MID=4,DIRS=[[0,1],[1,0],[0,-1],[-1,0]];
+function newGame(players,opt){const n=players.length,size=opt.big&&n===2?7:5;let deck=shuffle(DOM.map(d=>d.n));if(n===2&&size===5)deck=deck.slice(0,24);else if(n===3)deck=deck.slice(0,36);
+ const kings=n===2?[0,0,1,1]:players.map((_,i)=>i);
+ const g={v:1,players:players.map(p=>({name:p.name,uid:p.uid||null,bot:!!p.bot})),size,opt:{mk:!!opt.mk,harm:!!opt.harm,big:size===7},
+  grids:players.map(()=>{const k=Array.from({length:N},()=>Array(N).fill(null));k[MID][MID]={t:"C",c:0};return k}),discards:players.map(()=>0),
+  deck,per:n===3?3:4,line:null,next:null,order:shuffle(kings.slice()),oi:0,li:0,step:"pick",turn:0,t0:Date.now(),log:[],over:null};
+ g.next=draw(g);lg(g,`👑 Kings choose their first dominoes.`);return g}
+function draw(g){const k=g.deck.splice(0,g.per).sort((a,b)=>a-b);return k.length?k.map(n=>({n,k:-1})):null}
+function lg(g,t){g.log.push(t);if(g.log.length>40)g.log.shift()}
+const D=n=>DOM[n-1];
+/* whose move is it? */
+function curP(g){if(g.over)return-1;if(!g.line)return g.order[g.oi];return g.line[g.li].k}
+function bounds(k){let r0=N,r1=-1,c0=N,c1=-1;for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(k[r][c]){r0=Math.min(r0,r);r1=Math.max(r1,r);c0=Math.min(c0,c);c1=Math.max(c1,c)}return{r0,r1,c0,c1}}
+/* placement: half a at (r,c), half b at (r+dr,c+dc) */
+function canPlace(g,p,n,r,c,o){const k=g.grids[p],d=D(n),[dr,dc]=DIRS[o],r2=r+dr,c2=c+dc;
+ if(r<0||c<0||r>=N||c>=N||r2<0||c2<0||r2>=N||c2>=N)return false;if(k[r][c]||k[r2][c2])return false;
+ const b=bounds(k);const R0=Math.min(b.r0,r,r2),R1=Math.max(b.r1,r,r2),C0=Math.min(b.c0,c,c2),C1=Math.max(b.c1,c,c2);if(R1-R0+1>g.size||C1-C0+1>g.size)return false;
+ const ok=(rr,cc,t)=>DIRS.some(([a,bb])=>{const x=k[rr+a]&&k[rr+a][cc+bb];return x&&(x.t==="C"||x.t===t)});return ok(r,c,d.a.t)||ok(r2,c2,d.b.t)}
+function allPlaces(g,p,n){const out=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++)for(let o=0;o<4;o++)if(canPlace(g,p,n,r,c,o))out.push([r,c,o]);return out}
+function doPlace(g,p,r,c,o){if(!g.line||g.step!=="place"||curP(g)!==p)return"Not your turn";const n=g.line[g.li].n;
+ if(r==null){if(allPlaces(g,p,n).length)return"There's still a legal spot";g.discards[p]++;lg(g,`🗑️ ${g.players[p].name} couldn't fit domino ${n} and discarded it.`)}
+ else{if(!canPlace(g,p,n,r,c,o))return"It can't go there";const d=D(n),[dr,dc]=DIRS[o];g.grids[p][r][c]=d.a;g.grids[p][r+dr][c+dc]=d.b;lg(g,`🧩 ${g.players[p].name} placed domino ${n}.`)}
+ g.turn++;if(g.next){g.step="pick"}else advance(g);return""}
+function doPick(g,p,i){if(g.step!=="pick"||curP(g)!==p)return"Not your turn";const s=g.next[i];if(!s||s.k>=0)return"Already taken";s.k=p;g.turn++;lg(g,`👑 ${g.players[p].name} chose domino ${s.n}.`);advance(g);return""}
+function advance(g){if(!g.line){g.oi++;if(g.oi>=g.order.length){g.line=g.next;g.next=draw(g);g.li=0;g.step="place"}return}
+ g.li++;if(g.li<g.line.length){g.step="place";return}
+ if(!g.next){finish(g);return}g.line=g.next;g.next=draw(g);g.li=0;g.step="place";g.turn++}
+function props(k){const seen=Array.from({length:N},()=>Array(N).fill(false)),out=[];
+ for(let r=0;r<N;r++)for(let c=0;c<N;c++){const x=k[r][c];if(!x||x.t==="C"||seen[r][c])continue;let size=0,cr=0;const st=[[r,c]];seen[r][c]=true;
+  while(st.length){const[a,b]=st.pop();size++;cr+=k[a][b].c;DIRS.forEach(([dr,dc])=>{const y=k[a+dr]&&k[a+dr][b+dc];if(y&&!seen[a+dr][b+dc]&&y.t===x.t){seen[a+dr][b+dc]=true;st.push([a+dr,b+dc])}})}
+  out.push({t:x.t,size,cr,pts:size*cr})}return out}
+function scoreOf(g,p){const k=g.grids[p],pr=props(k);let s=pr.reduce((a,x)=>a+x.pts,0),bonus=[];
+ if(g.opt.mk){const b=bounds(k);if((b.r0+b.r1)/2===MID&&(b.c0+b.c1)/2===MID&&b.r1-b.r0+1===g.size&&b.c1-b.c0+1===g.size){s+=10;bonus.push("🏰 Middle Kingdom +10")}}
+ if(g.opt.harm){const b=bounds(k);if(b.r1-b.r0+1===g.size&&b.c1-b.c0+1===g.size&&!g.discards[p]){let full=true;for(let r=b.r0;r<=b.r1;r++)for(let c=b.c0;c<=b.c1;c++)if(!k[r][c])full=false;if(full){s+=5;bonus.push("☮️ Harmony +5")}}}
+ return{s,pr,bonus}}
+function finish(g){const sc=g.players.map((_,i)=>scoreOf(g,i).s);const best=Math.max(...sc);let w=g.players.map((_,i)=>i).filter(i=>sc[i]===best);
+ if(w.length>1){const big=w.map(i=>Math.max(0,...props(g.grids[i]).map(x=>x.size))),m=Math.max(...big);w=w.filter((_,j)=>big[j]===m)}
+ g.over={w,sc};g.step="over";g.turn++;lg(g,"🏁 The kingdoms are complete!")}
+/* bot: best placement by score gain, then the domino that fits best */
+function botPlace(g,p){const n=g.line[g.li].n,pl=allPlaces(g,p,n);if(!pl.length)return null;const base=scoreOf(g,p).s;let best=null;
+ pl.forEach(([r,c,o])=>{const k=g.grids[p],d=D(n),[dr,dc]=DIRS[o];k[r][c]=d.a;k[r+dr][c+dc]=d.b;let v=scoreOf(g,p).s-base;
+  /* prefer keeping matching neighbours and staying central */v+=DIRS.reduce((a,[x,y])=>a+((k[r+x]&&k[r+x][c+y]&&k[r+x][c+y].t===d.a.t)?.4:0)+((k[r+dr+x]&&k[r+dr+x][c+dc+y]&&k[r+dr+x][c+dc+y].t===d.b.t)?.4:0),0)-(Math.abs(r-MID)+Math.abs(c-MID))*.05+Math.random()*.2;
+  k[r][c]=null;k[r+dr][c+dc]=null;if(!best||v>best.v)best={v,r,c,o}});return best}
+function botPick(g,p){let best=-1,bv=-1e9;g.next.forEach((s,i)=>{if(s.k>=0)return;const d=D(s.n);const ts=new Set();g.grids[p].forEach(row=>row.forEach(x=>{if(x)ts.add(x.t)}));
+ const v=(d.a.c+d.b.c)*2.2+(ts.has(d.a.t)?1:0)+(ts.has(d.b.t)?1:0)-s.n*.01+Math.random()*.5;if(v>bv){bv=v;best=i}});return best}
+
+/* ============ APP ============ */
+const QS=new URLSearchParams(location.search);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({mode:"phones",names:["",""],bots:[false,false],sound:true,mk:false,harm:false,big:false},ls.get("kd-set",{}));const saveSet=()=>ls.set("kd-set",S);
+let G=null,screen="menu",ON=false,SEAT=-1,DUO=false,tvMode=false,err="",screen0="menu",ghost=null;
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s);
+let toastT=0;function toast(m){clearTimeout(toastT);let t=$(".toast");if(!t){t=document.createElement("div");t.className="toast";document.body.appendChild(t)}t.textContent=m;toastT=setTimeout(()=>t.remove(),2600)}
+let AC=null;function tone(f,d,ty,v,w){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const t=AC.currentTime+(w||0),o=AC.createOscillator(),g=AC.createGain();o.type=ty||"sine";o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.1,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+const SFX={tap(){tone(800,.03,"triangle",.04)},place(){tone(300,.08,"triangle",.1);tone(200,.1,"sine",.07,.04)},pick(){tone(900,.08,"sine",.06)},win(){[523,659,784,1046].forEach((f,i)=>tone(f,.25,"triangle",.08,i*.09))}};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const nm=i=>esc(G.players[i].name);
+const sq=x=>`<span class="sq t${x.t}"><span class="ic">${T[x.t][1]}</span><span class="cr">${"👑".repeat(x.c)}</span></span>`;
+const domH=n=>{const d=D(n);return`<span class="dom">${sq(d.a)}${sq(d.b)}</span>`};
+const kingH=p=>`<span class="king" style="background:${KC[p]}">♛</span>`;
+function linesH(me){const pickMode=me>=0&&curP(G)===me&&G.step==="pick";
+ const col=(arr,title,pick)=>`<div><div class="lineh">${title}</div>${arr?arr.map((s,i)=>`<div class="slot ${pick&&s.k<0?"pick":""}" ${pick&&s.k<0?`data-act="pick" data-v="${i}"`:""}><span class="no">${s.n}</span>${domH(s.n)}${s.k>=0?kingH(s.k):""}${G.line&&arr===G.line&&i===G.li&&G.step==="place"?" ⏳":""}</div>`).join(""):`<p class="small" style="color:#e2f0d0;text-align:center">${title.includes("Next")?"No more dominoes: last round!":"—"}</p>`}</div>`;
+ return`<div class="lines">${col(G.line,"Current line (place these)",false)}${col(G.next,"Next line (choose one)",pickMode)}</div>`}
+function kdH(p,o){o=o||{};const k=G.grids[p],b=bounds(k);let cells="";const live=o.live,can=new Set();
+ if(live)allPlaces(G,p,G.line[G.li].n).forEach(([r,c,oo])=>{can.add(r+","+c);const[dr,dc]=DIRS[oo];can.add((r+dr)+","+(c+dc))});
+ const gh={};if(live&&ghost){const d=D(G.line[G.li].n),[dr,dc]=DIRS[ghost.o];gh[ghost.r+","+ghost.c]=d.a;gh[(ghost.r+dr)+","+(ghost.c+dc)]=d.b}
+ const R0=Math.max(0,b.r1-G.size+1),R1=Math.min(N-1,b.r0+G.size-1),C0=Math.max(0,b.c1-G.size+1),C1=Math.min(N-1,b.c0+G.size-1);
+ for(let r=R0;r<=R1;r++)for(let c=C0;c<=C1;c++){const x=k[r][c],key=r+","+c;
+  const reach=Math.max(b.r1,r)-Math.min(b.r0,r)+1<=G.size&&Math.max(b.c1,c)-Math.min(b.c0,c)+1<=G.size;
+  if(gh[key])cells+=`<span class="sq t${gh[key].t} ghost" data-act="cell" data-r="${r}" data-c="${c}"><span class="ic">${T[gh[key].t][1]}</span><span class="cr">${"👑".repeat(gh[key].c)}</span></span>`;
+  else if(x)cells+=sq(x);else cells+=`<span class="e ${reach?"":"out"} ${can.has(key)?"can":""}" ${live&&can.has(key)?`data-act="cell" data-r="${r}" data-c="${c}"`:""}></span>`}
+ const sc=scoreOf(G,p).s;return`<div class="pb ${curP(G)===p?"turn":""} ${o.mini?"mini":""}"><div class="hd">${kingH(p)}${G.players[p].bot?"🤖 ":""}${nm(p)}${o.me?" (you)":""}<span class="sc">${sc}</span></div><div class="kd" style="grid-template-columns:repeat(${C1-C0+1},var(--s,34px))">${cells}</div>
+ ${live?`<div class="ctl">${ghost?`<button class="btn s" style="margin:0" data-act="rot">🔄 Rotate</button><button class="btn" style="margin:0" data-act="ok">✅ Place</button>`:`<p class="small" style="margin:0;flex:1">Tap a glowing square to place domino ${G.line[G.li].n} ${domH(G.line[G.li].n)}</p>`}</div>${!can.size?`<button class="btn s" data-act="discard">🗑️ It doesn't fit. Discard</button>`:""}`:""}</div>`}
+function statusH(me){if(G.over){const w=G.over.w;return`<div class="banner gold">🏆 ${w.map(nm).join(" & ")} built the best kingdom!<small>${G.players.map((_,i)=>nm(i)+" "+G.over.sc[i]).join(" · ")}</small></div>`}
+ const p=curP(G);const what=G.step==="pick"?"choose a domino from the next line":"place domino "+G.line[G.li].n;
+ return`<div class="banner">${p===me?"Your turn: "+what:(G.players[p].bot?"🤖 ":"")+nm(p)+"'s turn: "+what}<small>🂠 ${G.deck.length} left in the box · ${G.size}×${G.size} kingdoms</small></div>`}
+function endH(){if(!G.over)return"";return`<div class="panel"><h3>🏁 Scores</h3><table class="score">${G.players.map((_,i)=>{const s=scoreOf(G,i);return{i,s}}).sort((a,b)=>b.s.s-a.s.s).map(x=>`<tr><td><b>${nm(x.i)}</b><div class="small">${x.s.pr.filter(p=>p.pts).map(p=>T[p.t][1]+" "+p.size+"×"+p.cr).join(" · ")}${x.s.bonus.length?" · "+x.s.bonus.join(" · "):""}${G.discards[x.i]?" · 🗑️ "+G.discards[x.i]:""}</div></td><td style="text-align:right"><b>${x.s.s}</b></td></tr>`).join("")}</table></div>${(ON&&SEAT!==0)||tvMode?"":`<button class="btn" data-act="again">🔁 Play again</button>`}${tvMode?"":`<button class="btn w" data-act="home">🏠 Menu</button>`}`}
+function head(){return`<div class="top"><button class="ib" data-act="quit">✕</button><span class="t">Kingdomino</span><button class="ib" data-act="rules">📜</button><button class="ib" data-act="sound">${S.sound?"🔊":"🔇"}</button></div>`}
+function view(me){if(me<0)return head()+statusH(-1)+endH()+`<div class="tvg"><div>${linesH(-1)}</div><div class="others">${G.players.map((_,i)=>kdH(i,{mini:true})).join("")}</div></div>`;
+ const live=!G.over&&curP(G)===me&&G.step==="place";
+ return head()+statusH(me)+endH()+(G.over?"":linesH(me))+kdH(me,{live,me:true})+`<div class="others">${G.players.map((_,i)=>i===me?"":kdH(i,{mini:true})).join("")}</div>`}
+function gameV(){if(!G)return menuV();if(ON||tvMode)return view(ON?SEAT:-1);const p=curP(G);const human=p<0||G.players[p].bot?G.players.findIndex(x=>!x.bot):p;return view(human)}
+function menuV(){return`${/github\.io$/.test(location.hostname)?`<a href="../" style="display:inline-flex;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(0,0,0,.25);border:2px solid rgba(255,255,255,.2);color:#fff;font:800 14px system-ui;text-decoration:none">🏠 Game Night</a>`:""}
+ <div class="logo">Kingdomino</div><p class="tag">2–4 players · build a 5×5 kingdom one domino at a time</p>
+ <div data-gnlink></div>
+ <div class="panel"><h3>How are you playing?</h3><div class="seg" style="--n:${DUO?3:2}">
+  ${DUO?`<button class="opt ${S.mode==="phones"?"on":""}" data-act="mode" data-v="phones">📱 Everyone's phone<small>Your kingdom on your phone</small></button>`:""}
+  <button class="opt ${S.mode==="pass"?"on":""}" data-act="mode" data-v="pass">🤝 One phone<small>Pass, or vs computer</small></button>
+  ${DUO?`<button class="opt ${S.mode==="tv"?"on":""}" data-act="mode" data-v="tv">📺 TV + phones<small>Lines + kingdoms on TV</small></button>`:""}</div>
+  <p class="hint">${S.mode==="phones"?"The host creates the game; others tap Join (same Wi-Fi), scan the QR, or use the link.":S.mode==="tv"?"Create the game on a phone, then on the TV open Kingdomino → TV + phones, type the code and tap “Use this screen as the table.”":"Pass the phone each turn. Tap 🤖 on a seat to make it a computer player."}</p></div>
+ ${S.mode==="pass"||!DUO?`<div class="panel"><h3>👥 Players (2–4)</h3>${S.names.map((x,i)=>`<div class="row" style="margin:6px 0"><span class="king" style="background:${KC[i]};flex:none">♛</span><input type="text" data-name="${i}" maxlength="14" value="${esc(x)}" placeholder="${S.bots[i]?"Computer":"Player "+(i+1)}"><button class="ib" style="flex:none;background:${S.bots[i]?"#2f9e5b":"rgba(0,0,0,.12)"};color:${S.bots[i]?"#fff":"#333"}" data-act="bot" data-v="${i}">🤖</button>${S.names.length>2?`<button class="ib" style="flex:none;background:rgba(0,0,0,.12);color:#333" data-act="delname" data-v="${i}">✕</button>`:""}</div>`).join("")}${S.names.length<4?`<button class="btn s" data-act="addname">➕ Add player</button>`:""}</div>`:""}
+ <div class="panel"><h3>⚙️ Optional rules</h3>
+  <div class="tog"><span>🏰 Middle Kingdom<br><small class="small">+10 if your castle ends up in the center</small></span><button class="sw ${S.mk?"on":""}" data-act="opt" data-v="mk"></button></div>
+  <div class="tog"><span>☮️ Harmony<br><small class="small">+5 for a full kingdom with no discards</small></span><button class="sw ${S.harm?"on":""}" data-act="opt" data-v="harm"></button></div>
+  <div class="tog"><span>👑 Mighty Duel (2 players)<br><small class="small">7×7 kingdoms using all 48 dominoes</small></span><button class="sw ${S.big?"on":""}" data-act="opt" data-v="big"></button></div>
+  <div class="tog"><span>🔊 Sound</span><button class="sw ${S.sound?"on":""}" data-act="sound"></button></div></div>
+ ${err?`<p class="err">${esc(err)}</p>`:""}
+ <button class="btn" data-act="start">${S.mode==="pass"||!DUO?"👑 Start":S.mode==="tv"?"📺 Open the game panel":"📱 Play on everyone's phone"}</button>
+ <button class="btn w" data-act="rules">📜 How to play</button><footer><a href="../">‹ Back to Game Night</a></footer>`}
+function rulesV(){return`<div class="top"><button class="ib" data-act="back">‹</button><span class="t">How to play</span></div><div class="panel">
+ <p><b>Goal.</b> Build a 5×5 kingdom (castle included) worth the most points.</p>
+ <p><b>Dominoes</b> are numbered; higher numbers have more crowns 👑. Each round a new line is drawn and sorted.</p>
+ <p><b>Your turn,</b> in order of your king on the current line (lowest number first): place that domino in your kingdom, then put your king on a domino in the next line. Taking a strong domino means you go later next round.</p>
+ <p><b>Placing.</b> One side must touch your castle or a matching terrain. Your kingdom can't grow past 5×5. If it can't fit, it's discarded.</p>
+ <p><b>Scoring.</b> Each area of connected matching terrain scores its size × the crowns in it.</p>
+ <p>With 2 players each has 2 kings and 24 dominoes are used; with 3, 36 dominoes and 3 per line.</p></div>`}
+function render(){const a=$("#app");a.className=tvMode&&screen==="game"?"wide":"";a.innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();if(window.GNLink)GNLink.redraw()}
+
+/* ============ ACTIONS ============ */
+function save(){if(!ON)ls.set("kd-game",G)}
+let pushT=0;function push(redo){clearTimeout(pushT);const g=G,bv=GNDuo.version;pushT=setTimeout(()=>{if(ON&&g)GNDuo.push(g,redo||null,bv)},0)}
+let lastT=-1;function fx(){if(!G||G.turn===lastT)return;lastT=G.turn;if(G.over)SFX.win();else if(G.step==="pick")SFX.place();else SFX.pick()}
+function act(fn){const e=fn(G);if(e){toast(e);return false}ghost=null;if(ON)push(st=>fn(st)?null:st);else save();fx();render();botTick();return true}
+let botT=0;function botTick(){clearTimeout(botT);if(!G||ON||tvMode||G.over)return;const p=curP(G);if(p>=0&&G.players[p].bot)botT=setTimeout(()=>{if(G.step==="place"){const m=botPlace(G,p);act(g=>m?doPlace(g,p,m.r,m.c,m.o):doPlace(g,p,null))}else{const i=botPick(G,p);act(g=>doPick(g,p,i))}},800)}
+const me=()=>ON?SEAT:curP(G);
+const ACT={
+ mode(b){S.mode=b.dataset.v;saveSet();render()},sound(){S.sound=!S.sound;saveSet();render()},opt(b){const k=b.dataset.v;S[k]=!S[k];saveSet();render()},
+ addname(){S.names.push("");S.bots.push(false);saveSet();render()},delname(b){const i=+b.dataset.v;S.names.splice(i,1);S.bots.splice(i,1);saveSet();render()},
+ bot(b){const i=+b.dataset.v;S.bots[i]=!S.bots[i];saveSet();render()},
+ rules(){screen0=screen;screen="rules";render()},back(){screen=screen0||"menu";render()},
+ start(){err="";if(DUO&&S.mode!=="pass"){GNDuo.open();return}const ps=S.names.map((x,i)=>({name:x.trim()||(S.bots[i]?"Computer "+(i+1):""),bot:!!S.bots[i]})).filter(p=>p.name);
+  if(ps.length<2||ps.length>4){err="Kingdomino is for 2–4 players.";render();return}if(ps.every(p=>p.bot)){err="At least one human, please!";render();return}if(new Set(ps.map(p=>p.name.toLowerCase())).size!==ps.length){err="Two players have the same name.";render();return}
+  G=newGame(ps,{mk:S.mk,harm:S.harm,big:S.big});lastT=G.turn;ghost=null;screen="game";save();render();botTick()},
+ pick(b){const p=me(),i=+b.dataset.v;act(g=>doPick(g,p,i))},
+ cell(b){const r=+b.dataset.r,c=+b.dataset.c,p=me(),n=G.line[G.li].n;
+  if(ghost&&ghost.r===r&&ghost.c===c){ACT.rot();return}
+  /* tapping a square puts the first half there in the first orientation that fits (or the second half, if that's the only way) */
+  for(let o=0;o<4;o++)if(canPlace(G,p,n,r,c,o)){ghost={r,c,o};render();return}
+  for(let o=0;o<4;o++){const[dr,dc]=DIRS[o];if(canPlace(G,p,n,r-dr,c-dc,o)){ghost={r:r-dr,c:c-dc,o};render();return}}},
+ rot(){if(!ghost)return;const p=me(),n=G.line[G.li].n;
+  /* cycle: spin around the first half, then swap ends */const opts=[];for(let o=0;o<4;o++){if(canPlace(G,p,n,ghost.r,ghost.c,o))opts.push({r:ghost.r,c:ghost.c,o})}
+  for(let o=0;o<4;o++){const[dr,dc]=DIRS[o];const r=ghost.r-dr,c=ghost.c-dc;if(canPlace(G,p,n,r,c,o))opts.push({r,c,o})}
+  const i=opts.findIndex(x=>x.r===ghost.r&&x.c===ghost.c&&x.o===ghost.o);ghost=opts[(i+1)%opts.length]||ghost;render()},
+ ok(){if(!ghost)return;const p=me(),{r,c,o}=ghost;act(g=>doPlace(g,p,r,c,o))},
+ discard(){const p=me();act(g=>doPlace(g,p,null))},
+ again(){if(ON){GNDuo.rematch();return}G=newGame(G.players.map(p=>({name:p.name,bot:p.bot})),G.opt);lastT=G.turn;save();render();botTick()},
+ home(){if(ON||tvMode){GNDuo.leave();return}G=null;screen="menu";localStorage.removeItem("kd-game");render()},
+ quit(){if(ON||tvMode){if(G&&!G.over&&!confirm("Leave this game? You can rejoin from the same link."))return;GNDuo.leave();return}if(G&&!G.over&&!confirm("End this game?"))return;clearTimeout(botT);G=null;screen="menu";localStorage.removeItem("kd-game");render()}
+};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;SFX.tap();const k=b.dataset.act;if(ACT[k])ACT[k](b)});
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset.name!=null){S.names[+t.dataset.name]=t.value;saveSet()}});
+
+/* ============ EVERYONE'S PHONE / TV (website only) ============ */
+function duoApply(st,seat,first){const old=G;G=st;SEAT=seat;ON=seat>=0;tvMode=seat<0;screen="game";if(!old||old.turn!==G.turn)ghost=null;if(first)lastT=G.turn;else{fx();if(ON&&curP(G)===SEAT&&(!old||curP(old)!==SEAT))buzz(70)}render()}
+function duoLeft(){ON=false;tvMode=false;SEAT=-1;G=null;screen="menu";render()}
+if(window.GNDuo)DUO=GNDuo.setup({game:"kingdomino",title:"Kingdomino",min:2,max:4,tv:true,fresh:ps=>newGame(ps,{mk:S.mk,harm:S.harm,big:S.big}),rematch:(st,ps)=>newGame(ps,st.opt),apply:duoApply,left:duoLeft});
+if(!DUO&&S.mode!=="pass")S.mode="pass";
+const sv=ls.get("kd-game",null);if(sv&&!sv.over&&!QS.get("g")){G=sv;lastT=G.turn;screen="game"}
+window.__kd={get G(){return G},get SEAT(){return SEAT},newGame,doPlace,doPick,botPlace,botPick,curP,allPlaces,scoreOf,DOM};
+render();botTick();
+}
+</script>
+</body>
+</html>
