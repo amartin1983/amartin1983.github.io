@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Camel Up</title>
+<meta name="theme-color" content="#e8a33c">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+:root{--bg:#e8a33c;--panel:#fff7e8;--line:#e2c79a;--ink:#3a2410;--mut:#8a6a45;--ok:#2f9e5b;--red:#d1452f;--sand:#f3d29a;
+ --b:#2f7fd6;--g:#2f9e5b;--r:#d1452f;--y:#f2c230;--p:#8e44ad;--k:#2a2a2a;--w:#f4f4f4}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{min-height:100vh;background:radial-gradient(circle at 80% 0%,#ffd98a,transparent 50%),linear-gradient(180deg,#f0b452,#d98c2b) fixed}
+#app{max-width:680px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 10px 80px}
+.logo{font:900 56px/1 "Rockwell","Georgia",serif;text-align:center;margin:14px 0 2px;color:#fff;text-shadow:0 4px 0 #8a4f12}
+.tag{text-align:center;color:#5a3510;margin:4px 0 12px}
+.panel{background:var(--panel);border-radius:18px;padding:12px;margin:10px 0;box-shadow:0 6px 16px rgba(90,50,10,.25)}
+.panel h3{margin:0 0 8px;font-size:16px}
+.seg{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:8px}
+.opt{border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:14px;padding:10px 6px;font:700 15px system-ui;cursor:pointer;text-align:center}
+.opt small{display:block;font-weight:400;color:var(--mut);font-size:12px;margin-top:3px}.opt.on{border-color:var(--red);background:#fff0eb}
+.btn{display:block;width:100%;margin:10px 0 0;padding:14px;border:0;border-radius:16px;font:800 18px system-ui;background:var(--red);color:#fff;cursor:pointer;box-shadow:0 4px 0 #8f2a1a}
+.btn.s{background:#f1e2c6;color:var(--ink);box-shadow:none;font-weight:700;font-size:16px}.btn:disabled{opacity:.4}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+input[type=text]{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#fff;color:inherit;font:inherit}
+.small{font-size:13px;color:var(--mut)}.hint{font-size:14px;color:var(--mut);margin:8px 0 0}.err{color:#8f1a0a;font-weight:800;margin:8px 0 0}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:6px}.top .t{flex:1;font:900 26px "Rockwell",Georgia,serif;color:#fff;text-shadow:0 2px 0 #8a4f12}
+.ib{border:0;background:rgba(255,255,255,.35);color:var(--ink);border-radius:12px;padding:8px 11px;font-size:17px;cursor:pointer}
+.track{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;background:#c97f25;padding:6px;border-radius:16px}
+.sp{background:var(--sand);border-radius:8px;min-height:96px;display:flex;flex-direction:column-reverse;align-items:center;justify-content:flex-start;padding:3px 2px;position:relative}
+.sp .n{position:absolute;top:2px;left:4px;font:800 10px system-ui;color:#a5753a}
+.sp.can{outline:3px solid var(--ok);cursor:pointer}
+.sp .tile{position:absolute;top:2px;right:3px;font:900 11px system-ui;border-radius:6px;padding:1px 4px;color:#fff}
+.sp .tile.plus{background:var(--ok)}.sp .tile.minus{background:var(--red)}
+.camel{width:34px;height:18px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;margin-top:-2px;border:2px solid rgba(0,0,0,.3);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.camel.crazy{transform:scaleX(-1)}
+.cB{background:var(--b)}.cG{background:var(--g)}.cR{background:var(--r)}.cY{background:var(--y)}.cP{background:var(--p)}.cK{background:var(--k)}.cW{background:var(--w)}
+.finish{text-align:center;font:800 12px system-ui;color:#5a3510;margin-top:2px}
+.pyr{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.die{width:38px;height:38px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font:900 20px system-ui;color:#fff;border:2px solid rgba(0,0,0,.25);box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.die.unrolled{opacity:.25}.die.gy{background:#888}
+.bets{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.bet{border-radius:10px;padding:6px 2px;text-align:center;font:900 18px system-ui;color:#fff;cursor:pointer;border:0;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.bet small{display:block;font:700 10px system-ui;opacity:.9}.bet:disabled{opacity:.3;cursor:default}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.acts button{border:0;border-radius:14px;padding:12px 8px;font:800 15px system-ui;cursor:pointer;background:#fff;color:var(--ink);box-shadow:0 3px 0 var(--line)}
+.acts button small{display:block;font-weight:400;color:var(--mut);font-size:12px}.acts button.on{background:var(--ink);color:#fff}
+.pls{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px}
+.pl{background:#fff;border-radius:12px;padding:7px 9px;border:3px solid transparent}.pl.turn{border-color:var(--red)}
+.pl .nm{display:flex;justify-content:space-between;font-weight:800}.pl .coins{color:#b07a10}
+.chip{display:inline-block;border-radius:6px;padding:1px 5px;font:800 11px system-ui;color:#fff;margin:1px}
+.banner{border-radius:16px;padding:10px;text-align:center;font-weight:800;margin:8px 0;background:rgba(255,255,255,.5)}
+.banner small{display:block;font-weight:400;color:#5a3510}
+.cover{position:fixed;inset:0;z-index:40;background:#d98c2b;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;color:#fff}
+.cover .nm{font:900 40px "Rockwell",Georgia,serif;margin:8px 0}.cover .btn{max-width:340px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#000;color:#fff;padding:10px 16px;border-radius:12px;z-index:60;font-size:15px;max-width:90vw;text-align:center}
+.tog{display:flex;align-items:center;gap:10px;padding:8px 0}.tog span{flex:1}
+.sw{width:46px;height:28px;border-radius:999px;background:#e2c79a;position:relative;border:0;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}.sw.on{background:var(--ok)}.sw.on::after{left:21px}
+.log{font-size:13px;color:#5a3510}
+.score td{padding:4px 8px}.score{width:100%;border-collapse:collapse}
+footer{text-align:center;margin:24px 0 0}footer a{color:#5a3510}
+#app.wide{max-width:1250px}.tv .sp{min-height:150px}.tv .camel{width:60px;height:28px;font-size:18px}.tv .die{width:56px;height:56px;font-size:28px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js"><\/script>')</script>
+<script>
+{
+"use strict";
+/* ============ RULES (Camel Up, 2nd edition style) ============ */
+const RC=["B","G","R","Y","P"],CC=["K","W"],CN={B:"Blue",G:"Green",R:"Red",Y:"Yellow",P:"Purple",K:"Black",W:"White"};
+const LEGV=[5,3,2,2],FINV=[8,5,3,2,1,1,1,1];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const d3=()=>1+Math.floor(Math.random()*3);
+/* stacks: s[pos] = array bottom→top; positions 1..16 */
+function newGame(players){const g={v:1,players:players.map(p=>({name:p.name,uid:p.uid||null,bot:!!p.bot})),coins:players.map(()=>3),s:{},leg:RC.reduce((o,c)=>(o[c]=LEGV.slice(),o),{}),
+ legBets:players.map(()=>[]),rolled:[],tickets:players.map(()=>0),tiles:{},myTile:players.map(()=>null),fin:{win:[],lose:[]},finUsed:players.map(()=>[]),cur:0,turn:0,t0:Date.now(),log:[],over:null,lastRoll:null,legNo:1};
+ shuffle(RC.slice()).forEach(c=>{const p=d3();(g.s[p]=g.s[p]||[]).push(c)});shuffle(CC.slice()).forEach(c=>{const p=17-d3();(g.s[p]=g.s[p]||[]).push(c)});
+ g.cur=Math.floor(Math.random()*players.length);lg(g,`🐪 The race is set! ${g.players[g.cur].name} goes first.`);return g}
+function lg(g,t){g.log.push(t);if(g.log.length>50)g.log.shift()}
+const where=(g,c)=>{for(const p in g.s){const i=g.s[p].indexOf(c);if(i>=0)return{p:+p,i}}return null};
+/* race order: furthest first, higher in stack first; crazy camels ignored */
+function order(g){const o=[];Object.keys(g.s).map(Number).sort((a,b)=>b-a).forEach(p=>{g.s[p].slice().reverse().forEach(c=>{if(RC.includes(c))o.push(c)})});return o}
+function moveCamel(g,c,steps,back){const w=where(g,c);const stack=g.s[w.p].splice(w.i);if(!g.s[w.p].length)delete g.s[w.p];let to=back?w.p-steps:w.p+steps;let under=false;
+ if(back&&to<1)to+=16;
+ const t=g.tiles[to];if(t){g.coins[t.o]++;lg(g,`🌴 ${g.players[t.o].name}'s ${t.v>0?"oasis":"mirage"} tile earns 1 coin.`);if(t.v>0)to+=back?-1:1;else{to+=back?1:-1;under=true}if(back&&to<1)to+=16}
+ if(!back&&to>16){g.finished=true;to=17+Math.max(0,to-17)}
+ g.s[to]=g.s[to]||[];if(under)g.s[to]=stack.concat(g.s[to]);else g.s[to]=g.s[to].concat(stack);return to}
+function crazyPick(g,col){const k=where(g,"K"),w=where(g,"W");const carries=x=>{const st=g.s[x.p];return st.slice(x.i+1).some(c=>RC.includes(c))};
+ const ck=carries(k),cw=carries(w);if(ck&&!cw)return"K";if(cw&&!ck)return"W";
+ if(k.p===w.p){const st=g.s[k.p];if(Math.abs(k.i-w.i)===1)return k.i>w.i?"K":"W"}return col}
+function doRoll(g,p){if(g.over||g.cur!==p)return"Not your turn";const left=RC.filter(c=>!g.rolled.includes(c)).concat(g.rolled.includes("X")?[]:["X"]);
+ g.legEnd=null;const pick=left[Math.floor(Math.random()*left.length)];const n=d3();g.tickets[p]++;g.coins[p]++;g.rolled.push(pick);
+ let cam=pick,txt;if(pick==="X"){const col=Math.random()<.5?"K":"W";cam=crazyPick(g,col);moveCamel(g,cam,n,true);txt=`${CN[cam]} crazy camel ${n} back`}else{moveCamel(g,cam,n,false);txt=`${CN[cam]} ${n}`}
+ g.lastRoll={c:cam,n,by:p};lg(g,`🎲 ${g.players[p].name} rolled ${txt} (+1 coin).`);g.turn++;
+ if(g.finished){endLeg(g);finish(g);return""}
+ if(g.rolled.length>=5)endLeg(g);next(g);return""}
+function endLeg(g){const o=order(g),pays=[];g.legBets.forEach((bs,p)=>{let d=0;bs.forEach(b=>{d+=b.c===o[0]?b.v:b.c===o[1]?1:-1});if(bs.length){g.coins[p]=Math.max(0,g.coins[p]+d);pays.push(`${g.players[p].name} ${d>=0?"+":""}${d}`)}});
+ lg(g,`🏁 Leg ${g.legNo} over! Leader: ${CN[o[0]]}, 2nd: ${CN[o[1]]}.${pays.length?" Bets: "+pays.join(", "):""}`);
+ g.legBets=g.players.map(()=>[]);g.leg=RC.reduce((x,c)=>(x[c]=LEGV.slice(),x),{});g.rolled=[];g.tickets=g.players.map(()=>0);g.tiles={};g.myTile=g.players.map(()=>null);g.legNo++;g.legEnd={o:o.slice(0,2),pays}}
+function next(g){g.cur=(g.cur+1)%g.players.length}
+function doLegBet(g,p,c){if(g.over||g.cur!==p)return"Not your turn";if(!g.leg[c].length)return"No tiles left for "+CN[c];const v=g.leg[c].shift();g.legBets[p].push({c,v});g.turn++;lg(g,`🎫 ${g.players[p].name} took the ${v} betting tile for ${CN[c]}.`);next(g);g.legEnd=null;return""}
+function okTile(g,pos){if(pos<2||pos>16)return false;if(g.s[pos])return false;if(g.tiles[pos])return false;if(g.tiles[pos-1]||g.tiles[pos+1])return false;return true}
+function doTile(g,p,pos,v){if(g.over||g.cur!==p)return"Not your turn";const mine=g.myTile[p],old=mine!=null?g.tiles[mine]:null;if(mine!=null)delete g.tiles[mine];
+ if(!okTile(g,pos)){if(old)g.tiles[mine]=old;return"Can't place a tile there"}g.tiles[pos]={o:p,v};g.myTile[p]=pos;g.turn++;lg(g,`🌴 ${g.players[p].name} placed a ${v>0?"+1 oasis":"−1 mirage"} on space ${pos}.`);next(g);g.legEnd=null;return""}
+function doFin(g,p,c,kind){if(g.over||g.cur!==p)return"Not your turn";if(g.finUsed[p].includes(c))return"You already bet on "+CN[c];g.finUsed[p].push(c);g.fin[kind].push({p,c});g.turn++;lg(g,`🃏 ${g.players[p].name} placed a secret bet on the overall ${kind==="win"?"winner":"loser"}.`);next(g);g.legEnd=null;return""}
+function finish(g){const o=order(g),wc=o[0],lc=o[o.length-1],res=[];
+ ["win","lose"].forEach(k=>{const tgt=k==="win"?wc:lc;let i=0;g.fin[k].forEach(b=>{if(b.c===tgt){const v=FINV[Math.min(i,FINV.length-1)];g.coins[b.p]+=v;i++;res.push(`${g.players[b.p].name} +${v} (${k})`)}else{g.coins[b.p]=Math.max(0,g.coins[b.p]-1);res.push(`${g.players[b.p].name} −1 (${k})`)}})});
+ const best=Math.max(...g.coins);g.over={w:g.players.map((_,i)=>i).filter(i=>g.coins[i]===best),wc,lc,res};g.turn++;lg(g,`🏆 ${CN[wc]} wins the race! ${CN[lc]} came last.`)}
+/* bot: bet on the likely leader when the tile is good, otherwise roll */
+function botMove(g,p){const o=order(g),lead=o[0];if(g.leg[lead].length&&g.leg[lead][0]>=3&&Math.random()<.75)return{a:"leg",c:lead};
+ if(g.leg[o[1]].length&&g.leg[o[1]][0]>=5&&Math.random()<.4)return{a:"leg",c:o[1]};
+ const far=Object.keys(g.s).map(Number).filter(x=>x<=16);if(Math.max(...far)>=11&&g.finUsed[p].length<2&&Math.random()<.3){const c=g.finUsed[p].includes(lead)?o[1]:lead;if(!g.finUsed[p].includes(c))return{a:"fin",c,k:"win"}}
+ return{a:"roll"}}
+
+/* ============ APP ============ */
+const QS=new URLSearchParams(location.search);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({mode:"phones",names:["",""],bots:[false,false],sound:true},ls.get("cu-set",{}));const saveSet=()=>ls.set("cu-set",S);
+let G=null,screen="menu",ON=false,SEAT=-1,DUO=false,tvMode=false,err="",screen0="menu",mode2="",tileV=1,finCover=false;
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s);
+let toastT=0;function toast(m){clearTimeout(toastT);let t=$(".toast");if(!t){t=document.createElement("div");t.className="toast";document.body.appendChild(t)}t.textContent=m;toastT=setTimeout(()=>t.remove(),2800)}
+let AC=null;function tone(f,d,ty,v,w){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const t=AC.currentTime+(w||0),o=AC.createOscillator(),g=AC.createGain();o.type=ty||"sine";o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.1,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+const SFX={tap(){tone(800,.03,"triangle",.04)},roll(){for(let i=0;i<6;i++)tone(300+Math.random()*400,.04,"square",.04,i*.05)},coin(){tone(1300,.06,"triangle",.06);tone(1700,.08,"triangle",.05,.06)},win(){[523,659,784,1046].forEach((f,i)=>tone(f,.25,"triangle",.08,i*.09))}};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const nm=i=>esc(G.players[i].name);
+const camelH=c=>`<span class="camel c${c} ${CC.includes(c)?"crazy":""}">🐪</span>`;
+function trackH(pick){const row=a=>a.map(pos=>{const st=G.s[pos]||[],t=G.tiles[pos],can=pick&&okTile(G,pos)&&G.myTile[SEATP()]!==pos;
+ return`<div class="sp ${can?"can":""}" ${can?`data-act="tilepos" data-v="${pos}"`:""}><span class="n">${pos}</span>${t?`<span class="tile ${t.v>0?"plus":"minus"}">${t.v>0?"+1":"−1"}</span>`:""}${st.map(camelH).join("")}</div>`}).join("");
+ const fin=G.s[17]?`<div class="banner">🏁 ${G.s[17].map(camelH).join("")}</div>`:"";
+ return`<div class="track">${row([1,2,3,4,5,6,7,8])}${row([16,15,14,13,12,11,10,9])}</div><div class="finish">↱ 1 → 8, then 9 → 16 back along the bottom → 🏁 finish after 16</div>${fin}`}
+function pyrH(){return`<div class="pyr">${RC.map(c=>`<span class="die c${c} ${G.rolled.includes(c)?"":"unrolled"}">${G.lastRoll&&G.lastRoll.c===c&&G.rolled.includes(c)?G.lastRoll.n:""}</span>`).join("")}<span class="die gy ${G.rolled.includes("X")?"":"unrolled"}">${G.lastRoll&&CC.includes(G.lastRoll.c)?G.lastRoll.n:"⇠"}</span></div><p class="small" style="text-align:center;margin:0">Leg ${G.legNo} · ${G.rolled.length}/5 dice rolled${G.lastRoll?` · last: ${CN[G.lastRoll.c]} ${G.lastRoll.n}`:""}</p>`}
+function legBetsH(click){return`<div class="bets">${RC.map(c=>`<button class="bet c${c}" ${click&&G.leg[c].length?`data-act="leg" data-v="${c}"`:"disabled"}>${G.leg[c][0]||"—"}<small>${G.leg[c].length} left</small></button>`).join("")}</div>`}
+function playersH(me){return`<div class="pls">${G.players.map((p,i)=>`<div class="pl ${G.cur===i&&!G.over?"turn":""}"><div class="nm"><span>${p.bot?"🤖 ":""}${nm(i)}${i===me?" (you)":""}</span><span class="coins">🪙 ${G.coins[i]}</span></div>
+ <div>${G.legBets[i].map(b=>`<span class="chip c${b.c}" style="${b.c==="Y"?"color:#000":""}">${b.v}</span>`).join("")}${G.tickets[i]?` <span class="small">🎟️×${G.tickets[i]}</span>`:""}${G.finUsed[i].length?` <span class="small">🃏×${G.finUsed[i].length}</span>`:""}</div></div>`).join("")}</div>`}
+function actsH(me){const my=!G.over&&G.cur===me&&!G.players[me].bot;if(!my)return`<div class="banner">${G.over?"":(G.players[G.cur].bot?"🤖 ":"")+nm(G.cur)+" is deciding…"}</div>`;
+ let h=`<div class="banner" style="background:#fff">Your turn! Pick one action</div><div class="acts">
+  <button data-act="roll">🎲 Roll the pyramid<small>+1 coin, move a camel</small></button>
+  <button class="${mode2==="leg"?"on":""}" data-act="m2" data-v="leg">🎫 Leg bet<small>Who leads after this leg?</small></button>
+  <button class="${mode2==="tile"?"on":""}" data-act="m2" data-v="tile">🌴 Spectator tile<small>+1 coin per camel landing</small></button>
+  <button class="${mode2==="fin"?"on":""}" data-act="m2" data-v="fin">🃏 Overall bet<small>Secret winner / loser</small></button></div>`;
+ if(mode2==="leg")h+=`<p class="small">Tap a camel's top tile: 1st place pays the tile, 2nd pays 1, others cost 1.</p>`+legBetsH(true);
+ if(mode2==="tile")h+=`<p class="small">Choose a side, then tap a glowing space on the track (not next to another tile, not under camels).</p><div class="seg" style="--n:2"><button class="opt ${tileV>0?"on":""}" data-act="tv" data-v="1">🌴 +1 Oasis (forward)</button><button class="opt ${tileV<0?"on":""}" data-act="tv" data-v="-1">🏜️ −1 Mirage (back, under)</button></div>`;
+ if(mode2==="fin")h+=`<p class="small">Bet on which camel wins or loses the whole race. Earlier right bets pay more (8, 5, 3, 2, 1). Wrong costs 1. One bet per color.</p>
+  <div class="small" style="font-weight:800;margin-top:6px">🏆 Overall WINNER</div><div class="bets">${RC.map(c=>`<button class="bet c${c}" ${G.finUsed[me].includes(c)?"disabled":`data-act="fin" data-v="${c}" data-k="win"`}>🏆</button>`).join("")}</div>
+  <div class="small" style="font-weight:800;margin-top:6px">🐢 Overall LOSER</div><div class="bets">${RC.map(c=>`<button class="bet c${c}" ${G.finUsed[me].includes(c)?"disabled":`data-act="fin" data-v="${c}" data-k="lose"`}>🐢</button>`).join("")}</div>`;
+ return h}
+function overH(){const o=G.over;return`<div class="banner" style="background:#fff">🏆 ${o.w.map(nm).join(" & ")} win${o.w.length>1?"":"s"} with ${G.coins[o.w[0]]} coins!<small>${CN[o.wc]} won the race · ${CN[o.lc]} came last</small></div>
+ <div class="panel"><h3>Overall bets</h3><p class="small">${esc(o.res.join(" · ")||"No overall bets")}</p><table class="score">${G.players.map((_,i)=>i).sort((a,b)=>G.coins[b]-G.coins[a]).map(i=>`<tr><td>${nm(i)}</td><td style="text-align:right"><b>🪙 ${G.coins[i]}</b></td></tr>`).join("")}</table></div>
+ ${(ON&&SEAT!==0)||tvMode?"":`<button class="btn" data-act="again">🔁 Play again</button>`}${tvMode?"":`<button class="btn s" data-act="home">🏠 Menu</button>`}`}
+const SEATP=()=>ON?SEAT:G.cur;
+function head(){return`<div class="top"><button class="ib" data-act="quit">✕</button><span class="t">Camel Up</span><button class="ib" data-act="rules">📜</button><button class="ib" data-act="sound">${S.sound?"🔊":"🔇"}</button></div>`}
+function view(me){const tv=me<0;let h=head();if(G.over)h+=overH();
+ if(G.legEnd&&!G.over)h+=`<div class="banner">🏁 Leg ${G.legNo-1} finished: ${CN[G.legEnd.o[0]]} leads, ${CN[G.legEnd.o[1]]} second<small>${esc(G.legEnd.pays.join(" · ")||"No leg bets this time")}</small></div>`;
+ h+=`<div class="${tv?"tv":""}">${trackH(!tv&&!G.over&&G.cur===me&&mode2==="tile")}${pyrH()}</div>`;
+ if(!G.over&&!tv)h+=actsH(me);
+ h+=`<div class="panel"><h3>🎫 Leg betting tiles</h3>${legBetsH(false)}</div>`+playersH(me)+`<div class="panel log">${G.log.slice(-6).reverse().map(esc).join("<br>")}</div>`;return h}
+function gameV(){if(!G)return menuV();if(ON||tvMode)return view(ON?SEAT:-1);
+ if(finCover)return`<div class="cover"><div class="small">Overall bets are secret</div><div class="nm">${nm(G.cur)}</div><p>Others look away for a second.</p><button class="btn" data-act="fincov">I'm ${nm(G.cur)}</button></div>`;
+ const human=G.players[G.cur].bot?G.players.findIndex(p=>!p.bot):G.cur;return view(human)}
+function menuV(){return`${/github\.io$/.test(location.hostname)?`<a href="../" style="display:inline-flex;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(255,255,255,.4);color:inherit;font:800 14px system-ui;text-decoration:none">🏠 Game Night</a>`:""}
+ <div class="logo">Camel Up</div><p class="tag">2–8 players · bet on the wobbliest camel race in Egypt</p>
+ <div data-gnlink></div>
+ <div class="panel"><h3>How are you playing?</h3><div class="seg" style="--n:${DUO?3:2}">
+  ${DUO?`<button class="opt ${S.mode==="phones"?"on":""}" data-act="mode" data-v="phones">📱 Everyone's phone<small>Bets on your phone</small></button>`:""}
+  <button class="opt ${S.mode==="pass"?"on":""}" data-act="mode" data-v="pass">🤝 One phone<small>Pass, or vs computer</small></button>
+  ${DUO?`<button class="opt ${S.mode==="tv"?"on":""}" data-act="mode" data-v="tv">📺 TV + phones<small>The race on the TV</small></button>`:""}</div>
+  <p class="hint">${S.mode==="phones"?"The host creates the game; others tap Join (same Wi-Fi), scan the QR, or use the link.":S.mode==="tv"?"Create the game on a phone, then on the TV open Camel Up → TV + phones, type the code and tap “Use this screen as the table.” The track shows big on the TV.":"Pass the phone each turn. Tap 🤖 on a seat to add a computer player."}</p></div>
+ ${S.mode==="pass"||!DUO?`<div class="panel"><h3>👥 Players (2–8)</h3>${S.names.map((x,i)=>`<div class="row" style="margin:6px 0"><input type="text" data-name="${i}" maxlength="14" value="${esc(x)}" placeholder="${S.bots[i]?"Computer":"Player "+(i+1)}"><button class="ib" style="flex:none;background:${S.bots[i]?"#2f9e5b":"#f1e2c6"};color:${S.bots[i]?"#fff":"#333"}" data-act="bot" data-v="${i}">🤖</button>${S.names.length>2?`<button class="ib" style="flex:none;background:#f1e2c6" data-act="delname" data-v="${i}">✕</button>`:""}</div>`).join("")}${S.names.length<8?`<button class="btn s" data-act="addname">➕ Add player</button>`:""}</div>`:""}
+ <div class="panel"><div class="tog"><span>🔊 Sound</span><button class="sw ${S.sound?"on":""}" data-act="sound"></button></div></div>
+ ${err?`<p class="err">${esc(err)}</p>`:""}
+ <button class="btn" data-act="start">${S.mode==="pass"||!DUO?"🐪 Start the race":S.mode==="tv"?"📺 Open the game panel":"📱 Play on everyone's phone"}</button>
+ <button class="btn s" data-act="rules">📜 How to play</button><footer><a href="../">‹ Back to Game Night</a></footer>`}
+function rulesV(){return`<div class="top"><button class="ib" data-act="back">‹</button><span class="t">How to play</span></div><div class="panel">
+ <p><b>Goal.</b> Have the most coins when the first camel crosses the finish line. You don't own a camel. You bet on them!</p>
+ <p><b>Camels stack.</b> A camel that moves carries every camel on top of it. The top camel of the furthest stack is in the lead.</p>
+ <p><b>On your turn, do one:</b> 🎲 roll the pyramid (+1 coin; a random camel moves 1–3), 🎫 take a leg betting tile, 🌴 place your spectator tile, or 🃏 make a secret overall winner/loser bet.</p>
+ <p><b>Legs.</b> A leg ends when 5 of the 6 dice are rolled. Leg tiles pay their value if that camel leads, 1 if it's second, −1 otherwise.</p>
+ <p><b>Crazy camels</b> (black and white) run backwards and can carry racers with them. The grey die picks one at random. A crazy camel carrying racers (or sitting on the other crazy camel) is the one that moves.</p>
+ <p><b>Spectator tiles.</b> +1 oasis pushes a landing camel 1 forward; −1 mirage pushes it 1 back and under. The owner earns 1 coin each time.</p>
+ <p><b>End.</b> Overall bets pay 8, 5, 3, 2, 1… in the order they were placed; wrong bets cost 1.</p></div>`}
+function render(){const a=$("#app");a.className=tvMode&&screen==="game"?"wide":"";a.innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();if(window.GNLink)GNLink.redraw()}
+
+/* ============ ACTIONS ============ */
+function save(){if(!ON)ls.set("cu-game",G)}
+let pushT=0;function push(redo){clearTimeout(pushT);const g=G,bv=GNDuo.version;pushT=setTimeout(()=>{if(ON&&g)GNDuo.push(g,redo||null,bv)},0)}
+let lastT=-1;function fx(){if(!G||G.turn===lastT)return;lastT=G.turn;const L=G.log[G.log.length-1]||"";if(G.over)SFX.win();else if(/rolled/.test(L)||/Leg/.test(L))SFX.roll();else SFX.coin()}
+function act(fn){const e=fn(G);if(e){toast(e);return false}mode2="";if(ON)push(st=>fn(st)?null:st);else save();fx();render();botTick();return true}
+let botT=0;function botTick(){clearTimeout(botT);if(!G||ON||tvMode||G.over)return;const p=G.cur;if(G.players[p].bot)botT=setTimeout(()=>{const m=botMove(G,p);act(g=>m.a==="leg"?doLegBet(g,p,m.c):m.a==="fin"?doFin(g,p,m.c,m.k):doRoll(g,p))},1100)}
+const ACT={
+ mode(b){S.mode=b.dataset.v;saveSet();render()},sound(){S.sound=!S.sound;saveSet();render()},
+ addname(){S.names.push("");S.bots.push(false);saveSet();render()},delname(b){const i=+b.dataset.v;S.names.splice(i,1);S.bots.splice(i,1);saveSet();render()},
+ bot(b){const i=+b.dataset.v;S.bots[i]=!S.bots[i];saveSet();render()},
+ rules(){screen0=screen;screen="rules";render()},back(){screen=screen0||"menu";render()},
+ start(){err="";if(DUO&&S.mode!=="pass"){GNDuo.open();return}const ps=S.names.map((x,i)=>({name:x.trim()||(S.bots[i]?"Computer "+(i+1):""),bot:!!S.bots[i]})).filter(p=>p.name);
+  if(ps.length<2||ps.length>8){err="Camel Up is for 2–8 players.";render();return}if(ps.every(p=>p.bot)){err="At least one human, please!";render();return}if(new Set(ps.map(p=>p.name.toLowerCase())).size!==ps.length){err="Two players have the same name.";render();return}
+  G=newGame(ps);lastT=G.turn;screen="game";save();render();botTick()},
+ m2(b){const v=b.dataset.v;if(v==="fin"&&!ON&&!tvMode&&mode2!=="fin"){finCover=true;mode2="fin";render();return}mode2=mode2===v?"":v;render()},
+ fincov(){finCover=false;render()},
+ roll(){const p=SEATP();act(g=>doRoll(g,p))},
+ leg(b){const p=SEATP(),c=b.dataset.v;act(g=>doLegBet(g,p,c))},
+ tv(b){tileV=+b.dataset.v;render()},
+ tilepos(b){const p=SEATP(),pos=+b.dataset.v,v=tileV;act(g=>doTile(g,p,pos,v))},
+ fin(b){const p=SEATP(),c=b.dataset.v,k=b.dataset.k;act(g=>doFin(g,p,c,k))},
+ again(){if(ON){GNDuo.rematch();return}G=newGame(G.players.map(p=>({name:p.name,bot:p.bot})));lastT=G.turn;save();render();botTick()},
+ home(){if(ON||tvMode){GNDuo.leave();return}G=null;screen="menu";localStorage.removeItem("cu-game");render()},
+ quit(){if(ON||tvMode){if(G&&!G.over&&!confirm("Leave this game? You can rejoin from the same link."))return;GNDuo.leave();return}if(G&&!G.over&&!confirm("End this game?"))return;clearTimeout(botT);G=null;screen="menu";localStorage.removeItem("cu-game");render()}
+};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;SFX.tap();const k=b.dataset.act;if(ACT[k])ACT[k](b)});
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset.name!=null){S.names[+t.dataset.name]=t.value;saveSet()}});
+
+/* ============ EVERYONE'S PHONE / TV (website only) ============ */
+function duoApply(st,seat,first){const old=G;G=st;SEAT=seat;ON=seat>=0;tvMode=seat<0;screen="game";if(!old||old.turn!==G.turn)mode2="";if(first)lastT=G.turn;else{fx();if(ON&&G.cur===SEAT&&(!old||old.cur!==SEAT))buzz(70)}render()}
+function duoLeft(){ON=false;tvMode=false;SEAT=-1;G=null;screen="menu";render()}
+if(window.GNDuo)DUO=GNDuo.setup({game:"camelup",title:"Camel Up",min:2,max:8,tv:true,fresh:ps=>newGame(ps),rematch:(st,ps)=>newGame(ps),apply:duoApply,left:duoLeft});
+if(!DUO&&S.mode!=="pass")S.mode="pass";
+const sv=ls.get("cu-game",null);if(sv&&!sv.over&&!QS.get("g")){G=sv;lastT=G.turn;screen="game"}
+window.__cu={get G(){return G},get SEAT(){return SEAT},newGame,doRoll,doLegBet,doTile,doFin,botMove,order,okTile};
+render();botTick();
+}
+</script>
+</body>
+</html>
