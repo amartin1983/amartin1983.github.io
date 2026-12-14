@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Skull</title>
+<meta name="theme-color" content="#1b120c">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+:root{--bg:#1b120c;--panel:#2a1c13;--line:rgba(255,230,200,.14);--ink:#f7ecdf;--mut:#c2a98f;--red:#c8362b;--gold:#e9b44c;--ok:#5fbf6a;--rose:#e0556b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{min-height:100vh;background:radial-gradient(circle at 50% 0%,#4a2a17,transparent 60%),repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 3px,transparent 3px 40px),var(--bg) fixed}
+#app{max-width:640px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 12px 80px}
+.logo{font:900 60px/1 "Papyrus","Luminari",Georgia,serif;text-align:center;margin:16px 0 2px;letter-spacing:4px;color:var(--gold);text-shadow:0 3px 0 #000}
+.tag{text-align:center;color:var(--mut);margin:4px 0 12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0}
+.panel h3{margin:0 0 10px;font-size:17px}
+.seg{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:8px}
+.opt{border:2px solid var(--line);background:rgba(255,255,255,.04);color:inherit;border-radius:14px;padding:10px 6px;font:700 15px system-ui;cursor:pointer;text-align:center}
+.opt small{display:block;font-weight:400;color:var(--mut);font-size:12px;margin-top:3px}.opt.on{border-color:var(--gold);background:rgba(233,180,76,.12)}
+.btn{display:block;width:100%;margin:10px 0 0;padding:14px;border:0;border-radius:16px;font:800 18px system-ui;background:var(--gold);color:#2a1800;cursor:pointer}
+.btn.s{background:rgba(255,255,255,.1);color:var(--ink);font-weight:700;font-size:16px}.btn.r{background:var(--red);color:#fff}.btn:disabled{opacity:.35}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+input[type=text]{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#140d08;color:inherit;font:inherit}
+.small{font-size:13px;color:var(--mut)}.hint{font-size:14px;color:var(--mut);margin:8px 0 0}.err{color:#ff9b8f;font-weight:700;margin:8px 0 0}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:6px}.top .t{flex:1;font:900 26px Georgia,serif;letter-spacing:3px;color:var(--gold)}
+.ib{border:1px solid var(--line);background:rgba(255,255,255,.06);color:inherit;border-radius:12px;padding:8px 11px;font-size:17px;cursor:pointer}
+.disc{width:58px;height:58px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:30px;border:4px solid #5a3a22;background:radial-gradient(circle at 35% 30%,#7a5233,#3b2414);box-shadow:0 3px 0 #000,inset 0 0 0 3px rgba(255,255,255,.08);flex:none}
+.disc.rose{background:radial-gradient(circle,#fff3e6 0 55%,#e8d5bc 56%);border-color:#b98a5a}
+.disc.skull{background:radial-gradient(circle,#2b2b2b 0 55%,#111 56%);border-color:#7a1d16}
+.disc.sm{width:34px;height:34px;font-size:17px;border-width:3px}
+.disc.pick{cursor:pointer}.disc.pick:active{transform:scale(.94)}
+.hand{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.mats{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.mat{border-radius:16px;padding:10px;background:rgba(0,0,0,.25);border:2px solid var(--line);text-align:center;position:relative}
+.mat.turn{border-color:var(--gold)}.mat.out{opacity:.35}.mat.flipme{border-color:var(--rose);cursor:pointer;box-shadow:0 0 14px rgba(224,85,107,.5)}
+.mat .nm{font-weight:800}.mat .st{display:flex;justify-content:center;align-items:flex-end;min-height:48px;margin:6px 0}
+.mat .st .disc{margin-left:-22px}.mat .st .disc:first-child{margin-left:0}
+.mat .info{font-size:12px;color:var(--mut)}
+.mat .win{position:absolute;top:6px;right:8px;font-size:16px}
+.bid{font:900 56px/1 Georgia,serif;text-align:center;color:var(--gold)}
+.banner{border-radius:16px;padding:12px;text-align:center;font-weight:800;margin:8px 0;background:rgba(255,255,255,.07);border:2px solid var(--line)}
+.banner small{display:block;font-weight:400;color:var(--mut)}.banner.red{border-color:var(--red);background:rgba(200,54,43,.18)}.banner.green{border-color:var(--ok);background:rgba(95,191,106,.14)}.banner.gold{border-color:var(--gold)}
+.cover{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.cover .nm{font:900 44px Georgia,serif;margin:8px 0;color:var(--gold)}.cover .btn{max-width:340px}
+.stepper{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0}.stepper button{width:54px;height:54px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font:900 26px system-ui;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#000;color:#fff;padding:10px 16px;border-radius:12px;z-index:60;font-size:15px;max-width:90vw;text-align:center}
+.tog{display:flex;align-items:center;gap:10px;padding:8px 0}.tog span{flex:1}
+.sw{width:46px;height:28px;border-radius:999px;background:rgba(255,255,255,.18);position:relative;border:0;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}.sw.on{background:var(--ok)}.sw.on::after{left:21px}
+.log{font-size:14px;color:var(--mut)}
+footer{text-align:center;margin:24px 0 0}footer a{color:var(--mut)}
+.tv .mats{grid-template-columns:repeat(3,1fr)}.tv .disc{width:80px;height:80px;font-size:42px}.tv .mat .st .disc{margin-left:-34px}.tv .mat .st .disc:first-child{margin-left:0}.tv .bid{font-size:90px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js"><\/script>')</script>
+<script>
+{
+"use strict";
+/* ============ RULES (Skull: 3 roses + 1 skull each; 2 wins or last one standing) ============ */
+const nP=g=>g.players.length;
+const alive=g=>g.players.map((p,i)=>i).filter(i=>!g.pl[i].out);
+const inHand=(g,p)=>{const d=g.pl[p].discs,m=g.mats[p];return{r:d.r-m.filter(x=>x==="r").length,s:d.s-m.filter(x=>x==="s").length}};
+const handN=(g,p)=>{const h=inHand(g,p);return h.r+h.s};
+const totalOn=g=>g.mats.reduce((a,m)=>a+m.length,0);
+function nextAlive(g,p){const n=nP(g);for(let k=1;k<=n;k++){const q=(p+k)%n;if(!g.pl[q].out)return q}return p}
+function newRound(g,start){g.mats=g.players.map(()=>[]);g.flipped=g.players.map(()=>0);g.phase="first";g.bid=0;g.bidder=-1;g.passed={};g.cur=start;g.start=start;g.res=null;g.round++;g.turn++}
+function newGame(players){const g={v:1,players:players.map(p=>({name:p.name,uid:p.uid||null})),pl:players.map(()=>({discs:{r:3,s:1},wins:0,out:false})),round:0,turn:0,t0:Date.now(),log:[],over:null};
+ newRound(g,Math.floor(Math.random()*players.length));lg(g,`💀 ${g.players[g.cur].name} starts. Everyone places their first disc.`);return g}
+function lg(g,t){g.log.push(t);if(g.log.length>40)g.log.shift()}
+function doFirst(g,p,k){if(g.phase!=="first")return"Not now";if(g.pl[p].out)return"You're out";if(g.mats[p].length)return"Already placed";const h=inHand(g,p);if(!h[k])return"You don't have that disc";
+ g.mats[p].push(k);g.turn++;if(alive(g).every(i=>g.mats[i].length===1)){g.phase="add";lg(g,`🎴 All discs placed. ${g.players[g.cur].name} goes first.`)}return""}
+function doAdd(g,p,k){if(g.phase!=="add"||g.cur!==p)return"Not your turn";const h=inHand(g,p);if(!h[k])return"You don't have that disc";g.mats[p].push(k);g.turn++;lg(g,`➕ ${g.players[p].name} adds a disc.`);g.cur=nextAlive(g,p);return""}
+function doBid(g,p,n){if((g.phase!=="add"&&g.phase!=="bid")||g.cur!==p)return"Not your turn";if(g.passed[p])return"You passed";const T=totalOn(g);n=Math.round(n);
+ if(n<=g.bid)return"Bid higher than "+g.bid;if(n>T)return"Only "+T+" discs are on the table";if(n<1)return"Bid at least 1";
+ g.bid=n;g.bidder=p;g.phase="bid";g.turn++;lg(g,`🗣️ ${g.players[p].name} bids ${n}.`);if(n===T)return startFlip(g);advanceBid(g);return""}
+function doPass(g,p){if(g.phase!=="bid"||g.cur!==p)return"Not your turn";if(p===g.bidder)return"You're the high bidder";g.passed[p]=true;g.turn++;lg(g,`🙅 ${g.players[p].name} passes.`);advanceBid(g);return""}
+function advanceBid(g){const others=alive(g).filter(i=>i!==g.bidder&&!g.passed[i]);if(!others.length){startFlip(g);return}let q=g.cur;do{q=nextAlive(g,q)}while(g.passed[q]&&q!==g.bidder);g.cur=q}
+function startFlip(g){g.phase="flip";g.cur=g.bidder;g.found=0;lg(g,`🔎 ${g.players[g.bidder].name} must flip ${g.bid}. Their own discs first!`);
+ /* own stack is flipped first, automatically, top to bottom */
+ const me=g.bidder;while(g.flipped[me]<g.mats[me].length&&g.found<g.bid){if(!flipOne(g,me))return"";}return""}
+function flipOne(g,q){const m=g.mats[q],idx=m.length-1-g.flipped[q];const d=m[idx];g.flipped[q]++;g.turn++;
+ if(d==="s"){fail(g,q);return false}g.found++;if(g.found>=g.bid){succeed(g);return false}return true}
+function doFlip(g,p,q){if(g.phase!=="flip"||p!==g.bidder)return"Only the challenger flips";if(q===p)return"Your own are already flipped";if(g.flipped[q]>=g.mats[q].length)return"Nothing left to flip there";flipOne(g,q);return""}
+function succeed(g){const p=g.bidder;g.pl[p].wins++;g.phase="result";g.res={ok:true,p};lg(g,`🌹 ${g.players[p].name} flipped ${g.bid} roses!`);if(g.pl[p].wins>=2){g.over={w:p,why:"2 wins"};g.phase="over"}}
+function fail(g,owner){const p=g.bidder;const d=g.pl[p].discs,pool=[];for(let i=0;i<d.r;i++)pool.push("r");for(let i=0;i<d.s;i++)pool.push("s");const lose=pool[Math.floor(Math.random()*pool.length)];d[lose]--;
+ g.res={ok:false,p,owner,lost:lose};g.phase="result";lg(g,`💀 ${g.players[p].name} hit ${owner===p?"their own":g.players[owner].name+"'s"} skull and loses a ${lose==="s"?"skull":"rose"}.`);
+ if(d.r+d.s===0){g.pl[p].out=true;lg(g,`☠️ ${g.players[p].name} is out of discs!`)}const al=alive(g);if(al.length===1){g.over={w:al[0],why:"last one standing"};g.phase="over"}}
+function doNextRound(g,p,turn){if(g.phase!=="result")return"Not now";if(turn!=null&&turn!==g.turn)return"Already moved on";const r=g.res;
+ let s=r.ok?r.p:(r.owner!==r.p&&!g.pl[r.owner].out?r.owner:r.p);if(g.pl[s].out)s=nextAlive(g,s);newRound(g,s);lg(g,`Round ${g.round}: ${g.players[s].name} starts.`);return""}
+
+/* ============ APP ============ */
+const QS=new URLSearchParams(location.search);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({mode:"phones",names:["","",""],sound:true},ls.get("skull-set",{}));const saveSet=()=>ls.set("skull-set",S);
+let G=null,screen="menu",ON=false,SEAT=-1,DUO=false,tvMode=false,err="",screen0="menu",bidN=1,cover=true,coverKey="";
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s);
+let toastT=0;function toast(m){clearTimeout(toastT);let t=$(".toast");if(!t){t=document.createElement("div");t.className="toast";document.body.appendChild(t)}t.textContent=m;toastT=setTimeout(()=>t.remove(),2600)}
+let AC=null;function tone(f,d,ty,v,w){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const t=AC.currentTime+(w||0),o=AC.createOscillator(),g=AC.createGain();o.type=ty||"sine";o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.1,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+const SFX={tap(){tone(500,.05,"triangle",.05)},disc(){tone(180,.08,"triangle",.12);tone(120,.1,"sine",.08,.03)},rose(){tone(880,.15,"sine",.07)},skull(){tone(90,.6,"sawtooth",.12);tone(60,.8,"square",.06,.1)},win(){[392,523,659,784].forEach((f,i)=>tone(f,.25,"triangle",.09,i*.09))},bid(){tone(330,.1,"square",.05)}};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const nm=i=>esc(G.players[i].name);
+const discH=(k,o)=>`<span class="disc ${k==="r"?"rose":k==="s"?"skull":""} ${o||""}">${k==="r"?"🌹":k==="s"?"💀":""}</span>`;
+
+function matsH(me,flipMode){return`<div class="mats">${G.players.map((p,i)=>{const m=G.mats[i],f=G.flipped[i],P=G.pl[i],can=flipMode&&i!==G.bidder&&f<m.length;
+ const st=m.map((k,j)=>{const up=j>=m.length-f;return discH(up?k:(i===me&&!tvMode?k:"")," sm")}).join("");
+ return`<div class="mat ${G.cur===i&&G.phase!=="result"&&G.phase!=="over"&&G.phase!=="first"?"turn":""} ${P.out?"out":""} ${can?"flipme":""}" ${can?`data-act="flip" data-v="${i}"`:""}>
+  <span class="win">${P.wins?"⭐":""}</span><div class="nm">${esc(p.name)}${i===me?" (you)":""}</div><div class="st">${st||`<span class="small">${P.out?"":G.phase==="first"?"placing…":"—"}</span>`}</div>
+  <div class="info">${P.out?"☠️ out":`${P.discs.r+P.discs.s} disc${P.discs.r+P.discs.s===1?"":"s"} · ${m.length} down`}${G.passed[i]?" · passed":""}${G.bidder===i?" · 🗣️ "+G.bid:""}</div></div>`}).join("")}</div>`}
+function handH(me){const h=inHand(G,me),a=[];for(let i=0;i<h.r;i++)a.push("r");for(let i=0;i<h.s;i++)a.push("s");return a}
+function statusH(me){const ph=G.phase;
+ if(ph==="first")return`<div class="banner gold">Everyone places their first disc face down<small>${alive(G).filter(i=>!G.mats[i].length).map(nm).join(", ")||"…"}</small></div>`;
+ if(ph==="add")return`<div class="banner gold">${G.cur===me?"Your turn: add a disc or start bidding":nm(G.cur)+"'s turn: add a disc or bid"}</div>`;
+ if(ph==="bid")return`<div class="banner gold">🗣️ ${nm(G.bidder)} bids <b>${G.bid}</b><small>${G.cur===me?"Your turn: raise or pass":nm(G.cur)+" must raise or pass"}</small></div>`;
+ if(ph==="flip")return`<div class="banner gold">🔎 ${nm(G.bidder)} must flip ${G.bid} roses · ${G.found} found<small>${G.bidder===me?"Tap a glowing stack to flip its top disc":"Watch…"}</small></div>`;
+ if(ph==="result"){const r=G.res;return r.ok?`<div class="banner green">🌹 ${nm(r.p)} wins the challenge!<small>${G.pl[r.p].wins===1?"One more and they win the game":""}</small></div>`:`<div class="banner red">💀 ${nm(r.p)} found ${r.owner===r.p?"their own":nm(r.owner)+"'s"} skull!<small>${nm(r.p)} loses a disc at random${me===r.p?` (it was a ${r.lost==="s"?"skull 💀":"rose 🌹"})`:""}${G.pl[r.p].out?". They're out!":""}</small></div>`}
+ if(ph==="over")return`<div class="banner green">🏆 ${nm(G.over.w)} wins the game!<small>${esc(G.over.why)}</small></div>`;return""}
+function controlsH(me,noHand){if(me<0||G.pl[me].out)return G.pl[me]&&G.pl[me].out?`<p class="hint" style="text-align:center">You're out. Enjoy the show.</p>`:"";const ph=G.phase,hand=handH(me);
+ let h="";
+ if(ph==="first"&&!G.mats[me].length)h+=`<div class="panel"><h3>Pick your first disc (face down)</h3><div class="hand">${hand.map(k=>`<span data-act="first" data-v="${k}">${discH(k,"pick")}</span>`).join("")}</div></div>`;
+ else if(ph==="add"&&G.cur===me){const T=totalOn(G);bidN=Math.max(1,Math.min(bidN,T));
+  h+=`<div class="panel"><h3>Add a disc</h3>${hand.length?`<div class="hand">${hand.map(k=>`<span data-act="add" data-v="${k}">${discH(k,"pick")}</span>`).join("")}</div>`:`<p class="small">No discs left in hand. You must bid.</p>`}
+  <h3 style="margin-top:12px">…or start bidding</h3><div class="stepper"><button data-act="bm">−</button><div class="bid" id="bidN">${bidN}</div><button data-act="bp">+</button></div><button class="btn r" data-act="bid">🗣️ Bid ${bidN} (max ${T})</button></div>`}
+ else if(ph==="bid"&&G.cur===me){const T=totalOn(G);bidN=Math.max(G.bid+1,Math.min(bidN,T));
+  h+=`<div class="panel"><h3>Raise or pass</h3><div class="stepper"><button data-act="bm">−</button><div class="bid" id="bidN">${bidN}</div><button data-act="bp">+</button></div><div class="row"><button class="btn r" data-act="bid" ${G.bid>=T?"disabled":""}>🗣️ Bid ${bidN}</button><button class="btn s" data-act="pass">🙅 Pass</button></div></div>`}
+ if(!noHand&&(ph!=="first"||G.mats[me].length)){const hh=handH(me);h+=`<div class="panel"><h3>🤫 Your discs in hand</h3><div class="hand">${hh.map(k=>discH(k,"sm")).join("")||`<span class="small">none</span>`}</div><p class="small">Total: ${G.pl[me].discs.r} 🌹 + ${G.pl[me].discs.s} 💀</p></div>`}
+ return h}
+function head(){return`<div class="top"><button class="ib" data-act="quit">✕</button><span class="t">SKULL</span><button class="ib" data-act="rules">📜</button><button class="ib" data-act="sound">${S.sound?"🔊":"🔇"}</button></div>`}
+function endBtns(me){const host=ON?SEAT===0:!tvMode;
+ if(G.phase==="result")return me>=0||!ON&&!tvMode?`<button class="btn" data-act="nextr">Next round ›</button>`:"";
+ if(G.phase==="over")return(host?`<button class="btn" data-act="again">🔁 Play again</button>`:tvMode?"":`<p class="hint" style="text-align:center">Waiting for ${nm(0)}…</p>`)+(tvMode?"":`<button class="btn s" data-act="home">🏠 Menu</button>`);return""}
+function seatV(me){let h=head()+`<div class="${me<0?"tv":""}">`+statusH(me)+matsH(me,G.phase==="flip"&&G.bidder===me)+endBtns(me)+`</div>`+controlsH(me);
+ h+=`<div class="panel log">${G.log.slice(-5).reverse().map(esc).join("<br>")}</div>`;return h}
+/* one phone: secret choices happen behind a cover; everything else is public */
+function passV(){const ph=G.phase;let me=-1,key="";
+ if(ph==="first"){me=alive(G).find(i=>!G.mats[i].length);key="f"+me}else if(ph==="add"){me=G.cur;key="a"+G.turn}
+ if(me>=0){if(coverKey!==key){cover=true;coverKey=key}if(cover)return`<div class="cover"><div class="small">${ph==="first"?"Pass the phone to":"Your turn"}</div><div class="nm">${nm(me)}</div><p class="hint">Others look away while you pick a disc.</p><button class="btn" data-act="uncover">I'm ${nm(me)}</button></div>`;
+  return head()+statusH(me)+matsH(me,false)+controlsH(me)}
+ const fm=ph==="flip";const viewer=ph==="bid"?G.cur:-1;
+ return head()+statusH(viewer)+matsH(-1,fm)+(ph==="bid"?controlsH(G.cur,true):"")+endBtns(-1)+`<div class="panel log">${G.log.slice(-5).reverse().map(esc).join("<br>")}</div>`}
+function gameV(){if(!G)return menuV();if(ON||tvMode)return seatV(ON?SEAT:-1);return passV()}
+function menuV(){return`${/github\.io$/.test(location.hostname)?`<a href="../" style="display:inline-flex;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.2);color:inherit;font:800 14px system-ui;text-decoration:none">🏠 Game Night</a>`:""}
+ <div class="logo">SKULL</div><p class="tag">3–6 players · roses, one skull, and a lot of nerve</p>
+ <div data-gnlink></div>
+ <div class="panel"><h3>How are you playing?</h3><div class="seg" style="--n:${DUO?3:2}">
+  ${DUO?`<button class="opt ${S.mode==="phones"?"on":""}" data-act="mode" data-v="phones">📱 Everyone's phone<small>Your discs stay secret</small></button>`:""}
+  <button class="opt ${S.mode==="pass"?"on":""}" data-act="mode" data-v="pass">🤝 One phone<small>Pass to place discs</small></button>
+  ${DUO?`<button class="opt ${S.mode==="tv"?"on":""}" data-act="mode" data-v="tv">📺 TV + phones<small>Mats on the TV</small></button>`:""}</div>
+  <p class="hint">${S.mode==="phones"?"The host creates the game; others tap Join (same Wi-Fi), scan the QR, or use the link.":S.mode==="tv"?"Create the game on a phone, then on the TV open Skull → TV + phones, type the code and tap “Use this screen as the table.”":"Pass the phone only when someone picks a disc. Bidding and flipping happen in the open."}</p></div>
+ ${S.mode==="pass"||!DUO?`<div class="panel"><h3>👥 Players (3–6)</h3>${S.names.map((x,i)=>`<div class="row" style="margin:6px 0"><input type="text" data-name="${i}" maxlength="14" value="${esc(x)}" placeholder="Player ${i+1}">${S.names.length>3?`<button class="ib" style="flex:none" data-act="delname" data-v="${i}">✕</button>`:""}</div>`).join("")}${S.names.length<6?`<button class="btn s" data-act="addname">➕ Add player</button>`:""}</div>`:""}
+ <div class="panel"><div class="tog"><span>🔊 Sound</span><button class="sw ${S.sound?"on":""}" data-act="sound"></button></div></div>
+ ${err?`<p class="err">${esc(err)}</p>`:""}
+ <button class="btn" data-act="start">${S.mode==="pass"||!DUO?"💀 Start":S.mode==="tv"?"📺 Open the game panel":"📱 Play on everyone's phone"}</button>
+ <button class="btn s" data-act="rules">📜 How to play</button><footer><a href="../">‹ Back to Game Night</a></footer>`}
+function rulesV(){return`<div class="top"><button class="ib" data-act="back">‹</button><span class="t">HOW TO PLAY</span></div><div class="panel">
+ <p><b>Discs.</b> Everyone has 3 roses 🌹 and 1 skull 💀.</p>
+ <p><b>Start.</b> Everyone places one disc face down on their mat.</p>
+ <p><b>Your turn:</b> add another disc face down, OR start bidding: "I can flip N roses."</p>
+ <p><b>Bidding.</b> Going around, each player must raise the bid or pass (once you pass, you're out of this bidding). When everyone else passes, the high bidder becomes the challenger.</p>
+ <p><b>Flipping.</b> The challenger must flip ALL their own discs first, then flips the top discs of others' stacks, one at a time, until they reach their number.</p>
+ <p><b>All roses:</b> they win the challenge. Two wins = game.</p>
+ <p><b>A skull:</b> the challenger loses one of their discs at random (they don't see which, but the app tells them privately). Lose all four and you're out. The skull's owner starts the next round (or the challenger, if it was their own skull).</p>
+ <p><b>Last one standing</b> also wins.</p></div>`}
+function render(){$("#app").innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();if(window.GNLink)GNLink.redraw()}
+
+/* ============ ACTIONS ============ */
+function save(){if(!ON)ls.set("skull-game",G)}
+let pushT=0;function push(redo){clearTimeout(pushT);const g=G,bv=GNDuo.version;pushT=setTimeout(()=>{if(ON&&g)GNDuo.push(g,redo||null,bv)},0)}
+let lastT=-1,lastPh="";
+function fx(){if(!G||G.turn===lastT)return;const ph=G.phase,was=lastPh;lastT=G.turn;lastPh=ph;
+ if(ph==="result"&&was!=="result"){G.res.ok?SFX.win():(SFX.skull(),buzz([200,80,200]))}else if(ph==="over"&&was!=="over"){G.res&&!G.res.ok?SFX.skull():SFX.win()}else if(ph==="flip")SFX.rose();else if(ph==="bid")SFX.bid();else SFX.disc()}
+function act(fn){const e=fn(G);if(e){toast(e);return false}if(ON)push(st=>fn(st)?null:st);else{save();cover=true}fx();render();return true}
+const me=()=>ON?SEAT:G.phase==="first"?alive(G).find(i=>!G.mats[i].length):G.phase==="flip"?G.bidder:G.cur;
+const ACT={
+ mode(b){S.mode=b.dataset.v;saveSet();render()},sound(){S.sound=!S.sound;saveSet();render()},
+ addname(){S.names.push("");saveSet();render()},delname(b){S.names.splice(+b.dataset.v,1);saveSet();render()},
+ rules(){screen0=screen;screen="rules";render()},back(){screen=screen0||"menu";render()},
+ start(){err="";if(DUO&&S.mode!=="pass"){GNDuo.open();return}const ps=S.names.map(x=>x.trim()).filter(Boolean).map(name=>({name}));
+  if(ps.length<3||ps.length>6){err="Skull is for 3–6 players.";render();return}if(new Set(ps.map(p=>p.name.toLowerCase())).size!==ps.length){err="Two players have the same name.";render();return}
+  G=newGame(ps);lastT=G.turn;lastPh=G.phase;screen="game";coverKey="";save();render()},
+ uncover(){cover=false;render()},
+ first(b){const p=me(),k=b.dataset.v;act(g=>doFirst(g,p,k))},add(b){const p=me(),k=b.dataset.v;act(g=>doAdd(g,p,k))},
+ bm(){bidN--;render()},bp(){bidN++;render()},
+ bid(){const p=me(),n=bidN;act(g=>doBid(g,p,n));bidN++},pass(){const p=me();act(g=>doPass(g,p))},
+ flip(b){const p=me(),q=+b.dataset.v;act(g=>doFlip(g,p,q))},
+ nextr(){const p=me(),t=G.turn;act(g=>doNextRound(g,p,t))},
+ again(){if(ON){GNDuo.rematch();return}G=newGame(G.players.map(p=>({name:p.name})));coverKey="";save();render()},
+ home(){if(ON||tvMode){GNDuo.leave();return}G=null;screen="menu";localStorage.removeItem("skull-game");render()},
+ quit(){if(ON||tvMode){if(G&&G.phase!=="over"&&!confirm("Leave this game? You can rejoin from the same link."))return;GNDuo.leave();return}if(G&&G.phase!=="over"&&!confirm("End this game?"))return;G=null;screen="menu";localStorage.removeItem("skull-game");render()}
+};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;SFX.tap();const k=b.dataset.act;if(ACT[k])ACT[k](b)});
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset.name!=null){S.names[+t.dataset.name]=t.value;saveSet()}});
+
+/* ============ EVERYONE'S PHONE / TV (website only) ============ */
+function duoApply(st,seat,first){G=st;SEAT=seat;ON=seat>=0;tvMode=seat<0;screen="game";if(first){lastT=G.turn;lastPh=G.phase}else fx();
+ if(!first&&ON&&G.cur===SEAT&&(G.phase==="add"||G.phase==="bid"))buzz(60);render()}
+function duoLeft(){ON=false;tvMode=false;SEAT=-1;G=null;screen="menu";render()}
+if(window.GNDuo)DUO=GNDuo.setup({game:"skull",title:"Skull",min:3,max:6,tv:true,fresh:ps=>newGame(ps),rematch:(st,ps)=>newGame(ps),apply:duoApply,left:duoLeft});
+if(!DUO&&S.mode!=="pass")S.mode="pass";
+const sv=ls.get("skull-game",null);if(sv&&sv.phase!=="over"&&!QS.get("g")){G=sv;lastT=G.turn;lastPh=G.phase;screen="game"}
+window.__sk={get G(){return G},get SEAT(){return SEAT},newGame,doFirst,doAdd,doBid,doPass,doFlip,doNextRound,inHand,handN,totalOn,alive};
+render();
+}
+</script>
+</body>
+</html>
