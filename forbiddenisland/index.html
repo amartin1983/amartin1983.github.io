@@ -56,6 +56,12 @@ input[type=text]{width:100%;padding:12px;border-radius:12px;border:1px solid var
 .log{font-size:13px;color:#cfe9f3}
 footer{text-align:center;margin:24px 0 0}footer a{color:#cfe9f3}
 #app.wide{max-width:1200px}.tvg{display:grid;grid-template-columns:1.3fr 1fr;gap:14px;align-items:start}.tvg .tl{font-size:13px}
+
+/* ===== PC layout (wide screen + mouse) ===== */
+#app.pc{max-width:1640px;padding:14px 22px 30px}body:has(#app.pc) #gnTipB{top:auto;bottom:16px}
+.pcg{display:grid;grid-template-columns:minmax(320px,.85fr) auto minmax(300px,.85fr);gap:22px;align-items:start}
+.pc .pcg .isl{width:min(calc(100vh - 110px),46vw);margin:0}.pc [data-act=tile]{transition:transform .12s}.pc [data-act=tile]:hover{transform:scale(1.04);z-index:2}
+.keys{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:#cfe9f3;margin:8px 4px}.keys kbd{background:#fff;color:#000;border-radius:5px;padding:1px 6px;font:700 12px system-ui;box-shadow:0 2px 0 #999}
 </style>
 </head>
 <body>
@@ -190,7 +196,8 @@ function specialH(me){if(me<0||M.ci==null)return"";const c=G.hands[me][M.ci];if(
  if(c==="sand")return`<div class="banner">🎒 Sandbags: tap any flooded tile</div><button class="btn s" data-act="cancelc">Cancel</button>`;return""}
 function overH(){const o=G.over;return`<div class="banner ${o.win?"gold":"red"}">${o.win?"🎉 You escaped with all four treasures!":"💀 The island claimed you…"}<small>${o.win?"Great teamwork!":esc(o.why)}</small></div>${(ON&&SEAT!==0)||tvMode?"":`<button class="btn" data-act="again">🔁 Try again</button>`}${tvMode?"":`<button class="btn s" data-act="home">🏠 Menu</button>`}`}
 function head(){return`<div class="top"><button class="ib" data-act="quit">✕</button><span class="t">Forbidden Island</span><button class="ib" data-act="rules">📜</button><button class="ib" data-act="sound">${S.sound?"🔊":"🔇"}</button></div>`}
-function view(me){if(me<0)return head()+(G.over?overH():"")+`<div class="tvg"><div>${islandH(-1)}</div><div>${trsH()}${meterH()}${playersH(-1)}<div class="banner">${G.over?"":nm(G.cur)+"'s turn · "+G.acts+" actions left"}</div><div class="log">${G.log.slice(-6).reverse().map(esc).join("<br>")}</div></div></div>`;
+function view(me){if(PC&&me>=0)return head()+`<div class="pcg"><div>${G.over?overH():specialH(me)+actsH(me)}<div class="keys"><span>🖱️ Click an action, then a glowing tile</span><span><kbd>E</kbd> end turn</span><span><kbd>C</kbd> capture</span><span><kbd>Esc</kbd> cancel</span></div></div><div>${islandH(me)}</div><div>${trsH()}${meterH()}${playersH(me)}<div class="panel log" style="background:rgba(0,0,0,.2);color:#cfe9f3">${G.log.slice(-8).reverse().map(esc).join("<br>")}</div></div></div>`;
+ if(me<0)return head()+(G.over?overH():"")+`<div class="tvg"><div>${islandH(-1)}</div><div>${trsH()}${meterH()}${playersH(-1)}<div class="banner">${G.over?"":nm(G.cur)+"'s turn · "+G.acts+" actions left"}</div><div class="log">${G.log.slice(-6).reverse().map(esc).join("<br>")}</div></div></div>`;
  return head()+(G.over?overH():"")+trsH()+islandH(me)+meterH()+(G.over?"":specialH(me)+actsH(me))+playersH(me)+`<div class="panel log" style="background:rgba(0,0,0,.2);color:#cfe9f3">${G.log.slice(-6).reverse().map(esc).join("<br>")}</div>`}
 /* one phone: whoever needs to act controls (co-op: nothing is secret) */
 function localMe(){const pd=G.pending[0];return pd?pd.p:G.cur}
@@ -218,7 +225,8 @@ function rulesV(){return`<div class="top"><button class="ib" data-act="back">‹
  <p><b>Specials</b> (any time): 🚁 Helicopter moves players on one tile to any tile; 🎒 Sandbags shore up any tile. Hand limit: 5.</p>
  <p><b>You lose</b> if both temples of an uncaptured treasure sink, the Heli Pad sinks, someone can't swim to safety, or the water reaches 💀.</p>
  <p class="small">Tile, role and treasure names are our own; the rules match the real game.</p></div>`}
-function render(){const a=$("#app");a.className=tvMode&&screen==="game"?"wide":"";a.innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();if(window.GNLink)GNLink.redraw()}
+let PC=false;const pcCheck=()=>innerWidth>=1000&&matchMedia("(hover:hover) and (pointer:fine)").matches;
+function render(){PC=pcCheck()&&!tvMode&&screen==="game";const a=$("#app");a.className=tvMode&&screen==="game"?"wide":PC?"pc":"";a.innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();if(window.GNLink)GNLink.redraw()}
 
 /* ============ ACTIONS ============ */
 function save(){if(!ON)ls.set("fi-game",G)}
@@ -255,6 +263,11 @@ const ACT={
  home(){if(ON||tvMode){GNDuo.leave();return}G=null;screen="menu";localStorage.removeItem("fi-game");render()},
  quit(){if(ON||tvMode){if(G&&!G.over&&!confirm("Leave this game? You can rejoin from the same link."))return;GNDuo.leave();return}if(G&&!G.over&&!confirm("End this game?"))return;G=null;screen="menu";localStorage.removeItem("fi-game");render()}
 };
+/* ---- PC: keyboard + "click" wording ---- */
+addEventListener("resize",()=>{if(screen==="game"&&pcCheck()!==PC)render()});
+new MutationObserver(()=>{if(!PC)return;const a=document.getElementById("app"),w=document.createTreeWalker(a,NodeFilter.SHOW_TEXT);let x;while(x=w.nextNode()){if(/\b[Tt]ap\b/.test(x.nodeValue))x.nodeValue=x.nodeValue.replace(/\bTap\b/g,"Click").replace(/\btap\b/g,"click")}}).observe(document.getElementById("app"),{childList:true,subtree:true});
+document.addEventListener("keydown",e=>{if(!PC||screen!=="game"||!G||G.over||e.target.tagName==="INPUT")return;const k=e.key.toLowerCase();const click=s=>{const b=document.querySelector(s);if(b&&!b.disabled){b.click();return true}return false};
+ if(k==="e")click('[data-act=end]');else if(k==="c")click('[data-act=capture]');else if(k==="escape")click('[data-act=cancelc]');else if(k==="enter")click('[data-act=shoreok]')||click('[data-act=end]')});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;SFX.tap();const k=b.dataset.act;if(ACT[k])ACT[k](b)});
 document.addEventListener("input",e=>{const t=e.target;if(t.dataset.name!=null){S.names[+t.dataset.name]=t.value;saveSet()}});
 
