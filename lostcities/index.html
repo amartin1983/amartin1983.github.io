@@ -54,6 +54,11 @@ input[type=text]{width:100%;padding:12px;border-radius:12px;border:1px solid var
 .score td{padding:4px 6px}.score{width:100%;border-collapse:collapse}
 footer{text-align:center;margin:24px 0 0}footer a{color:#c9d6cc}
 #app.wide{max-width:1000px}.tv .cd{width:62px;height:88px;font-size:28px}.tv .col .cd{margin-top:-62px}.tv .col.opp .cd{margin-bottom:-62px}.tv .col .cd:first-child{margin:0}
+
+/* ===== PC (wide screen + mouse): scale the table up, hover lift, keys ===== */
+#app.pcz{zoom:var(--pcz,1.4)}body:has(#app.pcz) #gnTipB{top:auto;bottom:16px}
+.pcz [data-act=sel],.pcz [data-act=draw]{transition:transform .12s}.pcz [data-act=sel]:hover,.pcz [data-act=draw]:hover{transform:translateY(-5px)}
+.keys{display:flex;flex-wrap:wrap;justify-content:center;gap:5px 12px;font-size:11px;opacity:.8;margin:10px 4px}.keys kbd{background:#fff;color:#000;border-radius:4px;padding:0 5px;font:700 10px system-ui;box-shadow:0 2px 0 #999}
 </style>
 </head>
 <body>
@@ -121,6 +126,7 @@ function view(me){if(me<0)return head()+statusH(-1)+endBtns(-1)+`<div class="tv"
  let h=head()+statusH(me)+endBtns(me)+`<p class="small" style="text-align:center;margin:0">${G.players[1-me].bot?"🤖 ":""}${nm(1-me)}'s expeditions ▲ (${G.hands[1-me].length} cards in hand)</p>`+boardH(me)+deckH(me);
  if(G.phase==="play"||G.phase==="roundEnd")h+=`<div class="hand">${G.hands[me].map(c=>cdH(c,(sel===c?"sel ":"")+(myTurn(me)&&G.step==="play"&&canPlay(G,me,c)?"":""),myTurn(me)&&G.step==="play"?`data-act="sel" data-v="${c}"`:"")).join("")}</div>`;
  if(myTurn(me)&&G.step==="play"&&sel)h+=`<div class="acts"><button class="btn" data-act="exp" ${canPlay(G,me,sel)?"":"disabled"}>⬆️ Play on ${CN[col(sel)]}</button><button class="btn s" data-act="disc">🗑️ Discard</button></div>`;
+ if(PC&&(G.phase==="play"))h+=`<div class="keys"><span><kbd>1</kbd>–<kbd>8</kbd> pick a card</span><span><kbd>P</kbd> play</span><span><kbd>D</kbd> discard</span><span>then <kbd>Space</kbd> draw from the deck · <kbd>1</kbd>–<kbd>5</kbd> from a discard pile</span></div>`;
  if(G.phase==="roundEnd"||G.phase==="over")h+=`<div class="panel"><table class="score">${G.hist.map((s,i)=>`<tr><td>Round ${i+1}</td><td>${nm(0)} <b>${s[0]}</b></td><td>${nm(1)} <b>${s[1]}</b></td></tr>`).join("")}</table></div>`;
  return h}
 function gameV(){if(!G)return menuV();if(ON||tvMode)return view(ON?SEAT:-1);
@@ -148,7 +154,13 @@ function rulesV(){return`<div class="top"><button class="ib" data-act="back">‹
  <p><b>Expeditions</b> only go up: each card must be higher than the last. Wagers can only go in before any numbers.</p>
  <p><b>Scoring.</b> Each expedition you started: (sum of numbers − 20) × (1 + wagers). 8+ cards earns +20. Starting an expedition costs 20, so don't start too many!</p>
  <p><b>End.</b> A round ends when the last deck card is drawn. Usually 3 rounds.</p></div>`}
-function render(){const a=$("#app");a.className=tvMode&&screen==="game"?"wide":"";a.innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();if(window.GNLink)GNLink.redraw()}
+let PC=false;const pcCheck=()=>innerWidth>=1000&&matchMedia("(hover:hover) and (pointer:fine)").matches;
+addEventListener("resize",()=>{if(screen==="game")render()});
+new MutationObserver(()=>{if(!PC)return;const w=document.createTreeWalker(document.getElementById("app"),NodeFilter.SHOW_TEXT);let x;while(x=w.nextNode()){if(/\b[Tt]ap\b/.test(x.nodeValue))x.nodeValue=x.nodeValue.replace(/\bTap\b/g,"Click").replace(/\btap\b/g,"click")}}).observe(document.getElementById("app"),{childList:true,subtree:true});
+document.addEventListener("keydown",e=>{if(!PC||screen!=="game"||!G||G.phase!=="play"||e.target.tagName==="INPUT")return;const k=e.key.toLowerCase(),click=b=>{if(b&&!b.disabled){b.click();return true}return false};
+ if(G.step==="play"){if(/^[1-8]$/.test(k)){click(document.querySelectorAll(".hand [data-act=sel]")[+k-1]);return}if(k==="p"||k==="enter")click(document.querySelector("[data-act=exp]"));else if(k==="d")click(document.querySelector(".acts [data-act=disc]"));return}
+ if(G.step==="draw"){if(k===" "||k==="enter"){e.preventDefault();click(document.querySelector('[data-act=draw][data-v=deck]'))}else if(/^[1-5]$/.test(k))click(document.querySelectorAll('[data-act=draw]:not([data-v=deck])')[+k-1])}});
+function render(){PC=pcCheck()&&!tvMode&&screen==="game";const a=$("#app");a.className=tvMode&&screen==="game"?"wide":PC?"pcz":"";if(PC)a.style.setProperty("--pcz",Math.max(1.1,Math.min(1.6,innerHeight/720)).toFixed(2));a.innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();if(window.GNLink)GNLink.redraw()}
 
 /* ============ ACTIONS ============ */
 function save(){if(!ON)ls.set("lc-game",G)}
