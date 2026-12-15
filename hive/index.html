@@ -108,6 +108,22 @@ input[type=text]{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--lin
 .ctog{display:flex;gap:8px;flex-wrap:wrap}.ctog button{flex:1;min-width:120px}
 .cwarn{margin:8px 0 0;font-size:13px;color:#ffd75a;font-weight:800}
 .cpanel .btn{padding:10px 8px;font-size:14px}
+
+/* ===== PC layout (wide screen + mouse) ===== */
+@media (min-width:1000px) and (hover:hover) and (pointer:fine){
+ #app:has(#bw){max-width:1560px;display:grid;grid-template-columns:minmax(360px,420px) 1fr;column-gap:18px;align-content:start;grid-auto-flow:row dense}
+ #app:has(#bw)>*{grid-column:1}
+ #app:has(#bw)>.bar{grid-column:1/-1}
+ #app:has(#bw)>#bw{grid-column:2;grid-row:2/span 30;margin:0}
+ #app:has(#bw) #bd{height:calc(100vh - 90px);max-height:none}
+ #app:has(#bw) .ps{margin-bottom:8px}#app:has(#bw) .tray{flex-wrap:wrap}
+ #app:has(#bw) .acts{flex-wrap:wrap}
+ #app:has(#bw) .pckeys{grid-column:1;font-size:12px;color:var(--muted);margin-top:10px}
+ #app:has(#bw) button:not(:disabled){transition:transform .12s}#app:has(#bw) .btn:not(:disabled):hover,#app:has(#bw) .tp:hover{transform:translateY(-2px)}
+ body:has(#bw) #gnTipB{top:auto;bottom:16px}
+ kbd{background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:5px;padding:0 5px;font:700 11px system-ui}
+}
+.pckeys{display:none}@media (min-width:1000px) and (hover:hover) and (pointer:fine){.pckeys{display:block}}
 </style>
 </head>
 <body>
@@ -415,7 +431,7 @@ function bindBoard(){const svg=$("bd");if(!svg)return;const pts=new Map();let st
   if(pinch&&pts.size===2){const[a,b]=[...pts.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);view.z=Math.min(4,Math.max(.5,pinch.z*d/pinch.d));redrawBoard();return}
   if(start&&pts.size===1){const dx=e.clientX-start.x,dy=e.clientY-start.y;if(!moved&&Math.hypot(dx,dy)<8)return;moved=true;const[, ,s]=toUser(0,0);view.x=start.vx-dx*s;view.y=start.vy-dy*s;redrawBoard()}});
  const up=e=>{const was=pts.has(e.pointerId);pts.delete(e.pointerId);if(pts.size<2)pinch=null;
-  if(was&&!moved&&pts.size===0&&e.type==="pointerup"){const g=e.target.closest&&e.target.closest("[data-k]");if(g)tapCell(g.dataset.k)}
+  if(was&&!moved&&pts.size===0&&e.type==="pointerup"){const el=document.elementFromPoint(e.clientX,e.clientY)||e.target,g=el&&el.closest&&el.closest("#bd [data-k]");if(g)tapCell(g.dataset.k)}
   if(pts.size===0)start=null};
  svg.addEventListener("pointerup",up);svg.addEventListener("pointercancel",up);
  svg.addEventListener("wheel",e=>{e.preventDefault();view.z=Math.min(4,Math.max(.5,view.z*(e.deltaY<0?1.15:1/1.15)));redrawBoard()},{passive:false})}
@@ -511,5 +527,15 @@ function place(){if(!d.body)return;var c=[].slice.call(d.querySelectorAll('#tMen
 function repaint(){[].forEach.call(d.querySelectorAll('[data-gnfs]'),paint)}
 d.addEventListener("fullscreenchange",repaint);d.addEventListener("webkitfullscreenchange",repaint);
 setInterval(place,700);if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",place);else place()})();</script>
+<script>
+/* PC: click wording, keys (wide screen + mouse only) */
+(function(){const isPC=()=>innerWidth>=1000&&matchMedia("(hover:hover) and (pointer:fine)").matches,a=document.getElementById("app");
+ new MutationObserver(()=>{if(!isPC())return;if(document.getElementById("bw")&&!a.querySelector(".pckeys")){const k=document.createElement("div");k.className="pckeys";k.innerHTML="<kbd>Wheel</kbd> zoom · <kbd>Drag</kbd> pan · <kbd>Esc</kbd> cancel · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo · <kbd>M</kbd> moves";a.appendChild(k)}
+  const w=document.createTreeWalker(a,NodeFilter.SHOW_TEXT);let x;while(x=w.nextNode()){if(/\b[Tt]ap\b/.test(x.nodeValue))x.nodeValue=x.nodeValue.replace(/\bTap\b/g,"Click").replace(/\btap\b/g,"click").replace("a bug below","a bug in your tray")}}).observe(a,{childList:true,subtree:true});
+ document.addEventListener("keydown",e=>{if(!isPC()||/INPUT|TEXTAREA/.test(e.target.tagName))return;const q=s=>{const b=a.querySelector(s);if(b&&!b.disabled){b.click();e.preventDefault();return 1}};
+  if(e.key==="Escape"){q("[data-ov] [data-act=close]")||q("[data-act=cancel]")}
+  else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z")q("[data-act=undo]");
+  else if(e.key.toLowerCase()==="m"&&!e.ctrlKey&&!e.metaKey&&!a.querySelector("[data-ov]"))q("[data-act=log]")})})();
+</script>
 </body>
 </html>

@@ -115,6 +115,19 @@ body.tv .pl{font-size:17px}body.tv .dc{font-size:15px}
 .ctog{display:flex;gap:8px;flex-wrap:wrap}.ctog button{flex:1;min-width:120px}
 .cwarn{margin:8px 0 0;font-size:13px;color:#ffd75a;font-weight:800}
 .cpanel{margin:0 0 10px}.cpanel .btn{margin:0}
+
+/* ===== PC layout (wide screen + mouse) ===== */
+@media (min-width:1100px) and (hover:hover) and (pointer:fine){
+ body:not(.tv) .wrap:has(#game:not(.hidden)){max-width:1560px}
+ body:not(.tv) .gridtv{display:grid;grid-template-columns:1fr 330px;gap:16px;align-items:start}
+ body:not(.tv) .gridtv>div:first-child{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);grid-template-areas:"t t" "p pl" "h pl";column-gap:16px;align-items:start}
+ body:not(.tv) #track{grid-area:t}body:not(.tv) #panel{grid-area:p}body:not(.tv) #handWrap{grid-area:h}body:not(.tv) #players{grid-area:pl}
+ body:not(.tv) .hand{flex-wrap:wrap;overflow:visible}
+ body:not(.tv) .gridtv>div:last-child{position:sticky;top:12px}
+ body:not(.tv) .gridtv>div:last-child .log{max-height:calc(100vh - 140px)}
+ body:not(.tv) #game button:not(:disabled){transition:transform .12s}body:not(.tv) #game button:not(:disabled):hover{transform:translateY(-2px)}
+ body:has(#game:not(.hidden)) #gnTipB{top:auto;bottom:16px}
+}
 </style><style>/* gn-safe v1: keep content below the iPhone status bar when opened from the Home Screen */:root{--gnsat:env(safe-area-inset-top,0px)}html.gnsa body{padding-top:var(--gnsat)!important}html.gnsa .top{top:var(--gnsat)!important}html.gnsa .tip{top:calc(var(--gnsat) + 12px)!important}</style><script>try{if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone)document.documentElement.classList.add("gnsa")}catch(e){}</script>
 </head>
 <body>
@@ -1066,4 +1079,10 @@ function place(){if(!d.body)return;var c=[].slice.call(d.querySelectorAll('#tMen
 function repaint(){[].forEach.call(d.querySelectorAll('[data-gnfs]'),paint)}
 d.addEventListener("fullscreenchange",repaint);d.addEventListener("webkitfullscreenchange",repaint);
 setInterval(place,700);if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",place);else place()})();</script>
+<script>
+/* PC: click wording, Esc (wide screen + mouse only) */
+(function(){const isPC=()=>innerWidth>=1100&&matchMedia("(hover:hover) and (pointer:fine)").matches&&!document.body.classList.contains("tv"),g=document.getElementById("game");
+ new MutationObserver(()=>{if(!isPC())return;const w=document.createTreeWalker(g,NodeFilter.SHOW_TEXT);let x;while(x=w.nextNode()){if(/\b[Tt]ap\b/.test(x.nodeValue))x.nodeValue=x.nodeValue.replace(/\bTap\b/g,"Click").replace(/\btap\b/g,"click")}}).observe(g,{childList:true,subtree:true});
+ document.addEventListener("keydown",e=>{if(e.key!=="Escape"||!isPC())return;const s=document.getElementById("sheet");if(s&&!s.classList.contains("hidden")){const c=s.querySelector("[data-close],.close,#sheetClose");c?c.click():s.classList.add("hidden")}})})();
+</script>
 </body></html>
