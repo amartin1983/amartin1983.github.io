@@ -57,6 +57,12 @@ input[type=text]{width:100%;padding:12px;border-radius:12px;border:1px solid var
 .minis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.minis .map{border-width:2px}.minis .c{font-size:8px;cursor:default}
 footer{text-align:center;margin:24px 0 0}footer a{color:var(--mut)}
 #app.wide{max-width:1250px}.tvg{display:grid;grid-template-columns:1fr 1.6fr;gap:14px}.tvg .minis{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+
+/* ===== PC layout (wide screen + mouse) ===== */
+#app.pc{max-width:1600px;padding:14px 22px 30px}body:has(#app.pc) #gnTipB{top:auto;bottom:16px}
+.pcg{display:grid;grid-template-columns:minmax(320px,.85fr) auto minmax(300px,.85fr);gap:22px;align-items:start}
+.pc .pcg .map{width:min(calc(100vh - 120px),44vw)}.pc .pcg .map .c{font-size:clamp(14px,1.6vw,24px)}.pc .pcg .map [data-act=cell]{cursor:pointer}
+.keys{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;opacity:.85;margin:10px 4px}.keys kbd{background:#fff;color:#000;border-radius:5px;padding:1px 6px;font:700 12px system-ui;box-shadow:0 2px 0 #999}
 </style>
 </head>
 <body>
@@ -174,6 +180,10 @@ function overH(){const o=G.over;const solo=G.players.length===1;const best=ls.ge
  <div class="panel"><table class="score">${G.players.map((_,i)=>i).sort((a,b)=>o.tot[b]-o.tot[a]).map(i=>`<tr><td><b>${nm(i)}</b></td>${G.scores[i].map(s=>`<td class="small">${s.t}</td>`).join("")}<td style="text-align:right"><b>${o.tot[i]}★</b></td></tr>`).join("")}</table></div>
  ${(ON&&SEAT!==0)||tvMode?"":`<button class="btn" data-act="again">🔁 New map</button>`}${tvMode?"":`<button class="btn s" data-act="home">🏠 Menu</button>`}`}
 function view(me){if(me<0)return headH()+(G.over?overH():statusH()+cardH(-1)+whoH())+`<div class="tvg"><div>${edictsH()}</div><div class="minis">${G.players.map((p,i)=>`<div><b>${esc(p.name)}</b> <span class="small">🪙${G.coins[i]}</span>${mapH(i,{mini:true})}</div>`).join("")}</div></div>`;
+ if(PC){let L=G.over?overH():statusH()+cardH(me)+(G.done[me]?`<div class="banner">✅ Drawn! Waiting for the others…${whoH()}</div>`:"");
+  L+=`<div class="keys"><span>🖱️ Hover the map to preview, click to draw</span><span><kbd>R</kbd>/right-click rotate</span><span><kbd>F</kbd> flip</span><span><kbd>Enter</kbd> draw it</span></div>`;
+  const others=G.players.length>1?`<div class="minis" style="margin-top:8px">${G.players.map((p,i)=>i===me?"":`<div><b class="small">${esc(p.name)}</b>${mapH(i,{mini:true})}</div>`).join("")}</div>`:"";
+  return headH()+`<div class="pcg"><div>${L}</div><div>${mapH(me,{live:!G.over&&!G.done[me]})}<p class="small" style="text-align:center;margin:4px 0">🪙 ${G.coins[me]} coins · 👹 −${monsterPen(G.maps[me])} right now</p></div><div>${seasonsH(me)}${edictsH()}${others}</div></div>`}
  let h=headH();if(G.over)h+=overH();else{h+=statusH()+cardH(me);if(G.done[me])h+=`<div class="banner">✅ Drawn! Waiting for the others…${whoH()}</div>`}
  h+=mapH(me,{live:!G.over&&!G.done[me]})+`<p class="small" style="text-align:center;margin:4px 0">🪙 ${G.coins[me]} coins · 👹 −${monsterPen(G.maps[me])} right now</p>`+seasonsH(me)+edictsH();
  if(G.players.length>1)h+=`<div class="minis" style="margin-top:8px">${G.players.map((p,i)=>i===me?"":`<div><b class="small">${esc(p.name)}</b>${mapH(i,{mini:true})}</div>`).join("")}</div>`;return h}
@@ -200,7 +210,8 @@ function rulesV(){return`<div class="top"><button class="ib" data-act="back">‹
  <p><b>🏛️ Ruins cards</b> make the next shape cover a ruins space if it can. If nothing fits at all, draw a single square of any terrain.</p>
  <p><b>👹 Ambush!</b> A monster lands on your map where it hurts most. Every empty space next to a monster costs 1★ each season. Surround them!</p>
  <p class="small">The cards and edicts here are our own designs in the style of the real game. Solo: try to beat your best score.</p></div>`}
-function render(){const a=$("#app");a.className=tvMode&&screen==="game"?"wide":"";a.innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();if(window.GNLink)GNLink.redraw()}
+let PC=false;const pcCheck=()=>innerWidth>=1000&&matchMedia("(hover:hover) and (pointer:fine)").matches;
+function render(){PC=pcCheck()&&!tvMode&&screen==="game";const a=$("#app");a.className=tvMode&&screen==="game"?"wide":PC?"pc":"";a.innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();if(window.GNLink)GNLink.redraw()}
 
 /* ============ ACTIONS ============ */
 function save(){if(!ON)ls.set("carto-game",G)}
@@ -219,12 +230,18 @@ const ACT={
  popen(){passOpen=true;render()},
  terr(b){P.terr=b.dataset.v;render()},shape(b){const i=+b.dataset.v;if(P.si!==i){P.si=i;P.rot=0;P.flip=false}render()},
  rot(){P.rot=(P.rot+1)%4;render()},flip(){P.flip=!P.flip;render()},
- cell(b){const i=+b.dataset.v;P.r=Math.floor(i/11);P.c=i%11;if(!P.terr){const k=findCard(G.card);P.terr=k.terr[0]}render()},
+ cell(b){const i=+b.dataset.v;if(PC&&!b.__hover&&P.r===Math.floor(i/11)&&P.c===i%11){ACT.ok();return}P.r=Math.floor(i/11);P.c=i%11;if(!P.terr){const k=findCard(G.card);P.terr=k.terr[0]}render()},
  ok(){const p=meP();if(P.r==null){toast("Tap the map where the shape goes");return}if(!P.terr){toast("Pick a terrain");return}const a=[P.terr,P.si,P.rot,P.flip,P.r,P.c];act(g=>doPlace(g,p,...a))},
  again(){if(ON){GNDuo.rematch();return}G=newGame(G.players.map(p=>({name:p.name})));lastCard="";fx();save();render()},
  home(){if(ON||tvMode){GNDuo.leave();return}G=null;screen="menu";localStorage.removeItem("carto-game");render()},
  quit(){if(ON||tvMode){if(G&&!G.over&&!confirm("Leave this game? You can rejoin from the same link."))return;GNDuo.leave();return}if(G&&!G.over&&!confirm("End this game?"))return;G=null;screen="menu";localStorage.removeItem("carto-game");render()}
 };
+/* ---- PC: hover preview, right-click rotate, keys, "click" wording ---- */
+addEventListener("resize",()=>{if(screen==="game"&&pcCheck()!==PC)render()});
+document.addEventListener("mouseover",e=>{if(!PC||!G||G.over)return;const c=e.target.closest&&e.target.closest(".pcg [data-act=cell]");if(!c)return;const i=+c.dataset.v;if(P.r===Math.floor(i/11)&&P.c===i%11)return;ACT.cell({dataset:{v:i},__hover:1})});
+document.addEventListener("contextmenu",e=>{if(PC&&e.target.closest(".pcg .map")){e.preventDefault();ACT.rot()}});
+document.addEventListener("keydown",e=>{if(!PC||screen!=="game"||!G||G.over||e.target.tagName==="INPUT")return;const k=e.key.toLowerCase();if(k==="r")ACT.rot();else if(k==="f")ACT.flip();else if(k==="enter")ACT.ok()});
+new MutationObserver(()=>{if(!PC)return;const w=document.createTreeWalker(document.getElementById("app"),NodeFilter.SHOW_TEXT);let x;while(x=w.nextNode()){if(/\b[Tt]ap\b/.test(x.nodeValue))x.nodeValue=x.nodeValue.replace(/\bTap\b/g,"Click").replace(/\btap\b/g,"click")}}).observe(document.getElementById("app"),{childList:true,subtree:true});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;SFX.tap();const k=b.dataset.act;if(ACT[k])ACT[k](b)});
 document.addEventListener("input",e=>{const t=e.target;if(t.dataset.name!=null){S.names[+t.dataset.name]=t.value;saveSet()}});
 
