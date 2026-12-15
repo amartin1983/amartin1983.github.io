@@ -105,6 +105,10 @@ footer{text-align:center;margin-top:20px}footer a{color:var(--muted);font-weight
 .ctog{display:flex;gap:8px;flex-wrap:wrap}.ctog button{flex:1;min-width:120px}
 .cwarn{margin:8px 0 0;font-size:13px;color:#ffd75a;font-weight:800}
 .cpanel .btn{margin:0;padding:10px 8px;font-size:14px}
+
+.pyrw{container-type:inline-size;width:100%}
+/* ===== PC (wide screen + mouse) ===== */
+@media (min-width:1100px) and (hover:hover) and (pointer:fine){#app{max-width:1500px}body #gnTipB{top:auto;bottom:16px}.cd[data-act=pick]{transition:transform .12s}.cd[data-act=pick]:hover{transform:translateY(-4px);z-index:20!important}}
 </style>
 </head>
 <body>
@@ -414,11 +418,11 @@ function threatsH(){if(!S.threats||G.phase!=="play")return"";const out=[];for(co
  return out.map(t=>`<div class="warn">${t}</div>`).join("")}
 function pyrH(canAct,X){if(G.phase==="draft"||!G.pool)return"";const rows=LAYOUT[G.age].length,U=100/12,cw=U*2,rh=Math.min(9.4,90/rows*.95/1.5);
  const acc=new Set(D.access(G).map(s=>G.pool.indexOf(s))),opts=canAct&&X.kind==="turn"?X.list:[];const p=X?X.who:G.turn;
- const items=G.pool.map((s,i)=>{if(s.taken)return"";const top=s.r*rh,left=(s.c-1)*U,z=s.r+1,a=acc.has(i),style=`left:${left}%;top:${top}vw;width:${cw}%;height:${rh*1.5}vw;z-index:${z}`;
+ const items=G.pool.map((s,i)=>{if(s.taken)return"";const top=s.r*rh,left=(s.c-1)*U,z=s.r+1,a=acc.has(i),style=`left:${left}%;top:${top}cqw;width:${cw}%;height:${rh*1.5}cqw;z-index:${z}`;
    if(!s.up)return`<div class="cd back" style="${style}"><b>${["","I","II","III"][G.age]}</b></div>`;
    const b=B[s.id];let pay="";if(S.costs&&a&&G.phase==="play"&&!G.pend.length){const c=D.cost(G,p,b,"b");pay=`<span class="pay ${c.coins>G.coins[p]?"no":""}">${c.chain?"🔗":c.coins?c.coins+"💰":"free"}</span>`}
    return`<button class="cd ${a?"acc":""} ${sel===i?"sel":""} ${CMV&&CMV.i===i&&sel!==i?"cglow":""}" style="${style}" ${a&&canAct&&X.kind==="turn"?`data-act="pick" data-i="${i}"`:""}><div class="st" style="background:${TC[b.t]}">${effTxt(b)}</div><span class="nm">${esc(b.n)}</span>${pay}<span class="cs">${b.ln?"🔗":""}${costTxt(b.c)}</span></button>`}).join("");
- return`<div class="pyr" style="height:${(rows-1)*rh+rh*1.5+1}vw;max-height:${((rows-1)*rh+rh*1.5+1)*7}px">${items}</div>`}
+ return`<div class="pyrw"><div class="pyr" style="height:${(rows-1)*rh+rh*1.5+1}cqw">${items}</div></div>`}
 function sheetH(X){if(sel==null)return"";const s=G.pool[sel];if(!s||s.taken)return"";const b=B[s.id],p=X.who,list=X.list.filter(o=>o.b===sel||o.d===sel||o.w===sel);
  const bo=list.find(o=>o.b!=null),c=D.cost(G,p,b,"b"),dv=2+D.count(G,p,["yellow"]);
  return`<div class="sheet"><h4>${esc(b.n)}</h4><div class="ef" style="color:${TC[b.t]==="#8c8f94"?"#ddd":TC[b.t]}">${esc(effLong(b))}</div><div class="small" style="margin-bottom:6px">Cost: ${costTxt(b.c)}${c.chain?" · 🔗 free for you by chain":c.trade?` · you'd buy resources for ${c.trade}💰`:""}</div>
@@ -558,5 +562,11 @@ function place(){if(!d.body)return;var c=[].slice.call(d.querySelectorAll('#tMen
 function repaint(){[].forEach.call(d.querySelectorAll('[data-gnfs]'),paint)}
 d.addEventListener("fullscreenchange",repaint);d.addEventListener("webkitfullscreenchange",repaint);
 setInterval(place,700);if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",place);else place()})();</script>
+<script>
+/* PC: Esc deselects; say "click" instead of "tap" */
+(function(){const isPC=()=>innerWidth>=1100&&matchMedia("(hover:hover) and (pointer:fine)").matches;const a=document.getElementById("app");if(!a)return;
+ new MutationObserver(()=>{if(!isPC())return;const w=document.createTreeWalker(a,NodeFilter.SHOW_TEXT);let x;while(x=w.nextNode()){if(/\b[Tt]ap\b/.test(x.nodeValue))x.nodeValue=x.nodeValue.replace(/\bTap\b/g,"Click").replace(/\btap\b/g,"click")}}).observe(a,{childList:true,subtree:true});
+ document.addEventListener("keydown",e=>{if(e.key!=="Escape"||!isPC())return;const u=document.querySelector("[data-act=unsel]");if(u)u.click()})})();
+</script>
 </body>
 </html>
