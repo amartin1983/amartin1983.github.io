@@ -149,7 +149,7 @@ function scoreOf(g,p){const P=g.players[p],G=P.grid,res={goals:[],priv:0,fav:P.f
  res.priv=G.filter(x=>x&&x.c===P.priv).reduce((a,x)=>a+x.v,0);res.total=res.goals.reduce((a,b)=>a+b,0)+res.priv+res.fav+res.empty;return res}
 function finish(g){g.phase="over";const sc=g.players.map((_,i)=>scoreOf(g,i).total),m=Math.max(...sc);g.over={sc,w:sc.map((x,i)=>x===m?i:-1).filter(i=>i>=0)}}
 /* ============ BOT ============ */
-function botMove(g){const p=curP(g),P=g.players[p];let best=null,bv=-1e9;g.pool.forEach((d,di)=>{for(let i=0;i<20;i++){if(!legal(g,p,d,i,{}))continue;const cell=P.win.cells[i];
+function botMove(g){const p=curP(g),P=g.players[p];let best=null,bv=-1e9;g.pool.forEach((d,di)=>{for(let i=0;i<20;i++){if(!legal(g,p,d,i,g.mods||{}))continue;const cell=P.win.cells[i];
   let v=(cell?3:0)+(d.c===P.priv?d.v*.7:0)+Math.random()*.8;const before=scoreOf(g,p).goals.reduce((a,b)=>a+b,0);P.grid[i]=d;v+=scoreOf(g,p).goals.reduce((a,b)=>a+b,0)-before;
   const blocked=orth(i).filter(j=>!P.grid[j]&&P.win.cells[j]&&((P.win.cells[j].c===d.c)||(P.win.cells[j].n===d.v))).length;v-=blocked*4;P.grid[i]=null;if(v>bv){bv=v;best={di,i}}}});return best}
 function botPattern(P){return P.opts[0].fav>=P.opts[1].fav?0:1}
@@ -302,5 +302,6 @@ d.addEventListener("fullscreenchange",repaint);d.addEventListener("webkitfullscr
 setInterval(place,700);if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",place);else place()})();</script>
 
 <script>/* Game Night app install + offline */if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
+<script>/* Tips tab: shrink to a thin 🎓 at the edge after the first tap on the game, so it never covers buttons (Dec 15 audit) */(function(){document.addEventListener("pointerdown",function(e){var b=document.getElementById("gnTipB");if(b&&!b.contains(e.target)&&!b.classList.contains("min")){b.classList.add("min");b.textContent="🎓"}},true)})();</script>
 </body>
 </html>
