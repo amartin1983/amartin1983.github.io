@@ -62,6 +62,12 @@ input[type=text]{width:100%;padding:12px;border-radius:12px;border:1px solid var
 .score td{padding:4px 8px}.score{width:100%;border-collapse:collapse}
 footer{text-align:center;margin:24px 0 0}footer a{color:#5a3510}
 #app.wide{max-width:1250px}.tv .sp{min-height:150px}.tv .camel{width:60px;height:28px;font-size:18px}.tv .die{width:56px;height:56px;font-size:28px}
+
+/* ===== PC layout (wide screen + mouse) ===== */
+#app.pc{max-width:1640px;padding:14px 22px 30px}body:has(#app.pc) #gnTipB{top:auto;bottom:16px}
+.pcg{display:grid;grid-template-columns:minmax(300px,.8fr) minmax(560px,1.7fr) minmax(280px,.8fr);gap:22px;align-items:start}
+.pc .acts button{transition:transform .12s}.pc .acts button:hover,.pc .bet:not(:disabled):hover{transform:translateY(-3px)}
+.keys{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;opacity:.85;margin:8px 4px}.keys kbd{background:#fff;color:#000;border-radius:5px;padding:1px 6px;font:700 12px system-ui;box-shadow:0 2px 0 #999}
 </style>
 </head>
 <body>
@@ -143,8 +149,8 @@ function actsH(me){const my=!G.over&&G.cur===me&&!G.players[me].bot;if(!my)retur
   <button class="${mode2==="leg"?"on":""}" data-act="m2" data-v="leg">🎫 Leg bet<small>Who leads after this leg?</small></button>
   <button class="${mode2==="tile"?"on":""}" data-act="m2" data-v="tile">🌴 Spectator tile<small>+1 coin per camel landing</small></button>
   <button class="${mode2==="fin"?"on":""}" data-act="m2" data-v="fin">🃏 Overall bet<small>Secret winner / loser</small></button></div>`;
- if(mode2==="leg")h+=`<p class="small">Tap a camel's top tile: 1st place pays the tile, 2nd pays 1, others cost 1.</p>`+legBetsH(true);
- if(mode2==="tile")h+=`<p class="small">Choose a side, then tap a glowing space on the track (not next to another tile, not under camels).</p><div class="seg" style="--n:2"><button class="opt ${tileV>0?"on":""}" data-act="tv" data-v="1">🌴 +1 Oasis (forward)</button><button class="opt ${tileV<0?"on":""}" data-act="tv" data-v="-1">🏜️ −1 Mirage (back, under)</button></div>`;
+ if(mode2==="leg")h+=`<p class="small">${PC?"Click":"Tap"} a camel's top tile: 1st place pays the tile, 2nd pays 1, others cost 1.</p>`+legBetsH(true);
+ if(mode2==="tile")h+=`<p class="small">Choose a side, then ${PC?"click":"tap"} a glowing space on the track (not next to another tile, not under camels).</p><div class="seg" style="--n:2"><button class="opt ${tileV>0?"on":""}" data-act="tv" data-v="1">🌴 +1 Oasis (forward)</button><button class="opt ${tileV<0?"on":""}" data-act="tv" data-v="-1">🏜️ −1 Mirage (back, under)</button></div>`;
  if(mode2==="fin")h+=`<p class="small">Bet on which camel wins or loses the whole race. Earlier right bets pay more (8, 5, 3, 2, 1). Wrong costs 1. One bet per color.</p>
   <div class="small" style="font-weight:800;margin-top:6px">🏆 Overall WINNER</div><div class="bets">${RC.map(c=>`<button class="bet c${c}" ${G.finUsed[me].includes(c)?"disabled":`data-act="fin" data-v="${c}" data-k="win"`}>🏆</button>`).join("")}</div>
   <div class="small" style="font-weight:800;margin-top:6px">🐢 Overall LOSER</div><div class="bets">${RC.map(c=>`<button class="bet c${c}" ${G.finUsed[me].includes(c)?"disabled":`data-act="fin" data-v="${c}" data-k="lose"`}>🐢</button>`).join("")}</div>`;
@@ -154,7 +160,9 @@ function overH(){const o=G.over;return`<div class="banner" style="background:#ff
  ${(ON&&SEAT!==0)||tvMode?"":`<button class="btn" data-act="again">🔁 Play again</button>`}${tvMode?"":`<button class="btn s" data-act="home">🏠 Menu</button>`}`}
 const SEATP=()=>ON?SEAT:G.cur;
 function head(){return`<div class="top"><button class="ib" data-act="quit">✕</button><span class="t">Camel Up</span><button class="ib" data-act="rules">📜</button><button class="ib" data-act="sound">${S.sound?"🔊":"🔇"}</button></div>`}
-function view(me){const tv=me<0;let h=head();if(G.over)h+=overH();
+function view(me){if(PC&&me>=0){const leg=G.legEnd&&!G.over?`<div class="banner">🏁 Leg ${G.legNo-1} finished: ${CN[G.legEnd.o[0]]} leads, ${CN[G.legEnd.o[1]]} second<small>${esc(G.legEnd.pays.join(" · ")||"No leg bets this time")}</small></div>`:"";
+  return head()+`<div class="pcg"><div>${G.over?overH():actsH(me)}<div class="keys"><span><kbd>Space</kbd> roll</span><span><kbd>L</kbd> leg bet</span><span><kbd>T</kbd> spectator tile</span><span><kbd>O</kbd> overall bet</span><span><kbd>1</kbd>–<kbd>5</kbd> pick a camel</span><span><kbd>Esc</kbd> back</span></div></div><div>${leg}<div class="tv">${trackH(!G.over&&G.cur===me&&mode2==="tile")}${pyrH()}</div></div><div><div class="panel"><h3>🎫 Leg betting tiles</h3>${legBetsH(false)}</div>${playersH(me)}<div class="panel log">${G.log.slice(-8).reverse().map(esc).join("<br>")}</div></div></div>`}
+ const tv=me<0;let h=head();if(G.over)h+=overH();
  if(G.legEnd&&!G.over)h+=`<div class="banner">🏁 Leg ${G.legNo-1} finished: ${CN[G.legEnd.o[0]]} leads, ${CN[G.legEnd.o[1]]} second<small>${esc(G.legEnd.pays.join(" · ")||"No leg bets this time")}</small></div>`;
  h+=`<div class="${tv?"tv":""}">${trackH(!tv&&!G.over&&G.cur===me&&mode2==="tile")}${pyrH()}</div>`;
  if(!G.over&&!tv)h+=actsH(me);
@@ -183,7 +191,8 @@ function rulesV(){return`<div class="top"><button class="ib" data-act="back">‹
  <p><b>Crazy camels</b> (black and white) run backwards and can carry racers with them. The grey die picks one at random. A crazy camel carrying racers (or sitting on the other crazy camel) is the one that moves.</p>
  <p><b>Spectator tiles.</b> +1 oasis pushes a landing camel 1 forward; −1 mirage pushes it 1 back and under. The owner earns 1 coin each time.</p>
  <p><b>End.</b> Overall bets pay 8, 5, 3, 2, 1… in the order they were placed; wrong bets cost 1.</p></div>`}
-function render(){const a=$("#app");a.className=tvMode&&screen==="game"?"wide":"";a.innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();if(window.GNLink)GNLink.redraw()}
+let PC=false;const pcCheck=()=>innerWidth>=1000&&matchMedia("(hover:hover) and (pointer:fine)").matches;
+function render(){PC=pcCheck()&&!tvMode&&screen==="game";const a=$("#app");a.className=tvMode&&screen==="game"?"wide":PC?"pc":"";a.innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();if(window.GNLink)GNLink.redraw()}
 
 /* ============ ACTIONS ============ */
 function save(){if(!ON)ls.set("cu-game",G)}
@@ -210,6 +219,14 @@ const ACT={
  home(){if(ON||tvMode){GNDuo.leave();return}G=null;screen="menu";localStorage.removeItem("cu-game");render()},
  quit(){if(ON||tvMode){if(G&&!G.over&&!confirm("Leave this game? You can rejoin from the same link."))return;GNDuo.leave();return}if(G&&!G.over&&!confirm("End this game?"))return;clearTimeout(botT);G=null;screen="menu";localStorage.removeItem("cu-game");render()}
 };
+/* ---- PC: keyboard ---- */
+addEventListener("resize",()=>{if(screen==="game"&&pcCheck()!==PC)render()});
+document.addEventListener("keydown",e=>{if(!PC||screen!=="game"||!G||G.over||e.target.tagName==="INPUT"||finCover)return;const k=e.key.toLowerCase();if(G.cur!==SEATP()||G.players[G.cur].bot)return;
+ const click=sel=>{const b=document.querySelector(sel);if(b&&!b.disabled){b.click();return true}return false};
+ if(k===" "||k==="d"){e.preventDefault();click('[data-act=roll]');return}
+ if(k==="l"){click('[data-act=m2][data-v=leg]');return}if(k==="t"){click('[data-act=m2][data-v=tile]');return}if(k==="o"){click('[data-act=m2][data-v=fin]');return}
+ if(k==="escape"&&mode2){mode2="";render();return}
+ if(/^[1-5]$/.test(k)&&mode2==="leg"){const bs=[...document.querySelectorAll('[data-act=leg]')].filter(b=>!b.disabled);const b=bs[+k-1];if(b)b.click()}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;SFX.tap();const k=b.dataset.act;if(ACT[k])ACT[k](b)});
 document.addEventListener("input",e=>{const t=e.target;if(t.dataset.name!=null){S.names[+t.dataset.name]=t.value;saveSet()}});
 
