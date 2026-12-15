@@ -370,11 +370,11 @@ function beltStep(g,speed){
  // blocked by a robot that isn't leaving
  let changed=true;while(changed){changed=false;plan.forEach(p=>{if(p.stay)return;const o=robotAt(g,p.nx,p.ny,p.r);if(o){const q=plan.find(z=>z.r===o);if(!q||q.stay){p.stay=1;changed=true}}})}
  // checkpoints on belts (Twister)
- const cpMoves=[];if(C(g).moving)g.cps.forEach(cp=>{const ce=cell(g,cp.x,cp.y);if(ce&&ce.belt&&(speed===0||ce.belt[0]===speed)){const d=ce.belt[1];if(!wallBlocks(g,cp.x,cp.y,d))cpMoves.push({cp,d})}});
+ const cpMoves=[];if(C(g).moving)g.cps.forEach(cp=>{const ce=cell(g,cp.x,cp.y);if(ce&&ce.belt&&(speed===0||ce.belt[0]===speed)){const d=ce.belt[1];if(!wallBlocks(g,cp.x,cp.y,d))cpMoves.push({cp,d,on:g.robots.filter(r=>!r.out&&!r.rbThis&&r.x===cp.x&&r.y===cp.y)})}});
  plan.forEach(p=>{if(p.stay)return;const r=p.r;r.x=p.nx;r.y=p.ny;const ce=cell(g,r.x,r.y);fx(g,{t:'mv',i:r.i,x:r.x,y:r.y,belt:1});
   if(!ce){rebootRobot(g,r,'carried off the board');return}r.lastSb=!!ce.sb;r.lastBd=ce.bd;if(ce.pit){rebootRobot(g,r,'carried into a pit');return}
   if(ce.belt&&ce.belt[1]!==p.d){const turn=(ce.belt[1]-p.d+4)%4;if(turn===1||turn===3){r.dir=(r.dir+turn)%4;fx(g,{t:'rot',i:r.i,d:r.dir})}}});
- cpMoves.forEach(({cp,d})=>{cp.x+=DX[d];cp.y+=DY[d];const ce=cell(g,cp.x,cp.y);if(!ce||ce.pit){cp.x=cp.hx;cp.y=cp.hy}fx(g,{t:'cp',n:cp.n,x:cp.x,y:cp.y})})}
+ cpMoves.forEach(({cp,d,on})=>{cp.x+=DX[d];cp.y+=DY[d];const ce=cell(g,cp.x,cp.y);if(!ce||ce.pit){cp.x=cp.hx;cp.y=cp.hy;fx(g,{t:'cp',n:cp.n,x:cp.x,y:cp.y});on.forEach(r=>rebootRobot(g,r,'its checkpoint fell into a pit'));return}fx(g,{t:'cp',n:cp.n,x:cp.x,y:cp.y})})}
 function boardPhase(g,k){
  const live=()=>g.robots.filter(r=>!r.out&&!r.cancelAll);
  // blue belts move 2 (one step at a time), then green 1
@@ -525,7 +525,7 @@ function botBuy(g,i){const r=g.robots[i];const pref=['stick','firewall','hover',
  afford.sort((a,b)=>pref.indexOf(a)-pref.indexOf(b));
  // keep a little energy unless it's very good
  const id=afford.find(a=>r.energy-UP[a].c>=1||pref.indexOf(a)<4);buy(g,i,id||null)}
-return{ROBOTS,CARD,UP,UPG,PROG,DX,DY,OPP,isDmg,newGame,startRound,buy,curBuyer,useTemp,returnToDeck,defrag,place,unplace,finishProgram,allProgrammed,startActivation,runRegister,priority,simProgram,plan,botProgram,botBuy,cell,C,distMap,dealHands,rnd,shuffle,wallBlocks}})();
+return{ROBOTS,CARD,UP,UPG,PROG,DX,DY,OPP,isDmg,newGame,startRound,buy,curBuyer,useTemp,returnToDeck,defrag,place,unplace,finishProgram,allProgrammed,startActivation,runRegister,priority,simProgram,plan,botProgram,botBuy,cell,C,distMap,dealHands,rnd,shuffle,wallBlocks,beltStep}})();
 if(typeof module!=='undefined')module.exports=RR;
 </script>
 <script>
