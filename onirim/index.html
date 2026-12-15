@@ -72,6 +72,11 @@ table.st{width:100%;border-collapse:collapse}table.st td{padding:6px 4px;border-
 .cglow{outline:3px solid #e3b93a!important;outline-offset:3px;border-radius:9px}
 .homepill{display:none;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(184,176,255,.14);border:1px solid var(--line);color:inherit;font:800 14px/1 system-ui,sans-serif;text-decoration:none;margin:4px 0 2px}body.site .homepill{display:inline-flex}
 @media(min-width:820px){.wrap{max-width:900px}.dock .in{max-width:760px}.lab .nc{width:74px;margin-right:-20px}.lab .ph{width:74px;height:110px}.pile .nc{width:60%}}
+
+/* ===== PC scale-up (wide screen + mouse) ===== */
+html.pcz .wrap:has(#game:not(.hidden)){zoom:var(--pcz,1.25)}
+html.pcz #gnTipB{top:auto;bottom:16px}
+html.pcz .wrap:has(#game:not(.hidden)) button:not(:disabled){transition:transform .12s}html.pcz .wrap:has(#game:not(.hidden)) button:not(:disabled):hover{transform:translateY(-2px)}
 </style><style>/* gn-safe v1: keep content below the iPhone status bar when opened from the Home Screen */:root{--gnsat:env(safe-area-inset-top,0px)}html.gnsa body{padding-top:var(--gnsat)!important}html.gnsa .top{top:var(--gnsat)!important}html.gnsa .tip{top:calc(var(--gnsat) + 12px)!important}</style><script>try{if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone)document.documentElement.classList.add("gnsa")}catch(e){}</script>
 </head>
 <body>
@@ -397,4 +402,11 @@ function place(){if(!d.body)return;var c=[].slice.call(d.querySelectorAll('#tMen
 function repaint(){[].forEach.call(d.querySelectorAll('[data-gnfs]'),paint)}
 d.addEventListener("fullscreenchange",repaint);d.addEventListener("webkitfullscreenchange",repaint);
 setInterval(place,700);if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",place);else place()})();</script>
+<script>
+/* PC scale-up: size, "click" wording, Esc closes pop-ups (wide screen + mouse only) */
+(function(){const isPC=()=>innerWidth>=1000&&matchMedia("(hover:hover) and (pointer:fine)").matches;
+ const set=()=>{const on=isPC();document.documentElement.classList.toggle("pcz",on);document.documentElement.style.setProperty("--pcz",Math.max(1.05,Math.min(1.05,innerHeight/99999)).toFixed(2))};set();addEventListener("resize",set);
+ const g=document.body;new MutationObserver(()=>{if(!isPC())return;const w=document.createTreeWalker(g,NodeFilter.SHOW_TEXT);let x;while(x=w.nextNode()){if(/\b[Tt]ap\b/.test(x.nodeValue))x.nodeValue=x.nodeValue.replace(/\bTap\b/g,"Click").replace(/\btap\b/g,"click")}}).observe(g,{childList:true,subtree:true});
+ document.addEventListener("keydown",e=>{if(e.key!=="Escape"||!isPC())return;const s=document.getElementById("sheet");if(s&&!s.classList.contains("hidden"))s.classList.add("hidden")})})();
+</script>
 </body></html>

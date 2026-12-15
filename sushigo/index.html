@@ -89,6 +89,19 @@ table.scp tr.tt td{font-weight:900;background:#ffe0d6}
 .mopt{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.mopt button{background:#fff;border:2px solid var(--line);padding:8px;text-align:left;font-weight:800}.mopt button.on{border-color:var(--red);background:#fff1ec}
 body.tv .wrap{max-width:1400px}body.tv .mt{grid-template-columns:repeat(8,96px)}body.tv .tvg{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px}body.tv .tab .sc{width:60px}
 @media(min-width:900px){body:not(.tv) .wrap{max-width:720px}.hand{grid-template-columns:repeat(10,1fr)}}
+
+/* ===== PC layout (wide screen + mouse) ===== */
+@media (min-width:1100px) and (hover:hover) and (pointer:fine){
+ body:not(.tv) .wrap:has(#game:not(.hidden)){max-width:1600px}body:not(.tv) #game:not(.hidden){zoom:1.25}
+ body:not(.tv) #game:not(.hidden){display:grid;grid-template-columns:minmax(440px,560px) minmax(0,1fr);column-gap:18px;align-content:start;align-items:start}
+ body:not(.tv) #game>*{grid-column:1}
+ body:not(.tv) #game>.top,body:not(.tv) #game>#gBanner{grid-column:1/-1}
+ body:not(.tv) #game>#panel{grid-column:2;grid-row:3}body:not(.tv) #game>#handBox{grid-column:2;grid-row:4}body:not(.tv) #game>#meBox{grid-column:2;grid-row:5/span 20}
+ body:not(.tv) #game>#boardBox{grid-row:3}body:not(.tv) #game>#oppBox{grid-row:4/span 2}
+
+ body:not(.tv) #game button:not(:disabled){transition:transform .12s}body:not(.tv) #game button:not(:disabled):hover{transform:translateY(-2px)}
+ body:has(#game:not(.hidden)) #gnTipB{top:auto;bottom:16px}
+}
 </style><style>/* gn-safe v1: keep content below the iPhone status bar when opened from the Home Screen */:root{--gnsat:env(safe-area-inset-top,0px)}html.gnsa body{padding-top:var(--gnsat)!important}html.gnsa .top{top:var(--gnsat)!important}html.gnsa .tip{top:calc(var(--gnsat) + 12px)!important}</style><script>try{if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone)document.documentElement.classList.add("gnsa")}catch(e){}</script>
 </head>
 <body>
@@ -699,4 +712,10 @@ function place(){if(!d.body)return;var c=[].slice.call(d.querySelectorAll('#tMen
 function repaint(){[].forEach.call(d.querySelectorAll('[data-gnfs]'),paint)}
 d.addEventListener("fullscreenchange",repaint);d.addEventListener("webkitfullscreenchange",repaint);
 setInterval(place,700);if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",place);else place()})();</script>
+<script>
+/* PC: click wording, Esc (wide screen + mouse only) */
+(function(){const isPC=()=>innerWidth>=1100&&matchMedia("(hover:hover) and (pointer:fine)").matches&&!document.body.classList.contains("tv"),g=document.getElementById("game");
+ new MutationObserver(()=>{if(!isPC())return;const w=document.createTreeWalker(g,NodeFilter.SHOW_TEXT);let x;while(x=w.nextNode()){if(/\b[Tt]ap\b/.test(x.nodeValue))x.nodeValue=x.nodeValue.replace(/\bTap\b/g,"Click").replace(/\btap\b/g,"click").replace(/\bTAP\b/g,"CLICK")}}).observe(g,{childList:true,subtree:true,characterData:false});
+ document.addEventListener("keydown",e=>{if(e.key!=="Escape"||!isPC())return;const s=document.getElementById("sheet");if(s&&!s.classList.contains("hidden"))s.classList.add("hidden")})})();
+</script>
 </body></html>
