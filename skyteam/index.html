@@ -99,6 +99,11 @@ input[type=text]{width:100%;background:#0d151d;border:1px solid var(--line);bord
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(140px + env(safe-area-inset-bottom));z-index:70;background:var(--cream);color:#0f1a24;font-weight:900;padding:9px 16px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.4);max-width:calc(100% - 32px);text-align:center;font-size:14px}
 @media (max-width:560px){.panel{grid-template-columns:1fr 1fr;gap:6px}.side{padding:6px}.mid{grid-column:1/-1;order:3;flex-direction:row;justify-content:center}.slots{gap:3px}.sl,.panel .die{width:33px;height:33px}.sl .die{width:28px;height:28px;font-size:16px}.side h4{font-size:13px}.who{font-size:19px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== PC scale-up (wide screen + mouse) ===== */
+html.pcz #app:not(.wide){zoom:var(--pcz,1.25)}
+html.pcz #gnTipB{top:auto;bottom:16px}
+html.pcz #app:not(.wide) button:not(:disabled){transition:transform .12s}html.pcz #app:not(.wide) button:not(:disabled):hover{transform:translateY(-2px)}
 </style>
 </head>
 <body>
@@ -325,5 +330,12 @@ function place(){if(!d.body)return;var c=[].slice.call(d.querySelectorAll('#tMen
 function repaint(){[].forEach.call(d.querySelectorAll('[data-gnfs]'),paint)}
 d.addEventListener("fullscreenchange",repaint);d.addEventListener("webkitfullscreenchange",repaint);
 setInterval(place,700);if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",place);else place()})();</script>
+<script>
+/* PC scale-up: size, "click" wording, Esc closes pop-ups (wide screen + mouse only) */
+(function(){const isPC=()=>innerWidth>=1000&&matchMedia("(hover:hover) and (pointer:fine)").matches;
+ const set=()=>{const on=isPC();document.documentElement.classList.toggle("pcz",on);document.documentElement.style.setProperty("--pcz",Math.max(1.05,Math.min(1.6,innerHeight/700)).toFixed(2))};set();addEventListener("resize",set);
+ const g=document.getElementById("app");new MutationObserver(()=>{if(!isPC())return;const w=document.createTreeWalker(g,NodeFilter.SHOW_TEXT);let x;while(x=w.nextNode()){if(/\b[Tt]ap\b/.test(x.nodeValue))x.nodeValue=x.nodeValue.replace(/\bTap\b/g,"Click").replace(/\btap\b/g,"click")}}).observe(g,{childList:true,subtree:true});
+ document.addEventListener("keydown",e=>{if(e.key!=="Escape"||!isPC())return;const s=document.getElementById("sheet");if(s&&!s.classList.contains("hidden"))s.classList.add("hidden")})})();
+</script>
 </body>
 </html>

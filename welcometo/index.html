@@ -111,6 +111,17 @@ table.sc tr.tot td{font-weight:900;background:#ffe3d8}
 .cwarn{margin:8px 0 0;font-size:13px;color:#8a6500;font-weight:800}
 body.tv .wrap{max-width:1400px}body.tv .tvg{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:14px}body.tv .combos{max-width:560px;margin:0 auto}
 @media(min-width:900px){body:not(.tv) .wrap{max-width:720px}}
+
+/* ===== PC (wide screen + mouse): cards left, sheet right ===== */
+.pcol{display:contents}
+@media (min-width:1100px) and (hover:hover) and (pointer:fine){
+ body:not(.tv) .wrap:has(#game:not(.hidden)){max-width:1640px}
+ body:not(.tv) #game:not(.hidden){display:grid;grid-template-columns:minmax(380px,.75fr) minmax(640px,1.5fr);grid-template-areas:"top top" "ban ban" "l r";gap:0 22px;align-items:start}
+ body:not(.tv) #game>.top{grid-area:top}body:not(.tv) #game>#gBanner{grid-area:ban}body:not(.tv) #game>#tvQR{grid-column:1/-1}
+ body:not(.tv) .pcol{display:block;min-width:0}body:not(.tv) .pcol.l{grid-area:l;position:sticky;top:8px}body:not(.tv) .pcol.r{grid-area:r}
+ body:not(.tv) #comboBox [data-a],body:not(.tv) #comboBox button{transition:transform .12s}body:not(.tv) #comboBox button:hover{transform:translateY(-3px)}
+ body:has(#game:not(.hidden)) #gnTipB{top:auto;bottom:16px}
+}
 </style><style>/* gn-safe v1: keep content below the iPhone status bar when opened from the Home Screen */:root{--gnsat:env(safe-area-inset-top,0px)}html.gnsa body{padding-top:var(--gnsat)!important}html.gnsa .top{top:var(--gnsat)!important}html.gnsa .tip{top:calc(var(--gnsat) + 12px)!important}</style><script>try{if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone)document.documentElement.classList.add("gnsa")}catch(e){}</script>
 </head>
 <body>
@@ -163,12 +174,12 @@ body.tv .wrap{max-width:1400px}body.tv .tvg{display:grid;grid-template-columns:r
  <section id="game" class="hidden">
   <div class="top"><b>Welcome To<i>…</i></b><span id="tInfo"></span><span class="grow"></span><button class="ib" id="tRules" aria-label="How to play">📜</button><button class="ib" id="tSnd" aria-label="Sound">🔊</button><button class="ib" id="tMenu" aria-label="Menu">☰</button></div>
   <div id="gBanner"></div>
-  <div id="plansBox"></div>
+  <div class="pcol l"><div id="plansBox"></div>
   <div id="comboBox"></div>
-  <div id="panel"></div>
-  <div id="sheetBox"></div>
+  <div id="panel"></div></div>
+  <div class="pcol r"><div id="sheetBox"></div>
   <div id="opsBox"></div>
-  <div class="card"><div class="row"><b class="grow">Neighbourhood news</b><button class="btn sm sec" id="logMore">More</button></div><div class="log" id="log"></div></div>
+  <div class="card"><div class="row"><b class="grow">Neighbourhood news</b><button class="btn sm sec" id="logMore">More</button></div><div class="log" id="log"></div></div></div>
   <div id="tvQR"></div>
  </section>
 </div>
@@ -671,4 +682,12 @@ function place(){if(!d.body)return;var c=[].slice.call(d.querySelectorAll('#tMen
 function repaint(){[].forEach.call(d.querySelectorAll('[data-gnfs]'),paint)}
 d.addEventListener("fullscreenchange",repaint);d.addEventListener("webkitfullscreenchange",repaint);
 setInterval(place,700);if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",place);else place()})();</script>
+<script>
+/* PC: Esc closes pop-ups; "click" wording; 1-3 pick a card pair */
+(function(){const isPC=()=>innerWidth>=1100&&matchMedia("(hover:hover) and (pointer:fine)").matches;const g=document.getElementById("game");if(!g)return;
+ new MutationObserver(()=>{if(!isPC())return;const w=document.createTreeWalker(g,NodeFilter.SHOW_TEXT);let x;while(x=w.nextNode()){if(/\b[Tt]ap\b/.test(x.nodeValue))x.nodeValue=x.nodeValue.replace(/\bTap\b/g,"Click").replace(/\btap\b/g,"click")}}).observe(g,{childList:true,subtree:true});
+ document.addEventListener("keydown",e=>{if(!isPC()||g.classList.contains("hidden")||/INPUT|TEXTAREA/.test(e.target.tagName))return;
+  if(e.key==="Escape"){const s=document.getElementById("sheet");if(s&&!s.classList.contains("hidden"))s.classList.add("hidden");return}
+  if(/^[1-3]$/.test(e.key)){const c=[...document.querySelectorAll("#comboBox [data-a],#comboBox [data-k],#comboBox button")].filter(b=>!b.disabled)[+e.key-1];if(c)c.click()}})})();
+</script>
 </body></html>
