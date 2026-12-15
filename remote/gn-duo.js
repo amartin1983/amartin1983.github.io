@@ -112,7 +112,7 @@
 
   /* Game Night /tv launcher (Dec 14): the TV menu sends the TV here with ?tvt=CODE, the host phone with ?tvh=CODE, other phones with ?tvj=CODE (+ tvn = launch id, n = name).
      The host creates the game as usual; its code goes to online/tvlink/CODE; the TV then watches as the table and the other phones sit down by themselves. */
-  async function tvFlow(role,c,n){const nm=QS.get("n");if(nm)lsName.set(nm.slice(0,16));
+  async function tvFlow(role,c,n){const nm=QS.get("n");if(nm)lsName.set(nm.slice(0,16));try{const q=["peerhost","net","fbmock"].filter(k=>QS.get(k)).map(k=>"&"+k+"="+encodeURIComponent(QS.get(k))).join("");sessionStorage.setItem("gn_tv",JSON.stringify({c,r:role,h:QS.get("rh")||"",t:Date.now(),q}))}catch(e){}
     if(role==="h"){D.tvc=c;D.tvn=n;D.view="home";draw();D.tvNote=1;const h=D.panel&&D.panel.querySelector("h2");if(h)h.insertAdjacentHTML("afterend",`<p class="gd-sub" style="background:rgba(63,191,115,.15);border-radius:10px;padding:8px 10px">📺 The TV is waiting. Tap <b>Create a game</b>. The TV becomes the table and everyone else joins by themselves.</p>`);
       fb().catch(()=>{D.msg="Couldn't connect. Check your internet.";D.view="msg";draw()});return}
     D.msg=role==="t"?`📺 This screen is the table for ${D.A.title}. Waiting for the host to create the game on their phone…`:`Waiting for the host to create ${D.A.title} on their phone…`;D.view="msg";draw();
@@ -127,6 +127,7 @@
         GNLink.init({game:a.game,title:a.title,db:D.db,uid:D.uid,mount:a.mount?document.getElementById(a.mount):null,join:gid=>GN.join(gid),quick:()=>GN.create(lsName.get()||"Player")})}).catch(()=>{});
       if(QS.get("g"))GN.join(QS.get("g").toUpperCase());
       else{const c=(QS.get("tvt")||QS.get("tvh")||QS.get("tvj")||"").toUpperCase();if(c)tvFlow(QS.get("tvt")?"t":QS.get("tvh")?"h":"j",c,QS.get("tvn")||"")}
+      setTimeout(()=>{try{if(sessionStorage.getItem("gn_tv")){const s=document.createElement("script");s.src="../remote/gn-tvback.js";document.head.appendChild(s)}}catch(e){}},300);
       return true},
     available(){return /(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)},
     open(){D.view="home";draw();fb().catch(()=>{D.msg="Couldn't connect. Check your internet.";D.view="msg";draw()})},
