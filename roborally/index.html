@@ -87,6 +87,15 @@ table.rt{width:100%;border-collapse:collapse;font-size:13px}table.rt td{padding:
 .beam{animation:bm .45s ease-out forwards}@keyframes bm{0%{opacity:1}100%{opacity:0}}
 .pop{animation:pp .7s ease-out forwards}@keyframes pp{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-40px)}}
 .ghost{pointer-events:none}
+
+/* ===== PC (wide screen + mouse) ===== */
+.pckeys{display:none}
+@media (min-width:1100px) and (hover:hover) and (pointer:fine) and (orientation:landscape){
+ .mat{width:clamp(430px,32vw,540px)!important}
+ [data-hand]{cursor:grab;transition:transform .12s}[data-hand]:hover{transform:translateY(-4px)}[data-reg].dz{outline:3px solid #ffd84a;outline-offset:2px}
+ .pckeys{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;opacity:.8;margin:10px 4px;color:#cfd6e4}.pckeys kbd{background:#fff;color:#000;border-radius:5px;padding:1px 6px;font:700 11px system-ui;box-shadow:0 2px 0 #999}
+ body #gnTipB{top:auto;bottom:16px}
+}
 </style><style>/* gn-safe v1: keep content below the iPhone status bar when opened from the Home Screen */:root{--gnsat:env(safe-area-inset-top,0px)}html.gnsa body{padding-top:var(--gnsat)!important}html.gnsa .top{top:var(--gnsat)!important}html.gnsa .tip{top:calc(var(--gnsat) + 12px)!important}</style><script>try{if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone)document.documentElement.classList.add("gnsa")}catch(e){}</script>
 
 </head><body>
@@ -960,4 +969,28 @@ function repaint(){[].forEach.call(d.querySelectorAll('[data-gnfs]'),paint)}
 d.addEventListener("fullscreenchange",repaint);d.addEventListener("webkitfullscreenchange",repaint);
 setInterval(place,700);if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",place);else place()})();</script>
 
+<script>
+/* PC: drag cards into registers, keyboard programming, "click" wording */
+(function(){const isPC=()=>innerWidth>=1100&&matchMedia("(hover:hover) and (pointer:fine)").matches;
+ const P=document.getElementById("panel");if(!P)return;
+ new MutationObserver(()=>{if(!isPC())return;
+  const w=document.createTreeWalker(P,NodeFilter.SHOW_TEXT);let x;while(x=w.nextNode()){if(/\b[Tt]ap\b/.test(x.nodeValue))x.nodeValue=x.nodeValue.replace(/\bTap\b/g,"Click").replace(/\btap\b/g,"click")}
+  P.querySelectorAll("[data-hand]").forEach(b=>{if(!b.draggable)b.draggable=true});
+  if(!P.querySelector(".pckeys")&&P.querySelector("[data-hand]")){const k=document.createElement("div");k.className="pckeys";k.innerHTML='<span>🖱️ Click or drag a card into a register</span><span><kbd>1</kbd>–<kbd>9</kbd> card</span><span><kbd>Backspace</kbd> take last back</span><span><kbd>C</kbd> clear</span><span><kbd>Enter</kbd> done</span>';P.appendChild(k)}
+ }).observe(P,{childList:true,subtree:true});
+ let dragJ=null;
+ document.addEventListener("dragstart",e=>{const b=e.target.closest&&e.target.closest("[data-hand]");if(!b)return;dragJ=+b.dataset.hand;try{e.dataTransfer.setData("text/plain","card")}catch(x){}});
+ document.addEventListener("dragover",e=>{const z=e.target.closest&&e.target.closest("[data-reg]");document.querySelectorAll("[data-reg].dz").forEach(x=>x.classList.remove("dz"));if(z&&dragJ!=null){e.preventDefault();z.classList.add("dz")}});
+ document.addEventListener("drop",e=>{const z=e.target.closest&&e.target.closest("[data-reg]");if(!z||dragJ==null)return;e.preventDefault();const j=dragJ,k=+z.dataset.reg;dragJ=null;
+  try{const r=G.robots[UI.me];if(!r||r.done)return;const c=r.hand[j];if(k===0&&(c==="ag"||c==="sp_rep")){tip("Again can't go in register 1");return}
+   if(r.regs[k]){pushUndo();RR.unplace(G,UI.me,k)}else pushUndo();RR.place(G,UI.me,j,k);r.keep=[];afterEdit()}catch(x){handTap(j)}});
+ document.addEventListener("dragend",()=>{dragJ=null;document.querySelectorAll("[data-reg].dz").forEach(x=>x.classList.remove("dz"))});
+ document.addEventListener("keydown",e=>{if(!isPC()||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||typeof G==="undefined"||!G)return;const k=e.key.toLowerCase();
+  const sh=document.getElementById("sheet");if(k==="escape"&&sh&&!sh.classList.contains("hidden")){if(typeof closeSheet==="function")closeSheet();else sh.classList.add("hidden");return}
+  if(k==="enter"){const b=document.getElementById("pDone")||document.getElementById("pPass");if(b&&b.offsetParent){e.preventDefault();b.click()}return}
+  if(/^[1-9]$/.test(k)){const b=P.querySelector(`[data-hand="${+k-1}"]`);if(b){e.preventDefault();b.click()}return}
+  if(k==="c"){const b=document.getElementById("pClear");if(b)b.click();return}
+  if(k==="backspace"){const r=G.robots&&G.robots[UI.me];if(!r||r.done)return;for(let q=4;q>=0;q--)if(r.regs[q]){e.preventDefault();pushUndo();RR.unplace(G,UI.me,q);afterEdit();return}}});
+})();
+</script>
 </body></html>
