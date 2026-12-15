@@ -112,6 +112,20 @@ body.tv .wrap{max-width:1300px}body.tv .gridtv{display:grid;grid-template-column
 @keyframes cglow{50%{outline-color:rgba(255,215,90,.35)}}
 .cbadge{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;background:#ffd75a;color:#3a2a00;font:900 11px/1.5 system-ui,sans-serif;vertical-align:middle}
 .cwarn{margin:8px 0 0;font-size:13px;color:#ffd75a;font-weight:800}
+
+/* ===== PC (wide screen + mouse): three columns while playing ===== */
+.pcol{display:contents}.pckeys{display:none}
+@media (min-width:1100px) and (hover:hover) and (pointer:fine){
+ body:not(.tv) .wrap:has(#game:not(.hidden)){max-width:1640px;min-height:100vh}
+ body:not(.tv) .pcol.t #market{zoom:1.55}body:not(.tv) .pcol.t #board{zoom:1.15}body:not(.tv) .pcol.m #meBox .hand .jc{width:calc((100% - 16px)/5)}body:not(.tv) #game:not(.hidden){min-height:calc(100vh - 20px);align-content:start}
+ body:not(.tv) #game:not(.hidden){display:grid;grid-template-columns:minmax(360px,1.05fr) minmax(540px,1.45fr) minmax(260px,.7fr);grid-template-areas:"top top top" "ban ban ban" "m t o";gap:0 20px;align-items:start}
+ body:not(.tv) #game>.top{grid-area:top}body:not(.tv) #game>#gBanner{grid-area:ban}
+ body:not(.tv) #game .gridtv,body:not(.tv) #game .pcin{display:contents}
+ body:not(.tv) .pcol{display:block;min-width:0}body:not(.tv) .pcol.t{grid-area:t}body:not(.tv) .pcol.m{grid-area:m}body:not(.tv) .pcol.o{grid-area:o}
+ body:not(.tv) #market [data-i],body:not(.tv) #meBox [data-i],body:not(.tv) #market>*>*{transition:transform .12s}
+ .pckeys{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;opacity:.8;margin:8px 4px}.pckeys kbd{background:#fff;color:#000;border-radius:5px;padding:1px 6px;font:700 11px system-ui;box-shadow:0 2px 0 #999}
+ body:has(#game:not(.hidden)) #gnTipB{top:auto;bottom:16px}
+}
 </style><style>/* gn-safe v1: keep content below the iPhone status bar when opened from the Home Screen */:root{--gnsat:env(safe-area-inset-top,0px)}html.gnsa body{padding-top:var(--gnsat)!important}html.gnsa .top{top:var(--gnsat)!important}html.gnsa .tip{top:calc(var(--gnsat) + 12px)!important}</style><script>try{if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone)document.documentElement.classList.add("gnsa")}catch(e){}</script>
 </head>
 <body>
@@ -164,13 +178,13 @@ body.tv .wrap{max-width:1300px}body.tv .gridtv{display:grid;grid-template-column
  <section id="game" class="hidden">
   <div class="top"><b>JAIPUR</b><span id="tInfo" class="small"></span><span class="grow"></span><button class="ib" id="tRules" aria-label="How to play">📜</button><button class="ib" id="tSnd" aria-label="Sound">🔊</button><button class="ib" id="tMenu" aria-label="Menu">☰</button></div>
   <div id="gBanner"></div>
-  <div class="gridtv"><div>
-   <div id="opps"></div>
+  <div class="gridtv"><div class="pcin">
+   <div class="pcol t"><div id="opps"></div>
    <div id="board"></div>
-   <div id="market"></div>
-   <div id="panel"></div>
-   <div id="meBox"></div>
-  </div><div>
+   <div id="market"></div></div>
+   <div class="pcol m"><div id="panel"></div>
+   <div id="meBox"></div><div class="pckeys"><span>🖱️ Click cards to pick them</span><span><kbd>Esc</kbd> close</span></div></div>
+  </div><div class="pcol o">
    <div id="tvSide"></div>
    <div class="card"><div class="row"><b class="grow">Market news</b><button class="btn sm sec" id="logMore">More</button></div><div class="log" id="log"></div></div>
    <div id="tvQR"></div>
@@ -818,4 +832,10 @@ function place(){if(!d.body)return;var c=[].slice.call(d.querySelectorAll('#tMen
 function repaint(){[].forEach.call(d.querySelectorAll('[data-gnfs]'),paint)}
 d.addEventListener("fullscreenchange",repaint);d.addEventListener("webkitfullscreenchange",repaint);
 setInterval(place,700);if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",place);else place()})();</script>
+<script>
+/* PC: Esc closes pop-ups; say "click" instead of "tap" */
+(function(){const isPC=()=>innerWidth>=1100&&matchMedia("(hover:hover) and (pointer:fine)").matches;const g=document.getElementById("game");if(!g)return;
+ new MutationObserver(()=>{if(!isPC())return;const w=document.createTreeWalker(g,NodeFilter.SHOW_TEXT);let x;while(x=w.nextNode()){if(/\b[Tt]ap\b/.test(x.nodeValue))x.nodeValue=x.nodeValue.replace(/\bTap\b/g,"Click").replace(/\btap\b/g,"click")}}).observe(g,{childList:true,subtree:true});
+ document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;const s=document.getElementById("sheet");if(s&&!s.classList.contains("hidden"))s.classList.add("hidden")})})();
+</script>
 </body></html>
