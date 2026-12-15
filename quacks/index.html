@@ -58,6 +58,13 @@ footer{text-align:center;margin:24px 0 0}footer a{color:#ddd6ee}
 .bag{margin:8px 0}.bag summary{cursor:pointer;color:#ddd6ee;padding:6px 0}.bag div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .bt{background:#e8e2d4!important;color:#333;opacity:.45}.bt.on{opacity:1;background:#ffc83d!important}
 .tvp{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.tv .ph b{font-size:24px}.tv .mi b{font-size:20px}.tv .mi span{font-size:18px}.tv .meter span{font-size:20px}
+
+/* ===== PC layout (wide screen + mouse) ===== */
+#app.pc{max-width:1560px;padding:14px 22px 30px}body:has(#app.pc) #gnTipB{top:auto;bottom:16px}
+.pcg{display:grid;grid-template-columns:minmax(440px,1.1fr) minmax(420px,1fr);gap:24px;align-items:start}
+.pc .pcg>div:first-child .trk{gap:5px}.pc .pcg>div:first-child .ch.sm{font-size:12px}.pc .pcg .tvp{grid-template-columns:1fr 1fr}.pc .pcg .tvp .trk{gap:2px}
+.pc .sb:not(:disabled):hover{border-color:var(--gold);transform:translateY(-2px)}
+.keys{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:#ddd6ee;margin:10px 4px}.keys kbd{background:#fff;color:#000;border-radius:5px;padding:1px 6px;font:700 12px system-ui;box-shadow:0 2px 0 #999}
 </style>
 </head>
 <body>
@@ -158,6 +165,8 @@ function gameV(){if(!G)return menuV();let h=head();
  if(tvMode)return h+(G.phase==="shop"?dieH():"")+miniH()+`<div class="tvp">${G.players.map((_,i)=>brewH(i,false)).join("")}</div></div>`;
  let p;if(ON)p=SEAT;else{p=G.phase==="brew"?G.players.findIndex(P=>!P.done&&!P.bot):G.players.findIndex(P=>!P.shopDone&&!P.bot);if(p<0)return h+`<p class="small">The computer is thinking…</p></div>`;
   if(cover!==p)return`<div class="cover"><div class="small">${G.phase==="brew"?"🫳 Time to brew!":"🛒 Shopping time"} Pass the phone to</div><div class="nm">${nm(p)}</div><button class="btn" data-act="cv" data-v="${p}">I'm ${nm(p)}</button></div>`}
+ if(PC){const others=G.players.map((_,i)=>i).filter(i=>i!==p);
+  return h+`<div class="pcg"><div>${G.phase==="shop"?dieH():""}${G.phase==="brew"?brewH(p,true):shopH(p,true)}<div class="keys">${G.phase==="brew"?`<span><kbd>Space</kbd> draw a chip</span><span><kbd>S</kbd> stop</span><span><kbd>F</kbd> flask</span>`:`<span>🖱️ click a chip to buy</span><span><kbd>Enter</kbd> done shopping</span>`}</div></div><div>${miniH()}${G.phase==="brew"?`<div class="tvp">${others.map(i=>brewH(i,false)).join("")}</div>`:""}${bagH(G.players[p]).replace("<details","<details open")}</div></div></div>`}
  if(G.phase==="shop")h+=dieH();
  h+=G.phase==="brew"?brewH(p,true):shopH(p,true);
  h+=miniH()+bagH(G.players[p]);
@@ -183,7 +192,8 @@ function rulesV(){return`<div class="top"><button class="ib" data-act="back">‹
  <p><b>🐀 Head start:</b> players behind the leader start a little further along.</p>
  <p><b>🎲 Bonus die:</b> the furthest pot that didn't explode rolls for a prize.</p>
  <p class="small">Chips, track and die are our own (no fortune cards, no black chips).</p></div>`}
-function render(){const a=$("#app");a.className=tvMode&&screen==="game"?"wide":"";a.innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();if(window.GNLink)GNLink.redraw()}
+let PC=false;const pcCheck=()=>innerWidth>=1000&&matchMedia("(hover:hover) and (pointer:fine)").matches;
+function render(){PC=pcCheck()&&!tvMode&&screen==="game";const a=$("#app");a.className=tvMode&&screen==="game"?"wide":PC?"pc":"";a.innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();if(window.GNLink)GNLink.redraw()}
 
 /* ============ ACTIONS ============ */
 function save(){if(!ON)ls.set("qk-game",G)}
@@ -213,6 +223,11 @@ const ACT={
  home(){if(ON||tvMode){GNDuo.leave();return}clearTimeout(botT);G=null;screen="menu";localStorage.removeItem("qk-game");render()},
  quit(){if(ON||tvMode){if(G&&!G.over&&!confirm("Leave this game? You can rejoin from the same link."))return;GNDuo.leave();return}if(G&&!G.over&&!confirm("End this game?"))return;clearTimeout(botT);G=null;screen="menu";localStorage.removeItem("qk-game");render()}
 };
+/* ---- PC: keyboard ---- */
+addEventListener("resize",()=>{if(screen==="game"&&pcCheck()!==PC)render()});
+document.addEventListener("keydown",e=>{if(!PC||screen!=="game"||!G||G.over||e.target.tagName==="INPUT")return;if(!ON&&cover!==me())return;const k=e.key.toLowerCase(),click=s=>{const b=document.querySelector(s);if(b&&!b.disabled){b.click();return true}return false};
+ if(G.phase==="brew"){if(k===" "||k==="d"){e.preventDefault();click("[data-act=draw]")}else if(k==="s")click("[data-act=stop]");else if(k==="f")click("[data-act=flask]")}
+ else if(k==="enter")click("[data-act=sdone]")});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;SFX.tap();const k=b.dataset.act;if(ACT[k])ACT[k](b)});
 document.addEventListener("input",e=>{const t=e.target;if(t.dataset.name!=null){S.names[+t.dataset.name]=t.value;saveSet()}});
 
