@@ -60,6 +60,12 @@ footer{text-align:center;margin:24px 0 0}footer a{color:#d6dcef}
 .sl{padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}.sl b{font-size:14px}.sl span{display:block;color:var(--mut)}
 .bt{background:#e8e2d4!important;color:#333;opacity:.45}.bt.on{opacity:1;background:#ffc83d!important}
 .tv .others{grid-template-columns:repeat(4,1fr)}.tv .die.big{width:90px;height:90px;font-size:44px}.tv .win.sm .die{font-size:18px}.tv .oth b{font-size:20px}.tv .goal b{font-size:20px}.tv .goal span{font-size:16px}
+
+/* ===== PC layout (wide screen + mouse) ===== */
+#app.pc{max-width:1640px;padding:14px 22px 30px}body:has(#app.pc) #gnTipB{top:auto;bottom:16px}
+.pcg{display:grid;grid-template-columns:minmax(330px,.9fr) minmax(440px,1.2fr) minmax(300px,.9fr);gap:22px;align-items:start}
+.pc .pcg .win{max-width:min(100%,calc((100vh - 230px)*1.25))}.pc .die.big{width:54px;height:54px;font-size:26px}.pc .die.big:hover{transform:translateY(-4px)}.pc .tools{grid-template-columns:1fr}.pc .others{grid-template-columns:1fr 1fr}
+.keys{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:#d6dcef;margin:10px 4px}.keys kbd{background:#fff;color:#000;border-radius:5px;padding:1px 6px;font:700 12px system-ui;box-shadow:0 2px 0 #999}
 </style>
 </head>
 <body>
@@ -139,7 +145,7 @@ function winH(w,grid,opt){opt=opt||{};return`<div class="win ${opt.sm?"sm":""}">
  return`<${ok?"button":"div"} class="cell ${cell&&cell.c?"r"+cell.c:""} ${ok?"ok":""}" ${ok?`data-act="place" data-v="${i}"`:""}>${d?dieH(d):cell&&cell.n?`<span class="rn">${cell.n}</span>`:""}</${ok?"button":"div"}>`}).join("")}</div>`}
 const favH=n=>"●".repeat(n)||"0";
 function goalsH(){return`<div class="goals">${G.goals.map(gi=>`<div class="goal"><b>${GOALS[gi].n}</b><span>${GOALS[gi].d}</span><i>${GOALS[gi].p} pts</i></div>`).join("")}</div>`}
-function privH(p){const c=G.players[p].priv;return peek?`<button class="priv c${c}" data-act="peek">🔒 Secret goal: sum of all <b>${CN[c]}</b> dice (tap to hide)</button>`:`<button class="priv" data-act="peek">🔒 Tap to see your secret color</button>`}
+function privH(p){const c=G.players[p].priv;return peek?`<button class="priv c${c}" data-act="peek">🔒 Secret goal: sum of all <b>${CN[c]}</b> dice (${PC?"click":"tap"} to hide)</button>`:`<button class="priv" data-act="peek">🔒 ${PC?"Click":"Tap"} to see your secret color</button>`}
 function toolsH(my){return`<div class="tools">${G.tools.map((T,ti)=>{const t=TOOLS[T.k],cost=toolCost(G,ti),P=G.players[curP(G)];return`<button class="tool ${toolPick===ti?"on":""}" data-act="tool" data-v="${ti}" ${my&&!G.usedTool&&P.fav>=cost?"":"disabled"}><b>${t.n}</b><small>${t.d}</small><i>${"●".repeat(cost)}</i></button>`}).join("")}</div>`}
 function patternV(p){const P=G.players[p];return head()+`<div class="banner gold">${nm(p)}: choose your window<small>Harder windows give more favor ●</small></div>`+privH(p)+P.opts.map((w,k)=>`<div class="panel"><h3>${esc(w.name)} <span class="fav">${favH(w.fav)}</span></h3>${winH(w)}<button class="btn" data-act="pattern" data-v="${k}">Choose ${esc(w.name)}</button></div>`).join("")}
 function scoreH(i){const r=scoreOf(G,i);return`<div class="sl"><b>${nm(i)}</b><span>${r.goals.join(" + ")} + ${CN[G.players[i].priv]} ${r.priv} + favor ${r.fav} ${r.empty} empty = <b>${r.total}</b></span></div>`}
@@ -152,18 +158,17 @@ function gameV(){if(!G)return menuV();const me=ON?SEAT:tvMode?-1:null;
   h+=`<div class="others">${G.players.map((P,i)=>`<div class="oth"><b>${nm(i)} · ${CN[P.priv]}</b>${winH(P.win,P.grid,{sm:1})}</div>`).join("")}</div>`;
   return h+((ON&&SEAT!==0)||tvMode?"":`<button class="btn" data-act="again">🔁 Play again</button>`)+(tvMode?"":`<button class="btn s" data-act="home">🏠 Menu</button>`)}
  const cp=curP(G),CP=G.players[cp],viewer=ON?SEAT:tvMode?-1:cp,my=viewer===cp&&!CP.bot;
- h+=`<div class="${tvMode?"tv":""}"><div class="rb">Round ${G.round+1} of 10 · turn ${G.t+1} of ${G.order.length}</div>`;
- h+=`<div class="banner ${my?"gold":""}">${my?(ON?"Your turn!":nm(cp)+"'s turn")+`<small>${sel<0?"Pick a die":"Tap a glowing space"}${G.mods.ignColor?" · ignoring colors":""}${G.mods.ignNum?" · ignoring numbers":""}${G.mods.loner?" · not touching":""}</small>`:nm(cp)+(CP.bot?" is thinking…":"'s turn")}</div>`;
- h+=`<div class="pool">${G.pool.map((d,i)=>dieH(d,(sel===i?"on ":"")+"big",my?`data-act="sel" data-v="${i}" role="button"`:"")).join("")}</div>`;
- if(my&&toolPick>=0&&TOOLS[G.tools[toolPick].k].k==="nudge")h+=`<div class="row"><button class="btn s" data-act="nudge" data-v="-1">−1</button><button class="btn s" data-act="nudge" data-v="1">+1</button><button class="btn s" data-act="toolx">Cancel</button></div>`;
- if(!tvMode){const show=view!=null?view:(viewer>=0&&!G.players[viewer].bot?viewer:cp),P=G.players[show];const lg=my&&show===cp&&sel>=0&&G.pool[sel]?[...Array(20).keys()].filter(i=>legal(G,cp,G.pool[sel],i,G.mods)):null;
-  h+=`<div class="panel dark"><h3>${show===viewer||(!ON&&show===cp)?"Your window":nm(show)+"'s window"}: ${esc(P.win.name)} <span class="fav">favor ${favH(P.fav)}</span></h3>${winH(P.win,P.grid,{legal:lg})}${lg&&!lg.length?`<p class="hint" style="color:#ffc2c4">That die fits nowhere. Pick another, use a tool, or pass.</p>`:""}</div>`;
-  if(my)h+=`<div class="row"><button class="btn s" data-act="pass">⏭️ Pass this turn</button></div>`;
-  if(show===viewer||(!ON&&show===cp&&!CP.bot))h+=privH(show)}
- h+=`<h3 class="sh">🧰 Tools (pay favor ●)</h3>`+toolsH(my);
- h+=`<h3 class="sh">🎯 Everyone scores</h3>`+goalsH();
- h+=`<div class="others">${G.players.map((P,i)=>`<button class="oth ${i===cp?"on":""}" data-act="view" data-v="${i}"><b>${nm(i)} ${favH(P.fav)}</b>${winH(P.win,P.grid,{sm:1})}</button>`).join("")}</div>`;
- return h+"</div>"}
+ let A=`<div class="rb">Round ${G.round+1} of 10 · turn ${G.t+1} of ${G.order.length}</div>`;
+ A+=`<div class="banner ${my?"gold":""}">${my?(ON?"Your turn!":nm(cp)+"'s turn")+`<small>${sel<0?"Pick a die":(PC?"Click":"Tap")+" a glowing space"}${G.mods.ignColor?" · ignoring colors":""}${G.mods.ignNum?" · ignoring numbers":""}${G.mods.loner?" · not touching":""}</small>`:nm(cp)+(CP.bot?" is thinking…":"'s turn")}</div>`;
+ A+=`<div class="pool">${G.pool.map((d,i)=>dieH(d,(sel===i?"on ":"")+"big",my?`data-act="sel" data-v="${i}" role="button"`:"")).join("")}</div>`;
+ if(my&&toolPick>=0&&TOOLS[G.tools[toolPick].k].k==="nudge")A+=`<div class="row"><button class="btn s" data-act="nudge" data-v="-1">−1</button><button class="btn s" data-act="nudge" data-v="1">+1</button><button class="btn s" data-act="toolx">Cancel</button></div>`;
+ let B="";if(!tvMode){const show=view!=null?view:(viewer>=0&&!G.players[viewer].bot?viewer:cp),P=G.players[show];const lg=my&&show===cp&&sel>=0&&G.pool[sel]?[...Array(20).keys()].filter(i=>legal(G,cp,G.pool[sel],i,G.mods)):null;
+  B+=`<div class="panel dark"><h3>${show===viewer||(!ON&&show===cp)?"Your window":nm(show)+"'s window"}: ${esc(P.win.name)} <span class="fav">favor ${favH(P.fav)}</span></h3>${winH(P.win,P.grid,{legal:lg})}${lg&&!lg.length?`<p class="hint" style="color:#ffc2c4">That die fits nowhere. Pick another, use a tool, or pass.</p>`:""}</div>`;
+  if(my)B+=`<div class="row"><button class="btn s" data-act="pass">⏭️ Pass this turn</button></div>`;
+  if(show===viewer||(!ON&&show===cp&&!CP.bot))B+=privH(show)}
+ const Ct=`<h3 class="sh">🧰 Tools (pay favor ●)</h3>`+toolsH(my),Cg=`<h3 class="sh">🎯 Everyone scores</h3>`+goalsH(),Co=`<div class="others">${G.players.map((P,i)=>`<button class="oth ${i===cp?"on":""}" data-act="view" data-v="${i}"><b>${nm(i)} ${favH(P.fav)}</b>${winH(P.win,P.grid,{sm:1})}</button>`).join("")}</div>`;
+ if(PC)return h+`<div class="pcg"><div>${A}${Ct}<div class="keys"><span><kbd>1</kbd>–<kbd>9</kbd> pick a die</span><span>🖱️ click a glowing space</span><span><kbd>P</kbd> pass</span><span><kbd>Esc</kbd> deselect</span></div></div><div>${B}</div><div>${Cg}${Co}</div></div>`;
+ return h+`<div class="${tvMode?"tv":""}">${A}${B}${Ct}${Cg}${Co}</div>`}
 function menuV(){return`${/github\.io$/.test(location.hostname)?`<a href="../" style="display:inline-flex;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.2);color:#fff;font:800 14px system-ui;text-decoration:none">🏠 Game Night</a>`:""}
  <div class="logo">Sagrada</div><p class="tag">1–4 players · draft dice, build a stained-glass window · 30 min</p>
  <div data-gnlink></div>
@@ -183,7 +188,8 @@ function rulesV(){return`<div class="top"><button class="ib" data-act="back">‹
  <p><b>Tools</b> cost 1 favor the first time anyone uses them, then 2. One tool per turn. You can also pass.</p>
  <p><b>Score:</b> the 3 shared goals + the total of your secret color's dice + leftover favor − 1 per empty space.</p>
  <p class="small">Solo: play alone and try to beat your best. Windows, tools and goals are our own.</p></div>`}
-function render(){const a=$("#app");a.className=tvMode&&screen==="game"?"wide":"";a.innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();if(window.GNLink)GNLink.redraw()}
+let PC=false;const pcCheck=()=>innerWidth>=1000&&matchMedia("(hover:hover) and (pointer:fine)").matches;
+function render(){PC=pcCheck()&&!tvMode&&screen==="game"&&G&&G.phase!=="pattern";const a=$("#app");a.className=tvMode&&screen==="game"?"wide":PC?"pc":"";a.innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();if(window.GNLink)GNLink.redraw()}
 
 /* ============ ACTIONS ============ */
 function save(){if(!ON)ls.set("sg-game",G)}
@@ -217,6 +223,10 @@ const ACT={
  quit(){if(ON||tvMode){if(G&&!G.over&&!confirm("Leave this game? You can rejoin from the same link."))return;GNDuo.leave();return}if(G&&!G.over&&!confirm("End this game?"))return;clearTimeout(botT);G=null;screen="menu";localStorage.removeItem("sg-game");render()}
 };
 function useTool(ti){const k=TOOLS[G.tools[ti].k].k;if(k==="nudge"){toolPick=ti;render();return}const di=sel;toolPick=-1;act(g=>doTool(g,me(),ti,di,0),"tool",true)}
+/* ---- PC: keyboard ---- */
+addEventListener("resize",()=>{if(screen==="game"&&pcCheck()!==PC)render()});
+document.addEventListener("keydown",e=>{if(!PC||screen!=="game"||!G||G.over||G.phase!=="draft"||e.target.tagName==="INPUT")return;const cp=curP(G);if(me()!==cp||G.players[cp].bot)return;const k=e.key.toLowerCase();
+ if(/^[1-9]$/.test(k)&&G.pool[+k-1]){sel=+k-1;if(toolPick>=0)useTool(toolPick);else render();return}if(k==="p"){ACT.pass();return}if(k==="escape"){sel=-1;toolPick=-1;render()}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;SFX.tap();const k=b.dataset.act;if(ACT[k])ACT[k](b)});
 document.addEventListener("input",e=>{const t=e.target;if(t.dataset.name!=null){S.names[+t.dataset.name]=t.value;saveSet()}});
 
