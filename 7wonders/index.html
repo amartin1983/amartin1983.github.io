@@ -804,6 +804,7 @@ $("gCreate").onclick=async()=>{const nm=myName();if(!nm&&!NET.tv){tip("Type your
  await ref("g/"+gid+"/cfg").set(cfg);
  if(!NET.tv)await ref("g/"+gid+"/seats/"+NET.uid).set({name:nm,t:Date.now()});
  await ref("lobby/"+gid).set({name:cfg.name,host:NET.uid,hostName:NET.tv?"📺 TV":nm,created:cfg.created,status:"open",max,sides,n:NET.tv?0:1,who:NET.tv?{}:{[NET.uid]:1}});
+ if(window.__gnTVc)__gnTVc(gid);
  goRoom(gid)};
 /* room + game sync */
 let offs=[];
@@ -884,6 +885,15 @@ if(QS.get("g")){NET.tv=QS.has("tv");if(NET.tv)document.body.classList.add("tv");
 else if(QS.has("tv")){NET.tv=true;document.body.classList.add("tv");openLobby()}
 window.__w7={get G(){return G},SW,choose,get NET(){return NET},get MODE(){return MODE}};
 
+
+/* Game Night /tv launcher (Dec 14): TV ?tv=1&tvt=CODE waits as the table; host phone ?tvh=CODE creates the game here; other phones ?tvj=CODE join by themselves. Link: online/tvlink/CODE */
+(function(){const c=(QS.get("tvt")||QS.get("tvh")||QS.get("tvj")||"").toUpperCase();if(!c||QS.get("g"))return;const role=QS.get("tvt")?"t":QS.get("tvh")?"h":"j",n=QS.get("tvn")||"",nm=QS.get("n");
+ if(nm)LS.set("w7_name",nm.slice(0,16));
+ if(role==="h"){window.__gnTVc=gid=>{try{NET.db.ref("online/tvlink/"+c).set({game:"7wonders",gid,n,t:Date.now()})}catch(e){}};NET.tv=false;document.body.classList.remove("tv");openLobby().then(()=>{tip("📺 The TV is waiting. Create the game here; everyone else joins by themselves.")});return}
+ if(role==="j")tip("Waiting for the host to create the game…");
+ fb().then(()=>{const L=NET.db.ref("online/tvlink/"+c);let done=false;const cb=s=>{const v=s.val();if(done||!v||!v.gid||(n&&v.n!==n)||Date.now()-(v.t||0)>6*3600e3)return;done=true;L.off("value",cb);
+  if(role==="t"){NET.tv=true;document.body.classList.add("tv");goRoom(v.gid)}
+  else goRoom(v.gid).then(async()=>{for(let i=0;i<40&&!NET.cfg;i++)await new Promise(r=>setTimeout(r,150));const m=LS.get("w7_name","");if(!NET.cfg||G||NET.seats[NET.uid]||!m)return;$("rmMyName").value=m;$("rmJoinBtn").click()})};L.on("value",cb)}).catch(()=>{})})();
 </script>
 <script>/* gn-fullscreen v1: ⤢ button in the game's top bar (or a small corner button) */(function(){if(window.__gnfs)return;window.__gnfs=1;
 var d=document,de=d.documentElement,can=!!(d.fullscreenEnabled||d.webkitFullscreenEnabled),ios=/iPhone|iPod/.test(navigator.userAgent),site=/github\.io$/.test(location.hostname);

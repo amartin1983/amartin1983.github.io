@@ -46,7 +46,7 @@
   function close(){if(D.panel){D.panel.remove();D.panel=null}}
   function draw(){const p=panel();
     if(D.view==="home"){
-      p.innerHTML=`<div class="gd-card"><button class="gd-x" data-d="close" aria-label="Close">✕</button><h2>📱 Two phones</h2><p class="gd-sub">Each of you plays ${esc(D.A.title)} on your own phone.</p>
+      p.innerHTML=`<div class="gd-card"><button class="gd-x" data-d="close" aria-label="Close">✕</button><h2>${MAX()>2?"📱 Everyone's phone":"📱 Two phones"}</h2><p class="gd-sub">Each of you plays ${esc(D.A.title)} on your own phone.</p>
       <div id="gnduoLink"></div>
       <label>Your name</label><input id="gdName" maxlength="16" value="${esc(lsName.get())}" placeholder="Your name">
       <button class="gd-b" data-d="create">Create a game</button>
@@ -110,19 +110,30 @@
     if(ss.length>=MAX()){D.view="full";draw();return}
     await R("g/"+D.gid+"/seats/"+D.uid).set({name:n,t:Date.now()});if(!D.st){D.view="room";draw()}}
 
+  /* Game Night /tv launcher (Dec 14): the TV menu sends the TV here with ?tvt=CODE, the host phone with ?tvh=CODE, other phones with ?tvj=CODE (+ tvn = launch id, n = name).
+     The host creates the game as usual; its code goes to online/tvlink/CODE; the TV then watches as the table and the other phones sit down by themselves. */
+  async function tvFlow(role,c,n){const nm=QS.get("n");if(nm)lsName.set(nm.slice(0,16));
+    if(role==="h"){D.tvc=c;D.tvn=n;D.view="home";draw();D.tvNote=1;const h=D.panel&&D.panel.querySelector("h2");if(h)h.insertAdjacentHTML("afterend",`<p class="gd-sub" style="background:rgba(63,191,115,.15);border-radius:10px;padding:8px 10px">📺 The TV is waiting. Tap <b>Create a game</b>. The TV becomes the table and everyone else joins by themselves.</p>`);
+      fb().catch(()=>{D.msg="Couldn't connect. Check your internet.";D.view="msg";draw()});return}
+    D.msg=role==="t"?`📺 This screen is the table for ${D.A.title}. Waiting for the host to create the game on their phone…`:`Waiting for the host to create ${D.A.title} on their phone…`;D.view="msg";draw();
+    try{await fb()}catch(e){D.msg="Couldn't connect. Check your internet.";D.view="msg";draw();return}
+    const L=D.db.ref("online/tvlink/"+c);let done=false;
+    const cb=s=>{const v=s.val();if(done||!v||!v.gid||(n&&v.n!==n)||Date.now()-(v.t||0)>6*3600e3)return;done=true;L.off("value",cb);if(role==="t")GN.watch(v.gid);else GN.join(v.gid)};
+    L.on("value",cb)}
   const GN={
     setup(a){D.A=a;
       const isSite=/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);if(!isSite)return false;
       loadS("../remote/gn-link.js").then(fb).then(()=>{if(!window.GNLink)return;
         GNLink.init({game:a.game,title:a.title,db:D.db,uid:D.uid,mount:a.mount?document.getElementById(a.mount):null,join:gid=>GN.join(gid),quick:()=>GN.create(lsName.get()||"Player")})}).catch(()=>{});
       if(QS.get("g"))GN.join(QS.get("g").toUpperCase());
+      else{const c=(QS.get("tvt")||QS.get("tvh")||QS.get("tvj")||"").toUpperCase();if(c)tvFlow(QS.get("tvt")?"t":QS.get("tvh")?"h":"j",c,QS.get("tvn")||"")}
       return true},
     available(){return /(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)},
     open(){D.view="home";draw();fb().catch(()=>{D.msg="Couldn't connect. Check your internet.";D.view="msg";draw()})},
     async create(name){await fb();const gid=gidNew();name=name||lsName.get()||"Player";lsName.set(name);
       await R("g/"+gid+"/cfg").set({host:D.uid,hostName:name,created:Date.now()});
       await listen(gid);await R("g/"+gid+"/seats/"+D.uid).set({name,t:Date.now()});
-      D.view="room";draw();if(window.GNLink)GNLink.created(gid,name,2)},
+      D.view="room";draw();if(window.GNLink)GNLink.created(gid,name,2);if(D.tvc){try{D.db.ref("online/tvlink/"+D.tvc).set({game:D.A.game,gid,n:D.tvn,host:name,t:Date.now()})}catch(e){}}},
     /* a table screen (TV/tablet): follows the game without taking a seat; apply() gets seat -1 */
     async watch(gid){try{await fb()}catch(e){D.msg="Couldn't connect.";D.view="msg";draw();return}D.watching=true;await listen(gid);
       if(!D.cfg){D.msg="No game with code "+gid+".";D.view="msg";draw();GN.leave(true);return}
