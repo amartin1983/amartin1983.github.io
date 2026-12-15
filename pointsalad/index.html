@@ -56,6 +56,13 @@ button:disabled.pile,button:disabled.veg{cursor:default}
 .hr{display:flex;align-items:center;gap:8px;margin:6px 0}.hr b{width:34px;text-align:right;font-size:18px;color:#2f8f46}.hr b.neg{color:var(--bad)}.fl{border:0;background:#e2f5e2;border-radius:10px;padding:6px 8px;font-size:17px;cursor:pointer}
 .bt{background:#e8e2d4!important;color:#333;opacity:.45}.bt.on{opacity:1;background:#ffc83d!important}
 .tv .mk{gap:16px}.tv .pc{font-size:22px;min-height:150px}.tv .veg{font-size:56px}.tv .pl b{font-size:22px}.tv .pl span{font-size:30px}.tv .pl small{font-size:18px}
+
+/* ===== PC layout (wide screen + mouse) ===== */
+#app.pcm{max-width:1600px;padding:14px 22px 30px}body:has(#app.pcm) #gnTipB{top:auto;bottom:16px}
+.pcg{display:grid;grid-template-columns:minmax(260px,.7fr) minmax(520px,1.3fr) minmax(320px,.9fr);gap:22px;align-items:start}
+.pcm .sc{flex-direction:column}.pcm .pl{flex:none}.pcm .mk{gap:14px}.pcm .pile .pc{font-size:18px;min-height:130px}.pcm .veg{font-size:40px;min-height:76px}
+.pcm .pile:not(:disabled):hover .pc,.pcm .veg:not(:disabled):hover{transform:translateY(-4px);box-shadow:0 8px 16px rgba(0,0,0,.35)}.pcm .pile .pc,.pcm .veg{transition:transform .12s}
+.keys{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:#d4ead4;margin:10px 4px}.keys kbd{background:#fff;color:#000;border-radius:5px;padding:1px 6px;font:700 12px system-ui;box-shadow:0 2px 0 #999}
 </style>
 </head>
 <body>
@@ -135,6 +142,8 @@ function lastH(){const l=G.last;if(!l)return"";return`<p class="small" style="te
 function gameV(){if(!G)return menuV();const me=ON?SEAT:tvMode?-1:G.cur;let h=head();
  if(G.over){const o=G.over;return h+`<div class="banner gold">🏆 ${o.w.map(nm).join(" & ")} win${o.w.length>1?"":"s"}!<small>${G.players.map((p,i)=>`${nm(i)}: ${o.sc[i]}`).join(" · ")}</small></div>`+scoresH()+handH(view!=null?view:(me>=0?me:o.w[0]),false)+((ON&&SEAT!==0)||tvMode?"":`<button class="btn" data-act="again">🔁 Play again</button>`)+(tvMode?"":`<button class="btn s" data-act="home">🏠 Menu</button>`)}
  const my=me===G.cur&&!G.players[G.cur].bot;
+ if(PC){const show=view!=null?view:(me>=0&&!G.players[me].bot?me:G.cur);
+  return h+`<div class="pcg"><div>${scoresH()}${lastH()}</div><div><div class="banner ${my?"gold":""}">${my?(ON?"Your turn!":`${nm(G.cur)}'s turn`)+`<small>Take 1 point card, or 2 veggies</small>`:`${nm(G.cur)} is thinking…`}</div>${marketH(my)}${my&&sel.length?`<button class="btn ok" data-act="takeveg">🧺 Take ${sel.map(s=>VE[CARDS[G.mkt[s]].v]).join(" ")}</button>`:""}<div class="keys"><span><kbd>1</kbd>–<kbd>3</kbd> point card</span><span><kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd>/<kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> veggies</span><span><kbd>Enter</kbd> take veggies</span><span><kbd>Esc</kbd> clear</span></div></div><div>${handH(show,my&&show===G.cur)}</div></div>`}
  h+=`<div class="${tvMode?"tv":""}">`+scoresH();
  h+=`<div class="banner ${my?"gold":""}">${my?(ON?"Your turn!":`${nm(G.cur)}'s turn`)+`<small>Take 1 point card, or 2 veggies</small>`:`${nm(G.cur)} is thinking…`}</div>`;
  h+=marketH(my);
@@ -161,7 +170,8 @@ function rulesV(){return`<div class="top"><button class="ib" data-act="back">‹
  <p><b>The market refills</b> from the pile above it. The game ends when every card is taken.</p>
  <p><b>Score</b> each of your point cards using all your veggies. Most points wins!</p>
  <p class="small">"Most" and "Fewest" cards count ties. Zero is even. The point cards are our own.</p></div>`}
-function render(){const a=$("#app");a.className=tvMode&&screen==="game"?"wide":"";a.innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();if(window.GNLink)GNLink.redraw()}
+let PC=false;const pcCheck=()=>innerWidth>=1000&&matchMedia("(hover:hover) and (pointer:fine)").matches;
+function render(){PC=pcCheck()&&!tvMode&&screen==="game";const a=$("#app");a.className=tvMode&&screen==="game"?"wide":PC?"pcm":"";a.innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();if(window.GNLink)GNLink.redraw()}
 
 /* ============ ACTIONS ============ */
 function save(){if(!ON)ls.set("ps-game",G)}
@@ -188,6 +198,11 @@ const ACT={
  home(){if(ON||tvMode){GNDuo.leave();return}G=null;screen="menu";localStorage.removeItem("ps-game");render()},
  quit(){if(ON||tvMode){if(G&&!G.over&&!confirm("Leave this game? You can rejoin from the same link."))return;GNDuo.leave();return}if(G&&!G.over&&!confirm("End this game?"))return;clearTimeout(botT);G=null;screen="menu";localStorage.removeItem("ps-game");render()}
 };
+/* ---- PC: keyboard ---- */
+addEventListener("resize",()=>{if(screen==="game"&&pcCheck()!==PC)render()});
+document.addEventListener("keydown",e=>{if(!PC||screen!=="game"||!G||G.over||e.target.tagName==="INPUT")return;if(G.players[G.cur].bot||(ON&&SEAT!==G.cur))return;const k=e.key.toLowerCase(),click=s=>{const b=document.querySelector(s);if(b&&!b.disabled){b.click();return true}return false};
+ if(/^[1-3]$/.test(k)){click(`[data-act=card][data-v="${+k-1}"]`);return}const vi="qawsed".indexOf(k);if(vi>=0){click(`[data-act=veg][data-v="${vi}"]`);return}
+ if(k==="enter")click("[data-act=takeveg]");else if(k==="escape"){sel=[];render()}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;SFX.tap();const k=b.dataset.act;if(ACT[k])ACT[k](b)});
 document.addEventListener("input",e=>{const t=e.target;if(t.dataset.name!=null){S.names[+t.dataset.name]=t.value;saveSet()}});
 
