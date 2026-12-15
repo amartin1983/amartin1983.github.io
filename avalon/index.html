@@ -169,6 +169,11 @@ footer{text-align:center;margin-top:22px}footer a{color:var(--muted);font-weight
   .tvlog{display:block}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* ===== PC scale-up (wide screen + mouse) ===== */
+html.pcz #app:not(.wide){zoom:var(--pcz,1.25)}
+html.pcz #gnTipB{top:auto;bottom:16px}
+html.pcz #app:not(.wide) button:not(:disabled){transition:transform .12s}html.pcz #app:not(.wide) button:not(:disabled):hover{transform:translateY(-2px)}
 </style>
 </head>
 <body class="th-avalon">
@@ -630,5 +635,12 @@ function place(){if(!d.body)return;var c=[].slice.call(d.querySelectorAll('#tMen
 function repaint(){[].forEach.call(d.querySelectorAll('[data-gnfs]'),paint)}
 d.addEventListener("fullscreenchange",repaint);d.addEventListener("webkitfullscreenchange",repaint);
 setInterval(place,700);if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",place);else place()})();</script>
+<script>
+/* PC scale-up: size, "click" wording, Esc closes pop-ups (wide screen + mouse only) */
+(function(){const isPC=()=>innerWidth>=1000&&matchMedia("(hover:hover) and (pointer:fine)").matches;
+ const set=()=>{const on=isPC();document.documentElement.classList.toggle("pcz",on);document.documentElement.style.setProperty("--pcz",Math.max(1.05,Math.min(1.05,innerHeight/99999)).toFixed(2))};set();addEventListener("resize",set);
+ const g=document.getElementById("app");new MutationObserver(()=>{if(!isPC())return;const w=document.createTreeWalker(g,NodeFilter.SHOW_TEXT);let x;while(x=w.nextNode()){if(/\b[Tt]ap\b/.test(x.nodeValue))x.nodeValue=x.nodeValue.replace(/\bTap\b/g,"Click").replace(/\btap\b/g,"click")}}).observe(g,{childList:true,subtree:true});
+ document.addEventListener("keydown",e=>{if(e.key!=="Escape"||!isPC())return;const s=document.getElementById("sheet");if(s&&!s.classList.contains("hidden"))s.classList.add("hidden")})})();
+</script>
 </body>
 </html>

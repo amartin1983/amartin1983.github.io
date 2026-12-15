@@ -53,6 +53,7 @@ input[type=text]{width:100%;padding:12px;border-radius:12px;border:2px solid #d9
 .kc .mid{position:absolute;inset:30%;display:grid;place-items:center;font-size:clamp(12px,4vw,20px);opacity:.25}
 .leaf{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;font:900 clamp(14px,4.6vw,21px)/1.05 "Chalkboard SE","Comic Sans MS","Marker Felt",system-ui,sans-serif;color:#173c1c;word-break:break-word}
 .leaf.top{left:25%;right:25%;top:3%;height:19%}.leaf.bot{left:25%;right:25%;bottom:3%;height:19%}.leaf.lef{left:1%;width:21%;top:25%;bottom:25%}.leaf.rig{right:1%;width:21%;top:25%;bottom:25%}
+.leaf.lef,.leaf.rig{font-size:clamp(11px,3.5vw,17px);word-break:normal;overflow-wrap:anywhere}
 .leaf input{width:100%;text-align:center;font:900 clamp(13px,4vw,18px) "Marker Felt","Comic Sans MS",cursive;padding:6px 3px;border-radius:10px;border:2px dashed #2f7d3a;background:rgba(255,255,255,.85)}
 .leaf.lef input,.leaf.rig input{font-size:clamp(11px,3.3vw,15px)}
 .leaf small{display:block;font:800 10px system-ui;color:#2f5a32;opacity:.85}
@@ -75,6 +76,11 @@ input[type=text]{width:100%;padding:12px;border-radius:12px;border:2px solid #d9
 .sbar{display:flex;gap:4px}.sbar i{flex:1;height:10px;border-radius:5px;background:#e8e0c2}.sbar i.on{background:var(--g2)}
 .boom{position:fixed;inset:0;pointer-events:none;z-index:70;overflow:hidden}.boom i{position:absolute;top:-40px;font-style:normal;font-size:28px;animation:fall 1.8s ease-in forwards}@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
 body.tv .wrap{max-width:1200px}body.tv .cl{width:min(62vh,620px,100%)}body.tv .tvgrid{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:start}
+
+/* ===== PC scale-up (wide screen + mouse) ===== */
+html.pcz #app:not(.wide){zoom:var(--pcz,1.25)}
+html.pcz #gnTipB{top:auto;bottom:16px}
+html.pcz #app:not(.wide) button:not(:disabled){transition:transform .12s}html.pcz #app:not(.wide) button:not(:disabled):hover{transform:translateY(-2px)}
 </style>
 </head>
 <body>
@@ -293,5 +299,12 @@ function place(){if(!d.body)return;var c=[].slice.call(d.querySelectorAll('#tMen
 function repaint(){[].forEach.call(d.querySelectorAll('[data-gnfs]'),paint)}
 d.addEventListener("fullscreenchange",repaint);d.addEventListener("webkitfullscreenchange",repaint);
 setInterval(place,700);if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",place);else place()})();</script>
+<script>
+/* PC scale-up: size, "click" wording, Esc closes pop-ups (wide screen + mouse only) */
+(function(){const isPC=()=>innerWidth>=1000&&matchMedia("(hover:hover) and (pointer:fine)").matches;
+ const set=()=>{const on=isPC();document.documentElement.classList.toggle("pcz",on);document.documentElement.style.setProperty("--pcz",Math.max(1.05,Math.min(1.35,innerHeight/760)).toFixed(2))};set();addEventListener("resize",set);
+ const g=document.getElementById("app");new MutationObserver(()=>{if(!isPC())return;const w=document.createTreeWalker(g,NodeFilter.SHOW_TEXT);let x;while(x=w.nextNode()){if(/\b[Tt]ap\b/.test(x.nodeValue))x.nodeValue=x.nodeValue.replace(/\bTap\b/g,"Click").replace(/\btap\b/g,"click")}}).observe(g,{childList:true,subtree:true});
+ document.addEventListener("keydown",e=>{if(e.key!=="Escape"||!isPC())return;const s=document.getElementById("sheet");if(s&&!s.classList.contains("hidden"))s.classList.add("hidden")})})();
+</script>
 </body>
 </html>
