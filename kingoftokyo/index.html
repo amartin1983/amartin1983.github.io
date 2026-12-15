@@ -55,6 +55,13 @@ footer{text-align:center;margin:24px 0 0}footer a{color:#ddd2f0}
 .lr{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);font-size:14px}.lr span{text-align:right;color:var(--mut)}
 .bt{background:#e8e2d4!important;color:#333;opacity:.45}.bt.on{opacity:1;background:#ffc83d!important}
 .tv .pls{grid-template-columns:repeat(6,1fr)}.tv .pl .av{font-size:56px}.tv .pl b{font-size:20px}.tv .pl .st{font-size:20px}.tv .die{width:96px;height:96px;font-size:48px}.tv .log{font-size:20px}.tv .kn{font-size:20px}.tv .kd{font-size:16px}.tv .tokyo b{font-size:30px}
+
+/* ===== PC layout (wide screen + mouse) ===== */
+#app.pc{max-width:1640px;padding:14px 22px 30px}body:has(#app.pc) #gnTipB{top:auto;bottom:16px}
+.pcg{display:grid;grid-template-columns:minmax(320px,.9fr) minmax(460px,1.2fr) minmax(360px,1fr);gap:22px;align-items:start}
+.pc .pls{grid-template-columns:repeat(2,1fr)}.pc .pl .av{font-size:40px}.pc .die{width:72px;height:72px;font-size:36px}.pc .dice{gap:10px;margin:18px 0}
+.pc .die:not(:disabled):hover{transform:translateY(-4px)}.pc .die.kp:hover{transform:translateY(-8px)}.pc .kc{min-height:150px}.pc .kd{font-size:13px}.pc .kn{font-size:16px}
+.keys{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:#ddd2f0;margin:10px 4px}.keys kbd{background:#fff;color:#000;border-radius:5px;padding:1px 6px;font:700 12px system-ui;box-shadow:0 2px 0 #999}
 </style>
 </head>
 <body>
@@ -150,18 +157,18 @@ function myCardsH(i){const P=G.players[i];if(!P.cards.length)return"";return`<di
 function gameV(){if(!G)return menuV();const me=ON?SEAT:tvMode?-1:G.cur;let h=head();
  if(G.over){const o=G.over;return h+`<div class="banner gold">👑 ${o.w.length?o.w.map(nm).join(" & ")+" "+(o.w.length>1?"win! (both "+o.why+")":"wins! ("+o.why+")"):"Nobody survived!"}</div>`+plH()+`<div class="log">${G.log.map(esc).join("<br>")}</div>`+((ON&&SEAT!==0)||tvMode?"":`<button class="btn" data-act="again">🔁 Play again</button>`)+(tvMode?"":`<button class="btn s" data-act="home">🏠 Menu</button>`)}
  const P=G.players[G.cur],my=me===G.cur&&!P.bot,yMine=G.phase==="yield"&&(ON?SEAT===G.yieldBy:!tvMode)&&!G.players[G.yieldBy].bot;
- h+=`<div class="${tvMode?"tv":""}">`+plH();
- h+=`<div class="tokyo"><span>🏙️ Tokyo</span><b>${G.tokyo>=0?nm(G.tokyo):"empty"}</b></div>`;
- if(G.phase==="yield"){h+=`<div class="banner gold">🥊 ${nm(G.cur)} smashed Tokyo!<small>${nm(G.yieldBy)} has ❤️${G.players[G.yieldBy].hp}. Stay or leave Tokyo?</small></div>`;
-  if(yMine)h+=`<div class="row"><button class="btn ok" data-act="yield" data-v="0">💪 Stay</button><button class="btn" data-act="yield" data-v="1">🏃 Leave</button></div>`}
- else h+=`<div class="banner ${my?"gold":""}">${my?(ON?"Your turn!":nm(G.cur)+"'s turn"):nm(G.cur)+(P.bot?" is thinking…":"'s turn")}<small>${G.phase==="roll"?(G.rolls?`Roll ${G.rolls} of ${maxRolls(P)}${my&&G.rolls<maxRolls(P)?" · tap dice to keep them":""}`:"Roll the dice!"):"Buy power cards with ⚡, then end your turn"}</small></div>`;
- h+=diceH(my);
- if(my&&G.phase==="roll"){const left=maxRolls(P)-G.rolls;h+=`<div class="row">${left>0?`<button class="btn" data-act="roll">🎲 ${G.rolls?"Reroll":"Roll"} (${left} left)</button>`:""}${G.rolls?`<button class="btn ok" data-act="resolve">✓ Use these dice</button>`:""}</div>`}
- h+=`<div class="log">${G.log.slice(-3).map(esc).join("<br>")}</div>`;
- h+=`<h3 class="sh">🃏 Power cards ${my&&G.phase==="buy"?`· you have ⚡${P.en}`:""}</h3>`+shopH(my&&G.phase==="buy");
- if(my&&G.phase==="buy")h+=`<div class="row"><button class="btn s" data-act="sweep" ${P.en>=2&&G.deck.length?"":"disabled"}>🔄 New cards (⚡2)</button><button class="btn" data-act="end">End turn ▶</button></div>`;
- if(!tvMode){const show=cardsOf!=null?cardsOf:(me>=0&&!G.players[me].bot?me:G.cur);h+=myCardsH(show)}
- return h+"</div>"}
+ let T=`<div class="tokyo"><span>🏙️ Tokyo</span><b>${G.tokyo>=0?nm(G.tokyo):"empty"}</b></div>`,A="";
+ if(G.phase==="yield"){A+=`<div class="banner gold">🥊 ${nm(G.cur)} smashed Tokyo!<small>${nm(G.yieldBy)} has ❤️${G.players[G.yieldBy].hp}. Stay or leave Tokyo?</small></div>`;
+  if(yMine)A+=`<div class="row"><button class="btn ok" data-act="yield" data-v="0">💪 Stay</button><button class="btn" data-act="yield" data-v="1">🏃 Leave</button></div>`}
+ else A+=`<div class="banner ${my?"gold":""}">${my?(ON?"Your turn!":nm(G.cur)+"'s turn"):nm(G.cur)+(P.bot?" is thinking…":"'s turn")}<small>${G.phase==="roll"?(G.rolls?`Roll ${G.rolls} of ${maxRolls(P)}${my&&G.rolls<maxRolls(P)?` · ${PC?"click":"tap"} dice to keep them`:""}`:"Roll the dice!"):"Buy power cards with ⚡, then end your turn"}</small></div>`;
+ A+=diceH(my);
+ if(my&&G.phase==="roll"){const left=maxRolls(P)-G.rolls;A+=`<div class="row">${left>0?`<button class="btn" data-act="roll">🎲 ${G.rolls?"Reroll":"Roll"} (${left} left)</button>`:""}${G.rolls?`<button class="btn ok" data-act="resolve">✓ Use these dice</button>`:""}</div>`}
+ const L=`<div class="log">${G.log.slice(-(PC?8:3)).map(esc).join("<br>")}</div>`;
+ let Sh=`<h3 class="sh">🃏 Power cards ${my&&G.phase==="buy"?`· you have ⚡${P.en}`:""}</h3>`+shopH(my&&G.phase==="buy");
+ if(my&&G.phase==="buy")Sh+=`<div class="row"><button class="btn s" data-act="sweep" ${P.en>=2&&G.deck.length?"":"disabled"}>🔄 New cards (⚡2)</button><button class="btn" data-act="end">End turn ▶</button></div>`;
+ const Mc=tvMode?"":myCardsH(cardsOf!=null?cardsOf:(me>=0&&!G.players[me].bot?me:G.cur));
+ if(PC)return h+`<div class="pcg"><div>${plH()}${T}${L}</div><div>${A}<div class="keys"><span><kbd>Space</kbd> roll</span><span><kbd>1</kbd>–<kbd>7</kbd> keep/unkeep a die</span><span><kbd>Enter</kbd> use dice / end turn</span><span><kbd>B</kbd>+<kbd>1</kbd>–<kbd>3</kbd> buy</span><span><kbd>S</kbd> stay · <kbd>L</kbd> leave</span></div></div><div>${Sh}${Mc}</div></div>`;
+ return h+`<div class="${tvMode?"tv":""}">${plH()}${T}${A}${L}${Sh}${Mc}</div>`}
 function menuV(){return`${/github\.io$/.test(location.hostname)?`<a href="../" style="display:inline-flex;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.2);color:#fff;font:800 14px system-ui;text-decoration:none">🏠 Game Night</a>`:""}
  <div class="logo">King of Tokyo</div><p class="tag">2–6 monsters · roll dice, smash, rule Tokyo · 30 min</p>
  <div data-gnlink></div>
@@ -182,7 +189,8 @@ function rulesV(){return`<div class="top"><button class="ib" data-act="back">‹
  <p><b>Tokyo:</b> +1 ⭐ when you enter, +2 ⭐ when you start your turn there. If Tokyo is empty, you must move in.</p>
  <p><b>Power cards:</b> buy with ⚡ after rolling. 🔄 2 ⚡ replaces all three.</p>
  <p class="small">One Tokyo spot at every player count (no Tokyo Bay). Monsters and power cards are our own.</p></div>`}
-function render(){const a=$("#app");a.className=tvMode&&screen==="game"?"wide":"";a.innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();if(window.GNLink)GNLink.redraw()}
+let PC=false;const pcCheck=()=>innerWidth>=1000&&matchMedia("(hover:hover) and (pointer:fine)").matches;
+function render(){PC=pcCheck()&&!tvMode&&screen==="game";const a=$("#app");a.className=tvMode&&screen==="game"?"wide":PC?"pc":"";a.innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();if(window.GNLink)GNLink.redraw()}
 
 /* ============ ACTIONS ============ */
 function save(){if(!ON)ls.set("kt-game",G)}
@@ -211,6 +219,12 @@ const ACT={
  home(){if(ON||tvMode){GNDuo.leave();return}clearTimeout(botT);G=null;screen="menu";localStorage.removeItem("kt-game");render()},
  quit(){if(ON||tvMode){if(G&&!G.over&&!confirm("Leave this game? You can rejoin from the same link."))return;GNDuo.leave();return}if(G&&!G.over&&!confirm("End this game?"))return;clearTimeout(botT);G=null;screen="menu";localStorage.removeItem("kt-game");render()}
 };
+/* ---- PC: keyboard ---- */
+addEventListener("resize",()=>{if(screen==="game"&&pcCheck()!==PC)render()});
+let buyKey=false;document.addEventListener("keydown",e=>{if(!PC||screen!=="game"||!G||G.over||e.target.tagName==="INPUT")return;const k=e.key.toLowerCase(),click=s=>{const b=document.querySelector(s);if(b&&!b.disabled){b.click();return true}return false};
+ if(G.phase==="yield"){if(k==="s")click('[data-act=yield][data-v="0"]');else if(k==="l")click('[data-act=yield][data-v="1"]');return}
+ if(G.phase==="roll"){if(k===" "){e.preventDefault();click("[data-act=roll]")}else if(k==="enter")click("[data-act=resolve]");else if(/^[1-7]$/.test(k))click(`[data-act=keep][data-v="${+k-1}"]`);return}
+ if(G.phase==="buy"){if(k==="b"){buyKey=true;return}if(buyKey&&/^[1-3]$/.test(k)){buyKey=false;click(`[data-act=buy][data-v="${+k-1}"]`);return}buyKey=false;if(k==="enter")click("[data-act=end]");else if(k==="n")click("[data-act=sweep]")}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;SFX.tap();const k=b.dataset.act;if(ACT[k])ACT[k](b)});
 document.addEventListener("input",e=>{const t=e.target;if(t.dataset.name!=null){S.names[+t.dataset.name]=t.value;saveSet()}});
 
