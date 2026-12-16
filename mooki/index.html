@@ -265,7 +265,7 @@ body.tv .wrap{max-width:1500px}body.tv .island{max-width:900px;margin:6px auto}b
 const FAM=["sun","moon","fossil","shell","leaf"];
 const FN={sun:"Sun",moon:"Moon",fossil:"Fossil",shell:"Seashell",leaf:"Leaf"};
 /* trophy stars: printed on the real trophies; these values are ours */
-const STARS={leaf:1,shell:2,fossil:3,moon:4,sun:5};
+const STARS={leaf:2,shell:2,fossil:3,moon:4,sun:4};
 function rnd(g){let t=(g.rs=(g.rs+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
 function ri(g,n){return Math.floor(rnd(g)*n)}
 function shuf(g,a){for(let i=a.length-1;i>0;i--){const j=ri(g,i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -295,7 +295,7 @@ function act(g,id){const d=dec(g);if(!d.opts.some(o=>o.id===id))return false;con
 function final(g){const a=counts(g.P[0].col),b=counts(g.P[1].col);const tro=[[],[]];FAM.forEach(f=>{if(a.c[f]>b.c[f])tro[0].push(f);else if(b.c[f]>a.c[f])tro[1].push(f)});
  let lost=null;if(a.sp!==b.sp){const w=a.sp>b.sp?0:1;if(tro[w].length){const low=tro[w].slice().sort((x,y)=>STARS[x]-STARS[y])[0];tro[w]=tro[w].filter(x=>x!==low);lost={p:w,f:low}}}
  const stars=tro.map(t=>t.reduce((s,f)=>s+STARS[f],0));return{c:[a,b],tro,lost,stars,order:stars[0]>=stars[1]?[0,1]:[1,0],tied:stars[0]===stars[1]?[0,1]:[stars[0]>stars[1]?0:1]}}
-function over(g){g.ph="over";g.final=final(g);const f=g.final;L(g,f.tied.length>1?"It's a tie on stars!":g.P[f.order[0]].name+" wins with "+f.stars[f.order[0]]+" ⭐!")}
+function over(g){g.ph="over";g.final=final(g);const f=g.final;L(g,f.tied.length>1?"It's a tie on stars — the youngest player wins!":g.P[f.order[0]].name+" wins with "+f.stars[f.order[0]]+" ⭐!")}
 function botPick(g,lvl){const d=dec(g),p=d.who,q=1-p;
  if(d.kind==="draw"){const t=top(g);const v=t.map(f=>f?faceVal(g,p,f):-99);if(lvl===0)return d.opts[ri(g,d.opts.length)].id;return d.opts.sort((a,b)=>v[b.i]-v[a.i])[0].id}
  const v=d.opts.map(o=>faceVal(g,p,o.face)+(lvl===0?rnd(g)*2:0));return v[0]>=v[1]?"s:0":"s:1"}
@@ -363,7 +363,7 @@ function rulesSheet(){sheet(`<h3>📜 How to play Mooki Island</h3>
  <p>Make friends with more Mookies of each family than the other player to win their trophies. Most ⭐ wins!</p>
  <ul><li>On your turn, take the top card of either pile. Look at <b>both sides</b>.</li><li>Pick a side: a <b>Mooki</b> goes on top of your collection. A <b>Spider</b> 🕷️ goes on top of the other player's collection!</li><li>You can only see the top card of each collection — try to remember the rest.</li><li>Shiny <b>Legendary</b> Mookies count as 2.</li><li>The game ends when one pile runs out.</li></ul>
  <h3>Trophies</h3><p>For each family, whoever has more Mookies wins that trophy (a tie: nobody). Then whoever has more Spiders gives back one trophy. Add up the ⭐ on your trophies.</p>
- <p class="small muted">Rules from the Scorpion Masqué rulebook. Our own Mooki drawings; which faces share a card and the stars on each trophy (${MK.FAM.map(f=>MK.FN[f]+" "+MK.STARS[f]).join(", ")}) are our own until we check a real copy.</p>`)}
+ <p class="small muted">Rules from the Scorpion Masqué rulebook. Our own Mooki drawings; trophy stars (${MK.FAM.map(f=>MK.FN[f]+" "+MK.STARS[f]).join(", ")}) checked against a real copy (BoardGameGeek GameNight video). Which faces share a card is our own layout.</p>`)}
 $("mRules").onclick=rulesSheet;$("tRules").onclick=rulesSheet;
 /* ---------- state ---------- */
 let G=null,MODE=null,VIEW=-1,lastHuman=-1,coverFor=-1,botT=null,timerT=null,decStart=0,decKey="";

@@ -141,6 +141,7 @@ label.tg{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1p
 .bx.open{background:rgba(255,255,255,.12);border:2px dashed rgba(255,255,255,.4);color:var(--cream)}
 .bx.can{box-shadow:0 0 0 3px #ffd75a}.bx.sug{box-shadow:0 0 0 3px #7fe0a0}.bx.pick{background:#ffe7a0;border-color:#d4a440}
 .bx input{width:100%;border:0;background:transparent;font:800 15px system-ui;text-align:center;color:#2a1a0c;outline:none;padding:0}
+.g9w{display:grid;grid-template-columns:1fr 26px;gap:4px 5px}.g9w .rb{display:grid;grid-template-rows:repeat(3,1fr);align-items:center}.g9w .cb{display:grid;grid-template-columns:repeat(3,1fr);justify-items:center}.g9w b{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:11px;background:#e2584d;color:#fff;font:800 11px system-ui}
 .bonus{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px}
 .topic{background:linear-gradient(#ffe7a0,#e8b84a);color:#3a2600;border-radius:16px;padding:14px;text-align:center;font:900 22px/1.2 var(--disp);box-shadow:0 4px 0 #8a5c05;margin:8px 0}
 .tcard{display:grid;gap:8px}.tcard button{padding:14px;border-radius:14px;background:linear-gradient(#fff6dc,#f1dfb0);color:#3a2600;font:800 17px/1.2 system-ui;box-shadow:0 3px 0 #a8875a;text-align:left}
@@ -270,7 +271,7 @@ function ri(g,n){return Math.floor(rnd(g)*n)}
 function shuf(g,a){for(let i=a.length-1;i>0;i--){const j=ri(g,i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 function L(g,t,p){g.log.push(p==null?{t}:{t,p})}
 /* bonus for a fully circled row / column (printed on the real board; values here are ours) */
-const ROWB=[3,3,3],COLB=[3,3,3];
+const ROWB=[3,2,1],COLB=[1,2,3];
 function norm(s){s=String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\b(a|an|the)\b/g," ").replace(/\s+/g," ").trim();
  return s.split(" ").map(w=>w.length>3?w.replace(/(ies)$/,"y").replace(/(es)$/,"").replace(/s$/,""):w).join(" ")}
 function newGame(cfg){const n=cfg.players.length,o=Object.assign({deck:"classic"},cfg.opts||{});
@@ -367,8 +368,8 @@ function rulesSheet(){sheet(`<h3>📜 How to play Dito!</h3>
  <p>Think like your friends. Write answers you think <b>someone else</b> will write too — best of all, exactly one other person.</p>
  <h3>Writing</h3><ul><li>A topic is picked (e.g. “Pizza toppings”). Everyone secretly writes <b>3 answers</b>, each in any empty box of their 3×3 board.</li><li>After 3 topics all 9 boxes are full. Answers are at most 2 words (names are fine) and you can't write the same answer twice on your board.</li></ul>
  <h3>Calling</h3><ul><li>Going around, each player calls out one of their answers that isn't marked yet.</li><li><b>Several others</b> have it: everyone who wrote it circles it.</li><li><b>Exactly one other</b> has it: JINX! You both circle it and shade its ⭐.</li><li><b>Nobody</b> has it: you cross it out.</li><li>The round ends the moment someone has no unmarked answers left.</li></ul>
- <h3>Scoring</h3><ul><li>1 point per circled answer, +2 per ⭐ Jinx star.</li><li>Bonus for a fully circled row or column (+${DT.ROWB[0]} each).</li><li>3 rounds; the lowest scorer of a round starts the next. Most points wins.</li></ul>
- <p class="small muted">General and specific answers (cheese / cheddar) don't match; real synonyms (small / tiny) do. The table decides arguments. Rules from the JinxO rulebook (Tabletoys; Dito! by Game Factory). The row/column bonus value and the topic cards are our own.</p>`)}
+ <h3>Scoring</h3><ul><li>1 point per circled answer, +2 per ⭐ Jinx star.</li><li>Bonus for a fully circled row (top +3, middle +2, bottom +1) or column (left +1, middle +2, right +3).</li><li>3 rounds; the lowest scorer of a round starts the next. Most points wins.</li></ul>
+ <p class="small muted">General and specific answers (cheese / cheddar) don't match; real synonyms (small / tiny) do. The table decides arguments. Rules from the JinxO rulebook (Tabletoys; Dito! by Game Factory). The topic cards are our own.</p>`)}
 $("mRules").onclick=rulesSheet;$("tRules").onclick=rulesSheet;
 /* ---------- state ---------- */
 let G=null,MODE=null,VIEW=-1,lastHuman=-1,coverFor=-1,botT=null,timerT=null,decStart=0,decKey="";
@@ -419,7 +420,7 @@ function render(){if(!G)return;const g=G;
 function topicTxt(g,k){const t=g.topics[k];return t?CARDS[t.card][t.i]:""}
 function boxHTML(g,p,i,o){o=o||{};const a=g.grid[p][i],m=g.marks[p][i],j=g.jinx[p][i];const cls=!a?"open":m===1?"c":m===2?"x":"";
  return`<div class="bx ${cls}${j?" j":""}${o.cls||""}" data-bx="${i}"${o.attr||""}><span class="st">⭐</span>${o.inner!=null?o.inner:esc(a||"")}</div>`}
-function gridHTML(g,p,o){o=o||{};return`<div class="grid9">${Array.from({length:9},(_,i)=>boxHTML(g,p,i,o.f?o.f(i):{})).join("")}</div>`}
+function gridHTML(g,p,o){o=o||{};return`<div class="g9w"><div class="grid9">${Array.from({length:9},(_,i)=>boxHTML(g,p,i,o.f?o.f(i):{})).join("")}</div><div class="rb">${DT.ROWB.map(b=>`<b>+${b}</b>`).join("")}</div><div class="cb">${DT.COLB.map(b=>`<b>+${b}</b>`).join("")}</div></div>`}
 function renderStatus(g,v){let h="";if(g.ph==="write"||g.ph==="pick"){h=`<div class="status"><span class="small muted">Topic ${g.ti+1} of 3${g.ph==="write"?" · waiting for "+DT.waiting(g).map(i=>esc(g.P[i].name)).join(", "):""}</span></div>`}
  else if(g.ph==="call"||g.ph==="resp")h=`<div class="status"><span class="small muted">${esc(g.P[g.active].name)} is calling</span></div>`;
  if(g.topics.length&&g.ph!=="over"&&g.ph!=="roundEnd")h+=`<div class="small muted" style="text-align:center">Topics: ${g.topics.map((t,k)=>esc(topicTxt(g,k))).join(" · ")}</div>`;setH($("status"),h)}
