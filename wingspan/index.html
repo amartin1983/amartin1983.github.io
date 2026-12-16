@@ -605,12 +605,35 @@ function cardVal(g,p,id){const b=B[id];const P=g.P[p];const rl=5-g.round;const k
  g.goals.slice(g.round-1).forEach(c=>{if(c[0]==="h"&&b.hab.includes(c[1]))v+=.4;if((c[0]==="n"||c[0]==="x")&&nestOK(b,c[1]))v+=.5});return v}
 function missing(P,b){const f=Object.assign({},P.food);if(b.slash)return b.cost.split("").some(x=>f[x]>0)?0:1;let m=0;
  b.cost.split("").filter(x=>x!=="w").forEach(x=>{if(f[x]>0)f[x]--;else m++});b.cost.split("").filter(x=>x==="w").forEach(()=>{const k=FD.find(x=>f[x]>0);if(k)f[k]--;else m++});return m}
+function turnsLeft(g,p){let t=g.P[p].cubes;for(let r=g.round+1;r<=4;r++)t+=9-r;return t}
+const SV=(typeof process!=="undefined"&&process.env.SV)?process.env.SV.split(",").map(Number):[0.55,0.35,0.09,0.35,0.12,1,0];
+function stateVal(g,p){const P=g.P[p];const sc=score(g,p);const tl=turnsLeft(g,p);if(g.ph==="over")return sc.total;
+ let v=sc.total;const f=tl/26;
+ v+=foodN(P)*(SV[0]*Math.min(1,f*2.2));
+ const hv=P.hand.map(c=>cardVal(g,p,c)).sort((a,b)=>b-a);hv.slice(0,Math.ceil(tl/3)).forEach(x=>v+=(SV[6]+Math.max(0,Math.min(6,x))*SV[1])*Math.min(1,f*2.5));
+ birds(P).forEach(x=>{if(x.b.col==="b"&&x.b.op)v+=(PW[x.b.op.split(":")[0]]||0)*tl*SV[2];if(x.b.col==="p")v+=(PW[x.b.op.split(":")[0]]||0)*tl*0.05});
+ HABS.forEach(h=>{v+=P.board[h].length*SV[3]*Math.min(1,f*2)});
+ const room=birds(P).reduce((a,x)=>a+x.b.eggs-x.s.e,0);v+=Math.min(room,tl*1.5)*SV[4];
+ if(g.round<4){const r=g.round-1;const c=g.goals[r];const mine=goalCount(g,p,c);const oth=Math.max(0,...g.P.map((Q,q)=>q===p?-1:goalCount(g,q,c)));v+=(mine>oth?1.2:mine===oth?0.4:0)*(r+1)*0.5*SV[5]}
+ return v}
+const ROLLK=new Set(["pickBird","pickHab","drawCard","gainDie","setupX","keepBonus","dpPick"]);
+function rollTurn(g,p,d,reps){let bi=d.opts[0].id,bv=-1e9;
+ d.opts.forEach(o=>{let tot=0;for(let k=0;k<reps;k++){const g2=clone(g);g2.rs=(g2.rs+k*7919+13)|0;act(g2,o.id);let guard=0;
+   while(g2.ph!=="over"&&guard++<3000){const id=bot(g2,3);if(!act(g2,id))break}
+   const f=g2.final?g2.final.rows:null;if(!f)continue;const me=f[p].total;const oth=Math.max(...f.filter((r,q)=>q!==p).map(r=>r.total));tot+=me-oth*0.5}
+  const v=tot/reps;if(v>bv){bv=v;bi=o.id}});return bi}
+function lookTurn(g,p,d,lvl){let bi=d.opts[0].id,bv=-1e9;const reps=lvl===4?1:2;
+ d.opts.forEach(o=>{let tot=0;for(let k=0;k<reps;k++){const g2=clone(g);g2.rs=(g2.rs+k*7919+1)|0;const t0=g2.turn;act(g2,o.id);let guard=0;
+   while(g2.ph!=="over"&&g2.turn===t0&&guard++<80){const d2=dec(g2);if(d2.who!==p)break;const id=bot(g2,3);if(!act(g2,id))break}
+   tot+=stateVal(g2,p)}
+  const v=tot/reps;if(v>bv){bv=v;bi=o.id}});return bi}
 function affordNow(g,p){return playable(g.P[p]).map(x=>x.id)}
-function bot(g,lvl){const d=dec(g);if(!d.opts.length)return null;const p=d.who,P=g.P[p];const sharp=lvl!==1;const noise=()=>sharp?rnd(g)*.3:rnd(g)*3;
- const pick=f=>best(d.opts,o=>f(o)+noise()).id;
+function bot(g,lvl){if(lvl===0)lvl=1;else if(lvl===1)lvl=5;const d=dec(g);if(!d.opts.length)return null;const p=d.who,P=g.P[p];const sharp=lvl!==1;const noise=()=>sharp?rnd(g)*.3:rnd(g)*3;
+ const pick=f=>best(d.opts,o=>f(o)+(lvl===3?0:noise())).id;
  const handVal=()=>P.hand.reduce((a,c)=>Math.max(a,cardVal(g,p,c)),-9);
+ if(lvl===6&&ROLLK.has(d.kind)&&d.opts.length>1)return rollTurn(g,p,d,3);
  switch(d.kind){
- case"turn":{const late=g.round>=4,rl=P.cubes;
+ case"turn":if(lvl===5||lvl===6)return rollTurn(g,p,d,4);if(lvl===2||lvl===4){return lookTurn(g,p,d,lvl)}{const late=g.round>=4,rl=P.cubes;
   const pb=playable(P);const bestBird=pb.length?Math.max(...pb.map(x=>cardVal(g,p,x.id)-COLS[Math.min(...habsFor(P,B[x.id]).map(h=>P.board[h].length))]*.7)):-9;
   const brownV=h=>P.board[h].filter(s=>B[s.b].col==="b"&&B[s.b].op).reduce((a,s)=>a+(PW[B[s.b].op.split(":")[0]]||0)*.45,0);
   const room=birds(P).reduce((a,x)=>a+x.b.eggs-x.s.e,0);const goodHand=P.hand.filter(c=>cardVal(g,p,c)>1);
@@ -645,7 +668,7 @@ function bot(g,lvl){const d=dec(g);if(!d.opts.length)return null;const p=d.who,P
  }
  return d.opts[0].id}
 const WHY={turn:"",gainDie:"Take the food your birds in hand need most.",layEgg:"Eggs score 1 point each and help this round's goal.",drawCard:"Take the card that fits your hand and bonus cards best."};
-function coach(g){const d=dec(g);const id=bot(clone(g),2);const o=d.opts.find(x=>x.id===id)||d.opts[0];const P=g.P[d.who];const why=[];let t="";
+function coach(g){const d=dec(g);const id=bot(clone(g),5);const o=d.opts.find(x=>x.id===id)||d.opts[0];const P=g.P[d.who];const why=[];let t="";
  if(d.kind==="turn"){t={"a:play":"Play a bird","a:F":"Gain food (forest)","a:G":"Lay eggs (grassland)","a:W":"Draw cards (wetland)"}[o.id];
   if(o.id==="a:play")why.push("You can afford a strong bird now — birds are your main source of points.");
   if(o.id==="a:F")why.push("You need food to play the birds in your hand.");if(o.id==="a:G")why.push("Eggs are 1 point each, and you have room on your birds.");if(o.id==="a:W")why.push("You're short on bird cards.");

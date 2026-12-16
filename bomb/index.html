@@ -400,16 +400,34 @@ function slotDist(g,viewer,q,si,i){/* probability of each value for one hidden w
  const m=b-a-1,j=i-a-1;const r=(j+.5)/Math.max(1,m);const W=pool.reduce((t,x)=>t+(x.w==null?1:x.w),0);let acc=0;const d={};let tot=0;const sig=.18+.5/Math.max(1,m);
  pool.forEach(x=>{const w=x.w==null?1:x.w;const F=(acc+w/2)/W;acc+=w;const wt=w*Math.exp(-((F-r)**2)/(2*sig*sig));d[x.key]=(d[x.key]||0)+wt;tot+=wt});
  for(const k in d)d[k]/=Math.max(1e-9,tot);return d}
+const MCC={};
+function marg(g,viewer,N){/* Monte Carlo: deal the unseen wires into the hidden gaps many times (stands stay sorted), count what lands in each slot */
+ const key=g.turn+"|"+g.log.length+"|"+viewer+"|"+g.dial+"|"+g.mi+"|"+g.cap+"|"+Object.values(g.cut).join("")+"|"+g.P.map(Q=>Q.st.map(s=>s.length).join(".")).join(",");if(MCC.k===key)return MCC.v;
+ const gaps=[];g.P.forEach((Q,q)=>{if(q===viewer)return;Q.st.forEach((s,si)=>{let lo=0,run=[];const vis=w=>w.cut||w.info;
+  for(let i=0;i<=s.length;i++){if(i===s.length||vis(s[i])){const hi=i===s.length?99:s[i].k;if(run.length)gaps.push({q,si,idx:run,lo,hi});run=[];if(i<s.length)lo=s[i].k}else run.push(i)}})});
+ const K=known(g,viewer);const blue=[];for(const v in K.un)for(let c=0;c<K.un[v];c++)blue.push(+v);
+ const seen=new Set();g.P.forEach((Q,q)=>Q.st.forEach(s=>s.forEach(w=>{if(w.c!=="b"&&(w.cut||w.info||q===viewer))seen.add(w.k)})));
+ const rc=g.cand.r.filter(k=>!seen.has(k)),yc=g.cand.y.filter(k=>!seen.has(k));
+ const cnt={};gaps.forEach(G=>G.idx.forEach(i=>cnt[G.q+":"+G.si+":"+i]={}));let ok=0;
+ for(let n=0;n<N;n++){const items=blue.slice();shuf(g,rc.slice()).slice(0,Math.max(0,K.r)).forEach(k=>items.push(k));shuf(g,yc.slice()).slice(0,Math.max(0,K.y)).forEach(k=>items.push(k));
+  let tries=0,asg;const elc=k=>gaps.reduce((t,G)=>t+(k>=G.lo&&k<=G.hi?G.idx.length:0),0);while(tries++<8){asg=gaps.map(()=>[]);shuf(g,items);const ec=new Map();items.forEach(k=>{if(!ec.has(k))ec.set(k,elc(k))});items.sort((a,b)=>ec.get(a)-ec.get(b));let fail=false;
+   for(const k of items){let tot=0;const el=[];gaps.forEach((G,j)=>{const room=G.idx.length-asg[j].length;if(room>0&&k>=G.lo&&k<=G.hi){el.push([j,room]);tot+=room}});
+    if(!tot){fail=true;break}let r=rnd(g)*tot;for(const [j,room] of el){r-=room;if(r<=0){asg[j].push(k);break}}}
+   if(!fail)break;asg=null}
+  if(!asg)continue;ok++;gaps.forEach((G,j)=>{asg[j].sort((a,b)=>a-b);G.idx.forEach((i,t)=>{const k=asg[j][t];const lab=Number.isInteger(k)?String(k):(Math.round(k*10)%10===5?"R":"Y");const c=cnt[G.q+":"+G.si+":"+i];c[lab]=(c[lab]||0)+1})})}
+ for(const s in cnt){const c=cnt[s];let t=0;for(const k in c)t+=c[k];for(const k in c)c[k]/=Math.max(1,t)}
+ MCC.k=key;MCC.v=ok?cnt:null;return MCC.v}
+function dist2(g,p,q,si,i,lvl){if(lvl===1){const M=marg(g,p,250);if(M&&M[q+":"+si+":"+i])return M[q+":"+si+":"+i]}return slotDist(g,p,q,si,i)}
 function bot(g,lvl){const d=dec(g);if(!d.opts.length)return null;const p=d.who,P=g.P[p];
  const pick=f=>d.opts.find(f);
  if(d.kind==="setup"){return d.opts[ri(g,d.opts.length)].id}
  if(["mug","radar","batt"].includes(d.kind))return d.opts[ri(g,d.opts.length)].id;
  if(["postit","label","walkie"].includes(d.kind))return(d.opts.find(o=>o.id!=="back")||d.opts[0]).id;
- if(d.kind==="value"){/* best value for the selected slot(s) */const S=d.sel;const s0=S.slots[0];const dist=slotDist(g,p,s0.q,s0.si,s0.i);let b=d.opts[0],bs=-1;d.opts.forEach(o=>{if(o.v==null)return;const pv=dist[o.v]||0;if(pv>bs){bs=pv;b=o}});return b.id}
+ if(d.kind==="value"){/* best value for the selected slot(s) */const S=d.sel;const ds=S.slots.map(x=>dist2(g,p,x.q,x.si,x.i,lvl));let b=d.opts[0],bs=-1;d.opts.forEach(o=>{if(o.v==null)return;const pv=ds.reduce((t,dd)=>t+(dd[o.v]||0),0);if(pv>bs){bs=pv;b=o}});return b.id}
  const solo=pick(o=>o.id.startsWith("solo:"));if(solo)return solo.id;const rv=pick(o=>o.id==="reveal");if(rv)return rv.id;
  if(d.sel&&d.sel.slots.length)return(pick(o=>o.id.startsWith("sl:"))||pick(o=>o.id==="clear")).id;
  const mine=new Set(myVals(P).map(String));let best=null,bs=-1,bv=null;
- d.opts.filter(o=>o.id.startsWith("sl:")).forEach(o=>{const dist=slotDist(g,p,o.q,o.si,o.i);const red=dist.R||0;let m=0,mv=null;for(const k in dist){if(k==="R")continue;if(mine.has(k)&&dist[k]>m){m=dist[k];mv=k}}const s=m-red*2+(lvl===1?0:rnd(g)*.3);if(s>bs){bs=s;best=o;bv=mv}});
+ d.opts.filter(o=>o.id.startsWith("sl:")).forEach(o=>{const dist=dist2(g,p,o.q,o.si,o.i,lvl);const red=dist.R||0;let m=0,mv=null;for(const k in dist){if(k==="R")continue;if(mine.has(k)&&dist[k]>m){m=dist[k];mv=k}}const s=m-red*(lvl===1?3:2)+(lvl===1?0:rnd(g)*.3);if(s>bs){bs=s;best=o;bv=mv}});
  if(best&&bs<0.45&&P.dd&&!d.sel&&lvl!==0&&pick(o=>o.id==="mode:dd"))return"mode:dd";
  if(best)return best.id;return(pick(o=>o.id==="pass")||d.opts[0]).id}
 function coach(g){const d=dec(g);const id=bot(clone(g),1);const o=d.opts.find(x=>x.id===id)||d.opts[0];const why=[];
