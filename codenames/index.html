@@ -1073,18 +1073,140 @@ function changed(){ G.rev=(G.rev||0)+1; G.at=Date.now(); saveGame(); render(); p
 /* ---------- clue checks ---------- */
 function clueProblem(w){
   const c=strip(w).replace(/[^A-Z]/g,""); if(!c) return "Type the clue word first.";
-  const stems = s => [s, s.replace(/ES$/,""), s.replace(/S$/,"")];
-  for(let i=0;i<25;i++){
-    if(G.covers[i]) continue;
-    const word=G.grid[i], parts=strip(word).split(/[^A-Z]+/).filter(Boolean).concat(strip(word).replace(/[^A-Z]/g,""));
-    for(const p of parts){
-      if(stems(c).some(x=>stems(p).includes(x))) return `${word} is on the board. Pick a different clue.`;
-      if(p.length>=4 && c.includes(p)) return `Your clue contains ${word}, which is on the board.`;
-      if(c.length>=4 && p.includes(c)) return `${word} contains your clue. Pick a different clue.`;
-    }
+  if(/\s/.test(String(w).trim())) return "SOFT";
+  for(const word of visibleWords()){
+    const hit=CK.formMatch(c,word); if(hit) return `${word} is on the board${hit==="same"?"":" ("+String(w).trim().toUpperCase()+" is a form of it)"}. Pick a different clue.`;
   }
+  for(const word of visibleWords()){ const ps=strip(word).split(/[^A-Z]+/).filter(Boolean); if(ps.length>1&&ps.some(p=>CK.formMatch(c,p))) return `${word} is on the board, and ${String(w).trim().toUpperCase()} is part of it. Pick a different clue.`; }
+  for(const word of visibleWords()){ const p=strip(word).replace(/[^A-Z]/g,""); if((p.length>=3&&c.includes(p))||(c.length>=3&&p.includes(c))) return "SOFT"; }
   return null;
 }
+function visibleWords(){ return G.grid.filter((w,i)=>!G.covers[i]); }
+
+/* ---------- clue checker: is a clue legal? (official Codenames rules) ---------- */
+const CK=(()=>{
+ const A=s=>strip(s).replace(/[^A-Z]/g,"");
+ /* local lemmas: CATS→CAT, BOXES→BOX, CITIES→CITY, RUNNING→RUN, BAKED→BAKE, BIGGER→BIG */
+ function lemmas(w){w=A(w);const o=new Set([w]);const add=x=>{if(x&&x.length>=2)o.add(x)};
+  if(/IES$/.test(w))add(w.slice(0,-3)+"Y");if(/ES$/.test(w))add(w.slice(0,-2));if(/S$/.test(w)&&!/SS$/.test(w))add(w.slice(0,-1));
+  for(const suf of["ING","ED","ER","EST"]){if(w.endsWith(suf)&&w.length>suf.length+2){const b=w.slice(0,-suf.length);add(b);add(b+"E");if(/(.)\1$/.test(b))add(b.slice(0,-1));if(/I$/.test(b))add(b.slice(0,-1)+"Y")}}
+  if(/IED$/.test(w))add(w.slice(0,-3)+"Y");if(/LY$/.test(w)&&w.length>5)add(w.slice(0,-2));if(/NESS$/.test(w)&&w.length>6){add(w.slice(0,-4));if(/INESS$/.test(w))add(w.slice(0,-5)+"Y")}
+  return[...o]}
+ function formMatch(clue,board){const c=A(clue),b=A(board);if(!c||!b)return null;if(c===b)return"same";const lc=lemmas(c),lb=lemmas(b);if(lc.some(x=>lb.includes(x)))return"form";return null}
+ const J=async(u,ms)=>{const ac=new AbortController();const t=setTimeout(()=>ac.abort(),ms||6000);try{const r=await fetch(u,{signal:ac.signal});if(!r.ok)return r.status===404?{_404:1}:null;return await r.json()}catch(e){return null}finally{clearTimeout(t)}};
+ const txt=h=>String(h||"").replace(/<[^>]+>/g,"").replace(/&[a-z]+;/g," ").trim();
+ /* Wiktionary: languages, parts of speech, form-of lemma, short meaning */
+ async function dict(w){const k=w.toLowerCase();let r=await J("https://en.wiktionary.org/api/rest_v1/page/definition/"+encodeURIComponent(k));
+  if((!r||r._404)&&w!==k){const r2=await J("https://en.wiktionary.org/api/rest_v1/page/definition/"+encodeURIComponent(w));if(r2&&!r2._404)r=r2}
+  if(!r)return{fail:1};if(r._404)return{none:1};const out={langs:{},en:null};
+  for(const code of Object.keys(r)){for(const sec of r[code]||[]){const L=out.langs[code]=out.langs[code]||{name:sec.language,pos:[],defs:[]};L.pos.push(sec.partOfSpeech);(sec.definitions||[]).slice(0,4).forEach(d=>L.defs.push(txt(d.definition)))}}
+  out.en=out.langs.en||null;const lem=new Set();
+  if(out.en)out.en.defs.forEach(d=>{const m=d.match(/(?:plural|past participle|past tense|simple past|present participle|third-person singular(?: simple present indicative)?(?: form)?|comparative(?: degree)?|superlative(?: degree)?|inflection|alternative (?:form|spelling)|obsolete (?:form|spelling)|nonstandard (?:form|spelling)|misspelling|gerund|archaic form)(?: and past participle)?(?: form)? of ([A-Za-z][A-Za-z\-' ]*)/i);if(m)lem.add(A(m[1].split(/[;,.(]/)[0]))});
+  out.lemmas=[...lem];return out}
+ /* Wiktionary etymology: the parts a word is built from (compounds, prefixes, suffixes) */
+ async function parts(w){const p=new Set();let found=false;for(const t of [w.toLowerCase(),w]){const r=await J("https://en.wiktionary.org/w/api.php?action=parse&format=json&formatversion=2&origin=*&prop=wikitext&page="+encodeURIComponent(t));if(!r||r._404||!r.parse)continue;
+   let s=typeof r.parse.wikitext==="string"?r.parse.wikitext:(r.parse.wikitext&&r.parse.wikitext["*"])||"";const i=s.indexOf("==English==");if(i<0)continue;found=true;s=s.slice(i+11);const j=s.search(/\n==[^=]/);if(j>0)s=s.slice(0,j);
+   const ety=(s.match(/===\s*Etymology[^=]*===([\s\S]*?)(?=\n===)/g)||[]).join("\n");
+   ety.replace(/\{\{(?:compound|com|af|affix|prefix|pre|suffix|suf|confix|con|blend|univerbation|univ|surf|surface analysis)\|en\|([^}]*)\}\}/g,(m,a)=>{a.split("|").filter(x=>x&&!x.includes("=")).forEach(x=>{if(!/^-|-$/.test(x.trim())&&x.trim().length>=2)p.add(A(x))});return m});
+   const plus=ety.match(/(?:\{\{[ml]\|en\|[^}|]+[^}]*\}\}\s*\+\s*)+\{\{[ml]\|en\|[^}|]+[^}]*\}\}/);if(plus)plus[0].replace(/\{\{[ml]\|en\|([^}|]+)/g,(m,x)=>{if(!/^-|-$/.test(x))p.add(A(x));return m});
+   if(p.size)break}
+  const out=[...p].filter(Boolean);out.found=found;return out}
+ async function homophones(w){const r=await J("https://api.datamuse.com/words?max=20&rel_hom="+encodeURIComponent(w.toLowerCase()));return Array.isArray(r)?r.map(x=>A(x.word)):null}
+ async function wiki(w){const r=await J("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(w.replace(/ /g,"_")));if(!r||r._404)return r&&r._404?{none:1}:null;return{title:r.title,desc:r.description||"",dis:r.type==="disambiguation"}}
+ const V={legal:"✅ Legal",gray:"⚠️ Gray area",illegal:"❌ Illegal"};
+ /* main check: returns {v:legal|gray|illegal, conf, why:[...], notes:[...], online} */
+ async function check(raw,board){raw=String(raw||"").trim();const clue=A(raw);const R={v:"legal",conf:95,why:[],notes:[],online:true,clue:raw.toUpperCase()};
+  const bad=(c,t)=>{R.conf=R.v==="illegal"?Math.max(R.conf,c):c;R.v="illegal";R.why.push("❌ "+t)};
+  const meh=(c,t)=>{if(R.v==="legal"){R.v="gray";R.conf=c}else if(R.v==="gray")R.conf=Math.min(R.conf,c);R.why.push("⚠️ "+t)};
+  if(!clue){R.v="gray";R.conf=0;R.why.push("Type a clue first.");return R}
+  const B=board.map(w=>({w,a:A(w)})).filter(x=>x.a);
+  const words=raw.split(/\s+/).filter(Boolean);
+  if(words.length>1){bad(90,`"${raw}" is ${words.length} words. Clues must be one word. Groups can agree to allow real two-word names and compounds like NEW YORK or ICE CREAM.`)}
+  if(/-/.test(raw))meh(60,"Hyphenated words (like MOTHER-IN-LAW) are up to your group.");
+  if(/\d/.test(raw)&&!/^\d+$/.test(raw))meh(60,"Mixing letters and numbers is unusual. Make sure it's a real word.");
+  /* 1. same word or a form of it (local) */
+  for(const b of B){const m=formMatch(clue,b.a);if(m)bad(99,m==="same"?`${b.w} is showing on the board.`:`${R.clue} is a form of ${b.w}, which is showing. Any form of a visible word is out.`)}
+  /* 2. letters inside letters: compound part or coincidence? */
+  const inside=B.filter(b=>!formMatch(clue,b.a)&&((b.a.length>=3&&clue.includes(b.a))||(clue.length>=3&&b.a.includes(clue))));
+  const d=await dict(raw.replace(/\s+/g," "));if(d.fail)R.online=false;
+  let pc=words.length>1?words.map(A).filter(Boolean):[];if(!pc.length&&R.online)pc=await parts(raw.replace(/\s+/g,"_"));
+  /* lemma from the dictionary: BROKEN → BREAK, MICE → MOUSE */
+  if(d.lemmas)d.lemmas.forEach(l=>B.forEach(b=>{if(l&&formMatch(l,b.a)&&!R.why.some(x=>x.includes(b.w+", which is showing")))bad(96,`${R.clue} is a form of ${l} — and ${b.w} is showing. Any form of a visible word is out.`)}));
+  const pcL=pc.flatMap(lemmas);
+  for(const b of B){if(formMatch(clue,b.a))continue;
+   const bl=lemmas(b.a);
+   if(pcL.some(x=>bl.includes(x))){bad(93,`${R.clue} is built from ${pc.join(" + ")} — and ${b.w} is showing. A clue can't contain part of a compound word on the board.`);continue}
+   const isIn=inside.includes(b);if(!isIn&&!pc.length)continue;
+   let bp=/[\s-]/.test(b.w.trim())?b.w.trim().split(/[\s-]+/).map(A).filter(Boolean):[];if(!bp.length&&R.online&&(isIn||pc.some(x=>b.a.includes(x)||x.includes(b.a))))bp=await parts(b.w.replace(/\s+/g,"_"));
+   const bpL=bp.flatMap(lemmas);
+   if(bpL.some(x=>lemmas(clue).includes(x))){bad(93,`${b.w} is built from ${bp.join(" + ")}, so ${R.clue} is part of it. While ${b.w} is showing, you can't say its parts.`);continue}
+   if(pcL.length&&bpL.length&&pcL.some(x=>bpL.includes(x))){const sh=pcL.find(x=>bpL.includes(x));bad(92,`${R.clue} (${pc.join(" + ")}) and ${b.w} (${bp.join(" + ")}) share the part ${sh}. Like SNOWSHOE while HORSESHOE is showing, that's out.`);continue}
+   if(isIn){const big=clue.includes(b.a)?R.clue:b.w,small=clue.includes(b.a)?b.w:R.clue;const rest=A(big).replace(A(small),"");
+    if(!R.online){meh(55,`${big} contains the letters ${small}. Fine if that's a coincidence (SPARROW / ROW), illegal if it's a real part of a compound (SNOWMAN / SNOW). The dictionary couldn't be reached to tell which.`)}
+    else if(big!==R.clue){meh(70,`${R.clue} is spelled inside ${b.w}. That's legal only if your clue is about meaning, not a spelling hint. The rulebook's own example: GLAND is illegal for ENGLAND.`)}
+    else if((pc.length||bp.length)||(big===R.clue?pc.found:bp.found)){if(R.v==="legal")R.conf=Math.min(R.conf,88);R.notes.push(`${big} contains the letters ${small}, but ${(big===R.clue?pc:bp).length?"the dictionary says "+big+" comes from "+(big===R.clue?pc:bp).join(" + "):"the dictionary doesn't list "+big+" as a compound"}. The overlap is a coincidence, which is allowed (like SPARROW while ROW is showing).`)}
+    else if(rest.length>=3&&A(big).startsWith(A(small))||A(big).endsWith(A(small))&&rest.length>=3){const rd=await dict(rest.toLowerCase());if(rd.en)meh(65,`${big} looks like ${A(big).startsWith(A(small))?small+" + "+rest:rest+" + "+small}, a compound with ${small} in it. If that's what it means, it's illegal while ${b.w} is showing. If the letters are a coincidence (SPARROW / ROW), it's fine. Ask the other spymaster.`);else R.notes.push(`${big} contains the letters ${small}, but "${rest}" isn't a word, so it isn't a compound of ${small}. A coincidence like that is allowed.`);if(R.v==="legal")R.conf=Math.min(R.conf,88)}
+    else R.notes.push(`${big} contains the letters ${small}, which looks like a coincidence, not a compound part. That's allowed (like ISLAND for ENGLAND).`);if(R.v==="legal")R.conf=Math.min(R.conf,85)}
+  }
+  /* 3. is it a real English word, a name, or a foreign word? */
+  if(R.online&&words.length===1){
+   if(d.en){const pos=d.en.pos.map(x=>x.toLowerCase());
+    if(pos.some(p=>/proper noun/.test(p))&&!pos.some(p=>/^(noun|verb|adjective|adverb)$/.test(p)))R.notes.push(`🏷️ ${R.clue} is a proper noun (a name). Names of real people, places and things are legal if they follow the other rules. Be ready to say which ${R.clue} you mean.`);
+    if(pos.some(p=>/initialism|acronym|abbreviation/.test(p))&&!pos.some(p=>/^(noun|verb|adjective)$/.test(p)))meh(60,`${R.clue} is an acronym or abbreviation. Those are a house rule: allowed only if your group agrees (LASER and RADAR are always fine).`);
+    if(d.en.defs[0])R.notes.push(`📖 ${R.clue}: ${d.en.defs[0].slice(0,140)}`)}
+   else{const w=await wiki(raw);const foreign=d.langs?Object.values(d.langs):[];
+    if(w&&!w.none){R.notes.push(`🏷️ ${w.title}${w.desc?": "+w.desc:""}. A real name or title is legal if it follows the other rules.`)}
+    else if(foreign.length){const f=foreign[0];const tr=f.defs.map(A);const hit=B.find(b=>f.defs.some(df=>new RegExp("\\b"+b.a.toLowerCase()+"\\b","i").test(df)));
+     if(hit)bad(92,`${R.clue} is ${f.name} for "${f.defs[0].slice(0,60)}" — a translation of ${hit.w}, which is showing. Translations are out.`);
+     else meh(70,`${R.clue} isn't an English word; it's ${f.name} ("${(f.defs[0]||"").slice(0,60)}"). Clues must be in English, except foreign words English speakers commonly use (TACO, STRUDEL).`)}
+    else if(d.none&&(!w||w.none)&&R.v!=="illegal")meh(75,`${R.clue} isn't in the dictionary or on Wikipedia. Made-up words and names aren't allowed. Check the spelling.`)}
+  }
+  /* 4. sound-alikes */
+  if(R.online){const hs=await homophones(raw);if(hs){B.forEach(b=>{if(hs.includes(b.a)&&!formMatch(clue,b.a)){R.notes.push(`🔊 ${R.clue} sounds like ${b.w}. Saying it is legal (they're different words), but it has to be about ${R.clue.toLowerCase()} itself, not a hint at ${b.w}.`);if(R.v==="legal")R.conf=Math.min(R.conf,85)}})}}
+  if(/^[A-Z]$/i.test(raw)||/^\d+$/.test(raw))R.notes.push("A single letter or number is fine only if it's about meaning (X: 1 for RAY), never about spelling or the board.");
+  if(!R.online){R.conf=Math.min(R.conf,R.v==="illegal"?99:70);R.notes.push("📶 The dictionary couldn't be reached, so only the board was checked. Compound words and spelling weren't looked up.")}
+  if(R.v==="legal"&&!R.why.length)R.why.push(`✅ ${R.clue} doesn't match, contain, or form part of any word showing on the board.`);
+  R.label=V[R.v];return R}
+ return{check,formMatch,lemmas,V}})();
+
+/* checker sheet */
+let ckBusy=0;
+function ckOpen(pre,sendAfter){let el=document.getElementById("ckSheet");if(el)el.remove();el=document.createElement("div");el.id="ckSheet";
+ const vis=G?visibleWords():[];
+ el.innerHTML=`<div class="sheet-bg" data-ck="close"></div><div class="modal" role="dialog" aria-label="Clue checker"><h2 style="margin:0">⚖️ Is it legal?</h2>
+  <p class="small muted" style="margin:0">Checks your clue against the ${vis.length} words showing on this board and looks it up online (Wiktionary, Wikipedia, sound-alike lists). Covered words don't count.</p>
+  <form id="ckForm" class="cluein" autocomplete="off" style="margin:0"><input id="ckIn" maxlength="40" placeholder="Type a clue" value="${esc(pre||"")}" aria-label="Clue to check"><button class="btn primary" type="submit">Check</button></form>
+  <details><summary class="small muted" style="cursor:pointer">Words it checks against (${vis.length})</summary><p class="small" style="margin:6px 0 0">${vis.map(esc).join(" · ")||"No board yet."}</p></details>
+  <div id="ckOut"></div><div id="ckAi"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">${sendAfter?`<button class="btn" data-ck="send" id="ckSend" hidden>Give this clue</button>`:""}<button class="btn ghost" data-ck="close">Close</button></div></div>`;
+ document.body.appendChild(el);
+ el.addEventListener("click",e=>{const a=e.target.closest("[data-ck]");if(!a)return;const k=a.dataset.ck;if(k==="close")el.remove();else if(k==="ai")ckAi();else if(k==="send"){el.remove();sendClueNow()}});
+ el.querySelector("#ckForm").addEventListener("submit",e=>{e.preventDefault();e.stopPropagation();ckRun()});
+ if(pre)ckRun();else setTimeout(()=>{const i=document.getElementById("ckIn");if(i)i.focus()},50)}
+async function ckRun(){const i=document.getElementById("ckIn"),o=document.getElementById("ckOut");if(!i||!o)return;const raw=i.value.trim();if(!raw)return;const my=++ckBusy;
+ o.innerHTML=`<p class="small muted">Checking ${esc(raw.toUpperCase())}…</p>`;document.getElementById("ckAi").innerHTML="";
+ const R=await CK.check(raw,G?visibleWords():[]);if(my!==ckBusy||!document.getElementById("ckOut"))return;
+ const col=R.v==="legal"?"var(--green)":R.v==="gray"?"var(--brass)":"var(--red)";
+ o.innerHTML=`<div style="border:2px solid ${col};border-radius:12px;padding:10px 12px"><div style="display:flex;align-items:baseline;gap:8px"><b style="font-size:20px;color:${col}">${R.label}</b><span class="grow"></span><span class="small">Confidence <b>${R.conf}%</b></span></div>
+  <div class="small" style="margin:2px 0 6px;letter-spacing:.06em">${esc(R.clue)}</div><ul style="margin:0 0 0 18px;padding:0">${R.why.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${R.notes.length?`<ul class="small muted" style="margin:6px 0 0 18px;padding:0">${R.notes.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
+  <p class="small muted" style="margin:6px 0 0">If you're not sure, the other spymaster decides. If they allow it, it's legal.</p></div>`;
+ const s=document.getElementById("ckSend");if(s){s.hidden=false;s.textContent=R.v==="illegal"?"Give it anyway (house rule)":"Give this clue";s.dataset.word=raw}
+ if(typeof sampleFn==="function")document.getElementById("ckAi").innerHTML=`<button class="btn" data-ck="ai" style="width:100%">🔎 Ask Claude to search the web for a second opinion</button>`}
+async function ckAi(){const box=document.getElementById("ckAi"),i=document.getElementById("ckIn");if(!box||!i||typeof sampleFn!=="function")return;const raw=i.value.trim();
+ box.innerHTML=`<p class="small muted">Claude is looking it up…</p>`;
+ const prompt=`You judge clues in the board game Codenames using the official rules:
+- A clue is one English word about meaning. Not allowed: any word showing on the board or any form of it (BREAK: no broken, breakdown); part of a compound word on the board, either way (HORSESHOE showing: no horse, shoe, snowshoe; SNOW showing: no snowman); clues about letters or positions (GLAND for ENGLAND); foreign words or translations (APFEL for APPLE) unless commonly used in English (TACO); made-up words or names.
+- Coincidental letters are fine (SPARROW while ROW shows; ISLAND for ENGLAND). Homophones are different words (KNIGHT is legal but must be about knights, not NIGHT). Real proper nouns (ELVIS, PARIS) are legal. Two-word clues, hyphenated words, acronyms and pure rhymes are house rules (gray area).
+Look up the clue's etymology if a board word overlaps it.
+Clue: ${JSON.stringify(raw)}
+Words showing on the board: ${JSON.stringify(G?visibleWords():[])}
+Reply with JSON only: {"verdict":"legal"|"gray"|"illegal","confidence":0-100,"reason":"one or two plain sentences","board_word":"the board word involved or empty"}`;
+ try{let r;const lim=sampleFn.limits?await sampleFn.limits().catch(()=>({})):{};
+  r=await sampleFn(prompt,lim.webSearch?{webSearch:true}:{});let j=null;try{j=JSON.parse((r.text.match(/\{[\s\S]*\}/)||["{}"])[0])}catch(e){}
+  if(!document.getElementById("ckAi"))return;if(!j||!j.verdict){box.innerHTML=`<p class="small">${esc(r.text.slice(0,400))}</p>`;return}
+  const lab=CK.V[j.verdict]||j.verdict;const src=(r.sources||[]).filter(s=>/^https?:\/\//.test(s.url)).slice(0,3);
+  box.innerHTML=`<div style="border:1px dashed var(--line);border-radius:12px;padding:8px 12px"><div class="small muted">Claude's opinion${lim.webSearch?" (searched the web)":""}</div><b>${esc(lab)}</b> · ${esc(String(j.confidence))}%<p class="small" style="margin:4px 0 0">${esc(j.reason||"")}</p>${src.length?`<p class="small muted" style="margin:4px 0 0">${src.map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a>`).join(" · ")}</p>`:""}</div>`}
+ catch(e){if(document.getElementById("ckAi"))box.innerHTML=`<p class="small muted">${e&&e.code==="not_granted"?"Claude isn't allowed on this page.":e&&e.code==="rate_limited"?"Claude is busy. Try again in a minute.":"Couldn't reach Claude."}</p>`}}
 
 /* ---------- rendering ---------- */
 function header(){
@@ -1139,6 +1261,7 @@ function clueBlock(){
       <select id="cluen" aria-label="Number">${["1","2","3","4","5","6","7","8","9","0","∞"].map(n=>`<option>${n}</option>`).join("")}</select>
       <button class="btn primary" type="submit" aria-label="Send clue" ${G.over?"disabled":""}>${ico("i-send")}</button>
     </form>
+    <button class="btn ghost" data-act="checker" type="button" style="align-self:flex-start;padding:5px 10px;font-size:12.5px">⚖️ Is my clue legal?</button>
     ${G.clues.length>1?`<details><summary class="small muted" style="cursor:pointer">Clue log (${G.clues.length})</summary><ol class="cluelog" style="margin-top:8px">${G.clues.slice().reverse().map(c=>`<li style="--lc:${col(c)}"><span class="eyebrow">${esc(c.label)}</span><b>${esc(c.word)}</b><span class="num">${esc(c.n)}</span></li>`).join("")}</ol></details>`:""}
   </div>`;
 }
@@ -1235,10 +1358,54 @@ function wordsTab(){
 function rulesTab(){
   return `<div class="sec">
     <div><div class="eyebrow">Briefing</div><h2>How to play</h2></div>
-    <details class="faq" open><summary>Classic, two teams</summary><ul>
+    <details class="faq" open><summary>⚖️ Legal vs. illegal clues</summary>
+      <p class="small">Check any clue with the <b>Clue checker</b>: <button class="btn" data-act="checker" style="padding:6px 10px;font-size:13px">⚖️ Is it legal?</button></p>
+      <p class="small muted">From the official Codenames rules. The one thing every rule has in common: a clue has to be about the <b>meaning</b> of words. It's judged against the words still <b>showing</b> on the board; once a card is covered, its word is fair game.</p>
+      <h4>✅ Always legal</h4><ul>
+        <li><b>One real English word.</b> OCEAN, FROZEN, WIZARD.</li>
+        <li><b>A different meaning of the same spelling.</b> BOW can point to both THEATER and SHIP.</li>
+        <li><b>Letters and numbers used for meaning.</b> X: 1 for RAY (X-ray). EIGHT: 3 for BALL, FIGURE and OCTOPUS.</li>
+        <li><b>Words like LASER, RADAR and SONAR.</b> They started as acronyms but are ordinary words now.</li>
+      </ul>
+      <h4>❌ Always illegal</h4><ul>
+        <li><b>Any form of a word showing on the board.</b> While BREAK is showing: no break, breaks, broke, broken, breaking, breakage or breakdown.</li>
+        <li><b>Clues about letters, spelling or position.</b> GLAND for ENGLAND (it's inside the spelling). "B: 3" for BUG, BED and BOW. "Corner: 2" for the corner cards.</li>
+        <li><b>Using the number as part of the clue.</b> CITRUS: 8 to hint at LEMON and OCTOPUS.</li>
+        <li><b>Foreign words and translations.</b> APFEL for APPLE, NIEVE for SNOW. Exception: foreign words English speakers use, like STRUDEL for BERLIN or TACO.</li>
+        <li><b>Made-up words or names.</b> "Sue Mee" for CHINA and LAWYER.</li>
+        <li><b>Sound-alike tricks.</b> Saying KNIGHT is fine, but you can't use it to point at NIGHT. KNIGHT has to be about knights.</li>
+      </ul>
+      <h4>🧩 Compound words: the big one</h4>
+      <p class="small">A compound word is two words joined into one: SNOWMAN = snow + man, HORSESHOE = horse + shoe.</p><ul>
+        <li><b>The clue can't share a part with a board word.</b> While HORSESHOE is showing: no HORSE, no SHOE, no SNOWSHOE, no HORSEFLY, no UNHORSED. While SNOW is showing: no SNOWMAN, SNOWBALL or SNOWFLAKE.</li>
+        <li><b>Going the other way is just as illegal.</b> While FIRE is showing, FIREPLACE is out. While FIREPLACE is showing, FIRE and PLACE are both out.</li>
+        <li><b>Coincidental letters don't count.</b> SPARROW is fine while ROW is showing, because a sparrow isn't a "spar" plus a "row". ISLAND and even LAND are fine for ENGLAND. The test: <b>are the letters there because of the meaning</b> (a snowman is made of snow) <b>or just by accident</b> (sparrow)?</li>
+        <li><b>How it's written matters.</b> Closed compounds (GREENHOUSE, BASEBALL) are one word: legal. Open compounds (PACK RAT, ICE CREAM) are two words: illegal unless your group allows them. Hyphenated ones (MOTHER-IN-LAW, X-RAY) are up to the group.</li>
+        <li><b>You can't invent compounds.</b> Even groups that allow two-word clues can't make up LUNARSQUID for MOON and OCTOPUS. It has to be a real, common word.</li>
+        <li><b>Tricky family members.</b> Prefixes and suffixes are forms too: while HAPPY is showing, UNHAPPY and HAPPINESS are out. While ACT is showing, ACTOR and ACTION are out, but FACT is fine (no meaning link).</li>
+      </ul>
+      <h4>🏷️ Proper nouns (names of people, places, brands)</h4><ul>
+        <li><b>Real names are legal</b> if they follow the other rules: ELVIS, PARIS, NIKE, ZEUS, BEYONCE. Be ready to say which one: "George" could be Washington or a monkey.</li>
+        <li><b>The compound rule still applies inside names.</b> While YORK is showing, NEW YORK is out (and it's two words anyway). While WASHING is showing, WASHINGTON is fine; the letters are a coincidence. While BERLIN is showing, BERLINER is out (a form of the word).</li>
+        <li><b>Multi-word names</b> (NEW YORK, HARRY POTTER, STAR WARS) are two words: illegal unless your group allows full names as one clue.</li>
+        <li><b>Made-up names are illegal</b> ("Sue Mee"), and so is a name used only for its letters or sound.</li>
+      </ul>
+      <h4>🤝 Up to your group (house rules)</h4><ul>
+        <li><b>Acronyms and abbreviations:</b> CIA, UK, LOL, PHD.</li>
+        <li><b>Two-word compounds and full names:</b> ICE CREAM, NEW YORK.</li>
+        <li><b>Rhymes:</b> officially a rhyme is fine only when it's about meaning. SNAIL works for MAIL (snail mail) and WHALE (both animals), but not for SCALE (just the sound).</li>
+        <li><b>Looser homonyms:</b> letting KNIGHT point at NIGHT.</li>
+      </ul>
+      <h4>🚩 If a clue is illegal</h4><ul>
+        <li>The team's turn ends right away, and the other spymaster may cover one of their own agents as a bonus.</li>
+        <li>If nobody notices, it counts. If you're not sure, quietly ask the other spymaster. <b>If they allow it, it's legal.</b></li>
+        <li>Spell your clue if someone asks. "K-N-I-G-H-T" is fine; spelling THEATRE to mean THEATER isn't a trick, they're the same word.</li>
+      </ul>
+    </details>
+    <details class="faq"><summary>Classic, two teams</summary><ul>
       <li>Split into <b>Red</b> and <b>Blue</b>. Each team picks a spymaster, who sits on the far side and opens the <b>Key</b> tab.</li>
       <li>The starting team has <b>9 agents</b>, the other has <b>8</b>. There are <b>7 bystanders</b> and <b>1 assassin</b>.</li>
-      <li>On your turn the spymaster gives one word and a number, like <b>OCEAN 2</b>. Type it in the clue bar so the table can see it. The app won't take a clue that is, or is part of, a word still on the board.</li>
+      <li>On your turn the spymaster gives one word and a number, like <b>OCEAN 2</b>. Type it in the clue bar so the table can see it. The app won't take a clue that is a word on the board or a form of one; for anything that might break the compound-word rule it opens the <b>Clue checker</b>. See <b>Legal vs. illegal clues</b> above.</li>
       <li>Guess by tapping cards and covering them with what the key shows. A bystander or the other team's agent ends your turn. You can also tap <b>End turn</b>.</li>
       <li>You get one extra guess beyond the number. Find all your agents first to win. Hit the assassin and you lose. If you reveal the other team's last agent, they win.</li>
     </ul></details>
@@ -1560,15 +1727,20 @@ document.addEventListener("click",e=>{
 document.addEventListener("submit",e=>{
   if(e.target.id!=="clueform") return;
   e.preventDefault();
-  const raw=$("#clueword").value.trim(), n=$("#cluen").value;
-  const prob=clueProblem(raw); if(prob){ toast(prob); return; }
+  const raw=$("#clueword").value.trim();
+  const prob=clueProblem(raw); if(prob==="SOFT"){ ckOpen(raw,true); return; } if(prob){ toast(prob); return; }
+  sendClueNow();
+});
+function sendClueNow(){
+  const raw=$("#clueword").value.trim(), n=$("#cluen").value; if(!raw) return;
   const w=raw.toUpperCase().slice(0,24);
   const label = G.mode==="classic" ? TEAM[G.turn] : "Side "+G.giver;
   snap();
   G.clues.push({word:w, n, team:G.mode==="classic"?G.turn:"green", label});
   { const nn=parseInt(n,10); G.cg={lim:(isNaN(nn)||nn===0)?0:nn+1, used:0, n:String(n)}; }
   sfx("clue"); changed();
-});
+}
+document.addEventListener("click",e=>{const t=e.target.closest('[data-act="checker"]');if(!t)return;e.preventDefault();const i=$("#clueword");ckOpen(i?i.value.trim():"",false)},true);
 document.addEventListener("input",e=>{
   if(e.target.id==="code"){
     const v=e.target.value.toUpperCase().replace(/[^A-Z]/g,"").slice(0,4); e.target.value=v;
