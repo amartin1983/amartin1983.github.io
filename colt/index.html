@@ -397,7 +397,7 @@ function punchMove(g,R){const Q=g.P[R.q];const o=[Q.car-1,Q.car+1].filter(c=>c>=
  R.kind="pmove";R.opts=o.map(c=>({id:"pm:"+c,c}));return true}
 const carName=(g,c)=>c===0?"the locomotive":c===g.cars.length-1?"the caboose":"car "+c;
 /* ---------- end of round ---------- */
-function endRound(g){const R=g.rounds[g.round];if(R.ev){L(g,"🚂 "+EVT[R.ev]);doEvent(g,R.ev);if(g.ph==="ev")return}finishRound(g)}
+function endRound(g){if(g.round===99){g.ph="simdone";return}const R=g.rounds[g.round];if(R.ev){L(g,"🚂 "+EVT[R.ev]);doEvent(g,R.ev);if(g.ph==="ev")return}finishRound(g)}
 function doEvent(g,ev){const nc=g.cars.length;
  if(ev==="angry"){g.P.forEach(P=>{if(P.lv===1&&P.car===g.marshal)neutral(g,P)});if(g.marshal<nc-1)g.marshal++}
  if(ev==="swivel")g.P.forEach(P=>{if(P.lv===1)P.car=nc-1});
@@ -420,12 +420,14 @@ function over(g){g.ph="over";g.final=final(g);const f=g.final;if(f.gun.length)L(
 /* ---------- computer players ---------- */
 function bot(g,lvl){const d=dec(g);if(!d.opts.length)return null;const p=d.who,P=g.P[p];const sharp=lvl!==1;
  const pick=a=>d.opts.find(o=>o.a===a);
- if(d.kind==="plan"){/* project where I'll be after my cards already in the pile */
-  const pr={car:P.car,lv:P.lv};g.pile.filter(c=>c.p===p).forEach(c=>{if(c.a==="floor")pr.lv=1-pr.lv;if(c.a==="move")pr.car=Math.max(0,pr.car-(pr.lv?2:1))});
-  const loot=g.cars[pr.car].loot[pr.lv].length,mine=g.pile.filter(c=>c.p===p).map(c=>c.a);
-  const sc={move:2+(loot?-1:2)+(pr.car>1?1:0),floor:2+(pr.lv===1&&g.cars[pr.car].loot[0].length?2:0)+(pr.lv===0&&pr.car===g.marshal?3:0),rob:loot?5-(mine.filter(x=>x==="rob").length>=loot?4:0):0.3,
-   fire:P.bullets?2.6:0,punch:g.P.some((Q,q)=>q!==p&&Q.car===pr.car&&Q.lv===pr.lv)?3.5:1,marshal:1.2,draw:P.hand.filter(c=>c.a!=="bullet").length<=2?4:0.8};
-  let best=null,bs=-1e9;d.opts.forEach(o=>{const s=(sc[o.a]||0)+(sharp?0:rnd(g)*2)+rnd(g)*.6;if(s>bs){bs=s;best=o}});return best.id}
+ if(d.kind==="plan"){/* sharp: play my own pending cards plus this one out on a copy (others' cards ignored) and see what I'd gain */
+  const evalOpt=o=>{if(o.a==="draw"){const live=P.hand.filter(c=>c.a!=="bullet").length;return live<=2?250:-60}
+   const h=clone(g);h.pile=g.pile.filter(c=>c.p===p).concat([{p,a:o.a}]);h.ph="res";h.ri=0;h.round=99;const before=money(h.P[p]);let k=0;
+   h.P.forEach(Q=>{Q.deck=[];});
+   while(h.ri<h.pile.length&&k<40){const c=h.pile[h.ri];h.ri++;k++;if(setupCard(h,c)){let j=0;while(h.res&&h.res.p===p&&j<6){const id=botRes(h);if(!id)break;const R=h.res;chooseSim(h,R,id);j++;if(!["pdrop","pmove"].includes(h.res&&h.res.kind))break}}}
+   const Q=h.P[p];let v=money(Q)-before;v+=h.cars[Q.car].loot[Q.lv].reduce((a,l)=>a+val(l),0)*.35;if(Q.lv===0&&Q.car===h.marshal)v-=200;v-=Q.got*40;
+   if(o.a==="fire"&&P.bullets)v+=70;if(o.a==="punch")v+=40;return v};
+  let best=null,bs=-1e9;d.opts.forEach(o=>{const s=sharp?evalOpt(o)+rnd(g)*30:rnd(g)*100+(o.a==="rob"?40:0);if(s>bs){bs=s;best=o}});return best.id}
  if(d.kind==="move"){let best=null,bs=-1e9;d.opts.forEach(o=>{const L2=g.cars[o.c].loot[P.lv];let s=L2.reduce((a,l)=>a+val(l),0)/250-(P.lv===0&&o.c===g.marshal?6:0)-Math.abs(o.c-P.car)*.2+rnd(g)*.5;if(s>bs){bs=s;best=o}});return best.id}
  if(d.kind==="rob"){const o=pick("s")||d.opts.find(o=>o.k==="s")||d.opts.find(o=>o.k==="j")||d.opts[0];return o.id}
  if(d.kind==="marshal"){let best=d.opts[0],bs=-1e9;d.opts.forEach(o=>{const s=g.P.filter((Q,q)=>q!==p&&Q.lv===0&&Q.car===o.c).length-(P.lv===0&&P.car===o.c?3:0)+rnd(g)*.3;if(s>bs){bs=s;best=o}});return best.id}
@@ -434,6 +436,12 @@ function bot(g,lvl){const d=dec(g);if(!d.opts.length)return null;const p=d.who,P
  if(d.kind==="pmove"){return d.opts[ri(g,d.opts.length)].id}
  if(d.kind==="pick"){let best=d.opts[0];d.opts.forEach(o=>{if((o.v||0)>(best.v||0))best=o});return best.id}
  return d.opts[0].id}
+function botRes(h){const R=h.res;if(!R||!R.opts||!R.opts.length)return null;const P=h.P[R.p];
+ if(R.kind==="move"){let b=R.opts[0],bs=-1e9;R.opts.forEach(o=>{const v=h.cars[o.c].loot[P.lv].reduce((a,l)=>a+val(l),0)-(P.lv===0&&o.c===h.marshal?900:0)-Math.abs(o.c-P.car)*10;if(v>bs){bs=v;b=o}});return b.id}
+ if(R.kind==="rob")return(R.opts.find(o=>o.k==="s")||R.opts.find(o=>o.k==="j")||R.opts[0]).id;
+ if(R.kind==="pdrop")return(R.opts.find(o=>o.k==="s")||R.opts.find(o=>o.k==="j")||R.opts[0]).id;
+ return R.opts[0].id}
+function chooseSim(h,R,id){const save=nextRes;h.__sim=1;choose(h,{who:R.p},id)}
 function coach(g){const d=dec(g);const id=bot(clone(g),2);const o=d.opts.find(x=>x.id===id)||d.opts[0];const why=[];
  if(d.kind==="plan"){const t=d.tt;if(o.a==="draw")why.push("Your hand is thin — draw 3 now so you have choices later.");else why.push(AC[o.a].n+" fits where you'll be standing when it resolves.");
   if(t==="T")why.push("Tunnel: nobody sees what you play this turn.");if(t==="S")why.push("Speeding up: you play twice in a row.");if(t==="R")why.push("Switching: the order runs backwards this turn.");

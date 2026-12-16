@@ -419,7 +419,7 @@ function truckVal(g,p,tiles){const P=JSON.parse(JSON.stringify(g.P[p]));let v=0;
   if(t.k==="a"){let bi=-1,bv=-9;P.enc.forEach((e,i)=>{if(!canPut(P,i,t.s))return;const s=e.t.length?3+e.t.length:1;if(s>bv){bv=s;bi=i}});if(bi>=0)P.enc[bi].t.push(t);else P.barn.push(t)}
   else if(t.k==="s"){const j=P.st.findIndex(s=>!s);if(j>=0)P.st[j]=t;else P.barn.push(t)}});return v}
 function botPick(g,lvl){const d=dec(g);if(!d.opts.length)return null;const p=d.who,P=g.P[p],O=d.opts;
- if(d.kind==="place"){const t=d.tile;let best=O[0],bv=-1e9;O.forEach(o=>{let v=0;if(o.d==="barn")v=-5;else if(o.d==="coin")v=1;else if(o.d[0]==="s"){v=5-(+o.d.slice(1))*.01}
+ if(d.kind==="place"){const t=d.tile;if(lvl===0&&ri(g,3)===0)return O[ri(g,O.length)].id;let best=O[0],bv=-1e9;O.forEach(o=>{let v=0;if(o.d==="barn")v=-5;else if(o.d==="coin")v=1;else if(o.d[0]==="s"){v=5-(+o.d.slice(1))*.01}
    else{const i=+o.d.slice(1),e=P.enc[i],n=e.t.length;v=n?10+n+(n+1===e.cap?5:0)-(e.cap-n)*.2:2+(e.cap===4?.6:e.cap===5?.4:0)-(P.enc.filter(x=>!x.t.length).length<=1?1:0);
     if(!n){const cnt=g.P[p].barn.filter(x=>x.k==="a"&&x.s===t.s).length;v+=cnt*.3}}
    if(v>bv){bv=v;best=o}});return best.id}
@@ -432,7 +432,7 @@ function botPick(g,lvl){const d=dec(g);if(!d.opts.length)return null;const p=d.w
  const takes=O.filter(o=>o.id.startsWith("take:"));const canDraw=O.some(o=>o.id==="draw");
  const vals=takes.map(o=>({o,v:truckVal(g,p,g.trucks[o.i].t),n:g.trucks[o.i].t.length,full:!room(g.trucks[o.i])}));vals.sort((a,b)=>b.v-a.v);
  const act=active(g).length;const others=act-1;const avail=g.trucks.filter(t=>t.taken<0).length;
- if(lvl===0&&ri(g,4)===0&&canDraw)return"draw";
+ if(lvl===0&&ri(g,2)===0&&canDraw)return"draw";if(lvl===0&&vals.length&&ri(g,4)===0)return vals[ri(g,vals.length)].o.id;
  /* money actions */
  const M=O.filter(o=>o.m);if(M.length&&P.coins>=1){
   const exp=M.find(o=>o.id==="exp");const barnA=P.barn.filter(t=>t.k==="a");
@@ -440,13 +440,18 @@ function botPick(g,lvl){const d=dec(g);if(!d.opts.length)return null;const p=d.w
   const mvs=M.filter(o=>o.id.startsWith("mv:")).map(o=>{const i=+o.id.split(":")[2],e=P.enc[i],n=e.t.length;const s=o.id.split(":")[1];const left=P.barn.filter(t=>t.k==="a"&&t.s===s).length;return{o,v:(n?3+n+(n+1===e.cap?4:0):1)+(left===1?2.5:0)}}).sort((a,b)=>b.v-a.v);
   if(mvs.length&&mvs[0].v>=6&&(!vals.length||vals[0].v<3||P.coins>=3))return mvs[0].o.id;
   if(g.last&&P.coins>=2){const dcs=M.filter(o=>o.id.startsWith("dc:"));const single=dcs.find(o=>{const [_,kk,s]=o.id.split(":");return P.barn.filter(t=>t.k===kk&&t.s===s).length===1});if(single&&(!vals.length||vals[0].v<2))return single.id}}
+ if(false&&vals.length){/* (tried Dec 15, made it worse) really take each truck on a copy, place its tiles, and compare scores */
+  const base=score(g,p).total;const sim=o=>{const h=JSON.parse(JSON.stringify(g));doAct(h,o.id);let j=0;while(h.ph!=="over"&&j<20){const dd=dec(h);if(dd.who!==p||dd.kind!=="place")break;doAct(h,botPick(h,0));j++}return score(h,p).total-base};
+  vals.forEach(x=>{x.g=sim(x.o)});vals.sort((a,b)=>b.g-a.g);const b0=vals[0];const thr=others===0?-99:(b0.full?K.sg0:b0.n>=2?K.sg2:K.sg1);
+  if(!canDraw||b0.g>=thr)return b0.o.id;return"draw"}
  if(!canDraw&&vals.length)return vals[0].o.id;
  if(!vals.length)return canDraw?"draw":O[0].id;
  const best=vals[0];const thr=others===0?(avail>1?99:-99):best.full?K.full:(best.n>=2?K.two:K.one);
  if(best.v>=thr)return best.o.id;
  if(others===0&&!canDraw)return best.o.id;
  return canDraw?"draw":best.o.id}
-const K={full:.5,two:5,one:99,hate:.15};
+const K={full:.5,two:5,one:99,hate:.15,sg0:5,sg2:6,sg1:9};
+function doAct(g,id){return act(g,id)}
 function bot(g,lvl){return botPick(g,lvl==null?1:lvl)}
 function coach(g){const d=dec(g);if(d.who<0||d.opts.length<2)return null;const pick=botPick(JSON.parse(JSON.stringify(g)),1);const o=d.opts.find(x=>x.id===pick)||d.opts[0];const why=[];
  if(d.kind==="place"){if(o.d==="barn")why.push("No enclosure can take it, so the barn it is.");else if(o.d[0]==="e"){const e=g.P[d.who].enc[+o.d.slice(1)];why.push(e.t.length?"It joins the same animals: full enclosures score the most.":"An empty enclosure starts a new herd.");if(e.t.length+1===e.cap)why.push("That fills the enclosure: full points"+(encDef(g.P[d.who],+o.d.slice(1)).bonus?" and bonus coins!":"!"))}else if(o.d[0]==="s")why.push("Each different stall on your board is +2 points.")}
