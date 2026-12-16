@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><script>/* gnctl v1.1: one ☰ in the same corner of every game — home, how to play, sound, vibration, art, layout, full screen (Dec 15) */
+(function(){if(window.__gnctl)return;window.__gnctl=1;window.__gnfs=1;/* the old ⤢ buttons are folded into ☰ */
+var d=document,LS={g:function(k,v){try{var x=localStorage.getItem(k);return x===null?v:x}catch(e){return v}},s:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+var on=function(k){return LS.g(k,"1")!=="0"};
+/* ---- one sound switch for every game: everything that plays goes through here ---- */
+var muted=!on("gn_sound"),masters=[],medias=new Set();
+var AC=window.AudioContext||window.webkitAudioContext;
+if(AC&&window.AudioNode){var oc=AudioNode.prototype.connect,mk=new WeakMap();
+ var master=function(ctx){var m=mk.get(ctx);if(!m){m=ctx.createGain();oc.call(m,ctx.destination);m.gain.value=muted?0:1;mk.set(ctx,m);masters.push(m)}return m};
+ AudioNode.prototype.connect=function(dst){if(dst&&dst.context&&dst===dst.context.destination&&this!==mk.get(dst.context)){var a=[].slice.call(arguments);a[0]=master(dst.context);oc.apply(this,a);return dst}return oc.apply(this,arguments)}}
+if(window.HTMLMediaElement){var op=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){medias.add(this);if(muted)this.muted=true;return op.apply(this,arguments)}}
+if(window.speechSynthesis){var sp=speechSynthesis.speak.bind(speechSynthesis);try{speechSynthesis.speak=function(u){if(muted)return;return sp(u)}}catch(e){}}
+if(navigator.vibrate){var vb=navigator.vibrate.bind(navigator);try{navigator.vibrate=function(p){if(!on("gn_vib"))return false;return vb(p)}}catch(e){}}
+function setSound(v){muted=!v;LS.s("gn_sound",v?"1":"0");masters.forEach(function(m){try{m.gain.value=muted?0:1}catch(e){}});medias.forEach(function(a){a.muted=muted});d.querySelectorAll("audio,video").forEach(function(a){a.muted=muted});if(muted&&window.speechSynthesis)try{speechSynthesis.cancel()}catch(e){}}
+/* ---- find the game's own controls (they stay in the page, hidden, and ☰ presses them) ---- */
+var ICON=/^(📜|📖|📘|🔊|🔇|🔈|🔉|☰|⤢|⛶|≡)$/;
+function txt(e){return (e.textContent||"").replace(/\s+/g," ").trim()}
+function own(re,vis){return [].slice.call(d.querySelectorAll("button,a,[role=button],.ib")).filter(function(e){if(e.closest("#gnc,#gncS"))return false;var t=txt(e)+" "+(e.getAttribute("aria-label")||"")+" "+(e.title||"");if(!re.test(t))return false;return vis?e.getClientRects().length>0||e.classList.contains("gncH"):true})}
+function sweep(){if(!d.body)return;
+ [].forEach.call(d.querySelectorAll("button,.ib,[role=button]"),function(e){if(e.closest("#gnc,#gncS")||e.classList.contains("gncH"))return;var t=txt(e);
+  if(ICON.test(t)||/^sound$/i.test(t)){/* its own sound off? turn it on inside the game; ☰ is the real switch now */if(/^(🔇|🔈)$/.test(t)&&!e.dataset.gncOn){e.dataset.gncOn=1;try{e.click()}catch(x){}}e.classList.add("gncH");if(/^(📜|📖|📘)$/.test(t))e.dataset.gncR=1;if(/^(☰|≡)$/.test(t))e.dataset.gncM=1}});
+ /* "🔊 Sound" switch rows on setup screens */
+ [].forEach.call(d.querySelectorAll("label,.row,.opt,.tog,.sw,div"),function(r){if(r.dataset.gncS||r.children.length>6)return;var t=txt(r);if(!/^(🔊\s*)?Sound( on| effects)?$/i.test(t))return;var c=r.querySelector("input[type=checkbox]");var tg=r.querySelector(".kbtog,.switch,.tgl,[role=switch]");if(!c&&!tg)return;r.dataset.gncS=1;if(c&&!c.checked){c.checked=true;c.dispatchEvent(new Event("change",{bubbles:true}));c.dispatchEvent(new Event("input",{bubbles:true}))}r.classList.add("gncH")});}
+/* ---- the ☰ button + sheet ---- */
+var site=/(^|\.)github\.io$|^localhost$|^127\./.test(location.hostname);
+var FS=!!(d.fullscreenEnabled||d.webkitFullscreenEnabled),isFs=function(){return !!(d.fullscreenElement||d.webkitFullscreenElement)};
+function toggleFs(){try{if(isFs())(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{var r=(d.documentElement.requestFullscreen||d.documentElement.webkitRequestFullscreen).call(d.documentElement);if(r&&r.catch)r.catch(function(){})}}catch(e){}}
+function css(){var st=d.createElement("style");st.id="gncCss";st.textContent=
+ ".gncH{display:none!important}html.gnLayHide #gnLay,#gnLay,#gnLayM,.gnfs-float,[data-gnfs]{display:none!important}"+
+ "#gnc{position:fixed;top:calc(env(safe-area-inset-top) + 8px);right:calc(env(safe-area-inset-right) + 8px);z-index:99990;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(20,16,12,.62);color:#fff;font:22px/1 system-ui;display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 4px 12px rgba(0,0,0,.3);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}"+
+ "#gnc.in{position:static;flex:none;width:38px;height:38px;font-size:20px;margin-left:auto;align-self:center;box-shadow:none}#gnc.in~*{order:0}"+"#gnc:active{transform:scale(.92)}body.tv #gnc{display:none}"+
+ "#gncS{position:fixed;inset:0;z-index:99991;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:flex-end;padding:calc(env(safe-area-inset-top) + 56px) 10px 10px}"+
+ "#gncS .p{width:min(320px,100%);max-height:calc(100vh - 80px);overflow:auto;background:#1f1b17;color:#fff6e4;border-radius:20px;padding:8px;box-shadow:0 16px 40px rgba(0,0,0,.5);font:700 16px/1.2 system-ui,-apple-system,sans-serif}"+
+ "#gncS .i{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:0;background:none;color:inherit;font:inherit;text-align:left;border-radius:12px;cursor:pointer;text-decoration:none;box-sizing:border-box}"+
+ "#gncS .i:hover{background:rgba(255,255,255,.08)}#gncS .i .e{width:26px;text-align:center;font-size:20px}#gncS .i .v{margin-left:auto;font-size:13px;opacity:.75}"+
+ "#gncS .sep{height:1px;background:rgba(255,255,255,.12);margin:6px 8px}"+
+ "#gncS .sw{margin-left:auto;width:44px;height:26px;border-radius:13px;background:#5a524b;position:relative;flex:none;transition:background .15s}#gncS .sw::after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}#gncS .sw.on{background:#43a047}#gncS .sw.on::after{left:21px}"+
+ "#gncS .seg{display:flex;gap:4px;margin-left:auto}#gncS .seg b{padding:6px 8px;border-radius:9px;background:rgba(255,255,255,.08);font-size:13px}#gncS .seg b.on{background:#f4c24a;color:#2a1d0a}"+
+ "#gncS.r{justify-content:center;align-items:flex-start}#gncS .p.r{width:min(560px,100%);padding:6px 18px 18px;font:500 16px/1.45 system-ui,-apple-system,sans-serif;position:relative}#gncS .p.r h2,#gncS .p.r h3{font-weight:800;color:#f4c24a;margin:16px 0 6px}#gncS .p.r h2{font-size:22px}#gncS .p.r h3{font-size:18px}#gncS .p.r p,#gncS .p.r li{margin:0 0 8px}#gncS .p.r ul,#gncS .p.r ol{padding-left:22px;margin:0 0 8px}#gncS .p.r .x{position:sticky;top:0;float:right;margin:6px -8px 0 0;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font:20px/1 system-ui;cursor:pointer}";
+ d.head.appendChild(st)}
+function sheet(){var old=d.getElementById("gncS");if(old){old.remove();return}sweep();
+ var R=own(/📜|📖|📘|How to play|HOW TO PLAY|^ *Rules|Rules$/,true).filter(function(e){return e.dataset.gncR||e.getClientRects().length})[0];
+ var RF=!R&&typeof window.GN_RULES==="function"?window.GN_RULES:null;
+ var M=d.querySelector("[data-gnc-m]")||[].slice.call(d.querySelectorAll(".gncH")).filter(function(e){return e.dataset.gncM})[0];
+ var Q=[].slice.call(d.querySelectorAll('[data-act="quit"],#kHome,.top .ib,header .ib,#bar button,.topbar button')).filter(function(e){return !e.classList.contains("gncH")&&e.getClientRects().length&&/^(✕|×|←|‹)/.test(txt(e))})[0];
+ var lay=LS.g("gnLayout","auto"),hasLay=!!window.gnLayoutApply;
+ var h='<div class="p" role="menu">'+
+  (site?'<a class="i" href="../"><span class="e">🏠</span>Game Night home</a>':'')+
+  (Q?'<button class="i" data-k="quit"><span class="e">↩️</span>Leave this game</button>':'')+
+  (R||RF?'<button class="i" data-k="rules"><span class="e">📜</span>How to play</button>':'')+
+  (M?'<button class="i" data-k="menu"><span class="e">🎮</span>Game options</button>':'')+
+  '<div class="sep"></div>'+
+  '<button class="i" data-k="snd"><span class="e">'+(muted?'🔇':'🔊')+'</span>Sound<span class="sw'+(muted?'':' on')+'"></span></button>'+
+  (navigator.vibrate?'<button class="i" data-k="vib"><span class="e">📳</span>Vibration<span class="sw'+(on("gn_vib")?' on':'')+'"></span></button>':'')+
+  '<button class="i" data-k="art"><span class="e">🎨</span>Painted art<span class="sw'+(LS.g("gn_art","1")!=="0"?' on':'')+'"></span></button>'+
+  (hasLay?'<div class="i"><span class="e">🖥️</span>Layout<span class="seg">'+[["auto","Auto"],["pc","Computer"],["phone","Phone"]].map(function(x){return '<b data-l="'+x[0]+'" class="'+(lay===x[0]?'on':'')+'">'+x[1]+'</b>'}).join("")+'</span></div>':'')+
+  (FS?'<button class="i" data-k="fs"><span class="e">⤢</span>'+(isFs()?'Exit full screen':'Full screen')+'</button>':(/iPhone|iPod/.test(navigator.userAgent)&&site?'<button class="i" data-k="ios"><span class="e">⤢</span>Full screen<span class="v">how?</span></button>':''))+
+  '</div>';
+ var s=d.createElement("div");s.id="gncS";s.innerHTML=h;d.body.appendChild(s);
+ s.addEventListener("click",function(e){if(e.target===s){s.remove();return}var l=e.target.closest("[data-l]");if(l){LS.s("gnLayout",l.dataset.l);try{window.gnLayoutApply()}catch(x){}s.remove();return}
+  var b=e.target.closest("[data-k]");if(!b)return;var k=b.dataset.k;
+  if(k==="snd"){setSound(muted);b.querySelector(".sw").classList.toggle("on",!muted);b.querySelector(".e").textContent=muted?"🔇":"🔊";return}
+  if(k==="vib"){var v=!on("gn_vib");LS.s("gn_vib",v?"1":"0");b.querySelector(".sw").classList.toggle("on",v);if(v)try{navigator.vibrate(30)}catch(x){}return}
+  if(k==="art"){var a=LS.g("gn_art","1")!=="0";LS.s("gn_art",a?"0":"1");b.querySelector(".sw").classList.toggle("on",!a);var w=d.querySelector(".gnta");if(w){w.style.backgroundImage=a?"none":"";w.classList.toggle("on",!a&&!!w.style.backgroundImage)}if(!a)location.reload();return}
+  s.remove();
+  if(k==="rules"){if(R){R.classList.remove("gncH");R.click();if(R.dataset.gncR)R.classList.add("gncH")}else{var out;try{out=RF()}catch(x){}if(typeof out==="string")rulesSheet(out)}}
+  else if(k==="menu"){M.classList.remove("gncH");M.click();M.classList.add("gncH")}
+  else if(k==="quit")Q.click();
+  else if(k==="fs")toggleFs();
+  else if(k==="ios")alert("iPhone doesn't allow full screen in Safari. Tap Share → Add to Home Screen, then open Game Night from your home screen.")})}
+function rulesSheet(html){var s=d.createElement("div");s.id="gncS";s.className="r";s.innerHTML='<div class="p r" role="dialog" aria-label="How to play"><button class="x" aria-label="Close">✕</button>'+html+'</div>';d.body.appendChild(s);s.addEventListener("click",function(e){if(e.target===s||e.target.closest(".x"))s.remove()})}
+/* sit inside the game's own top bar when it has one, else in the corner */
+var BTN=null;function place(){var b=BTN;if(!b)return;if(!b.isConnected){d.body.appendChild(b);if(!d.getElementById("gncCss"))css()}var bars=[].slice.call(d.querySelectorAll(".top-in,.top,#kBar,.topbar,.mtop,.rrtop")).filter(function(e){if(e.closest("#gncS")||!e.getClientRects().length)return false;var r=e.getBoundingClientRect();return r.top<90&&r.bottom>0&&r.width>220&&r.height<120&&getComputedStyle(e).display.indexOf("flex")>=0});
+ var t=bars.filter(function(e){return !e.querySelector(".top-in")})[0];
+ if(t){if(b.parentNode!==t||t.lastElementChild!==b)t.appendChild(b);b.classList.add("in")}else if(b.parentNode!==d.body){d.body.appendChild(b);b.classList.remove("in")}}
+function ui(){if(d.getElementById("gnc"))return;css();var b=BTN=d.createElement("button");b.id="gnc";b.type="button";b.setAttribute("aria-label","Menu: home, how to play, sound, settings");b.textContent="☰";b.onclick=function(e){e.stopPropagation();sheet()};d.body.appendChild(b);
+ sweep();new MutationObserver(function(){clearTimeout(ui.t);ui.t=setTimeout(sweep,60)}).observe(d.body,{childList:true,subtree:true});place();setInterval(place,500)}
+if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",ui);else ui();
+})();</script>
+<script>/* Game Night layout switch: Auto / Computer / Phone (saved for the whole site) */
+(function(){var K="gnLayout",H="gnLayoutHide",d=document;
+ function g(k,v){try{return localStorage.getItem(k)||v}catch(e){return v}}function s(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+ var mode=function(){return g(K,"auto")};window.gnLayoutMode=mode;
+ window.gnPC=function(w){var m=mode();if(m==="pc")return true;if(m==="phone")return false;return innerWidth>=w&&matchMedia("(hover:hover) and (pointer:fine)").matches};
+ var orig=new WeakMap();
+ function css(){var m=mode();for(var i=0;i<d.styleSheets.length;i++){var r;try{r=d.styleSheets[i].cssRules}catch(e){continue}
+  for(var j=0;j<r.length;j++){var q=r[j];if(!q.media||!q.cssRules)continue;var o=orig.get(q);if(o===undefined){o=q.media.mediaText;if(!/pointer:\s*fine/.test(o)){orig.set(q,null);continue}orig.set(q,o)}if(o===null)continue;
+   q.media.mediaText=m==="pc"?"all":m==="phone"?"not all":o}}}
+ window.gnLayoutApply=function(){css();dispatchEvent(new Event("resize"))};
+ var L={auto:["✨","Auto"],pc:["🖥️","Computer"],phone:["📱","Phone"]};
+ function ui(){if(d.getElementById("gnLay"))return;var st=d.createElement("style");st.textContent="#gnLay{position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9997;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:#fff;font:16px/1 system-ui;display:grid;place-items:center;opacity:.6;cursor:pointer;padding:0}#gnLay:hover{opacity:1}@media (pointer:coarse){#gnLay{width:28px;height:28px;font-size:13px;opacity:.45;left:6px}}body.tv #gnLay,body:has(#app.wide) #gnLay,body.tv #gnLayM,body:has(#app.wide) #gnLayM{display:none}html.gnLayHide #gnLay{display:none}#gnLayM{position:fixed;left:10px;bottom:calc(52px + env(safe-area-inset-bottom));z-index:9998;background:#1d1d1f;color:#fff;border-radius:14px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.45);font:600 14px system-ui;min-width:200px}#gnLayM b{display:block;padding:4px 8px 6px;font-size:12px;opacity:.7}#gnLayM button{display:flex;gap:8px;align-items:center;width:100%;border:0;background:none;color:#fff;font:inherit;padding:8px;border-radius:9px;text-align:left;cursor:pointer}#gnLayM button:hover,#gnLayM button.on{background:rgba(255,255,255,.14)}#gnLayM .x{font-size:12px;opacity:.7;border-top:1px solid rgba(255,255,255,.15);margin-top:4px;border-radius:0}";d.head.appendChild(st);
+  var b=d.createElement("button");b.id="gnLay";b.type="button";b.setAttribute("aria-label","Layout");b.title="Layout: computer or phone";d.body.appendChild(b);
+  function paint(){b.textContent=L[mode()][0]}paint();var lift=function(){var t=d.getElementById("gnTipB"),y=10;if(t){var r=t.getBoundingClientRect();if(r.width&&r.left<60&&r.bottom>innerHeight-60)y=innerHeight-r.top+8}var v="calc("+y+"px + env(safe-area-inset-bottom))";b.dataset.y=y;if(b.style.bottom!==v){b.style.bottom=v;var m=d.getElementById("gnLayM");if(m)m.style.bottom="calc("+(y+42)+"px + env(safe-area-inset-bottom))"}};lift();setInterval(lift,800);addEventListener("resize",lift);
+  b.onclick=function(e){e.stopPropagation();var m=d.getElementById("gnLayM");if(m){m.remove();return}m=d.createElement("div");m.id="gnLayM";m.style.bottom="calc("+(+b.dataset.y||10)+"px + 42px + env(safe-area-inset-bottom))";m.innerHTML="<b>Layout</b>"+["auto","pc","phone"].map(function(k){return'<button data-k="'+k+'" class="'+(mode()===k?"on":"")+'">'+L[k][0]+" "+L[k][1]+(k==="auto"?" <small style=\"opacity:.6\">(picks for you)</small>":"")+"</button>"}).join("")+'<button class="x" data-k="hide">'+(home?(g(H,"")==="1"?"Show this button in games":"Hide this button in games"):"Hide this button")+'</button>';d.body.appendChild(m);
+   m.onclick=function(ev){var t=ev.target.closest("button");if(!t)return;var k=t.dataset.k;if(k==="hide"){if(home){s(H,g(H,"")==="1"?"":"1")}else{s(H,"1");d.documentElement.classList.add("gnLayHide")}}else{s(K,k);paint();window.gnLayoutApply()}m.remove()}};
+  d.addEventListener("click",function(e){var m=d.getElementById("gnLayM");if(m&&!m.contains(e.target)&&e.target!==b)m.remove()})}
+ var home=/(^|\.)github\.io$|^localhost$/.test(location.hostname)&&/^\/(index\.html)?$/.test(location.pathname);if(!home&&g(H,"")==="1")d.documentElement.classList.add("gnLayHide");
+ function ready(){css();ui();if(mode()!=="auto")dispatchEvent(new Event("resize"))}
+ if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",ready);else ready();
+})();</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lords of Waterdeep</title>
+<meta name="theme-color" content="#20140a">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Waterdeep"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{--bg:#1a120a;--wood:#3a2616;--wood2:#2a1a0f;--gold:#e9c46a;--gold2:#b8862b;--cream:#f6ecd6;--muted:#c4b293;--line:rgba(233,196,106,.24);--ink:#2a1a0c;--red:#9b2420;
+ --disp:"Trajan Pro","Cinzel","Cormorant Garamond",Georgia,"Palatino Linotype","Book Antiqua",serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;color:var(--cream);font:15px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;
+ background:radial-gradient(1100px 700px at 50% -10%,#7a5a2a,transparent 70%),repeating-linear-gradient(92deg,rgba(0,0,0,.08) 0 3px,transparent 3px 9px,rgba(255,255,255,.02) 9px 11px,transparent 11px 19px),linear-gradient(#3a2414,#20140a 60%,#120a04)}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px}
+.wrap{max-width:560px;margin:0 auto;padding:12px 10px calc(env(safe-area-inset-bottom) + 90px)}
+h1,h2,h3{font-family:var(--disp);margin:0;font-weight:700}
+.hidden{display:none!important}
+.btn{display:block;width:100%;padding:13px 14px;margin:8px 0;background:linear-gradient(#f5d985,#d4a440 55%,#b07f25);color:#2b1a05;font-weight:800;box-shadow:0 3px 0 #6a4b12,inset 0 1px 0 rgba(255,255,255,.6);letter-spacing:.02em}
+.btn.sec{background:linear-gradient(#4a3020,#352113);color:var(--cream);box-shadow:0 3px 0 #120a04;border:1px solid var(--line)}
+.btn.red{background:linear-gradient(#c8463c,#8e201b);color:#fff;box-shadow:0 3px 0 #4a0d0a}
+.btn.sm{display:inline-block;width:auto;padding:8px 12px;margin:4px 4px 4px 0;font-size:14px}
+.btn:disabled{opacity:.45}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:16px;padding:12px;margin:10px 0}
+.muted{color:var(--muted)}.small{font-size:12.5px}
+.title{text-align:center;padding:16px 0 6px}
+.title h1{font-size:48px;letter-spacing:.08em;background:linear-gradient(#fff2c2,#e9c46a 45%,#9c6a16);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(0,0,0,.6))}
+.title .sub{color:var(--muted);margin-top:4px;font-style:italic;font-family:var(--disp);font-size:17px}
+.crest{display:flex;justify-content:center;gap:6px;margin-bottom:6px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grow{flex:1}
+input[type=text],select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#160d06;color:var(--cream);font:inherit}
+label.tg{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}label.tg:last-child{border:0}label.tg span{flex:1}
+.sw{appearance:none;width:44px;height:26px;border-radius:13px;background:#4a3a2c;position:relative;transition:.2s;flex:none}.sw:checked{background:#c9982e}.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}.sw:checked::after{left:21px}
+.prow{display:flex;gap:6px;align-items:center;margin:6px 0}.prow input{flex:1}.prow button{padding:10px;background:#3a2616;color:var(--cream);border:1px solid var(--line)}
+.online{display:inline-block;background:#1f4d6b;color:#cfe9ff;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700}
+
+.felt{background:linear-gradient(180deg,#d8c8a0,#b89a6a);border:3px solid #f0e4c8;border-radius:16px;padding:8px;box-shadow:0 4px 0 #4a3418;margin:6px auto;max-width:980px}
+.sec2{font:800 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#3a2410;margin:6px 2px 4px}
+.locs{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:5px}
+.lc{position:relative;border-radius:10px;padding:6px 7px 16px;background:#f8f0dc;color:#2a1a0a;border:2px solid #fff8;box-shadow:0 2px 0 rgba(0,0,0,.25);font-size:11.5px;line-height:1.25;cursor:pointer;min-height:58px}
+.lc b{display:block;font:800 12px Georgia,serif;margin-bottom:2px}.lc.bld{background:#e8dcf4}.lc.harb{background:#d8e8f4}
+.lc .ag{position:absolute;right:5px;bottom:4px;width:16px;height:16px;border-radius:50% 50% 40% 40%;border:2px solid #fff;box-shadow:0 1px 2px rgba(0,0,0,.5)}
+.lc .own{position:absolute;left:6px;bottom:3px;font:700 9.5px system-ui;opacity:.75}
+.lc.can{box-shadow:0 0 0 3px #4ab84a,0 2px 8px rgba(0,0,0,.3)}.lc.cg{box-shadow:0 0 0 3px #7fe0a0,0 0 14px #7fe0a0}.lc.taken{opacity:.62}
+.qrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:5px}
+.qc{border-radius:10px;padding:6px 8px;background:#fffaf0;color:#2a1a0a;border-left:6px solid #888;font-size:12px;box-shadow:0 2px 0 rgba(0,0,0,.2);position:relative}
+.qc b{font:800 12px Georgia,serif;display:block;padding-right:20px}.qc .vp{position:absolute;top:4px;right:6px;font:900 15px var(--disp);color:#8a5a10}
+.qc.Arcana{border-color:#8a4ad0}.qc.Piety{border-color:#e8e0c8}.qc.Skullduggery{border-color:#333}.qc.Warfare{border-color:#e07a20}.qc.Commerce{border-color:#d8a820}.qc.Mandatory{border-color:#c03030;background:#ffe8e0}
+.qc.ok{box-shadow:0 0 0 3px #4ab84a;cursor:pointer}.qc.lord::after{content:"👑";position:absolute;bottom:2px;right:5px;font-size:12px}
+.qc .nd{margin-top:2px;font-size:13px}.qc .rw{font-size:11px;opacity:.75}
+.me{background:linear-gradient(180deg,#3a2414,#20140a);border:1px solid var(--line);border-radius:16px;padding:8px;margin:8px 0}
+.me.turn,.op.turn{border-color:var(--gold);box-shadow:0 0 16px rgba(233,196,106,.25)}
+.me .hd,.op .hd{display:flex;align-items:center;gap:6px}.me .nm,.op .nm{font-weight:800}
+.pts{margin-left:auto;font:800 17px/1 var(--disp);color:var(--gold)}.pts small{font:600 11px system-ui;color:var(--muted)}
+.res{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0 2px;font:800 14px system-ui}.res span{background:rgba(0,0,0,.3);border-radius:9px;padding:3px 8px}
+.lordc{background:linear-gradient(90deg,#5a3a7a,#3a2a5a);border-radius:10px;padding:6px 9px;font-size:12.5px;margin:6px 0}.lordc b{color:#f0d8ff}
+.intr{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.intr span{background:#2a3a5a;border-radius:8px;padding:2px 7px;font-size:11.5px}
+.tw{width:14px;height:14px;border-radius:50% 50% 40% 40%;display:inline-block;border:2px solid #fff;flex:none}
+.op{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:14px;padding:7px 10px;margin:5px 0}
+.mini{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;margin-top:3px}
+.dot{width:8px;height:8px;border-radius:50%;background:#58e08a;display:inline-block}.dot.off{background:#665}
+.panel{background:linear-gradient(180deg,#3a2414,#20140a);border:1px solid rgba(233,196,106,.5);border-radius:16px;padding:10px 12px;margin:8px 0}
+.panel h3{font-size:19px;color:var(--gold);margin:0 0 4px}.help{color:var(--muted);font-size:14px;margin-bottom:6px}
+.opts{display:flex;gap:6px;flex-wrap:wrap}.opt{flex:1 1 auto;min-width:80px;padding:11px 10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:inherit;font:800 14.5px system-ui;cursor:pointer;text-align:left}
+.opt.go{background:var(--gold);color:var(--ink)}
+.cglow{box-shadow:0 0 0 3px #7fe0a0,0 0 14px #7fe0a0!important}
+.cpanel{background:rgba(40,80,50,.35);border:1px solid #7fe0a0;border-radius:14px;padding:8px 10px;margin:8px 0}.cpanel .ch{font-weight:800;color:#a9f0c4}.cpanel .mv{font-weight:800;margin:3px 0}.cpanel ul{margin:4px 0 6px 18px;padding:0;font-size:13.5px}.cpanel .r2{display:flex;gap:6px}
+.cbadge{font-size:11px;background:#2e6b45;border-radius:8px;padding:1px 6px;margin-left:4px}
+table.st{width:100%;border-collapse:collapse;font-size:13px}table.st td,table.st th{padding:5px 3px;border-bottom:1px solid var(--line);text-align:right}table.st td:first-child,table.st th:first-child{text-align:left}table.st tr.win td{color:var(--gold);font-weight:800}
+.gnta.on .crest{display:none}
+#game .top>b{font-size:clamp(13px,4.2vw,22px);letter-spacing:.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#game .top{flex-wrap:nowrap}#game .top .ib{flex:none}#tInfo{white-space:nowrap}
+.log{font-size:12.5px;color:var(--muted);max-height:150px;overflow:auto}.log div{padding:2px 0;border-bottom:1px dotted rgba(255,255,255,.06)}.log .me2{color:#f1d99a}
+.cover{position:fixed;inset:0;z-index:30;background:radial-gradient(circle at 50% 30%,#5a3a20,#120a04);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+.cover h2{font-size:32px;color:var(--gold);margin:10px 0}
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+.sheet .in{background:#2a1a0e;border-top:2px solid var(--gold);border-radius:18px 18px 0 0;max-width:620px;width:100%;max-height:88vh;overflow:auto;padding:16px 16px calc(env(safe-area-inset-bottom) + 20px)}
+.sheet h3{color:var(--gold);margin:10px 0 6px}
+.tip{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;background:var(--cream);color:var(--ink);padding:10px 14px;border-radius:12px;max-width:90%;box-shadow:0 6px 20px #000;font-size:14px}
+.timer{height:6px;background:#120a04;border-radius:3px;overflow:hidden;margin:6px 0}.timer i{display:block;height:100%;background:linear-gradient(90deg,#c8463c,#e9c46a);transition:width .5s linear}
+table.st{width:100%;border-collapse:collapse;font-size:13.5px}table.st th,table.st td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:center}table.st td:first-child,table.st th:first-child{text-align:left}
+.win{color:var(--gold);font-weight:800}
+.lob{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--line);border-radius:12px;margin:6px 0;background:rgba(0,0,0,.2)}
+.qr{background:#fff;border-radius:12px;padding:8px;width:180px;height:180px;margin:8px auto}.qr svg{width:100%;height:100%}
+.seat{display:flex;align-items:center;gap:8px;padding:8px 10px;background:rgba(0,0,0,.2);border-radius:10px;margin:4px 0}
+.banner{background:#1f4d6b;color:#e6f4ff;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:13.5px}
+.fly{position:fixed;z-index:60;pointer-events:none;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .55s}
+.top{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:5;background:rgba(27,18,11,.94);backdrop-filter:blur(6px);padding:8px 10px;margin:-12px -10px 6px;border-bottom:1px solid var(--line)}
+.top b{font-family:var(--disp);color:var(--gold);font-size:20px;letter-spacing:.08em}
+.top .ib{background:#3a2616;color:var(--cream);padding:7px 10px;border:1px solid var(--line);font-size:15px}
+.kpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin-top:8px}
+.kpick label{display:flex;align-items:center;gap:6px;padding:7px 8px;border-radius:10px;background:rgba(0,0,0,.22);border:1px solid var(--line);font-size:13px}
+.kpick label.on{border-color:var(--gold);background:rgba(233,196,106,.16)}
+.homepill{display:none;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(0,0,0,.28);border:2px solid rgba(255,255,255,.22);color:inherit;font:800 14px/1 system-ui,sans-serif;text-decoration:none;margin:4px 0 2px}body.site .homepill{display:inline-flex}
+.cpanel{margin:0 0 10px;padding:10px 12px;border-radius:14px;background:rgba(255,215,90,.10);border:2px solid rgba(255,215,90,.5);text-align:left}
+.cpanel .ch{font-weight:900;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#ffd75a}
+.cpanel .mv{font-weight:900;font-size:16px;margin:6px 0 2px}.cpanel ul{margin:2px 0 0 18px;padding:0;font-size:14px}.cpanel .r2{display:flex;gap:8px;margin-top:10px}.cpanel .r2 .btn{flex:1;margin:0}
+.cglow{outline:3px solid #ffd75a!important;outline-offset:1px;animation:cglow 1.4s ease-in-out infinite}@keyframes cglow{50%{outline-color:rgba(255,215,90,.25)}}
+.cbadge{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;background:#ffd75a;color:#3a2a00;font:900 11px/1.5 system-ui,sans-serif;vertical-align:middle}
+.cwarn{margin:8px 0 0;font-size:13px;color:#ffd75a;font-weight:800}
+/* TV + computer */
+body.tv .wrap{max-width:1500px}body.tv .felt{max-width:900px;margin:6px auto}body.tv .gridtv{display:grid;grid-template-columns:1.6fr 1fr;gap:18px}
+@media(min-width:900px){body:not(.tv) .wrap{max-width:1100px}body:not(.tv) .gridtv{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;align-items:start}body:not(.tv) .hand .dc{max-width:110px}}
+
+/* PC wide zoom: bigger on large screens with a mouse (not TV) */
+@media (min-width:1500px) and (hover:hover) and (pointer:fine){body:not(.tv) .wrap:has(#game:not(.hidden)){zoom:1.2}}
+@media (min-width:1800px) and (hover:hover) and (pointer:fine){body:not(.tv) .wrap:has(#game:not(.hidden)){zoom:1.38}}
+@media (min-width:2300px) and (hover:hover) and (pointer:fine){body:not(.tv) .wrap:has(#game:not(.hidden)){zoom:1.7}}
+</style>
+<style>/* gn-safe v1: keep content below the iPhone status bar when opened from the Home Screen */:root{--gnsat:env(safe-area-inset-top,0px)}html.gnsa body{padding-top:var(--gnsat)!important}html.gnsa .top{top:var(--gnsat)!important}html.gnsa .tip{top:calc(var(--gnsat) + 12px)!important}</style><script>try{if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone)document.documentElement.classList.add("gnsa")}catch(e){}</script>
+</head>
+<body>
+<div class="wrap">
+ <section id="menu">
+  <a class="homepill" href="../">🏠 Game Night</a>
+  <div class="title"><div class="crest" id="crest"></div><h1>LORDS OF WATERDEEP</h1><div class="sub">Send agents, hire adventurers, finish quests · 2–5 players</div></div>
+  <button class="btn" id="mLocal">▶ Play on this device</button>
+  <button class="btn" id="mOnline">🌐 Play online <span class="online">Online</span></button>
+  <button class="btn sec" id="mTV">📺 Show on a TV</button>
+  <button class="btn sec hidden" id="mResume">↩ Resume local game</button>
+  <button class="btn sec" id="mRules">📜 How to play</button>
+  <button class="btn sec" id="mCards">📜 Quests, buildings & lords</button>
+  <button class="btn sec" id="mSet">⚙️ Extras</button>
+ </section>
+ <section id="setup" class="hidden">
+  <a class="homepill" href="../">🏠 Game Night</a>
+  <div class="title"><h1 style="font-size:32px">New game</h1></div>
+  <div class="card"><h3>Players</h3><div id="pList"></div>
+   <div class="row"><button class="btn sm sec" id="addH">+ Person</button><button class="btn sm sec" id="addB">+ Computer</button></div>
+   <div id="coachNote"></div><p class="muted small">2–5 seats. More than one person on this device = pass &amp; play with a hand-over screen.</p></div>
+  <div class="card"><h3>Rules</h3><div id="optBox"></div></div>
+  <button class="btn" id="startLocal">Start game</button><button class="btn sec" id="backMenu1">Back</button>
+ </section>
+ <section id="lobby" class="hidden">
+  <a class="homepill" href="../">🏠 Game Night</a>
+  <div class="title"><h1 style="font-size:32px">🌐 Online</h1><div class="sub" id="lobSub">Create a game and share the link</div></div>
+  <div class="card" id="nameCard"><h3>Your name</h3><input type="text" id="myName" maxlength="16" placeholder="Name"></div>
+  <div class="card"><h3>Start a new game</h3>
+   <input type="text" id="gName" maxlength="24" placeholder="Game name" style="margin:6px 0">
+   <div class="row"><span class="grow">Seats</span><select id="gMax" style="width:auto"></select></div>
+   <div id="gOptBox"></div>
+   <label class="tg"><span>Fill empty seats with computer players</span><input type="checkbox" class="sw" id="gBots" checked></label>
+   <div class="row"><span class="grow">Turn timer (auto-plays when it runs out)</span><select id="gTimer" style="width:auto"><option value="0">Off</option><option value="45">45 s</option><option value="90">90 s</option><option value="180">3 min</option><option value="3600">1 hour</option><option value="86400">1 day</option></select></div>
+   <button class="btn" id="gCreate">Create game</button></div>
+  <h3 style="margin:14px 4px 4px">Games waiting &amp; in progress</h3>
+  <div id="lobList"><p class="muted">Loading…</p></div>
+  <button class="btn sec" id="backMenu2">Back</button>
+ </section>
+ <section id="room" class="hidden">
+  <a class="homepill" href="../">🏠 Game Night</a>
+  <div class="title"><h1 style="font-size:30px" id="rmName">Game</h1><div class="sub"><span class="online">🌐 Online</span> <span id="rmInfo"></span></div></div>
+  <div class="card" style="text-align:center"><div class="qr" id="rmQR"></div><div class="small muted" id="rmLink" style="word-break:break-all"></div>
+   <div class="row" style="justify-content:center"><button class="btn sm" id="rmShare">📲 Share link</button><button class="btn sm sec" id="rmCopy">Copy</button></div></div>
+  <div class="card" id="rmJoin"><h3>Join this game</h3><input type="text" id="rmMyName" maxlength="16" placeholder="Your name" style="margin:6px 0"><button class="btn" id="rmJoinBtn">Join</button></div>
+  <div class="card"><h3>Seats <span id="rmCount" class="muted"></span></h3><div id="rmSeats"></div>
+   <div class="row" id="rmHostRow"><button class="btn sm sec" id="rmAddBot">+ Computer</button><button class="btn sm sec" id="rmDelBot">− Computer</button></div></div>
+  <button class="btn" id="rmStart">Start game</button>
+  <p class="muted small" id="rmWait" style="text-align:center"></p>
+  <button class="btn sec" id="rmLeave">Leave</button>
+ </section>
+ <section id="game" class="hidden">
+  <div class="top"><button class="ib" id="tQuit">✕</button><b>WATERDEEP</b><span id="tInfo" class="small"></span><span class="grow"></span><button class="ib" id="tRules">📜</button><button class="ib" id="tSnd">🔊</button><button class="ib" id="tMenu">☰</button></div>
+  <div id="gBanner"></div>
+  <div class="gridtv"><div>
+   <div class="felt" id="table"></div>
+   <div id="status"></div>
+   <div id="panel"></div>
+   <div id="meBox"></div>
+  </div><div>
+   <div id="opps"></div>
+   <div class="card"><div class="row"><b class="grow" style="font-family:var(--disp)">Chronicle</b><button class="btn sm sec" id="logMore">More</button></div><div class="log" id="log"></div></div>
+   <div id="tvQR"></div>
+  </div></div>
+ </section>
+</div>
+<div id="cover" class="cover hidden"><div class="crest" id="crest2"></div><h2 id="coverName"></h2><p class="muted" id="coverWhy">Hand the device over. Others look away!</p><button class="btn" style="max-width:300px" id="coverGo">I'm ready</button></div>
+<div id="sheet" class="sheet hidden"><div class="in" id="sheetIn"></div></div>
+<div id="tip" class="tip hidden"></div>
+<script>
+(function(root){"use strict";
+/* Lords of Waterdeep (Peter Lee & Rodney Thompson, Wizards of the Coast) — 2–5 players.
+   Locations follow the base game; quests, buildings, intrigue and lords are our own designs. */
+const RES=["C","F","R","W","G"],RN={C:"Cleric",F:"Fighter",R:"Rogue",W:"Wizard",G:"Gold"},RI={C:"⚪",F:"🟠",R:"⚫",W:"🟣",G:"🪙"};
+const QT=["Arcana","Piety","Skullduggery","Warfare","Commerce"],QI={Arcana:"🔮",Piety:"🙏",Skullduggery:"🗡️",Warfare:"⚔️",Commerce:"💰"};
+const r=(s)=>{const o={C:0,F:0,R:0,W:0,G:0};s.replace(/(\d+)([CFRWG])/g,(m,n,k)=>o[k]+=+n);return o};
+/* [type,name,needs,vp,reward] */
+const QD=[
+ ["Arcana","Study the Old Runes","2W 1R",8,""],["Arcana","Recover a Lost Spellbook","1W 2F 2G",8,"1W"],["Arcana","Bind a Fire Spirit","2W 2F",12,""],["Arcana","Open the Sealed Library","3W 2G",14,""],["Arcana","Tame a Wild Portal","2W 1C 2R",14,"2G"],["Arcana","Brew a Potion of Flight","1W 1R 3G",7,"1R"],["Arcana","Silence the Howling Tower","3W 1F",15,""],["Arcana","Teach the Apprentices","1W 2G",4,"1C"],
+ ["Piety","Bless the Harvest","2C 1G",8,""],["Piety","Heal the Plague Ward","2C 1F 2G",10,"1C"],["Piety","Raise a New Shrine","2C 4G",13,""],["Piety","Escort a Pilgrimage","1C 2F 1R",9,"2G"],["Piety","Banish a Restless Ghost","2C 1W",13,""],["Piety","Feed the Poor","1C 4G",7,"1F"],["Piety","Defend the Temple","1C 3F",9,""],["Piety","Choose a New High Priest","3C 2G",17,""],
+ ["Skullduggery","Steal the Duke's Seal","3R 1G",8,""],["Skullduggery","Run a Smuggling Ring","2R 1F 2G",8,"3G"],["Skullduggery","Plant False Rumors","2R 1W",10,""],["Skullduggery","Rob the Treasury","4R",9,"4G"],["Skullduggery","Bribe the Watch","2R 3G",9,""],["Skullduggery","Swap the Ambassador's Letters","3R 1C",13,""],["Skullduggery","Shadow a Cult Leader","2R 2F",10,"1R"],["Skullduggery","Frame a Rival Guild","4R 2G",14,""],
+ ["Warfare","Clear the Sewers","3F 1R",8,""],["Warfare","Hunt a Wyvern","4F 1C",12,""],["Warfare","Guard the Caravan","2F 1R 1G",6,"3G"],["Warfare","Break the Siege","5F 1W",17,""],["Warfare","Train the City Watch","3F 2G",8,"1F"],["Warfare","Storm the Bandit Fort","3F 2R",11,""],["Warfare","Escort the Prince","2F 1C 1W",13,""],["Warfare","Slay the Troll King","4F 1R 1C",15,""],
+ ["Commerce","Open a New Trade Route","2F 2R 2G",10,""],["Commerce","Fund a Shipyard","6G",8,"1R"],["Commerce","Broker a Peace Treaty","1C 1W 2G",12,""],["Commerce","Win a Merchant Charter","2R 4G",10,""],["Commerce","Insure the Fleet","1F 1R 4G",8,"2G"],["Commerce","Host the Grand Bazaar","1C 2F 3G",11,""],["Commerce","Buy a Noble Title","1W 1C 4G",16,""],["Commerce","Lend to the Crown","8G",11,""]];
+const QUESTS=QD.map(([t,n,need,vp,rew],i)=>({i,t,n,need:r(need),vp,rew:r(rew)}));
+const BASIC=[{k:"shop",n:"Aurora's Shop",d:"Take 4 gold",g:r("4G")},{k:"tower",n:"Blackstaff Tower",d:"Take 1 wizard",g:r("1W")},{k:"field",n:"Field of Triumph",d:"Take 2 fighters",g:r("2F")},{k:"tavern",n:"Grinning Lion Tavern",d:"Take 2 rogues",g:r("2R")},{k:"plinth",n:"The Plinth",d:"Take 1 cleric",g:r("1C")},
+ {k:"castle",n:"Castle Waterdeep",d:"Become first player, draw 1 intrigue"},{k:"builder",n:"Builders' Hall",d:"Buy a building"},{k:"inn1",n:"Cliffwatch Inn",d:"Take a quest + 2 gold"},{k:"inn2",n:"Cliffwatch Inn",d:"Take a quest + 1 intrigue"},{k:"inn3",n:"Cliffwatch Inn",d:"Refresh the quests, take one"},
+ {k:"harbor1",n:"Waterdeep Harbor",d:"Play an intrigue card"},{k:"harbor2",n:"Waterdeep Harbor",d:"Play an intrigue card"},{k:"harbor3",n:"Waterdeep Harbor",d:"Play an intrigue card"}];
+const BLD=[{n:"Northgate Barracks",c:6,g:r("2F 1G"),o:r("1F")},{n:"Smugglers' Den",c:6,g:r("2R 1G"),o:r("1R")},{n:"Sacred Grove",c:7,g:r("1C 2G"),o:r("1G"),ov:1},{n:"Mage's Spire",c:7,g:r("1W 2G"),o:r("1G"),ov:1},
+ {n:"The Mint",c:4,g:r("6G"),o:r("2G")},{n:"Mercenary Hall",c:5,g:r("1F 1R 1G"),o:r("1G")},{n:"The Scriptorium",c:4,g:r(""),intr:2,o:r("1G")},{n:"The Lighthouse",c:5,g:r("2G"),quest:1,o:r(""),ov:2},
+ {n:"Hall of Heroes",c:8,choose:["C","W"],g:r("1F"),o:r("1F")},{n:"Traders' Market",c:4,choose:["F","R"],choose2:1,g:r("1G"),o:r("1G")},{n:"Old Monastery",c:6,g:r("1C"),vp:2,o:r(""),ov:1},{n:"The Arena",c:5,g:r("3F"),o:r(""),ov:1}];
+const INTR=[["help","Call to Arms","Take 2 fighters"],["spies","Hire Spies","Take 2 rogues"],["arcane","Arcane Favor","Take 1 wizard"],["bless","Temple Blessing","Take 1 cleric"],["tax","Tax Collection","Take 4 gold"],["bribe","Bribery","Every opponent gives you 1 gold"],
+ ["ambush","Ambush","Every opponent loses a fighter or rogue (their choice)"],["hand","Helping Hand","Take any 1 adventurer"],["contract","Quick Contract","Take a face-up quest"],["mand1","Mandatory Quest: Repair the Walls","Give an opponent a quest they must finish first (1 fighter + 1 cleric, 2 VP)"],["mand2","Mandatory Quest: Fetch the Mayor's Cat","Give an opponent a quest they must finish first (2 rogues, 2 VP)"],["royal","Royal Honors","Score 2 VP for each building you own (at least 2)"]];
+const INDECK=[0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11];
+const MANDQ=[{t:"Mandatory",n:"Repair the Walls",need:r("1F 1C"),vp:2,rew:r(""),mand:1},{t:"Mandatory",n:"Fetch the Mayor's Cat",need:r("2R"),vp:2,rew:r(""),mand:1}];
+const LORDS=[["Arcana","Commerce"],["Piety","Warfare"],["Skullduggery","Commerce"],["Arcana","Skullduggery"],["Piety","Commerce"],["Warfare","Skullduggery"],["Arcana","Warfare"],["build"]].map((t,i)=>({i,t,n:["Khelben the Archmage","Brianne the Paladin","Nimbral the Smuggler","Mirt the Moneylender","Sammereza the Merchant","Durnan the Innkeeper","Kitten the Spymaster","Larissa the Builder"][i]}));
+function rnd(g){let t=(g.rs=(g.rs+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
+function shuf(g,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd(g)*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function L(g,t,p){if(g.log)g.log.push(p==null?{t}:{t,p})}
+const fmtR=o=>RES.filter(k=>o[k]).map(k=>o[k]+RI[k]).join(" ");
+const addR=(a,b,m)=>{RES.forEach(k=>a[k]+=(b[k]||0)*(m||1))};
+const hasR=(a,b)=>RES.every(k=>a[k]>=(b[k]||0));
+function newGame(cfg){const n=Math.max(2,Math.min(5,cfg.players.length));const o=Object.assign({},cfg.opts||{});
+ const g={v:1,rs:(cfg.seed>>>0)||((Math.random()*2**31)|0),n,o,P:[],qd:[],fq:[],bd:[],fb:[],built:[],id:[],first:0,cur:0,round:1,ph:"place",q:[],occ:{},harbor:[],log:[],turn:1,last:null};
+ g.qd=shuf(g,QUESTS.map(q=>q.i));g.bd=shuf(g,BLD.map((b,i)=>i));g.id=shuf(g,INDECK.slice());
+ for(let i=0;i<4;i++)g.fq.push(g.qd.pop());for(let i=0;i<3;i++)g.fb.push({b:g.bd.pop(),vp:0});
+ const lords=shuf(g,LORDS.map(l=>l.i));const ag=n===2?4:n===3?3:2;
+ g.P=cfg.players.slice(0,n).map((p,i)=>({name:p.name,bot:p.bot|0,coach:!!p.coach,id:p.id||null,res:{C:0,F:0,R:0,W:0,G:4+i},vp:0,quests:[],done:[],mand:[],intr:[],lord:lords[i],ag,used:0,owned:[]}));
+ g.P.forEach(P=>{P.quests.push(g.qd.pop(),g.qd.pop());P.intr.push(g.id.pop(),g.id.pop())});
+ L(g,"Round 1 of 8. "+g.P[0].name+" holds the first-player marker.");g.cur=0;return g}
+function spaceList(g){/* all spaces: basic + built buildings */const s=BASIC.map(b=>({k:b.k,n:b.n,d:b.d}));g.built.forEach((x,i)=>{const B=BLD[x.b];s.push({k:"b"+i,n:B.n,d:bdesc(x.b),owner:x.owner})});return s}
+function bdesc(bi){const B=BLD[bi];const p=[];if(fmtR(B.g))p.push("Take "+fmtR(B.g));if(B.choose)p.push("+1 "+B.choose.map(k=>RN[k].toLowerCase()).join(" or "));if(B.intr)p.push("draw "+B.intr+" intrigue");if(B.quest)p.push("take a quest");if(B.vp)p.push("+"+B.vp+" VP");return p.join(", ")}
+function freeSpaces(g,p){return spaceList(g).filter(s=>{if(g.occ[s.k]!=null)return false;const P=g.P[p];if(s.k.startsWith("harbor")&&!P.intr.length)return false;if(s.k==="builder"&&!g.fb.some(x=>BLD[x.b].c<=P.res.G))return false;if((s.k==="inn1"||s.k==="inn2"||s.k==="inn3")&&!g.fq.length&&!g.qd.length)return false;return true})}
+function agentsLeft(g,p){return g.P[p].ag-g.P[p].used}
+function completable(g,p){const P=g.P[p];if(P.mand.length){const m=MANDQ[P.mand[0]];return hasR(P.res,m.need)?[{id:"q:m",l:"Complete "+m.n+" (mandatory, +"+m.vp+")"}]:[]}
+ return P.quests.map((qi,i)=>hasR(P.res,QUESTS[qi].need)?{id:"q:"+i,l:"Complete "+QUESTS[qi].n+" (+"+QUESTS[qi].vp+")",qi}:null).filter(Boolean)}
+function dec(g){if(g.ph==="over")return{who:-1,kind:"over",opts:[]};const t=g.q[0];
+ if(t){const p=t.p,P=g.P[p];
+  if(t.k==="pickq")return{who:p,kind:"pickq",title:t.title||"Take a quest",opts:g.fq.map((qi,i)=>({id:"f:"+i,l:QI[QUESTS[qi].t]+" "+QUESTS[qi].n,qi}))};
+  if(t.k==="buy")return{who:p,kind:"buy",title:"Buy a building",opts:g.fb.map((x,i)=>BLD[x.b].c<=P.res.G?{id:"u:"+i,l:BLD[x.b].n+" — "+BLD[x.b].c+"🪙"+(x.vp?" (+"+x.vp+" VP)":""),bi:x.b}:null).filter(Boolean)};
+  if(t.k==="intr")return{who:p,kind:"intr",title:"Play an intrigue card",opts:P.intr.map((c,i)=>({id:"i:"+i,l:INTR[c][1]+" — "+INTR[c][2],c}))};
+  if(t.k==="pickr")return{who:p,kind:"pickr",title:t.title||"Choose an adventurer",opts:t.from.map(k=>({id:"r:"+k,l:RI[k]+" "+RN[k],k}))};
+  if(t.k==="lose"){const o=["F","R"].filter(k=>P.res[k]>0).map(k=>({id:"r:"+k,l:"Lose a "+RN[k].toLowerCase(),k}));return{who:p,kind:"lose",title:"Ambush! Lose a fighter or rogue",opts:o}}
+  if(t.k==="target")return{who:p,kind:"target",title:"Give the mandatory quest to…",opts:g.P.map((Q,q)=>q).filter(q=>q!==p).map(q=>({id:"t:"+q,l:g.P[q].name}))};
+  if(t.k==="complete"){const o=completable(g,p);o.push({id:"q:no",l:"Don't complete a quest"});return{who:p,kind:"complete",title:"Complete a quest?",opts:o}}
+  if(t.k==="reassign")return{who:p,kind:"reassign",title:"Harbor: send your agent to a free space",opts:freeSpaces(g,p).filter(s=>!s.k.startsWith("harbor")).map(s=>({id:"s:"+s.k,l:s.n,k:s.k})).concat([{id:"s:none",l:"Bring it home"}])}}
+ const p=g.cur;const fs=freeSpaces(g,p);const o=fs.map(s=>({id:"s:"+s.k,l:s.n,k:s.k}));if(!o.length)o.push({id:"pass",l:"No free space — keep this agent home"});return{who:p,kind:"place",opts:o}}
+function giveRes(g,p,o,why){addR(g.P[p].res,o);if(why)L(g,g.P[p].name+" takes "+fmtR(o)+" ("+why+").",p)}
+function visit(g,p,k){const P=g.P[p];const B=BASIC.find(b=>b.k===k);
+ if(B&&B.g){giveRes(g,p,B.g,B.n);return}
+ if(k==="castle"){g.first=p;if(g.id.length)P.intr.push(g.id.pop());L(g,P.name+" takes the first-player marker and draws an intrigue card.",p);return}
+ if(k==="builder"){g.q.unshift({k:"buy",p});return}
+ if(k==="inn1"){g.q.unshift({k:"pickq",p});giveRes(g,p,r("2G"));L(g,P.name+" visits Cliffwatch Inn (+2🪙).",p);return}
+ if(k==="inn2"){g.q.unshift({k:"pickq",p});if(g.id.length)P.intr.push(g.id.pop());L(g,P.name+" visits Cliffwatch Inn (+1 intrigue).",p);return}
+ if(k==="inn3"){g.fq.forEach(x=>g.qd.unshift(x));g.fq=[];refillQ(g);g.q.unshift({k:"pickq",p});L(g,P.name+" refreshes the quests at Cliffwatch Inn.",p);return}
+ if(k.startsWith("harbor")){g.harbor.push({k,p});g.q.unshift({k:"intr",p});return}
+ if(k[0]==="b"){const x=g.built[+k.slice(1)],Bd=BLD[x.b];addR(P.res,Bd.g);if(Bd.vp)P.vp+=Bd.vp;if(Bd.intr)for(let i=0;i<Bd.intr&&g.id.length;i++)P.intr.push(g.id.pop());
+  L(g,P.name+" visits "+Bd.n+(fmtR(Bd.g)?" (+"+fmtR(Bd.g)+")":"")+".",p);if(Bd.quest&&g.fq.length)g.q.unshift({k:"pickq",p});if(Bd.choose)g.q.unshift({k:"pickr",p,from:Bd.choose});
+  if(x.owner!==p){const O=g.P[x.owner];addR(O.res,Bd.o);if(Bd.ov)O.vp+=Bd.ov;if(fmtR(Bd.o)||Bd.ov)L(g,O.name+" gets an owner bonus"+(fmtR(Bd.o)?" ("+fmtR(Bd.o)+")":"")+(Bd.ov?" (+"+Bd.ov+" VP)":"")+".",x.owner)}}}
+function refillQ(g){while(g.fq.length<4&&g.qd.length)g.fq.push(g.qd.pop())}
+function playIntr(g,p,ci){const P=g.P[p];const c=P.intr.splice(ci,1)[0];const k=INTR[c][0];L(g,P.name+" plays "+INTR[c][1]+".",p);
+ if(k==="help")addR(P.res,r("2F"));else if(k==="spies")addR(P.res,r("2R"));else if(k==="arcane")addR(P.res,r("1W"));else if(k==="bless")addR(P.res,r("1C"));else if(k==="tax")addR(P.res,r("4G"));
+ else if(k==="bribe")g.P.forEach((Q,q)=>{if(q!==p&&Q.res.G>0){Q.res.G--;P.res.G++}});
+ else if(k==="ambush")g.P.forEach((Q,q)=>{if(q===p)return;const can=["F","R"].filter(x=>Q.res[x]>0);if(can.length===1)Q.res[can[0]]--;else if(can.length===2)g.q.splice(1,0,{k:"lose",p:q})});
+ else if(k==="hand")g.q.unshift({k:"pickr",p,from:["C","F","R","W"],title:"Helping Hand: take any adventurer"});
+ else if(k==="contract"){if(g.fq.length)g.q.unshift({k:"pickq",p,title:"Quick Contract: take a quest"})}
+ else if(k==="mand1"||k==="mand2")g.q.unshift({k:"target",p,m:k==="mand1"?0:1});
+ else if(k==="royal")P.vp+=Math.max(2,2*P.owned.length);
+ g.id.unshift(c)}
+function afterPlace(g,p){g.q.push({k:"complete",p})}
+function nextTurn(g){/* next player with agents; if none, end the round */const n=g.n;for(let i=1;i<=n;i++){const q=(g.cur+i)%n;if(agentsLeft(g,q)>0){g.cur=q;g.turn++;return}}endRound(g)}
+function endRound(g){if(g.harbor.length&&!g.reassigning){g.reassigning=true;g.harbor.forEach(h=>g.q.push({k:"reassign",p:h.p,from:h.k}));return}
+ g.reassigning=false;g.harbor=[];
+ if(g.round>=8){over(g);return}
+ g.round++;g.occ={};g.P.forEach(P=>{P.used=0;if(g.round===5)P.ag++});g.fb.forEach(x=>x.vp++);g.cur=g.first;g.turn++;
+ L(g,"Round "+g.round+" of 8"+(g.round===5?" — everyone gets an extra agent!":"")+". "+g.P[g.first].name+" goes first.")}
+function act(g,id){const d=dec(g);const o=d.opts.find(x=>x.id===id);if(!o)return false;const t=g.q[0];
+ if(t){const p=t.p,P=g.P[p];g.q.shift();
+  if(t.k==="pickq"){const i=+id.slice(2);P.quests.push(g.fq.splice(i,1)[0]);refillQ(g);L(g,P.name+" takes the quest "+QUESTS[o.qi].n+".",p)}
+  else if(t.k==="buy"){const i=+id.slice(2);const x=g.fb.splice(i,1)[0];const B=BLD[x.b];P.res.G-=B.c;P.vp+=x.vp;g.built.push({b:x.b,owner:p});P.owned.push(x.b);if(g.bd.length)g.fb.push({b:g.bd.pop(),vp:0});L(g,P.name+" builds "+B.n+(x.vp?" (+"+x.vp+" VP)":"")+".",p)}
+  else if(t.k==="intr"){playIntr(g,p,+id.slice(2))}
+  else if(t.k==="pickr"){P.res[o.k]++}
+  else if(t.k==="lose"){P.res[o.k]--}
+  else if(t.k==="target"){const q=+id.slice(2);g.P[q].mand.push(t.m);L(g,g.P[q].name+" must complete "+MANDQ[t.m].n+" before any other quest!",p)}
+  else if(t.k==="complete"){if(id==="q:m"){const m=MANDQ[P.mand.shift()];addR(P.res,m.need,-1);P.vp+=m.vp;L(g,P.name+" completes "+m.n+" (+"+m.vp+").",p)}
+   else if(id!=="q:no"){const i=+id.slice(2);const qi=P.quests.splice(i,1)[0];const Q=QUESTS[qi];addR(P.res,Q.need,-1);addR(P.res,Q.rew);P.vp+=Q.vp;P.done.push(qi);L(g,P.name+" completes "+Q.n+" (+"+Q.vp+(fmtR(Q.rew)?", +"+fmtR(Q.rew):"")+").",p);g.last={p,q:qi}}}
+  else if(t.k==="reassign"){if(id!=="s:none"){g.occ[o.k]=p;L(g,P.name+" moves an agent from the harbor to "+o.l+".",p);visit(g,p,o.k);afterPlaceInsert(g,p)}}
+  settle(g);return true}
+ const p=g.cur,P=g.P[p];if(id==="pass"){P.used++;L(g,P.name+" has nowhere to go.",p);settle(g);return true}g.occ[o.k]=p;P.used++;g.last={p,s:o.k};L(g,P.name+" sends an agent to "+o.l+".",p);visit(g,p,o.k);afterPlace(g,p);settle(g);return true}
+function afterPlaceInsert(g,p){/* complete-quest step goes right after this agent's own effects */let i=0;while(i<g.q.length&&g.q[i].p===p&&g.q[i].k!=="reassign"&&g.q[i].k!=="complete")i++;g.q.splice(i,0,{k:"complete",p})}
+function settle(g){/* drop empty tasks, then advance when nothing is pending */let k=0;while(g.q.length&&k++<20){const d=dec(g);if(d.opts.length)break;g.q.shift()}
+ if(g.q.length&&g.q[0].k==="complete"&&completable(g,g.q[0].p).length===0)g.q.shift();
+ if(!g.q.length&&g.ph!=="over"){if(g.reassigning){endRound(g);settle(g)}else nextTurn(g)}}
+function lordBonus(g,p){const P=g.P[p],Lr=LORDS[P.lord];if(Lr.t[0]==="build")return 6*P.owned.length;return 4*P.done.filter(qi=>Lr.t.includes(QUESTS[qi].t)).length}
+function final(g){const rows=g.P.map((P,p)=>{const adv=P.res.C+P.res.F+P.res.R+P.res.W,gold=Math.floor(P.res.G/2),lord=lordBonus(g,p);return{p,name:P.name,vp:P.vp,lord,adv,gold,total:P.vp+lord+adv+gold}});const order=rows.slice().sort((a,b)=>b.total-a.total||g.P[b.p].res.G-g.P[a.p].res.G).map(r=>r.p);return{rows,order}}
+function over(g){g.ph="over";g.q=[];g.final=final(g);const w=g.final.order[0];L(g,"The game is over! "+g.P[w].name+" ("+LORDS[g.P[w].lord].n+") wins with "+g.final.rows[w].total+" points.")}
+/* ---------- computer ---------- */
+const BASEW={C:2.3,F:1.0,R:1.0,W:2.3,G:.5};
+function needW(g,p){/* weight each resource by what my quests still need */const P=g.P[p];const w=Object.assign({},BASEW);const need={C:0,F:0,R:0,W:0,G:0};
+ P.quests.forEach(qi=>RES.forEach(k=>need[k]+=QUESTS[qi].need[k]));P.mand.forEach(m=>RES.forEach(k=>need[k]+=MANDQ[m].need[k]));
+ RES.forEach(k=>{const short=Math.max(0,need[k]-P.res[k]);w[k]=BASEW[k]*(short>0?1.35:.75)});return w}
+function value(g,p,sharp){const P=g.P[p];const left=8-g.round+(g.ph==="over"?0:1);let v=P.vp+(sharp?lordBonus(g,p):0)*.9;const w=sharp?needW(g,p):BASEW;
+ RES.forEach(k=>v+=P.res[k]*w[k]*(left<=1?.45:1));
+ P.quests.forEach(qi=>{const Q=QUESTS[qi];let miss=0,tot=0;RES.forEach(k=>{tot+=Q.need[k]*BASEW[k];miss+=Math.max(0,Q.need[k]-P.res[k])*BASEW[k]});const f=1-miss/Math.max(1,tot);v+=Q.vp*f*f*(left>2?.55:left>0?.35:0)+(sharp&&LORDS[P.lord].t.includes(Q.t)?2*f:0)});
+ v-=P.mand.length*3;v+=P.intr.length*1.6*(left>0?1:0);v+=P.owned.length*left*.6;
+ if(g.ph==="over")v+=(g.final.order[0]===p?20:0);return v}
+function resolve(g,p,sharp){let k=0;while(g.q.length&&g.q[0].p===p&&k++<20){const d=dec(g);let best=d.opts[0].id,bv=-1e9;d.opts.forEach(o=>{const c=clone(g);c.log=null;act(c,o.id);const v=value(c,p,sharp)+(o.id==="q:no"?-.01:0);if(v>bv){bv=v;best=o.id}});act(g,best)}}
+function bot(g,lvl){const d=dec(g);if(d.opts.length===1)return d.opts[0].id;const p=d.who;const sharp=lvl!==0;
+ if(d.kind==="complete"){/* always finish a quest when you can — pick the best */const os=d.opts.filter(o=>o.id!=="q:no");if(!os.length)return"q:no";if(os[0].id==="q:m")return"q:m";os.sort((a,b)=>QUESTS[b.qi].vp-QUESTS[a.qi].vp+(sharp?(LORDS[g.P[p].lord].t.includes(QUESTS[b.qi].t)?4:0)-(LORDS[g.P[p].lord].t.includes(QUESTS[a.qi].t)?4:0):0));return os[0].id}
+ if(d.kind==="target"){let best=d.opts[0].id,bv=-1;d.opts.forEach(o=>{const q=+o.id.slice(2);const s=g.P[q].vp;if(s>bv){bv=s;best=o.id}});return best}
+ let best=d.opts[0].id,bv=-1e9;d.opts.forEach(o=>{const c=clone(g);c.log=null;act(c,o.id);resolve(c,p,sharp);let v=value(c,p,sharp);if(!sharp)v+=rnd(g)*3;
+  if(sharp&&o.k){/* deny: space another player wants */}
+  if(v>bv){bv=v;best=o.id}});return best}
+function coach(g){const d=dec(g);const id=bot(clone(g),1);const o=d.opts.find(x=>x.id===id)||d.opts[0];const why=[];
+ if(d.kind==="place")why.push("It gets you closest to finishing your quests (and your Lord's favourite kinds).");else if(d.kind==="complete")why.push("Points now — and the reward helps the next quest.");else why.push("Best for your current quests.");return{best:{id,t:o.l,why}}}
+function clone(g){return JSON.parse(JSON.stringify(g))}
+const API={RES,RN,RI,QT,QI,QUESTS,BASIC,BLD,INTR,MANDQ,LORDS,fmtR,bdesc,spaceList,newGame,dec,act,bot,coach,final,clone,lordBonus,agentsLeft,completable};
+if(typeof module!=="undefined")module.exports=API;else root.LW=API;
+})(typeof window!=="undefined"?window:globalThis);
+
+</script>
+<script>
+"use strict";
+if(/github\.io$/.test(location.hostname))document.body.classList.add("site");
+const $=id=>document.getElementById(id);
+function setH(el,h){if(el.__h===h)return false;el.__h=h;el.innerHTML=h;return true}
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const QS=new URLSearchParams(location.search),FAST=QS.has("fast");
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({sound:true,anim:true,helper:true,timer:false,timerSec:90,recap:true,autoT:true},LS.get("lw_set",{}));
+const saveS=()=>LS.set("lw_set",S);
+const CD=LW.C;
+
+const PCOL=["#e0473a","#3a7ae0","#e8c02a","#3aa856","#9a5ad8"];
+function questHTML(Q,o){o=o||{};return`<div class="qc ${Q.t} ${o.cls||""}" ${o.attr||""}><span class="vp">${Q.vp}</span><b>${LW.QI[Q.t]||"❗"} ${esc(Q.n)}</b><div class="nd">${LW.fmtR(Q.need)}</div>${LW.fmtR(Q.rew)?`<div class="rw">Reward: ${LW.fmtR(Q.rew)}</div>`:""}</div>`}
+function crestSVG(){return`<svg viewBox="0 0 120 84" width="120" height="84"><path d="M20 70 V34 L30 24 L40 34 V70Z M80 70 V30 L92 18 L104 30 V70Z" fill="#6a5a7a"/><rect x="40" y="40" width="40" height="30" fill="#7a6a8a"/><path d="M40 40 L60 26 L80 40Z" fill="#4a3a5a"/><rect x="54" y="52" width="12" height="18" rx="6" fill="#2a1a3a"/>${["#e8e0c8","#e07a20","#333","#8a4ad0"].map((c,i)=>`<rect x="${30+i*16}" y="74" width="10" height="8" rx="2" fill="${c}"/>`).join("")}</svg>`}
+$("crest").innerHTML=$("crest2").innerHTML=crestSVG();
+/* ---------- sound ---------- */
+let AC=null;function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
+function tone(f,t0,d,type,gn){if(FAST||!S.sound)return;const c=ac();if(!c)return;const o=c.createOscillator(),v=c.createGain();o.type=type||"triangle";o.frequency.value=f;const t=c.currentTime+t0;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(gn||.1,t+.005);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.05)}
+const SFX={tap(){tone(900,0,.04,"sine",.06)},card(){tone(320,0,.08,"triangle",.07);tone(480,.05,.12,"triangle",.06)},coin(n){for(let k=0;k<Math.min(n||1,4);k++){tone(2400+k*180,k*.07,.09,"square",.03);tone(3200+k*150,k*.07+.02,.12,"sine",.05)}},
+ buy(){[523,784].forEach((f,i)=>tone(f,i*.08,.22,"triangle",.09))},attack(){tone(200,0,.25,"sawtooth",.06);tone(150,.12,.3,"sawtooth",.05)},turn(){[784,988].forEach((f,i)=>tone(f,i*.12,.3,"sine",.1))},bad(){tone(180,0,.3,"sawtooth",.06)},shuffle(){for(let k=0;k<6;k++)tone(1500+Math.random()*800,k*.03,.03,"square",.015)},win(){[523,659,784,1046,1318].forEach((f,i)=>tone(f,i*.12,.5))}};
+/* ---------- helpers ---------- */
+function show(id){["menu","setup","lobby","room","game"].forEach(s=>$(s).classList.toggle("hidden",s!==id));window.scrollTo(0,0)}
+function tip(t){const e=$("tip");e.innerHTML=t;e.classList.remove("hidden");clearTimeout(tip.t);tip.t=setTimeout(()=>e.classList.add("hidden"),3200)}
+function sheet(h){$("sheetIn").innerHTML=h+'<button class="btn sec" data-close="1">Close</button>';$("sheet").classList.remove("hidden")}
+const closeSheet=()=>$("sheet").classList.add("hidden");
+$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet"||e.target.dataset.close)closeSheet()});
+function fmtT(ms){const s=Math.ceil(ms/1000);if(s>=3600)return Math.round(s/3600)+" h";if(s>=120)return Math.round(s/60)+" min";return s+" s"}
+
+function extrasSheet(){const tg=(k,l,s)=>`<label class="tg"><span>${l}${s?`<br><span class="small muted">${s}</span>`:""}</span><input type="checkbox" class="sw" data-s="${k}" ${S[k]?"checked":""}></label>`;
+ sheet(`<h3>⚙️ Extras</h3>${tg("helper","Smart helper","Outlines free spaces and quests you can finish")}${tg("anim","Animations")}${tg("sound","Sound")}${tg("timer","Turn timer (this device)","Off by default. When time runs out, the computer plays for you.")}
+ <div class="row" style="padding:6px 0"><span class="grow">Timer length</span><select id="tSec" style="width:auto">${[30,60,90].map(s=>`<option ${S.timerSec==s?"selected":""} value="${s}">${s} s</option>`).join("")}</select></div>`);
+ $("sheetIn").querySelectorAll("[data-s]").forEach(i=>i.onchange=()=>{S[i.dataset.s]=i.checked;saveS();if(G)render()});$("tSec").onchange=e=>{S.timerSec=+e.target.value;saveS()}}
+$("mSet").onclick=extrasSheet;
+let GO=Object.assign({},LS.get("lw_opts",{}));
+function optsHTML(pre){return`<p class="small muted">8 rounds. Agents: 4 each with 2 players, 3 with 3, 2 with 4–5, plus 1 more from round 5.</p>`}
+function wireOpts(box){}
+function optSummary(o){return"Standard rules"}
+function rulesSheet(){sheet(`<h3>📜 How to play Lords of Waterdeep</h3>
+ <p>You are a secret Lord of Waterdeep. Hire adventurers — ${LW.RI.C} clerics, ${LW.RI.F} fighters, ${LW.RI.R} rogues, ${LW.RI.W} wizards — and gold ${LW.RI.G} to finish quests.</p>
+ <ol><li><b>Place an agent</b> on any free space and take what it gives (only one agent per space).</li>
+ <li>Then you may <b>complete one quest</b> you hold by paying what it needs. A mandatory quest must be done first.</li></ol>
+ <ul><li><b>Cliffwatch Inn</b>: take quests. <b>Castle Waterdeep</b>: first player + intrigue. <b>Builders' Hall</b>: buy a building — anyone can visit it later, and you get the owner bonus.</li>
+ <li><b>Waterdeep Harbor</b>: play an intrigue card. At the end of the round, harbor agents move to any free space.</li></ul>
+ <p>After 8 rounds, score: quest points + your Lord's bonus (+4 per quest of the Lord's two kinds; the Builder gets +6 per building) + 1 per adventurer + 1 per 2 gold.</p>
+ <p class="small muted">Lords of Waterdeep is by Peter Lee and Rodney Thompson (Wizards of the Coast). The locations follow the game; quests, buildings, intrigue cards and lords here are our own designs.</p>`)}
+$("mRules").onclick=rulesSheet;$("tRules").onclick=rulesSheet;
+$("mCards").onclick=()=>{sheet(`<h3>📜 Quests</h3><div class="qrow">${LW.QUESTS.map(q=>questHTML(q)).join("")}</div><h3>🏛 Buildings</h3><div class="locs">${LW.BLD.map((b,i)=>`<div class="lc bld"><b>${esc(b.n)}</b>${esc(LW.bdesc(i))}<div class="small" style="margin-top:3px">Cost ${b.c}🪙 · owner ${LW.fmtR(b.o)||""}${b.ov?" +"+b.ov+" VP":""}</div></div>`).join("")}</div><h3>🎭 Intrigue</h3>${LW.INTR.map(x=>`<p class="small"><b>${esc(x[1])}</b> — ${esc(x[2])}</p>`).join("")}<h3>👑 Lords</h3>${LW.LORDS.map(l=>`<p class="small"><b>${esc(l.n)}</b> — ${l.t[0]==="build"?"+6 per building you own":"+4 per "+l.t.join(" or ")+" quest"}</p>`).join("")}`)};
+/* ---------- state ---------- */
+let G=null,MODE=null,VIEW=-1,lastHuman=-1,coverFor=-1,botT=null,timerT=null,decStart=0,decKey="";
+const isHere=u=>{const t=NET.here&&NET.here[u];return !!t&&(t===true||Date.now()-t<75000)};
+const NET={on:false,gid:null,uid:null,db:null,cfg:null,v:0,ts:0,seats:{},here:{},tv:false};
+const botLvl=P=>P.bot===3?0:1;
+function botMove(g){const d=LW.dec(g);return LW.bot(LW.clone(g),botLvl(g.P[d.who]))}
+/* ---------- local setup ---------- */
+let seats=LS.get("lw_seats",[{name:"You",bot:0},{name:"Laeral",bot:1}]);
+const BOTN=["Laeral", "Piergeiron", "Mirt", "Durnan", "Jarlaxle"];
+function drawSeats(){$("pList").innerHTML=seats.map((s,i)=>`<div class="prow"><span>${s.bot?"🤖":"🙂"}</span><input type="text" maxlength="14" value="${esc(s.name)}" data-i="${i}"><button data-tog="${i}">${s.bot===3?"Computer · easy":s.bot?"Computer · sharp":"Person"}</button>${s.bot?"":`<button data-coach="${i}" title="Coach mode" style="${s.coach?"background:#ffd75a;color:#3a2a00":""}">🎓${s.coach?" On":""}</button>`}<button data-del="${i}">✕</button></div>`).join("");
+ $("pList").querySelectorAll("input").forEach(e=>e.oninput=()=>{seats[e.dataset.i].name=e.value});
+ $("pList").querySelectorAll("[data-tog]").forEach(e=>e.onclick=()=>{const s=seats[e.dataset.tog];s.bot=s.bot===0?1:s.bot===1?3:0;drawSeats()});
+ $("pList").querySelectorAll("[data-coach]").forEach(e=>e.onclick=()=>{const s=seats[e.dataset.coach];s.coach=!s.coach;drawSeats()});
+ $("coachNote").innerHTML=seats.some(s=>s.coach&&!s.bot)?`<p class="cwarn">⚠️ 🎓 Coach mode suggests the best move and why. Everyone will be told: a 🎓 badge shows next to that name for the whole game. If it's turned off mid-game, it stays off.</p>`:`<p class="small muted">🎓 First time playing? Tap 🎓 next to a person for Coach mode: the best move and why, each turn. Only before the game starts.</p>`;
+ $("pList").querySelectorAll("[data-del]").forEach(e=>e.onclick=()=>{if(seats.length>2){seats.splice(+e.dataset.del,1);drawSeats()}});
+ $("addH").disabled=$("addB").disabled=seats.length>=5;$("optBox").innerHTML=optsHTML("l_");wireOpts($("optBox"))}
+$("addH").onclick=()=>{seats.push({name:"Player "+(seats.length+1),bot:0});drawSeats()};
+$("addB").onclick=()=>{seats.push({name:BOTN.find(n=>!seats.some(s=>s.name===n))||"Bot",bot:1});drawSeats()};
+$("mLocal").onclick=()=>{seats.forEach(s=>s.coach=false);drawSeats();show("setup")};$("backMenu1").onclick=()=>show("menu");
+$("startLocal").onclick=()=>{seats.forEach((s,i)=>{if(!s.name.trim())s.name=(s.bot?"Bot ":"Player ")+(i+1)});LS.set("lw_seats",seats);
+ G=LW.newGame({players:seats.map(s=>({name:s.name.trim(),bot:s.bot,coach:!!s.coach})),opts:GO,seed:(Math.random()*2**31)|0});MODE="local";lastHuman=-1;PREV=null;const cw=G.P.filter(P=>P.coach).map(P=>P.name);if(cw.length)tip("🎓 Coach is on for "+esc(cw.join(" and ")));saveLocal();show("game");render()};
+function saveLocal(){if(MODE==="local")LS.set("lw_local",G)}
+if(LS.get("lw_local",null)&&LS.get("lw_local",{}).ph!=="over")$("mResume").classList.remove("hidden");
+$("mResume").onclick=()=>{G=LS.get("lw_local",null);if(!G)return;MODE="local";lastHuman=-1;PREV=null;show("game");render()};
+$("tSnd").onclick=()=>{S.sound=!S.sound;saveS();$("tSnd").textContent=S.sound?"🔊":"🔇"};
+$("tQuit").onclick=()=>{if(MODE==="local"&&G&&G.ph!=="over"){sheet(`<h3>Leave the game?</h3><p class="muted">Your game is saved on this device. Resume it from the menu.</p><button class="btn" id="xQ">Leave</button>`);$("xQ").onclick=()=>{closeSheet();leaveGame()}}else leaveGame()};
+$("tMenu").onclick=()=>{const hostAuto=(MODE==="online"||MODE==="tv")&&NET.isHost&&G?G.P.map((P,i)=>(!P.bot||P.bot===2)&&i!==NET.me?`<button class="btn sec" data-auto="${i}" data-on="${P.bot===2?0:1}">${P.bot===2?"🙋 Give "+esc(P.name)+" their seat back":"🤖 Computer plays for "+esc(P.name)}${isHere(P.id)?"":" (away)"}</button>`:"").join(""):"";
+ sheet(`<h3>Menu</h3>${MODE==="online"||MODE==="tv"?`<button class="btn sec" id="xShare">📲 Share the game link</button>`:""}${hostAuto?`<h3>Host: absent players</h3><p class="small muted">If someone walks away, let the computer take their turns until they're back.</p>${hostAuto}`:""}<button class="btn sec" id="xSet">⚙️ Extras</button>${MODE==="local"?'<button class="btn sec" id="xNew">🔄 New game</button>':""}<button class="btn sec" id="xQuit">🏠 Main menu</button>`);
+ $("sheetIn").querySelectorAll("[data-auto]").forEach(b=>b.onclick=()=>{setAuto(+b.dataset.auto,+b.dataset.on);closeSheet()});
+ if($("xShare"))$("xShare").onclick=()=>shareLink("Come play Lords of Waterdeep!");
+ $("xSet").onclick=extrasSheet;if($("xNew"))$("xNew").onclick=()=>{closeSheet();drawSeats();show("setup")};
+ $("xQuit").onclick=()=>{closeSheet();leaveGame()}};
+function leaveGame(){clearTimeout(botT);clearTimeout(timerT);if(NET.on)netStop();MODE=null;G=null;document.title="Lords of Waterdeep";$("cover").classList.add("hidden");
+ if(LS.get("lw_local",null)&&LS.get("lw_local",{}).ph!=="over")$("mResume").classList.remove("hidden");show("menu")}
+
+function humans(){return G.P.map((P,i)=>P.bot?-1:i).filter(i=>i>=0)}
+function viewerFor(d){if(MODE==="online")return NET.me;if(MODE==="tv")return -1;const hs=humans();if(hs.length===1)return hs[0];if(hs.length===0)return -1;if(d.who>=0&&!G.P[d.who].bot)return d.who;return lastHuman}
+let PREV=null,CB=null,CBk="";
+function coachGet(g){const k=g.turn+"|"+g.q.length+"|"+(g.q[0]?g.q[0].k:"");if(k!==CBk){CBk=k;CB=LW.coach(g)}return CB}
+function coachPanel(who,best){return`<div class="cpanel"><div class="ch">🎓 Coach for ${esc(who)}</div><div class="mv">🥇 ${esc(best.t)}</div><ul>${best.why.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><div class="r2"><button class="btn sm" data-act="cshow">👉 Do it</button><button class="btn sm" data-act="coff">I've got it from here</button></div></div>`}
+function render(){if(!G)return;const g=G,d=LW.dec(g);
+ if(MODE==="local"){const hs=humans();if(hs.length>1&&d.who>=0&&!g.P[d.who].bot&&d.who!==lastHuman){coverFor=d.who;$("coverName").textContent="Pass to "+g.P[d.who].name+(g.P[d.who].coach?" (🎓 Coach on)":"");$("cover").classList.remove("hidden")}else if(coverFor<0)$("cover").classList.add("hidden")}
+ VIEW=!$("cover").classList.contains("hidden")?-1:viewerFor(d);const v=VIEW;
+ CB=v>=0&&d.who===v&&g.ph!=="over"&&g.P[v].coach?coachGet(g):null;
+ const key=g.turn+"|"+d.who+"|"+d.kind+"|"+(NET.v||g.log.length);if(key!==decKey){decKey=key;decStart=Date.now()}
+ $("tInfo").innerHTML="Round "+g.round+"/8"+(MODE==="online"?' <span class="online">🌐</span>':"");$("tSnd").textContent=S.sound?"🔊":"🔇";
+ renderBoard(g,d,v);renderStatus(g,d,v);renderPanel(g,d,v);renderMe(g,v,d);renderOpps(g,v,d);renderLog(g,v);sounds(PREV,g);PREV=LW.clone(g);schedule(g,d)}
+const mine=(d,v)=>v>=0&&d.who===v&&G.ph!=="over";
+function cgId(){return CB&&CB.best?CB.best.id:null}
+function renderBoard(g,d,v){const my=mine(d,v)&&(d.kind==="place"||d.kind==="reassign");const os=new Set(my?d.opts.map(o=>o.id):[]);const cg=cgId();const hp=S.helper!==false;
+ const sp=LW.spaceList(g);let h=`<div class="sec2">🏙 Waterdeep</div><div class="locs">${sp.map(s=>{const id="s:"+s.k;const oc=g.occ[s.k];let cls="lc"+(s.k[0]==="b"?" bld":s.k.startsWith("harbor")?" harb":"");if(os.has(id)&&hp)cls+=" can";if(cg===id)cls+=" cg";if(oc!=null)cls+=" taken";
+  return`<div class="${cls}" data-sp="${s.k}"><b>${esc(s.n)}</b>${esc(s.d)}${oc!=null?`<span class="ag" style="background:${PCOL[oc]}"></span>`:""}${s.owner!=null?`<span class="own" style="color:${PCOL[s.owner]}">owner: ${esc(g.P[s.owner].name)}</span>`:""}</div>`}).join("")}</div>`;
+ h+=`<div class="sec2">📜 Quests at Cliffwatch Inn</div><div class="qrow">${g.fq.map(qi=>questHTML(LW.QUESTS[qi])).join("")}</div>`;
+ h+=`<div class="sec2">🔨 Buildings for sale</div><div class="locs">${g.fb.map(x=>{const B=LW.BLD[x.b];return`<div class="lc bld"><b>${esc(B.n)}</b>${esc(LW.bdesc(x.b))}<div class="small" style="margin-top:3px">${B.c}🪙 · owner ${LW.fmtR(B.o)}${B.ov?" +"+B.ov+" VP":""}${x.vp?` · ⭐${x.vp} on it`:""}</div></div>`}).join("")}</div>`;
+ if(setH($("table"),h))$("table").querySelectorAll("[data-sp]").forEach(e=>e.onclick=()=>{const dd=LW.dec(G);const id="s:"+e.dataset.sp;if(mine(dd,VIEW)&&dd.opts.some(o=>o.id===id)){SFX.tap();choose(id)}else if(mine(dd,VIEW))tip("You can't go there now")})}
+function renderStatus(g,d,v){let t;if(g.ph==="over")t="Game over";else{const P=g.P[d.who];t=`${d.who===v?"Your":esc(P.name)+"'s"} turn · ${LW.agentsLeft(g,d.who)} agent${LW.agentsLeft(g,d.who)===1?"":"s"} left`}setH($("status"),`<div class="small muted" style="text-align:center;margin:2px 0 4px">${t}</div>`)}
+const resRow=P=>`<div class="res">${LW.RES.map(k=>`<span>${LW.RI[k]} ${P.res[k]}</span>`).join("")}</div>`;
+function renderMe(g,v,d){if(v<0){setH($("meBox"),"");return}const P=g.P[v];const Lr=LW.LORDS[P.lord];const cmp=new Set(mine(d,v)&&d.kind==="complete"?d.opts.map(o=>o.id):[]);
+ const qs=P.mand.map(m=>questHTML(LW.MANDQ[m],{cls:cmp.has("q:m")?"ok":"",attr:'data-q="m"'})).join("")+P.quests.map((qi,i)=>{const Q=LW.QUESTS[qi];return questHTML(Q,{cls:(cmp.has("q:"+i)?"ok ":"")+(Lr.t.includes(Q.t)?"lord":""),attr:`data-q="${i}"`})}).join("");
+ const h=`<div class="me${d.who===v?" turn":""}"><div class="hd"><span class="tw" style="background:${PCOL[v]}"></span><span class="nm" data-gnuid="${P.bot?"":(P.id||"")}">${esc(P.name)}${P.name==="You"?"":" (you)"}${P.coach?`<span class="cbadge">🎓 Coach</span>`:""}</span><span class="pts">${P.vp}<small> VP · ${P.done.length} quests · 👤 ${LW.agentsLeft(g,v)}/${P.ag}</small></span></div>
+ ${resRow(P)}<div class="lordc">👑 Secret Lord: <b>${esc(Lr.n)}</b> — ${Lr.t[0]==="build"?"+6 VP per building you own":"+4 VP per "+Lr.t.join(" or ")+" quest"} (now +${LW.lordBonus(g,v)})</div>
+ <div class="qrow">${qs||'<span class="small muted">No quests — visit Cliffwatch Inn</span>'}</div><div class="intr">${P.intr.map(c=>`<span title="${esc(LW.INTR[c][2])}">🎭 ${esc(LW.INTR[c][1])}</span>`).join("")}</div></div>`;
+ if(setH($("meBox"),h))$("meBox").querySelectorAll("[data-q]").forEach(e=>e.onclick=()=>{const dd=LW.dec(G);const id="q:"+e.dataset.q;if(mine(dd,VIEW)&&dd.opts.some(o=>o.id===id)){SFX.coin(3);choose(id)}})}
+function renderOpps(g,v,d){setH($("opps"),g.P.map((P,p)=>{if(p===v)return"";const here=(MODE==="online"||MODE==="tv")&&!P.bot?`<span class="dot${isHere(P.id)?"":" off"}"></span>`:"";
+  return`<div class="op${d.who===p?" turn":""}"><div class="hd">${here}<span class="tw" style="background:${PCOL[p]}"></span><span class="nm" data-gnuid="${P.bot?"":(P.id||"")}">${esc(P.name)}${P.bot?" 🤖":""}${g.first===p?" 🏰":""}</span><span class="pts">${P.vp}<small> VP</small></span></div><div class="mini">${LW.RES.map(k=>`<span>${LW.RI[k]}${P.res[k]}</span>`).join("")}<span>📜 ${P.quests.length}${P.mand.length?"+❗":""}</span><span>✅ ${P.done.length}</span><span>🎭 ${P.intr.length}</span><span>👤 ${LW.agentsLeft(g,p)}</span>${P.owned.length?`<span>🏛 ${P.owned.length}</span>`:""}</div></div>`}).join(""))}
+const YOUV={goes:"go",sends:"send",takes:"take",visits:"visit",builds:"build",plays:"play",completes:"complete",refreshes:"refresh",gets:"get",moves:"move",must:"must",has:"have",wins:"win"};const youFix=t=>t.replace(/(^|[.!:;] )You (\w+)/g,(m,a,w)=>a+"You "+(YOUV[w]||w));
+function renderLog(g,v){const L=g.log.slice(-(renderLog.all?200:6));if(setH($("log"),L.map(l=>`<div class="${l.p===v&&v>=0?"me2":""}">${esc(youFix(l.t))}</div>`).join("")))$("log").scrollTop=1e6}
+$("logMore").onclick=()=>{renderLog.all=!renderLog.all;$("logMore").textContent=renderLog.all?"Less":"More";render()};
+function renderPanel(g,d,v){netBanner(g);let h="";
+ if(g.ph==="over"){h=overHTML(g);if(setH($("panel"),h))wireOver();return}
+ if(!mine(d,v)){const P=g.P[d.who];h=`<div class="panel"><h3>⏳ ${esc(P.name)}${P.bot?" 🤖":""} is scheming…</h3>`;if(MODE==="online"&&!P.bot)h+=`<button class="btn sm sec" id="nudge">📲 Nudge ${esc(P.name)}</button>`;h+=`<div id="tmr"></div></div>`;if(setH($("panel"),h)&&$("nudge"))$("nudge").onclick=()=>nudge(P.name);updTimer(g,d);return}
+ h=`<div class="panel">`;if(CB)h=coachPanel(g.P[v].name,CB.best)+h;const cg=cgId();
+ const btn=o=>`<button class="opt${o.id.startsWith("q:")&&o.id!=="q:no"?" go":""}${cg===o.id?" cglow":""}" data-o="${esc(o.id)}">${esc(o.l)}</button>`;
+ if(d.kind==="place")h+=`<h3>Place an agent</h3><div class="help">Tap a glowing space in Waterdeep.</div>${d.opts.some(o=>o.id==="pass")?`<div class="opts">${d.opts.map(btn).join("")}</div>`:""}`;
+ else if(d.kind==="reassign")h+=`<h3>${esc(d.title)}</h3><div class="help">Tap a glowing space, or bring the agent home.</div><div class="opts">${btn(d.opts.find(o=>o.id==="s:none"))}</div>`;
+ else h+=`<h3>${esc(d.title||"Choose")}</h3><div class="opts" style="flex-direction:column">${d.opts.map(btn).join("")}</div>`;
+ h+=`<div id="tmr"></div></div>`;
+ if(setH($("panel"),h)){$("panel").querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{SFX.tap();choose(b.dataset.o)});$("panel").querySelectorAll('[data-act="coff"]').forEach(b=>b.onclick=coachOff);$("panel").querySelectorAll('[data-act="cshow"]').forEach(b=>b.onclick=()=>{if(CB)choose(CB.best.id)})}
+ updTimer(g,d)}
+function coachOff(){const v=VIEW;if(v<0)return;const nm=G.P[v].name;if(MODE==="online"){stEdit(g=>{g.P[v].coach=false;g.log.push({t:nm+" turned Coach off."})})}else{G.P[v].coach=false;G.log.push({t:nm+" turned Coach off."});saveLocal();render()}tip("Coach is off for "+esc(nm))}
+/* ---------- timer ---------- */
+function timerOn(){return MODE==="online"||MODE==="tv"?(NET.cfg&&NET.cfg.timer>0):S.timer}
+function timerLen(){return MODE==="online"||MODE==="tv"?NET.cfg.timer:S.timerSec}
+function deadline(){return (MODE==="online"||MODE==="tv"?NET.ts:decStart||Date.now())+timerLen()*1000}
+function updTimer(g,d){const e=$("tmr");if(!e)return;if(!timerOn()||d.who<0||G.P[d.who].bot||g.ph==="over"){e.innerHTML="";return}const left=deadline()-Date.now();const pct=Math.max(0,Math.min(100,left/(timerLen()*1000)*100));
+ e.innerHTML=`<div class="timer"><i style="width:${pct}%"></i></div><div class="small muted">⏱ ${fmtT(Math.max(0,left))} left</div>`}
+/* ---------- moves ---------- */
+function choose(id){if(MODE==="online"){if(NET.pending)return;NET.pending=true;$("panel").style.opacity=".55";netMove(id,NET.me).finally(()=>{NET.pending=false;$("panel").style.opacity=""});return}
+ const d=LW.dec(G);if(d.who<0)return;if(!LW.act(G,id)){SFX.bad();return}afterMove(d)}
+function afterMove(d){if(MODE==="local"){const nd=LW.dec(G);if(d.who>=0&&!G.P[d.who].bot)lastHuman=d.who;if(nd.who>=0&&!G.P[nd.who].bot&&nd.who!==d.who&&humans().length>1)lastHuman=-1;saveLocal()}render()}
+$("coverGo").onclick=()=>{const d=LW.dec(G);lastHuman=d.who;coverFor=-1;$("cover").classList.add("hidden");render()};
+function schedule(g,d){clearTimeout(botT);clearTimeout(timerT);if(g.ph==="over"||d.who<0)return;
+ if(MODE==="local"){if(g.P[d.who].bot){botT=setTimeout(()=>{if(G!==g)return;const dd=LW.dec(G);if(dd.who!==d.who)return;const id=botMove(G);LW.act(G,id);afterMove(dd)},FAST?5:(d.kind==="buy"?850:d.kind==="act"?700:450)+Math.random()*300);return}
+  if(S.timer){const ms=deadline()-Date.now();if(ms<=0){timerT=setTimeout(()=>{if(G!==g)return;const dd=LW.dec(G);if(dd.who!==d.who)return;tip("⏱ Time's up — the computer played for "+esc(G.P[d.who].name));LW.act(G,botMove(G));afterMove(dd)},50)}else timerT=setTimeout(()=>{updTimer(G,LW.dec(G));schedule(G,LW.dec(G))},Math.min(ms,1000))}return}
+ if(MODE==="online"||MODE==="tv")netSchedule(g,d)}
+
+function sounds(a,b){if(!a||!b||a===b)return;try{if(b.ph==="over"&&a.ph!=="over"){setTimeout(()=>SFX.win(),300);return}const L=b.log.slice(a.log.length);if(L.some(l=>/completes/.test(l.t)))SFX.coin(3);else if(L.length)SFX.tap()}catch(e){}}
+function overHTML(g){const f=g.final,w=f.order[0];
+ let h=`<div class="panel" style="text-align:center"><div style="font-size:44px">🏰🏆</div><h3 style="font-size:26px">${g.P[w].name==="You"?"You win!":esc(g.P[w].name)+" wins!"}</h3></div><div class="card"><table class="st"><tr><th>Player</th><th>VP</th><th>Lord</th><th>Adv.</th><th>Gold</th><th>Total</th></tr>`;
+ f.order.forEach((p,k)=>{const r=f.rows[p];h+=`<tr class="${k===0?"win":""}"><td data-gnuid="${(g.P[p]&&!g.P[p].bot&&g.P[p].id)||""}">${k+1}. ${esc(r.name)}<br><span class="small muted">${esc(LW.LORDS[g.P[p].lord].n)}</span></td><td>${r.vp}</td><td>${r.lord}</td><td>${r.adv}</td><td>${r.gold}</td><td><b>${r.total}</b></td></tr>`});h+=`</table></div>`;
+ if(MODE==="local")h+=`<button class="btn" id="again">🔄 Play again</button>`;else if((MODE==="online"||MODE==="tv")&&NET.isHost)h+=`<button class="btn" id="again">🔄 Rematch (same seats)</button>`;
+ h+=`<button class="btn sec" id="toMenu">Main menu</button>`;return h}
+function wireOver(){if($("again"))$("again").onclick=()=>{if(MODE==="local"){G=LW.newGame({players:G.P.map(P=>({name:P.name,bot:P.bot,coach:P.coach})),opts:GO,seed:(Math.random()*2**31)|0});lastHuman=-1;PREV=null;saveLocal();render()}else netRematch()};$("toMenu").onclick=leaveGame}
+function netBanner(g){if(MODE!=="online"&&MODE!=="tv"){setH($("gBanner"),"");return}let h="";
+ if(MODE==="online"&&NET.me<0&&g.ph!=="over"){const free=g.P.map((P,i)=>({P,i})).filter(x=>!x.P.bot||x.P.bot===2).filter(x=>!isHere(x.P.id));
+  h+=`<div class="banner">👀 You're watching this game.${free.length?" If you're one of these players on a different phone or browser, tap your name to take your seat back:":""}<div class="row" style="margin-top:6px">${free.map(x=>`<button class="btn sm" data-claim="${x.i}">I'm ${esc(x.P.name)}</button>`).join("")}</div></div>`}
+ if(MODE==="online"&&NET.me>=0&&g.P[NET.me].bot===2)h+=`<div class="banner">🤖 The computer is playing your seat. <button class="btn sm" data-back="1">I'm back — let me play</button></div>`;
+if(!setH($("gBanner"),h))return;
+ $("gBanner").querySelectorAll("[data-claim]").forEach(b=>b.onclick=()=>claimSeat(+b.dataset.claim));
+ $("gBanner").querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>setAuto(NET.me,0))}
+async function stEdit(fn){const r=ref("g/"+NET.gid+"/st");return txn(r,cur=>{if(!cur)return;const g=JSON.parse(cur.s);if(fn(g)===false)return;return{v:cur.v+1,ts:cur.ts,s:JSON.stringify(g)}})}
+function claimSeat(i){const n=G.P[i].name;sheet(`<h3>Take ${esc(n)}'s seat?</h3><p>Only do this if you are ${esc(n)} on a new phone or browser. Your cards will show here.</p><button class="btn" id="xClaim">Yes, I'm ${esc(n)}</button>`);$("xClaim").onclick=()=>{$("sheet").classList.add("hidden");doClaim(i,n)}}
+async function doClaim(i,n){const old=G.P[i].id;await stEdit(g=>{const P=g.P[i];if(!P||(P.bot&&P.bot!==2))return false;P.id=NET.uid;if(P.bot===2)P.bot=0});
+ if(old&&NET.cfg&&NET.cfg.host===old){await ref("g/"+NET.gid+"/cfg/host").set(NET.uid);ref("lobby/"+NET.gid+"/host").set(NET.uid)}if(old)ref("g/"+NET.gid+"/seats/"+old).remove();await ref("g/"+NET.gid+"/seats/"+NET.uid).set({name:n,t:Date.now()});tip("Welcome back, "+esc(n)+"!")}
+async function setAuto(i,on){await stEdit(g=>{const P=g.P[i];if(!P||(P.bot&&P.bot!==2))return false;P.bot=on?2:0})}
+
+/* ================= ONLINE ================= */
+const FBV="10.12.2",FBJS=["app","auth","database"].map(x=>`https://www.gstatic.com/firebasejs/${FBV}/firebase-${x}-compat.js`);
+const CFG={apiKey:"AIzaSyDnpQSau4WYf-v8MO2MwZxY0MtEkaqe0-s",authDomain:"nb-game-night.firebaseapp.com",databaseURL:"https://nb-game-night-default-rtdb.firebaseio.com",projectId:"nb-game-night",storageBucket:"nb-game-night.firebasestorage.app",messagingSenderId:"945812072823",appId:"1:945812072823:web:cbd8adb267291cbc9a9972"};
+function loadS(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error("load"));document.head.appendChild(s)})}
+let fbP=null;
+function fb(){if(!fbP)fbP=(async()=>{const mock=QS.get("fbmock");if(window.firebase&&window.firebase.auth&&window.firebase.database);else if(mock)await loadS(mock);else for(const s of FBJS)await loadS(s);
+ const fz=window.firebase;if(!fz.apps.length)fz.initializeApp(CFG);const auth=fz.auth();await new Promise(r=>{try{const u=auth.onAuthStateChanged(()=>{u();r()})}catch(e){r()}});if(!auth.currentUser)await auth.signInAnonymously();NET.uid=auth.currentUser.uid;NET.db=fz.database();return NET.db})().catch(e=>{fbP=null;throw e});return fbP}
+const ref=p=>NET.db.ref("online/waterdeep/"+p);
+function gidNew(){const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<6;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
+function gameURL(gid){return location.origin+location.pathname+"?g="+gid+(QS.get("fbmock")?"&fbmock="+encodeURIComponent(QS.get("fbmock")):"")}
+async function txn(r,fn){if(r.transaction){const res=await r.transaction(fn);return res&&res.committed}return false}
+function myName(){return ($("myName").value||LS.get("lw_name","")).trim()}
+/* lobby */
+let lobOff=null;
+async function openLobby(){show("lobby");$("myName").value=LS.get("lw_name","");$("gMax").innerHTML=[2, 3, 4, 5].map(n=>`<option ${n===4?"selected":""}>${n}</option>`).join("");
+ $("gOptBox").innerHTML=optsHTML("o_");wireOpts($("gOptBox"));
+ $("nameCard").classList.toggle("hidden",NET.tv);$("lobSub").textContent=NET.tv?"This TV hosts the table — players join from their phones":"Create a game and share the link";
+ try{await fb()}catch(e){$("lobList").innerHTML=`<p class="muted">Online play needs the Game Night website (it can't connect from here). <a style="color:var(--gold)" href="https://amartin1983.github.io/waterdeep/">Open it there ›</a></p>`;return}
+ const L=ref("lobby");const cb=s=>drawLobby(s.val()||{});L.on("value",cb);lobOff=()=>L.off("value",cb)}
+function drawLobby(all){const now=Date.now();const list=Object.keys(all).map(k=>Object.assign({id:k},all[k])).filter(x=>x.status!=="over"&&now-(x.last||x.created||0)<(x.status==="playing"?14:2)*864e5).sort((a,b)=>b.created-a.created);
+ $("lobList").innerHTML=list.map(x=>{const mine=x.host===NET.uid;const seated=x.who&&x.who[NET.uid];return `<div class="lob"><div class="grow"><b>${esc(x.name)}</b><div class="small muted">${esc(x.hostName||"")} · ${x.n||0}/${x.max} seats · ${esc(optSummary(x.o||{}))} · ${x.status==="playing"?"in progress":"waiting"}</div></div>
+  <button class="btn sm" data-j="${x.id}">${seated||mine?"Open":NET.tv?"Show":x.status==="open"?"Join":"Watch / rejoin"}</button>${mine?`<button class="btn sm sec" data-del="${x.id}">✕</button>`:""}</div>`}).join("")||'<p class="muted">No games yet — create one!</p>';
+ $("lobList").querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{saveName();goRoom(b.dataset.j)});
+ $("lobList").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{ref("lobby/"+b.dataset.del).remove();ref("g/"+b.dataset.del).remove()})}
+function saveName(){const n=myName();if(n)LS.set("lw_name",n)}
+$("mOnline").onclick=()=>{NET.tv=false;document.body.classList.remove("tv");openLobby()};
+$("mTV").onclick=()=>{NET.tv=true;document.body.classList.add("tv");openLobby()};
+$("backMenu2").onclick=()=>{if(lobOff)lobOff();show("menu")};
+$("gCreate").onclick=async()=>{const nm=myName();if(!nm&&!NET.tv){tip("Type your name first");$("myName").focus();return}saveName();
+ await fb();const gid=gidNew(),max=+$("gMax").value,opts=Object.assign({},GO);
+ const cfg={name:$("gName").value.trim()||(NET.tv?"TV game":nm+"'s game"),host:NET.uid,max,opts,bots:$("gBots").checked?1:0,timer:+$("gTimer").value,created:Date.now(),tv:NET.tv?1:0};
+ await ref("g/"+gid+"/cfg").set(cfg);
+ if(!NET.tv)await ref("g/"+gid+"/seats/"+NET.uid).set({name:nm,t:Date.now()});
+ await ref("lobby/"+gid).set({name:cfg.name,host:NET.uid,hostName:NET.tv?"📺 TV":nm,created:cfg.created,status:"open",max,o:opts,n:NET.tv?0:1,who:NET.tv?{}:{[NET.uid]:1}});
+ goRoom(gid)};
+/* room + game sync */
+let offs=[];
+async function goRoom(gid){if(lobOff){lobOff();lobOff=null}await fb();netStop();NET.on=true;NET.gid=gid;NET.seats={};NET.cfg=null;NET.v=0;NET.me=-1;NET.here={};
+ history.replaceState(null,"","?g="+gid+(NET.tv?"&tv=1":"")+(QS.get("fbmock")?"&fbmock="+encodeURIComponent(QS.get("fbmock")):"")+(FAST?"&fast=1":""));
+ const on=(p,cb)=>{const r=ref("g/"+gid+"/"+p);r.on("value",cb);offs.push(()=>r.off("value",cb))};
+ on("cfg",s=>{NET.cfg=s.val();if(!NET.cfg){tip("That game was deleted.");leaveGame();return}NET.isHost=NET.cfg.host===NET.uid;if(G)render();else drawRoom()});
+ on("seats",s=>{NET.seats=s.val()||{};drawRoom()});
+ on("here",s=>{NET.here=s.val()||{};if(G)render();else drawRoom()});
+ on("st",s=>{const v=s.val();if(!v){if(G){G=null}show("room");drawRoom();return}onState(v)});
+ if(!NET.tv){const hr=ref("g/"+gid+"/here/"+NET.uid);hr.set(Date.now());try{hr.onDisconnect().remove()}catch(e){}NET.hb=setInterval(()=>hr.set(Date.now()),25000)}
+ show("room");drawRoom()}
+function netStop(){offs.forEach(f=>f());offs=[];clearInterval(NET.hb);if(NET.on&&NET.gid&&NET.uid&&!NET.tv){try{ref("g/"+NET.gid+"/here/"+NET.uid).remove()}catch(e){}}NET.on=false}
+function seatList(){return Object.keys(NET.seats).map(u=>Object.assign({uid:u},NET.seats[u])).sort((a,b)=>a.t-b.t)}
+function drawRoom(){if(!NET.cfg||G)return;const c=NET.cfg,ss=seatList(),seated=!!NET.seats[NET.uid],url=gameURL(NET.gid);
+ $("rmName").textContent=c.name;$("rmInfo").textContent=optSummary(c.opts||{})+(c.timer?" · ⏱ "+fmtT(c.timer*1000):"");
+ $("rmLink").textContent=url;drawQR($("rmQR"),url);
+ $("rmJoin").classList.toggle("hidden",seated||NET.tv||ss.length>=c.max);$("rmMyName").value=LS.get("lw_name","");
+ const bots=c.botN||0;
+ $("rmSeats").innerHTML=ss.map(s=>`<div class="seat" data-gnuid="${s.uid}"><span class="dot${isHere(s.uid)?"":" off"}"></span><b class="grow">${esc(s.name)}</b>${s.uid===c.host?"<span class='small muted'>host</span>":""}${s.coach?"<span class='cbadge'>🎓 Coach</span>":""}${s.uid===NET.uid?"<span class='small'>(you)</span>":""}${NET.isHost&&s.uid!==NET.uid?`<button class="btn sm sec" data-kick="${s.uid}">✕</button>`:""}</div>`).join("")+
+  Array.from({length:bots},(_,i)=>`<div class="seat">🤖 <b class="grow">${BOTN[i]} (computer)</b></div>`).join("");
+ const total=ss.length+bots;$("rmCount").textContent=total+"/"+c.max;
+ $("rmHostRow").classList.toggle("hidden",!NET.isHost);$("rmAddBot").disabled=total>=c.max;$("rmDelBot").disabled=!bots;
+ $("rmStart").classList.toggle("hidden",!NET.isHost);$("rmStart").disabled=(c.bots?Math.max(total,c.max):total)<2;
+ $("rmStart").textContent=c.bots&&total<c.max?`Start (fill ${c.max-total} with computers)`:"Start game";
+ $("rmSeats").querySelectorAll("[data-kick]").forEach(b=>b.onclick=async()=>{await ref("g/"+NET.gid+"/seats/"+b.dataset.kick).remove();ref("lobby/"+NET.gid+"/who/"+b.dataset.kick).remove();ref("lobby/"+NET.gid+"/n").set(Math.max(0,seatList().length-1))});
+ if(seated&&!NET.tv){const on=!!NET.seats[NET.uid].coach;$("rmSeats").insertAdjacentHTML("beforeend",`<div class="seat" style="flex-wrap:wrap"><button class="btn sm ${on?"":"sec"}" id="rmCoach">${on?"🎓 Coach on":"🎓 First time? Coach me"}</button><span class="small muted grow">Best move + why, each turn. Only before the game starts.</span>${on?`<p class="cwarn" style="width:100%">⚠️ Everyone will be told: a 🎓 badge shows next to your name for the whole game. If you turn it off mid-game, it stays off.</p>`:""}</div>`);
+  $("rmCoach").onclick=()=>ref("g/"+NET.gid+"/seats/"+NET.uid+"/coach").set(!on)}
+ $("rmWait").textContent=NET.isHost?"Start whenever you're ready.":"Waiting for the host to start…"}
+$("rmAddBot").onclick=()=>ref("g/"+NET.gid+"/cfg/botN").set((NET.cfg.botN||0)+1);
+$("rmDelBot").onclick=()=>ref("g/"+NET.gid+"/cfg/botN").set(Math.max(0,(NET.cfg.botN||0)-1));
+$("rmJoinBtn").onclick=async()=>{const n=$("rmMyName").value.trim();if(!n){tip("Type your name");return}LS.set("lw_name",n);
+ if(seatList().length+(NET.cfg.botN||0)>=NET.cfg.max){tip("The game is full");return}
+ await ref("g/"+NET.gid+"/seats/"+NET.uid).set({name:n,t:Date.now()});await ref("lobby/"+NET.gid+"/who/"+NET.uid).set(1);await ref("lobby/"+NET.gid+"/n").set(seatList().length+1)};
+$("rmLeave").onclick=async()=>{if(NET.seats[NET.uid]&&!G){await ref("g/"+NET.gid+"/seats/"+NET.uid).remove();ref("lobby/"+NET.gid+"/who/"+NET.uid).remove();ref("lobby/"+NET.gid+"/n").set(Math.max(0,seatList().length-1))}leaveGame()};
+$("rmShare").onclick=()=>shareLink("Join my Lords of Waterdeep game!");$("rmCopy").onclick=()=>{try{navigator.clipboard.writeText(gameURL(NET.gid));tip("Link copied")}catch(e){}};
+function shareLink(text){const url=gameURL(NET.gid);if(navigator.share)navigator.share({title:"Lords of Waterdeep",text,url}).catch(()=>{});else{try{navigator.clipboard.writeText(text+" "+url);tip("Link copied")}catch(e){}}}
+function nudge(name){shareLink("🏰 "+name+", it's your turn in Lords of Waterdeep!")}
+let qrLib=null;async function drawQR(el,url){if(el.dataset.u===url)return;el.dataset.u=url;try{if(!window.qrcode){if(!qrLib)qrLib=loadS("https://unpkg.com/qrcode-generator@1.4.4/qrcode.js");await qrLib}const q=qrcode(0,"M");q.addData(url);q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){el.innerHTML='<p class="small" style="color:#333">QR unavailable</p>'}}
+$("rmStart").onclick=async()=>{const c=NET.cfg,ss=seatList();let bots=c.botN||0;if(c.bots)bots=Math.max(bots,c.max-ss.length);if(ss.length+bots<2){tip("Need at least 2 players");return}
+ const players=ss.map(s=>({name:s.name,id:s.uid,bot:0,coach:!!s.coach})).concat(Array.from({length:bots},(_,i)=>({name:BOTN[i],bot:1})));
+ for(let i=players.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[players[i],players[j]]=[players[j],players[i]]}
+ const g=LW.newGame({players,opts:c.opts,seed:(Math.random()*2**31)|0});
+ await ref("g/"+NET.gid+"/st").set({v:1,ts:Date.now(),s:JSON.stringify(g)});await ref("lobby/"+NET.gid+"/status").set("playing")};
+async function netRematch(){const g0=G;const players=g0.P.map(P=>({name:P.name,id:P.id,bot:P.bot}));const g=LW.newGame({players,opts:g0.o||{},seed:(Math.random()*2**31)|0});
+ await ref("g/"+NET.gid+"/st").set({v:(NET.v||0)+1,ts:Date.now(),s:JSON.stringify(g)});await ref("lobby/"+NET.gid+"/status").set("playing")}
+let prevWho=-2,flashT=null;
+function onState(v){if(v.v<NET.v&&v.v!==1)return;const first=!G;NET.v=v.v;NET.ts=v.ts||Date.now();
+ try{G=JSON.parse(v.s)}catch(e){return}
+ MODE=NET.tv?"tv":"online";NET.me=G.P.findIndex(P=>P.id===NET.uid);
+ if($("game").classList.contains("hidden"))show("game");
+ const d=LW.dec(G);
+ if(MODE==="online"&&d.who===NET.me&&NET.me>=0&&prevWho!==NET.me&&!first)yourTurn();
+ if(MODE==="online"&&d.who!==NET.me)stopFlash();
+ prevWho=d.who;
+ if(G.ph==="over")ref("lobby/"+NET.gid+"/status").set("over");
+ if(NET.isHost&&v.v%10===0)ref("lobby/"+NET.gid+"/last").set(Date.now());
+ $("tvQR").innerHTML=NET.tv?`<div class="card" style="text-align:center"><div class="small muted">Join from your phone</div><div class="qr" id="tvq"></div></div>`:"";if(NET.tv)drawQR($("tvq"),gameURL(NET.gid));
+ render()}
+function yourTurn(){SFX.turn();try{navigator.vibrate&&navigator.vibrate([120,80,120])}catch(e){}
+ stopFlash();let on=false;flashT=setInterval(()=>{document.title=(on=!on)?"🔔 Your turn!":"Lords of Waterdeep"},1000)}
+function stopFlash(){clearInterval(flashT);flashT=null;document.title="Lords of Waterdeep"}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){if(flashT)setTimeout(stopFlash,4000);if(G&&(MODE==="online"||MODE==="tv"))render()}});
+async function netMove(id,who){const r=ref("g/"+NET.gid+"/st"),expect=NET.v;let ok=false;
+ const done=await txn(r,cur=>{if(!cur||cur.v!==expect)return;const g=JSON.parse(cur.s);const d=LW.dec(g);if(d.who!==who)return;if(!LW.act(g,id))return;ok=true;return{v:cur.v+1,ts:Date.now(),s:JSON.stringify(g)}});
+ if(!done&&who===NET.me)tip("That move didn't go through — the table changed. Try again.");
+ }
+let netTimer=null;
+function netSchedule(g,d){clearTimeout(netTimer);if(d.who<0)return;const P=g.P[d.who];const v=NET.v;
+ const vis=document.visibilityState!=="hidden";const quick=(NET.isHost?500:1300)+Math.random()*500;
+ if(P.bot){const delay=FAST?20:(vis?quick:9000+Math.random()*4000);netTimer=setTimeout(()=>{if(NET.v!==v||!G)return;netMove(botMove(G),d.who)},delay);return}
+ if(NET.cfg.timer>0){const ms=deadline()-Date.now();
+  if(ms<=0){netTimer=setTimeout(()=>{if(NET.v!==v||!G)return;netMove(botMove(G),d.who)},d.who===NET.me?0:(vis?quick+800:10000));return}
+  netTimer=setTimeout(()=>render(),Math.min(ms,1000))}}
+/* ---------- boot ---------- */
+if(QS.get("g")){NET.tv=QS.has("tv");if(NET.tv)document.body.classList.add("tv");goRoom(QS.get("g").toUpperCase()).catch(()=>{tip("Couldn't connect");show("menu")})}
+else if(QS.has("tv")){NET.tv=true;document.body.classList.add("tv");openLobby()}
+window.__lw={get G(){return G},LW,choose,get NET(){return NET},get MODE(){return MODE}};
+
+</script>
+<script>/* Game Night app install + offline */if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
+<script>/* gntitleart v1: the game's painting behind its title on the start screen (Dec 15) */(function(){var G="waterdeep";
+function src(){return /github\.io$|^localhost$|^127\./.test(location.hostname)?"../art/cards/"+G+".webp":"title-art.webp"}
+function lighten(w){[].slice.call(w.querySelectorAll("*")).concat([w.firstElementChild]).forEach(function(n){if(!n||!n.childNodes)return;var t=[].some.call(n.childNodes,function(c){return c.nodeType===3&&c.textContent.trim()});if(!t)return;var cs=getComputedStyle(n);for(var q=n;q&&q!==w;q=q.parentElement){var bg=getComputedStyle(q).backgroundColor;if(bg&&bg!=="transparent"&&!/,\s*0\)$/.test(bg))return}if((cs.webkitBackgroundClip||cs.backgroundClip)==="text")return;var m=cs.color.match(/[\d.]+/g);if(!m)return;var L=(0.299*m[0]+0.587*m[1]+0.114*m[2])/255,a=m[3]==null?1:+m[3];if(L<0.55)n.style.setProperty("color","#fff6e4","important");else if(a<0.95)n.style.setProperty("color","rgb("+m[0]+","+m[1]+","+m[2]+")","important")})}
+var SIG=null,T=0;function watch(){new MutationObserver(function(){clearTimeout(T);T=setTimeout(function(){if(!document.querySelector(".gnta"))go()},80)}).observe(document.body,{childList:true,subtree:true})}
+function go(){try{if(localStorage.getItem("gn_art")==="0")return}catch(e){}
+ var els=[].slice.call(document.querySelectorAll(".title,.logo,h1"));var el=null;
+ for(var i=0;i<els.length;i++){var e=els[i];if(!e.offsetParent)continue;var r=e.getBoundingClientRect();if(r.top<320&&r.height>20&&r.width>120){el=e.closest(".title")||e;break}}
+ if(!el||el.closest(".gnta"))return;var sig=el.tagName+"|"+el.className+"|"+el.textContent.trim();if(SIG&&sig!==SIG)return;SIG=sig;
+ var w=document.createElement("div");w.className="gnta";el.parentNode.insertBefore(w,el);w.appendChild(el);
+ var img=new Image();img.onload=function(){w.style.backgroundImage="linear-gradient(180deg,rgba(0,0,0,.08) 20%,rgba(0,0,0,.8)),url("+img.src+")";w.classList.add("on");lighten(w)};img.onerror=function(){var p=w.parentNode;p.insertBefore(el,w);p.removeChild(w)};img.src=src()}
+var st=document.createElement("style");st.textContent=".gnta{position:relative;border-radius:18px;overflow:hidden;margin:0 0 12px;background:center 38%/cover no-repeat}.gnta.on{padding:118px 12px 12px;box-shadow:0 10px 24px rgba(0,0,0,.4)}.gnta.on>*{margin-top:0!important;filter:drop-shadow(0 2px 2px rgba(0,0,0,.95)) drop-shadow(0 0 12px rgba(0,0,0,.7))}@media (min-width:760px) and (hover:hover){.gnta.on{padding-top:170px}}";document.head.appendChild(st);
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(function(){go();watch()},60)});else setTimeout(function(){go();watch()},60)})();</script>
+<script src="../gnnight.js?v=2" defer></script>
+<script>/* PC wording: "Tap" -> "Click" with a mouse */(function(){const pc=()=>window.gnPC?gnPC(1000):(innerWidth>=1000&&matchMedia("(hover:hover) and (pointer:fine)").matches);
+ const fix=()=>{if(!pc())return;const g=document.getElementById("game");if(!g)return;const w=document.createTreeWalker(g,NodeFilter.SHOW_TEXT);let x;while(x=w.nextNode()){if(/\b[Tt]ap/.test(x.nodeValue))x.nodeValue=x.nodeValue.replace(/\bTap\b/g,"Click").replace(/\btap\b/g,"click").replace(/\bTapping\b/g,"Clicking").replace(/\btapping\b/g,"clicking")}};
+ const start=()=>{const g=document.getElementById("game");if(!g)return;new MutationObserver(()=>{clearTimeout(fix.t);fix.t=setTimeout(fix,30)}).observe(g,{childList:true,subtree:true,characterData:true});fix()};
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start()})();</script>
+</body></html>
