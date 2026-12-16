@@ -362,11 +362,13 @@ function think(g,maxD,ms_t){const st=g.st;const root=legal(st);const S={n:0,stop
  for(let d=1;d<=maxD;d++){const res=[];let a=-1e9;
   for(const r of scored){const n=make(st,r.m);const v=-ab(n,d-1,-1e9,-a+1,S,1,rep);if(S.stop)break;res.push({m:r.m,v});if(v>a)a=v}
   if(S.stop){if(res.length&&done){/* partial: keep moves already searched first */const seen=new Set(res.map(x=>idOf(x.m)));const top=res.slice().sort((x,y)=>y.v-x.v)[0];if(top.v>done[0].v)done=[top].concat(done.filter(x=>idOf(x.m)!==idOf(top.m)))}break}
-  res.sort((x,y)=>y.v-x.v);scored=res;done=res;if(Math.abs(res[0].v)>29000)break}
+  res.sort((x,y)=>y.v-x.v);scored=res;done=res;S.depth=d;if(Math.abs(res[0].v)>29000)break}
+ if(typeof process!=="undefined"&&process.env.DBG)console.log("depth",S.depth,"nodes",S.n);
  return done||scored}
 function bot(g,lvl){const ms=legal(g.st);if(ms.length===1)return idOf(ms[0]);
  if(lvl===0){const r=think(g,2,250);const nz=r.map(x=>({m:x.m,v:x.v+rnd(g)*120}));nz.sort((a,b)=>b.v-a.v);return idOf(nz[0].m)}
- const r=think(g,12,900);const top=r.filter(x=>x.v>=r[0].v-8);return idOf(top[Math.floor(rnd(g)*top.length)].m)}
+ if(!g.sans.length){const bk=["e4","d4","Nf3","c4"];const pick=bk[Math.floor(rnd(g)*4)];const m=ms.find(x=>san(g.st,x,ms)===pick);if(m)return idOf(m)}
+ const r=think(g,12,900);return idOf(r[0].m)}
 function coach(g){const r=think(g,12,900);const m=r[0].m;const ms=legal(g.st);const sn=san(g.st,m,ms);const why=[];const n=make(g.st,m);
  if(sn.endsWith("#"))why.push("Checkmate!");else if(sn.endsWith("+"))why.push("Gives check.");
  if(m.cap)why.push("Wins a "+({p:"pawn",n:"knight",b:"bishop",r:"rook",q:"queen"})[m.cap]+".");
