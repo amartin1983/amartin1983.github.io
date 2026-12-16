@@ -374,6 +374,7 @@ function forPhone(base,key){
 function broadcast(force){if(!conns.size)return;const base=baseSnap();const hp=hostKey&&lobby.get(hostKey);if(hp&&hp.peer){try{base._ctl=ctlInfo()}catch(e){}}
  for(const x of conns.values()){const s=forPhone(base,x.key);delete s._ctl;const j=JSON.stringify(s);if(!force&&j===x.last)continue;x.last=j;try{if(x.c.open)x.c.send(s)}catch(e){}}}
 function handle(x,d){if(!d||typeof d!=="object")return;x.seen=Date.now();{const p=lobby.get(x.key);if(p&&p.off){p.off=false;ui()}}if(d.t==="hb"){x.hb=true;return}
+ if(d.t==="face"){const p=lobby.get(x.key);if(p&&typeof d.photo==="string"&&d.photo.length<60000&&/^data:image\//.test(d.photo)){p.photo=d.photo;ui()}return}
  const isHost=!!hostKey&&x.key===hostKey;
  try{
   if(d.t==="claimhost"){const hp=hostKey&&lobby.get(hostKey);if(!hp||!hp.peer){hostKey=x.key;ui()}}
@@ -470,7 +471,7 @@ const css=`#gnr-btn{position:fixed;right:14px;bottom:calc(${GAME==="codenames"?"
 function lobbyHTML(){
  const T=A.teams?A.teams():null,Rl=A.roleList?A.roleList():null,list=[...lobby.values()];
  const ready=list.filter(p=>p.ready||!p.peer).length;
- const rows=list.map(p=>`<div class="lp"><span>${p.peer?(p.off?"📴":p.ready?"✅":"⏳"):"🙋"}</span><span class="nm">${norm(p.name)===hostKey?"👑 ":""}${esc(p.name)}${p.peer?"":` <span class="s">(no phone)</span>`}</span>
+ const rows=list.map(p=>`<div class="lp"><span>${p.peer?(p.off?"📴":p.ready?"✅":"⏳"):"🙋"}</span><span class="nm">${p.photo?`<img class="gnav gnsm" src="${p.photo}" alt="">`:""}${norm(p.name)===hostKey?"👑 ":""}${esc(p.name)}${p.peer?"":` <span class="s">(no phone)</span>`}</span>
   ${T?`<button class="tag" data-team="${esc(norm(p.name))}">${esc(p.team||"Pick team")}</button>`:""}${Rl?`<button class="tag" data-role="${esc(norm(p.name))}">${esc(p.role||"Role?")}</button>`:""}
   ${p.peer?"":`<button class="x" data-del="${esc(norm(p.name))}" aria-label="Remove">✕</button>`}</div>`).join("");
  return`<div class="s">Set the game options on the TV first (mode, decks, board...). Players join on their phones, pick ${T?"a team":"their spot"} and tap Ready.</div>
@@ -486,7 +487,7 @@ function ui(){
  if(!panelOpen){if(p)p.remove();return}
  const keepVal=(document.getElementById("gnr-add")||{}).value||"";
  if(!p){p=document.createElement("div");p.id="gnr-pan";document.body.appendChild(p);p.addEventListener("click",e=>{if(e.target===p){panelOpen=false;ui()}})}
- const names=[...lobby.values()].filter(x=>x.peer).map(x=>`<span>📱 ${esc(x.name)}</span>`).join("");
+ const names=[...lobby.values()].filter(x=>x.peer).map(x=>`<span>${x.photo?`<img class="gnav gnsm" src="${x.photo}" alt="">`:"📱"} ${esc(x.name)}</span>`).join("");
  p.innerHTML=`<div class="c"><h3>📱 Phone remote · ${NAMES[GAME]}</h3>
   <div class="seg"><button type="button" data-mode="open" class="${mode==="open"?"on":""}">🎮 Open remote<small>Any phone can tap anything and peek</small></button>
    <button type="button" data-mode="lobby" class="${mode==="lobby"?"on":""}">👥 Lobby<small>Join as players, ready up, secrets only for your role</small></button></div>

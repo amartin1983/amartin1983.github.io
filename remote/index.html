@@ -188,7 +188,7 @@ async function join(auto){if(!auto)altTried=false;
 // target "game" = a game page (gnr-CODE); "tv" = the /tv pairing page (gntv-CODE)
 function dial(kind){if(!peer||peer.destroyed)return;target=kind;const old=conn;
   const c=peer.connect((kind==="tv"?"gntv-":"gnr-")+code.toLowerCase(),{reliable:true,metadata:{name}});conn=c;try{if(old&&old!==c)old.close()}catch(e){}
-  c.on("open",()=>{if(conn!==c)return;switchUntil=0;clearTimeout(failTimer);state=kind==="tv"?"tvhome":"live";wake();render()});
+  c.on("open",()=>{if(conn!==c)return;try{const m=JSON.parse(localStorage.getItem("gn_me")||"{}");if(m.photo)setTimeout(()=>{try{c.send({t:"face",photo:m.photo})}catch(e){}},300)}catch(e){}switchUntil=0;clearTimeout(failTimer);state=kind==="tv"?"tvhome":"live";wake();render()});
   c.on("data",d=>{if(conn!==c)return;
     if(d&&d.going){if(d.going==="cast"){try{peer.destroy()}catch(e){}peer=null;state="done";err=`${d.name||"Werewolf"} is opening on the TV as the table screen (code ${d.code||code}). Moderator: open Werewolf on your phone and tap 📺 to cast.`;render()}else if(d.going==="duo"){try{peer.destroy()}catch(e){}peer=null;state="done";err="Opening "+(d.name||"the game")+"...";render();const fq=new URLSearchParams(location.search).get("fbmock");location.href="../"+d.path+"/?"+(d.host?"tvh":"tvj")+"="+encodeURIComponent(d.code||code)+"&tvn="+encodeURIComponent(d.n||"")+"&n="+encodeURIComponent(name||"")+(fq?"&fbmock="+encodeURIComponent(fq):"")+(new URLSearchParams(location.search).get("peerhost")?"&peerhost="+encodeURIComponent(new URLSearchParams(location.search).get("peerhost")):"");return}else if(d.going==="none"){state="done";err=(d.name||"The game")+" is opening on the TV. It doesn't have a phone remote.";render()}else if(state!=="switching")switchTo(d.going==="tv"?"tv":"game",d.going==="tv"?"The TV is going back to the game menu...":"Opening "+(d.name||"the game")+" on the TV...");return}
     if(d&&d.tvhome){TVH=d;state="tvhome";render();return}S=d;if(state!=="live"){state="live";render();return}if(!typing&&!dragging&&!holding)render()});
@@ -823,6 +823,6 @@ function place(){if(!d.body)return;var c=[].slice.call(d.querySelectorAll('#tMen
 function repaint(){[].forEach.call(d.querySelectorAll('[data-gnfs]'),paint)}
 d.addEventListener("fullscreenchange",repaint);d.addEventListener("webkitfullscreenchange",repaint);
 setInterval(place,700);if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",place);else place()})();</script>
-<script src="../gnnight.js?v=1" defer></script>
+<script src="../gnnight.js?v=2" defer></script>
 </body>
 </html>

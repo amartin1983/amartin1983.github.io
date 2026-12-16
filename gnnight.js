@@ -155,6 +155,7 @@ function drawAll(){drawSheet();drawTV();HOOKS.forEach(function(f){try{f(NIGHT)}c
 /* ---------- start ---------- */
 function boot(){css();
   new MutationObserver(function(){if(d.getElementById("gncS"))menuItems()}).observe(d.body,{childList:true});
+  var dq=0;new MutationObserver(function(){if(dq)return;dq=1;requestAnimationFrame(function(){dq=0;decorate()})}).observe(d.body,{childList:true,subtree:true});
   var nq=QS.get("night");
   if(nq){var c=nq.toUpperCase().replace(/[^A-Z]/g,"");history.replaceState(null,"",location.pathname+(MOCK?"?fbmock="+encodeURIComponent(MOCK):""));
     joinNight(c).then(function(N){if(!N){toast("That Game Night room has ended.");return}if(N.url){LS.s("gn_night_seen_"+c,String(N.ts||Date.now()));location.href=N.url}else{openSheet();if(!me().name)toast("Welcome! Set up your name and photo from ☰ or the home page.")}}).catch(function(){toast("Can't connect right now.")})}

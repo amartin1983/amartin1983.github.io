@@ -567,7 +567,7 @@ function renderOpps(g,v,d){const mt=myTurn(g,d,v);const order=g.P.map((P,p)=>p).
   const lo=used(g,p,"lo"),hi=used(g,p,"hi"),hidden=P.hand.length-lo.length-hi.length;
   const hand=lo.map(x=>card(x,FR>=0&&isFresh(g,p,"lo",x)?" new":"")).join("")+(hidden>0?`<span class="bks">${[...Array(hidden)].map(()=>back(" bk")).join("")}</span>`:"")+hi.map(x=>card(x)).join("");
   const ask=mt?`<div class="ask"><button data-mv="h:${p}:lo" ${has(d,"h:"+p+":lo")?"":"disabled"}${GLOW==="h:"+p+":lo"?' class="cglow"':""}>⬇ Lowest</button><button data-mv="h:${p}:hi" ${has(d,"h:"+p+":hi")?"":"disabled"}${GLOW==="h:"+p+":hi"?' class="cglow"':""}>⬆ Highest</button></div>`:"";
-  return `<div class="op${turn?" turn":""}"><div class="hd">${here}<span class="nm">${esc(P.name)}${P.bot===2?" 🤖 (auto)":P.bot?" 🤖"+(P.bot===4?" sharp":P.bot===3?" easy":""):""}</span>${who(g,p)}${P.coach?`<span class="cbadge">🧠 Helper</span>`:""}${turn&&g.ph!=="over"?'<span class="small muted">· turn</span>':""}${triosH(g,p)}</div>
+  return `<div class="op${turn?" turn":""}"><div class="hd">${here}<span class="nm" data-gnuid="${P.bot?"":(P.id||"")}">${esc(P.name)}${P.bot===2?" 🤖 (auto)":P.bot?" 🤖"+(P.bot===4?" sharp":P.bot===3?" easy":""):""}</span>${who(g,p)}${P.coach?`<span class="cbadge">🧠 Helper</span>`:""}${turn&&g.ph!=="over"?'<span class="small muted">· turn</span>':""}${triosH(g,p)}</div>
   <div class="ohand">${P.hand.length?hand:'<span class="small muted">No cards left</span>'}<span class="small muted" style="margin-left:6px;white-space:nowrap">${P.hand.length} card${P.hand.length===1?"":"s"}</span></div>${ask}</div>`}).join("");
  setH($("opps"),h)}
 function isFresh(g,p,e,x){if(FR<0)return false;for(let k=FR;k<g.rev.length;k++){const r=g.rev[k];if(r.s==="h"&&r.p===p&&r.e===e)return true}return false}
@@ -589,7 +589,7 @@ function renderMe(g,v,d){if(v<0){setH($("meBox"),"");if(MODE==="tv")setH($("tvSi
   if(sw){cls+=" tap"+(SWSEL===k?" used":"");att=` data-sw="${k}" role="button"`}
   return card(x,cls,att)}).join("");
  const ask=mt?`<div class="ask"><button data-mv="h:${v}:lo" ${has(d,"h:"+v+":lo")?"":"disabled"}>⬇ My lowest</button><button data-mv="h:${v}:hi" ${has(d,"h:"+v+":hi")?"":"disabled"}>⬆ My highest</button></div>`:"";
- const h=`<div class="me${mt||sw?" turn":""}"><div class="hd"><span class="nm">${esc(P.name)}${P.name==="You"?"":" (you)"}</span>${who(g,v)}${P.coach?`<span class="cbadge">🧠 Helper</span>`:""}${triosH(g,v)}</div>
+ const h=`<div class="me${mt||sw?" turn":""}"><div class="hd"><span class="nm" data-gnuid="${P.bot?"":(P.id||"")}">${esc(P.name)}${P.name==="You"?"":" (you)"}</span>${who(g,v)}${P.coach?`<span class="cbadge">🧠 Helper</span>`:""}${triosH(g,v)}</div>
   <div class="hand">${n?hand:'<span class="small muted">Your hand is empty. You can still flip the middle and ask other players.</span>'}</div>${ask}</div>`;
  setH($("meBox"),h)}
 document.addEventListener("click",e=>{const m=e.target.closest("[data-mv]");if(m&&!m.disabled&&G){SFX.tap();choose(m.dataset.mv);return}
@@ -840,5 +840,5 @@ function go(){try{if(localStorage.getItem("gn_art")==="0")return}catch(e){}
  var img=new Image();img.onload=function(){w.style.backgroundImage="linear-gradient(180deg,rgba(0,0,0,.08) 20%,rgba(0,0,0,.8)),url("+img.src+")";w.classList.add("on");lighten(w)};img.onerror=function(){var p=w.parentNode;p.insertBefore(el,w);p.removeChild(w)};img.src=src()}
 var st=document.createElement("style");st.textContent=".gnta{position:relative;border-radius:18px;overflow:hidden;margin:0 0 12px;background:center 38%/cover no-repeat}.gnta.on{padding:118px 12px 12px;box-shadow:0 10px 24px rgba(0,0,0,.4)}.gnta.on>*{margin-top:0!important;filter:drop-shadow(0 2px 2px rgba(0,0,0,.95)) drop-shadow(0 0 12px rgba(0,0,0,.7))}@media (min-width:760px) and (hover:hover){.gnta.on{padding-top:170px}}";document.head.appendChild(st);
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(function(){go();watch()},60)});else setTimeout(function(){go();watch()},60)})();</script>
-<script src="../gnnight.js?v=1" defer></script>
+<script src="../gnnight.js?v=2" defer></script>
 </body></html>
