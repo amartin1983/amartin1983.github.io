@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script>/* gnctl v1: one ☰ in the same corner of every game — home, how to play, sound, vibration, art, layout, full screen (Dec 15) */
+<script>/* gnctl v1.1: one ☰ in the same corner of every game — home, how to play, sound, vibration, art, layout, full screen (Dec 15) */
 (function(){if(window.__gnctl)return;window.__gnctl=1;window.__gnfs=1;/* the old ⤢ buttons are folded into ☰ */
 var d=document,LS={g:function(k,v){try{var x=localStorage.getItem(k);return x===null?v:x}catch(e){return v}},s:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 var on=function(k){return LS.g(k,"1")!=="0"};
@@ -39,17 +39,19 @@ function css(){var st=d.createElement("style");st.id="gncCss";st.textContent=
  "#gncS .i:hover{background:rgba(255,255,255,.08)}#gncS .i .e{width:26px;text-align:center;font-size:20px}#gncS .i .v{margin-left:auto;font-size:13px;opacity:.75}"+
  "#gncS .sep{height:1px;background:rgba(255,255,255,.12);margin:6px 8px}"+
  "#gncS .sw{margin-left:auto;width:44px;height:26px;border-radius:13px;background:#5a524b;position:relative;flex:none;transition:background .15s}#gncS .sw::after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}#gncS .sw.on{background:#43a047}#gncS .sw.on::after{left:21px}"+
- "#gncS .seg{display:flex;gap:4px;margin-left:auto}#gncS .seg b{padding:6px 8px;border-radius:9px;background:rgba(255,255,255,.08);font-size:13px}#gncS .seg b.on{background:#f4c24a;color:#2a1d0a}";
+ "#gncS .seg{display:flex;gap:4px;margin-left:auto}#gncS .seg b{padding:6px 8px;border-radius:9px;background:rgba(255,255,255,.08);font-size:13px}#gncS .seg b.on{background:#f4c24a;color:#2a1d0a}"+
+ "#gncS.r{justify-content:center;align-items:flex-start}#gncS .p.r{width:min(560px,100%);padding:6px 18px 18px;font:500 16px/1.45 system-ui,-apple-system,sans-serif;position:relative}#gncS .p.r h2,#gncS .p.r h3{font-weight:800;color:#f4c24a;margin:16px 0 6px}#gncS .p.r h2{font-size:22px}#gncS .p.r h3{font-size:18px}#gncS .p.r p,#gncS .p.r li{margin:0 0 8px}#gncS .p.r ul,#gncS .p.r ol{padding-left:22px;margin:0 0 8px}#gncS .p.r .x{position:sticky;top:0;float:right;margin:6px -8px 0 0;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font:20px/1 system-ui;cursor:pointer}";
  d.head.appendChild(st)}
 function sheet(){var old=d.getElementById("gncS");if(old){old.remove();return}sweep();
  var R=own(/📜|📖|📘|How to play|HOW TO PLAY|^ *Rules|Rules$/,true).filter(function(e){return e.dataset.gncR||e.getClientRects().length})[0];
+ var RF=!R&&typeof window.GN_RULES==="function"?window.GN_RULES:null;
  var M=d.querySelector("[data-gnc-m]")||[].slice.call(d.querySelectorAll(".gncH")).filter(function(e){return e.dataset.gncM})[0];
  var Q=[].slice.call(d.querySelectorAll('[data-act="quit"],#kHome,.top .ib,header .ib,#bar button,.topbar button')).filter(function(e){return !e.classList.contains("gncH")&&e.getClientRects().length&&/^(✕|×|←|‹)/.test(txt(e))})[0];
  var lay=LS.g("gnLayout","auto"),hasLay=!!window.gnLayoutApply;
  var h='<div class="p" role="menu">'+
   (site?'<a class="i" href="../"><span class="e">🏠</span>Game Night home</a>':'')+
   (Q?'<button class="i" data-k="quit"><span class="e">↩️</span>Leave this game</button>':'')+
-  (R?'<button class="i" data-k="rules"><span class="e">📜</span>How to play</button>':'')+
+  (R||RF?'<button class="i" data-k="rules"><span class="e">📜</span>How to play</button>':'')+
   (M?'<button class="i" data-k="menu"><span class="e">🎮</span>Game options</button>':'')+
   '<div class="sep"></div>'+
   '<button class="i" data-k="snd"><span class="e">'+(muted?'🔇':'🔊')+'</span>Sound<span class="sw'+(muted?'':' on')+'"></span></button>'+
@@ -65,11 +67,12 @@ function sheet(){var old=d.getElementById("gncS");if(old){old.remove();return}sw
   if(k==="vib"){var v=!on("gn_vib");LS.s("gn_vib",v?"1":"0");b.querySelector(".sw").classList.toggle("on",v);if(v)try{navigator.vibrate(30)}catch(x){}return}
   if(k==="art"){var a=LS.g("gn_art","1")!=="0";LS.s("gn_art",a?"0":"1");b.querySelector(".sw").classList.toggle("on",!a);var w=d.querySelector(".gnta");if(w){w.style.backgroundImage=a?"none":"";w.classList.toggle("on",!a&&!!w.style.backgroundImage)}if(!a)location.reload();return}
   s.remove();
-  if(k==="rules"){R.classList.remove("gncH");R.click();if(R.dataset.gncR)R.classList.add("gncH")}
+  if(k==="rules"){if(R){R.classList.remove("gncH");R.click();if(R.dataset.gncR)R.classList.add("gncH")}else{var out;try{out=RF()}catch(x){}if(typeof out==="string")rulesSheet(out)}}
   else if(k==="menu"){M.classList.remove("gncH");M.click();M.classList.add("gncH")}
   else if(k==="quit")Q.click();
   else if(k==="fs")toggleFs();
   else if(k==="ios")alert("iPhone doesn't allow full screen in Safari. Tap Share → Add to Home Screen, then open Game Night from your home screen.")})}
+function rulesSheet(html){var s=d.createElement("div");s.id="gncS";s.className="r";s.innerHTML='<div class="p r" role="dialog" aria-label="How to play"><button class="x" aria-label="Close">✕</button>'+html+'</div>';d.body.appendChild(s);s.addEventListener("click",function(e){if(e.target===s||e.target.closest(".x"))s.remove()})}
 /* sit inside the game's own top bar when it has one, else in the corner */
 var BTN=null;function place(){var b=BTN;if(!b)return;if(!b.isConnected){d.body.appendChild(b);if(!d.getElementById("gncCss"))css()}var bars=[].slice.call(d.querySelectorAll(".top-in,.top,#kBar,.topbar,.mtop,.rrtop")).filter(function(e){if(e.closest("#gncS")||!e.getClientRects().length)return false;var r=e.getBoundingClientRect();return r.top<90&&r.bottom>0&&r.width>220&&r.height<120&&getComputedStyle(e).display.indexOf("flex")>=0});
  var t=bars.filter(function(e){return !e.querySelector(".top-in")})[0];
@@ -78,6 +81,14 @@ function ui(){if(d.getElementById("gnc"))return;css();var b=BTN=d.createElement(
  sweep();new MutationObserver(function(){clearTimeout(ui.t);ui.t=setTimeout(sweep,60)}).observe(d.body,{childList:true,subtree:true});place();setInterval(place,500)}
 if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",ui);else ui();
 })();</script>
+<script>/* gnrules: How to play for the ☰ menu */window.GN_RULES=function(){return '<h2>How to play Road Trip Games</h2><p>One phone passed around is all you need. Want everyone on their own phone? Make a trip code and the plates, alphabet race, votes and bingo cards stay in sync.</p>'+
+'<h3>🚘 License Plates</h3><p>Spot plates from every state and tap them off. Who finds the most?</p>'+
+'<h3>🔤 Alphabet Game</h3><p>Find A to Z in order on signs, trucks and billboards. First to Z wins.</p>'+
+'<h3>👀 I Spy</h3><p>Classic: the spy quietly picks something everyone can see for a while and gives a clue. Spot-it: the phone calls out something to find; first to see it and shout gets the point.</p>'+
+'<h3>❓ 20 Questions</h3><p>The phone picks a secret. Everyone asks yes-or-no questions; the answerer holds the button to check. 20 tries to guess it.</p>'+
+'<h3>🤔 Would You Rather</h3><p>Read the question, everyone votes, then ask the odd one out to explain. Kids, family and grown-up decks.</p>'+
+'<h3>🎯 Car Bingo</h3><p>Tap things off your card as you spot them. Get 5 in a row across, down or corner to corner.</p>'+
+'<p>Turn on 🔊 read-aloud in ⚙️ so everyone can play by ear.</p>'};</script>
 
 
 <script>/* Game Night layout switch: Auto / Computer / Phone (saved for the whole site) */
