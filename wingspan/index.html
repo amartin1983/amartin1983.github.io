@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><script>/* gnctl v1.1: one ☰ in the same corner of every game — home, how to play, sound, vibration, art, layout, full screen (Dec 15) */
+(function(){if(window.__gnctl)return;window.__gnctl=1;window.__gnfs=1;/* the old ⤢ buttons are folded into ☰ */
+var d=document,LS={g:function(k,v){try{var x=localStorage.getItem(k);return x===null?v:x}catch(e){return v}},s:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+var on=function(k){return LS.g(k,"1")!=="0"};
+/* ---- one sound switch for every game: everything that plays goes through here ---- */
+var muted=!on("gn_sound"),masters=[],medias=new Set();
+var AC=window.AudioContext||window.webkitAudioContext;
+if(AC&&window.AudioNode){var oc=AudioNode.prototype.connect,mk=new WeakMap();
+ var master=function(ctx){var m=mk.get(ctx);if(!m){m=ctx.createGain();oc.call(m,ctx.destination);m.gain.value=muted?0:1;mk.set(ctx,m);masters.push(m)}return m};
+ AudioNode.prototype.connect=function(dst){if(dst&&dst.context&&dst===dst.context.destination&&this!==mk.get(dst.context)){var a=[].slice.call(arguments);a[0]=master(dst.context);oc.apply(this,a);return dst}return oc.apply(this,arguments)}}
+if(window.HTMLMediaElement){var op=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){medias.add(this);if(muted)this.muted=true;return op.apply(this,arguments)}}
+if(window.speechSynthesis){var sp=speechSynthesis.speak.bind(speechSynthesis);try{speechSynthesis.speak=function(u){if(muted)return;return sp(u)}}catch(e){}}
+if(navigator.vibrate){var vb=navigator.vibrate.bind(navigator);try{navigator.vibrate=function(p){if(!on("gn_vib"))return false;return vb(p)}}catch(e){}}
+function setSound(v){muted=!v;LS.s("gn_sound",v?"1":"0");masters.forEach(function(m){try{m.gain.value=muted?0:1}catch(e){}});medias.forEach(function(a){a.muted=muted});d.querySelectorAll("audio,video").forEach(function(a){a.muted=muted});if(muted&&window.speechSynthesis)try{speechSynthesis.cancel()}catch(e){}}
+/* ---- find the game's own controls (they stay in the page, hidden, and ☰ presses them) ---- */
+var ICON=/^(📜|📖|📘|🔊|🔇|🔈|🔉|☰|⤢|⛶|≡)$/;
+function txt(e){return (e.textContent||"").replace(/\s+/g," ").trim()}
+function own(re,vis){return [].slice.call(d.querySelectorAll("button,a,[role=button],.ib")).filter(function(e){if(e.closest("#gnc,#gncS"))return false;var t=txt(e)+" "+(e.getAttribute("aria-label")||"")+" "+(e.title||"");if(!re.test(t))return false;return vis?e.getClientRects().length>0||e.classList.contains("gncH"):true})}
+function sweep(){if(!d.body)return;
+ [].forEach.call(d.querySelectorAll("button,.ib,[role=button]"),function(e){if(e.closest("#gnc,#gncS")||e.classList.contains("gncH"))return;var t=txt(e);
+  if(ICON.test(t)||/^sound$/i.test(t)){/* its own sound off? turn it on inside the game; ☰ is the real switch now */if(/^(🔇|🔈)$/.test(t)&&!e.dataset.gncOn){e.dataset.gncOn=1;try{e.click()}catch(x){}}e.classList.add("gncH");if(/^(📜|📖|📘)$/.test(t))e.dataset.gncR=1;if(/^(☰|≡)$/.test(t))e.dataset.gncM=1}});
+ /* "🔊 Sound" switch rows on setup screens */
+ [].forEach.call(d.querySelectorAll("label,.row,.opt,.tog,.sw,div"),function(r){if(r.dataset.gncS||r.children.length>6)return;var t=txt(r);if(!/^(🔊\s*)?Sound( on| effects)?$/i.test(t))return;var c=r.querySelector("input[type=checkbox]");var tg=r.querySelector(".kbtog,.switch,.tgl,[role=switch]");if(!c&&!tg)return;r.dataset.gncS=1;if(c&&!c.checked){c.checked=true;c.dispatchEvent(new Event("change",{bubbles:true}));c.dispatchEvent(new Event("input",{bubbles:true}))}r.classList.add("gncH")});}
+/* ---- the ☰ button + sheet ---- */
+var site=/(^|\.)github\.io$|^localhost$|^127\./.test(location.hostname);
+var FS=!!(d.fullscreenEnabled||d.webkitFullscreenEnabled),isFs=function(){return !!(d.fullscreenElement||d.webkitFullscreenElement)};
+function toggleFs(){try{if(isFs())(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{var r=(d.documentElement.requestFullscreen||d.documentElement.webkitRequestFullscreen).call(d.documentElement);if(r&&r.catch)r.catch(function(){})}}catch(e){}}
+function css(){var st=d.createElement("style");st.id="gncCss";st.textContent=
+ ".gncH{display:none!important}html.gnLayHide #gnLay,#gnLay,#gnLayM,.gnfs-float,[data-gnfs]{display:none!important}"+
+ "#gnc{position:fixed;top:calc(env(safe-area-inset-top) + 8px);right:calc(env(safe-area-inset-right) + 8px);z-index:99990;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(20,16,12,.62);color:#fff;font:22px/1 system-ui;display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 4px 12px rgba(0,0,0,.3);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}"+
+ "#gnc.in{position:static;flex:none;width:38px;height:38px;font-size:20px;margin-left:auto;align-self:center;box-shadow:none}#gnc.in~*{order:0}"+"#gnc:active{transform:scale(.92)}body.tv #gnc{display:none}"+
+ "#gncS{position:fixed;inset:0;z-index:99991;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:flex-end;padding:calc(env(safe-area-inset-top) + 56px) 10px 10px}"+
+ "#gncS .p{width:min(320px,100%);max-height:calc(100vh - 80px);overflow:auto;background:#1f1b17;color:#fff6e4;border-radius:20px;padding:8px;box-shadow:0 16px 40px rgba(0,0,0,.5);font:700 16px/1.2 system-ui,-apple-system,sans-serif}"+
+ "#gncS .i{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:0;background:none;color:inherit;font:inherit;text-align:left;border-radius:12px;cursor:pointer;text-decoration:none;box-sizing:border-box}"+
+ "#gncS .i:hover{background:rgba(255,255,255,.08)}#gncS .i .e{width:26px;text-align:center;font-size:20px}#gncS .i .v{margin-left:auto;font-size:13px;opacity:.75}"+
+ "#gncS .sep{height:1px;background:rgba(255,255,255,.12);margin:6px 8px}"+
+ "#gncS .sw{margin-left:auto;width:44px;height:26px;border-radius:13px;background:#5a524b;position:relative;flex:none;transition:background .15s}#gncS .sw::after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}#gncS .sw.on{background:#43a047}#gncS .sw.on::after{left:21px}"+
+ "#gncS .seg{display:flex;gap:4px;margin-left:auto}#gncS .seg b{padding:6px 8px;border-radius:9px;background:rgba(255,255,255,.08);font-size:13px}#gncS .seg b.on{background:#f4c24a;color:#2a1d0a}"+
+ "#gncS.r{justify-content:center;align-items:flex-start}#gncS .p.r{width:min(560px,100%);padding:6px 18px 18px;font:500 16px/1.45 system-ui,-apple-system,sans-serif;position:relative}#gncS .p.r h2,#gncS .p.r h3{font-weight:800;color:#f4c24a;margin:16px 0 6px}#gncS .p.r h2{font-size:22px}#gncS .p.r h3{font-size:18px}#gncS .p.r p,#gncS .p.r li{margin:0 0 8px}#gncS .p.r ul,#gncS .p.r ol{padding-left:22px;margin:0 0 8px}#gncS .p.r .x{position:sticky;top:0;float:right;margin:6px -8px 0 0;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font:20px/1 system-ui;cursor:pointer}";
+ d.head.appendChild(st)}
+function sheet(){var old=d.getElementById("gncS");if(old){old.remove();return}sweep();
+ var R=own(/📜|📖|📘|How to play|HOW TO PLAY|^ *Rules|Rules$/,true).filter(function(e){return e.dataset.gncR||e.getClientRects().length})[0];
+ var RF=!R&&typeof window.GN_RULES==="function"?window.GN_RULES:null;
+ var M=d.querySelector("[data-gnc-m]")||[].slice.call(d.querySelectorAll(".gncH")).filter(function(e){return e.dataset.gncM})[0];
+ var Q=[].slice.call(d.querySelectorAll('[data-act="quit"],#kHome,.top .ib,header .ib,#bar button,.topbar button')).filter(function(e){return !e.classList.contains("gncH")&&e.getClientRects().length&&/^(✕|×|←|‹)/.test(txt(e))})[0];
+ var lay=LS.g("gnLayout","auto"),hasLay=!!window.gnLayoutApply;
+ var h='<div class="p" role="menu">'+
+  (site?'<a class="i" href="../"><span class="e">🏠</span>Game Night home</a>':'')+
+  (Q?'<button class="i" data-k="quit"><span class="e">↩️</span>Leave this game</button>':'')+
+  (R||RF?'<button class="i" data-k="rules"><span class="e">📜</span>How to play</button>':'')+
+  (M?'<button class="i" data-k="menu"><span class="e">🎮</span>Game options</button>':'')+
+  '<div class="sep"></div>'+
+  '<button class="i" data-k="snd"><span class="e">'+(muted?'🔇':'🔊')+'</span>Sound<span class="sw'+(muted?'':' on')+'"></span></button>'+
+  (navigator.vibrate?'<button class="i" data-k="vib"><span class="e">📳</span>Vibration<span class="sw'+(on("gn_vib")?' on':'')+'"></span></button>':'')+
+  '<button class="i" data-k="art"><span class="e">🎨</span>Painted art<span class="sw'+(LS.g("gn_art","1")!=="0"?' on':'')+'"></span></button>'+
+  (hasLay?'<div class="i"><span class="e">🖥️</span>Layout<span class="seg">'+[["auto","Auto"],["pc","Computer"],["phone","Phone"]].map(function(x){return '<b data-l="'+x[0]+'" class="'+(lay===x[0]?'on':'')+'">'+x[1]+'</b>'}).join("")+'</span></div>':'')+
+  (FS?'<button class="i" data-k="fs"><span class="e">⤢</span>'+(isFs()?'Exit full screen':'Full screen')+'</button>':(/iPhone|iPod/.test(navigator.userAgent)&&site?'<button class="i" data-k="ios"><span class="e">⤢</span>Full screen<span class="v">how?</span></button>':''))+
+  '</div>';
+ var s=d.createElement("div");s.id="gncS";s.innerHTML=h;d.body.appendChild(s);
+ s.addEventListener("click",function(e){if(e.target===s){s.remove();return}var l=e.target.closest("[data-l]");if(l){LS.s("gnLayout",l.dataset.l);try{window.gnLayoutApply()}catch(x){}s.remove();return}
+  var b=e.target.closest("[data-k]");if(!b)return;var k=b.dataset.k;
+  if(k==="snd"){setSound(muted);b.querySelector(".sw").classList.toggle("on",!muted);b.querySelector(".e").textContent=muted?"🔇":"🔊";return}
+  if(k==="vib"){var v=!on("gn_vib");LS.s("gn_vib",v?"1":"0");b.querySelector(".sw").classList.toggle("on",v);if(v)try{navigator.vibrate(30)}catch(x){}return}
+  if(k==="art"){var a=LS.g("gn_art","1")!=="0";LS.s("gn_art",a?"0":"1");b.querySelector(".sw").classList.toggle("on",!a);var w=d.querySelector(".gnta");if(w){w.style.backgroundImage=a?"none":"";w.classList.toggle("on",!a&&!!w.style.backgroundImage)}if(!a)location.reload();return}
+  s.remove();
+  if(k==="rules"){if(R){R.classList.remove("gncH");R.click();if(R.dataset.gncR)R.classList.add("gncH")}else{var out;try{out=RF()}catch(x){}if(typeof out==="string")rulesSheet(out)}}
+  else if(k==="menu"){M.classList.remove("gncH");M.click();M.classList.add("gncH")}
+  else if(k==="quit")Q.click();
+  else if(k==="fs")toggleFs();
+  else if(k==="ios")alert("iPhone doesn't allow full screen in Safari. Tap Share → Add to Home Screen, then open Game Night from your home screen.")})}
+function rulesSheet(html){var s=d.createElement("div");s.id="gncS";s.className="r";s.innerHTML='<div class="p r" role="dialog" aria-label="How to play"><button class="x" aria-label="Close">✕</button>'+html+'</div>';d.body.appendChild(s);s.addEventListener("click",function(e){if(e.target===s||e.target.closest(".x"))s.remove()})}
+/* sit inside the game's own top bar when it has one, else in the corner */
+var BTN=null;function place(){var b=BTN;if(!b)return;if(!b.isConnected){d.body.appendChild(b);if(!d.getElementById("gncCss"))css()}var bars=[].slice.call(d.querySelectorAll(".top-in,.top,#kBar,.topbar,.mtop,.rrtop")).filter(function(e){if(e.closest("#gncS")||!e.getClientRects().length)return false;var r=e.getBoundingClientRect();return r.top<90&&r.bottom>0&&r.width>220&&r.height<120&&getComputedStyle(e).display.indexOf("flex")>=0});
+ var t=bars.filter(function(e){return !e.querySelector(".top-in")})[0];
+ if(t){if(b.parentNode!==t||t.lastElementChild!==b)t.appendChild(b);b.classList.add("in")}else if(b.parentNode!==d.body){d.body.appendChild(b);b.classList.remove("in")}}
+function ui(){if(d.getElementById("gnc"))return;css();var b=BTN=d.createElement("button");b.id="gnc";b.type="button";b.setAttribute("aria-label","Menu: home, how to play, sound, settings");b.textContent="☰";b.onclick=function(e){e.stopPropagation();sheet()};d.body.appendChild(b);
+ sweep();new MutationObserver(function(){clearTimeout(ui.t);ui.t=setTimeout(sweep,60)}).observe(d.body,{childList:true,subtree:true});place();setInterval(place,500)}
+if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",ui);else ui();
+})();</script>
+<script>/* Game Night layout switch: Auto / Computer / Phone (saved for the whole site) */
+(function(){var K="gnLayout",H="gnLayoutHide",d=document;
+ function g(k,v){try{return localStorage.getItem(k)||v}catch(e){return v}}function s(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+ var mode=function(){return g(K,"auto")};window.gnLayoutMode=mode;
+ window.gnPC=function(w){var m=mode();if(m==="pc")return true;if(m==="phone")return false;return innerWidth>=w&&matchMedia("(hover:hover) and (pointer:fine)").matches};
+ var orig=new WeakMap();
+ function css(){var m=mode();for(var i=0;i<d.styleSheets.length;i++){var r;try{r=d.styleSheets[i].cssRules}catch(e){continue}
+  for(var j=0;j<r.length;j++){var q=r[j];if(!q.media||!q.cssRules)continue;var o=orig.get(q);if(o===undefined){o=q.media.mediaText;if(!/pointer:\s*fine/.test(o)){orig.set(q,null);continue}orig.set(q,o)}if(o===null)continue;
+   q.media.mediaText=m==="pc"?"all":m==="phone"?"not all":o}}}
+ window.gnLayoutApply=function(){css();dispatchEvent(new Event("resize"))};
+ var L={auto:["✨","Auto"],pc:["🖥️","Computer"],phone:["📱","Phone"]};
+ function ui(){if(d.getElementById("gnLay"))return;var st=d.createElement("style");st.textContent="#gnLay{position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9997;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:#fff;font:16px/1 system-ui;display:grid;place-items:center;opacity:.6;cursor:pointer;padding:0}#gnLay:hover{opacity:1}@media (pointer:coarse){#gnLay{width:28px;height:28px;font-size:13px;opacity:.45;left:6px}}body.tv #gnLay,body:has(#app.wide) #gnLay,body.tv #gnLayM,body:has(#app.wide) #gnLayM{display:none}html.gnLayHide #gnLay{display:none}#gnLayM{position:fixed;left:10px;bottom:calc(52px + env(safe-area-inset-bottom));z-index:9998;background:#1d1d1f;color:#fff;border-radius:14px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.45);font:600 14px system-ui;min-width:200px}#gnLayM b{display:block;padding:4px 8px 6px;font-size:12px;opacity:.7}#gnLayM button{display:flex;gap:8px;align-items:center;width:100%;border:0;background:none;color:#fff;font:inherit;padding:8px;border-radius:9px;text-align:left;cursor:pointer}#gnLayM button:hover,#gnLayM button.on{background:rgba(255,255,255,.14)}#gnLayM .x{font-size:12px;opacity:.7;border-top:1px solid rgba(255,255,255,.15);margin-top:4px;border-radius:0}";d.head.appendChild(st);
+  var b=d.createElement("button");b.id="gnLay";b.type="button";b.setAttribute("aria-label","Layout");b.title="Layout: computer or phone";d.body.appendChild(b);
+  function paint(){b.textContent=L[mode()][0]}paint();var lift=function(){var t=d.getElementById("gnTipB"),y=10;if(t){var r=t.getBoundingClientRect();if(r.width&&r.left<60&&r.bottom>innerHeight-60)y=innerHeight-r.top+8}var v="calc("+y+"px + env(safe-area-inset-bottom))";b.dataset.y=y;if(b.style.bottom!==v){b.style.bottom=v;var m=d.getElementById("gnLayM");if(m)m.style.bottom="calc("+(y+42)+"px + env(safe-area-inset-bottom))"}};lift();setInterval(lift,800);addEventListener("resize",lift);
+  b.onclick=function(e){e.stopPropagation();var m=d.getElementById("gnLayM");if(m){m.remove();return}m=d.createElement("div");m.id="gnLayM";m.style.bottom="calc("+(+b.dataset.y||10)+"px + 42px + env(safe-area-inset-bottom))";m.innerHTML="<b>Layout</b>"+["auto","pc","phone"].map(function(k){return'<button data-k="'+k+'" class="'+(mode()===k?"on":"")+'">'+L[k][0]+" "+L[k][1]+(k==="auto"?" <small style=\"opacity:.6\">(picks for you)</small>":"")+"</button>"}).join("")+'<button class="x" data-k="hide">'+(home?(g(H,"")==="1"?"Show this button in games":"Hide this button in games"):"Hide this button")+'</button>';d.body.appendChild(m);
+   m.onclick=function(ev){var t=ev.target.closest("button");if(!t)return;var k=t.dataset.k;if(k==="hide"){if(home){s(H,g(H,"")==="1"?"":"1")}else{s(H,"1");d.documentElement.classList.add("gnLayHide")}}else{s(K,k);paint();window.gnLayoutApply()}m.remove()}};
+  d.addEventListener("click",function(e){var m=d.getElementById("gnLayM");if(m&&!m.contains(e.target)&&e.target!==b)m.remove()})}
+ var home=/(^|\.)github\.io$|^localhost$/.test(location.hostname)&&/^\/(index\.html)?$/.test(location.pathname);if(!home&&g(H,"")==="1")d.documentElement.classList.add("gnLayHide");
+ function ready(){css();ui();if(mode()!=="auto")dispatchEvent(new Event("resize"))}
+ if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",ready);else ready();
+})();</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Wingspan</title>
+<meta name="theme-color" content="#1c2a20">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Wingspan"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{--bg:#121c14;--wood:#3a2616;--wood2:#2a1a0f;--gold:#e9c46a;--gold2:#b8862b;--cream:#f6ecd6;--muted:#c4b293;--line:rgba(233,196,106,.24);--ink:#2a1a0c;--red:#9b2420;
+ --disp:"Trajan Pro","Cinzel","Cormorant Garamond",Georgia,"Palatino Linotype","Book Antiqua",serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;color:var(--cream);font:15px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;
+ background:radial-gradient(1100px 700px at 50% -10%,#4a7a6a,transparent 70%),repeating-linear-gradient(92deg,rgba(0,0,0,.08) 0 3px,transparent 3px 9px,rgba(255,255,255,.02) 9px 11px,transparent 11px 19px),linear-gradient(#2a3a2c,#1a261c 60%,#0f1810)}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px}
+.wrap{max-width:560px;margin:0 auto;padding:12px 10px calc(env(safe-area-inset-bottom) + 90px)}
+h1,h2,h3{font-family:var(--disp);margin:0;font-weight:700}
+.hidden{display:none!important}
+.btn{display:block;width:100%;padding:13px 14px;margin:8px 0;background:linear-gradient(#f5d985,#d4a440 55%,#b07f25);color:#2b1a05;font-weight:800;box-shadow:0 3px 0 #6a4b12,inset 0 1px 0 rgba(255,255,255,.6);letter-spacing:.02em}
+.btn.sec{background:linear-gradient(#4a3020,#352113);color:var(--cream);box-shadow:0 3px 0 #120a04;border:1px solid var(--line)}
+.btn.red{background:linear-gradient(#c8463c,#8e201b);color:#fff;box-shadow:0 3px 0 #4a0d0a}
+.btn.sm{display:inline-block;width:auto;padding:8px 12px;margin:4px 4px 4px 0;font-size:14px}
+.btn:disabled{opacity:.45}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:16px;padding:12px;margin:10px 0}
+.muted{color:var(--muted)}.small{font-size:12.5px}
+.title{text-align:center;padding:16px 0 6px}
+.title h1{font-size:48px;letter-spacing:.08em;background:linear-gradient(#fff2c2,#e9c46a 45%,#9c6a16);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(0,0,0,.6))}
+.title .sub{color:var(--muted);margin-top:4px;font-style:italic;font-family:var(--disp);font-size:17px}
+.crest{display:flex;justify-content:center;gap:6px;margin-bottom:6px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grow{flex:1}
+input[type=text],select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#160d06;color:var(--cream);font:inherit}
+label.tg{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}label.tg:last-child{border:0}label.tg span{flex:1}
+.sw{appearance:none;width:44px;height:26px;border-radius:13px;background:#4a3a2c;position:relative;transition:.2s;flex:none}.sw:checked{background:#c9982e}.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}.sw:checked::after{left:21px}
+.prow{display:flex;gap:6px;align-items:center;margin:6px 0}.prow input{flex:1}.prow button{padding:10px;background:#3a2616;color:var(--cream);border:1px solid var(--line)}
+.online{display:inline-block;background:#1f4d6b;color:#cfe9ff;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700}
+
+/* ---------- table ---------- */
+.felt{background:radial-gradient(circle at 50% 0%,#e9e2c8,#c9bd94 85%);border:3px solid #6b5a34;border-radius:16px;padding:8px;box-shadow:inset 0 0 24px rgba(80,60,20,.35),0 4px 0 #3a2e16;margin:6px 0;color:#2a2214}
+.trow{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.feeder{display:flex;gap:5px;flex-wrap:wrap;align-items:center;background:rgba(255,255,255,.35);border-radius:12px;padding:6px 8px}
+.die{width:34px;height:34px;border-radius:9px;background:#fffaf0;box-shadow:0 2px 0 #8a7a50,inset 0 0 0 1px #b8a878;display:inline-flex;align-items:center;justify-content:center;font-size:19px;position:relative}
+.die.two{font-size:14px;letter-spacing:-3px}
+.die.t{box-shadow:0 0 0 3px #2f9e5a,0 2px 0 #8a7a50;cursor:pointer}
+.tlab{font:800 11px system-ui;color:#5a4a28;text-transform:uppercase;letter-spacing:.5px;margin:2px 0 3px}
+.tray{display:flex;gap:6px}.tray .bc{flex:1 1 0;min-width:0;width:auto}
+.goals{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px}
+.goal{background:#2f6e8a;color:#fff;border-radius:10px;padding:5px 6px;font-size:11px;line-height:1.2;min-height:52px;position:relative}
+.goal.green{background:#3d7a3a}.goal.now{box-shadow:0 0 0 3px #ffd75a}.goal.done{opacity:.75}
+.goal b{display:block;font-size:10px;opacity:.85}.goal .gr{margin-top:3px;font-weight:800;font-size:11px}
+/* cards */
+.bc{width:106px;min-width:106px;height:150px;border-radius:10px;background:#fbf6e6;color:#2a2214;box-shadow:0 2px 0 #7a6a40,0 3px 8px rgba(0,0,0,.25);padding:5px 6px;position:relative;display:flex;flex-direction:column;font-size:10px;line-height:1.15;cursor:pointer;overflow:hidden;border:1px solid #c9b98a}
+.bc .bn{font:800 11.5px/1.1 Georgia,serif;min-height:26px}
+.bc .hb{display:flex;gap:2px;margin:2px 0}.bc .hab{font-size:13px}
+.bc .cost{font-size:13px;letter-spacing:-1px;margin:1px 0}
+.bc .vp{position:absolute;right:4px;top:4px;background:#2a2214;color:#ffd75a;border-radius:50%;width:20px;height:20px;font:900 12px/20px system-ui;text-align:center}
+.bc .bn{padding-right:20px}
+.bc .st{display:flex;align-items:center;gap:4px;font-size:10px;margin:2px 0}
+.bc .pw{margin-top:auto;border-radius:6px;padding:3px 4px;font-size:9px;line-height:1.15;max-height:58px;overflow:hidden}
+.pw.b{background:#e8d6bc;border-left:4px solid #8a5a2a}.pw.w{background:#fff;border-left:4px solid #bbb}.pw.p{background:#f7d6e2;border-left:4px solid #c8507a}.pw.n{background:transparent}
+.bc.t{box-shadow:0 0 0 3px #2f9e5a,0 3px 8px rgba(0,0,0,.3)}.bc.sel{box-shadow:0 0 0 3px #ffd75a,0 3px 8px rgba(0,0,0,.3);transform:translateY(-4px)}.bc.dim{opacity:.45}
+.bc.cg{box-shadow:0 0 0 3px #7fe0a0,0 0 14px #7fe0a0!important}
+.hand{display:flex;gap:7px;overflow-x:auto;padding:6px 2px 8px;-webkit-overflow-scrolling:touch}
+/* player board */
+.pb{background:linear-gradient(#efe6cc,#ddd0a6);border-radius:14px;padding:6px;color:#2a2214}
+.prow{display:flex;gap:4px;align-items:stretch;margin:3px 0}
+.rh{width:58px;min-width:58px;border-radius:9px;padding:4px;font:800 10.5px/1.15 system-ui;color:#fff;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.rh.F{background:#3f7a3a}.rh.G{background:#b8902a}.rh.W{background:#2f6e9e}.rh .big{font-size:16px}
+.rh.t{box-shadow:0 0 0 3px #ffd75a;cursor:pointer}
+.slot{flex:1;min-width:0;height:80px;border-radius:8px;background:rgba(255,255,255,.35);border:1px dashed rgba(90,70,30,.35);position:relative;font-size:9px;display:flex;align-items:center;justify-content:center;color:#7a6a40}
+.slot .ec{font:700 9px system-ui;opacity:.75}
+.mc{position:absolute;inset:0;border-radius:8px;background:#fbf6e6;border:1px solid #c9b98a;padding:3px 3px 2px;display:flex;flex-direction:column;cursor:pointer;color:#2a2214;overflow:hidden}
+.mc .mn{font:800 9.5px/1.05 Georgia,serif;padding-right:13px;max-height:31px;overflow:hidden}
+.mc .mv{position:absolute;right:2px;top:2px;background:#2a2214;color:#ffd75a;border-radius:50%;width:14px;height:14px;font:900 9px/14px system-ui;text-align:center}
+.mc .mb{margin-top:auto;display:flex;align-items:center;gap:2px;flex-wrap:wrap}
+.mc .pc{position:absolute;left:0;right:0;bottom:0;height:3px}
+.pc.b{background:#8a5a2a}.pc.p{background:#c8507a}.pc.w{background:#bbb}
+.egg{display:inline-block;width:7px;height:9px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#f3ead8;border:1px solid #a89878}
+.egg.on{background:#7ab8d8;border-color:#3a789a}
+.tok{font:800 9px system-ui;background:#2a2214;color:#fff;border-radius:6px;padding:0 3px}
+.slot.t .mc{box-shadow:0 0 0 3px #2f9e5a}.slot.cg .mc{box-shadow:0 0 0 3px #7fe0a0}
+.slot.last .mc{box-shadow:0 0 0 2px #ffd75a}
+.food{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.food span{background:rgba(0,0,0,.25);border-radius:9px;padding:3px 8px;font:800 15px system-ui}
+.food span.z{opacity:.4}
+.bonus{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.bcd{background:linear-gradient(#f6eed4,#e6d8ac);color:#2a2214;border-radius:10px;padding:6px 8px;font-size:11.5px;line-height:1.2;flex:1 1 140px;box-shadow:0 2px 0 #7a6a40;cursor:pointer}.bcd b{display:block;font-size:12.5px}.bcd .bp{margin-top:3px;font-weight:800;color:#2f6e3a}
+.bcd.t{box-shadow:0 0 0 3px #2f9e5a}.bcd.cg{box-shadow:0 0 0 3px #7fe0a0}
+.me{background:linear-gradient(180deg,#3a4a32,#25301f);border:1px solid var(--line);border-radius:16px;padding:8px;margin:8px 0}
+.me.turn,.op.turn{border-color:var(--gold);box-shadow:0 0 16px rgba(233,196,106,.25)}
+.me .hd,.op .hd{display:flex;align-items:center;gap:6px}.me .nm,.op .nm{font-weight:800}
+.pts{margin-left:auto;font:800 20px/1 var(--disp);color:var(--gold)}.pts small{font:600 11px system-ui;color:var(--muted)}
+.op{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:14px;padding:8px 10px;margin:6px 0}
+.mini{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap;font-size:12.5px}.mini>span{background:rgba(0,0,0,.25);border-radius:8px;padding:2px 7px}
+.dot{width:8px;height:8px;border-radius:50%;background:#58e08a;display:inline-block}.dot.off{background:#665}
+.panel{background:linear-gradient(180deg,#3a4a32,#222c1c);border:1px solid rgba(233,196,106,.5);border-radius:16px;padding:10px 12px;margin:8px 0}
+.panel h3{font-size:19px;color:var(--gold);margin:0 0 4px}.help{color:var(--muted);font-size:14px;margin-bottom:6px}
+.opts{display:flex;gap:6px;flex-wrap:wrap}.opt{flex:1 1 auto;min-width:96px;padding:11px 10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:inherit;font:800 15px system-ui;cursor:pointer}
+.opt.go{background:var(--gold);color:var(--ink)}.opt small{display:block;font:600 11.5px system-ui;opacity:.8}
+.cglow{box-shadow:0 0 0 3px #7fe0a0,0 0 14px #7fe0a0!important}
+.cpanel{background:rgba(40,80,50,.35);border:1px solid #7fe0a0;border-radius:14px;padding:8px 10px;margin:8px 0}.cpanel .ch{font-weight:800;color:#a9f0c4}.cpanel .mv{font-weight:800;margin:3px 0}.cpanel ul{margin:4px 0 6px 18px;padding:0;font-size:13.5px}.cpanel .r2{display:flex;gap:6px}
+.cbadge{font-size:11px;background:#2e6b45;border-radius:8px;padding:1px 6px;margin-left:4px}
+table.st{width:100%;border-collapse:collapse;font-size:13px}table.st td,table.st th{padding:5px 3px;border-bottom:1px solid var(--line);text-align:right}table.st td:first-child,table.st th:first-child{text-align:left}table.st tr.win td{color:var(--gold);font-weight:800}
+.bigc{display:flex;justify-content:center;margin:6px 0}.bigc .bc{width:200px;min-width:200px;height:auto;min-height:250px;font-size:13px;cursor:default}.bigc .bc .bn{font-size:17px}.bigc .bc .pw{font-size:13px;max-height:none}.bigc .bc .cost,.bigc .bc .hab{font-size:20px}.bigc .bc .vp{width:28px;height:28px;font-size:16px;line-height:28px}
+.gnta.on .crest{display:none}
+body.tv .felt{max-width:900px;margin:6px auto}
+.log{font-size:12.5px;color:var(--muted);max-height:150px;overflow:auto}.log div{padding:2px 0;border-bottom:1px dotted rgba(255,255,255,.06)}.log .me2{color:#f1d99a}
+.cover{position:fixed;inset:0;z-index:30;background:radial-gradient(circle at 50% 30%,#5a3a20,#120a04);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+.cover h2{font-size:32px;color:var(--gold);margin:10px 0}
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+.sheet .in{background:#2a1a0e;border-top:2px solid var(--gold);border-radius:18px 18px 0 0;max-width:620px;width:100%;max-height:88vh;overflow:auto;padding:16px 16px calc(env(safe-area-inset-bottom) + 20px)}
+.sheet h3{color:var(--gold);margin:10px 0 6px}
+.tip{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;background:var(--cream);color:var(--ink);padding:10px 14px;border-radius:12px;max-width:90%;box-shadow:0 6px 20px #000;font-size:14px}
+.timer{height:6px;background:#120a04;border-radius:3px;overflow:hidden;margin:6px 0}.timer i{display:block;height:100%;background:linear-gradient(90deg,#c8463c,#e9c46a);transition:width .5s linear}
+table.st{width:100%;border-collapse:collapse;font-size:13.5px}table.st th,table.st td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:center}table.st td:first-child,table.st th:first-child{text-align:left}
+.win{color:var(--gold);font-weight:800}
+.lob{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--line);border-radius:12px;margin:6px 0;background:rgba(0,0,0,.2)}
+.qr{background:#fff;border-radius:12px;padding:8px;width:180px;height:180px;margin:8px auto}.qr svg{width:100%;height:100%}
+.seat{display:flex;align-items:center;gap:8px;padding:8px 10px;background:rgba(0,0,0,.2);border-radius:10px;margin:4px 0}
+.banner{background:#1f4d6b;color:#e6f4ff;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:13.5px}
+.fly{position:fixed;z-index:60;pointer-events:none;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .55s}
+.top{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:5;background:rgba(27,18,11,.94);backdrop-filter:blur(6px);padding:8px 10px;margin:-12px -10px 6px;border-bottom:1px solid var(--line)}
+.top b{font-family:var(--disp);color:var(--gold);font-size:20px;letter-spacing:.08em}
+.top .ib{background:#3a2616;color:var(--cream);padding:7px 10px;border:1px solid var(--line);font-size:15px}
+.kpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin-top:8px}
+.kpick label{display:flex;align-items:center;gap:6px;padding:7px 8px;border-radius:10px;background:rgba(0,0,0,.22);border:1px solid var(--line);font-size:13px}
+.kpick label.on{border-color:var(--gold);background:rgba(233,196,106,.16)}
+.homepill{display:none;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(0,0,0,.28);border:2px solid rgba(255,255,255,.22);color:inherit;font:800 14px/1 system-ui,sans-serif;text-decoration:none;margin:4px 0 2px}body.site .homepill{display:inline-flex}
+.cpanel{margin:0 0 10px;padding:10px 12px;border-radius:14px;background:rgba(255,215,90,.10);border:2px solid rgba(255,215,90,.5);text-align:left}
+.cpanel .ch{font-weight:900;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#ffd75a}
+.cpanel .mv{font-weight:900;font-size:16px;margin:6px 0 2px}.cpanel ul{margin:2px 0 0 18px;padding:0;font-size:14px}.cpanel .r2{display:flex;gap:8px;margin-top:10px}.cpanel .r2 .btn{flex:1;margin:0}
+.cglow{outline:3px solid #ffd75a!important;outline-offset:1px;animation:cglow 1.4s ease-in-out infinite}@keyframes cglow{50%{outline-color:rgba(255,215,90,.25)}}
+.cbadge{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;background:#ffd75a;color:#3a2a00;font:900 11px/1.5 system-ui,sans-serif;vertical-align:middle}
+.cwarn{margin:8px 0 0;font-size:13px;color:#ffd75a;font-weight:800}
+/* TV + computer */
+body.tv .wrap{max-width:1500px}body.tv .felt{max-width:900px;margin:6px auto}body.tv .gridtv{display:grid;grid-template-columns:1.6fr 1fr;gap:18px}
+@media(min-width:900px){body:not(.tv) .wrap{max-width:1100px}body:not(.tv) .gridtv{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;align-items:start}body:not(.tv) .hand .dc{max-width:110px}}
+</style>
+<style>/* gn-safe v1: keep content below the iPhone status bar when opened from the Home Screen */:root{--gnsat:env(safe-area-inset-top,0px)}html.gnsa body{padding-top:var(--gnsat)!important}html.gnsa .top{top:var(--gnsat)!important}html.gnsa .tip{top:calc(var(--gnsat) + 12px)!important}</style><script>try{if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone)document.documentElement.classList.add("gnsa")}catch(e){}</script>
+</head>
+<body>
+<div class="wrap">
+ <section id="menu">
+  <a class="homepill" href="../">🏠 Game Night</a>
+  <div class="title"><div class="crest" id="crest"></div><h1>WINGSPAN</h1><div class="sub">Attract birds to your preserve · 2–5 players</div></div>
+  <button class="btn" id="mLocal">▶ Play on this device</button>
+  <button class="btn" id="mOnline">🌐 Play online <span class="online">Online</span></button>
+  <button class="btn sec" id="mTV">📺 Show on a TV</button>
+  <button class="btn sec hidden" id="mResume">↩ Resume local game</button>
+  <button class="btn sec" id="mRules">📜 How to play</button>
+  <button class="btn sec" id="mCards">🐦 All 170 birds</button>
+  <button class="btn sec" id="mSet">⚙️ Extras</button>
+ </section>
+ <section id="setup" class="hidden">
+  <a class="homepill" href="../">🏠 Game Night</a>
+  <div class="title"><h1 style="font-size:32px">New game</h1></div>
+  <div class="card"><h3>Players</h3><div id="pList"></div>
+   <div class="row"><button class="btn sm sec" id="addH">+ Person</button><button class="btn sm sec" id="addB">+ Computer</button></div>
+   <div id="coachNote"></div><p class="muted small">2–5 seats. More than one person on this device = pass &amp; play with a hand-over screen.</p></div>
+  <div class="card"><h3>Rules</h3><div id="optBox"></div></div>
+  <button class="btn" id="startLocal">Start game</button><button class="btn sec" id="backMenu1">Back</button>
+ </section>
+ <section id="lobby" class="hidden">
+  <a class="homepill" href="../">🏠 Game Night</a>
+  <div class="title"><h1 style="font-size:32px">🌐 Online</h1><div class="sub" id="lobSub">Create a game and share the link</div></div>
+  <div class="card" id="nameCard"><h3>Your name</h3><input type="text" id="myName" maxlength="16" placeholder="Name"></div>
+  <div class="card"><h3>Start a new game</h3>
+   <input type="text" id="gName" maxlength="24" placeholder="Game name" style="margin:6px 0">
+   <div class="row"><span class="grow">Seats</span><select id="gMax" style="width:auto"></select></div>
+   <div id="gOptBox"></div>
+   <label class="tg"><span>Fill empty seats with computer players</span><input type="checkbox" class="sw" id="gBots" checked></label>
+   <div class="row"><span class="grow">Turn timer (auto-plays when it runs out)</span><select id="gTimer" style="width:auto"><option value="0">Off</option><option value="45">45 s</option><option value="90">90 s</option><option value="180">3 min</option><option value="3600">1 hour</option><option value="86400">1 day</option></select></div>
+   <button class="btn" id="gCreate">Create game</button></div>
+  <h3 style="margin:14px 4px 4px">Games waiting &amp; in progress</h3>
+  <div id="lobList"><p class="muted">Loading…</p></div>
+  <button class="btn sec" id="backMenu2">Back</button>
+ </section>
+ <section id="room" class="hidden">
+  <a class="homepill" href="../">🏠 Game Night</a>
+  <div class="title"><h1 style="font-size:30px" id="rmName">Game</h1><div class="sub"><span class="online">🌐 Online</span> <span id="rmInfo"></span></div></div>
+  <div class="card" style="text-align:center"><div class="qr" id="rmQR"></div><div class="small muted" id="rmLink" style="word-break:break-all"></div>
+   <div class="row" style="justify-content:center"><button class="btn sm" id="rmShare">📲 Share link</button><button class="btn sm sec" id="rmCopy">Copy</button></div></div>
+  <div class="card" id="rmJoin"><h3>Join this game</h3><input type="text" id="rmMyName" maxlength="16" placeholder="Your name" style="margin:6px 0"><button class="btn" id="rmJoinBtn">Join</button></div>
+  <div class="card"><h3>Seats <span id="rmCount" class="muted"></span></h3><div id="rmSeats"></div>
+   <div class="row" id="rmHostRow"><button class="btn sm sec" id="rmAddBot">+ Computer</button><button class="btn sm sec" id="rmDelBot">− Computer</button></div></div>
+  <button class="btn" id="rmStart">Start game</button>
+  <p class="muted small" id="rmWait" style="text-align:center"></p>
+  <button class="btn sec" id="rmLeave">Leave</button>
+ </section>
+ <section id="game" class="hidden">
+  <div class="top"><button class="ib" id="tQuit">✕</button><b>WINGSPAN</b><span id="tInfo" class="small"></span><span class="grow"></span><button class="ib" id="tRules">📜</button><button class="ib" id="tSnd">🔊</button><button class="ib" id="tMenu">☰</button></div>
+  <div id="gBanner"></div>
+  <div class="gridtv"><div>
+   <div class="felt" id="table"></div>
+   <div id="status"></div>
+   <div id="panel"></div>
+   <div id="meBox"></div>
+  </div><div>
+   <div id="opps"></div>
+   <div class="card"><div class="row"><b class="grow" style="font-family:var(--disp)">Chronicle</b><button class="btn sm sec" id="logMore">More</button></div><div class="log" id="log"></div></div>
+   <div id="tvQR"></div>
+  </div></div>
+ </section>
+</div>
+<div id="cover" class="cover hidden"><div class="crest" id="crest2"></div><h2 id="coverName"></h2><p class="muted" id="coverWhy">Hand the device over. Others look away!</p><button class="btn" style="max-width:300px" id="coverGo">I'm ready</button></div>
+<div id="sheet" class="sheet hidden"><div class="in" id="sheetIn"></div></div>
+<div id="tip" class="tip hidden"></div>
+<script>
+(function(root){"use strict";
+/* Wingspan engine (base game, Stonemaier Games rules). 170 base birds, 26 bonus cards, 8 goal tiles.
+   Card data from the public Wingspan card list (coolbutuseless/wingspan, Travis Willse's spreadsheet).
+   Foods: i invertebrate, s seed, f fish, r fruit, m rodent, w any. Dice faces: i s f r m and "is" (invertebrate or seed).
+   Habitats: F forest (gain food), G grassland (lay eggs), W wetland (draw cards). */
+const RAW=[["Acorn Woodpecker","b","fc:s",5,"c",4,46,"F","sss",0,0,0,"","Gain 1 [seed] from the birdfeeder (if available). You may cache it on this card."],["American Avocet","p","kl:g",6,"g",2,79,"W","iis",0,0,0,"C","When another player takes the \"lay eggs\" action, this bird lays 1 [egg] on another bird with a [ground] nest."],["American Bittern","b","fw",7,"p",2,107,"W","ifm",0,0,0,"C","Player(s) with the fewest [wetland] birds: draw 1 [card]."],["American Coot","b","td",3,"p",5,61,"W","sw",0,0,1,"C","Tuck a [card] from your hand behind this bird. If you do, draw 1 [card]."],["American Crow","b","ew:1",4,"p",2,99,"FGW","w",0,0,0,"C","Discard 1 [egg] from any of your other birds to gain 1 [wild] from the supply."],["American Goldfinch","w","gs:s3",3,"b",3,23,"G","ss",0,0,0,"CP","Gain 3 [seed] from the supply."],["American Kestrel","b","hd:m",5,"c",3,56,"G","im",0,1,0,"C","Roll all dice not in birdfeeder. If any are [rodent], gain 1 [rodent] and cache it on this card."],["American Oystercatcher","w","dp",5,"g",2,81,"W","ii",0,0,0,"C","Draw [card] equal to the number of players +1. Starting with you and proceeding clockwise, each player selects 1 of those cards and places it in their hand. You keep the extra card."],["American Robin","b","td",1,"b",4,43,"FG","ir",1,0,1,"C","Tuck a [card] from your hand behind this bird. If you do, draw 1 [card]."],["American White Pelican","b","ft:f",5,"g",1,274,"W","ff",0,0,1,"CP","Discard a [fish] to tuck 2 [card] from the deck behind this bird."],["American Woodcock","n","",9,"g",2,46,"FG","iis",0,0,0,"C",""],["Anhinga","b","hd:f",6,"p",2,114,"W","ff",0,1,0,"","Roll all dice not in birdfeeder. If any are [fish], gain 1 [fish] and cache it on this card."],["Anna's Hummingbird","b","ep",4,"b",2,13,"FGW","w",0,0,0,"H","Each player gains 1 [die] from the birdfeeder, starting with the player of your choice."],["Ash-Throated Flycatcher","w","ln:c",4,"c",4,30,"G","iir",0,0,0,"AP","Lay 1 [egg] on each of your birds with a [cavity] nest."],["Atlantic Puffin","w","bn",8,"*",1,53,"W","fff",0,0,0,"C","Draw 2 new bonus cards and keep 1."],["Baird's Sparrow","b","le:a",3,"g",2,23,"G","is",0,0,0,"H","Lay 1 [egg] on any bird."],["Bald Eagle","w","ga:f",9,"p",1,203,"W","ffm",0,0,0,"","Gain all [fish] that are in the birdfeeder."],["Baltimore Oriole","b","ag:r",9,"*",2,30,"F","irr",0,0,0,"C","All players gain 1 [fruit] from the supply."],["Barn Owl","b","hd:m",5,"c",4,107,"FGW","mm",0,1,0,"","Roll all dice not in birdfeeder. If any are [rodent], gain 1 [rodent] and cache it on this card."],["Barn Swallow","b","td",1,"*",3,38,"GW","i",0,0,1,"","Tuck a [card] from your hand behind this bird. If you do, draw 1 [card]."],["Barred Owl","b","hc:75",3,"c",2,107,"F","m",0,1,0,"","Look at a [card] from the deck. If <75cm, tuck it behind this bird. If not, discard it."],["Barrow's Goldeneye","p","kl:c",5,"c",4,71,"W","isf",0,0,0,"AHP","When another player takes the \"lay eggs\" action, this bird lays 1 [egg] on another bird with a [cavity] nest."],["Bell's Vireo","w","bn",4,"*",2,18,"FG","ii",0,0,0,"H","Draw 2 new bonus cards and keep 1."],["Belted Kingfisher","p","kw:Wf",4,"*",4,53,"W","fw",0,0,0,"","When another player plays a [wetland] bird, gain 1 [fish] from the supply."],["Bewick's Wren","b","mv",4,"c",3,18,"FGW","iis",0,0,0,"H","If this bird is to the right of all other birds in its habitat, move it to another habitat."],["Black Skimmer","b","hd:f",6,"g",2,112,"W","ff",0,1,0,"P","Roll all dice not in birdfeeder. If any are [fish], gain 1 [fish] and cache it on this card."],["Black Tern","b","dd:1",4,"*",2,61,"W","if",1,0,0,"P","Draw 1 [card]. If you do, discard 1 [card] from your hand at the end of your turn."],["Black Vulture","p","kp",2,"c",1,150,"F","",0,0,0,"P","When another player's predator succeeds, gain 1 [die] from the birdfeeder."],["Black-Bellied Whistling Duck","b","ft:s",2,"c",5,76,"W","ss",0,0,1,"AP","Discard 1 [seed] to tuck 2 [card] from the deck behind this bird."],["Black-Billed Magpie","p","kp",3,"*",3,64,"G","ww",0,0,0,"AP","When another player's predator succeeds, gain 1 [die] from the birdfeeder."],["Black-Crowned Night-Heron","b","ew:1",9,"p",2,112,"W","ifm",0,0,0,"AP","Discard 1 [egg] from any of your other birds to gain 1 [wild] from the supply."],["Black-Necked Stilt","w","d:2",4,"g",2,74,"W","ii",0,0,0,"AP","Draw 2 [card]."],["Blue Grosbeak","b","mv",4,"b",3,28,"FGW","iss",0,0,0,"AP","If this bird is to the right of all other birds in its habitat, move it to another habitat."],["Blue Jay","b","fc:s",3,"b",2,41,"F","sw",0,0,0,"P","Gain 1 [seed] from the birdfeeder (if available). You may cache it on this card."],["Blue-Gray Gnatcatcher","b","gs:i1",1,"b",3,15,"F","i",0,0,0,"P","Gain 1 [invertebrate] from the supply."],["Blue-Winged Warbler","n","",8,"b",2,20,"FG","ii",0,0,0,"AP",""],["Bobolink","w","ln:g",4,"g",3,30,"G","iss",0,0,0,"","Lay 1 [egg] on each of your birds with a [ground] nest."],["Brewer's Blackbird","b","te",3,"b",3,41,"G","sw",0,0,1,"HP","Tuck a [card] from your hand behind this bird. If you do, also lay 1 [egg] on this bird."],["Bronzed Cowbird","p","kl:b",5,"n",0,36,"G","is",0,0,0,"P","When another player takes the \"lay eggs\" action, this bird lays 1 [egg] on another bird with a [bowl] nest."],["Brown Pelican","w","gs:f3",4,"p",2,201,"W","ff",0,0,0,"P","Gain 3 [fish] from the supply."],["Brown-Headed Cowbird","p","kl:b",3,"n",0,30,"G","s",0,0,0,"AP","When another player takes the \"lay eggs\" action, this bird lays 1 [egg] on another bird with a [bowl] nest."],["Burrowing Owl","b","hd:m",5,"*",4,53,"G","im",0,1,0,"","Roll all dice not in birdfeeder. If any are [rodent], gain 1 [rodent] and cache it on this card."],["Bushtit","b","te",2,"*",5,15,"FGW","is",0,0,1,"","Tuck a [card] from your hand behind this bird. If you do, also lay 1 [egg] on this bird."],["California Condor","w","bn",1,"g",1,277,"FGW","",0,0,0,"C","Draw 2 new bonus cards and keep 1."],["California Quail","b","le:t",3,"g",6,36,"FG","iss",0,0,0,"C","Lay 1 [egg] on this bird."],["Canada Goose","b","ft:s",3,"g",3,132,"GW","ss",0,0,1,"C","Discard 1 [seed] to tuck 2 [card] from the deck behind this bird."],["Carolina Chickadee","b","cs:s",2,"c",3,20,"F","is",1,0,0,"C","Gain 1 [seed] from the supply and cache it on this card."],["Carolina Wren","w","d:2",1,"c",5,20,"F","ir",1,0,0,"C","Draw 2 [card]."],["Cassin's Finch","w","bn",4,"b",3,30,"F","sr",0,0,0,"H","Draw 2 new bonus cards and keep 1."],["Cassin's Sparrow","b","le:a",3,"g",2,20,"G","is",0,0,0,"H","Lay 1 [egg] on any bird."],["Cedar Waxwing","b","tf:r",3,"b",3,25,"FG","rr",0,0,1,"A","Tuck a [card] from your hand behind this bird. If you do, gain 1 [fruit] from the supply."],["Cerulean Warbler","w","bn",4,"b",2,20,"F","is",0,0,0,"P","Draw 2 new bonus cards and keep 1."],["Chestnut-Collared Longspur","w","bn",5,"g",4,25,"G","iss",0,0,0,"AP","Draw 2 new bonus cards and keep 1."],["Chihuahuan Raven","b","ew:2",4,"p",3,112,"G","mww",0,0,0,"C","Discard 1 [egg] from any of your other birds to gain 2 [wild] from the supply."],["Chimney Swift","b","mv",3,"*",2,36,"FGW","ii",0,0,0,"","If this bird is to the right of all other birds in its habitat, move it to another habitat."],["Chipping Sparrow","b","le:a",1,"b",3,23,"FG","is",1,0,0,"","Lay 1 [egg] on any bird."],["Clark's Grebe","b","dd:1",5,"*",2,61,"W","f",0,0,0,"H","Draw 1 [card]. If you do, discard 1 [card] from your hand at the end of your turn."],["Clark's Nutcracker","b","fc:s",5,"p",2,61,"F","ssw",0,0,0,"H","Gain 1 [seed] from the birdfeeder (if available). You may cache it on this card."],["Common Grackle","b","te",3,"b",3,43,"FGW","sw",0,0,1,"","Tuck a [card] from your hand behind this bird. If you do, also lay 1 [egg] on this bird."],["Common Loon","b","fw",6,"g",1,117,"W","fw",0,0,0,"","Player(s) with the fewest [wetland] birds: draw 1 [card]."],["Common Merganser","b","hd:f",5,"c",4,86,"W","fw",0,1,0,"","Roll all dice not in birdfeeder. If any are [fish], gain 1 [fish] and cache it on this card."],["Common Nighthawk","b","mv",3,"g",2,56,"FGW","ii",0,0,0,"","If this bird is to the right of all other birds in its habitat, move it to another habitat."],["Common Raven","b","ew:2",5,"p",2,135,"FGW","mww",0,0,0,"","Discard 1 [egg] from any of your other birds to gain 2 [wild] from the supply."],["Common Yellowthroat","b","dd:2",1,"b",4,18,"W","i",0,0,0,"AP","Draw 2 [card]. If you do, discard 1 [card] from your hand at the end of your turn."],["Cooper's Hawk","b","hc:75",3,"p",2,79,"F","m",0,1,0,"H","Look at a [card] from the deck. If <75cm, tuck it behind this bird. If not, discard it."],["Dark-Eyed Junco","b","tf:s",3,"g",3,23,"FG","is",0,0,1,"A","Tuck a [card] from your hand behind this bird. If you do, gain 1 [seed] from the supply."],["Dickcissel","b","te",4,"g",3,25,"G","iss",0,0,1,"","Tuck a [card] from your hand behind this bird. If you do, also lay 1 [egg] on this bird."],["Double-Crested Cormorant","b","ft:f",3,"p",3,132,"W","fw",0,0,1,"A","Discard [fish] to tuck 2 [card] from the deck behind this bird."],["Downy Woodpecker","w","pa:F",3,"c",2,30,"F","isr",1,0,0,"","Play a second bird in your [forest]. Pay its normal cost."],["Eastern Bluebird","w","pa:G",4,"c",5,33,"G","ir",0,0,0,"CP","Play a second bird in your [grassland]. Pay its normal cost."],["Eastern Kingbird","p","kw:Fi",2,"b",2,38,"FGW","ir",1,0,0,"C","When another player plays a [forest] bird, gain 1 [invertebrate] from the supply."],["Eastern Phoebe","b","ag:i",3,"*",4,28,"FGW","ir",1,0,0,"C","All players gain 1 [invertebrate] from the supply."],["Eastern Screech Owl","b","hd:m",4,"c",2,51,"F","im",1,1,0,"C","Roll all dice not in birdfeeder. If any are [rodent], gain 1 [rodent] and cache it on this card."],["Ferruginous Hawk","b","hd:m",6,"p",2,142,"G","mm",0,1,0,"P","Roll all dice not in birdfeeder. If any are [rodent], gain 1 [rodent] and cache it on this card."],["Fish Crow","b","ew:1",6,"p",2,91,"FGW","fw",0,0,0,"","Discard 1 [egg] from any of your other birds to gain 1 [wild] from the supply."],["Forster's Tern","b","dd:1",4,"*",2,79,"W","if",1,0,0,"H","Draw 1 [card]. If you do, discard 1 [card] from your hand at the end of your turn."],["Franklin's Gull","b","ec",3,"*",2,91,"GW","fw",0,0,0,"H","Discard 1 [egg] to draw 2 [card]."],["Golden Eagle","b","hc:100",8,"p",1,201,"GW","mmm",0,1,0,"P","Look at a [card] from the deck. If <100cm, tuck it behind this bird. If not, discard it."],["Grasshopper Sparrow","b","le:a",2,"g",2,20,"G","is",1,0,0,"","Lay 1 [egg] on any bird."],["Gray Catbird","b","rb",5,"b",3,28,"FGW","irr",0,0,0,"P","Repeat a brown power on one other bird in this habitat."],["Great Blue Heron","w","pa:W",5,"p",2,183,"W","if",0,0,0,"P","Play a second bird in your [wetland]. Pay its normal cost."],["Great Crested Flycatcher","b","gf:i",5,"c",3,33,"F","ir",0,0,0,"A","Gain 1 [invertebrate] from the birdfeeder, if there is one."],["Great Egret","w","pa:W",7,"p",3,130,"W","ffm",0,0,0,"","Play a second bird in your [wetland]. Pay its normal cost."],["Great Horned Owl","b","hc:100",8,"p",2,112,"F","mmm",0,1,0,"","Look at a [card] from the deck. If <100cm, tuck it behind this bird. If not, discard it."],["Greater Prairie Chicken","w","bn",5,"g",4,71,"G","iss",0,0,0,"C","Draw 2 new bonus cards and keep 1."],["Greater Roadrunner","b","hc:50",7,"p",2,56,"G","imw",0,1,0,"","Look at a [card] from the deck. If <50cm, tuck it behind this bird. If not, discard it."],["Green Heron","b","tr",4,"p",3,66,"W","if",1,0,0,"P","Trade 1 [wild] for any other [wild] from the supply."],["Hermit Thrush","b","ff",7,"*",2,30,"F","irr",0,0,0,"","Player(s) with fewest [forest] birds gain 1 [die] from birdfeeder."],["Hooded Merganser","b","rp",5,"c",4,61,"W","if",0,0,0,"","Repeat 1 [predator] power in this habitat."],["Hooded Warbler","n","",7,"b",3,18,"F","ii",0,0,0,"",""],["Horned Lark","p","kt:G",5,"g",4,30,"G","is",0,0,1,"","When another player plays a [grassland] bird, tuck 1 [card] from your hand behind this bird."],["House Finch","b","td",3,"b",6,25,"FGW","sr",0,0,1,"","Tuck a [card] from your hand behind this bird. If you do, draw 1 [card]."],["House Wren","w","pa:H",1,"c",5,15,"FG","i",0,0,0,"","Play a second bird in your [grassland] or [forest]. Pay its normal cost."],["Inca Dove","w","ln:p",2,"p",4,28,"G","ss",0,0,0,"C","Lay 1 [egg] on each of your birds with a [platform] nest."],["Indigo Bunting","b","gf:ir",5,"b",3,20,"FG","isr",0,0,0,"P","Gain 1 [invertebrate] or [fruit] from the birdfeeder, if there is one."],["Juniper Titmouse","b","cs:s",4,"c",3,23,"F","is",0,0,0,"","Gain 1 [seed] from the supply and cache it on this card."],["Killdeer","b","ec",1,"g",3,46,"GW","is",1,0,0,"","Discard 1 [egg] to draw 2 [card]."],["King Rail","w","bn",4,"p",6,51,"W","ifw",0,0,0,"","Draw 2 new bonus cards and keep 1."],["Lazuli Bunting","b","al:b",4,"b",4,23,"G","isr",0,0,0,"P","All players lay 1 [egg] on any 1 [bowl] bird. You may lay 1 [egg] on 1 additional [bowl] bird."],["Lincoln's Sparrow","b","mv",3,"g",2,20,"FGW","is",0,0,0,"H","If this bird is to the right of all other birds in its habitat, move it to another habitat."],["Loggerhead Shrike","p","kr",3,"b",4,30,"GW","im",0,0,0,"A","When another player takes the \"gain food\" action, if they gain any number of [rodent], also gain 1 [rodent] from the supply and cache it on this card."],["Mallard","b","d:1",0,"g",4,89,"W","is",1,0,0,"","Draw 1 [card]."],["Mississippi Kite","b","hd:m",4,"p",1,79,"FG","im",1,1,0,"C","Roll all dice not in birdfeeder. If any are [rodent], gain 1 [rodent] and cache it on this card."],["Mountain Bluebird","w","pa:G",4,"c",5,36,"G","ir",0,0,0,"CP","Play a second bird in your [grassland]. Pay its normal cost."],["Mountain Chickadee","b","cs:s",2,"c",3,23,"F","is",1,0,0,"C","Gain 1 [seed] from the supply and cache it on this card."],["Mourning Dove","b","le:t",0,"p",5,46,"FGW","s",0,0,0,"","Lay 1 [egg] on this bird."],["Northern Bobwhite","b","le:t",5,"g",6,33,"G","sss",0,0,0,"CP","Lay 1 [egg] on this bird."],["Northern Cardinal","b","gs:r1",3,"b",5,30,"F","sr",0,0,0,"C","Gain 1 [fruit] from the supply."],["Northern Flicker","w","ga:i",2,"c",4,51,"FG","isr",1,0,0,"C","Gain all [invertebrate] that are in the birdfeeder."],["Northern Harrier","b","hc:75",3,"p",2,109,"GW","m",0,1,0,"C","Look at a [card] from the deck. If <75cm, tuck it behind this bird. If not, discard it."],["Northern Mockingbird","b","rb",2,"b",4,36,"FGW","ir",0,0,0,"C","Repeat a brown power on one other bird in this habitat."],["Northern Shoveler","b","ad",7,"g",4,76,"W","iss",0,0,0,"C","All players draw 1 [card] from the deck."],["Osprey","b","ag:f",5,"p",2,160,"W","f",0,0,0,"","All players gain 1 [fish] from the supply."],["Painted Bunting","w","bn",5,"b",4,23,"G","iss",0,0,0,"","Draw 2 new bonus cards and keep 1."],["Peregrine Falcon","b","hc:100",5,"p",2,104,"GW","mm",0,1,0,"","Look at a [card] from the deck. If <100cm, tuck it behind this bird. If not, discard it."],["Pied-Billed Grebe","b","dd:2",0,"p",4,41,"W","if",1,0,0,"A","Draw 2 [card]. If you do, discard 1 [card] from your hand at the end of your turn."],["Pileated Woodpecker","b","al:c",4,"c",2,74,"F","ir",0,0,0,"","All players lay 1 [egg] on any 1 [cavity] bird. You may lay 1 [egg] on 1 additional [cavity] bird."],["Pine Siskin","b","tf:s",3,"b",2,23,"F","ss",0,0,1,"","Tuck a [card] from your hand behind this bird. If you do, gain 1 [seed] from the supply."],["Prothonotary Warbler","n","",8,"c",4,23,"FW","iis",0,0,0,"",""],["Purple Gallinule","b","ad",7,"p",4,56,"W","srw",0,0,0,"P","All players draw 1 [card] from the deck."],["Purple Martin","b","td",2,"c",3,46,"GW","i",0,0,1,"P","Tuck a [card] from your hand behind this bird. If you do, draw 1 [card]."],["Pygmy Nuthatch","b","tf:is",2,"c",4,20,"F","is",0,0,1,"","Tuck a [card] from your hand behind this bird. If you do, gain 1 [invertebrate] or 1 [seed] from the supply."],["Red Crossbill","b","ag:s",6,"b",2,28,"F","ss",0,0,0,"AP","All players gain 1 [seed] from the supply."],["Red-Bellied Woodpecker","b","fc:s",1,"c",3,41,"F","is",1,0,0,"AP","Gain 1 [seed] from the birdfeeder (if available). You may cache it on this card."],["Red-Breasted Nuthatch","b","cs:s",2,"c",3,23,"F","is",1,0,0,"AP","Gain 1 [seed] from the supply and cache it on this card."],["Red-Cockaded Woodpecker","w","bn",4,"c",2,36,"F","ir",0,0,0,"P","Draw 2 new bonus cards and keep 1."],["Red-Eyed Vireo","w","pa:F",3,"*",2,25,"F","ir",1,0,0,"AP","Play a second bird in your [forest]. Pay its normal cost."],["Red-Headed Woodpecker","b","fc:s",4,"c",3,43,"FGW","isw",0,0,0,"AP","Gain 1 [seed] from the birdfeeder (if available). You may cache it on this card."],["Red-Shouldered Hawk","b","hc:75",3,"p",2,102,"F","m",0,1,0,"AP","Look at a [card] from the deck. If <75cm, tuck it behind this bird. If not, discard it."],["Red-Tailed Hawk","b","hc:75",5,"p",2,124,"FGW","mm",0,1,0,"AP","Look at a [card] from the deck. If <75cm, tuck it behind this bird. If not, discard it."],["Red-Winged Blackbird","b","te",2,"b",3,33,"GW","s",0,0,1,"AP","Tuck a [card] from your hand behind this bird. If you do, also lay 1 [egg] on this bird."],["Ring-Billed Gull","b","td",4,"g",2,122,"W","ww",0,0,1,"A","Tuck a [card] from your hand behind this bird. If you do, draw 1 [card]."],["Rose-Breasted Grosbeak","b","gf:sr",6,"b",3,33,"F","isr",0,0,0,"AP","Gain 1 [seed] or [fruit] from the birdfeeder, if there is one."],["Roseate Spoonbill","w","bn",6,"p",2,127,"W","isf",0,0,0,"AP","Draw 2 new bonus cards and keep 1."],["Ruby-Crowned Kinglet","w","pa:F",2,"b",3,20,"F","isr",1,0,0,"AP","Play a second bird in your [forest]. Pay its normal cost."],["Ruby-Throated Hummingbird","b","ep",4,"b",2,10,"FGW","w",0,0,0,"AP","Each player gains 1 [die] from the birdfeeder, starting with the player of your choice."],["Ruddy Duck","b","dd:2",0,"p",5,48,"W","is",1,0,0,"P","Draw 2 [card]. If you do, discard 1 [card] from your hand at the end of your turn."],["Sandhill Crane","b","ft:s",5,"g",1,196,"GW","ssw",0,0,1,"C","Discard 1 [seed] to tuck 2 [card] from the deck behind this bird."],["Savannah Sparrow","w","pa:G",2,"g",3,18,"G","is",1,0,0,"C","Play a second bird in your [grassland]. Pay its normal cost."],["Say's Phoebe","w","ln:b",5,"b",3,33,"G","iii",0,0,0,"H","Lay 1 [egg] on each of your birds with a [bowl] nest."],["Scissor-Tailed Flycatcher","b","ag:i",8,"b",2,38,"G","iir",0,0,0,"A","All players gain 1 [invertebrate] from the supply."],["Snowy Egret","b","hd:f",4,"p",2,104,"W","if",1,1,0,"P","Roll all dice not in birdfeeder. If any are [fish], gain 1 [fish] and cache it on this card."],["Song Sparrow","b","mv",0,"b",5,20,"FGW","isr",1,0,0,"","If this bird is to the right of all other birds in its habitat, move it to another habitat."],["Spotted Owl","w","bn",5,"c",1,102,"F","mm",0,0,0,"","Draw 2 new bonus cards and keep 1."],["Spotted Sandpiper","b","ad",5,"g",2,38,"W","i",0,0,0,"","All players draw 1 [card] from the deck."],["Spotted Towhee","b","gs:s1",0,"g",4,28,"FG","isr",1,0,0,"","Gain 1 [seed] from the supply."],["Sprague's Pipit","w","bn",3,"g",3,25,"G","is",0,0,0,"H","Draw 2 new bonus cards and keep 1."],["Steller's Jay","b","fc:s",5,"b",2,48,"F","ssw",0,0,0,"H","Gain 1 [seed] from the birdfeeder (if available). You may cache it on this card."],["Swainson's Hawk","b","hc:75",5,"p",2,130,"G","im",0,1,0,"H","Look at a [card] from the deck. If <75cm, tuck it behind this bird. If not, discard it."],["Tree Swallow","b","td",3,"c",4,38,"W","ir",0,0,1,"","Tuck a [card] from your hand behind this bird. If you do, draw 1 [card]."],["Trumpeter Swan","n","",9,"g",2,203,"W","ssw",0,0,0,"",""],["Tufted Titmouse","w","pa:F",2,"c",3,25,"F","isr",1,0,0,"A","Play a second bird in your [forest]. Pay its normal cost."],["Turkey Vulture","p","kp",1,"c",1,170,"FGW","",0,0,0,"","When another player's predator succeeds, gain 1 [die] from the birdfeeder."],["Violet-Green Swallow","b","td",3,"c",3,36,"FGW","ii",0,0,1,"P","Tuck a [card] from your hand behind this bird. If you do, draw 1 [card]."],["Western Meadowlark","b","al:g",2,"g",4,38,"G","is",0,0,0,"C","All players lay 1 [egg] on any 1 [ground] bird. You may lay 1 [egg] on 1 additional [ground] bird."],["Western Tanager","b","gf:ir",6,"b",2,30,"F","iir",0,0,0,"C","Gain 1 [invertebrate] or [fruit] from the birdfeeder, if there is one."],["White-Breasted Nuthatch","b","cs:s",2,"c",3,28,"F","is",1,0,0,"AP","Gain 1 [seed] from the supply and cache it on this card."],["White-Crowned Sparrow","b","mv",2,"g",5,25,"FGW","is",0,0,0,"AP","If this bird is to the right of all other birds in its habitat, move it to another habitat."],["White-Faced Ibis","b","hd:f",8,"p",2,91,"W","iif",0,1,0,"AP","Roll all dice not in birdfeeder. If any are [fish], gain 1 [fish] and cache it on this card."],["Whooping Crane","w","bn",6,"g",1,221,"W","www",0,0,0,"","Draw 2 new bonus cards and keep 1."],["Wild Turkey","n","",8,"g",5,135,"FG","ssr",0,0,0,"",""],["Willet","b","hd:f",4,"g",2,66,"W","if",1,1,0,"","Roll all dice not in birdfeeder. If any are [fish], gain 1 [fish] and cache it on this card."],["Wilson's Snipe","b","ad",5,"g",2,41,"W","i",0,0,0,"H","All players draw 1 [card] from the deck."],["Wood Duck","b","dd:2",4,"c",4,76,"FW","ssr",0,0,0,"","Draw 2 [card]. If you do, discard 1 [card] from your hand at the end of your turn."],["Wood Stork","w","bn",6,"p",2,155,"W","fmw",0,0,0,"","Draw 2 new bonus cards and keep 1."],["Yellow-Bellied Sapsucker","b","gs:i1",3,"c",3,41,"F","ir",0,0,0,"AP","Gain 1 [invertebrate] from the supply."],["Yellow-Billed Cuckoo","p","kl:b",5,"p",2,46,"F","iiw",0,0,0,"AP","When another player takes the \"lay eggs\" action, this bird lays 1 [egg] on another bird with a [bowl] nest."],["Yellow-Breasted Chat","b","mv",5,"b",3,25,"FGW","irr",0,0,0,"AP","If this bird is to the right of all other birds in its habitat, move it to another habitat."],["Yellow-Headed Blackbird","b","te",4,"b",3,38,"W","is",0,0,1,"AP","Tuck a [card] from your hand behind this bird. If you do, also lay 1 [egg] on this bird."],["Yellow-Rumped Warbler","b","td",1,"b",4,23,"F","isr",1,0,1,"AP","Tuck a [card] from your hand behind this bird. If you do, draw 1 [card]."]];
+const FD=["i","s","f","r","m"],FNM={i:"invertebrate",s:"seed",f:"fish",r:"fruit",m:"rodent",w:"any food"};
+const HN={F:"forest",G:"grassland",W:"wetland"},HABS=["F","G","W"];
+const NN={b:"bowl",c:"cavity",g:"ground",p:"platform","*":"any",n:"no"};
+const B=RAW.map((r,i)=>({id:i,n:r[0],col:r[1],op:r[2],vp:r[3],nest:r[4],eggs:r[5],ws:r[6],hab:r[7],cost:r[8],slash:!!r[9],pred:!!r[10],flock:!!r[11],fl:r[12],tx:r[13]}));
+const BON=[
+ ["Anatomist","Birds with body parts in their names",b=>b.fl.includes("A"),[[2,3],[4,7]]],
+ ["Backyard Birder","Birds worth less than 4 points",b=>b.vp<4,[[5,3],[7,6]]],
+ ["Bird Counter","Birds with a flocking power (2 each)",b=>b.flock,"x2"],
+ ["Bird Feeder","Birds that eat seed",b=>b.cost.includes("s"),[[5,3],[8,7]]],
+ ["Breeding Manager","Birds with at least 4 eggs on them (1 each)",null,"brd"],
+ ["Cartographer","Birds with places in their names",b=>b.fl.includes("C"),[[2,3],[4,7]]],
+ ["Ecologist","Birds in your habitat with the fewest birds (2 each)",null,"eco"],
+ ["Enclosure Builder","Birds with ground nests",b=>b.nest==="g"||b.nest==="*",[[4,4],[6,7]]],
+ ["Falconer","Birds with a predator power (2 each)",b=>b.pred,"x2"],
+ ["Fishery Manager","Birds that eat fish",b=>b.cost.includes("f"),[[2,3],[4,8]]],
+ ["Food Web Expert","Birds that eat only invertebrates (2 each)",b=>b.cost.length>0&&/^i+$/.test(b.cost)&&!b.slash,"x2"],
+ ["Forester","Birds that can only live in forest",b=>b.hab==="F",[[3,4],[5,5]]],
+ ["Historian","Birds named after a person (2 each)",b=>b.fl.includes("H"),"x2"],
+ ["Large Bird Specialist","Birds with wingspans over 65 cm",b=>b.ws>65,[[4,3],[6,6]]],
+ ["Nest Box Builder","Birds with cavity nests",b=>b.nest==="c"||b.nest==="*",[[4,4],[6,7]]],
+ ["Omnivore Specialist","Birds that eat any food (2 each)",b=>b.cost.includes("w"),"x2"],
+ ["Oologist","Birds with at least 1 egg on them",null,"oo"],
+ ["Passerine Specialist","Birds with wingspans 30 cm or less",b=>b.ws<=30,[[4,3],[6,6]]],
+ ["Photographer","Birds with colors in their names",b=>b.fl.includes("P"),[[4,3],[6,7]]],
+ ["Platform Builder","Birds with platform nests",b=>b.nest==="p"||b.nest==="*",[[4,4],[6,7]]],
+ ["Prairie Manager","Birds that can only live in grassland",b=>b.hab==="G",[[2,3],[4,8]]],
+ ["Rodentologist","Birds that eat rodents (2 each)",b=>b.cost.includes("m"),"x2"],
+ ["Visionary Leader","Bird cards in your hand at the end",null,"vis"],
+ ["Viticulturalist","Birds that eat fruit",b=>b.cost.includes("r"),[[2,3],[4,7]]],
+ ["Wetland Scientist","Birds that can only live in wetland",b=>b.hab==="W",[[3,3],[5,7]]],
+ ["Wildlife Gardener","Birds with bowl nests",b=>b.nest==="b"||b.nest==="*",[[4,4],[6,7]]]];
+const BONT={brd:"1 point each",eco:"2 points each",oo:"7–8 birds: 3 · 9+: 6",vis:"5–7 cards: 4 · 8+: 7",x2:"2 points each"};
+function bonTiers(k){const t=BON[k][3];if(typeof t==="string")return BONT[t];return t[0][0]+(t[1][0]-t[0][0]>1?"–"+(t[1][0]-1):"")+" birds: "+t[0][1]+" · "+t[1][0]+"+: "+t[1][1]}
+/* goal tiles: two sides each */
+const GT=[["hF","eF"],["hG","eG"],["hW","eW"],["nb","xb"],["nc","xc"],["ng","xg"],["np","xp"],["tot","set"]];
+function goalName(c){const k=c[0],a=c[1];if(c==="tot")return"Total birds";if(c==="set")return"Sets of eggs in all 3 habitats";
+ if(k==="h")return"Birds in "+HN[a];if(k==="e")return"Eggs in "+HN[a];if(k==="n")return NN[a][0].toUpperCase()+NN[a].slice(1)+"-nest birds with eggs";if(k==="x")return"Eggs in "+NN[a]+" nests";return c}
+const GREEN=[[4,1,0],[5,2,1],[6,3,2],[7,4,3]];
+const COLS=[0,1,1,2,2];
+const FOODN=[1,1,2,2,3,3],EGGN=[2,2,3,3,4,4],CARDN=[1,1,2,2,3,3];
+function rnd(g){let t=(g.rs=(g.rs+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
+function ri(g,n){return Math.floor(rnd(g)*n)}
+function shuf(g,a){for(let i=a.length-1;i>0;i--){const j=ri(g,i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+function L(g,t,p){g.log.push(p==null?{t}:{t,p})}
+const nestOK=(b,x)=>b.nest===x||b.nest==="*";
+const fz=()=>({i:0,s:0,f:0,r:0,m:0});
+function newGame(cfg){const n=Math.max(2,Math.min(5,cfg.players.length));const o=Object.assign({goals:"green"},cfg.opts||{});
+ const g={v:1,rs:(cfg.seed>>>0)||((Math.random()*2**31)|0),n,o,P:[],deck:[],disc:[],tray:[],feed:[],bdeck:[],round:1,first:0,cur:0,ph:"setup",q:[],log:[],hist:[],stats:[],goals:[],gres:[],last:null,turn:1};
+ g.deck=shuf(g,B.map(b=>b.id));g.bdeck=shuf(g,BON.map((b,i)=>i));
+ g.goals=shuf(g,GT.slice()).slice(0,4).map(t=>t[ri(g,2)]);
+ for(let p=0;p<n;p++){const c=cfg.players[p];const P={name:c.name,bot:c.bot|0,coach:!!c.coach,id:c.id||null,food:{i:1,s:1,f:1,r:1,m:1},hand:[],bonus:[],board:{F:[],G:[],W:[]},cubes:8,gp:[0,0,0,0],deal:[],dealB:[],keep:[],pend:0};
+  for(let k=0;k<5;k++)P.deal.push(g.deck.pop());P.dealB=[g.bdeck.pop(),g.bdeck.pop()];g.P.push(P);g.stats.push({played:0,eggs:0,food:0,cards:0,tuck:0,cache:0})}
+ refillTray(g);rollAll(g);g.first=0;g.cur=0;
+ for(let p=0;p<n;p++)g.q.push({k:"setupB",p},{k:"setupF",p},{k:"setupX",p});g.q.push({k:"start"});
+ L(g,"Each player keeps some of their 5 birds, paying 1 food for each one kept, and 1 of 2 bonus cards.");run(g);return g}
+function draw(g){if(!g.deck.length){if(!g.disc.length)return null;g.deck=shuf(g,g.disc);g.disc=[]}return g.deck.pop()}
+function refillTray(g){for(let i=0;i<3;i++)if(g.tray[i]==null){const c=draw(g);g.tray[i]=c==null?null:c}}
+function face(g){return["i","s","f","r","m","is"][ri(g,6)]}
+function rollAll(g){g.feed=[];for(let i=0;i<5;i++)g.feed.push(face(g))}
+const allSame=g=>g.feed.length>0&&g.feed.every(f=>f===g.feed[0]);
+const dieHas=(d,x)=>d===x||(d==="is"&&(x==="i"||x==="s"));
+/* ----- board helpers ----- */
+function birds(P){const r=[];HABS.forEach(h=>P.board[h].forEach((s,c)=>r.push({h,c,s,b:B[s.b]})));return r}
+const nBirds=P=>P.board.F.length+P.board.G.length+P.board.W.length;
+const eggsOn=P=>birds(P).reduce((a,x)=>a+x.s.e,0);
+const foodN=P=>FD.reduce((a,k)=>a+P.food[k],0);
+function payments(P,b){/* all distinct ways to pay a bird's food cost, with the 2-for-1 swap */
+ const tok=b.slash?null:b.cost.split("");const res=new Map();
+ const alts=b.slash?b.cost.split("").map(x=>[x]):[tok];
+ alts.forEach(tk=>{const f=Object.assign({},P.food),spent=fz();
+  const rec=i=>{if(res.size>40)return;if(i===tk.length){const k=FD.map(x=>spent[x]).join("");if(!res.has(k))res.set(k,Object.assign({},spent));return}
+   const t=tk[i];const ks=t==="w"?FD:[t];
+   ks.forEach(x=>{if(f[x]>0){f[x]--;spent[x]++;rec(i+1);f[x]++;spent[x]--}});
+   if(t!=="w"){for(let a=0;a<5;a++)for(let c=a;c<5;c++){const x=FD[a],y=FD[c];if(x===t||y===t)continue;if(x===y?f[x]<2:(f[x]<1||f[y]<1))continue;f[x]--;f[y]--;spent[x]++;spent[y]++;rec(i+1);f[x]++;f[y]++;spent[x]--;spent[y]--}}};
+  rec(0)});
+ const arr=[...res.values()];arr.sort((a,b)=>FD.reduce((s,k)=>s+a[k],0)-FD.reduce((s,k)=>s+b[k],0));return arr.slice(0,10)}
+function habsFor(P,b,only){return b.hab.split("").filter(h=>(!only||h===only)&&P.board[h].length<5&&eggsOn(P)>=COLS[P.board[h].length])}
+function playable(P,only){return P.hand.map((id,i)=>({id,i})).filter(x=>habsFor(P,B[x.id],only).length&&payments(P,B[x.id]).length)}
+/* ----- decisions ----- */
+function top(g){return g.q[0]}
+function dec(g){if(g.ph==="over")return{who:-1,kind:"over",opts:[]};const t=top(g);
+ if(!t){const p=g.cur,P=g.P[p];const o=[];
+  if(playable(P).length)o.push({id:"a:play"});o.push({id:"a:F"},{id:"a:G"},{id:"a:W"});return{who:p,kind:"turn",opts:o}}
+ const p=t.p,P=g.P[p];
+ switch(t.k){
+ case"setupB":return{who:p,kind:"setupB",keep:P.keep,opts:P.deal.map((id,i)=>({id:"tg:"+i,b:id})).concat([{id:"ok"}])};
+ case"setupF":{const need=P.keep.length-(5-foodN(P))>0?P.keep.length-(5-foodN(P)):0;return{who:p,kind:"setupF",need,opts:FD.filter(x=>P.food[x]>0).map(x=>({id:"df:"+x,f:x}))}}
+ case"setupX":return{who:p,kind:"setupX",opts:P.dealB.map((k,i)=>({id:"bk:"+i,bk:k}))};
+ case"pickBird":return{who:p,kind:"pickBird",extra:t.extra,hab:t.hab,opts:playable(P,t.hab).map(x=>({id:"pb:"+x.i,b:x.id})).concat(t.extra?[{id:"skip"}]:[{id:"back"}])};
+ case"pickHab":return{who:p,kind:"pickHab",b:t.b,opts:t.habs.map(h=>({id:"h:"+h,h}))};
+ case"pay":return{who:p,kind:"pay",b:t.b,opts:t.ops.map((s,i)=>({id:"pay:"+i,s}))};
+ case"payEgg":return{who:p,kind:"payEgg",n:t.n,why:t.why,opts:birds(P).filter(x=>x.s.e>0&&!(t.ex&&t.ex[0]===x.h&&t.ex[1]===x.c)).map(x=>({id:"eg:"+x.h+x.c,h:x.h,c:x.c})).concat(t.opt?[{id:"skip"}]:[])};
+ case"gainDie":{const o=[];const tk=new Set();g.feed.forEach((d,i)=>{const fs=d==="is"?["i","s"]:[d];fs.forEach(x=>{if(t.filt&&!t.filt.includes(x))return;if(tk.has(d+x))return;tk.add(d+x);o.push({id:"die:"+i+":"+x,f:x,d})})});
+  if(allSame(g)&&g.feed.length&&!t.nore)o.push({id:"reroll"});if(t.opt||!o.length)o.push({id:"stop"});return{who:p,kind:"gainDie",n:t.n,filt:t.filt,opts:o}}
+ case"layEgg":{const o=eggTargets(g,p,t).map(x=>({id:"le:"+x.h+x.c,h:x.h,c:x.c}));o.push({id:"stop"});return{who:p,kind:"layEgg",n:t.n,filt:t.filt,opts:o}}
+ case"drawCard":{const o=[];g.tray.forEach((c,i)=>{if(c!=null)o.push({id:"dc:"+i,b:c})});if(g.deck.length||g.disc.length)o.push({id:"dc:d"});if(!o.length)o.push({id:"stop"});return{who:p,kind:"drawCard",n:t.n,opts:o}}
+ case"bonusAsk":return{who:p,kind:"bonusAsk",h:t.h,opts:[{id:"y"},{id:"n"}]};
+ case"discCard":case"endDisc":case"tuckFrom":return{who:p,kind:t.k,opts:P.hand.map((id,i)=>({id:"dh:"+i,b:id})).concat(t.opt?[{id:"skip"}]:[])};
+ case"payFood":return{who:p,kind:"payFood",opts:FD.filter(x=>P.food[x]>0&&(!t.not||x!==t.not)).map(x=>({id:"pf:"+x,f:x})).concat(t.opt?[{id:"skip"}]:[])};
+ case"chooseFood":return{who:p,kind:"chooseFood",opts:t.set.split("").map(x=>({id:"cf:"+x,f:x}))};
+ case"power":return{who:p,kind:"power",b:t.b,h:t.h,c:t.c,opts:[{id:"y"},{id:"n"}]};
+ case"keepBonus":return{who:p,kind:"keepBonus",opts:t.cards.map((k,i)=>({id:"bk:"+i,bk:k}))};
+ case"rbPick":return{who:p,kind:"rbPick",opts:t.list.map(c=>({id:"rb:"+c,c,b:P.board[t.h][c].b})).concat([{id:"skip"}])};
+ case"mvHab":return{who:p,kind:"mvHab",b:t.b,opts:t.habs.map(h=>({id:"h:"+h,h})).concat([{id:"skip"}])};
+ case"dpPick":return{who:p,kind:"dpPick",opts:t.cards.map((c,i)=>({id:"dp:"+i,b:c}))};
+ case"cacheAsk":return{who:p,kind:"cacheAsk",f:t.f,b:P.board[t.h][t.c].b,opts:[{id:"y"},{id:"n"}]};
+ }
+ return{who:-1,kind:"?",opts:[]}}
+function eggTargets(g,p,t){const P=g.P[p];return birds(P).filter(x=>x.s.e<x.b.eggs&&(!t.filt||(t.filt==="this"?x.h===t.h&&x.c===t.c:t.filt==="oth"?!(x.h===t.h&&x.c===t.c):nestOK(x.b,t.filt)))&&!(t.used||[]).includes(x.h+x.c)&&!(t.notThis&&x.h===t.h&&x.c===t.c))}
+/* ----- task runner ----- */
+const AUTO=new Set(["start","brown","pow","end","after","pinkL","pinkR","epRest","alRest","dpRest","place","white","round"]);
+function run(g){let guard=0;while(g.ph!=="over"&&g.q.length&&guard++<500){const t=g.q[0];
+  if(AUTO.has(t.k)){g.q.shift();auto(g,t);continue}
+  const d=dec(g);
+  /* skip decisions that cannot happen */
+  if(t.k==="setupF"&&d.need<=0){g.q.shift();continue}
+  if(t.k==="gainDie"){if(t.n<=0){g.q.shift();continue}if(!g.feed.length){rollAll(g);L(g,"The birdfeeder was empty, so all 5 dice are rolled.");continue}
+   if(d.opts.length===1&&d.opts[0].id==="stop"){g.q.shift();continue}}
+  if(t.k==="layEgg"&&(t.n<=0||d.opts.length===1)){g.q.shift();continue}
+  if(t.k==="drawCard"&&(t.n<=0||d.opts[0].id==="stop")){g.q.shift();continue}
+  if((t.k==="discCard"||t.k==="endDisc"||t.k==="tuckFrom")&&!g.P[t.p].hand.length){g.q.shift();if(t.k==="tuckFrom"||(t.k==="discCard"&&t.then))continue;continue}
+  if(t.k==="payEgg"&&!d.opts.some(o=>o.id!=="skip")){g.q.shift();if(t.thenFail)g.q.unshift(...t.thenFail);continue}
+  if(t.k==="payFood"&&!d.opts.some(o=>o.id!=="skip")){g.q.shift();continue}
+  if(t.k==="pickBird"&&!d.opts.some(o=>o.b!=null)){g.q.shift();if(t.extra)L(g,g.P[t.p].name+" has no bird they can play there.",t.p);continue}
+  if(t.k==="rbPick"&&!t.list.length){g.q.shift();continue}
+  if(t.k==="dpPick"&&!t.cards.length){g.q.shift();continue}
+  /* the computer and absent online players decide for others' pink-style "everyone" choices only via auto tasks */
+  break}}
+function auto(g,t){const P=g.P[t.p];
+ switch(t.k){
+ case"start":g.ph="play";g.cur=g.first;startTurn(g);L(g,"Round 1 begins. Goal: "+goalName(g.goals[0])+".");break;
+ case"place":{const b=B[t.b];const slot={b:t.b,e:0,c:0,t:0};P.board[t.h].push(slot);const c=P.board[t.h].length-1;g.stats[t.p].played++;
+  L(g,P.name+" plays "+b.n+" in the "+HN[t.h]+".",t.p);g.last={p:t.p,h:t.h,c};
+  if(b.col==="w"&&b.op)g.q.unshift({k:"white",p:t.p,h:t.h,c});
+  pinkPlay(g,t.p,t.h);break}
+ case"white":powerStart(g,t.p,t.h,t.c,true);break;
+ case"brown":{const row=P.board[t.h];let c=t.i;while(c>=0&&!(B[row[c].b].col==="b"&&B[row[c].b].op))c--;if(c<0)break;g.q.unshift({k:"pow",p:t.p,h:t.h,c},{k:"brown",p:t.p,h:t.h,i:c-1});break}
+ case"pow":powerStart(g,t.p,t.h,t.c,false,t.as);break;
+ case"pinkL":pinkLay(g,t.p);break;
+ case"pinkR":if(g.rodent){g.rodent=0;pinkRod(g,t.p)}break;
+ case"epRest":for(let k=1;k<g.n;k++){const q=(t.p+k)%g.n;autoDie(g,q,null)}break;
+ case"alRest":for(let k=1;k<g.n;k++){const q=(t.p+k)%g.n;const tg=eggTargets(g,q,{filt:t.x});if(tg.length){const x=best(tg,y=>y.b.eggs-y.s.e+rnd(g)*.1);x.s.e++;g.stats[q].eggs++;L(g,g.P[q].name+" lays an egg on "+x.b.n+".",q)}}break;
+ case"dpRest":{if(!t.cards)break;let cards=t.cards.slice();for(let k=1;k<g.n&&cards.length>1;k++){const q=(t.p+k)%g.n;const i=bestI(cards,c=>cardVal(g,q,c));g.P[q].hand.push(cards[i]);cards.splice(i,1);L(g,g.P[q].name+" takes a card.",q)}cards.forEach(c=>P.hand.push(c));if(cards.length)L(g,P.name+" keeps the extra card.",t.p);break}
+ case"end":{if(P.pend>0){g.q.unshift({k:"endDisc",p:t.p,n:P.pend},{k:"end",p:t.p});P.pend=0;break}
+  refillTray(g);g.turn++;P.cubes--;nextTurn(g);break}
+ case"round":break;
+ }}
+function startTurn(g){const P=g.P[g.cur];birds(P).forEach(x=>{x.s.pk=0})}
+function nextTurn(g){let nx=(g.cur+1)%g.n;if(g.P.every(P=>P.cubes<=0)){endRound(g);return}
+ let k=0;while(g.P[nx].cubes<=0&&k++<g.n)nx=(nx+1)%g.n;g.cur=nx;startTurn(g)}
+function goalCount(g,p,c){const P=g.P[p];const k=c[0],a=c[1];const bs=birds(P);
+ if(c==="tot")return bs.length;if(c==="set")return Math.min(...HABS.map(h=>P.board[h].reduce((s,x)=>s+x.e,0)));
+ if(k==="h")return P.board[a].length;if(k==="e")return P.board[a].reduce((s,x)=>s+x.e,0);
+ if(k==="n")return bs.filter(x=>nestOK(x.b,a)&&x.s.e>0).length;if(k==="x")return bs.filter(x=>nestOK(x.b,a)).reduce((s,x)=>s+x.s.e,0);return 0}
+function scoreGoal(g,r){const c=g.goals[r];const cnt=g.P.map((P,p)=>goalCount(g,p,c));const pts=g.P.map(()=>0);
+ if(g.o.goals==="blue")cnt.forEach((v,p)=>pts[p]=Math.min(5,v));
+ else{const tbl=GREEN[r].concat([0,0]);const ord=cnt.map((v,p)=>({v,p})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);let i=0;
+  while(i<ord.length){let j=i;while(j<ord.length&&ord[j].v===ord[i].v)j++;let s=0;for(let k=i;k<j;k++)s+=tbl[k]||0;const each=Math.floor(s/(j-i));for(let k=i;k<j;k++)pts[ord[k].p]=each;i=j}}
+ pts.forEach((v,p)=>g.P[p].gp[r]=v);g.gres[r]=cnt;return pts}
+function endRound(g){const r=g.round-1;const pts=scoreGoal(g,r);
+ L(g,"End of round "+g.round+" · "+goalName(g.goals[r])+": "+g.P.map((P,p)=>P.name+" "+pts[p]).join(", ")+".");
+ g.hist.push(g.P.map((P,p)=>score(g,p).total));
+ if(g.round===4){over(g);return}
+ g.round++;g.tray.forEach(c=>{if(c!=null)g.disc.push(c)});g.tray=[null,null,null];refillTray(g);
+ g.first=(g.first+1)%g.n;g.P.forEach(P=>P.cubes=9-g.round);g.cur=g.first;startTurn(g);
+ L(g,"Round "+g.round+" begins ("+(9-g.round)+" turns each). Goal: "+goalName(g.goals[r+1])+".")}
+/* ----- powers ----- */
+const ASK=new Set(["ew","ft","ec","tr"]);
+function powerStart(g,p,h,c,white,as){const P=g.P[p];const s=P.board[h][c];if(!s)return;const b=B[s.b];const [k,a]=b.op.split(":");
+ if(ASK.has(k)){if(k==="ft"&&P.food[a]<1)return;if((k==="ew"||k==="ec")&&!birds(P).some(x=>x.s.e>0&&(k==="ec"||!(x.h===h&&x.c===c))))return;if(k==="tr"&&!foodN(P))return;
+  g.q.unshift({k:"power",p,h,c,b:s.b});return}
+ doPower(g,p,h,c)}
+function doPower(g,p,h,c){const P=g.P[p];const s=P.board[h][c];const b=B[s.b];const [k,a]=b.op.split(":");const nm=b.n;
+ const U=(...ts)=>g.q.unshift(...ts);
+ switch(k){
+ case"fc":{const i=g.feed.findIndex(d=>dieHas(d,a));if(i<0){L(g,nm+": no "+FNM[a]+" in the birdfeeder.",p);return}g.feed.splice(i,1);U({k:"cacheAsk",p,h,c,f:a});break}
+ case"hd":{const n=5-g.feed.length;const r=[];for(let i=0;i<n;i++)r.push(face(g));const ok=r.some(d=>d===a);
+  L(g,nm+" hunts: rolls "+(r.length?r.map(d=>FNM[d==="is"?"i":d]).join(", "):"no dice")+(ok?" — caught a "+FNM[a]+"!":" — missed."),p);if(ok){s.c++;g.stats[p].cache++;pinkPred(g,p)}break}
+ case"hc":{const cd=draw(g);if(cd==null)return;const ok=B[cd].ws<+a;L(g,nm+" hunts: draws "+B[cd].n+" ("+B[cd].ws+" cm)"+(ok?" — caught it!":" — too big."),p);if(ok){s.t++;g.stats[p].tuck++;pinkPred(g,p)}else g.disc.push(cd);break}
+ case"td":U({k:"tuckFrom",p,h,c,opt:1,then:"draw"});break;
+ case"te":U({k:"tuckFrom",p,h,c,opt:1,then:"eggThis"});break;
+ case"tl":U({k:"tuckFrom",p,h,c,opt:1,then:"eggAny"});break;
+ case"tf":U({k:"tuckFrom",p,h,c,opt:1,then:"food:"+a});break;
+ case"cs":s.c++;g.stats[p].cache++;L(g,nm+" caches 1 "+FNM[a]+".",p);break;
+ case"dd":{const n=+a;for(let i=0;i<n;i++){const cd=draw(g);if(cd!=null)P.hand.push(cd)}P.pend++;g.stats[p].cards+=n;L(g,nm+": "+P.name+" draws "+n+" and will discard 1 at the end of the turn.",p);break}
+ case"le":U({k:"layEgg",p,h,c,n:1,filt:a==="t"?"this":null});break;
+ case"ew":break;case"ft":break;case"ec":break;case"tr":break;
+ case"gs":{const x=a[0],n=+a.slice(1);P.food[x]+=n;g.stats[p].food+=n;L(g,nm+": "+P.name+" gains "+n+" "+FNM[x]+".",p);break}
+ case"fw":case"ff":{const H=k==="fw"?"W":"F";const mn=Math.min(...g.P.map(Q=>Q.board[H].length));const who=g.P.map((Q,q)=>q).filter(q=>g.P[q].board[H].length===mn);
+  who.forEach(q=>{if(k==="fw"){const cd=draw(g);if(cd!=null){g.P[q].hand.push(cd);L(g,nm+": "+g.P[q].name+" draws a card.",q)}}else{if(q===p)U({k:"gainDie",p,n:1,nore:1});else autoDie(g,q,null)}});break}
+ case"ep":U({k:"gainDie",p,n:1,nore:1},{k:"epRest",p});break;
+ case"ag":g.P.forEach((Q,q)=>{Q.food[a]++});L(g,nm+": every player gains 1 "+FNM[a]+".",p);break;
+ case"ad":g.P.forEach((Q,q)=>{const cd=draw(g);if(cd!=null)Q.hand.push(cd)});L(g,nm+": every player draws a card.",p);break;
+ case"rb":{const list=P.board[h].map((x,i)=>i).filter(i=>i!==c&&B[P.board[h][i].b].col==="b"&&B[P.board[h][i].b].op&&!["rb","rp"].includes(B[P.board[h][i].b].op.split(":")[0]));U({k:"rbPick",p,h,c,list});break}
+ case"rp":{const list=P.board[h].map((x,i)=>i).filter(i=>i!==c&&B[P.board[h][i].b].pred&&B[P.board[h][i].b].col==="b");U({k:"rbPick",p,h,c,list});break}
+ case"gf":U({k:"gainDie",p,n:1,filt:a==="d"?null:a.split(""),opt:1});break;
+ case"d":U({k:"drawCard",p,n:+a});break;
+ case"ga":{let n=0;g.feed=g.feed.filter(d=>{if(dieHas(d,a)){n++;return false}return true});P.food[a]+=n;g.stats[p].food+=n;L(g,nm+": "+P.name+" takes "+n+" "+FNM[a]+" from the birdfeeder.",p);break}
+ case"al":U({k:"layEgg",p,n:2,filt:a,used:[]},{k:"alRest",p,x:a});break;
+ case"mv":{if(c!==P.board[h].length-1)return;const habs=b.hab.split("").filter(x=>x!==h&&P.board[x].length<5);if(habs.length)U({k:"mvHab",p,h,c,b:s.b,habs});break}
+ case"dp":{const cards=[];for(let i=0;i<=g.n;i++){const cd=draw(g);if(cd!=null)cards.push(cd)}U({k:"dpPick",p,cards},{k:"dpRest",p,cards:null});break}
+ case"bn":{const cards=[g.bdeck.pop(),g.bdeck.pop()].filter(x=>x!=null);if(cards.length)U({k:"keepBonus",p,cards});break}
+ case"pa":U({k:"pickBird",p,hab:a==="H"?h:a,extra:1});break;
+ case"tray":{let n=0;g.tray.forEach((cd,i)=>{if(cd!=null){P.hand.push(cd);g.tray[i]=null;n++}});L(g,nm+": "+P.name+" takes all "+n+" birds from the tray.",p);break}
+ case"ln":{let n=0;birds(P).forEach(x=>{if(nestOK(x.b,a)&&x.s.e<x.b.eggs){x.s.e++;n++}});g.stats[p].eggs+=n;L(g,nm+": "+P.name+" lays "+n+" egg"+(n===1?"":"s")+" on "+NN[a]+"-nest birds.",p);break}
+ }}
+function autoDie(g,q,filt){if(!g.feed.length)rollAll(g);const Q=g.P[q];let bi=-1,bv=-1e9,bx=null;g.feed.forEach((d,i)=>{(d==="is"?["i","s"]:[d]).forEach(x=>{if(filt&&!filt.includes(x))return;const v=needFood(g,q,x)+rnd(g)*.1;if(v>bv){bv=v;bi=i;bx=x}})});
+ if(bi<0)return;g.feed.splice(bi,1);Q.food[bx]++;g.stats[q].food++;L(g,Q.name+" takes 1 "+FNM[bx]+" from the birdfeeder.",q)}
+function pinkPlay(g,p,h){g.P.forEach((Q,q)=>{if(q===p)return;birds(Q).forEach(x=>{if(x.b.col!=="p"||x.s.pk)return;const [k,a]=x.b.op.split(":");
+  if(k==="kw"&&a[0]===h){Q.food[a[1]]++;x.s.pk=1;L(g,x.b.n+": "+Q.name+" gains 1 "+FNM[a[1]]+".",q)}
+  if(k==="kt"&&a===h&&Q.hand.length){const i=bestI(Q.hand,c=>-cardVal(g,q,c));Q.hand.splice(i,1);x.s.t++;x.s.pk=1;g.stats[q].tuck++;L(g,x.b.n+": "+Q.name+" tucks a card.",q)}})})}
+function pinkLay(g,p){g.P.forEach((Q,q)=>{if(q===p)return;birds(Q).forEach(x=>{if(x.b.col!=="p"||x.s.pk)return;const [k,a]=x.b.op.split(":");if(k!=="kl")return;
+  const tg=birds(Q).filter(y=>nestOK(y.b,a)&&y.s.e<y.b.eggs&&y.s!==x.s);if(!tg.length)return;const y=best(tg,z=>z.b.eggs-z.s.e+rnd(g)*.1);y.s.e++;x.s.pk=1;g.stats[q].eggs++;L(g,x.b.n+": "+Q.name+" lays an egg on "+y.b.n+".",q)})})}
+function pinkRod(g,p){g.P.forEach((Q,q)=>{if(q===p)return;birds(Q).forEach(x=>{if(x.b.col==="p"&&!x.s.pk&&x.b.op==="kr"){x.s.c++;x.s.pk=1;g.stats[q].cache++;L(g,x.b.n+": "+Q.name+" caches a rodent.",q)}})})}
+function pinkPred(g,p){g.P.forEach((Q,q)=>{if(q===p)return;birds(Q).forEach(x=>{if(x.b.col==="p"&&!x.s.pk&&x.b.op==="kp"){x.s.pk=1;L(g,x.b.n+":",q);autoDie(g,q,null)}})})}
+/* ----- actions ----- */
+function act(g,id){const d=dec(g);if(!d.opts.some(o=>o.id===id))return false;const t=top(g);
+ if(!t){const p=g.cur,P=g.P[p];
+  if(id==="a:play"){g.q.push({k:"pickBird",p},{k:"end",p})}
+  else{const h=id[2];const n=P.board[h].length;const base=(h==="F"?FOODN:h==="G"?EGGN:CARDN)[n];const bonus=n%2===1;
+   L(g,P.name+" uses the "+HN[h]+": "+(h==="F"?"gain "+base+" food":h==="G"?"lay "+base+" eggs":"draw "+base+" card"+(base>1?"s":""))+".",p);
+   const main=h==="F"?{k:"gainDie",p,n:base,act:1}:h==="G"?{k:"layEgg",p,n:base}:{k:"drawCard",p,n:base};
+   const can=h==="F"?P.hand.length>0:h==="G"?foodN(P)>0:eggsOn(P)>0;
+   if(bonus&&can)g.q.push({k:"bonusAsk",p,h,main});else g.q.push(main);
+   if(h==="F")g.q.push({k:"pinkR",p});if(h==="G")g.q.push({k:"pinkL",p});
+   g.q.push({k:"brown",p,h,i:P.board[h].length-1},{k:"end",p});g.rodent=0}
+  run(g);return true}
+ const p=t.p,P=g.P[p];g.q.shift();const U=(...ts)=>g.q.unshift(...ts);
+ switch(t.k){
+ case"setupB":if(id==="ok"){P.keep.forEach(i=>P.hand.push(P.deal[i]));P.deal.forEach((c,i)=>{if(!P.keep.includes(i))g.disc.push(c)});L(g,P.name+" keeps "+P.keep.length+" bird"+(P.keep.length===1?"":"s")+".",p);P.need=P.keep.length;break}
+  {const i=+id.slice(3);const j=P.keep.indexOf(i);if(j>=0)P.keep.splice(j,1);else P.keep.push(i);g.q.unshift(t);break}
+ case"setupF":{const x=id.slice(3);P.food[x]--;P.need--;if(P.need>0)g.q.unshift(t);break}
+ case"setupX":{const i=+id.slice(3);P.bonus.push(P.dealB[i]);P.dealB.forEach((k,j)=>{if(j!==i)g.bdeck.unshift(k)});break}
+ case"pickBird":{if(id==="back"){const e=g.q.findIndex(x=>x.k==="end"&&x.p===p);if(e===0)g.q.shift();break}if(id==="skip")break;
+  const i=+id.slice(3);const bid=P.hand[i];const habs=habsFor(P,B[bid],t.hab);
+  if(habs.length>1)U({k:"pickHab",p,b:bid,hi:i,habs});else startPay(g,p,bid,i,habs[0]);break}
+ case"pickHab":startPay(g,p,t.b,t.hi,id.slice(2));break;
+ case"pay":{const sp=t.ops[+id.slice(4)];FD.forEach(x=>P.food[x]-=sp[x]);P.hand.splice(P.hand.indexOf(t.b),1);const ec=COLS[P.board[t.h].length];
+  const seq=[];if(ec>0)seq.push({k:"payEgg",p,n:ec,why:"play"});seq.push({k:"place",p,b:t.b,h:t.h});U(...seq);break}
+ case"payEgg":{if(id==="skip"){break}const h=id[3],c=+id.slice(4);P.board[h][c].e--;
+  if(t.n>1)U(Object.assign({},t,{n:t.n-1}));else if(t.then)U(...t.then);break}
+ case"gainDie":{if(id==="stop")break;if(id==="reroll"){rollAll(g);L(g,P.name+" rerolls the birdfeeder.",p);U(t);break}
+  const [,i,x]=id.split(":");g.feed.splice(+i,1);P.food[x]++;g.stats[p].food++;if(x==="m"&&t.act)g.rodent=1;L(g,P.name+" takes 1 "+FNM[x]+".",p);
+  if(t.n>1)U(Object.assign({},t,{n:t.n-1}));break}
+ case"layEgg":{if(id==="stop")break;const h=id[3],c=+id.slice(4);P.board[h][c].e++;g.stats[p].eggs++;
+  if(t.n>1)U(Object.assign({},t,{n:t.n-1,used:t.used?t.used.concat([h+c]):undefined}));break}
+ case"drawCard":{if(id==="stop")break;const w=id.slice(3);let cd;if(w==="d"){cd=draw(g);L(g,P.name+" draws from the deck.",p)}else{cd=g.tray[+w];g.tray[+w]=null;L(g,P.name+" takes "+B[cd].n+" from the tray.",p)}
+  if(cd!=null){P.hand.push(cd);g.stats[p].cards++}if(t.n>1)U(Object.assign({},t,{n:t.n-1}));break}
+ case"bonusAsk":{const m=Object.assign({},t.main,{n:t.main.n+(id==="y"?1:0)});if(id==="n"){U(m);break}
+  if(t.h==="F")U({k:"discCard",p},m);else if(t.h==="G")U({k:"payFood",p},m);else U({k:"payEgg",p,n:1,why:"bonus"},m);break}
+ case"discCard":{if(id==="skip")break;const i=+id.slice(3);g.disc.push(P.hand.splice(i,1)[0]);L(g,P.name+" discards a card.",p);break}
+ case"endDisc":{const i=+id.slice(3);g.disc.push(P.hand.splice(i,1)[0]);L(g,P.name+" discards a card.",p);if(t.n>1)U(Object.assign({},t,{n:t.n-1}));break}
+ case"tuckFrom":{if(id==="skip")break;const i=+id.slice(3);P.hand.splice(i,1);const s=P.board[t.h][t.c];s.t++;g.stats[p].tuck++;L(g,B[s.b].n+": "+P.name+" tucks a card.",p);
+  if(t.then==="draw")U({k:"drawCard",p,n:1});else if(t.then==="eggThis"){if(s.e<B[s.b].eggs){s.e++;g.stats[p].eggs++}}else if(t.then==="eggAny")U({k:"layEgg",p,n:1});
+  else if(t.then&&t.then.startsWith("food:")){const fs=t.then.slice(5);if(fs.length>1)U({k:"chooseFood",p,set:fs});else{P.food[fs]++;g.stats[p].food++}}break}
+ case"payFood":{if(id==="skip")break;const x=id.slice(3);P.food[x]--;if(t.then)U(...t.then);break}
+ case"chooseFood":{const x=id.slice(3);P.food[x]++;g.stats[p].food++;L(g,P.name+" gains 1 "+FNM[x]+".",p);break}
+ case"power":{if(id==="n")break;const s=P.board[t.h][t.c];const b=B[s.b];const [k,a]=b.op.split(":");
+  if(k==="ew"){const cf=[];for(let i=0;i<+a;i++)cf.push({k:"chooseFood",p,set:"isfrm"});U({k:"payEgg",p,n:1,ex:[t.h,t.c],then:cf})}
+  if(k==="ec")U({k:"payEgg",p,n:1,then:[{k:"drawCard",p,n:2,deck:1}]});
+  if(k==="ft"){P.food[a]--;let n=0;for(let i=0;i<2;i++){const cd=draw(g);if(cd!=null)n++}s.t+=n;g.stats[p].tuck+=n;L(g,b.n+": "+P.name+" pays 1 "+FNM[a]+" and tucks "+n+" cards.",p)}
+  if(k==="tr")U({k:"payFood",p,then:[{k:"chooseFood",p,set:"isfrm"}]});break}
+ case"keepBonus":{const i=+id.slice(3);P.bonus.push(t.cards[i]);t.cards.forEach((k,j)=>{if(j!==i)g.bdeck.unshift(k)});L(g,P.name+" keeps a new bonus card.",p);break}
+ case"rbPick":if(id!=="skip"){const c=+id.slice(3);L(g,B[P.board[t.h][t.c].b].n+" repeats "+B[P.board[t.h][c].b].n+".",p);powerStart(g,p,t.h,c,false)}break;
+ case"mvHab":if(id!=="skip"){const h=id.slice(2);const s=P.board[t.h].pop();P.board[h].push(s);L(g,P.name+" moves "+B[s.b].n+" to the "+HN[h]+".",p);g.last={p,h,c:P.board[h].length-1}}break;
+ case"dpPick":{const i=+id.slice(3);P.hand.push(t.cards[i]);const rest=t.cards.filter((c,j)=>j!==i);const nx=g.q.find(x=>x.k==="dpRest"&&x.p===p&&x.cards===null);if(nx)nx.cards=rest;else rest.forEach(c=>P.hand.push(c));break}
+ case"cacheAsk":{const s=P.board[t.h][t.c];if(id==="y"){s.c++;g.stats[p].cache++;L(g,B[s.b].n+" caches 1 "+FNM[t.f]+".",p)}else{P.food[t.f]++;g.stats[p].food++;L(g,B[s.b].n+": "+P.name+" gains 1 "+FNM[t.f]+".",p)}break}
+ }
+ run(g);return true}
+function startPay(g,p,bid,hi,h){const P=g.P[p];const ops=payments(P,B[bid]);if(ops.length===1&&FD.reduce((a,k)=>a+ops[0][k],0)===0){FD.forEach(()=>0);P.hand.splice(hi,1);const ec=COLS[P.board[h].length];const seq=[];if(ec>0)seq.push({k:"payEgg",p,n:ec,why:"play"});seq.push({k:"place",p,b:bid,h});g.q.unshift(...seq);return}
+ g.q.unshift({k:"pay",p,b:bid,h,ops})}
+/* ----- scoring ----- */
+function bonusPts(g,p,k){const P=g.P[p];const bs=birds(P);const t=BON[k][3];let n;
+ if(t==="brd")return bs.filter(x=>x.s.e>=4).length;
+ if(t==="eco"){const mn=Math.min(...HABS.map(h=>P.board[h].length));return 2*mn*1}
+ if(t==="oo"){n=bs.filter(x=>x.s.e>0).length;return n>=9?6:n>=7?3:0}
+ if(t==="vis"){n=P.hand.length;return n>=8?7:n>=5?4:0}
+ n=bs.filter(x=>BON[k][2](x.b)).length;if(t==="x2")return 2*n;return n>=t[1][0]?t[1][1]:n>=t[0][0]?t[0][1]:0}
+function bonusCount(g,p,k){const P=g.P[p];const bs=birds(P);const t=BON[k][3];if(t==="brd")return bs.filter(x=>x.s.e>=4).length;if(t==="eco")return Math.min(...HABS.map(h=>P.board[h].length));if(t==="oo")return bs.filter(x=>x.s.e>0).length;if(t==="vis")return P.hand.length;return bs.filter(x=>BON[k][2](x.b)).length}
+function score(g,p){const P=g.P[p];const bs=birds(P);const r={birds:0,bonus:0,goals:0,eggs:0,cache:0,tuck:0,total:0};
+ bs.forEach(x=>{r.birds+=x.b.vp;r.eggs+=x.s.e;r.cache+=x.s.c;r.tuck+=x.s.t});P.bonus.forEach(k=>r.bonus+=bonusPts(g,p,k));r.goals=P.gp.reduce((a,b)=>a+b,0);
+ r.total=r.birds+r.bonus+r.goals+r.eggs+r.cache+r.tuck;return r}
+function final(g){const rows=g.P.map((P,p)=>Object.assign({p,name:P.name,food:foodN(P)},score(g,p)));const order=rows.slice().sort((a,b)=>b.total-a.total||b.food-a.food).map(r=>r.p);const b=rows[order[0]];
+ return{rows,order,tied:order.filter(p=>rows[p].total===b.total&&rows[p].food===b.food)}}
+function over(g){g.ph="over";g.q=[];g.final=final(g);const f=g.final;L(g,f.tied.length>1?"It's a tie!":g.P[f.order[0]].name+" wins with "+f.rows[f.order[0]].total+" points!")}
+/* ----- computer ----- */
+const PW={hd:1.6,hc:1.6,td:1.2,te:1.7,tl:1.4,tf:1.5,cs:1.8,dd:1.1,le:1.4,ew:.9,ft:1.4,gs:1.5,fw:.4,ff:.5,ep:.7,ag:.7,ad:.5,rb:1.2,rp:1,gf:1.1,d:1,ec:.8,ga:1,tr:.3,al:.9,mv:.3,dp:1.1,fc:1.5,bn:1.6,pa:2.2,tray:2,ln:2,kp:.8,kl:1.5,kw:1.1,kr:1,kt:1.2};
+function best(a,f){let b=a[0],bv=-1e9;a.forEach(x=>{const v=f(x);if(v>bv){bv=v;b=x}});return b}
+function bestI(a,f){let b=0,bv=-1e9;a.forEach((x,i)=>{const v=f(x);if(v>bv){bv=v;b=i}});return b}
+function needFood(g,p,x){const P=g.P[p];let v=0;P.hand.forEach(id=>{const b=B[id];if(b.cost.includes(x))v+=1/(b.cost.length||1)});if(P.food[x]===0)v+=.4;return v-P.food[x]*.3}
+function cardVal(g,p,id){const b=B[id];const P=g.P[p];const rl=5-g.round;const k=b.op?b.op.split(":")[0]:"";let v=b.vp+(PW[k]||0)*(b.col==="w"?1.2:Math.max(.6,rl*.7))+b.eggs*(.25+.1*g.round)-b.cost.length*.9-(b.slash?-0.4:0);
+ P.bonus.forEach(bk=>{const f=BON[bk][2];if(f&&f(b))v+=1.6});
+ g.goals.slice(g.round-1).forEach(c=>{if(c[0]==="h"&&b.hab.includes(c[1]))v+=.4;if((c[0]==="n"||c[0]==="x")&&nestOK(b,c[1]))v+=.5});return v}
+function missing(P,b){const f=Object.assign({},P.food);if(b.slash)return b.cost.split("").some(x=>f[x]>0)?0:1;let m=0;
+ b.cost.split("").filter(x=>x!=="w").forEach(x=>{if(f[x]>0)f[x]--;else m++});b.cost.split("").filter(x=>x==="w").forEach(()=>{const k=FD.find(x=>f[x]>0);if(k)f[k]--;else m++});return m}
+function affordNow(g,p){return playable(g.P[p]).map(x=>x.id)}
+function bot(g,lvl){const d=dec(g);if(!d.opts.length)return null;const p=d.who,P=g.P[p];const sharp=lvl!==1;const noise=()=>sharp?rnd(g)*.3:rnd(g)*3;
+ const pick=f=>best(d.opts,o=>f(o)+noise()).id;
+ const handVal=()=>P.hand.reduce((a,c)=>Math.max(a,cardVal(g,p,c)),-9);
+ switch(d.kind){
+ case"turn":{const late=g.round>=4,rl=P.cubes;
+  const pb=playable(P);const bestBird=pb.length?Math.max(...pb.map(x=>cardVal(g,p,x.id)-COLS[Math.min(...habsFor(P,B[x.id]).map(h=>P.board[h].length))]*.7)):-9;
+  const brownV=h=>P.board[h].filter(s=>B[s.b].col==="b"&&B[s.b].op).reduce((a,s)=>a+(PW[B[s.b].op.split(":")[0]]||0)*.45,0);
+  const room=birds(P).reduce((a,x)=>a+x.b.eggs-x.s.e,0);const goodHand=P.hand.filter(c=>cardVal(g,p,c)>1);
+  const miss=goodHand.length?Math.min(...goodHand.map(c=>missing(P,B[c]))):9;
+  const eggNeed=Math.min(...HABS.map(h=>COLS[Math.min(4,P.board[h].length)]))-eggsOn(P);
+  const fN=FOODN[P.board.F.length],eN=Math.min(room,EGGN[P.board.G.length]),cN=CARDN[P.board.W.length];
+  const v={"a:play":bestBird+3-(late&&rl<=1?3:0),
+   "a:F":(goodHand.length&&miss<9?Math.min(fN,miss+1)*1.8:fN*.6)*(late&&rl<=2?.3:1)+brownV("F"),
+   "a:G":eN*(0.8+0.2*g.round)+(eggNeed>0&&goodHand.length?2:0)+brownV("G"),
+   "a:W":(goodHand.length===0?cN*2.2:cN*(P.hand.length<3?1:.5))*(late&&rl<=2?.3:1)+brownV("W")};
+  return pick(o=>v[o.id]==null?-9:v[o.id])}
+ case"setupB":{const vs=P.deal.map((c,i)=>({i,v:cardVal(g,p,c)-B[c].cost.length*.3,c})).sort((a,b)=>b.v-a.v);let k=vs[2]&&vs[2].v>2.5?3:2;if(!sharp)k=2+ri(g,2);
+  const want=vs.slice(0,k).map(x=>x.i);const tg=P.deal.map((c,i)=>i).find(i=>want.includes(i)!==P.keep.includes(i));return tg==null?"ok":"tg:"+tg}
+ case"setupF":return pick(o=>-needFood(g,p,o.f));
+ case"setupX":case"keepBonus":return pick(o=>{const k=o.bk;return P.hand.concat(P.deal||[]).filter(c=>BON[k][2]&&BON[k][2](B[c])).length+(BON[k][3]==="x2"?.5:0)});
+ case"pickBird":return pick(o=>o.b==null?(d.extra?0:-50):cardVal(g,p,o.b));
+ case"pickHab":return pick(o=>-P.board[o.h].length*.5+(o.h==="F"&&g.round<=2?.8:0)+(o.h==="G"?.2:0)+g.goals.slice(g.round-1).filter(c=>c==="h"+o.h).length*.6);
+ case"pay":return pick(o=>-FD.reduce((a,k)=>a+o.s[k]*(1+Math.max(0,needFood(g,p,k))),0));
+ case"payEgg":return pick(o=>o.id==="skip"?-5:P.board[o.h][o.c].e*.5-B[P.board[o.h][o.c].b].vp*.01);
+ case"gainDie":return pick(o=>o.id==="reroll"?(d.filt&&!g.feed.some(x=>d.filt.some(y=>dieHas(x,y)))?3:(g.feed.length<=1?.2:-1)):o.id==="stop"?-3:needFood(g,p,o.f)+1);
+ case"layEgg":return pick(o=>{if(o.id==="stop")return -5;const s=P.board[o.h][o.c],b=B[s.b];let v=b.eggs-s.e;g.goals.slice(g.round-1,g.round).forEach(c=>{if(c==="e"+o.h||(c[0]==="x"&&nestOK(b,c[1]))||(c[0]==="n"&&nestOK(b,c[1])&&s.e===0)||c==="set")v+=2});P.bonus.forEach(k=>{if(BON[k][3]==="brd"&&s.e<4)v+=1;if(BON[k][3]==="oo"&&s.e===0)v+=1.5});return v});
+ case"drawCard":return pick(o=>o.b!=null?cardVal(g,p,o.b):2.5);
+ case"bonusAsk":{const h=d.h;if(h==="F")return P.hand.length>=4&&!sharp?"n":P.hand.length>=3?"y":"n";if(h==="G")return foodN(P)>=4?"y":"n";return eggsOn(P)>=3&&g.round<4?"y":"n"}
+ case"discCard":case"endDisc":case"tuckFrom":return pick(o=>o.id==="skip"?(d.kind==="tuckFrom"?(P.hand.length?-1:5):-5):-cardVal(g,p,o.b));
+ case"payFood":return pick(o=>o.id==="skip"?-5:-needFood(g,p,o.f));
+ case"chooseFood":return pick(o=>needFood(g,p,o.f));
+ case"power":{const b=B[d.b];const k=b.op.split(":")[0];if(k==="ft")return foodN(P)>=2?"y":"n";if(k==="ew")return eggsOn(P)>=2&&g.round<4?"y":"n";if(k==="ec")return eggsOn(P)>=3&&g.round<4?"y":"n";return"n"}
+ case"rbPick":return pick(o=>o.id==="skip"?-1:(PW[B[o.b].op.split(":")[0]]||0));
+ case"mvHab":return pick(o=>o.id==="skip"?0:(P.board[o.h].length<P.board.F.length?.5:-.5));
+ case"dpPick":return pick(o=>cardVal(g,p,o.b));
+ case"cacheAsk":return g.round>=3||foodN(P)>=4?"y":"n";
+ }
+ return d.opts[0].id}
+const WHY={turn:"",gainDie:"Take the food your birds in hand need most.",layEgg:"Eggs score 1 point each and help this round's goal.",drawCard:"Take the card that fits your hand and bonus cards best."};
+function coach(g){const d=dec(g);const id=bot(clone(g),2);const o=d.opts.find(x=>x.id===id)||d.opts[0];const P=g.P[d.who];const why=[];let t="";
+ if(d.kind==="turn"){t={"a:play":"Play a bird","a:F":"Gain food (forest)","a:G":"Lay eggs (grassland)","a:W":"Draw cards (wetland)"}[o.id];
+  if(o.id==="a:play")why.push("You can afford a strong bird now — birds are your main source of points.");
+  if(o.id==="a:F")why.push("You need food to play the birds in your hand.");if(o.id==="a:G")why.push("Eggs are 1 point each, and you have room on your birds.");if(o.id==="a:W")why.push("You're short on bird cards.");
+  why.push("Later in the game, eggs usually beat food and cards.")}
+ else if(o.b!=null&&d.kind!=="payEgg"){t=B[o.b].n;why.push("This card scores well with your bonus cards and goals.")}
+ else if(o.f){t=FNM[o.f];why.push(WHY[d.kind]||"This keeps your options open.")}
+ else if(o.h){t=(o.c!=null?B[P.board[o.h][o.c].b].n:HN[o.h]);why.push(WHY[d.kind]||"Best spot for it.")}
+ else{t={y:"Yes",n:"No",ok:"Done",stop:"Stop here",skip:"Skip",reroll:"Reroll the birdfeeder"}[o.id]||o.id;why.push(WHY[d.kind]||"This is the stronger choice right now.")}
+ return{best:{id:o.id,t,why}}}
+function clone(g){return JSON.parse(JSON.stringify(g))}
+const API={B,BON,FD,FNM,HN,NN,HABS,GT,COLS,FOODN,EGGN,CARDN,bonTiers,goalName,goalCount,newGame,dec,act,bot,coach,score,final,clone,birds,payments,playable,bonusPts,bonusCount,eggsOn,foodN};
+if(typeof module!=="undefined")module.exports=API;else root.WS=API;
+})(typeof window!=="undefined"?window:globalThis);
+
+</script>
+<script>
+"use strict";
+if(/github\.io$/.test(location.hostname))document.body.classList.add("site");
+const $=id=>document.getElementById(id);
+function setH(el,h){if(el.__h===h)return false;el.__h=h;el.innerHTML=h;return true}
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const QS=new URLSearchParams(location.search),FAST=QS.has("fast");
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({sound:true,anim:true,helper:true,timer:false,timerSec:90,recap:true,autoT:true},LS.get("wsp_set",{}));
+const saveS=()=>LS.set("wsp_set",S);
+const CD=WS.C;
+
+/* ---------- cards & board drawn in code ---------- */
+const FI={i:"🐛",s:"🌾",f:"🐟",r:"🍒",m:"🐭",w:"🌈"};
+const HI={F:"🌳",G:"🌼",W:"💧"};
+const PC=["#e0663a","#3a8ad8","#9a5ad0","#e0b23a","#4aa860"];
+function nestSVG(t,s){s=s||12;const c="#6b4a22";if(t==="n")return"";
+ const P={b:`<path d="M2 6h16a8 7 0 0 1-16 0z" fill="${c}"/>`,c:`<circle cx="10" cy="10" r="8" fill="${c}"/><circle cx="10" cy="10" r="3.4" fill="#fbf6e6"/>`,
+  g:`<ellipse cx="10" cy="13" rx="9" ry="4.5" fill="${c}"/><path d="M3 11l14-3M4 14l13 1" stroke="#c9a46a" stroke-width="1.2"/>`,
+  p:`<path d="M1 9h18M3 12h14M2 15h16" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>`,
+  "*":`<path d="M10 1l2.6 6 6.4.4-5 4.2 1.6 6.4-5.6-3.5-5.6 3.5 1.6-6.4-5-4.2 6.4-.4z" fill="${c}"/>`}[t]||"";
+ return`<svg width="${s}" height="${s}" viewBox="0 0 20 20" style="vertical-align:-2px">${P}</svg>`}
+function icons(t){return esc(t).replace(/\[(\w+)\]/g,(m,k)=>({invertebrate:FI.i,seed:FI.s,fish:FI.f,fruit:FI.r,rodent:FI.m,wild:FI.w,card:"🃏",egg:"🥚",die:"🎲",forest:HI.F,grassland:HI.G,wetland:HI.W,predator:"🦅",flocking:"🐦🐦",bowl:nestSVG("b"),cavity:nestSVG("c"),ground:nestSVG("g"),platform:nestSVG("p"),star:nestSVG("*")}[k]||m))}
+function costHTML(b){if(!b.cost)return'<span style="font-size:10px;opacity:.7">free</span>';const a=b.cost.split("").map(x=>FI[x]);return b.slash?a.join("/"):a.join("")}
+const PWL={b:"WHEN ACTIVATED",w:"WHEN PLAYED",p:"ONCE BETWEEN TURNS",n:""};
+function cardHTML(id,cls,extra){const b=WS.B[id];return`<div class="bc ${cls||""}" data-b="${id}" ${extra||""}><div class="vp">${b.vp}</div><div class="bn">${esc(b.n)}</div>
+ <div class="hb">${b.hab.split("").map(h=>`<span class="hab">${HI[h]}</span>`).join("")}</div><div class="cost">${costHTML(b)}</div>
+ <div class="st">${nestSVG(b.nest)}<span>🥚${b.eggs}</span><span>${b.ws}cm</span>${b.pred?"🦅":""}${b.flock?"🐦":""}</div>
+ ${b.tx?`<div class="pw ${b.col}"><b style="font-size:8px">${PWL[b.col]}</b><br>${icons(b.tx)}</div>`:""}</div>`}
+function dieHTML(d,cls,extra){return d==="is"?`<span class="die two ${cls||""}" ${extra||""}>${FI.i}${FI.s}</span>`:`<span class="die ${cls||""}" ${extra||""}>${FI[d]}</span>`}
+function slotHTML(s,h,c,o){if(!s)return`<div class="slot"><span class="ec">${c===0?"":"🥚".repeat(WS.COLS[c])}</span></div>`;const b=WS.B[s.b];
+ const eggs=Array.from({length:b.eggs},(_,i)=>`<span class="egg${i<s.e?" on":""}"></span>`).join("");
+ return`<div class="slot${o.t&&o.t.has(h+c)?" t":""}${o.cg&&o.cg.has(h+c)?" cg":""}${o.last===h+c?" last":""}" data-s="${h+c}"><div class="mc" data-b="${s.b}"><div class="mv">${b.vp}</div><div class="mn">${esc(b.n)}</div>
+ <div class="mb">${nestSVG(b.nest,10)}${eggs}</div><div class="mb">${s.c?`<span class="tok">🍽${s.c}</span>`:""}${s.t?`<span class="tok">🃏${s.t}</span>`:""}</div><div class="pc ${b.col}"></div></div></div>`}
+function boardHTML(g,p,o){o=o||{};const P=g.P[p];return`<div class="pb">${WS.HABS.map(h=>{const n=P.board[h].length;const k=h==="F"?WS.FOODN[n]:h==="G"?WS.EGGN[n]:WS.CARDN[n];
+  const lab=h==="F"?`${k}${FI.w}`:h==="G"?`${k}🥚`:`${k}🃏`;const plus=n%2===1?`<span style="font-size:9px">+1 swap</span>`:"";
+  return`<div class="prow"><div class="rh ${h}${o.rh&&o.rh.has(h)?" t":""}" data-h="${h}"><span class="big">${HI[h]}</span>${lab}${plus}</div>${[0,1,2,3,4].map(c=>slotHTML(P.board[h][c],h,c,o)).join("")}</div>`}).join("")}</div>`}
+function crestSVG(){const c1="#3a8ad8",c2="#e0663a";return`<svg viewBox="0 0 100 70" width="120" height="84"><path d="M8 52 L30 40 L28 48z" fill="${c1}"/><ellipse cx="46" cy="40" rx="24" ry="15" fill="${c1}"/><ellipse cx="50" cy="45" rx="16" ry="9" fill="#f6e7c8"/><circle cx="68" cy="26" r="12" fill="${c1}"/><path d="M79 24 L92 27 L79 30z" fill="#e0a030"/><circle cx="71" cy="23" r="2.4" fill="#1a1208"/><path d="M30 34 Q48 16 62 34 Q46 40 30 34z" fill="${c2}"/><path d="M44 55 v9 M52 55 v9" stroke="#6b4a22" stroke-width="2.4"/><path d="M38 64 h22" stroke="#6b4a22" stroke-width="3"/></svg>`}
+$("crest").innerHTML=$("crest2").innerHTML=crestSVG();
+/* ---------- sound ---------- */
+let AC=null;function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
+function tone(f,t0,d,type,gn){if(FAST||!S.sound)return;const c=ac();if(!c)return;const o=c.createOscillator(),v=c.createGain();o.type=type||"triangle";o.frequency.value=f;const t=c.currentTime+t0;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(gn||.1,t+.005);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.05)}
+const SFX={tap(){tone(900,0,.04,"sine",.06)},card(){tone(320,0,.08,"triangle",.07);tone(480,.05,.12,"triangle",.06)},coin(n){for(let k=0;k<Math.min(n||1,4);k++){tone(2400+k*180,k*.07,.09,"square",.03);tone(3200+k*150,k*.07+.02,.12,"sine",.05)}},
+ buy(){[523,784].forEach((f,i)=>tone(f,i*.08,.22,"triangle",.09))},attack(){tone(200,0,.25,"sawtooth",.06);tone(150,.12,.3,"sawtooth",.05)},turn(){[784,988].forEach((f,i)=>tone(f,i*.12,.3,"sine",.1))},bad(){tone(180,0,.3,"sawtooth",.06)},shuffle(){for(let k=0;k<6;k++)tone(1500+Math.random()*800,k*.03,.03,"square",.015)},win(){[523,659,784,1046,1318].forEach((f,i)=>tone(f,i*.12,.5))}};
+/* ---------- helpers ---------- */
+function show(id){["menu","setup","lobby","room","game"].forEach(s=>$(s).classList.toggle("hidden",s!==id));window.scrollTo(0,0)}
+function tip(t){const e=$("tip");e.innerHTML=t;e.classList.remove("hidden");clearTimeout(tip.t);tip.t=setTimeout(()=>e.classList.add("hidden"),3200)}
+function sheet(h){$("sheetIn").innerHTML=h+'<button class="btn sec" data-close="1">Close</button>';$("sheet").classList.remove("hidden")}
+const closeSheet=()=>$("sheet").classList.add("hidden");
+$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet"||e.target.dataset.close)closeSheet()});
+function fmtT(ms){const s=Math.ceil(ms/1000);if(s>=3600)return Math.round(s/3600)+" h";if(s>=120)return Math.round(s/60)+" min";return s+" s"}
+
+/* ---------- extras & options ---------- */
+function extrasSheet(){const tg=(k,l,s)=>`<label class="tg"><span>${l}${s?`<br><span class="small muted">${s}</span>`:""}</span><input type="checkbox" class="sw" data-s="${k}" ${S[k]?"checked":""}></label>`;
+ sheet(`<h3>⚙️ Extras</h3>${tg("helper","Smart helper","Outlines every bird, die and slot you can pick")}${tg("anim","Animations")}${tg("sound","Sound")}${tg("timer","Turn timer (this device)","Off by default. When time runs out, the computer plays for you.")}
+ <div class="row" style="padding:6px 0"><span class="grow">Timer length</span><select id="tSec" style="width:auto">${[30,60,90,120,180].map(s=>`<option ${S.timerSec==s?"selected":""} value="${s}">${s} s</option>`).join("")}</select></div>
+ ${tg("recap","Recap + stats","Score race chart at the end")}<p class="small muted">Online games use the timer set when the game was created.</p>`);
+ $("sheetIn").querySelectorAll("[data-s]").forEach(i=>i.onchange=()=>{S[i.dataset.s]=i.checked;saveS();if(G)render()});$("tSec").onchange=e=>{S.timerSec=+e.target.value;saveS()}}
+$("mSet").onclick=extrasSheet;
+let GO=Object.assign({goals:"green"},LS.get("wsp_opts",{}));
+function optsHTML(pre){return`<div class="row" style="padding:4px 0"><span class="grow">Goal board</span><select id="${pre}goals" style="width:auto"><option value="green" ${GO.goals==="green"?"selected":""}>Green: race for 1st, 2nd, 3rd</option><option value="blue" ${GO.goals==="blue"?"selected":""}>Blue: 1 point each (easier)</option></select></div><p class="small muted">170 birds, 26 bonus cards and 4 random end-of-round goals.</p>`}
+function wireOpts(box){box.querySelectorAll("select").forEach(s=>s.onchange=()=>{GO.goals=s.value;LS.set("wsp_opts",GO)})}
+function optSummary(o){return o.goals==="blue"?"Blue goals":"Green goals"}
+function rulesSheet(){sheet(`<h3>📜 How to play Wingspan</h3>
+ <p>Attract birds to your wildlife preserve. Most points after 4 rounds wins.</p>
+ <h3>Setup</h3><ul><li>You get 5 bird cards, 1 food of each kind and 2 bonus cards.</li><li>Keep any of the birds, paying 1 food for each one you keep. Keep 1 bonus card.</li></ul>
+ <h3>Your turn: pick one</h3><ul><li><b>Play a bird</b>: pay its food (${FI.w} = any food; two of any food can stand in for one), put it in the leftmost open slot of a habitat it lives in, and pay the eggs shown above that slot. White "when played" powers happen now.</li>
+ <li>${HI.F} <b>Forest — gain food</b> from the birdfeeder dice. ${HI.G} <b>Grassland — lay eggs</b> on your birds (up to each bird's limit). ${HI.W} <b>Wetland — draw cards</b> from the tray or deck.</li>
+ <li>The more birds in that row, the more you get. Then every brown "when activated" power in that row works, right to left.</li><li>Pink powers work on other players' turns, once between your turns (the app does them for you).</li></ul>
+ <h3>Rounds</h3><ul><li>You have 8 turns in round 1, then 7, 6 and 5. At the end of each round the goal tile scores.</li><li>If every die in the birdfeeder shows the same food, you may reroll them all before taking one.</li></ul>
+ <h3>Scoring</h3><ul><li>Bird points, bonus cards, round goals, 1 point per egg, per food cached on a bird and per card tucked under one.</li><li>Ties go to the player with more food left.</li></ul>
+ <p class="small muted">Rules from the Stonemaier Games rulebook. Card data from the public Wingspan card list. Cards and art are drawn by our app; bird pictures are not included.</p>`)}
+$("mRules").onclick=rulesSheet;$("tRules").onclick=rulesSheet;
+function birdsSheet(){sheet(`<h3>🐦 All 170 birds</h3><input id="bq" placeholder="Search names or powers…" style="width:100%;margin-bottom:8px"><div id="bl" class="hand" style="flex-wrap:wrap;overflow:visible"></div>`);
+ const draw=()=>{const q=$("bq").value.toLowerCase();$("bl").innerHTML=WS.B.filter(b=>!q||b.n.toLowerCase().includes(q)||b.tx.toLowerCase().includes(q)).map(b=>cardHTML(b.id)).join("");$("bl").querySelectorAll("[data-b]").forEach(e=>e.onclick=()=>showCard(+e.dataset.b))};$("bq").oninput=draw;draw()}
+$("mCards").onclick=birdsSheet;
+/* ---------- state ---------- */
+let G=null,MODE=null,VIEW=-1,lastHuman=-1,coverFor=-1,botT=null,timerT=null,decStart=0,decKey="";
+const isHere=u=>{const t=NET.here&&NET.here[u];return !!t&&(t===true||Date.now()-t<75000)};
+const NET={on:false,gid:null,uid:null,db:null,cfg:null,v:0,ts:0,seats:{},here:{},tv:false};
+const botLvl=P=>P.bot===3?0:1;
+function botMove(g){const d=WS.dec(g);return WS.bot(WS.clone(g),botLvl(g.P[d.who]))}
+/* ---------- local setup ---------- */
+let seats=LS.get("wsp_seats",[{name:"You",bot:0},{name:"Robin",bot:1}]);
+const BOTN=["Robin","Wren","Jay","Lark"];
+function drawSeats(){$("pList").innerHTML=seats.map((s,i)=>`<div class="prow"><span>${s.bot?"🤖":"🙂"}</span><input type="text" maxlength="14" value="${esc(s.name)}" data-i="${i}"><button data-tog="${i}">${s.bot===3?"Computer · easy":s.bot?"Computer · sharp":"Person"}</button>${s.bot?"":`<button data-coach="${i}" title="Coach mode" style="${s.coach?"background:#ffd75a;color:#3a2a00":""}">🎓${s.coach?" On":""}</button>`}<button data-del="${i}">✕</button></div>`).join("");
+ $("pList").querySelectorAll("input").forEach(e=>e.oninput=()=>{seats[e.dataset.i].name=e.value});
+ $("pList").querySelectorAll("[data-tog]").forEach(e=>e.onclick=()=>{const s=seats[e.dataset.tog];s.bot=s.bot===0?1:s.bot===1?3:0;drawSeats()});
+ $("pList").querySelectorAll("[data-coach]").forEach(e=>e.onclick=()=>{const s=seats[e.dataset.coach];s.coach=!s.coach;drawSeats()});
+ $("coachNote").innerHTML=seats.some(s=>s.coach&&!s.bot)?`<p class="cwarn">⚠️ 🎓 Coach mode suggests the best move and why. Everyone will be told: a 🎓 badge shows next to that name for the whole game. If it's turned off mid-game, it stays off.</p>`:`<p class="small muted">🎓 First time playing? Tap 🎓 next to a person for Coach mode: the best move and why, each turn. Only before the game starts.</p>`;
+ $("pList").querySelectorAll("[data-del]").forEach(e=>e.onclick=()=>{if(seats.length>2){seats.splice(+e.dataset.del,1);drawSeats()}});
+ $("addH").disabled=$("addB").disabled=seats.length>=5;$("optBox").innerHTML=optsHTML("l_");wireOpts($("optBox"))}
+$("addH").onclick=()=>{seats.push({name:"Player "+(seats.length+1),bot:0});drawSeats()};
+$("addB").onclick=()=>{seats.push({name:BOTN.find(n=>!seats.some(s=>s.name===n))||"Bot",bot:1});drawSeats()};
+$("mLocal").onclick=()=>{seats.forEach(s=>s.coach=false);drawSeats();show("setup")};$("backMenu1").onclick=()=>show("menu");
+$("startLocal").onclick=()=>{seats.forEach((s,i)=>{if(!s.name.trim())s.name=(s.bot?"Bot ":"Player ")+(i+1)});LS.set("wsp_seats",seats);
+ G=WS.newGame({players:seats.map(s=>({name:s.name.trim(),bot:s.bot,coach:!!s.coach})),opts:GO,seed:(Math.random()*2**31)|0});MODE="local";lastHuman=-1;PREV=null;const cw=G.P.filter(P=>P.coach).map(P=>P.name);if(cw.length)tip("🎓 Coach is on for "+esc(cw.join(" and ")));saveLocal();show("game");render()};
+function saveLocal(){if(MODE==="local")LS.set("wsp_local",G)}
+if(LS.get("wsp_local",null)&&LS.get("wsp_local",{}).ph!=="over")$("mResume").classList.remove("hidden");
+$("mResume").onclick=()=>{G=LS.get("wsp_local",null);if(!G)return;MODE="local";lastHuman=-1;PREV=null;show("game");render()};
+$("tSnd").onclick=()=>{S.sound=!S.sound;saveS();$("tSnd").textContent=S.sound?"🔊":"🔇"};
+$("tQuit").onclick=()=>{if(MODE==="local"&&G&&G.ph!=="over"){sheet(`<h3>Leave the game?</h3><p class="muted">Your game is saved on this device. Resume it from the menu.</p><button class="btn" id="xQ">Leave</button>`);$("xQ").onclick=()=>{closeSheet();leaveGame()}}else leaveGame()};
+$("tMenu").onclick=()=>{const hostAuto=(MODE==="online"||MODE==="tv")&&NET.isHost&&G?G.P.map((P,i)=>(!P.bot||P.bot===2)&&i!==NET.me?`<button class="btn sec" data-auto="${i}" data-on="${P.bot===2?0:1}">${P.bot===2?"🙋 Give "+esc(P.name)+" their seat back":"🤖 Computer plays for "+esc(P.name)}${isHere(P.id)?"":" (away)"}</button>`:"").join(""):"";
+ sheet(`<h3>Menu</h3>${MODE==="online"||MODE==="tv"?`<button class="btn sec" id="xShare">📲 Share the game link</button>`:""}${hostAuto?`<h3>Host: absent players</h3><p class="small muted">If someone walks away, let the computer take their turns until they're back.</p>${hostAuto}`:""}<button class="btn sec" id="xSet">⚙️ Extras</button>${MODE==="local"?'<button class="btn sec" id="xNew">🔄 New game</button>':""}<button class="btn sec" id="xQuit">🏠 Main menu</button>`);
+ $("sheetIn").querySelectorAll("[data-auto]").forEach(b=>b.onclick=()=>{setAuto(+b.dataset.auto,+b.dataset.on);closeSheet()});
+ if($("xShare"))$("xShare").onclick=()=>shareLink("Come play Wingspan!");
+ $("xSet").onclick=extrasSheet;if($("xNew"))$("xNew").onclick=()=>{closeSheet();drawSeats();show("setup")};
+ $("xQuit").onclick=()=>{closeSheet();leaveGame()}};
+function leaveGame(){clearTimeout(botT);clearTimeout(timerT);if(NET.on)netStop();MODE=null;G=null;document.title="Wingspan";$("cover").classList.add("hidden");
+ if(LS.get("wsp_local",null)&&LS.get("wsp_local",{}).ph!=="over")$("mResume").classList.remove("hidden");show("menu")}
+
+/* ---------- render ---------- */
+function humans(){return G.P.map((P,i)=>P.bot?-1:i).filter(i=>i>=0)}
+function viewerFor(d){if(MODE==="online")return NET.me;if(MODE==="tv")return -1;const hs=humans();if(hs.length===1)return hs[0];if(hs.length===0)return -1;if(d.who>=0&&!G.P[d.who].bot)return d.who;return lastHuman}
+let PREV=null,CB=null,CBk="";
+function coachGet(g){const k=g.turn+"|"+g.log.length+"|"+JSON.stringify(g.q[0]||0).length+"|"+(NET.v||0);if(k!==CBk){CBk=k;CB=WS.coach(g)}return CB}
+function coachPanel(who,best){return`<div class="cpanel"><div class="ch">🎓 Coach for ${esc(who)}</div><div class="mv">🥇 ${esc(best.t)}</div><ul>${best.why.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><div class="r2"><button class="btn sm" data-act="cshow">👉 Do it</button><button class="btn sm" data-act="coff">I've got it from here</button></div></div>`}
+function render(){if(!G)return;const g=G,d=WS.dec(g);
+ if(MODE==="local"){const hs=humans();if(hs.length>1&&d.who>=0&&!g.P[d.who].bot&&d.who!==lastHuman){coverFor=d.who;$("coverName").textContent="Pass to "+g.P[d.who].name+(g.P[d.who].coach?" (🎓 Coach on)":"");$("cover").classList.remove("hidden")}else if(coverFor<0)$("cover").classList.add("hidden")}
+ VIEW=!$("cover").classList.contains("hidden")?-1:viewerFor(d);const v=VIEW;
+ CB=v>=0&&d.who===v&&g.ph!=="over"&&g.P[v].coach?coachGet(g):null;
+ const key=g.turn+"|"+d.who+"|"+(NET.v||g.log.length);if(key!==decKey){decKey=key;decStart=Date.now()}
+ $("tInfo").innerHTML=(g.ph==="setup"?"Setup":`Round ${g.round}/4`)+(MODE==="online"?' <span class="online">🌐</span>':"");$("tSnd").textContent=S.sound?"🔊":"🔇";
+ renderBoard(g,d,v);renderStatus(g,d,v);renderPanel(g,d,v);renderMe(g,v,d);renderOpps(g,v,d);renderLog(g,v);sounds(PREV,g);PREV=WS.clone(g);schedule(g,d)}
+const mine=(d,v)=>v>=0&&d.who===v&&G.ph!=="over";
+const glow=()=>S.helper!==false;
+function cgId(){return CB&&CB.best?CB.best.id:null}
+function renderBoard(g,d,v){const my=mine(d,v);const cg=cgId();
+ const dice=g.feed.map((x,i)=>{const t=my&&d.kind==="gainDie"&&d.opts.some(o=>o.id.startsWith("die:"+i+":"));return dieHTML(x,t&&glow()?"t":"",`data-die="${i}"`)}).join("")||'<span class="small">empty</span>';
+ const tray=g.tray.map((c,i)=>c==null?`<div class="bc" style="opacity:.25;cursor:default"></div>`:cardHTML(c,(my&&d.kind==="drawCard"&&glow()?"t":"")+(cg==="dc:"+i?" cg":""),`data-tray="${i}"`)).join("");
+ const goals=g.goals.map((c,r)=>{const now=g.ph==="play"&&g.round===r+1,done=g.round>r+1||g.ph==="over";const me=v>=0?WS.goalCount(g,v,c):null;
+  return`<div class="goal${g.o.goals==="green"?" green":""}${now?" now":""}${done?" done":""}"><b>Round ${r+1}</b>${esc(WS.goalName(c))}<div class="gr">${done&&g.gres[r]?g.P.map((P,p)=>`<span style="color:${PC[p]}">●</span>${P.gp[r]}`).join(" "):me!=null?"You: "+me:""}</div></div>`}).join("");
+ const h=`<div class="trow"><div><div class="tlab">Birdfeeder</div><div class="feeder">${dice}</div></div><div style="flex:1 1 100%;min-width:0"><div class="tlab">Bird tray · deck ${g.deck.length}</div><div class="tray">${tray}</div></div></div><div class="goals">${goals}</div>`;
+ const box=$("table");if(setH(box,h)){box.querySelectorAll("[data-die]").forEach(e=>e.onclick=()=>dieTap(+e.dataset.die));box.querySelectorAll("[data-tray]").forEach(e=>e.onclick=()=>trayTap(+e.dataset.tray,+e.dataset.b))}}
+function dieTap(i){const d=WS.dec(G);if(!mine(d,VIEW)||d.kind!=="gainDie")return;const os=d.opts.filter(o=>o.id.startsWith("die:"+i+":"));if(os.length===1){SFX.tap();choose(os[0].id)}else if(os.length>1)tip("Pick seed or invertebrate below");else{SFX.bad();tip("You can't take that one")}}
+function trayTap(i,b){const d=WS.dec(G);if(mine(d,VIEW)&&d.kind==="drawCard"){SFX.tap();choose("dc:"+i);return}showCard(b)}
+function showCard(b){sheet(`<div class="bigc">${cardHTML(b)}</div><p class="small muted" style="text-align:center">${WS.B[b].hab.split("").map(h=>WS.HN[h]).join(" · ")} · ${WS.NN[WS.B[b].nest]} nest · up to ${WS.B[b].eggs} eggs · ${WS.B[b].ws} cm wingspan</p>`)}
+function renderStatus(g,d,v){let t="";if(g.ph==="over")t="Game over";else if(g.ph==="setup")t="Setup: choose your birds, food and bonus card";else{const P=g.P[g.cur];t=`Round ${g.round} · ${g.cur===v?"Your":esc(P.name)+"'s"} turn · ${P.cubes} turn${P.cubes===1?"":"s"} left`}
+ setH($("status"),`<div class="small muted" style="text-align:center;margin:2px 0 4px">${t}</div>`)}
+function bonusHTML(g,p,o){o=o||{};const P=g.P[p];return P.bonus.map(k=>`<div class="bcd" data-bk="${k}"><b>${esc(WS.BON[k][0])}</b>${esc(WS.BON[k][1])}<div class="small">${esc(WS.bonTiers(k))}</div><div class="bp">You have ${WS.bonusCount(g,p,k)} → ${WS.bonusPts(g,p,k)} pts</div></div>`).join("")}
+function foodHTML(P){return`<div class="food">${WS.FD.map(x=>`<span class="${P.food[x]?"":"z"}">${FI[x]} ${P.food[x]}</span>`).join("")}</div>`}
+function boardOpts(g,d,v){const o={t:new Set(),cg:new Set(),rh:new Set()};const my=mine(d,v);const cg=cgId();
+ if(g.last&&g.last.p===v)o.last=g.last.h+g.last.c;
+ if(my){if(["layEgg","payEgg","rbPick","cacheAsk"].includes(d.kind)&&glow()){d.opts.forEach(x=>{if(x.h&&x.c!=null)o.t.add(x.h+x.c);if(d.kind==="rbPick"&&x.c!=null)o.t.add(G.q[0].h+x.c)})}
+  if(d.kind==="turn")["F","G","W"].forEach(h=>o.rh.add(h));
+  if(cg){const m=cg.match(/^(?:le|eg):([FGW])(\d)$/);if(m)o.cg.add(m[1]+m[2]);if(cg.startsWith("rb:"))o.cg.add(G.q[0].h+cg.slice(3))}}
+ return o}
+function renderMe(g,v,d){if(v<0){setH($("meBox"),"");return}const P=g.P[v];const sc=WS.score(g,v);const my=mine(d,v);const cg=cgId();
+ let hand;if(g.ph==="setup"&&P.deal&&!P.hand.length&&d.kind==="setupB"&&my)hand=P.deal.map((c,i)=>cardHTML(c,P.keep.includes(i)?"sel":"",`data-deal="${i}"`)).join("");
+ else{const pick=my&&d.kind==="pickBird",disc=my&&["discCard","endDisc","tuckFrom"].includes(d.kind);
+  hand=P.hand.map((c,i)=>{let cls="";if(pick){const ok=d.opts.some(o=>o.id==="pb:"+i);cls=ok?(glow()?"t":""):"dim";if(cg==="pb:"+i)cls+=" cg"}if(disc){cls=glow()?"t":"";if(cg==="dh:"+i)cls+=" cg"}return cardHTML(c,cls,`data-hi="${i}"`)}).join("")}
+ const h=`<div class="me${d.who===v?" turn":""}" data-pl="${v}"><div class="hd"><span class="sw2" style="width:14px;height:14px;border-radius:4px;display:inline-block;border:2px solid #fff;background:${PC[v]}"></span><span class="nm" data-gnuid="${P.bot?"":(P.id||"")}">${esc(P.name)}${P.name==="You"?"":" (you)"}${P.coach?`<span class="cbadge">🎓 Coach</span>`:""}</span><span class="pts" id="myPts" style="cursor:pointer">${sc.total}<small> pts</small></span></div>
+  ${boardHTML(g,v,boardOpts(g,d,v))}${foodHTML(P)}<div class="tlab" style="color:var(--muted)">${g.ph==="setup"&&!P.hand.length?"Your 5 starting birds":"Your hand ("+P.hand.length+")"}</div><div class="hand">${hand||'<span class="small muted">No bird cards.</span>'}</div>
+  <div class="bonus">${P.bonus.length?bonusHTML(g,v):g.ph==="setup"&&P.dealB?`<div class="small muted" style="width:100%">Bonus cards you'll choose from:</div>`+P.dealB.map(k=>`<div class="bcd"><b>${esc(WS.BON[k][0])}</b>${esc(WS.BON[k][1])}<div class="small">${esc(WS.bonTiers(k))}</div></div>`).join(""):""}</div></div>`;
+ if(setH($("meBox"),h)){const box=$("meBox");box.querySelectorAll("[data-hi]").forEach(e=>e.onclick=()=>handTap(+e.dataset.hi,+e.dataset.b));box.querySelectorAll("[data-deal]").forEach(e=>e.onclick=()=>{const dd=WS.dec(G);if(mine(dd,VIEW)&&dd.kind==="setupB"){SFX.tap();choose("tg:"+e.dataset.deal)}});
+  box.querySelectorAll("[data-s]").forEach(e=>e.onclick=()=>slotTap(e.dataset.s,e.querySelector("[data-b]")));box.querySelectorAll("[data-h]").forEach(e=>e.onclick=()=>{const dd=WS.dec(G);if(mine(dd,VIEW)&&dd.kind==="turn"){SFX.tap();choose("a:"+e.dataset.h)}});
+  box.querySelectorAll("[data-bk]").forEach(e=>e.onclick=()=>tip(esc(WS.BON[+e.dataset.bk][0])+": "+esc(WS.BON[+e.dataset.bk][1])));$("myPts").onclick=()=>scoreSheet(G)}}
+function handTap(i,b){const d=WS.dec(G);if(mine(d,VIEW)){if(d.kind==="pickBird"){if(d.opts.some(o=>o.id==="pb:"+i)){SFX.tap();choose("pb:"+i)}else{SFX.bad();tip("You can't afford that bird or have no room for it")}return}
+  if(["discCard","endDisc","tuckFrom"].includes(d.kind)){SFX.tap();choose("dh:"+i);return}}showCard(b)}
+function slotTap(s,el){const d=WS.dec(G);if(mine(d,VIEW)){const h=s[0],c=+s.slice(1);
+  if(d.kind==="layEgg"||d.kind==="payEgg"){const id=(d.kind==="layEgg"?"le:":"eg:")+s;if(d.opts.some(o=>o.id===id)){SFX.tap();choose(id);return}SFX.bad();tip(d.kind==="layEgg"?"That bird has no room for more eggs":"That bird has no eggs");return}
+  if(d.kind==="rbPick"&&d.opts.some(o=>o.id==="rb:"+c)&&G.q[0].h===h){SFX.tap();choose("rb:"+c);return}}
+ if(el)showCard(+el.dataset.b)}
+function renderOpps(g,v,d){const tv=MODE==="tv"||v<0;const h=g.P.map((P,p)=>{if(p===v)return"";const here=(MODE==="online"||MODE==="tv")&&!P.bot?`<span class="dot${isHere(P.id)?"":" off"}"></span>`:"";const turn=d.who===p;const sc=WS.score(g,p);
+  return`<div class="op${turn?" turn":""}" data-pl="${p}"><div class="hd">${here}<span style="width:12px;height:12px;border-radius:4px;display:inline-block;background:${PC[p]}"></span><span class="nm" data-gnuid="${P.bot?"":(P.id||"")}">${esc(P.name)}${P.bot===2?" 🤖 (auto)":P.bot?" 🤖":""}${P.coach?`<span class="cbadge">🎓</span>`:""}</span>${turn?'<span class="small" style="color:var(--gold)">· thinking…</span>':""}<span class="pts">${sc.total}</span></div>
+  <div class="mini"><span>🐦 ${WS.birds(P).length}</span><span>🥚 ${WS.eggsOn(P)}</span><span>🃏 ${P.hand.length}</span><span>${WS.FD.map(x=>P.food[x]?FI[x]+P.food[x]:"").join(" ")||"no food"}</span><span>⏳ ${P.cubes}</span>${tv?"":`<button class="btn sm sec" data-vb="${p}" style="padding:2px 8px">View board</button>`}</div>${tv?`<div style="margin-top:6px">${boardHTML(g,p,{last:g.last&&g.last.p===p?g.last.h+g.last.c:null})}</div>`:""}</div>`}).join("");
+ if(setH($("opps"),h)){$("opps").querySelectorAll("[data-vb]").forEach(b=>b.onclick=()=>{const p=+b.dataset.vb;sheet(`<h3>${esc(G.P[p].name)}'s preserve</h3>${boardHTML(G,p,{})}${foodHTML(G.P[p])}<p class="small muted">${G.P[p].hand.length} cards in hand · ${G.P[p].bonus.length} bonus card${G.P[p].bonus.length===1?"":"s"} (hidden)</p>`);$("sheetIn").querySelectorAll("[data-b]").forEach(e=>e.onclick=()=>showCard(+e.dataset.b))});
+  $("opps").querySelectorAll(".mc[data-b]").forEach(e=>e.onclick=()=>showCard(+e.dataset.b))}}
+function scoreSheet(g){const rows=g.P.map((P,p)=>Object.assign({name:P.name},WS.score(g,p)));sheet(`<h3>📊 Scores so far</h3><table class="st"><tr><th>Player</th><th>🐦</th><th>Bonus</th><th>Goals</th><th>🥚</th><th>🍽</th><th>🃏</th><th>Total</th></tr>${rows.map((r,p)=>`<tr><td>${esc(r.name)}</td><td>${r.birds}</td><td>${p===VIEW||g.ph==="over"?r.bonus:"?"}</td><td>${r.goals}</td><td>${r.eggs}</td><td>${r.cache}</td><td>${r.tuck}</td><td><b>${p===VIEW||g.ph==="over"?r.total:r.total-r.bonus+"+"}</b></td></tr>`).join("")}</table><p class="small muted">Other players' bonus cards stay secret until the end.</p>`)}
+const YOUV={plays:"play",uses:"use",takes:"take",draws:"draw",lays:"lay",keeps:"keep",gains:"gain",tucks:"tuck",caches:"cache",discards:"discard",rerolls:"reroll",hunts:"hunt",moves:"move",pays:"pay",wins:"win",has:"have"};
+const youFix=t=>t.replace(/(^|[.!:] )You (\w+)/g,(m,a,w)=>a+"You "+(YOUV[w]||w));
+function renderLog(g,v){const L=g.log.slice(-(renderLog.all?200:6));if(setH($("log"),L.map(l=>`<div class="${l.p===v&&v>=0?"me2":""}">${esc(youFix(l.t))}</div>`).join("")))$("log").scrollTop=1e6}
+$("logMore").onclick=()=>{renderLog.all=!renderLog.all;$("logMore").textContent=renderLog.all?"Less":"More";render()};
+function fcost(s){return WS.FD.map(x=>FI[x].repeat(s[x])).join("")||"nothing"}
+function btns(d,lab){const cg=cgId();return`<div class="opts">${d.opts.map(o=>{const l=lab(o);return l==null?"":`<button class="opt${cg===o.id?" cglow":""}${o.id==="ok"||o.id==="y"?" go":""}" data-o="${o.id}">${l}</button>`}).join("")}</div>`}
+function renderPanel(g,d,v){netBanner(g);let h="";
+ if(g.ph==="over"){h=overHTML(g);if(setH($("panel"),h))wireOver();return}
+ if(!mine(d,v)){const P=g.P[d.who];h=`<div class="panel"><h3>⏳ ${esc(P.name)}${P.bot?" 🤖":""} ${g.ph==="setup"?"is choosing starting birds…":"is taking a turn…"}</h3>`;if(MODE==="online"&&!P.bot)h+=`<button class="btn sm sec" id="nudge">📲 Nudge ${esc(P.name)}</button>`;h+=`<div id="tmr"></div></div>`;if(setH($("panel"),h)&&$("nudge"))$("nudge").onclick=()=>nudge(P.name);updTimer(g,d);return}
+ h=`<div class="panel">`;if(CB)h=coachPanel(g.P[v].name,CB.best)+h;const P=g.P[v];const t=g.q[0]||{};
+ const B=id=>WS.B[id];
+ switch(d.kind){
+ case"turn":{const n=h=>P.board[h].length;h+=`<h3>Your turn · ${P.cubes} left this round</h3><div class="help">Pick one action. You can also tap a habitat on your board.</div>`+btns(d,o=>({"a:play":`🐦 Play a bird<small>${WS.playable(P).length} you can afford</small>`,"a:F":`${HI.F} Gain ${WS.FOODN[n("F")]} food<small>${n("F")%2?"+1 more for a card":"from the birdfeeder"}</small>`,"a:G":`${HI.G} Lay ${WS.EGGN[n("G")]} eggs<small>${n("G")%2?"+1 more for a food":"on your birds"}</small>`,"a:W":`${HI.W} Draw ${WS.CARDN[n("W")]} card${WS.CARDN[n("W")]>1?"s":""}<small>${n("W")%2?"+1 more for an egg":"tray or deck"}</small>`})[o.id]);break}
+ case"setupB":{const k=P.keep.length;h+=`<h3>Keep your starting birds</h3><div class="help">Tap the birds you want to keep (they lift up). Each one you keep costs 1 food. You'll keep ${5-k} food.</div>`+btns(d,o=>o.id==="ok"?`✔ Keep ${k} bird${k===1?"":"s"}`:null);break}
+ case"setupF":h+=`<h3>Discard ${d.need} more food</h3><div class="help">One food for each bird you kept. Keep the food your birds eat.</div>`+btns(d,o=>`Discard ${FI[o.f]}<small>${WS.FNM[o.f]} (you have ${P.food[o.f]})</small>`);break;
+ case"setupX":case"keepBonus":h+=`<h3>Keep 1 bonus card</h3><div class="help">It scores at the end of the game. The other is put back.</div><div class="bonus">${d.opts.map(o=>`<div class="bcd${glow()?" t":""}${cgId()===o.id?" cg":""}" data-o="${o.id}"><b>${esc(WS.BON[o.bk][0])}</b>${esc(WS.BON[o.bk][1])}<div class="small">${esc(WS.bonTiers(o.bk))}</div></div>`).join("")}</div>`;break;
+ case"pickBird":h+=`<h3>${d.extra?"Play another bird"+(d.hab?" in your "+WS.HN[d.hab]:""):"Play a bird"}</h3><div class="help">Tap a glowing bird in your hand.</div>`+btns(d,o=>o.id==="back"?"↩ Pick a different action":o.id==="skip"?"Skip":`${esc(B(o.b).n)}<small>${costHTML(B(o.b))}</small>`);break;
+ case"pickHab":h+=`<h3>Where does ${esc(B(d.b).n)} go?</h3>`+btns(d,o=>`${HI[o.h]} ${WS.HN[o.h]}<small>slot ${P.board[o.h].length+1}${WS.COLS[P.board[o.h].length]?" · costs "+"🥚".repeat(WS.COLS[P.board[o.h].length]):""}</small>`);break;
+ case"pay":h+=`<h3>Pay for ${esc(B(d.b).n)}</h3><div class="help">Cost: ${costHTML(B(d.b))}. Pick how to pay.</div>`+btns(d,o=>fcost(o.s));break;
+ case"payEgg":h+=`<h3>Remove ${d.n} egg${d.n>1?"s":""}</h3><div class="help">${d.why==="play"?"Playing in this slot costs eggs.":"Tap a bird with an egg on it."} Tap a glowing bird.</div>`+btns(d,o=>o.id==="skip"?"Skip":`${esc(B(P.board[o.h][o.c].b).n)}<small>${P.board[o.h][o.c].e} 🥚</small>`);break;
+ case"gainDie":h+=`<h3>Take ${d.n} food from the birdfeeder</h3><div class="help">${d.filt?"Only "+d.filt.map(x=>FI[x]+" "+WS.FNM[x]).join(" or ")+".":"Tap a die or pick below."}</div>`+btns(d,o=>o.id==="reroll"?"🎲 Reroll all<small>every die shows the same food</small>":o.id==="stop"?"Take nothing more":`${FI[o.f]} ${WS.FNM[o.f]}`);break;
+ case"layEgg":h+=`<h3>Lay ${d.n} egg${d.n>1?"s":""}</h3><div class="help">Tap a glowing bird on your board${d.filt&&d.filt.length===1?" ("+WS.NN[d.filt]+" nest)":""}.</div>`+btns(d,o=>o.id==="stop"?"Stop":`${esc(B(P.board[o.h][o.c].b).n)}<small>${P.board[o.h][o.c].e}/${B(P.board[o.h][o.c].b).eggs} 🥚</small>`);break;
+ case"drawCard":h+=`<h3>Draw ${d.n} card${d.n>1?"s":""}</h3><div class="help">Tap a bird in the tray, or draw blind from the deck.</div>`+btns(d,o=>o.id==="dc:d"?"🂠 From the deck":o.id==="stop"?"Stop":`${esc(B(o.b).n)}`);break;
+ case"bonusAsk":h+=`<h3>Take 1 extra?</h3><div class="help">${d.h==="F"?"Discard a bird card from your hand to gain 1 more food.":d.h==="G"?"Pay 1 food to lay 1 more egg.":"Remove 1 egg to draw 1 more card."}</div>`+btns(d,o=>o.id==="y"?"Yes":"No thanks");break;
+ case"discCard":case"endDisc":case"tuckFrom":h+=`<h3>${d.kind==="tuckFrom"?"Tuck a card?":"Discard a card"}</h3><div class="help">${d.kind==="tuckFrom"?esc(B(P.board[t.h][t.c].b).n)+": "+icons(B(P.board[t.h][t.c].b).tx):d.kind==="endDisc"?"End of turn: discard 1 card (from a power you used).":"Tap a card in your hand to discard."}</div>`+btns(d,o=>o.id==="skip"?(d.kind==="tuckFrom"?"Don't tuck":"Skip"):null);break;
+ case"payFood":h+=`<h3>Pay 1 food</h3>`+btns(d,o=>o.id==="skip"?"Skip":`${FI[o.f]} ${WS.FNM[o.f]}`);break;
+ case"chooseFood":h+=`<h3>Gain 1 food</h3>`+btns(d,o=>`${FI[o.f]} ${WS.FNM[o.f]}`);break;
+ case"power":h+=`<h3>Use ${esc(B(d.b).n)}?</h3><div class="help">${icons(B(d.b).tx)}</div>`+btns(d,o=>o.id==="y"?"Yes":"No");break;
+ case"rbPick":h+=`<h3>Repeat which power?</h3>`+btns(d,o=>o.id==="skip"?"Skip":esc(B(o.b).n));break;
+ case"mvHab":h+=`<h3>Move ${esc(B(d.b).n)}?</h3><div class="help">It's the rightmost bird in its row, so it may fly to another habitat.</div>`+btns(d,o=>o.id==="skip"?"Stay":`${HI[o.h]} ${WS.HN[o.h]}`);break;
+ case"dpPick":h+=`<h3>Pick 1 card first</h3><div class="help">Everyone else takes one; you keep the last.</div>`+btns(d,o=>esc(B(o.b).n));break;
+ case"cacheAsk":h+=`<h3>Cache the ${WS.FNM[d.f]}?</h3><div class="help">Cached food on ${esc(B(d.b).n)} is worth 1 point. Or keep it to spend.</div>`+btns(d,o=>o.id==="y"?"Cache it (+1 pt)":"Keep it");break;
+ default:h+=btns(d,o=>o.id)}
+ h+=`<div id="tmr"></div></div>`;
+ if(setH($("panel"),h)){$("panel").querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{SFX.tap();choose(b.dataset.o)});
+  $("panel").querySelectorAll('[data-act="coff"]').forEach(b=>b.onclick=coachOff);$("panel").querySelectorAll('[data-act="cshow"]').forEach(b=>b.onclick=()=>{if(CB)choose(CB.best.id)})}
+ updTimer(g,d)}
+function coachOff(){const v=VIEW;if(v<0)return;const nm=G.P[v].name;
+ if(MODE==="online"){stEdit(g=>{g.P[v].coach=false;g.log.push({t:nm+" turned Coach off."})})}else{G.P[v].coach=false;G.log.push({t:nm+" turned Coach off."});saveLocal();render()}
+ tip("Coach is off for "+esc(nm)+" for the rest of the game")}
+/* ---------- timer ---------- */
+function timerOn(){return MODE==="online"||MODE==="tv"?(NET.cfg&&NET.cfg.timer>0):S.timer}
+function timerLen(){return MODE==="online"||MODE==="tv"?NET.cfg.timer:S.timerSec}
+function deadline(){return (MODE==="online"||MODE==="tv"?NET.ts:decStart||Date.now())+timerLen()*1000}
+function updTimer(g,d){const e=$("tmr");if(!e)return;if(!timerOn()||d.who<0||G.P[d.who].bot||g.ph==="over"){e.innerHTML="";return}const left=deadline()-Date.now();const pct=Math.max(0,Math.min(100,left/(timerLen()*1000)*100));
+ e.innerHTML=`<div class="timer"><i style="width:${pct}%"></i></div><div class="small muted">⏱ ${fmtT(Math.max(0,left))} left</div>`}
+/* ---------- moves ---------- */
+function choose(id){if(MODE==="online"){if(NET.pending)return;NET.pending=true;$("panel").style.opacity=".55";netMove(id,NET.me).finally(()=>{NET.pending=false;$("panel").style.opacity=""});return}
+ const d=WS.dec(G);if(d.who<0)return;if(!WS.act(G,id)){SFX.bad();return}afterMove(d)}
+function afterMove(d){if(MODE==="local"){const nd=WS.dec(G);if(d.who>=0&&!G.P[d.who].bot)lastHuman=d.who;if(nd.who>=0&&!G.P[nd.who].bot&&nd.who!==d.who&&humans().length>1)lastHuman=-1;saveLocal()}render()}
+$("coverGo").onclick=()=>{const d=WS.dec(G);lastHuman=d.who;coverFor=-1;$("cover").classList.add("hidden");render()};
+function schedule(g,d){clearTimeout(botT);clearTimeout(timerT);if(g.ph==="over"||d.who<0)return;
+ if(MODE==="local"){if(g.P[d.who].bot){botT=setTimeout(()=>{if(G!==g)return;const dd=WS.dec(G);if(dd.who!==d.who)return;const id=botMove(G);WS.act(G,id);afterMove(dd)},FAST?5:(d.kind==="buy"?850:d.kind==="act"?700:450)+Math.random()*300);return}
+  if(S.timer){const ms=deadline()-Date.now();if(ms<=0){timerT=setTimeout(()=>{if(G!==g)return;const dd=WS.dec(G);if(dd.who!==d.who)return;tip("⏱ Time's up — the computer played for "+esc(G.P[d.who].name));WS.act(G,botMove(G));afterMove(dd)},50)}else timerT=setTimeout(()=>{updTimer(G,WS.dec(G));schedule(G,WS.dec(G))},Math.min(ms,1000))}return}
+ if(MODE==="online"||MODE==="tv")netSchedule(g,d)}
+
+/* ---------- sounds ---------- */
+function sounds(a,b){if(!a||!b||a===b)return;try{const L=b.log.slice(a.log.length);if(b.ph==="over"&&a.ph!=="over"){setTimeout(()=>SFX.win(),300);return}
+ if(L.some(l=>/ plays /.test(l.t)))SFX.win();else if(b.log.length!==a.log.length)SFX.card()}catch(e){}}
+/* ---------- game over ---------- */
+function raceChart(g){const H=g.hist,n=g.P.length,W=320,Ht=150,max=Math.max(10,...H.flat());const xs=i=>10+i*(W-20)/Math.max(1,H.length-1),ys=v=>Ht-12-Math.max(0,v)*(Ht-24)/max;
+ let s=`<svg viewBox="0 0 ${W} ${Ht}" style="width:100%;height:auto;background:rgba(0,0,0,.2);border-radius:12px">`;
+ for(let p=0;p<n;p++)s+=`<polyline fill="none" stroke="${PC[p]}" stroke-width="2.5" stroke-linejoin="round" points="${H.map((r,i)=>xs(i)+","+ys(r[p])).join(" ")}"/>`;
+ s+=`</svg><div class="row small" style="justify-content:center;margin-top:4px">${g.P.map((P,p)=>`<span style="color:${PC[p]}">● ${esc(P.name)}</span>`).join("")}</div>`;return s}
+function overHTML(g){const f=g.final,w=f.order[0];
+ let h=`<div class="panel" style="text-align:center"><div style="font-size:44px">🐦🏆</div><h3 style="font-size:26px">${f.tied.length>1?"A shared victory!":g.P[w].name==="You"?"You win!":esc(g.P[w].name)+" wins!"}</h3></div><div class="card"><table class="st"><tr><th>Player</th><th>🐦</th><th>Bonus</th><th>Goals</th><th>🥚</th><th>🍽</th><th>🃏</th><th>Total</th></tr>`;
+ f.order.forEach((p,k)=>{const r=f.rows[p];h+=`<tr class="${k===0?"win":""}"><td data-gnuid="${(g.P[p]&&!g.P[p].bot&&g.P[p].id)||""}">${k+1}. ${esc(r.name)}</td><td>${r.birds}</td><td>${r.bonus}</td><td>${r.goals}</td><td>${r.eggs}</td><td>${r.cache}</td><td>${r.tuck}</td><td><b>${r.total}</b></td></tr>`});h+=`</table></div>`;
+ if(S.recap)h+=`<div class="card"><h3>📈 Score after each round</h3>${raceChart(g)}</div>`;
+ if(MODE==="local")h+=`<button class="btn" id="again">🔄 Rematch</button>`;else if((MODE==="online"||MODE==="tv")&&NET.isHost)h+=`<button class="btn" id="again">🔄 Rematch (same seats)</button>`;
+ h+=`<button class="btn sec" id="toMenu">Main menu</button>`;return h}
+function wireOver(){if($("again"))$("again").onclick=()=>{if(MODE==="local"){G=WS.newGame({players:G.P.map(P=>({name:P.name,bot:P.bot,coach:P.coach})),opts:GO,seed:(Math.random()*2**31)|0});lastHuman=-1;PREV=null;saveLocal();render()}else netRematch()};$("toMenu").onclick=leaveGame}
+function netBanner(g){if(MODE!=="online"&&MODE!=="tv"){setH($("gBanner"),"");return}let h="";
+ if(MODE==="online"&&NET.me<0&&g.ph!=="over"){const free=g.P.map((P,i)=>({P,i})).filter(x=>!x.P.bot||x.P.bot===2).filter(x=>!isHere(x.P.id));
+  h+=`<div class="banner">👀 You're watching this game.${free.length?" If you're one of these players on a different phone or browser, tap your name to take your seat back:":""}<div class="row" style="margin-top:6px">${free.map(x=>`<button class="btn sm" data-claim="${x.i}">I'm ${esc(x.P.name)}</button>`).join("")}</div></div>`}
+ if(MODE==="online"&&NET.me>=0&&g.P[NET.me].bot===2)h+=`<div class="banner">🤖 The computer is playing your seat. <button class="btn sm" data-back="1">I'm back — let me play</button></div>`;
+if(!setH($("gBanner"),h))return;
+ $("gBanner").querySelectorAll("[data-claim]").forEach(b=>b.onclick=()=>claimSeat(+b.dataset.claim));
+ $("gBanner").querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>setAuto(NET.me,0))}
+async function stEdit(fn){const r=ref("g/"+NET.gid+"/st");return txn(r,cur=>{if(!cur)return;const g=JSON.parse(cur.s);if(fn(g)===false)return;return{v:cur.v+1,ts:cur.ts,s:JSON.stringify(g)}})}
+function claimSeat(i){const n=G.P[i].name;sheet(`<h3>Take ${esc(n)}'s seat?</h3><p>Only do this if you are ${esc(n)} on a new phone or browser. Your cards will show here.</p><button class="btn" id="xClaim">Yes, I'm ${esc(n)}</button>`);$("xClaim").onclick=()=>{$("sheet").classList.add("hidden");doClaim(i,n)}}
+async function doClaim(i,n){const old=G.P[i].id;await stEdit(g=>{const P=g.P[i];if(!P||(P.bot&&P.bot!==2))return false;P.id=NET.uid;if(P.bot===2)P.bot=0});
+ if(old&&NET.cfg&&NET.cfg.host===old){await ref("g/"+NET.gid+"/cfg/host").set(NET.uid);ref("lobby/"+NET.gid+"/host").set(NET.uid)}if(old)ref("g/"+NET.gid+"/seats/"+old).remove();await ref("g/"+NET.gid+"/seats/"+NET.uid).set({name:n,t:Date.now()});tip("Welcome back, "+esc(n)+"!")}
+async function setAuto(i,on){await stEdit(g=>{const P=g.P[i];if(!P||(P.bot&&P.bot!==2))return false;P.bot=on?2:0})}
+
+/* ================= ONLINE ================= */
+const FBV="10.12.2",FBJS=["app","auth","database"].map(x=>`https://www.gstatic.com/firebasejs/${FBV}/firebase-${x}-compat.js`);
+const CFG={apiKey:"AIzaSyDnpQSau4WYf-v8MO2MwZxY0MtEkaqe0-s",authDomain:"nb-game-night.firebaseapp.com",databaseURL:"https://nb-game-night-default-rtdb.firebaseio.com",projectId:"nb-game-night",storageBucket:"nb-game-night.firebasestorage.app",messagingSenderId:"945812072823",appId:"1:945812072823:web:cbd8adb267291cbc9a9972"};
+function loadS(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error("load"));document.head.appendChild(s)})}
+let fbP=null;
+function fb(){if(!fbP)fbP=(async()=>{const mock=QS.get("fbmock");if(window.firebase&&window.firebase.auth&&window.firebase.database);else if(mock)await loadS(mock);else for(const s of FBJS)await loadS(s);
+ const fz=window.firebase;if(!fz.apps.length)fz.initializeApp(CFG);const auth=fz.auth();await new Promise(r=>{try{const u=auth.onAuthStateChanged(()=>{u();r()})}catch(e){r()}});if(!auth.currentUser)await auth.signInAnonymously();NET.uid=auth.currentUser.uid;NET.db=fz.database();return NET.db})().catch(e=>{fbP=null;throw e});return fbP}
+const ref=p=>NET.db.ref("online/wingspan/"+p);
+function gidNew(){const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<6;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
+function gameURL(gid){return location.origin+location.pathname+"?g="+gid+(QS.get("fbmock")?"&fbmock="+encodeURIComponent(QS.get("fbmock")):"")}
+async function txn(r,fn){if(r.transaction){const res=await r.transaction(fn);return res&&res.committed}return false}
+function myName(){return ($("myName").value||LS.get("wsp_name","")).trim()}
+/* lobby */
+let lobOff=null;
+async function openLobby(){show("lobby");$("myName").value=LS.get("wsp_name","");$("gMax").innerHTML=[2,3,4,5].map(n=>`<option ${n===3?"selected":""}>${n}</option>`).join("");
+ $("gOptBox").innerHTML=optsHTML("o_");wireOpts($("gOptBox"));
+ $("nameCard").classList.toggle("hidden",NET.tv);$("lobSub").textContent=NET.tv?"This TV hosts the table — players join from their phones":"Create a game and share the link";
+ try{await fb()}catch(e){$("lobList").innerHTML=`<p class="muted">Online play needs the Game Night website (it can't connect from here). <a style="color:var(--gold)" href="https://amartin1983.github.io/wingspan/">Open it there ›</a></p>`;return}
+ const L=ref("lobby");const cb=s=>drawLobby(s.val()||{});L.on("value",cb);lobOff=()=>L.off("value",cb)}
+function drawLobby(all){const now=Date.now();const list=Object.keys(all).map(k=>Object.assign({id:k},all[k])).filter(x=>x.status!=="over"&&now-(x.last||x.created||0)<(x.status==="playing"?14:2)*864e5).sort((a,b)=>b.created-a.created);
+ $("lobList").innerHTML=list.map(x=>{const mine=x.host===NET.uid;const seated=x.who&&x.who[NET.uid];return `<div class="lob"><div class="grow"><b>${esc(x.name)}</b><div class="small muted">${esc(x.hostName||"")} · ${x.n||0}/${x.max} seats · ${esc(optSummary(x.o||{}))} · ${x.status==="playing"?"in progress":"waiting"}</div></div>
+  <button class="btn sm" data-j="${x.id}">${seated||mine?"Open":NET.tv?"Show":x.status==="open"?"Join":"Watch / rejoin"}</button>${mine?`<button class="btn sm sec" data-del="${x.id}">✕</button>`:""}</div>`}).join("")||'<p class="muted">No games yet — create one!</p>';
+ $("lobList").querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{saveName();goRoom(b.dataset.j)});
+ $("lobList").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{ref("lobby/"+b.dataset.del).remove();ref("g/"+b.dataset.del).remove()})}
+function saveName(){const n=myName();if(n)LS.set("wsp_name",n)}
+$("mOnline").onclick=()=>{NET.tv=false;document.body.classList.remove("tv");openLobby()};
+$("mTV").onclick=()=>{NET.tv=true;document.body.classList.add("tv");openLobby()};
+$("backMenu2").onclick=()=>{if(lobOff)lobOff();show("menu")};
+$("gCreate").onclick=async()=>{const nm=myName();if(!nm&&!NET.tv){tip("Type your name first");$("myName").focus();return}saveName();
+ await fb();const gid=gidNew(),max=+$("gMax").value,opts=Object.assign({},GO);
+ const cfg={name:$("gName").value.trim()||(NET.tv?"TV game":nm+"'s game"),host:NET.uid,max,opts,bots:$("gBots").checked?1:0,timer:+$("gTimer").value,created:Date.now(),tv:NET.tv?1:0};
+ await ref("g/"+gid+"/cfg").set(cfg);
+ if(!NET.tv)await ref("g/"+gid+"/seats/"+NET.uid).set({name:nm,t:Date.now()});
+ await ref("lobby/"+gid).set({name:cfg.name,host:NET.uid,hostName:NET.tv?"📺 TV":nm,created:cfg.created,status:"open",max,o:opts,n:NET.tv?0:1,who:NET.tv?{}:{[NET.uid]:1}});
+ goRoom(gid)};
+/* room + game sync */
+let offs=[];
+async function goRoom(gid){if(lobOff){lobOff();lobOff=null}await fb();netStop();NET.on=true;NET.gid=gid;NET.seats={};NET.cfg=null;NET.v=0;NET.me=-1;NET.here={};
+ history.replaceState(null,"","?g="+gid+(NET.tv?"&tv=1":"")+(QS.get("fbmock")?"&fbmock="+encodeURIComponent(QS.get("fbmock")):"")+(FAST?"&fast=1":""));
+ const on=(p,cb)=>{const r=ref("g/"+gid+"/"+p);r.on("value",cb);offs.push(()=>r.off("value",cb))};
+ on("cfg",s=>{NET.cfg=s.val();if(!NET.cfg){tip("That game was deleted.");leaveGame();return}NET.isHost=NET.cfg.host===NET.uid;if(G)render();else drawRoom()});
+ on("seats",s=>{NET.seats=s.val()||{};drawRoom()});
+ on("here",s=>{NET.here=s.val()||{};if(G)render();else drawRoom()});
+ on("st",s=>{const v=s.val();if(!v){if(G){G=null}show("room");drawRoom();return}onState(v)});
+ if(!NET.tv){const hr=ref("g/"+gid+"/here/"+NET.uid);hr.set(Date.now());try{hr.onDisconnect().remove()}catch(e){}NET.hb=setInterval(()=>hr.set(Date.now()),25000)}
+ show("room");drawRoom()}
+function netStop(){offs.forEach(f=>f());offs=[];clearInterval(NET.hb);if(NET.on&&NET.gid&&NET.uid&&!NET.tv){try{ref("g/"+NET.gid+"/here/"+NET.uid).remove()}catch(e){}}NET.on=false}
+function seatList(){return Object.keys(NET.seats).map(u=>Object.assign({uid:u},NET.seats[u])).sort((a,b)=>a.t-b.t)}
+function drawRoom(){if(!NET.cfg||G)return;const c=NET.cfg,ss=seatList(),seated=!!NET.seats[NET.uid],url=gameURL(NET.gid);
+ $("rmName").textContent=c.name;$("rmInfo").textContent=optSummary(c.opts||{})+(c.timer?" · ⏱ "+fmtT(c.timer*1000):"");
+ $("rmLink").textContent=url;drawQR($("rmQR"),url);
+ $("rmJoin").classList.toggle("hidden",seated||NET.tv||ss.length>=c.max);$("rmMyName").value=LS.get("wsp_name","");
+ const bots=c.botN||0;
+ $("rmSeats").innerHTML=ss.map(s=>`<div class="seat" data-gnuid="${s.uid}"><span class="dot${isHere(s.uid)?"":" off"}"></span><b class="grow">${esc(s.name)}</b>${s.uid===c.host?"<span class='small muted'>host</span>":""}${s.coach?"<span class='cbadge'>🎓 Coach</span>":""}${s.uid===NET.uid?"<span class='small'>(you)</span>":""}${NET.isHost&&s.uid!==NET.uid?`<button class="btn sm sec" data-kick="${s.uid}">✕</button>`:""}</div>`).join("")+
+  Array.from({length:bots},(_,i)=>`<div class="seat">🤖 <b class="grow">${BOTN[i]} (computer)</b></div>`).join("");
+ const total=ss.length+bots;$("rmCount").textContent=total+"/"+c.max;
+ $("rmHostRow").classList.toggle("hidden",!NET.isHost);$("rmAddBot").disabled=total>=c.max;$("rmDelBot").disabled=!bots;
+ $("rmStart").classList.toggle("hidden",!NET.isHost);$("rmStart").disabled=(c.bots?Math.max(total,c.max):total)<2;
+ $("rmStart").textContent=c.bots&&total<c.max?`Start (fill ${c.max-total} with computers)`:"Start game";
+ $("rmSeats").querySelectorAll("[data-kick]").forEach(b=>b.onclick=async()=>{await ref("g/"+NET.gid+"/seats/"+b.dataset.kick).remove();ref("lobby/"+NET.gid+"/who/"+b.dataset.kick).remove();ref("lobby/"+NET.gid+"/n").set(Math.max(0,seatList().length-1))});
+ if(seated&&!NET.tv){const on=!!NET.seats[NET.uid].coach;$("rmSeats").insertAdjacentHTML("beforeend",`<div class="seat" style="flex-wrap:wrap"><button class="btn sm ${on?"":"sec"}" id="rmCoach">${on?"🎓 Coach on":"🎓 First time? Coach me"}</button><span class="small muted grow">Best move + why, each turn. Only before the game starts.</span>${on?`<p class="cwarn" style="width:100%">⚠️ Everyone will be told: a 🎓 badge shows next to your name for the whole game. If you turn it off mid-game, it stays off.</p>`:""}</div>`);
+  $("rmCoach").onclick=()=>ref("g/"+NET.gid+"/seats/"+NET.uid+"/coach").set(!on)}
+ $("rmWait").textContent=NET.isHost?"Start whenever you're ready.":"Waiting for the host to start…"}
+$("rmAddBot").onclick=()=>ref("g/"+NET.gid+"/cfg/botN").set((NET.cfg.botN||0)+1);
+$("rmDelBot").onclick=()=>ref("g/"+NET.gid+"/cfg/botN").set(Math.max(0,(NET.cfg.botN||0)-1));
+$("rmJoinBtn").onclick=async()=>{const n=$("rmMyName").value.trim();if(!n){tip("Type your name");return}LS.set("wsp_name",n);
+ if(seatList().length+(NET.cfg.botN||0)>=NET.cfg.max){tip("The game is full");return}
+ await ref("g/"+NET.gid+"/seats/"+NET.uid).set({name:n,t:Date.now()});await ref("lobby/"+NET.gid+"/who/"+NET.uid).set(1);await ref("lobby/"+NET.gid+"/n").set(seatList().length+1)};
+$("rmLeave").onclick=async()=>{if(NET.seats[NET.uid]&&!G){await ref("g/"+NET.gid+"/seats/"+NET.uid).remove();ref("lobby/"+NET.gid+"/who/"+NET.uid).remove();ref("lobby/"+NET.gid+"/n").set(Math.max(0,seatList().length-1))}leaveGame()};
+$("rmShare").onclick=()=>shareLink("Join my Wingspan game!");$("rmCopy").onclick=()=>{try{navigator.clipboard.writeText(gameURL(NET.gid));tip("Link copied")}catch(e){}};
+function shareLink(text){const url=gameURL(NET.gid);if(navigator.share)navigator.share({title:"Wingspan",text,url}).catch(()=>{});else{try{navigator.clipboard.writeText(text+" "+url);tip("Link copied")}catch(e){}}}
+function nudge(name){shareLink("🐦 "+name+", it's your turn in Wingspan!")}
+let qrLib=null;async function drawQR(el,url){if(el.dataset.u===url)return;el.dataset.u=url;try{if(!window.qrcode){if(!qrLib)qrLib=loadS("https://unpkg.com/qrcode-generator@1.4.4/qrcode.js");await qrLib}const q=qrcode(0,"M");q.addData(url);q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){el.innerHTML='<p class="small" style="color:#333">QR unavailable</p>'}}
+$("rmStart").onclick=async()=>{const c=NET.cfg,ss=seatList();let bots=c.botN||0;if(c.bots)bots=Math.max(bots,c.max-ss.length);if(ss.length+bots<2){tip("Need at least 2 players");return}
+ const players=ss.map(s=>({name:s.name,id:s.uid,bot:0,coach:!!s.coach})).concat(Array.from({length:bots},(_,i)=>({name:BOTN[i],bot:1})));
+ for(let i=players.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[players[i],players[j]]=[players[j],players[i]]}
+ const g=WS.newGame({players,opts:c.opts,seed:(Math.random()*2**31)|0});
+ await ref("g/"+NET.gid+"/st").set({v:1,ts:Date.now(),s:JSON.stringify(g)});await ref("lobby/"+NET.gid+"/status").set("playing")};
+async function netRematch(){const g0=G;const players=g0.P.map(P=>({name:P.name,id:P.id,bot:P.bot}));const g=WS.newGame({players,opts:{},seed:(Math.random()*2**31)|0});
+ await ref("g/"+NET.gid+"/st").set({v:(NET.v||0)+1,ts:Date.now(),s:JSON.stringify(g)});await ref("lobby/"+NET.gid+"/status").set("playing")}
+let prevWho=-2,flashT=null;
+function onState(v){if(v.v<NET.v&&v.v!==1)return;const first=!G;NET.v=v.v;NET.ts=v.ts||Date.now();
+ try{G=JSON.parse(v.s)}catch(e){return}
+ MODE=NET.tv?"tv":"online";NET.me=G.P.findIndex(P=>P.id===NET.uid);
+ if($("game").classList.contains("hidden"))show("game");
+ const d=WS.dec(G);
+ if(MODE==="online"&&d.who===NET.me&&NET.me>=0&&prevWho!==NET.me&&!first)yourTurn();
+ if(MODE==="online"&&d.who!==NET.me)stopFlash();
+ prevWho=d.who;
+ if(G.ph==="over")ref("lobby/"+NET.gid+"/status").set("over");
+ if(NET.isHost&&v.v%10===0)ref("lobby/"+NET.gid+"/last").set(Date.now());
+ $("tvQR").innerHTML=NET.tv?`<div class="card" style="text-align:center"><div class="small muted">Join from your phone</div><div class="qr" id="tvq"></div></div>`:"";if(NET.tv)drawQR($("tvq"),gameURL(NET.gid));
+ render()}
+function yourTurn(){SFX.turn();try{navigator.vibrate&&navigator.vibrate([120,80,120])}catch(e){}
+ stopFlash();let on=false;flashT=setInterval(()=>{document.title=(on=!on)?"🔔 Your turn!":"Wingspan"},1000)}
+function stopFlash(){clearInterval(flashT);flashT=null;document.title="Wingspan"}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){if(flashT)setTimeout(stopFlash,4000);if(G&&(MODE==="online"||MODE==="tv"))render()}});
+async function netMove(id,who){const r=ref("g/"+NET.gid+"/st"),expect=NET.v;let ok=false;
+ const done=await txn(r,cur=>{if(!cur||cur.v!==expect)return;const g=JSON.parse(cur.s);const d=WS.dec(g);if(d.who!==who)return;if(!WS.act(g,id))return;ok=true;return{v:cur.v+1,ts:Date.now(),s:JSON.stringify(g)}});
+ if(!done&&who===NET.me)tip("That move didn't go through — the table changed. Try again.");
+ }
+let netTimer=null;
+function netSchedule(g,d){clearTimeout(netTimer);if(d.who<0)return;const P=g.P[d.who];const v=NET.v;
+ const vis=document.visibilityState!=="hidden";const quick=(NET.isHost?500:1300)+Math.random()*500;
+ if(P.bot){const delay=FAST?20:(vis?quick:9000+Math.random()*4000);netTimer=setTimeout(()=>{if(NET.v!==v||!G)return;netMove(botMove(G),d.who)},delay);return}
+ if(NET.cfg.timer>0){const ms=deadline()-Date.now();
+  if(ms<=0){netTimer=setTimeout(()=>{if(NET.v!==v||!G)return;netMove(botMove(G),d.who)},d.who===NET.me?0:(vis?quick+800:10000));return}
+  netTimer=setTimeout(()=>render(),Math.min(ms,1000))}}
+/* ---------- boot ---------- */
+if(QS.get("g")){NET.tv=QS.has("tv");if(NET.tv)document.body.classList.add("tv");goRoom(QS.get("g").toUpperCase()).catch(()=>{tip("Couldn't connect");show("menu")})}
+else if(QS.has("tv")){NET.tv=true;document.body.classList.add("tv");openLobby()}
+window.__ws={get G(){return G},WS,choose,get NET(){return NET},get MODE(){return MODE}};
+
+</script>
+<script>/* Game Night app install + offline */if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
+<script>/* gntitleart v1: the game's painting behind its title on the start screen (Dec 15) */(function(){var G="wingspan";
+function src(){return /github\.io$|^localhost$|^127\./.test(location.hostname)?"../art/cards/"+G+".webp":"title-art.webp"}
+function lighten(w){[].slice.call(w.querySelectorAll("*")).concat([w.firstElementChild]).forEach(function(n){if(!n||!n.childNodes)return;var t=[].some.call(n.childNodes,function(c){return c.nodeType===3&&c.textContent.trim()});if(!t)return;var cs=getComputedStyle(n);for(var q=n;q&&q!==w;q=q.parentElement){var bg=getComputedStyle(q).backgroundColor;if(bg&&bg!=="transparent"&&!/,\s*0\)$/.test(bg))return}if((cs.webkitBackgroundClip||cs.backgroundClip)==="text")return;var m=cs.color.match(/[\d.]+/g);if(!m)return;var L=(0.299*m[0]+0.587*m[1]+0.114*m[2])/255,a=m[3]==null?1:+m[3];if(L<0.55)n.style.setProperty("color","#fff6e4","important");else if(a<0.95)n.style.setProperty("color","rgb("+m[0]+","+m[1]+","+m[2]+")","important")})}
+var SIG=null,T=0;function watch(){new MutationObserver(function(){clearTimeout(T);T=setTimeout(function(){if(!document.querySelector(".gnta"))go()},80)}).observe(document.body,{childList:true,subtree:true})}
+function go(){try{if(localStorage.getItem("gn_art")==="0")return}catch(e){}
+ var els=[].slice.call(document.querySelectorAll(".title,.logo,h1"));var el=null;
+ for(var i=0;i<els.length;i++){var e=els[i];if(!e.offsetParent)continue;var r=e.getBoundingClientRect();if(r.top<320&&r.height>20&&r.width>120){el=e.closest(".title")||e;break}}
+ if(!el||el.closest(".gnta"))return;var sig=el.tagName+"|"+el.className+"|"+el.textContent.trim();if(SIG&&sig!==SIG)return;SIG=sig;
+ var w=document.createElement("div");w.className="gnta";el.parentNode.insertBefore(w,el);w.appendChild(el);
+ var img=new Image();img.onload=function(){w.style.backgroundImage="linear-gradient(180deg,rgba(0,0,0,.08) 20%,rgba(0,0,0,.8)),url("+img.src+")";w.classList.add("on");lighten(w)};img.onerror=function(){var p=w.parentNode;p.insertBefore(el,w);p.removeChild(w)};img.src=src()}
+var st=document.createElement("style");st.textContent=".gnta{position:relative;border-radius:18px;overflow:hidden;margin:0 0 12px;background:center 38%/cover no-repeat}.gnta.on{padding:118px 12px 12px;box-shadow:0 10px 24px rgba(0,0,0,.4)}.gnta.on>*{margin-top:0!important;filter:drop-shadow(0 2px 2px rgba(0,0,0,.95)) drop-shadow(0 0 12px rgba(0,0,0,.7))}@media (min-width:760px) and (hover:hover){.gnta.on{padding-top:170px}}";document.head.appendChild(st);
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(function(){go();watch()},60)});else setTimeout(function(){go();watch()},60)})();</script>
+<script src="../gnnight.js?v=2" defer></script>
+</body></html>
