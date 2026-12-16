@@ -392,7 +392,7 @@ function bot(g,lvl){const d=dec(g);const p=d.who,P=g.P[p];
   const vals=allMoves(g).map(m=>moveValue(g,p,m)).sort((a,b)=>b-a);const edge=(vals[0]||0)-(vals[3]||0);let best=d.opts[0];
   for(const o of d.opts){const c=BID[+o.slice(2)];if(c<=edge*.45&&c<=P.coins*.3)best=o}return best}
  if(d.kind==="move"){if(d.opts[0]==="stuck")return"stuck";const ms=allMoves(g).map(m=>({m,v:moveValue(g,p,m)}));ms.sort((a,b)=>b.v-a.v);
-  const pick=lvl===0?ms[Math.floor(rnd(g)*Math.max(1,Math.ceil(ms.length*.4)))]:ms[0];const m=pick.m;return"mv:"+m.s+":"+m.e+":"+m.c}
+  const pick=lvl===0?ms[Math.floor(rnd(g)*Math.max(1,Math.ceil(ms.length*.12)))]:ms[0];const m=pick.m;return"mv:"+m.s+":"+m.e+":"+m.c}
  if(d.kind==="kill"){let best=d.opts[0],bv=-1e9;for(const o of d.opts){let v=0;if(o.startsWith("kl:")){const[i,c]=o.slice(3).split(":");const T=g.T[+i];if(total(T)===1&&T.own<0&&P.camels>0)v=T.v+T.palm*3+T.pal*5;else v=c==="V"?.5:0}else if(o.startsWith("kp:")){const[q,c]=o.slice(3).split(":");const Q=g.P[+q];v=c==="V"?(Q.V>P.V&&Q.V-1<=P.V?10:1):2}
    if(lvl===0)v+=rnd(g)*6;if(v>bv){bv=v;best=o}}return best}
  if(d.kind==="tact"){let best="skip",bv=0.5;for(const o of d.opts){let v=0;if(o.startsWith("sm:"))v=cardVal(P,g.row[+o.slice(3)])-3*(lvl?0.55:0.2);else if(o.startsWith("lm:")){const[i,j]=o.slice(3).split(":").map(Number);v=cardVal(P,g.row[i])+cardVal(P,g.row[j])-6*(lvl?0.55:0.2)}else if(o.startsWith("dj:")){const dj=g.djr[+o.slice(3)];v=DJ[dj].vp+3-(P.E>=2?4:2)}

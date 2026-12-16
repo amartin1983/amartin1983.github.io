@@ -369,8 +369,8 @@ function value(g,p){const P=g.P[p];const s=endScore(g,p).total;const late=g.phas
  /* regions near completion */const regs={};HEX.forEach((h,k)=>{const r=EST.reg[k];regs[r]=regs[r]||{n:0,f:0};regs[r].n++;if(P.est[k])regs[r].f++});Object.values(regs).forEach(r=>{if(r.f&&r.f<r.n)v+=(r.f/r.n)*AREA[r.n]*.25});return v}
 function simulate(g,seq){const c=clone(g);for(const id of seq){if(!act(c,id))return null}return c}
 function plan(g,lvl){const p=g.cur;const best={v:-1e9,seq:["end"]};const t0=Date.now();
- function rec(c,seq,depth){if(Date.now()-t0>400)return;const d=dec(c);const opts=d.opts.filter(o=>o!=="end");let v=value(c,p);if(lvl===0)v+=rnd(g)*18;if(v>best.v||(d.opts.includes("end")&&seq.length&&v>best.v)){best.v=v;best.seq=seq.concat(d.opts.includes("end")?["end"]:[])}
-  if(depth>=(lvl===0?2:4))return;const sample=opts.length>40?opts.filter((o,k)=>k%Math.ceil(opts.length/40)===0||/pl:|se:/.test(o)):opts;for(const o of sample){const n=simulate(c,[o]);if(n)rec(n,seq.concat([o]),depth+1)}}
+ function rec(c,seq,depth){if(Date.now()-t0>400)return;const d=dec(c);const opts=d.opts.filter(o=>o!=="end");let v=value(c,p);if(lvl===0)v+=rnd(g)*10;if(v>best.v||(d.opts.includes("end")&&seq.length&&v>best.v)){best.v=v;best.seq=seq.concat(d.opts.includes("end")?["end"]:[])}
+  if(depth>=(lvl===0?3:4))return;const sample=opts.length>40?opts.filter((o,k)=>k%Math.ceil(opts.length/40)===0||/pl:|se:/.test(o)):opts;for(const o of sample){const n=simulate(c,[o]);if(n)rec(n,seq.concat([o]),depth+1)}}
  rec(g,[],0);return best.seq}
 function bot(g,lvl){const p=g.cur;if(!g.plan||g.plan.turn!==g.turn||g.plan.p!==p){g.plan={turn:g.turn,p,seq:plan(g,lvl),i:0}}
  const d=dec(g);const nx=g.plan.seq[g.plan.i];if(nx&&d.opts.includes(nx)){g.plan.i++;return nx}
