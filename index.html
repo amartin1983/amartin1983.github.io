@@ -1710,5 +1710,33 @@ function init(){var secs=[].slice.call(document.querySelectorAll(".section.art")
   links.forEach(function(a,i){a.style.display=secs[i].offsetParent===null?"none":""})}
  window.addEventListener("scroll",upd,{passive:true});window.addEventListener("resize",upd);setTimeout(upd,300)}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script>
+<style>/* gncollapse v1: fold sections open/closed (Dec 15) */
+.section.art{cursor:pointer}
+.section.art .gncolb{position:absolute!important;right:12px;top:12px;bottom:auto;left:auto;z-index:3;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff6e4;font:800 13px/1 system-ui,sans-serif;border:1px solid rgba(255,255,255,.3);cursor:pointer;width:auto;height:auto;margin:0;text-shadow:none}
+.gncolb i{font-style:normal;display:inline-block;transition:transform .2s}
+.section.gncold .gncolb i{transform:rotate(-90deg)}
+.section.art.gncold{aspect-ratio:auto;height:64px;margin:10px 0;transition:height .2s}.section.art.gncold span:not(.gncolb){bottom:auto;top:50%;transform:translateY(-50%);font-size:20px;max-width:calc(100% - 90px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.section.art.gncold .gncolb{top:50%;transform:translateY(-50%)}.section.gncold::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.18);border-radius:inherit;pointer-events:none}
+body:not(.gnsearch) .gnwrap.gncol,body:not(.gnsearch) .duonote.gncol{display:none!important}
+#gnColAll{display:flex;gap:8px;justify-content:flex-end;margin:4px 2px 12px}
+#gnColAll button{padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:var(--cream,#fff6e4);font:800 13px/1 system-ui,sans-serif;cursor:pointer}
+</style>
+<script>/* gncollapse v1 */(function(){function init(){var secs=[].slice.call(document.querySelectorAll(".section.art"));if(!secs.length||!secs[0]._wrap){return setTimeout(init,200)}
+ var KEY="gn_folded",F;try{F=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){F=[]}
+ var name=function(s){var sp=s.querySelector("span:not(.gncolb)");return (sp?sp.textContent:s.textContent).trim()};
+ var parts=function(s){var r=[];if(s._wrap){r.push(s._wrap);var n=s._wrap.nextElementSibling;if(n&&n.classList.contains("duonote"))r.push(n)}return r};
+ function set(s,fold,save){s.classList.toggle("gncold",fold);parts(s).forEach(function(p){p.classList.toggle("gncol",fold)});s.querySelector(".gncolb").innerHTML=s._n+" <i>▾</i>";s.setAttribute("aria-expanded",fold?"false":"true");
+  if(save){F=secs.filter(function(x){return x.classList.contains("gncold")}).map(name);try{localStorage.setItem(KEY,JSON.stringify(F))}catch(e){}}}
+ secs.forEach(function(s){s._n=s._wrap?s._wrap.querySelectorAll("a.game").length:0;var b=document.createElement("button");b.type="button";b.className="gncolb";b.setAttribute("aria-label","Show or hide this section");s.appendChild(b);s.setAttribute("role","button");
+  s.addEventListener("click",function(){set(s,!s.classList.contains("gncold"),true)});set(s,F.indexOf(name(s))>=0,false)});
+ var row=document.createElement("div");row.id="gnColAll";row.innerHTML='<button type="button" data-f="0">▾ Expand all</button><button type="button" data-f="1">▸ Collapse all</button>';secs[0].before(row);
+ row.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;secs.forEach(function(s){set(s,b.dataset.f==="1",false)});set(secs[0],secs[0].classList.contains("gncold"),true)});
+ /* jumping to a section opens it */
+ document.addEventListener("click",function(e){var a=e.target.closest("#gnJump a,#hiStats a");if(!a)return;var s=null;
+  if(a.dataset.sec){s=secs.filter(function(x){return x.textContent.indexOf(a.dataset.sec)>=0})[0]}else{var links=[].slice.call(a.parentNode.querySelectorAll("a"));s=secs[links.indexOf(a)]}
+  if(s&&s.classList.contains("gncold"))set(s,false,true)},true);
+ /* searching shows everything */
+ var q=document.getElementById("gnq");if(q)q.addEventListener("input",function(){document.body.classList.toggle("gnsearch",!!q.value.trim())})}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(init,100)});else setTimeout(init,100)})();</script>
+
 </body>
 </html>
