@@ -1,0 +1,164 @@
+/* gnnight v1 (Dec 15, 2026): Game Night rooms, player profiles, join codes and avatars. Website only.
+   - Profile: name + photo (+ email/phone, private) saved on this device as gn_me; signed-in players also
+     keep it in Firebase: people/<uid>/pub {name,photo} (any player can read), people/<uid>/priv {email,phone}
+     (only that player and admins). Edited on /me/.
+   - Game Night room: a 5-letter code (nights/<CODE>). Friends join once from the link ?night=CODE; whenever
+     the host opens an online game, everyone in the room gets a "Join" banner and follows.
+   - Join by code: every online game's code is listed at join/<CODE> -> its link, so the home page's Join box
+     takes room codes, game codes, and the TV remote's 4-letter codes.
+   - Avatars: any element with data-gnuid="<uid>" gets that player's photo. */
+(function(){
+if(window.__gnn)return;window.__gnn=1;
+var d=document,W=window;
+if(!/(^|\.)github\.io$|^localhost$|^127\./.test(location.hostname))return;
+var QS=new URLSearchParams(location.search);
+var ROOT=(function(){var s=d.currentScript&&d.currentScript.src;return s?s.replace(/gnnight\.js.*$/,""):location.origin+"/"})();
+var RP=new URL(ROOT).pathname,REL=location.pathname.indexOf(RP)===0?location.pathname.slice(RP.length):"",SLUG=REL.split("/")[0];
+var HOME=SLUG===""||SLUG==="index.html",PAGE=HOME?"home":SLUG;
+var LS={g:function(k,v){try{var x=localStorage.getItem(k);return x===null?v:x}catch(e){return v}},s:function(k,v){try{localStorage.setItem(k,v)}catch(e){}},r:function(k){try{localStorage.removeItem(k)}catch(e){}}};
+var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+var MOCK=QS.get("fbmock");
+function withMock(u){return MOCK&&u.indexOf("fbmock=")<0?u+(u.indexOf("?")<0?"?":"&")+"fbmock="+encodeURIComponent(MOCK):u}
+
+/* ---------- profile (this device) ---------- */
+function me(){try{return JSON.parse(LS.g("gn_me","")||"null")||{}}catch(e){return{}}}
+var NAMEKEYS=["cit_name","gn_name","gnr_name","wt_name","w7_name","tpc_name","sgp_name","zoo_name","qw_name","mk_name","dt_name","dom_name"];
+function pushName(n){if(!n)return;NAMEKEYS.forEach(function(k){LS.s(k,n)});try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/_name$/.test(k)&&k!=="gn_room_name")LS.s(k,n)}}catch(e){}}
+function setMe(p){var m=Object.assign(me(),p,{t:Date.now()});LS.s("gn_me",JSON.stringify(m));pushName(m.name);kick();return m}
+function avHTML(p,cls){p=p||{};var n=(p.name||"?").trim();return p.photo?'<img class="gnav '+(cls||"")+'" src="'+esc(p.photo)+'" alt="">':'<span class="gnav gnav0 '+(cls||"")+'" style="background:'+hue(n)+'">'+esc((n[0]||"?").toUpperCase())+'</span>'}
+function hue(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return"hsl("+h+",55%,45%)"}
+/* fill empty name boxes in online lobbies */
+function prefill(){var n=me().name;if(!n)return;d.querySelectorAll("#myName,#rmMyName,input[data-gn-name]").forEach(function(i){if(!i.value&&d.activeElement!==i){i.value=n;i.dispatchEvent(new Event("input",{bubbles:true}))}})}
+
+/* ---------- Firebase (same project and default app as the games) ---------- */
+var CFG={apiKey:"AIzaSyDnpQSau4WYf-v8MO2MwZxY0MtEkaqe0-s",authDomain:"nb-game-night.firebaseapp.com",databaseURL:"https://nb-game-night-default-rtdb.firebaseio.com",projectId:"nb-game-night",storageBucket:"nb-game-night.firebasestorage.app",messagingSenderId:"945812072823",appId:"1:945812072823:web:cbd8adb267291cbc9a9972"};
+var FBV="10.12.2";
+function loadS(src){return new Promise(function(res,rej){var s=d.createElement("script");s.src=src;s.onload=res;s.onerror=function(){rej(new Error("load"))};d.head.appendChild(s)})}
+var fbP=null;
+function fb(){if(fbP)return fbP;fbP=(async function(){
+  if(!(W.firebase&&W.firebase.auth&&W.firebase.database)){if(MOCK)await loadS(MOCK);else{var u=function(x){return"https://www.gstatic.com/firebasejs/"+FBV+"/firebase-"+x+"-compat.js"};
+    if(!W.firebase)await loadS(u("app"));if(!W.firebase.auth)await loadS(u("auth"));if(!W.firebase.database)await loadS(u("database"))}}
+  var fz=W.firebase;if(!fz.apps.length)fz.initializeApp(CFG);var a=fz.auth();
+  await new Promise(function(r){try{var un=a.onAuthStateChanged(function(){if(un)un();r()})}catch(e){r()}});
+  if(!a.currentUser)await a.signInAnonymously();
+  var F={fz:fz,auth:a,db:fz.database(),uid:a.currentUser.uid,user:a.currentUser};pubSync(F);return F})().catch(function(e){fbP=null;throw e});return fbP}
+W.GNN_fb=fb;
+/* everyone with a name/photo shares it (people/<uid>/pub) so seats can show it; email/phone only via /me/ when signed in */
+function pubSync(F){var m=me();if(!m.name)return;var k="gn_pub_"+F.uid,v=String(m.t||1);if(LS.g(k,"")===v)return;
+  F.db.ref("people/"+F.uid+"/pub").set({name:m.name,photo:m.photo||"",t:Date.now()}).then(function(){LS.s(k,v)}).catch(function(){})}
+
+/* ---------- what can others join on this page? ---------- */
+function curJoin(){try{if(typeof W.GN_JOIN==="function"){var j=W.GN_JOIN();if(j)return{url:j,code:(j.match(/[?&]c=([A-Z]{4})/i)||[])[1]}}}catch(e){}
+  var q=new URLSearchParams(location.search),P=[["g","g"],["room","room"],["pg","pg"],["rr","rr"]];
+  for(var i=0;i<P.length;i++){var v=q.get(P[i][0]);if(v)return{url:withMock(location.origin+location.pathname+"?"+P[i][1]+"="+encodeURIComponent(v)),code:v}}return null}
+function title(){return (d.title||PAGE).replace(/\s*[—|·-]\s*Game Night.*$/i,"").trim()}
+
+/* ---------- Game Night room ---------- */
+var NIGHT=null,NREF=null,NCB=null,lastPub="",lastIdx="";
+function code5(){var a="ABCDEFGHJKLMNPQRSTUVWXYZ",s="";for(var i=0;i<5;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
+function nightURL(c){return withMock(ROOT+"?night="+c)}
+function myMember(){var m=me();return{name:m.name||"Player",photo:m.photo||"",t:Date.now()}}
+async function startNight(){var f=await fb(),c,ok=false;for(var k=0;k<5&&!ok;k++){c=code5();var s=await f.db.ref("nights/"+c+"/host").once("value");ok=!s.val()}
+  var now=Date.now(),mem={};mem[f.uid]=myMember();
+  await f.db.ref("nights/"+c).set({host:f.uid,hostName:me().name||"Host",created:now,last:now,members:mem});
+  LS.s("gn_night",c);attach();return c}
+async function joinNight(c){c=String(c||"").toUpperCase().replace(/[^A-Z]/g,"");var f=await fb();var s=await f.db.ref("nights/"+c).once("value");var N=s.val();
+  if(!N||!N.host)return false;await f.db.ref("nights/"+c+"/members/"+f.uid).set(myMember());LS.s("gn_night",c);LS.s("gn_night_seen_"+c,String(Date.now()-1));attach();return N}
+async function leaveNight(){var c=LS.g("gn_night","");if(!c)return;try{var f=await fb();if(NIGHT&&NIGHT.host===f.uid)await f.db.ref("nights/"+c).remove();else await f.db.ref("nights/"+c+"/members/"+f.uid).remove()}catch(e){}
+  detach();LS.r("gn_night");NIGHT=null;drawAll()}
+function detach(){if(NREF&&NCB)NREF.off("value",NCB);NREF=NCB=null}
+async function attach(){var c=LS.g("gn_night","");if(!c)return;detach();var f;try{f=await fb()}catch(e){return}
+  NREF=f.db.ref("nights/"+c);NCB=function(s){var N=s.val();if(!N||!N.host){if(NIGHT)toast("The Game Night room "+c+" has closed.");NIGHT=null;LS.r("gn_night");detach();drawAll();return}
+    N.code=c;N.mine=N.host===f.uid;NIGHT=N;
+    if(!N.mine&&!(N.members||{})[f.uid])f.db.ref("nights/"+c+"/members/"+f.uid).set(myMember());
+    drawAll();follow(N)};NREF.on("value",NCB)}
+function follow(N){if(N.mine||!N.url||!N.ts)return;var seen=+LS.g("gn_night_seen_"+N.code,"0");if(N.ts<=seen)return;
+  var j=curJoin();if(j&&sameGame(j.url,N.url)){LS.s("gn_night_seen_"+N.code,String(N.ts));return}
+  banner(N)}
+function sameGame(a,b){try{var A=new URL(a),B=new URL(b);return A.pathname===B.pathname&&A.search.replace(/[&?](fbmock|tv)=[^&]*/g,"")===B.search.replace(/[&?](fbmock|tv)=[^&]*/g,"")}catch(e){return a===b}}
+/* host: tell the room whenever this page has a game to join; everyone: list the code for the Join box */
+async function tick(){prefill();decorate();var j=curJoin();
+  if(j&&j.url!==lastIdx&&j.code){lastIdx=j.url;try{var f=await fb();var r=f.db.ref("join/"+String(j.code).toUpperCase());var s=await r.once("value");var v=s.val();if(!v||v.uid===f.uid||Date.now()-(v.t||0)>2*864e5)await r.set({url:j.url,t:Date.now(),uid:f.uid,game:PAGE,title:title()})}catch(e){}}
+  if(NIGHT&&NIGHT.mine&&j&&j.url!==lastPub){lastPub=j.url;try{var f2=await fb();await f2.db.ref("nights/"+NIGHT.code).update({url:j.url,game:PAGE,title:title(),ts:Date.now(),last:Date.now()})}catch(e){}}}
+function kick(){if(fbP)fbP.then(pubSync).catch(function(){});if(NIGHT&&fbP)fbP.then(function(f){if(NIGHT)f.db.ref("nights/"+NIGHT.code+"/members/"+f.uid).set(myMember())}).catch(function(){});drawAll()}
+
+/* ---------- join by code (home page box, room sheet) ---------- */
+async function joinCode(raw){var c=String(raw||"").toUpperCase().replace(/[^A-Z0-9]/g,"");if(!c)return"Type a code";
+  if(/^[A-Z]{5}$/.test(c)){var N=await joinNight(c).catch(function(){return null});if(N){if(N.url){LS.s("gn_night_seen_"+c,String(N.ts||Date.now()));location.href=N.url}else openSheet();return""}}
+  try{var f=await fb();var s=await f.db.ref("join/"+c).once("value");var v=s.val();if(v&&v.url){location.href=v.url;return""}}catch(e){return"Can't connect right now"}
+  if(/^[A-Z]{4}$/.test(c)){location.href=withMock(ROOT+"remote/?c="+c);return""}
+  return"No game or room with code "+c}
+W.GNN={me:me,setMe:setMe,av:avHTML,fb:fb,startNight:startNight,joinNight:joinNight,leaveNight:leaveNight,joinCode:joinCode,night:function(){return NIGHT},nightURL:nightURL,open:function(){openSheet()},onChange:function(f){HOOKS.push(f)}};
+var HOOKS=[];
+
+/* ---------- avatars on data-gnuid ---------- */
+var PUB={},PEND={};
+function decorate(){var els=d.querySelectorAll("[data-gnuid]:not([data-gnav])");if(!els.length)return;
+  els.forEach(function(e){var u=e.dataset.gnuid;if(!u)return;if(u in PUB){e.dataset.gnav=1;var p=PUB[u];if(p&&p.photo)e.insertAdjacentHTML("afterbegin",avHTML(p,"gnsm"))}else if(!PEND[u]){PEND[u]=1;fb().then(function(f){return f.db.ref("people/"+u+"/pub").once("value")}).then(function(s){PUB[u]=s.val()||null;decorate()}).catch(function(){PUB[u]=null})}})}
+
+/* ---------- UI ---------- */
+var CSS=".gnav{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none;display:inline-grid;place-items:center;color:#fff;font:800 16px/1 system-ui;vertical-align:middle;box-shadow:0 0 0 2px rgba(255,255,255,.7)}.gnav.gnsm{width:24px;height:24px;font-size:12px;margin-right:6px}.gnav.gnbig{width:64px;height:64px;font-size:28px}"+
+ "#gnnS{position:fixed;inset:0;z-index:99992;background:rgba(0,0,0,.5);display:flex;align-items:flex-start;justify-content:center;padding:calc(env(safe-area-inset-top) + 40px) 12px 12px;font:600 16px/1.35 system-ui,-apple-system,sans-serif}"+
+ "#gnnS .p{width:min(420px,100%);max-height:calc(100vh - 60px);overflow:auto;background:#1f1b17;color:#fff6e4;border-radius:22px;padding:18px;box-shadow:0 16px 40px rgba(0,0,0,.5);position:relative}"+
+ "#gnnS h2{margin:0 0 4px;font-size:22px;color:#f4c24a}#gnnS .sub{opacity:.75;font-size:14px;margin:0 0 12px}#gnnS .code{font:900 40px/1 ui-monospace,monospace;letter-spacing:.18em;text-align:center;background:#2c2620;border-radius:14px;padding:14px 0;margin:8px 0 12px;color:#ffe08a}"+
+ "#gnnS .b{display:block;width:100%;padding:13px;border-radius:14px;border:0;background:#f4c24a;color:#2a1d0a;font:800 16px system-ui;cursor:pointer;margin:8px 0 0;text-align:center;text-decoration:none;box-sizing:border-box}#gnnS .b.s{background:#3a332c;color:#fff6e4}#gnnS .b.r{background:#5b2a24;color:#ffd9d2}"+
+ "#gnnS .row{display:flex;gap:8px}#gnnS .row>*{flex:1}#gnnS input{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid #5a524b;background:#2c2620;color:#fff;font:700 18px system-ui;text-transform:uppercase;letter-spacing:.12em;text-align:center}"+
+ "#gnnS .m{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.08)}#gnnS .m .h{margin-left:auto;font-size:12px;opacity:.7}#gnnS .x{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font:18px system-ui;cursor:pointer}#gnnS .err{color:#ff9a8a;font-size:14px;min-height:18px;margin-top:6px}"+
+ "#gnnB{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:99993;width:min(440px,calc(100% - 20px));background:#1f1b17;color:#fff6e4;border:2px solid #f4c24a;border-radius:18px;padding:12px 14px;box-shadow:0 12px 30px rgba(0,0,0,.5);font:700 16px/1.3 system-ui,-apple-system,sans-serif;display:flex;align-items:center;gap:10px}"+
+ "#gnnB .t{flex:1}#gnnB small{display:block;opacity:.7;font-weight:600}#gnnB button{border:0;border-radius:12px;padding:10px 14px;font:800 15px system-ui;cursor:pointer;background:#f4c24a;color:#2a1d0a}#gnnB button.s{background:#3a332c;color:#fff6e4}"+
+ "#gnnT{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translateX(-50%);z-index:99994;background:#1f1b17;color:#fff6e4;padding:10px 16px;border-radius:14px;font:700 15px system-ui;box-shadow:0 8px 24px rgba(0,0,0,.4)}"+
+ "#gnnTV{position:fixed;left:16px;bottom:16px;z-index:99980;display:flex;align-items:center;gap:10px;background:rgba(20,16,12,.78);color:#fff6e4;padding:10px 16px;border-radius:40px;font:800 22px system-ui;backdrop-filter:blur(6px)}#gnnTV .gnav{width:52px;height:52px;font-size:22px;margin-left:-14px}#gnnTV .gnav:first-of-type{margin-left:0}#gnnTV b{font-family:ui-monospace,monospace;letter-spacing:.15em;color:#ffe08a}"+
+ "#gncS .gnnI .gnav{width:26px;height:26px;font-size:13px}";
+function css(){if(d.getElementById("gnnCss"))return;var s=d.createElement("style");s.id="gnnCss";s.textContent=CSS;d.head.appendChild(s)}
+function toast(t){css();var o=d.getElementById("gnnT");if(o)o.remove();var e=d.createElement("div");e.id="gnnT";e.textContent=t;d.body.appendChild(e);setTimeout(function(){e.remove()},3500)}
+var bt=null;
+function banner(N){css();var o=d.getElementById("gnnB");if(o)o.remove();clearInterval(bt);
+  var host=(N.members||{})[N.host]||{name:N.hostName},n=HOME?3:8,e=d.createElement("div");e.id="gnnB";
+  e.innerHTML=avHTML(host)+'<div class="t">'+esc(host.name||N.hostName||"The host")+' opened '+esc(N.title||N.game)+'<small>Game Night room '+esc(N.code)+' · going in <span>'+n+'</span>s</small></div><button data-a="go">Join</button><button class="s" data-a="no">Stay</button>';
+  d.body.appendChild(e);var done=function(go){clearInterval(bt);LS.s("gn_night_seen_"+N.code,String(N.ts));e.remove();if(go)location.href=N.url};
+  e.addEventListener("click",function(x){var b=x.target.closest("[data-a]");if(b)done(b.dataset.a==="go")});
+  bt=setInterval(function(){n--;var s=e.querySelector(".t span");if(s)s.textContent=n;if(n<=0)done(true)},1000)}
+function share(url,text){if(navigator.share)navigator.share({title:"Game Night",text:text,url:url}).catch(function(){});else copy(url)}
+function copy(t){try{navigator.clipboard.writeText(t);toast("Link copied")}catch(e){prompt("Copy this link:",t)}}
+function openSheet(){css();var o=d.getElementById("gnnS");if(o)o.remove();var s=d.createElement("div");s.id="gnnS";d.body.appendChild(s);drawSheet();
+  s.addEventListener("click",async function(e){if(e.target===s||e.target.closest(".x")){s.remove();return}var b=e.target.closest("[data-a]");if(!b)return;var a=b.dataset.a,err=s.querySelector(".err");
+    try{if(a==="start"){b.disabled=true;b.textContent="Starting…";await startNight();drawSheet()}
+    else if(a==="join"){var v=s.querySelector("input").value;b.disabled=true;var m=await joinCode(v);b.disabled=false;if(m&&err)err.textContent=m;else drawSheet()}
+    else if(a==="share")share(nightURL(NIGHT.code),"Join my Game Night! Room code "+NIGHT.code);
+    else if(a==="copy")copy(nightURL(NIGHT.code));
+    else if(a==="leave"){if(!NIGHT||!NIGHT.mine||confirm("End the Game Night room for everyone?")){await leaveNight();drawSheet()}}
+    else if(a==="go"){s.remove();location.href=NIGHT.url}}catch(x){if(err)err.textContent="Can't connect right now — check your internet.";b.disabled=false}});
+  s.addEventListener("keydown",function(e){if(e.key==="Enter"){var b=s.querySelector('[data-a="join"]');if(b)b.click()}})}
+function drawSheet(){var s=d.getElementById("gnnS");if(!s)return;var N=NIGHT,h='<div class="p"><button class="x" aria-label="Close">✕</button>';
+  if(N){var M=N.members||{},ids=Object.keys(M).sort(function(a,b){return a===N.host?-1:b===N.host?1:(M[a].t||0)-(M[b].t||0)});
+    h+='<h2>🎉 Game Night room</h2><p class="sub">'+(N.mine?"Friends tap your link (or type the code on the Game Night home page). When you open an online game, everyone here follows you.":"You'll follow "+esc(N.hostName)+" into each game.")+'</p><div class="code">'+esc(N.code)+'</div>'+
+      '<div class="row"><button class="b" data-a="share">📤 Share link</button><button class="b s" data-a="copy">🔗 Copy link</button></div>'+
+      (N.url&&!N.mine?'<button class="b" data-a="go">▶ Go to '+esc(N.title||N.game)+'</button>':N.url?'<p class="sub" style="margin-top:10px">Now playing: <b>'+esc(N.title||N.game)+'</b></p>':'<p class="sub" style="margin-top:10px">'+(N.mine?"Open any game and start an online game — the room follows you.":"Waiting for "+esc(N.hostName)+" to pick a game…")+'</p>')+
+      '<div style="margin-top:12px">'+ids.map(function(u){return'<div class="m">'+avHTML(M[u])+'<span>'+esc(M[u].name)+'</span><span class="h">'+(u===N.host?"host":"")+'</span></div>'}).join("")+'</div>'+
+      '<button class="b r" data-a="leave">'+(N.mine?"End the room":"Leave the room")+'</button>'}
+  else h+='<h2>🎉 Game Night room</h2><p class="sub">Start a room and share one link. Your friends join once, then follow you from game to game all night.</p><button class="b" data-a="start">Start a Game Night room</button>'+
+      '<p class="sub" style="margin:18px 0 6px">Have a code? (room, game or TV code)</p><input maxlength="8" placeholder="CODE" autocomplete="off" autocapitalize="characters"><button class="b s" data-a="join">Join</button><div class="err"></div>'+
+      (me().name?'':'<p class="sub" style="margin-top:14px">Tip: <a style="color:#f4c24a" href="'+withMock(ROOT+"me/")+'">set up your profile</a> so friends see your name and photo.</p>');
+  s.innerHTML=h+'</div>'}
+/* ☰ menu items */
+function menuItems(){var S=d.getElementById("gncS");if(!S||S.classList.contains("r")||S.querySelector(".gnnI"))return;var P=S.querySelector(".p");if(!P)return;css();
+  var m=me(),N=NIGHT,h='<a class="i gnnI" href="'+withMock(ROOT+"me/")+'"><span class="e">'+(m.name?avHTML(m):"👤")+'</span>'+(m.name?esc(m.name):"My profile")+'<span class="v">'+(m.name?"profile":"set up")+'</span></a>'+
+   '<button class="i gnnI" data-gnn="room"><span class="e">🎉</span>Game Night room<span class="v">'+(N?esc(N.code)+" · "+Object.keys(N.members||{}).length+" here":"start / join")+'</span></button>';
+  var first=P.querySelector("a.i");if(first)first.insertAdjacentHTML("afterend",h);else P.insertAdjacentHTML("afterbegin",h);
+  var r=P.querySelector('[data-gnn="room"]');r.addEventListener("click",function(e){e.stopPropagation();S.remove();openSheet()})}
+/* TV: who's here, big */
+function drawTV(){var tv=PAGE==="tv"||d.body.classList.contains("tv")||QS.get("tv")==="1";var o=d.getElementById("gnnTV");
+  if(!tv||!NIGHT){if(o)o.remove();return}css();if(!o){o=d.createElement("div");o.id="gnnTV";d.body.appendChild(o)}var M=NIGHT.members||{};
+  o.innerHTML=Object.keys(M).slice(0,10).map(function(u){return avHTML(M[u])}).join("")+'<span>Room <b>'+esc(NIGHT.code)+'</b></span>'}
+function drawAll(){drawSheet();drawTV();HOOKS.forEach(function(f){try{f(NIGHT)}catch(e){}})}
+
+/* ---------- start ---------- */
+function boot(){css();
+  new MutationObserver(function(){if(d.getElementById("gncS"))menuItems()}).observe(d.body,{childList:true});
+  var nq=QS.get("night");
+  if(nq){var c=nq.toUpperCase().replace(/[^A-Z]/g,"");history.replaceState(null,"",location.pathname+(MOCK?"?fbmock="+encodeURIComponent(MOCK):""));
+    joinNight(c).then(function(N){if(!N){toast("That Game Night room has ended.");return}if(N.url){LS.s("gn_night_seen_"+c,String(N.ts||Date.now()));location.href=N.url}else{openSheet();if(!me().name)toast("Welcome! Set up your name and photo from ☰ or the home page.")}}).catch(function(){toast("Can't connect right now.")})}
+  else if(LS.g("gn_night",""))attach();
+  pushName(me().name);setInterval(tick,1500);tick()}
+if(d.body)boot();else d.addEventListener("DOMContentLoaded",boot);
+})();

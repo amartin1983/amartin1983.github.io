@@ -18,8 +18,8 @@
   const lsName={get(){try{return localStorage.getItem("gn_name")||JSON.parse(localStorage.getItem("cit_name")||'""')||""}catch(e){return localStorage.getItem("gn_name")||""}},set(v){try{localStorage.setItem("gn_name",v)}catch(e){}}};
   const D={A:null,db:null,uid:null,gid:null,cfg:null,seats:{},here:{},v:0,st:null,seat:-1,offs:[],hb:0,panel:null,view:"home",starting:false};
   let fbP=null;const MAX=()=>(D.A&&D.A.max)||2,MIN=()=>(D.A&&D.A.min)||2;
-  function fb(){if(!fbP)fbP=(async()=>{const mock=QS.get("fbmock");if(mock)await loadS(mock);else for(const x of["app","auth","database"])await loadS(`https://www.gstatic.com/firebasejs/${FBV}/firebase-${x}-compat.js`);
-    const fz=window.firebase;if(!fz.apps.length)fz.initializeApp(CFG);const auth=fz.auth();if(!auth.currentUser)await auth.signInAnonymously();D.uid=auth.currentUser.uid;D.db=fz.database();return D.db})().catch(e=>{fbP=null;throw e});return fbP}
+  function fb(){if(!fbP)fbP=(async()=>{const mock=QS.get("fbmock");if(window.firebase&&window.firebase.auth&&window.firebase.database);else if(mock)await loadS(mock);else for(const x of["app","auth","database"])await loadS(`https://www.gstatic.com/firebasejs/${FBV}/firebase-${x}-compat.js`);
+    const fz=window.firebase;if(!fz.apps.length)fz.initializeApp(CFG);const auth=fz.auth();await new Promise(r=>{try{const u=auth.onAuthStateChanged(()=>{u();r()})}catch(e){r()}});if(!auth.currentUser)await auth.signInAnonymously();D.uid=auth.currentUser.uid;D.db=fz.database();return D.db})().catch(e=>{fbP=null;throw e});return fbP}
   const R=p=>D.db.ref("online/"+D.A.game+"/"+p);
   const gidNew=()=>{const a="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<5;i++)s+=a[Math.floor(Math.random()*a.length)];return s};
   const url=gid=>location.origin+location.pathname+"?g="+gid+"&j=1"+(QS.get("fbmock")?"&fbmock="+encodeURIComponent(QS.get("fbmock")):"")+(QS.get("spot")?"&spot="+encodeURIComponent(QS.get("spot")):"");
@@ -60,7 +60,7 @@
       p.innerHTML=`<div class="gd-card"><h2>${multi?`Players: ${ss.length}`:"Waiting for player 2"}</h2><p class="gd-sub">Phones on your Wi-Fi will see a Join button. Or scan, share, or type the code.</p>
       <div class="gd-code">${esc(D.gid)}</div><div class="gd-qr" id="gdQR"></div>
       <button class="gd-b gd-s" data-d="share">📲 Share / AirDrop the link</button>
-      ${ss.map(s=>`<div class="gd-seat"><span class="gd-dot"></span><b style="flex:1">${esc(s.name)}</b>${s.uid===D.uid?"<small>(you)</small>":""}</div>`).join("")}
+      ${ss.map(s=>`<div class="gd-seat" data-gnuid="${s.uid}"><span class="gd-dot"></span><b style="flex:1">${esc(s.name)}</b>${s.uid===D.uid?"<small>(you)</small>":""}</div>`).join("")}
       ${multi?(host?`<button class="gd-b" data-d="start" ${enough?"":"disabled"}>▶ Start with ${ss.length} player${ss.length>1?"s":""}</button><p class="gd-wait">${enough?`Up to ${MAX()} players. Start when everyone's in.`:`Need at least ${MIN()} players.`}</p>`:`<p class="gd-wait">Waiting for ${esc((D.cfg&&D.cfg.hostName)||"the host")} to start…</p>`):`<p class="gd-wait">The game starts as soon as they join.</p>`}
       <button class="gd-b gd-s" data-d="leave">✕ Cancel</button></div>`;
       qr(document.getElementById("gdQR"),u);

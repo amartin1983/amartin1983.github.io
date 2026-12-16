@@ -435,6 +435,7 @@ function startGame(){
 let WL=null;async function wake(){try{if("wakeLock" in navigator&&!WL){WL=await navigator.wakeLock.request("screen");WL.addEventListener("release",()=>{WL=null})}}catch(e){}}
 function chime(){try{const a=new(window.AudioContext||window.webkitAudioContext)();[660,880].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+i*.12;o.frequency.value=f;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+.25);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.3)})}catch(e){}}
 
+window.GN_JOIN=function(){return peer&&code?joinURL():null};/* gnnight: the room follows the TV remote */
 /* ---------------- TV button + panel ---------------- */
 const joinURL=()=>location.origin+"/remote/?c="+code+(PH?"&peerhost="+encodeURIComponent(PH):"")+(window.GNT?GNT.qs()+(new URLSearchParams(location.search).get("fbmock")?"&fbmock="+encodeURIComponent(new URLSearchParams(location.search).get("fbmock")):""):"");
 let qrSVG="";

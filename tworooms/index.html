@@ -337,8 +337,8 @@ const CFG={apiKey:"AIzaSyDnpQSau4WYf-v8MO2MwZxY0MtEkaqe0-s",authDomain:"nb-game-
 const SITE=/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
 const loadS=src=>new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error("load"));document.head.appendChild(s)});
 const NET={db:null,uid:null,gid:null,offs:[],players:{},cfg:null,v:0,skew:0,tv:null};let fbP=null;
-function fb(){if(!fbP)fbP=(async()=>{const mock=QS.get("fbmock");if(mock)await loadS(mock);else for(const x of["app","auth","database"])await loadS(`https://www.gstatic.com/firebasejs/10.12.2/firebase-${x}-compat.js`);
- const fz=window.firebase;if(!fz.apps.length)fz.initializeApp(CFG);const a=fz.auth();if(!a.currentUser)await a.signInAnonymously();NET.uid=a.currentUser.uid;NET.db=fz.database();
+function fb(){if(!fbP)fbP=(async()=>{const mock=QS.get("fbmock");if(window.firebase&&window.firebase.auth&&window.firebase.database);else if(mock)await loadS(mock);else for(const x of["app","auth","database"])await loadS(`https://www.gstatic.com/firebasejs/10.12.2/firebase-${x}-compat.js`);
+ const fz=window.firebase;if(!fz.apps.length)fz.initializeApp(CFG);const a=fz.auth();await new Promise(r=>{try{const u=a.onAuthStateChanged(()=>{u();r()})}catch(e){r()}});if(!a.currentUser)await a.signInAnonymously();NET.uid=a.currentUser.uid;NET.db=fz.database();
  try{NET.db.ref(".info/serverTimeOffset").on("value",s=>{NET.skew=s.val()||0})}catch(e){}return NET.db})().catch(e=>{fbP=null;throw e});return fbP}
 const R=p=>NET.db.ref("online/tworooms/"+NET.gid+(p?"/"+p:""));
 const now=()=>Date.now()+NET.skew;
@@ -673,5 +673,6 @@ function go(){try{if(localStorage.getItem("gn_art")==="0")return}catch(e){}
  var img=new Image();img.onload=function(){w.style.backgroundImage="linear-gradient(180deg,rgba(0,0,0,.08) 20%,rgba(0,0,0,.8)),url("+img.src+")";w.classList.add("on");lighten(w)};img.onerror=function(){var p=w.parentNode;p.insertBefore(el,w);p.removeChild(w)};img.src=src()}
 var st=document.createElement("style");st.textContent=".gnta{position:relative;border-radius:18px;overflow:hidden;margin:0 0 12px;background:center 38%/cover no-repeat}.gnta.on{padding:118px 12px 12px;box-shadow:0 10px 24px rgba(0,0,0,.4)}.gnta.on>*{margin-top:0!important;filter:drop-shadow(0 2px 2px rgba(0,0,0,.95)) drop-shadow(0 0 12px rgba(0,0,0,.7))}@media (min-width:760px) and (hover:hover){.gnta.on{padding-top:170px}}";document.head.appendChild(st);
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(function(){go();watch()},60)});else setTimeout(function(){go();watch()},60)})();</script>
+<script src="../gnnight.js?v=1" defer></script>
 </body>
 </html>

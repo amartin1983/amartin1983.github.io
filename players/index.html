@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Players — Game Night</title><meta name="robots" content="noindex">
+<meta name="theme-color" content="#1a1410"><link rel="icon" href="../icon-192.png">
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#1a1410 radial-gradient(ellipse at top,#3b2a1c,#1a1410 70%) fixed;color:#fff6e4;font:500 16px/1.4 system-ui,-apple-system,sans-serif;min-height:100vh}
+main{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 16px 40px}
+a{color:#f4c24a}.top a{color:#fff6e4;text-decoration:none;font-weight:700;opacity:.8}
+h1{font-size:30px;margin:10px 0 2px;color:#f4c24a}.sub{opacity:.75;margin:0 0 14px}
+.p{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:12px;margin:0 0 10px}
+.p .gnav{width:56px;height:56px;font-size:24px}.p b{font-size:18px}.p .c{font-size:15px;line-height:1.5}.p .c a{text-decoration:none}.p small{opacity:.6}
+input{width:100%;padding:12px;border-radius:12px;border:1px solid #5a524b;background:#2c2620;color:#fff;font:600 16px system-ui;margin:0 0 12px}
+.b{border:0;border-radius:12px;padding:10px 14px;font:800 15px system-ui;background:#3a332c;color:#fff6e4;cursor:pointer}
+</style></head><body><main>
+<div class="top"><a href="../">‹ Game Night</a></div>
+<h1>Players</h1><p class="sub" id="sub">Loading…</p>
+<input id="q" placeholder="Search name, email or phone" class="hidden" style="display:none">
+<div id="list"></div>
+<p><button class="b" id="csv" style="display:none">⬇️ Download as a spreadsheet (CSV)</button></p>
+</main>
+<script src="../gnnight.js?v=1"></script>
+<script>
+(function(){var G=window.GNN,$=function(i){return document.getElementById(i)},E=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})},ROWS=[];
+function draw(){var q=$("q").value.trim().toLowerCase();var r=ROWS.filter(function(x){return!q||(x.name+" "+x.email+" "+x.phone).toLowerCase().indexOf(q)>=0});
+ $("list").innerHTML=r.map(function(x){var tel=x.phone.replace(/[^\d+]/g,"");return'<div class="p">'+G.av(x)+'<div class="c"><b>'+E(x.name||"(no name)")+'</b><br>'+(x.email?'<a href="mailto:'+E(x.email)+'">✉️ '+E(x.email)+'</a><br>':'')+(x.phone?'<a href="tel:'+E(tel)+'">📞 '+E(x.phone)+'</a> · <a href="sms:'+E(tel)+'">💬 text</a><br>':'')+'<small>Updated '+(x.t?new Date(x.t).toLocaleDateString():"—")+'</small></div></div>'}).join("")||'<p class="sub">No one matches.</p>'}
+G.fb().then(async function(F){var u=F.auth.currentUser;if(!u||u.isAnonymous){$("sub").innerHTML='Sign in on <a href="../me/">your profile</a> first.';return}
+ var s;try{s=(await F.db.ref("people").once("value")).val()||{}}catch(e){$("sub").innerHTML='Only the Game Night admin can see this list.<br><small>Your account id: '+E(u.uid)+'</small>';return}
+ ROWS=Object.keys(s).map(function(k){var a=s[k].pub||{},b=s[k].priv||{};return{uid:k,name:a.name||"",photo:a.photo||"",email:b.email||"",phone:b.phone||"",t:Math.max(a.t||0,b.t||0)}}).filter(function(x){return x.name||x.email}).sort(function(a,b){return a.name.localeCompare(b.name)});
+ $("sub").textContent=ROWS.length+" player"+(ROWS.length===1?"":"s")+" with profiles. Only you can see emails and phone numbers.";$("q").style.display="";$("csv").style.display="";draw()})
+ .catch(function(){$("sub").textContent="Can't connect right now."});
+$("q").oninput=draw;
+$("csv").onclick=function(){var c="Name,Email,Phone,Updated\n"+ROWS.map(function(x){return[x.name,x.email,x.phone,x.t?new Date(x.t).toISOString().slice(0,10):""].map(function(v){return'"'+String(v).replace(/"/g,'""')+'"'}).join(",")}).join("\n");
+ var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([c],{type:"text/csv"}));a.download="game-night-players.csv";a.click()};
+})();
+</script></body></html>

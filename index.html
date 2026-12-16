@@ -467,6 +467,16 @@ body.v-list .onl{display:none}
 body.v-list .row{display:contents}
 .gnempty{text-align:center;color:rgba(255,246,228,.7);font:700 15px system-ui,sans-serif;padding:20px}
 </style>
+<style>/* gnnight home bar (Dec 15) */
+.gnbar{margin:22px 0 0;background:rgba(20,16,12,.55);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:10px;backdrop-filter:blur(4px)}
+.gnbar .who{display:flex;align-items:center;gap:12px;color:var(--cream,#fff6e4);text-decoration:none;font:700 17px/1.2 system-ui,-apple-system,sans-serif}
+.gnbar .who .gnav{width:46px;height:46px;font-size:20px}.gnbar .who small{display:block;font-weight:600;opacity:.7;font-size:13px}.gnbar .who .go{margin-left:auto;opacity:.6}
+.gnbar .acts{display:flex;flex-direction:column;gap:8px}
+.gnbar button,.gnbar input{border:0;border-radius:14px;padding:12px;font:800 15px system-ui,-apple-system,sans-serif;cursor:pointer}
+.gnbar .room{background:#e2584d;color:#fff;box-shadow:0 4px 0 #8e2c24}.gnbar .room.on{background:#2f9e6a;box-shadow:0 4px 0 #17603d}
+.gnbar form{display:flex;gap:6px}.gnbar input{flex:1;min-width:0;background:#fff6e4;color:#2a1d0a;text-transform:uppercase;letter-spacing:.14em;text-align:center;cursor:text}.gnbar input::placeholder{letter-spacing:.04em;text-transform:none;opacity:.6}
+.gnbar form button{background:var(--gold,#f4c24a);color:#2a1d0a;box-shadow:0 4px 0 #a77a12;flex:none}.gnbar .msg{color:#ffb4a8;font:600 13px system-ui;min-height:0}
+</style>
 </head>
 <body>
 <main>
@@ -488,6 +498,13 @@ body.v-list .row{display:contents}
       <div class="piece p4"><svg width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="23" fill="#f4c24a" stroke="#a77a12" stroke-width="3"/><circle cx="26" cy="26" r="14" fill="none" stroke="#fff6e4" stroke-width="3" stroke-dasharray="6 5"/><path d="M26 18l2.4 5 5.4.6-4 3.7 1.1 5.3-4.9-2.7-4.9 2.7 1.1-5.3-4-3.7 5.4-.6Z" fill="#fff6e4"/></svg></div>
     </div>
   </header>
+
+  <div class="gnbar" id="gnbar">
+    <a class="who" id="gnWho" href="me/"><span class="gnav gnav0" style="background:#6b5a48">👤</span><span>Set up your profile<small>Name, photo — so friends know it's you</small></span><span class="go">›</span></a>
+    <div class="acts"><button class="room" id="gnRoom" type="button">🎉 Start a Game Night room</button>
+      <form id="gnJoin" autocomplete="off"><input id="gnCode" maxlength="8" placeholder="Have a code?" autocapitalize="characters" aria-label="Game or room code"><button type="submit">Join</button></form></div>
+    <div class="msg" id="gnMsg"></div>
+  </div>
 
   <button class="pick" id="pick" type="button">🎲 Can't decide? Pick for me</button>
 
@@ -1808,5 +1825,14 @@ body:not(.gnsearch) .gnwrap.gncol,body:not(.gnsearch) .duonote.gncol{display:non
  var q=document.getElementById("gnq");if(q)q.addEventListener("input",function(){document.body.classList.toggle("gnsearch",!!q.value.trim())})}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(init,100)});else setTimeout(init,100)})();</script>
 
+<script src="gnnight.js?v=1" defer></script>
+<script>/* home bar: profile + Game Night room + join by code */
+addEventListener("DOMContentLoaded",function(){var G=window.GNN;if(!G)return;var $=function(i){return document.getElementById(i)};
+ function draw(N){var m=G.me();if(m.name)$("gnWho").innerHTML=G.av(m)+'<span>Hi, '+m.name.replace(/[<>&]/g,"")+'<small>Your profile</small></span><span class="go">›</span>';
+  var b=$("gnRoom");N=N||G.night();b.classList.toggle("on",!!N);b.textContent=N?"🎉 Room "+N.code+" · "+Object.keys(N.members||{}).length+" here":"🎉 Start a Game Night room"}
+ G.onChange(draw);draw();
+ $("gnRoom").onclick=function(){G.open()};
+ $("gnJoin").onsubmit=function(e){e.preventDefault();$("gnMsg").textContent="";G.joinCode($("gnCode").value).then(function(m){$("gnMsg").textContent=m||""})}});
+</script>
 </body>
 </html>

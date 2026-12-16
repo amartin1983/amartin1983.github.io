@@ -21,9 +21,9 @@ class Em{constructor(){this._h={}}on(e,f){(this._h[e]=this._h[e]||[]).push(f);re
 /* ---------- Firebase ---------- */
 let fbP=null;
 function fb(){if(!fbP)fbP=(async()=>{const mock=qs.get("fbmock");
-    if(mock)await loadS(mock);else for(const s of FBJS)await loadS(s);
+    if(window.firebase&&window.firebase.auth&&window.firebase.database);else if(mock)await loadS(mock);else for(const s of FBJS)await loadS(s);
     const fz=window.firebase;if(!fz.apps.length)fz.initializeApp(CFG);
-    const auth=fz.auth();if(!auth.currentUser)await auth.signInAnonymously();
+    const auth=fz.auth();await new Promise(r=>{try{const u=auth.onAuthStateChanged(()=>{u();r()})}catch(e){r()}});if(!auth.currentUser)await auth.signInAnonymously();
     const uid=auth.currentUser.uid;return{db:fz.database(),uid}})().catch(e=>{fbP=null;throw e});return fbP}
 const roomKey=id=>{const m=/^(gnr|gntv|gnwc)-([a-z]{4})$/i.exec(id||"");return m?{gnr:"R",gntv:"T",gnwc:"W"}[m[1].toLowerCase()]+m[2].toUpperCase():null};
 let pushN=0;const newKey=()=>Date.now().toString(36).padStart(9,"0")+(pushN++%1296).toString(36).padStart(2,"0")+Math.random().toString(36).slice(2,8);

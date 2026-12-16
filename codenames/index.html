@@ -1608,8 +1608,8 @@ const V="10.12.2",JS=["app","auth","database"].map(x=>`https://www.gstatic.com/f
 const CFG={apiKey:"AIzaSyDnpQSau4WYf-v8MO2MwZxY0MtEkaqe0-s",authDomain:"nb-game-night.firebaseapp.com",databaseURL:"https://nb-game-night-default-rtdb.firebaseio.com",projectId:"nb-game-night",storageBucket:"nb-game-night.firebasestorage.app",messagingSenderId:"945812072823",appId:"1:945812072823:web:cbd8adb267291cbc9a9972"};
 const load=src=>new Promise((ok,no)=>{const e=document.createElement("script");e.src=src;e.onload=ok;e.onerror=no;document.head.appendChild(e)});
 let dbP=null;const TAB=Math.random().toString(36).slice(2,8);
-function db(){if(dbP)return dbP;dbP=(async()=>{const m=(location.search.match(/[?&]fbmock=([^&]+)/)||[])[1];if(m)await load(decodeURIComponent(m));else for(const u of JS)await load(u);
- const fz=window.firebase;if(!fz.apps.length)fz.initializeApp(CFG);const a=fz.auth();if(!a.currentUser)await a.signInAnonymously();return{d:fz.database(),uid:a.currentUser.uid}})().catch(e=>{dbP=null;throw e});return dbP}
+function db(){if(dbP)return dbP;dbP=(async()=>{const m=(location.search.match(/[?&]fbmock=([^&]+)/)||[])[1];if(window.firebase&&window.firebase.auth&&window.firebase.database);else if(m)await load(decodeURIComponent(m));else for(const u of JS)await load(u);
+ const fz=window.firebase;if(!fz.apps.length)fz.initializeApp(CFG);const a=fz.auth();await new Promise(r=>{try{const u=a.onAuthStateChanged(()=>{u();r()})}catch(e){r()}});if(!a.currentUser)await a.signInAnonymously();return{d:fz.database(),uid:a.currentUser.uid}})().catch(e=>{dbP=null;throw e});return dbP}
 const clean=n=>String(n).toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,40);
 const FBROOM={async join(name){const {d,uid}=await db();const ts=Date.now();const base=d.ref("online/cn/"+clean(name));const me=uid+"_"+TAB;const pref=base.child("p/"+me);
  let peers={},pcbs=[],ecbs={},offs=[];const since=Date.now()-2000;
@@ -1669,4 +1669,5 @@ setInterval(place,700);if(d.readyState==="loading")d.addEventListener("DOMConten
 <script>/* Game Night app install + offline */if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
 <script>/* Tips tab: shrink to a thin 🎓 at the edge after the first tap on the game, so it never covers buttons (Dec 15 audit) */(function(){document.addEventListener("pointerdown",function(e){var b=document.getElementById("gnTipB");if(b&&!b.contains(e.target)&&!b.classList.contains("min")){b.classList.add("min");b.textContent="🎓"}},true)})();</script>
 
+<script src="../gnnight.js?v=1" defer></script>
 </body></html>
