@@ -1,0 +1,21 @@
+// Game Night offline support for everdell (installs as an app; works offline after one visit).
+// Pages: network first, so updates show right away; the saved copy is used only when offline.
+// Shared code (.js/.css): saved copy at once, refreshed in the background.
+// Art: saved after first use. Audio: network first. Online play (Firebase, IP lookups): never touched.
+const NAME='gn-everdell',VERSION=NAME+'-v2',SHELL=["./", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
+const CDN=['fonts.googleapis.com','fonts.gstatic.com','www.gstatic.com','unpkg.com','cdnjs.cloudflare.com','cdn.jsdelivr.net'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(SHELL)).catch(()=>{}).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION&&(k.startsWith(NAME+'-')||!k.startsWith('gn-'))).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+const save=(req,res)=>{if(res&&(res.ok||res.type==='opaque')){const c=res.clone();caches.open(VERSION).then(x=>x.put(req,c))}return res};
+self.addEventListener('fetch',e=>{
+  const req=e.request;if(req.method!=='GET')return;
+  const u=new URL(req.url),same=u.origin===location.origin;
+  if(!same&&!CDN.includes(u.hostname))return; // online play and anything else: straight to the network
+  if(req.mode==='navigate'||(same&&/\.html?$/.test(u.pathname))){
+    const key=u.origin+u.pathname;
+    e.respondWith(fetch(req).then(r=>save(key,r)).catch(()=>caches.match(key).then(r=>r||caches.match('./')).then(r=>r||Response.error())));return}
+  if(same&&/\/audio\//.test(u.pathname)){e.respondWith(fetch(req).then(r=>save(req,r)).catch(()=>caches.match(req).then(r=>r||Response.error())));return}
+  if(same&&/\.(js|css|json|webmanifest)$/.test(u.pathname)){
+    e.respondWith(caches.match(req).then(hit=>{const net=fetch(req).then(r=>save(req,r)).catch(()=>hit);return hit||net}));return}
+  e.respondWith(caches.match(req).then(hit=>hit||fetch(req).then(r=>save(req,r))));
+});

@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><script>/* gnctl v1.1: one ☰ in the same corner of every game — home, how to play, sound, vibration, art, layout, full screen (Dec 15) */
+(function(){if(window.__gnctl)return;window.__gnctl=1;window.__gnfs=1;/* the old ⤢ buttons are folded into ☰ */
+var d=document,LS={g:function(k,v){try{var x=localStorage.getItem(k);return x===null?v:x}catch(e){return v}},s:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+var on=function(k){return LS.g(k,"1")!=="0"};
+/* ---- one sound switch for every game: everything that plays goes through here ---- */
+var muted=!on("gn_sound"),masters=[],medias=new Set();
+var AC=window.AudioContext||window.webkitAudioContext;
+if(AC&&window.AudioNode){var oc=AudioNode.prototype.connect,mk=new WeakMap();
+ var master=function(ctx){var m=mk.get(ctx);if(!m){m=ctx.createGain();oc.call(m,ctx.destination);m.gain.value=muted?0:1;mk.set(ctx,m);masters.push(m)}return m};
+ AudioNode.prototype.connect=function(dst){if(dst&&dst.context&&dst===dst.context.destination&&this!==mk.get(dst.context)){var a=[].slice.call(arguments);a[0]=master(dst.context);oc.apply(this,a);return dst}return oc.apply(this,arguments)}}
+if(window.HTMLMediaElement){var op=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){medias.add(this);if(muted)this.muted=true;return op.apply(this,arguments)}}
+if(window.speechSynthesis){var sp=speechSynthesis.speak.bind(speechSynthesis);try{speechSynthesis.speak=function(u){if(muted)return;return sp(u)}}catch(e){}}
+if(navigator.vibrate){var vb=navigator.vibrate.bind(navigator);try{navigator.vibrate=function(p){if(!on("gn_vib"))return false;return vb(p)}}catch(e){}}
+function setSound(v){muted=!v;LS.s("gn_sound",v?"1":"0");masters.forEach(function(m){try{m.gain.value=muted?0:1}catch(e){}});medias.forEach(function(a){a.muted=muted});d.querySelectorAll("audio,video").forEach(function(a){a.muted=muted});if(muted&&window.speechSynthesis)try{speechSynthesis.cancel()}catch(e){}}
+/* ---- find the game's own controls (they stay in the page, hidden, and ☰ presses them) ---- */
+var ICON=/^(📜|📖|📘|🔊|🔇|🔈|🔉|☰|⤢|⛶|≡)$/;
+function txt(e){return (e.textContent||"").replace(/\s+/g," ").trim()}
+function own(re,vis){return [].slice.call(d.querySelectorAll("button,a,[role=button],.ib")).filter(function(e){if(e.closest("#gnc,#gncS"))return false;var t=txt(e)+" "+(e.getAttribute("aria-label")||"")+" "+(e.title||"");if(!re.test(t))return false;return vis?e.getClientRects().length>0||e.classList.contains("gncH"):true})}
+function sweep(){if(!d.body)return;
+ [].forEach.call(d.querySelectorAll("button,.ib,[role=button]"),function(e){if(e.closest("#gnc,#gncS")||e.classList.contains("gncH"))return;var t=txt(e);
+  if(ICON.test(t)||/^sound$/i.test(t)){/* its own sound off? turn it on inside the game; ☰ is the real switch now */if(/^(🔇|🔈)$/.test(t)&&!e.dataset.gncOn){e.dataset.gncOn=1;try{e.click()}catch(x){}}e.classList.add("gncH");if(/^(📜|📖|📘)$/.test(t))e.dataset.gncR=1;if(/^(☰|≡)$/.test(t))e.dataset.gncM=1}});
+ /* "🔊 Sound" switch rows on setup screens */
+ [].forEach.call(d.querySelectorAll("label,.row,.opt,.tog,.sw,div"),function(r){if(r.dataset.gncS||r.children.length>6)return;var t=txt(r);if(!/^(🔊\s*)?Sound( on| effects)?$/i.test(t))return;var c=r.querySelector("input[type=checkbox]");var tg=r.querySelector(".kbtog,.switch,.tgl,[role=switch]");if(!c&&!tg)return;r.dataset.gncS=1;if(c&&!c.checked){c.checked=true;c.dispatchEvent(new Event("change",{bubbles:true}));c.dispatchEvent(new Event("input",{bubbles:true}))}r.classList.add("gncH")});}
+/* ---- the ☰ button + sheet ---- */
+var site=/(^|\.)github\.io$|^localhost$|^127\./.test(location.hostname);
+var FS=!!(d.fullscreenEnabled||d.webkitFullscreenEnabled),isFs=function(){return !!(d.fullscreenElement||d.webkitFullscreenElement)};
+function toggleFs(){try{if(isFs())(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{var r=(d.documentElement.requestFullscreen||d.documentElement.webkitRequestFullscreen).call(d.documentElement);if(r&&r.catch)r.catch(function(){})}}catch(e){}}
+function css(){var st=d.createElement("style");st.id="gncCss";st.textContent=
+ ".gncH{display:none!important}html.gnLayHide #gnLay,#gnLay,#gnLayM,.gnfs-float,[data-gnfs]{display:none!important}"+
+ "#gnc{position:fixed;top:calc(env(safe-area-inset-top) + 8px);right:calc(env(safe-area-inset-right) + 8px);z-index:99990;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(20,16,12,.62);color:#fff;font:22px/1 system-ui;display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 4px 12px rgba(0,0,0,.3);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}"+
+ "#gnc.in{position:static;flex:none;width:38px;height:38px;font-size:20px;margin-left:auto;align-self:center;box-shadow:none}#gnc.in~*{order:0}"+"#gnc:active{transform:scale(.92)}body.tv #gnc{display:none}"+
+ "#gncS{position:fixed;inset:0;z-index:99991;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:flex-end;padding:calc(env(safe-area-inset-top) + 56px) 10px 10px}"+
+ "#gncS .p{width:min(320px,100%);max-height:calc(100vh - 80px);overflow:auto;background:#1f1b17;color:#fff6e4;border-radius:20px;padding:8px;box-shadow:0 16px 40px rgba(0,0,0,.5);font:700 16px/1.2 system-ui,-apple-system,sans-serif}"+
+ "#gncS .i{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:0;background:none;color:inherit;font:inherit;text-align:left;border-radius:12px;cursor:pointer;text-decoration:none;box-sizing:border-box}"+
+ "#gncS .i:hover{background:rgba(255,255,255,.08)}#gncS .i .e{width:26px;text-align:center;font-size:20px}#gncS .i .v{margin-left:auto;font-size:13px;opacity:.75}"+
+ "#gncS .sep{height:1px;background:rgba(255,255,255,.12);margin:6px 8px}"+
+ "#gncS .sw{margin-left:auto;width:44px;height:26px;border-radius:13px;background:#5a524b;position:relative;flex:none;transition:background .15s}#gncS .sw::after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}#gncS .sw.on{background:#43a047}#gncS .sw.on::after{left:21px}"+
+ "#gncS .seg{display:flex;gap:4px;margin-left:auto}#gncS .seg b{padding:6px 8px;border-radius:9px;background:rgba(255,255,255,.08);font-size:13px}#gncS .seg b.on{background:#f4c24a;color:#2a1d0a}"+
+ "#gncS.r{justify-content:center;align-items:flex-start}#gncS .p.r{width:min(560px,100%);padding:6px 18px 18px;font:500 16px/1.45 system-ui,-apple-system,sans-serif;position:relative}#gncS .p.r h2,#gncS .p.r h3{font-weight:800;color:#f4c24a;margin:16px 0 6px}#gncS .p.r h2{font-size:22px}#gncS .p.r h3{font-size:18px}#gncS .p.r p,#gncS .p.r li{margin:0 0 8px}#gncS .p.r ul,#gncS .p.r ol{padding-left:22px;margin:0 0 8px}#gncS .p.r .x{position:sticky;top:0;float:right;margin:6px -8px 0 0;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font:20px/1 system-ui;cursor:pointer}";
+ d.head.appendChild(st)}
+function sheet(){var old=d.getElementById("gncS");if(old){old.remove();return}sweep();
+ var R=own(/📜|📖|📘|How to play|HOW TO PLAY|^ *Rules|Rules$/,true).filter(function(e){return e.dataset.gncR||e.getClientRects().length})[0];
+ var RF=!R&&typeof window.GN_RULES==="function"?window.GN_RULES:null;
+ var M=d.querySelector("[data-gnc-m]")||[].slice.call(d.querySelectorAll(".gncH")).filter(function(e){return e.dataset.gncM})[0];
+ var Q=[].slice.call(d.querySelectorAll('[data-act="quit"],#kHome,.top .ib,header .ib,#bar button,.topbar button')).filter(function(e){return !e.classList.contains("gncH")&&e.getClientRects().length&&/^(✕|×|←|‹)/.test(txt(e))})[0];
+ var lay=LS.g("gnLayout","auto"),hasLay=!!window.gnLayoutApply;
+ var h='<div class="p" role="menu">'+
+  (site?'<a class="i" href="../"><span class="e">🏠</span>Game Night home</a>':'')+
+  (Q?'<button class="i" data-k="quit"><span class="e">↩️</span>Leave this game</button>':'')+
+  (R||RF?'<button class="i" data-k="rules"><span class="e">📜</span>How to play</button>':'')+
+  (M?'<button class="i" data-k="menu"><span class="e">🎮</span>Game options</button>':'')+
+  '<div class="sep"></div>'+
+  '<button class="i" data-k="snd"><span class="e">'+(muted?'🔇':'🔊')+'</span>Sound<span class="sw'+(muted?'':' on')+'"></span></button>'+
+  (navigator.vibrate?'<button class="i" data-k="vib"><span class="e">📳</span>Vibration<span class="sw'+(on("gn_vib")?' on':'')+'"></span></button>':'')+
+  '<button class="i" data-k="art"><span class="e">🎨</span>Painted art<span class="sw'+(LS.g("gn_art","1")!=="0"?' on':'')+'"></span></button>'+
+  (hasLay?'<div class="i"><span class="e">🖥️</span>Layout<span class="seg">'+[["auto","Auto"],["pc","Computer"],["phone","Phone"]].map(function(x){return '<b data-l="'+x[0]+'" class="'+(lay===x[0]?'on':'')+'">'+x[1]+'</b>'}).join("")+'</span></div>':'')+
+  (FS?'<button class="i" data-k="fs"><span class="e">⤢</span>'+(isFs()?'Exit full screen':'Full screen')+'</button>':(/iPhone|iPod/.test(navigator.userAgent)&&site?'<button class="i" data-k="ios"><span class="e">⤢</span>Full screen<span class="v">how?</span></button>':''))+
+  '</div>';
+ var s=d.createElement("div");s.id="gncS";s.innerHTML=h;d.body.appendChild(s);
+ s.addEventListener("click",function(e){if(e.target===s){s.remove();return}var l=e.target.closest("[data-l]");if(l){LS.s("gnLayout",l.dataset.l);try{window.gnLayoutApply()}catch(x){}s.remove();return}
+  var b=e.target.closest("[data-k]");if(!b)return;var k=b.dataset.k;
+  if(k==="snd"){setSound(muted);b.querySelector(".sw").classList.toggle("on",!muted);b.querySelector(".e").textContent=muted?"🔇":"🔊";return}
+  if(k==="vib"){var v=!on("gn_vib");LS.s("gn_vib",v?"1":"0");b.querySelector(".sw").classList.toggle("on",v);if(v)try{navigator.vibrate(30)}catch(x){}return}
+  if(k==="art"){var a=LS.g("gn_art","1")!=="0";LS.s("gn_art",a?"0":"1");b.querySelector(".sw").classList.toggle("on",!a);var w=d.querySelector(".gnta");if(w){w.style.backgroundImage=a?"none":"";w.classList.toggle("on",!a&&!!w.style.backgroundImage)}if(!a)location.reload();return}
+  s.remove();
+  if(k==="rules"){if(R){R.classList.remove("gncH");R.click();if(R.dataset.gncR)R.classList.add("gncH")}else{var out;try{out=RF()}catch(x){}if(typeof out==="string")rulesSheet(out)}}
+  else if(k==="menu"){M.classList.remove("gncH");M.click();M.classList.add("gncH")}
+  else if(k==="quit")Q.click();
+  else if(k==="fs")toggleFs();
+  else if(k==="ios")alert("iPhone doesn't allow full screen in Safari. Tap Share → Add to Home Screen, then open Game Night from your home screen.")})}
+function rulesSheet(html){var s=d.createElement("div");s.id="gncS";s.className="r";s.innerHTML='<div class="p r" role="dialog" aria-label="How to play"><button class="x" aria-label="Close">✕</button>'+html+'</div>';d.body.appendChild(s);s.addEventListener("click",function(e){if(e.target===s||e.target.closest(".x"))s.remove()})}
+/* sit inside the game's own top bar when it has one, else in the corner */
+var BTN=null;function place(){var b=BTN;if(!b)return;if(!b.isConnected){d.body.appendChild(b);if(!d.getElementById("gncCss"))css()}var bars=[].slice.call(d.querySelectorAll(".top-in,.top,#kBar,.topbar,.mtop,.rrtop")).filter(function(e){if(e.closest("#gncS")||!e.getClientRects().length)return false;var r=e.getBoundingClientRect();return r.top<90&&r.bottom>0&&r.width>220&&r.height<120&&getComputedStyle(e).display.indexOf("flex")>=0});
+ var t=bars.filter(function(e){return !e.querySelector(".top-in")})[0];
+ if(t){if(b.parentNode!==t||t.lastElementChild!==b)t.appendChild(b);b.classList.add("in")}else if(b.parentNode!==d.body){d.body.appendChild(b);b.classList.remove("in")}}
+function ui(){if(d.getElementById("gnc"))return;css();var b=BTN=d.createElement("button");b.id="gnc";b.type="button";b.setAttribute("aria-label","Menu: home, how to play, sound, settings");b.textContent="☰";b.onclick=function(e){e.stopPropagation();sheet()};d.body.appendChild(b);
+ sweep();new MutationObserver(function(){clearTimeout(ui.t);ui.t=setTimeout(sweep,60)}).observe(d.body,{childList:true,subtree:true});place();setInterval(place,500)}
+if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",ui);else ui();
+})();</script>
+<script>/* Game Night layout switch: Auto / Computer / Phone (saved for the whole site) */
+(function(){var K="gnLayout",H="gnLayoutHide",d=document;
+ function g(k,v){try{return localStorage.getItem(k)||v}catch(e){return v}}function s(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+ var mode=function(){return g(K,"auto")};window.gnLayoutMode=mode;
+ window.gnPC=function(w){var m=mode();if(m==="pc")return true;if(m==="phone")return false;return innerWidth>=w&&matchMedia("(hover:hover) and (pointer:fine)").matches};
+ var orig=new WeakMap();
+ function css(){var m=mode();for(var i=0;i<d.styleSheets.length;i++){var r;try{r=d.styleSheets[i].cssRules}catch(e){continue}
+  for(var j=0;j<r.length;j++){var q=r[j];if(!q.media||!q.cssRules)continue;var o=orig.get(q);if(o===undefined){o=q.media.mediaText;if(!/pointer:\s*fine/.test(o)){orig.set(q,null);continue}orig.set(q,o)}if(o===null)continue;
+   q.media.mediaText=m==="pc"?"all":m==="phone"?"not all":o}}}
+ window.gnLayoutApply=function(){css();dispatchEvent(new Event("resize"))};
+ var L={auto:["✨","Auto"],pc:["🖥️","Computer"],phone:["📱","Phone"]};
+ function ui(){if(d.getElementById("gnLay"))return;var st=d.createElement("style");st.textContent="#gnLay{position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9997;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:#fff;font:16px/1 system-ui;display:grid;place-items:center;opacity:.6;cursor:pointer;padding:0}#gnLay:hover{opacity:1}@media (pointer:coarse){#gnLay{width:28px;height:28px;font-size:13px;opacity:.45;left:6px}}body.tv #gnLay,body:has(#app.wide) #gnLay,body.tv #gnLayM,body:has(#app.wide) #gnLayM{display:none}html.gnLayHide #gnLay{display:none}#gnLayM{position:fixed;left:10px;bottom:calc(52px + env(safe-area-inset-bottom));z-index:9998;background:#1d1d1f;color:#fff;border-radius:14px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.45);font:600 14px system-ui;min-width:200px}#gnLayM b{display:block;padding:4px 8px 6px;font-size:12px;opacity:.7}#gnLayM button{display:flex;gap:8px;align-items:center;width:100%;border:0;background:none;color:#fff;font:inherit;padding:8px;border-radius:9px;text-align:left;cursor:pointer}#gnLayM button:hover,#gnLayM button.on{background:rgba(255,255,255,.14)}#gnLayM .x{font-size:12px;opacity:.7;border-top:1px solid rgba(255,255,255,.15);margin-top:4px;border-radius:0}";d.head.appendChild(st);
+  var b=d.createElement("button");b.id="gnLay";b.type="button";b.setAttribute("aria-label","Layout");b.title="Layout: computer or phone";d.body.appendChild(b);
+  function paint(){b.textContent=L[mode()][0]}paint();var lift=function(){var t=d.getElementById("gnTipB"),y=10;if(t){var r=t.getBoundingClientRect();if(r.width&&r.left<60&&r.bottom>innerHeight-60)y=innerHeight-r.top+8}var v="calc("+y+"px + env(safe-area-inset-bottom))";b.dataset.y=y;if(b.style.bottom!==v){b.style.bottom=v;var m=d.getElementById("gnLayM");if(m)m.style.bottom="calc("+(y+42)+"px + env(safe-area-inset-bottom))"}};lift();setInterval(lift,800);addEventListener("resize",lift);
+  b.onclick=function(e){e.stopPropagation();var m=d.getElementById("gnLayM");if(m){m.remove();return}m=d.createElement("div");m.id="gnLayM";m.style.bottom="calc("+(+b.dataset.y||10)+"px + 42px + env(safe-area-inset-bottom))";m.innerHTML="<b>Layout</b>"+["auto","pc","phone"].map(function(k){return'<button data-k="'+k+'" class="'+(mode()===k?"on":"")+'">'+L[k][0]+" "+L[k][1]+(k==="auto"?" <small style=\"opacity:.6\">(picks for you)</small>":"")+"</button>"}).join("")+'<button class="x" data-k="hide">'+(home?(g(H,"")==="1"?"Show this button in games":"Hide this button in games"):"Hide this button")+'</button>';d.body.appendChild(m);
+   m.onclick=function(ev){var t=ev.target.closest("button");if(!t)return;var k=t.dataset.k;if(k==="hide"){if(home){s(H,g(H,"")==="1"?"":"1")}else{s(H,"1");d.documentElement.classList.add("gnLayHide")}}else{s(K,k);paint();window.gnLayoutApply()}m.remove()}};
+  d.addEventListener("click",function(e){var m=d.getElementById("gnLayM");if(m&&!m.contains(e.target)&&e.target!==b)m.remove()})}
+ var home=/(^|\.)github\.io$|^localhost$/.test(location.hostname)&&/^\/(index\.html)?$/.test(location.pathname);if(!home&&g(H,"")==="1")d.documentElement.classList.add("gnLayHide");
+ function ready(){css();ui();if(mode()!=="auto")dispatchEvent(new Event("resize"))}
+ if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",ready);else ready();
+})();</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Everdell</title>
+<meta name="theme-color" content="#1f3320">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Everdell"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{--bg:#141a10;--wood:#3a2616;--wood2:#2a1a0f;--gold:#e9c46a;--gold2:#b8862b;--cream:#f6ecd6;--muted:#c4b293;--line:rgba(233,196,106,.24);--ink:#2a1a0c;--red:#9b2420;
+ --disp:"Trajan Pro","Cinzel","Cormorant Garamond",Georgia,"Palatino Linotype","Book Antiqua",serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;color:var(--cream);font:15px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;
+ background:radial-gradient(1100px 700px at 50% -10%,#aa3a2a,transparent 70%),repeating-linear-gradient(92deg,rgba(0,0,0,.08) 0 3px,transparent 3px 9px,rgba(255,255,255,.02) 9px 11px,transparent 11px 19px),linear-gradient(#2a3a20,#1a2414 60%,#10160c)}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px}
+.wrap{max-width:560px;margin:0 auto;padding:12px 10px calc(env(safe-area-inset-bottom) + 90px)}
+h1,h2,h3{font-family:var(--disp);margin:0;font-weight:700}
+.hidden{display:none!important}
+.btn{display:block;width:100%;padding:13px 14px;margin:8px 0;background:linear-gradient(#f5d985,#d4a440 55%,#b07f25);color:#2b1a05;font-weight:800;box-shadow:0 3px 0 #6a4b12,inset 0 1px 0 rgba(255,255,255,.6);letter-spacing:.02em}
+.btn.sec{background:linear-gradient(#4a3020,#352113);color:var(--cream);box-shadow:0 3px 0 #120a04;border:1px solid var(--line)}
+.btn.red{background:linear-gradient(#c8463c,#8e201b);color:#fff;box-shadow:0 3px 0 #4a0d0a}
+.btn.sm{display:inline-block;width:auto;padding:8px 12px;margin:4px 4px 4px 0;font-size:14px}
+.btn:disabled{opacity:.45}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:16px;padding:12px;margin:10px 0}
+.muted{color:var(--muted)}.small{font-size:12.5px}
+.title{text-align:center;padding:16px 0 6px}
+.title h1{font-size:48px;letter-spacing:.08em;background:linear-gradient(#fff2c2,#e9c46a 45%,#9c6a16);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(0,0,0,.6))}
+.title .sub{color:var(--muted);margin-top:4px;font-style:italic;font-family:var(--disp);font-size:17px}
+.crest{display:flex;justify-content:center;gap:6px;margin-bottom:6px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grow{flex:1}
+input[type=text],select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#160d06;color:var(--cream);font:inherit}
+label.tg{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}label.tg:last-child{border:0}label.tg span{flex:1}
+.sw{appearance:none;width:44px;height:26px;border-radius:13px;background:#4a3a2c;position:relative;transition:.2s;flex:none}.sw:checked{background:#c9982e}.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}.sw:checked::after{left:21px}
+.prow{display:flex;gap:6px;align-items:center;margin:6px 0}.prow input{flex:1}.prow button{padding:10px;background:#3a2616;color:var(--cream);border:1px solid var(--line)}
+.online{display:inline-block;background:#1f4d6b;color:#cfe9ff;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700}
+
+.felt{background:linear-gradient(180deg,#2f4a2a,#1f3320);border:3px solid #c9a46a;border-radius:16px;padding:8px;box-shadow:0 4px 0 #0f1a0d;margin:6px auto;max-width:980px}
+.sec2{font:800 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#e8d9a8;opacity:.85;margin:6px 2px 4px;display:flex;align-items:center;gap:6px}
+.sec2 .grow{flex:1}
+.mead,.hand,.city{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}
+.ec{position:relative;border-radius:10px;padding:4px 5px 5px;min-height:92px;background:#f4ead2;color:#2a2116;border:2px solid #fff8;box-shadow:0 2px 0 #0006;cursor:pointer;display:flex;flex-direction:column;overflow:hidden}
+.ec .band{position:absolute;left:0;right:0;top:0;height:22px;opacity:.95}
+.ec.prod .band{background:#4f8a3a}.ec.trav .band{background:#b98b4e}.ec.gove .band{background:#3f6fae}.ec.dest .band{background:#b04a3a}.ec.pros .band{background:#7a4aa0}
+.ec .hd{position:relative;display:flex;justify-content:space-between;align-items:center;height:18px}
+.ec .vp{background:#fff;border-radius:50%;width:18px;height:18px;font:900 11px/18px system-ui;text-align:center;color:#2a2116;box-shadow:0 0 0 1.5px #2a2116}
+.ec .kind{font:800 9px system-ui;color:#fff;text-transform:uppercase;letter-spacing:.03em}
+.ec .ic{font-size:26px;text-align:center;line-height:1.15;margin-top:3px}
+.ec .nm{font:800 11px/1.1 Georgia,serif;text-align:center;margin-top:1px;min-height:24px;display:flex;align-items:center;justify-content:center}
+.ec .cost{font:700 10.5px system-ui;text-align:center;white-space:nowrap;margin-top:auto}
+.ec .tag{position:absolute;right:3px;top:24px;font-size:10px;background:#fff9;border-radius:6px;padding:0 2px}
+.ec.play{box-shadow:0 0 0 3px #7fd46a,0 3px 8px #0008}.ec.dest2{box-shadow:0 0 0 3px #ffd75a,0 3px 8px #0008}
+.ec.cg{box-shadow:0 0 0 3px #7fe0a0,0 0 14px #7fe0a0!important}.ec.dim{opacity:.55}
+.ec .w{position:absolute;left:3px;bottom:20px;display:flex;gap:2px}
+.wk{width:11px;height:11px;border-radius:50% 50% 40% 40%;display:inline-block;border:1.5px solid #fff;box-shadow:0 1px 0 #0008}
+.locs{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:5px}
+.loc{position:relative;border-radius:10px;padding:6px 6px 5px;background:#e9dcb8;color:#2a2116;font:700 12px/1.2 system-ui;border:2px solid #fff6;min-height:44px;cursor:pointer}
+.loc.f{background:#cfe3b4}.loc.h{background:#d8cbe8}.loc.j{background:#f0d0a8}.loc.ev{background:#efe6c8}.loc.sev{background:#f5dcc8}
+.loc .ex{position:absolute;right:4px;top:3px;font-size:10px;opacity:.7}
+.loc .ws{display:flex;gap:2px;margin-top:3px;min-height:11px}
+.loc.can{box-shadow:0 0 0 3px #7fd46a}.loc.cg{box-shadow:0 0 0 3px #7fe0a0,0 0 14px #7fe0a0}.loc.off{opacity:.45}
+.loc .own{font:800 10px system-ui;margin-top:2px}
+.me{background:linear-gradient(180deg,#3a3020,#1f1a12);border:1px solid var(--line);border-radius:16px;padding:8px;margin:8px 0}
+.me.turn,.op.turn{border-color:var(--gold);box-shadow:0 0 16px rgba(233,196,106,.25)}
+.me .hd,.op .hd{display:flex;align-items:center;gap:6px}.me .nm,.op .nm{font-weight:800}
+.pts{margin-left:auto;font:800 18px/1 var(--disp);color:var(--gold)}.pts small{font:600 11px system-ui;color:var(--muted)}
+.res{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0 2px;font:800 14px system-ui}.res span{background:rgba(0,0,0,.3);border-radius:9px;padding:3px 8px}
+.op{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:14px;padding:6px 10px;margin:4px 0}
+.mini{display:flex;gap:5px;margin-top:3px;flex-wrap:wrap;font-size:12px}.mini>span{background:rgba(0,0,0,.25);border-radius:8px;padding:1px 6px}
+.ocity{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}.ocity span{font-size:11px;border-radius:6px;padding:1px 5px;color:#fff;cursor:pointer}
+.t-prod{background:#4f8a3a}.t-trav{background:#b98b4e}.t-gove{background:#3f6fae}.t-dest{background:#b04a3a}.t-pros{background:#7a4aa0}
+.dot{width:8px;height:8px;border-radius:50%;background:#58e08a;display:inline-block}.dot.off{background:#665}
+.panel{background:linear-gradient(180deg,#3a3020,#1f1a12);border:1px solid rgba(233,196,106,.5);border-radius:16px;padding:10px 12px;margin:8px 0}
+.panel h3{font-size:19px;color:var(--gold);margin:0 0 4px}.help{color:var(--muted);font-size:14px;margin-bottom:6px}
+.opts{display:flex;gap:6px;flex-wrap:wrap}.opt{flex:1 1 auto;min-width:80px;padding:11px 10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:inherit;font:800 15px system-ui;cursor:pointer}
+.opt.go{background:var(--gold);color:var(--ink)}.opt:disabled{opacity:.35}
+.cglow{box-shadow:0 0 0 3px #7fe0a0,0 0 14px #7fe0a0!important}
+.cpanel{background:rgba(40,80,50,.35);border:1px solid #7fe0a0;border-radius:14px;padding:8px 10px;margin:8px 0}.cpanel .ch{font-weight:800;color:#a9f0c4}.cpanel .mv{font-weight:800;margin:3px 0}.cpanel ul{margin:4px 0 6px 18px;padding:0;font-size:13.5px}.cpanel .r2{display:flex;gap:6px}
+.cbadge{font-size:11px;background:#2e6b45;border-radius:8px;padding:1px 6px;margin-left:4px}
+.big{display:flex;gap:12px;align-items:flex-start}.big .ec{width:110px;min-height:140px;flex:none;cursor:default}.big .ec .ic{font-size:44px}.big .ec .nm{font-size:14px}
+.bar{height:12px;border-radius:6px;display:inline-block;vertical-align:middle}
+table.st{width:100%;border-collapse:collapse;font-size:13px}table.st td,table.st th{padding:5px 3px;border-bottom:1px solid var(--line);text-align:right}table.st td:first-child,table.st th:first-child{text-align:left}table.st tr.win td{color:var(--gold);font-weight:800}
+.gnta.on .crest{display:none}
+body.tv .felt{max-width:1200px}
+.log{font-size:12.5px;color:var(--muted);max-height:150px;overflow:auto}.log div{padding:2px 0;border-bottom:1px dotted rgba(255,255,255,.06)}.log .me2{color:#f1d99a}
+.cover{position:fixed;inset:0;z-index:30;background:radial-gradient(circle at 50% 30%,#5a3a20,#120a04);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+.cover h2{font-size:32px;color:var(--gold);margin:10px 0}
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+.sheet .in{background:#2a1a0e;border-top:2px solid var(--gold);border-radius:18px 18px 0 0;max-width:620px;width:100%;max-height:88vh;overflow:auto;padding:16px 16px calc(env(safe-area-inset-bottom) + 20px)}
+.sheet h3{color:var(--gold);margin:10px 0 6px}
+.tip{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;background:var(--cream);color:var(--ink);padding:10px 14px;border-radius:12px;max-width:90%;box-shadow:0 6px 20px #000;font-size:14px}
+.timer{height:6px;background:#120a04;border-radius:3px;overflow:hidden;margin:6px 0}.timer i{display:block;height:100%;background:linear-gradient(90deg,#c8463c,#e9c46a);transition:width .5s linear}
+table.st{width:100%;border-collapse:collapse;font-size:13.5px}table.st th,table.st td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:center}table.st td:first-child,table.st th:first-child{text-align:left}
+.win{color:var(--gold);font-weight:800}
+.lob{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--line);border-radius:12px;margin:6px 0;background:rgba(0,0,0,.2)}
+.qr{background:#fff;border-radius:12px;padding:8px;width:180px;height:180px;margin:8px auto}.qr svg{width:100%;height:100%}
+.seat{display:flex;align-items:center;gap:8px;padding:8px 10px;background:rgba(0,0,0,.2);border-radius:10px;margin:4px 0}
+.banner{background:#1f4d6b;color:#e6f4ff;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:13.5px}
+.fly{position:fixed;z-index:60;pointer-events:none;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .55s}
+.top{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:5;background:rgba(27,18,11,.94);backdrop-filter:blur(6px);padding:8px 10px;margin:-12px -10px 6px;border-bottom:1px solid var(--line)}
+.top b{font-family:var(--disp);color:var(--gold);font-size:20px;letter-spacing:.08em}
+.top .ib{background:#3a2616;color:var(--cream);padding:7px 10px;border:1px solid var(--line);font-size:15px}
+.kpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin-top:8px}
+.kpick label{display:flex;align-items:center;gap:6px;padding:7px 8px;border-radius:10px;background:rgba(0,0,0,.22);border:1px solid var(--line);font-size:13px}
+.kpick label.on{border-color:var(--gold);background:rgba(233,196,106,.16)}
+.homepill{display:none;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(0,0,0,.28);border:2px solid rgba(255,255,255,.22);color:inherit;font:800 14px/1 system-ui,sans-serif;text-decoration:none;margin:4px 0 2px}body.site .homepill{display:inline-flex}
+.cpanel{margin:0 0 10px;padding:10px 12px;border-radius:14px;background:rgba(255,215,90,.10);border:2px solid rgba(255,215,90,.5);text-align:left}
+.cpanel .ch{font-weight:900;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#ffd75a}
+.cpanel .mv{font-weight:900;font-size:16px;margin:6px 0 2px}.cpanel ul{margin:2px 0 0 18px;padding:0;font-size:14px}.cpanel .r2{display:flex;gap:8px;margin-top:10px}.cpanel .r2 .btn{flex:1;margin:0}
+.cglow{outline:3px solid #ffd75a!important;outline-offset:1px;animation:cglow 1.4s ease-in-out infinite}@keyframes cglow{50%{outline-color:rgba(255,215,90,.25)}}
+.cbadge{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;background:#ffd75a;color:#3a2a00;font:900 11px/1.5 system-ui,sans-serif;vertical-align:middle}
+.cwarn{margin:8px 0 0;font-size:13px;color:#ffd75a;font-weight:800}
+/* TV + computer */
+body.tv .wrap{max-width:1500px}body.tv .felt{max-width:calc((100vh - 250px)/.86);margin:6px auto}body.tv .gridtv{display:grid;grid-template-columns:1.6fr 1fr;gap:18px}
+@media(min-width:900px){body:not(.tv) .wrap{max-width:1100px}body:not(.tv) .gridtv{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;align-items:start}body:not(.tv) .hand .dc{max-width:110px}}
+</style>
+<style>/* gn-safe v1: keep content below the iPhone status bar when opened from the Home Screen */:root{--gnsat:env(safe-area-inset-top,0px)}html.gnsa body{padding-top:var(--gnsat)!important}html.gnsa .top{top:var(--gnsat)!important}html.gnsa .tip{top:calc(var(--gnsat) + 12px)!important}</style><script>try{if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone)document.documentElement.classList.add("gnsa")}catch(e){}</script>
+</head>
+<body>
+<div class="wrap">
+ <section id="menu">
+  <a class="homepill" href="../">🏠 Game Night</a>
+  <div class="title"><div class="crest" id="crest"></div><h1>EVERDELL</h1><div class="sub">Build a city of critters · 2–4 players</div></div>
+  <button class="btn" id="mLocal">▶ Play on this device</button>
+  <button class="btn" id="mOnline">🌐 Play online <span class="online">Online</span></button>
+  <button class="btn sec" id="mTV">📺 Show on a TV</button>
+  <button class="btn sec hidden" id="mResume">↩ Resume local game</button>
+  <button class="btn sec" id="mRules">📜 How to play</button>
+  <button class="btn sec" id="mCards">🍂 All 48 cards</button>
+  <button class="btn sec" id="mSet">⚙️ Extras</button>
+ </section>
+ <section id="setup" class="hidden">
+  <a class="homepill" href="../">🏠 Game Night</a>
+  <div class="title"><h1 style="font-size:32px">New game</h1></div>
+  <div class="card"><h3>Players</h3><div id="pList"></div>
+   <div class="row"><button class="btn sm sec" id="addH">+ Person</button><button class="btn sm sec" id="addB">+ Computer</button></div>
+   <div id="coachNote"></div><p class="muted small">2–4 seats. More than one person on this device = pass &amp; play with a hand-over screen.</p></div>
+  <div class="card"><h3>Rules</h3><div id="optBox"></div></div>
+  <button class="btn" id="startLocal">Start game</button><button class="btn sec" id="backMenu1">Back</button>
+ </section>
+ <section id="lobby" class="hidden">
+  <a class="homepill" href="../">🏠 Game Night</a>
+  <div class="title"><h1 style="font-size:32px">🌐 Online</h1><div class="sub" id="lobSub">Create a game and share the link</div></div>
+  <div class="card" id="nameCard"><h3>Your name</h3><input type="text" id="myName" maxlength="16" placeholder="Name"></div>
+  <div class="card"><h3>Start a new game</h3>
+   <input type="text" id="gName" maxlength="24" placeholder="Game name" style="margin:6px 0">
+   <div class="row"><span class="grow">Seats</span><select id="gMax" style="width:auto"></select></div>
+   <div id="gOptBox"></div>
+   <label class="tg"><span>Fill empty seats with computer players</span><input type="checkbox" class="sw" id="gBots" checked></label>
+   <div class="row"><span class="grow">Turn timer (auto-plays when it runs out)</span><select id="gTimer" style="width:auto"><option value="0">Off</option><option value="45">45 s</option><option value="90">90 s</option><option value="180">3 min</option><option value="3600">1 hour</option><option value="86400">1 day</option></select></div>
+   <button class="btn" id="gCreate">Create game</button></div>
+  <h3 style="margin:14px 4px 4px">Games waiting &amp; in progress</h3>
+  <div id="lobList"><p class="muted">Loading…</p></div>
+  <button class="btn sec" id="backMenu2">Back</button>
+ </section>
+ <section id="room" class="hidden">
+  <a class="homepill" href="../">🏠 Game Night</a>
+  <div class="title"><h1 style="font-size:30px" id="rmName">Game</h1><div class="sub"><span class="online">🌐 Online</span> <span id="rmInfo"></span></div></div>
+  <div class="card" style="text-align:center"><div class="qr" id="rmQR"></div><div class="small muted" id="rmLink" style="word-break:break-all"></div>
+   <div class="row" style="justify-content:center"><button class="btn sm" id="rmShare">📲 Share link</button><button class="btn sm sec" id="rmCopy">Copy</button></div></div>
+  <div class="card" id="rmJoin"><h3>Join this game</h3><input type="text" id="rmMyName" maxlength="16" placeholder="Your name" style="margin:6px 0"><button class="btn" id="rmJoinBtn">Join</button></div>
+  <div class="card"><h3>Seats <span id="rmCount" class="muted"></span></h3><div id="rmSeats"></div>
+   <div class="row" id="rmHostRow"><button class="btn sm sec" id="rmAddBot">+ Computer</button><button class="btn sm sec" id="rmDelBot">− Computer</button></div></div>
+  <button class="btn" id="rmStart">Start game</button>
+  <p class="muted small" id="rmWait" style="text-align:center"></p>
+  <button class="btn sec" id="rmLeave">Leave</button>
+ </section>
+ <section id="game" class="hidden">
+  <div class="top"><button class="ib" id="tQuit">✕</button><b>EVERDELL</b><span id="tInfo" class="small"></span><span class="grow"></span><button class="ib" id="tRules">📜</button><button class="ib" id="tSnd">🔊</button><button class="ib" id="tMenu">☰</button></div>
+  <div id="gBanner"></div>
+  <div class="gridtv"><div>
+   <div id="status"></div>
+   <div id="panel"></div>
+   <div id="meBox"></div>
+   <div class="felt" id="table"></div>
+  </div><div>
+   <div id="opps"></div>
+   <div class="card"><div class="row"><b class="grow" style="font-family:var(--disp)">Chronicle</b><button class="btn sm sec" id="logMore">More</button></div><div class="log" id="log"></div></div>
+   <div id="tvQR"></div>
+  </div></div>
+ </section>
+</div>
+<div id="cover" class="cover hidden"><div class="crest" id="crest2"></div><h2 id="coverName"></h2><p class="muted" id="coverWhy">Hand the device over. Others look away!</p><button class="btn" style="max-width:300px" id="coverGo">I'm ready</button></div>
+<div id="sheet" class="sheet hidden"><div class="in" id="sheetIn"></div></div>
+<div id="tip" class="tip hidden"></div>
+<script>
+(function(root){"use strict";
+/* Everdell (James A. Wilson, Starling Games / Tabletop Tycoon) — base game, 2–4 players.
+   Card data (48 cards, 128 total), locations and events from the open-source ymichael/everdell project (MIT). Rules engine is our own. */
+const CD={"ARCHITECT":{"n":2,"ty":"pros","cost":{"b":4},"vp":2,"u":true,"c":false,"a":"CRANE"},"BARD":{"n":2,"ty":"trav","cost":{"b":3},"vp":0,"u":true,"c":false,"a":"THEATRE"},"BARGE_TOAD":{"n":3,"ty":"prod","cost":{"b":2},"vp":1,"u":false,"c":false,"a":"TWIG_BARGE"},"CASTLE":{"n":2,"ty":"pros","cost":{"t":2,"r":3,"p":3},"vp":4,"u":true,"c":true,"a":"KING"},"CEMETARY":{"n":2,"ty":"dest","cost":{"p":2},"vp":0,"u":true,"c":true,"a":"UNDERTAKER"},"CHAPEL":{"n":2,"ty":"dest","cost":{"t":2,"r":1,"p":1},"vp":2,"u":true,"c":true,"a":"SHEPHERD"},"CHIP_SWEEP":{"n":3,"ty":"prod","cost":{"b":3},"vp":2,"u":false,"c":false,"a":"RESIN_REFINERY"},"CLOCK_TOWER":{"n":3,"ty":"gove","cost":{"t":3,"p":1},"vp":0,"u":true,"c":true,"a":"HISTORIAN"},"COURTHOUSE":{"n":2,"ty":"gove","cost":{"t":1,"r":1,"p":2},"vp":2,"u":true,"c":true,"a":"JUDGE"},"CRANE":{"n":3,"ty":"gove","cost":{"p":1},"vp":1,"u":true,"c":true,"a":"ARCHITECT"},"DOCTOR":{"n":2,"ty":"prod","cost":{"b":4},"vp":4,"u":true,"c":false,"a":"UNIVERSITY"},"DUNGEON":{"n":2,"ty":"gove","cost":{"r":1,"p":2},"vp":0,"u":true,"c":true,"a":"RANGER"},"EVERTREE":{"n":2,"ty":"pros","cost":{"t":3,"r":3,"p":3},"vp":5,"u":true,"c":true,"a":null},"FAIRGROUNDS":{"n":3,"ty":"prod","cost":{"t":1,"r":2,"p":1},"vp":3,"u":true,"c":true,"a":"FOOL"},"FARM":{"n":8,"ty":"prod","cost":{"t":2,"r":1},"vp":1,"u":false,"c":true,"a":null},"FOOL":{"n":2,"ty":"trav","cost":{"b":3},"vp":-2,"u":true,"c":false,"a":"FAIRGROUNDS"},"GENERAL_STORE":{"n":3,"ty":"prod","cost":{"r":1,"p":1},"vp":1,"u":false,"c":true,"a":"SHOPKEEPER"},"HISTORIAN":{"n":3,"ty":"gove","cost":{"b":2},"vp":1,"u":true,"c":false,"a":"CLOCK_TOWER"},"HUSBAND":{"n":4,"ty":"prod","cost":{"b":3},"vp":2,"u":false,"c":false,"a":"FARM"},"INN":{"n":3,"ty":"dest","cost":{"t":2,"r":1},"vp":2,"u":false,"c":true,"a":"INNKEEPER"},"INNKEEPER":{"n":3,"ty":"gove","cost":{"b":1},"vp":1,"u":true,"c":false,"a":"INN"},"JUDGE":{"n":2,"ty":"gove","cost":{"b":3},"vp":2,"u":true,"c":false,"a":"COURTHOUSE"},"KING":{"n":2,"ty":"pros","cost":{"b":6},"vp":4,"u":true,"c":false,"a":"CASTLE"},"LOOKOUT":{"n":2,"ty":"dest","cost":{"t":1,"r":1,"p":1},"vp":2,"u":true,"c":true,"a":"WANDERER"},"MINE":{"n":3,"ty":"prod","cost":{"t":1,"r":1,"p":1},"vp":2,"u":false,"c":true,"a":"MINER_MOLE"},"MINER_MOLE":{"n":3,"ty":"prod","cost":{"b":3},"vp":1,"u":false,"c":false,"a":"MINE"},"MONASTERY":{"n":2,"ty":"dest","cost":{"t":1,"r":1,"p":1},"vp":1,"u":true,"c":true,"a":"MONK"},"MONK":{"n":2,"ty":"prod","cost":{"b":1},"vp":0,"u":true,"c":false,"a":"MONASTERY"},"PALACE":{"n":2,"ty":"pros","cost":{"t":2,"r":3,"p":3},"vp":4,"u":true,"c":true,"a":"QUEEN"},"PEDDLER":{"n":3,"ty":"prod","cost":{"b":2},"vp":1,"u":false,"c":false,"a":"RUINS"},"POST_OFFICE":{"n":3,"ty":"dest","cost":{"t":1,"r":2},"vp":2,"u":false,"c":true,"a":"POSTAL_PIGEON"},"POSTAL_PIGEON":{"n":3,"ty":"trav","cost":{"b":2},"vp":0,"u":false,"c":false,"a":"POST_OFFICE"},"QUEEN":{"n":2,"ty":"dest","cost":{"b":5},"vp":4,"u":true,"c":false,"a":"PALACE"},"RANGER":{"n":2,"ty":"trav","cost":{"b":2},"vp":1,"u":true,"c":false,"a":"DUNGEON"},"RESIN_REFINERY":{"n":3,"ty":"prod","cost":{"r":1,"p":1},"vp":1,"u":false,"c":true,"a":"CHIP_SWEEP"},"RUINS":{"n":3,"ty":"trav","cost":{},"vp":0,"u":false,"c":true,"a":"PEDDLER"},"SCHOOL":{"n":2,"ty":"pros","cost":{"t":2,"r":2},"vp":2,"u":true,"c":true,"a":"TEACHER"},"SHEPHERD":{"n":2,"ty":"trav","cost":{"b":3},"vp":1,"u":true,"c":false,"a":"CHAPEL"},"SHOPKEEPER":{"n":3,"ty":"gove","cost":{"b":2},"vp":1,"u":true,"c":false,"a":"GENERAL_STORE"},"STOREHOUSE":{"n":3,"ty":"prod","cost":{"t":1,"r":1,"p":1},"vp":2,"u":false,"c":true,"a":"WOODCARVER"},"TEACHER":{"n":3,"ty":"prod","cost":{"b":2},"vp":2,"u":false,"c":false,"a":"SCHOOL"},"THEATRE":{"n":2,"ty":"pros","cost":{"t":3,"r":1,"p":1},"vp":3,"u":true,"c":true,"a":"BARD"},"TWIG_BARGE":{"n":3,"ty":"prod","cost":{"t":1,"p":1},"vp":1,"u":false,"c":true,"a":"BARGE_TOAD"},"UNDERTAKER":{"n":2,"ty":"trav","cost":{"b":2},"vp":1,"u":true,"c":false,"a":"CEMETARY"},"UNIVERSITY":{"n":2,"ty":"dest","cost":{"r":1,"p":2},"vp":3,"u":true,"c":true,"a":"DOCTOR"},"WANDERER":{"n":3,"ty":"trav","cost":{"b":2},"vp":1,"u":false,"c":false,"a":"LOOKOUT"},"WIFE":{"n":4,"ty":"pros","cost":{"b":2},"vp":2,"u":false,"c":false,"a":"FARM"},"WOODCARVER":{"n":3,"ty":"prod","cost":{"b":2},"vp":2,"u":false,"c":false,"a":"STOREHOUSE"}};
+const RN={t:"twig",r:"resin",p:"pebble",b:"berry"},RS=["t","r","p","b"];
+const TYN={prod:"Production",trav:"Traveler",gove:"Governance",dest:"Destination",pros:"Prosperity"};
+const NAMES={};Object.keys(CD).forEach(k=>NAMES[k]=k.split("_").map(w=>w[0]+w.slice(1).toLowerCase()).join(" ").replace("Cemetary","Cemetery"));
+const TEXT={ARCHITECT:"1 VP per leftover resin and pebble (max 6).",BARD:"Discard up to 5 cards: 1 VP each.",BARGE_TOAD:"Gain 2 twigs per Farm in your city.",CASTLE:"1 VP per common Construction in your city.",CEMETARY:"Reveal 4 cards from the deck or discard pile and play 1 for free. Worker stays here.",CHAPEL:"Put 1 VP here, then draw 2 cards per VP here.",CHIP_SWEEP:"Activate 1 of your Production cards.",CLOCK_TOWER:"Starts with 3 VP. When preparing for a season, you may pay 1 VP from it to use a basic or forest location you're on again.",COURTHOUSE:"After you play a Construction, gain a twig, resin or pebble.",CRANE:"Discard to pay 3 less for a Construction.",DOCTOR:"Pay up to 3 berries: 1 VP each.",DUNGEON:"Put a Critter from your city here to pay 3 less (2 cells with a Ranger).",EVERTREE:"1 VP per Prosperity card in your city.",FAIRGROUNDS:"Draw 2 cards.",FARM:"Gain 1 berry.",FOOL:"Play into an opponent's city (−2 VP for them).",GENERAL_STORE:"Gain 1 berry (2 if you have a Farm).",HISTORIAN:"Draw 1 card after you play a Critter or Construction.",HUSBAND:"With a Wife and a Farm: gain 1 of any resource.",INN:"Play a Meadow card for 3 less. Others may visit (you get 1 VP).",INNKEEPER:"Discard to pay 3 berries less for a Critter.",JUDGE:"When you play a card, you may swap 1 resource of its cost for another.",KING:"1 VP per basic event, 2 per special event you achieved.",LOOKOUT:"Copy any basic or forest location.",MINE:"Gain 1 pebble.",MINER_MOLE:"Copy 1 Production card in an opponent's city.",MONASTERY:"Give 2 resources to an opponent: gain 4 VP. Worker stays here.",MONK:"Give up to 2 berries to an opponent: 2 VP each.",PALACE:"1 VP per unique Construction in your city.",PEDDLER:"Pay up to 2 resources to gain the same number of any.",POST_OFFICE:"Give an opponent 2 cards, discard any, draw up to 8. Others may visit (you get 1 VP).",POSTAL_PIGEON:"Reveal 2 cards; play 1 worth up to 3 VP for free.",QUEEN:"Play a card worth up to 3 VP for free.",RANGER:"Move 1 of your placed workers to a new location.",RESIN_REFINERY:"Gain 1 resin.",RUINS:"Discard a Construction from your city: gain its cost and draw 2.",SCHOOL:"1 VP per common Critter in your city.",SHEPHERD:"Gain 3 berries, then 1 VP per VP on your Chapel.",SHOPKEEPER:"Gain 1 berry after you play a Critter.",STOREHOUSE:"Production: put 3 twigs, 2 resin, 1 pebble or 2 berries here. Worker: take them all.",TEACHER:"Draw 2: keep 1, give the other to an opponent.",THEATRE:"1 VP per unique Critter in your city.",TWIG_BARGE:"Gain 2 twigs.",UNDERTAKER:"Discard 3 Meadow cards, refill, then take 1 from the Meadow.",UNIVERSITY:"Discard a card from your city: gain its cost, 1 any and 1 VP.",WANDERER:"Draw 3 cards. Takes no space.",WIFE:"3 VP if paired with a Husband.",WOODCARVER:"Pay up to 3 twigs: 1 VP each."};
+const BASIC=[{id:"B0",g:{t:3},ex:1},{id:"B1",g:{t:2,c:1},ex:0},{id:"B2",g:{r:2},ex:1},{id:"B3",g:{r:1,c:1},ex:0},{id:"B4",g:{c:2,v:1},ex:0},{id:"B5",g:{p:1},ex:1},{id:"B6",g:{b:1,c:1},ex:1},{id:"B7",g:{b:1},ex:0}];
+const FOREST=[{id:"F0",g:{b:2,c:1}},{id:"F1",sp:"any2",l:"2 of any resource"},{id:"F2",sp:"disc2",l:"Discard any, draw 2 for each"},{id:"F3",sp:"copy",l:"Copy a basic location + 1 card"},{id:"F4",g:{p:1,c:3}},{id:"F5",g:{t:1,r:1,b:1}},{id:"F6",g:{b:3}},{id:"F7",g:{r:2,t:1}},{id:"F8",g:{c:2},any:1,l:"2 cards + 1 of any"},{id:"F9",sp:"meadow",l:"Take 2 Meadow cards, play 1 for 1 less"}];
+const BEV=[{id:"EB0",ty:"prod",n:4,l:"4 Production cards"},{id:"EB1",ty:"dest",n:3,l:"3 Destination cards"},{id:"EB2",ty:"gove",n:3,l:"3 Governance cards"},{id:"EB3",ty:"trav",n:3,l:"3 Traveler cards"}];
+const SEV={MARKETING:{n:"A Brilliant Marketing Plan",req:["SHOPKEEPER","POST_OFFICE"],t:"Give opponents up to 3 resources: 2 VP each."},WEE_RUN:{n:"A Wee Run City",req:["CHIP_SWEEP","CLOCK_TOWER"],vp:4,t:"4 VP, and bring back one of your workers."},FIREWORKS:{n:"An Evening of Fireworks",req:["LOOKOUT","MINER_MOLE"],t:"Place up to 3 twigs here: 2 VP each."},SCROLLS:{n:"Ancient Scrolls Discovered",req:["HISTORIAN","RUINS"],t:"Reveal 5 cards; keep any, the rest go under this event for 1 VP each."},THIEVES:{n:"Capture of the Acorn Thieves",req:["COURTHOUSE","RANGER"],t:"Put up to 2 Critters from your city here: 3 VP each."},CROAK:{n:"Croak Wart Cure",req:["UNDERTAKER","BARGE_TOAD"],vp:6,t:"6 VP; pay 2 berries and discard 2 cards from your city."},FLYING:{n:"Flying Doctor Service",req:["DOCTOR","POSTAL_PIGEON"],t:"3 VP per Husband/Wife pair in every city."},GRADUATION:{n:"Graduation of Scholars",req:["TEACHER","UNIVERSITY"],t:"Put up to 3 Critters from your hand here: 2 VP each."},MISCREANTS:{n:"Ministering to Miscreants",req:["MONK","DUNGEON"],t:"3 VP per prisoner in your Dungeon."},PILGRIMS:{n:"Path of the Pilgrims",req:["MONASTERY","WANDERER"],t:"3 VP per worker in your Monastery."},PERFORMER:{n:"Performer in Residence",req:["INN","BARD"],t:"Place up to 3 berries here: 2 VP each."},CEILING:{n:"Pristine Chapel Ceiling",req:["WOODCARVER","CHAPEL"],t:"Draw 1 card and gain 1 resource per VP on your Chapel; 2 VP per Chapel VP."},FALLEN:{n:"Remembering the Fallen",req:["CEMETARY","SHEPHERD"],t:"3 VP per worker in your Cemetery."},TAX:{n:"Tax Relief",req:["JUDGE","QUEEN"],vp:3,t:"3 VP and activate your Production cards."},GAMES:{n:"The Everdell Games",req:[],vp:9,t:"Needs 2 cards of each of the 5 colors. 9 VP."},MANAGEMENT:{n:"Under New Management",req:["PEDDLER","GENERAL_STORE"],t:"Place up to 3 resources here: twig/berry 1 VP, resin/pebble 2 VP."}};
+const SEAS=["Winter","Spring","Summer","Autumn"],ADDW=[0,1,1,2];
+function rnd(g){let t=(g.rs=(g.rs+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
+function ri(g,n){return Math.floor(rnd(g)*n)}
+function shuf(g,a){for(let i=a.length-1;i>0;i--){const j=ri(g,i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+function L(g,t,p){if(g.log)g.log.push(p==null?{t}:{t,p})}
+const z=()=>({t:0,r:0,p:0,b:0});const tot=r=>RS.reduce((a,k)=>a+(r[k]||0),0);
+const isCritter=k=>!CD[k].c;
+function newGame(cfg){const n=Math.max(2,Math.min(4,cfg.players.length));const g={v:1,uid:1,rs:(cfg.seed>>>0)||((Math.random()*2**31)|0),n,o:Object.assign({},cfg.opts||{}),P:[],deck:[],disc:[],meadow:[],forest:[],sev:[],evOwner:{},occ:{},cur:0,ph:"play",q:[],log:[],hist:[],turn:1,last:null};
+ Object.keys(CD).forEach(k=>{for(let i=0;i<CD[k].n;i++)g.deck.push(k)});shuf(g,g.deck);
+ g.forest=shuf(g,FOREST.map(f=>f.id)).slice(0,n===2?3:4);g.sev=shuf(g,Object.keys(SEV)).slice(0,4);
+ for(let i=0;i<8;i++)g.meadow.push(g.deck.pop());
+ g.P=cfg.players.slice(0,n).map((p,i)=>({name:p.name,bot:p.bot|0,coach:!!p.coach,id:p.id||null,hand:[],city:[],r:z(),vp:0,wk:2,out:[],perm:[],season:0,passed:false,ev:[],journey:0,evx:{}}));
+ g.P.forEach((P,i)=>draw(g,i,5+i));g.cur=0;L(g,"Winter in Everdell. "+g.P[0].name+" goes first.");return g}
+function drawCard(g){if(!g.deck.length){if(!g.disc.length)return null;g.deck=shuf(g,g.disc);g.disc=[]}return g.deck.pop()}
+function draw(g,p,n){const P=g.P[p];let k=0;for(let i=0;i<n&&P.hand.length<8;i++){const c=drawCard(g);if(c==null)break;P.hand.push(c);k++}return k}
+function refill(g){for(let i=0;i<8;i++)if(g.meadow[i]==null){const c=drawCard(g);g.meadow[i]=c==null?null:c}g.meadow=g.meadow.filter(c=>c!=null)}
+function gain(g,p,m){const P=g.P[p];RS.forEach(k=>{if(m[k])P.r[k]+=m[k]});if(m.v)P.vp+=m.v;if(m.c)draw(g,p,m.c)}
+const fmtG=m=>[...RS.filter(k=>m[k]).map(k=>m[k]+" "+RN[k]),m.c?m.c+" card"+(m.c>1?"s":""):"",m.v?m.v+" VP":"",m.any?m.any+" any":""].filter(Boolean).join(", ");
+/* ---------- city helpers ---------- */
+const has=(P,k)=>P.city.some(x=>x.k===k);
+const cnt=(P,k)=>P.city.filter(x=>x.k===k).length;
+function space(P){const pairs=Math.min(cnt(P,"HUSBAND"),cnt(P,"WIFE"));return P.city.filter(x=>x.k!=="WANDERER").length-pairs}
+function canPlace(g,p,k,to){const P=g.P[to==null?p:to];if(CD[k].u&&has(P,k))return false;if(k!=="WANDERER"&&!(k==="WIFE"&&cnt(P,"HUSBAND")>cnt(P,"WIFE"))&&!(k==="HUSBAND"&&cnt(P,"WIFE")>cnt(P,"HUSBAND"))&&space(P)>=15)return false;return true}
+function foolTargets(g,p){return g.P.map((Q,q)=>q).filter(q=>q!==p&&canPlace(g,p,"FOOL",q))}
+function payable(r,c){return RS.every(k=>(r[k]||0)>=(c[k]||0))}
+function minus3(c,berryOnly){/* knock 3 off a cost, most valuable first */const o=Object.assign({},c);let n=3;const ord=berryOnly?["b"]:["p","r","t","b"];ord.forEach(k=>{const d=Math.min(n,o[k]||0);o[k]=(o[k]||0)-d;n-=d});return o}
+function judgeFix(r,c){/* swap 1 missing resource for one you have extra */const miss=RS.filter(k=>(c[k]||0)>(r[k]||0));if(miss.length!==1||(c[miss[0]]-r[miss[0]])!==1)return null;const sp=RS.find(k=>k!==miss[0]&&(r[k]||0)>(c[k]||0));if(!sp)return null;const o=Object.assign({},c);o[miss[0]]--;o[sp]=(o[sp]||0)+1;return o}
+function payPlans(g,p,k,disc){/* all ways to pay for card k; disc: extra discount from a location (number of "any" off) */const P=g.P[p];const base=Object.assign(z(),CD[k].cost);const plans=[];
+ const cost=disc?minusN(base,disc):base;
+ const add=(lab,c,extra)=>{if(payable(P.r,c))plans.push(Object.assign({id:"pay:"+plans.length,l:lab,cost:c},extra||{}));else if(has(P,"JUDGE")){const j=judgeFix(P.r,c);if(j)plans.push(Object.assign({id:"pay:"+plans.length,l:lab+" (Judge swap)",cost:j},extra||{}))}};
+ add("Pay "+(fmtG(cost)||"nothing"),cost);
+ if(isCritter(k)){const occ=P.city.findIndex(x=>(x.k===CD[k].a||(x.k==="FARM"&&(k==="HUSBAND"||k==="WIFE")))&&!x.occ&&CD[x.k].c);if(occ>=0)plans.push({id:"pay:"+plans.length,l:"Free — moves into your "+NAMES[P.city[occ].k],cost:z(),occ});
+  if(has(P,"EVERTREE")&&false){}
+  const inn=P.city.findIndex(x=>x.k==="INNKEEPER");if(inn>=0)add("Innkeeper: 3 berries less",minus3(cost,true),{discard:"INNKEEPER"});
+  const dg=P.city.find(x=>x.k==="DUNGEON");if(dg){const cells=has(P,"RANGER")?2:1;const crit=P.city.map((x,i)=>i).filter(i=>isCritter(P.city[i].k)&&P.city[i].k!=="RANGER"&&!(cnt(P,"RANGER")&&P.city[i].k==="RANGER"));if(dg.under.length<cells&&crit.length){const ci=crit.sort((a,b)=>CD[P.city[a].k].vp-CD[P.city[b].k].vp)[0];add("Dungeon your "+NAMES[P.city[ci].k]+": 3 less",minus3(cost),{dungeon:ci})}}}
+ else{const cr=P.city.findIndex(x=>x.k==="CRANE");if(cr>=0&&k!=="CRANE")add("Crane: 3 less",minus3(cost),{discard:"CRANE"});
+  const dg=P.city.find(x=>x.k==="DUNGEON");if(dg){const cells=has(P,"RANGER")?2:1;const crit=P.city.map((x,i)=>i).filter(i=>isCritter(P.city[i].k)&&P.city[i].k!=="RANGER");if(dg.under.length<cells&&crit.length){const ci=crit.sort((a,b)=>CD[P.city[a].k].vp-CD[P.city[b].k].vp)[0];add("Dungeon your "+NAMES[P.city[ci].k]+": 3 less",minus3(cost),{dungeon:ci})}}}
+ const seen=new Set();return plans.filter(x=>{const key=JSON.stringify(x.cost)+(x.occ!=null)+(x.discard||"")+(x.dungeon!=null);if(seen.has(key))return false;seen.add(key);return true})}
+function minusN(c,n){const o=Object.assign({},c);["p","r","t","b"].forEach(k=>{const d=Math.min(n,o[k]||0);o[k]-=d;n-=d});return o}
+function playableCards(g,p){const P=g.P[p];const r=[];P.hand.forEach((k,i)=>{if(k==="FOOL"?foolTargets(g,p).length:canPlace(g,p,k))if(payPlans(g,p,k).length)r.push({id:"pc:h:"+i,k,src:"h",i})});
+ g.meadow.forEach((k,i)=>{if(k==="FOOL"?foolTargets(g,p).length:canPlace(g,p,k))if(payPlans(g,p,k).length)r.push({id:"pc:m:"+i,k,src:"m",i})});return r}
+/* ---------- locations ---------- */
+function locLabel(g,id){if(id[0]==="B"){const b=BASIC[+id[1]];return fmtG(b.g)}if(id[0]==="F"){const f=FOREST[+id[1]];return f.l||fmtG(f.g)}if(id==="H")return"Haven";if(id[0]==="J")return"Journey "+id[1];
+ if(id.startsWith("EB"))return BEV[+id[2]].l;if(id.startsWith("ES:"))return SEV[id.slice(3)].n;if(id.startsWith("D:")){const [,q,u]=id.split(":");const x=g.P[+q].city.find(y=>y.u===+u);return x?NAMES[x.k]:"a destination"}return id}
+function occN(g,id){return(g.occ[id]||[]).length}
+function cityDest(g,p){const r=[];g.P.forEach((Q,q)=>Q.city.forEach((x,i)=>{const k=x.k;const isD=CD[k].ty==="dest"||k==="STOREHOUSE";if(!isD)return;if(q!==p&&k!=="INN"&&k!=="POST_OFFICE")return;
+  const id="D:"+q+":"+x.u;let cap=1;if(k==="CEMETARY"&&has(Q,"UNDERTAKER"))cap=2;if(k==="MONASTERY"&&has(Q,"MONK"))cap=2;if((k==="CEMETARY"||k==="MONASTERY")&&(x.w||0)>=cap)return;if(k!=="CEMETARY"&&k!=="MONASTERY"&&occN(g,id)>=1)return;
+  if(k==="CEMETARY"&&!g.deck.length&&!g.disc.length)return;if(k==="UNIVERSITY"&&!Q.city.some((y,j)=>j!==i&&y.k!=="UNIVERSITY"))return;if(k==="MONASTERY"&&tot(g.P[p].r)<2)return;if(k==="POST_OFFICE"&&g.P[p].hand.length<2)return;if(k==="STOREHOUSE"&&!tot(x.res||{}))return;
+  r.push(id)}));return r}
+function evReady(g,p,id){const P=g.P[p];if(g.evOwner[id]!=null)return false;if(id.startsWith("EB")){const e=BEV[+id[2]];return P.city.filter(x=>CD[x.k].ty===e.ty||(e.ty==="prod"&&x.k==="STOREHOUSE"&&false)).length>=e.n}
+ const s=SEV[id.slice(3)];if(id.slice(3)==="GAMES")return["prod","trav","gove","dest","pros"].every(t=>P.city.filter(x=>CD[x.k].ty===t).length>=2);return s.req.every(k=>has(P,k))}
+function freeLocs(g,p){const P=g.P[p];const r=[];BASIC.forEach(b=>{if(!b.ex||!occN(g,b.id))r.push(b.id)});
+ g.forest.forEach(id=>{const lim=g.n===4?2:1;if(occN(g,id)<lim&&!(g.occ[id]||[]).includes(p))r.push(id)});
+ if(P.hand.length)r.push("H");if(P.season===3){["J5","J4","J3"].forEach(j=>{if(!occN(g,j)&&P.hand.length>=+j[1])r.push(j)});if(P.hand.length>=2)r.push("J2")}
+ BEV.forEach(e=>{if(evReady(g,p,e.id))r.push(e.id)});g.sev.forEach(k=>{if(evReady(g,p,"ES:"+k))r.push("ES:"+k)});
+ cityDest(g,p).forEach(id=>r.push(id));return r}
+const avail=P=>P.wk-P.out.length-P.perm.length;
+/* ---------- decisions ---------- */
+function dec(g){if(g.ph==="over")return{who:-1,kind:"over",opts:[]};const t=g.q[0];
+ if(t)return{who:t.p,kind:"ch",title:t.title,sub:t.sub,opts:t.opts,cb:t.cb};
+ const p=g.cur,P=g.P[p];const o=[];
+ if(avail(P)>0)freeLocs(g,p).forEach(id=>o.push({id:"w:"+id,l:locLabel(g,id)}));
+ playableCards(g,p).forEach(x=>o.push({id:x.id,k:x.k,src:x.src,l:NAMES[x.k]}));
+ if(avail(P)===0){if(P.season<3)o.push({id:"prep",l:"Prepare for "+SEAS[P.season+1]});else o.push({id:"pass",l:"Pass (end your game)"})}
+ if(!o.length)o.push({id:P.season<3?"prep":"pass",l:P.season<3?"Prepare for "+SEAS[P.season+1]:"Pass"});
+ return{who:p,kind:"turn",opts:o}}
+function ask(g,p,title,opts,cb,data,sub){g.q.unshift({p,title,sub,opts,cb,data})}
+function askAny(g,p,n,why){for(let i=0;i<n;i++)g.q.unshift({p,title:"Gain 1 resource"+(why?" ("+why+")":"")+(n>1?" — "+(i+1)+" of "+n:""),opts:RS.map(k=>({id:"r:"+k,l:"1 "+RN[k]})),cb:"gainAny"})}
+function act(g,id){const d=dec2(g);const o=d.opts.find(x=>x.id===id);if(!o)return false;const p=d.who,P=g.P[p];
+ if(d.kind==="ch"){const t=g.q.shift();CB[t.cb](g,t,id,o);run(g);return true}
+ if(id==="prep"){prepare(g,p);run(g);return true}
+ if(id==="pass"){P.passed=true;L(g,P.name+" is done for the year.",p);endTurn(g);return true}
+ if(id.startsWith("w:")){place(g,p,id.slice(2));run(g);return true}
+ if(id.startsWith("pc:")){const [,src,i]=id.split(":");startPlay(g,p,src,+i,0,"turn");run(g);return true}
+ return false}
+function run(g){/* end the turn once nothing is pending */if(g.ph==="over")return;if(!g.q.length&&g.turnDone){g.turnDone=false;endTurn(g)}}
+function endTurn(g){g.turnDone=false;const n=g.n;if(g.P.every(P=>P.passed)){over(g);return}let k=0;do{g.cur=(g.cur+1)%n}while(g.P[g.cur].passed&&k++<n);g.turn++;g.last=null}
+/* ---------- worker placement ---------- */
+function place(g,p,id){const P=g.P[p];(g.occ[id]=g.occ[id]||[]).push(p);P.out.push(id);g.turnDone=true;L(g,P.name+" sends a worker to "+locLabel(g,id)+".",p);visit(g,p,id,false)}
+function visit(g,p,id,copy){const P=g.P[p];
+ if(id[0]==="B"){gain(g,p,BASIC[+id[1]].g);return}
+ if(id[0]==="F"){const f=FOREST[+id[1]];if(f.g){gain(g,p,f.g);if(f.any)askAny(g,p,f.any,"forest");return}
+  if(f.sp==="any2")askAny(g,p,2,"forest");if(f.sp==="disc2")discLoop(g,p,99,"F2");if(f.sp==="copy"){draw(g,p,1);ask(g,p,"Copy a basic location",BASIC.map(b=>({id:"loc:"+b.id,l:fmtG(b.g)})),"copyLoc")}
+  if(f.sp==="meadow"){g.q.unshift({p,title:"Take a Meadow card (1 of 2)",opts:g.meadow.map((k,i)=>({id:"m:"+i,k,l:NAMES[k]})),cb:"meadow2",data:{n:2,got:[]}})}return}
+ if(id==="H"){discLoop(g,p,99,"H");return}
+ if(id[0]==="J"){const n=+id[1];for(let i=0;i<n;i++)g.q.unshift({p,title:"Journey: discard a card ("+(n-i)+" of "+n+")",opts:null,cb:"journeyDisc",data:{n}});P.journey+=n;L(g,P.name+" journeys for "+n+" VP.",p);return}
+ if(id.startsWith("EB")||id.startsWith("ES:")){achieve(g,p,id);return}
+ if(id.startsWith("D:")){const [,q,u]=id.split(":").map(Number);const Q=g.P[q];const i=Q.city.findIndex(y=>y.u===u);const x=Q.city[i];if(!x)return;if(q!==p){Q.vp++;L(g,Q.name+" gets 1 VP for the visit.",q)}dest(g,p,x,q,i);return}}
+function fixJourney(g,p,n){/* journey tasks were pushed in reverse; rebuild their option lists lazily */}
+function discLoop(g,p,max,why){g.q.unshift({p,title:why==="H"?"Haven: discard cards (2 cards = 1 resource)":"Discard cards, then draw 2 for each",opts:null,cb:"discLoop",data:{max,why,n:0}});refreshDisc(g)}
+function refreshDisc(g){const t=g.q[0];if(!t||t.cb!=="discLoop")return;const P=g.P[t.p];t.opts=P.hand.map((k,j)=>({id:"h:"+j,k,l:"Discard "+NAMES[k]})).concat([{id:"done",l:"Done ("+t.data.n+" discarded)"}]);if(t.data.n>=t.data.max)t.opts=[{id:"done",l:"Done"}]}
+/* ---------- destinations ---------- */
+function dest(g,p,x,q,i){const P=g.P[p],Q=g.P[q];const k=x.k;
+ switch(k){
+ case"CHAPEL":x.vp=(x.vp||0)+1;draw(g,p,2*x.vp);L(g,P.name+" draws "+2*x.vp+" at the Chapel.",p);break;
+ case"INN":freeplay(g,p,g.meadow.map((c,j)=>({src:"m",i:j,k:c})),3,"Inn: play a Meadow card for 3 less");break;
+ case"LOOKOUT":ask(g,p,"Lookout: copy a location",BASIC.map(b=>({id:"loc:"+b.id,l:fmtG(b.g)})).concat(g.forest.map(f=>({id:"loc:"+f,l:locLabel(g,f)}))),"copyLoc");break;
+ case"MONASTERY":x.w=(x.w||0)+1;P.perm.push(P.out.pop());ask(g,p,"Monastery: give 2 resources to…",oppOpts(g,p),"monastery");break;
+ case"CEMETARY":x.w=(x.w||0)+1;P.perm.push(P.out.pop());ask(g,p,"Cemetery: reveal 4 cards from…",[{id:"deck",l:"The deck"}].concat(g.disc.length?[{id:"disc",l:"The discard pile"}]:[]),"cemetery");break;
+ case"POST_OFFICE":ask(g,p,"Post Office: give 2 cards to…",oppOpts(g,p),"postOpp");break;
+ case"QUEEN":freeplay(g,p,P.hand.map((c,j)=>({src:"h",i:j,k:c})).concat(g.meadow.map((c,j)=>({src:"m",i:j,k:c}))).filter(y=>CD[y.k].vp<=3),99,"Queen: play a card worth up to 3 VP for free");break;
+ case"UNIVERSITY":ask(g,p,"University: discard a card from your city",P.city.map((y,j)=>({id:"c:"+j,k:y.k,l:NAMES[y.k]})).filter((y,j)=>P.city[j].k!=="UNIVERSITY"),"university");break;
+ case"STOREHOUSE":{const r=x.res||z();gain(g,p,r);x.res=z();L(g,P.name+" empties the Storehouse: "+fmtG(r)+".",p);break}
+ }}
+function oppOpts(g,p){return g.P.map((Q,q)=>q).filter(q=>q!==p).map(q=>({id:"p:"+q,l:g.P[q].name}))}
+/* ---------- events ---------- */
+function achieve(g,p,id){const P=g.P[p];g.evOwner[id]=p;P.ev.push(id);
+ if(id.startsWith("EB")){P.evx[id]=3;L(g,P.name+" achieves the event "+BEV[+id[2]].l+" (3 VP).",p);return}
+ const k=id.slice(3),s=SEV[k];P.evx[id]=s.vp||0;L(g,P.name+" achieves "+s.n+"!",p);
+ const cityCrit=()=>P.city.map((y,j)=>({id:"c:"+j,k:y.k,l:NAMES[y.k]})).filter(o=>isCritter(o.k));
+ switch(k){
+ case"MARKETING":for(let i=0;i<3;i++)g.q.push({p,title:"Give a resource to an opponent for 2 VP ("+(i+1)+"/3)",opts:null,cb:"giveRes",data:{id}});refreshGive(g);break;
+ case"WEE_RUN":{const ws=P.out.filter(x=>x!==id);if(ws.length)ask(g,p,"Bring back one of your workers",ws.map(w=>({id:"w:"+w,l:locLabel(g,w)})),"bringBack");break}
+ case"FIREWORKS":ask(g,p,"Place up to 3 twigs here (2 VP each)",[0,1,2,3].filter(n=>n<=P.r.t).map(n=>({id:"n:"+n,l:n+" twig"+(n===1?"":"s")})),"evRes",{id,res:"t",per:2});break;
+ case"PERFORMER":ask(g,p,"Place up to 3 berries here (2 VP each)",[0,1,2,3].filter(n=>n<=P.r.b).map(n=>({id:"n:"+n,l:n+" berr"+(n===1?"y":"ies")})),"evRes",{id,res:"b",per:2});break;
+ case"SCROLLS":{const cs=[];for(let i=0;i<5;i++){const c=drawCard(g);if(c)cs.push(c)}g.q.unshift({p,title:"Ancient Scrolls: keep a card (the rest go under the event)",opts:null,cb:"scrolls",data:{id,cs}});refreshScrolls(g);break}
+ case"THIEVES":g.q.unshift({p,title:"Put a Critter from your city here (3 VP each, up to 2)",opts:cityCrit().concat([{id:"done",l:"Done"}]),cb:"thieves",data:{id,n:0}});break;
+ case"CROAK":{const pb=Math.min(2,P.r.b);P.r.b-=pb;for(let i=0;i<2;i++)g.q.push({p,title:"Croak Wart Cure: discard a card from your city ("+(i+1)+"/2)",opts:null,cb:"croak",data:{}});refreshCroak(g);break}
+ case"GRADUATION":g.q.unshift({p,title:"Put a Critter from your hand here (2 VP each, up to 3)",opts:null,cb:"grad",data:{id,n:0}});refreshGrad(g);break;
+ case"CEILING":{const v=(P.city.find(x=>x.k==="CHAPEL")||{}).vp||0;draw(g,p,1);askAny(g,p,v,"Chapel ceiling");break}
+ case"TAX":activateAll(g,p);break;
+ case"MANAGEMENT":for(let i=0;i<3;i++)g.q.push({p,title:"Place a resource here ("+(i+1)+"/3): twig/berry 1 VP, resin/pebble 2 VP",opts:null,cb:"manage",data:{id}});refreshManage(g);break;
+ }}
+function refreshGive(g){const t=g.q[0];if(!t||t.cb!=="giveRes")return;const P=g.P[t.p];t.opts=RS.filter(k=>P.r[k]>0).map(k=>({id:"r:"+k,l:"Give 1 "+RN[k]})).concat([{id:"done",l:"Stop"}])}
+function refreshScrolls(g){const t=g.q[0];if(!t||t.cb!=="scrolls")return;t.opts=t.data.cs.map((k,i)=>({id:"s:"+i,k,l:"Keep "+NAMES[k]})).concat([{id:"done",l:"Put the rest under the event"}])}
+function refreshCroak(g){const t=g.q[0];if(!t||t.cb!=="croak")return;const P=g.P[t.p];t.opts=P.city.map((y,j)=>({id:"c:"+j,k:y.k,l:NAMES[y.k]}));if(!t.opts.length)t.opts=[{id:"done",l:"Nothing to discard"}]}
+function refreshGrad(g){const t=g.q[0];if(!t||t.cb!=="grad")return;const P=g.P[t.p];t.opts=(t.data.n<3?P.hand.map((k,j)=>({id:"h:"+j,k,l:NAMES[k]})).filter(o=>isCritter(o.k)):[]).concat([{id:"done",l:"Done"}])}
+function refreshManage(g){const t=g.q[0];if(!t||t.cb!=="manage")return;const P=g.P[t.p];t.opts=RS.filter(k=>P.r[k]>0).map(k=>({id:"r:"+k,l:"1 "+RN[k]})).concat([{id:"done",l:"Stop"}])}
+/* ---------- playing cards ---------- */
+function startPlay(g,p,src,i,disc,why){const P=g.P[p];const k=src==="h"?P.hand[i]:g.meadow[i];const plans=payPlans(g,p,k,disc);
+ if(why==="turn")g.turnDone=true;
+ if(plans.length===1){doPlay(g,p,src,i,plans[0]);return}
+ ask(g,p,"Pay for "+NAMES[k],plans.map(x=>({id:x.id,l:x.l,plan:x})),"pay",{src,i})}
+function takeCard(g,p,src,i){const P=g.P[p];let k;if(src==="h"){k=P.hand.splice(i,1)[0]}else if(src==="m"){k=g.meadow[i];g.meadow[i]=null;refill(g)}return k}
+function doPlay(g,p,src,i,plan,freeK){const P=g.P[p];const k=freeK||takeCard(g,p,src,i);const c=plan.cost;RS.forEach(x=>P.r[x]-=c[x]||0);
+ if(plan.occ!=null)P.city[plan.occ].occ=true;
+ if(plan.discard){const j=P.city.findIndex(x=>x.k===plan.discard);g.disc.push(P.city.splice(j,1)[0].k)}
+ if(plan.dungeon!=null){const crit=P.city.splice(plan.dungeon,1)[0];const dg=P.city.find(x=>x.k==="DUNGEON");dg.under.push(crit.k)}
+ if(k==="FOOL"){const ts=foolTargets(g,p);if(ts.length===1){putFool(g,p,ts[0])}else ask(g,p,"Play the Fool into whose city?",ts.map(q=>({id:"p:"+q,l:g.P[q].name})),"fool");triggers(g,p,k);return}
+ const x={k,occ:false,vp:0,under:[],res:z(),w:0,u:g.uid++};P.city.push(x);g.last={p,k};L(g,P.name+" plays "+NAMES[k]+".",p);
+ triggers(g,p,k);whenPlayed(g,p,P.city.length-1)}
+function putFool(g,p,q){g.P[q].city.push({k:"FOOL",occ:false,vp:0,under:[],res:z(),w:0,u:g.uid++});L(g,g.P[p].name+" plays the Fool into "+g.P[q].name+"'s city!",p)}
+function triggers(g,p,k){const P=g.P[p];if(has(P,"HISTORIAN"))draw(g,p,1);if(isCritter(k)&&has(P,"SHOPKEEPER"))P.r.b++;if(!isCritter(k)&&has(P,"COURTHOUSE"))ask(g,p,"Courthouse: gain 1",["t","r","p"].map(x=>({id:"r:"+x,l:"1 "+RN[x]})),"gainAny")}
+function whenPlayed(g,p,i){const P=g.P[p];const x=P.city[i];const k=x.k;const ty=CD[k].ty;
+ if(ty==="prod"){produce(g,p,i,p);return}
+ switch(k){
+ case"CLOCK_TOWER":x.vp=3;break;
+ case"WANDERER":draw(g,p,3);break;
+ case"BARD":g.q.unshift({p,title:"Bard: discard up to 5 cards for 1 VP each",opts:null,cb:"bard",data:{n:0}});refreshBard(g);break;
+ case"POSTAL_PIGEON":{const cs=[drawCard(g),drawCard(g)].filter(Boolean);const ok=cs.map((c,j)=>({c,j})).filter(y=>CD[y.c].vp<=3&&canPlace(g,p,y.c));ask(g,p,"Postal Pigeon: play one for free?",ok.map(y=>({id:"x:"+y.j,k:y.c,l:"Play "+NAMES[y.c]})).concat([{id:"none",l:"Neither"}]),"pigeon",{cs});break}
+ case"RANGER":{const ws=P.out.filter(w=>!w.startsWith("D:")||true);if(ws.length)ask(g,p,"Ranger: move which worker?",ws.map(w=>({id:"w:"+w,l:locLabel(g,w)})).concat([{id:"none",l:"Don't move"}]),"ranger");break}
+ case"RUINS":{const cs=P.city.map((y,j)=>({id:"c:"+j,k:y.k,l:NAMES[y.k]})).filter(o=>CD[o.k].c&&o.k!=="RUINS");if(cs.length)ask(g,p,"Ruins: discard a Construction from your city",cs,"ruins");else draw(g,p,2);break}
+ case"SHEPHERD":{P.r.b+=3;const ch=P.city.find(y=>y.k==="CHAPEL");if(ch)P.vp+=ch.vp||0;break}
+ case"UNDERTAKER":{for(let j=0;j<3;j++)g.q.push({p,title:"Undertaker: discard a Meadow card ("+(j+1)+"/3)",opts:null,cb:"undertake",data:{}});g.q.push({p,title:"Undertaker: take a Meadow card",opts:null,cb:"undertake2",data:{}});refreshMeadowTask(g);break}
+ }}
+function refreshBard(g){const t=g.q[0];if(!t||t.cb!=="bard")return;const P=g.P[t.p];t.opts=(t.data.n<5?P.hand.map((k,j)=>({id:"h:"+j,k,l:"Discard "+NAMES[k]})):[]).concat([{id:"done",l:"Done (+"+t.data.n+" VP)"}])}
+function refreshMeadowTask(g){const t=g.q[0];if(!t||(t.cb!=="undertake"&&t.cb!=="undertake2"))return;t.opts=g.meadow.map((k,i)=>({id:"m:"+i,k,l:NAMES[k]}));if(!t.opts.length)t.opts=[{id:"done",l:"Skip"}]}
+function produce(g,p,i,owner){/* activate production card i of owner's city for player p */const O=g.P[owner],P=g.P[p];const x=O.city[i];const k=x.k;const farms=cnt(P,"FARM");
+ switch(k){
+ case"FARM":P.r.b++;break;case"MINE":P.r.p++;break;case"RESIN_REFINERY":P.r.r++;break;case"TWIG_BARGE":P.r.t+=2;break;
+ case"GENERAL_STORE":P.r.b+=has(P,"FARM")?2:1;break;case"FAIRGROUNDS":draw(g,p,2);break;case"BARGE_TOAD":P.r.t+=2*farms;break;
+ case"HUSBAND":{const pairs=Math.min(cnt(P,"HUSBAND"),cnt(P,"WIFE"));const hi=P.city.filter(y=>y.k==="HUSBAND").indexOf(x);if(owner===p&&hi<pairs&&has(P,"FARM"))askAny(g,p,1,"Husband");else if(owner!==p&&has(P,"FARM"))askAny(g,p,1,"Husband");break}
+ case"CHIP_SWEEP":{const os=P.city.map((y,j)=>({id:"c:"+j,k:y.k,l:NAMES[y.k]})).filter(o=>CD[o.k].ty==="prod"&&o.k!=="CHIP_SWEEP"&&o.k!=="MINER_MOLE"||o.k==="STOREHOUSE"&&false);if(os.length)ask(g,p,"Chip Sweep: activate which Production card?",os,"chip");break}
+ case"MINER_MOLE":{const os=[];g.P.forEach((Q,q)=>{if(q===p)return;Q.city.forEach((y,j)=>{if(CD[y.k].ty==="prod"&&y.k!=="MINER_MOLE"&&y.k!=="CHIP_SWEEP"&&y.k!=="STOREHOUSE")os.push({id:"o:"+q+":"+j,k:y.k,l:NAMES[y.k]+" ("+Q.name+")"})})});if(os.length)ask(g,p,"Miner Mole: copy which card?",os,"mole");break}
+ case"DOCTOR":ask(g,p,"Doctor: pay berries for 1 VP each",[0,1,2,3].filter(n=>n<=P.r.b).map(n=>({id:"n:"+n,l:n+" berr"+(n===1?"y":"ies")})),"payVP",{res:"b"});break;
+ case"WOODCARVER":ask(g,p,"Woodcarver: pay twigs for 1 VP each",[0,1,2,3].filter(n=>n<=P.r.t).map(n=>({id:"n:"+n,l:n+" twig"+(n===1?"":"s")})),"payVP",{res:"t"});break;
+ case"PEDDLER":g.q.unshift({p,title:"Peddler: pay a resource (up to 2) to swap it",opts:null,cb:"peddler",data:{n:0}});refreshPeddler(g);break;
+ case"TEACHER":{const cs=[drawCard(g),drawCard(g)].filter(Boolean);if(cs.length)ask(g,p,"Teacher: keep which card? (the other goes to an opponent)",cs.map((c,j)=>({id:"x:"+j,k:c,l:"Keep "+NAMES[c]})),"teacher",{cs});break}
+ case"MONK":ask(g,p,"Monk: give berries to an opponent for 2 VP each",[0,1,2].filter(n=>n<=P.r.b).map(n=>({id:"n:"+n,l:n+" berr"+(n===1?"y":"ies")})),"monk");break;
+ case"STOREHOUSE":ask(g,p,"Storehouse: put resources on it",[{id:"s:t",l:"3 twigs"},{id:"s:r",l:"2 resin"},{id:"s:p",l:"1 pebble"},{id:"s:b",l:"2 berries"}],"store",{i});break;
+ }}
+function refreshPeddler(g){const t=g.q[0];if(!t||t.cb!=="peddler")return;const P=g.P[t.p];t.opts=(t.data.n<2?RS.filter(k=>P.r[k]>0).map(k=>({id:"r:"+k,l:"Pay 1 "+RN[k]})):[]).concat([{id:"done",l:"Done"}])}
+function activateAll(g,p){const P=g.P[p];P.city.forEach((x,i)=>{if(CD[x.k].ty==="prod")produce(g,p,i,p)})}
+function freeplay(g,p,cands,disc,title){/* disc 99 = free; otherwise "any" discount */const P=g.P[p];const ok=cands.filter(y=>(y.k==="FOOL"?foolTargets(g,p).length:canPlace(g,p,y.k))&&(disc>=99||payPlans(g,p,y.k,disc).length));
+ ask(g,p,title,ok.map(y=>({id:"f:"+y.src+":"+y.i,k:y.k,l:NAMES[y.k]+(y.src==="m"?" (Meadow)":"")})).concat([{id:"none",l:"Don't play"}]),"freeplay",{disc})}
+/* ---------- seasons ---------- */
+function prepare(g,p){const P=g.P[p];
+ const ct=P.city.find(x=>x.k==="CLOCK_TOWER");const locs=P.out.filter(id=>id[0]==="B"||id[0]==="F");
+ P.out.forEach(id=>{const a=g.occ[id];if(a){const j=a.indexOf(p);if(j>=0)a.splice(j,1)}});const keep=P.out.slice();P.out=[];
+ P.season++;P.wk+=ADDW[P.season];g.turnDone=true;L(g,P.name+" prepares for "+SEAS[P.season]+" (+"+ADDW[P.season]+" worker"+(ADDW[P.season]>1?"s":"")+").",p);
+ if(P.season===1||P.season===3)activateAll(g,p);
+ if(P.season===2){g.q.push({p,title:"Summer: take a Meadow card (1 of 2)",opts:null,cb:"summer",data:{n:0}});}
+ if(ct&&ct.vp>0&&locs.length)g.q.unshift({p,title:"Clock Tower: pay 1 VP from it to use a location again?",opts:locs.map(id=>({id:"loc:"+id,l:locLabel(g,id)})).concat([{id:"none",l:"No"}]),cb:"clock"});
+ refreshMeadowSummer(g)}
+function refreshMeadowSummer(g){const t=g.q[0];if(!t||t.cb!=="summer")return;const P=g.P[t.p];t.opts=P.hand.length<8?g.meadow.map((k,i)=>({id:"m:"+i,k,l:NAMES[k]})).concat([{id:"done",l:"Done"}]):[{id:"done",l:"Hand full"}]}
+/* ---------- callbacks ---------- */
+const CB={
+ noop(){},
+ gainAny(g,t,id){g.P[t.p].r[id.slice(2)]++},
+ copyLoc(g,t,id){visit(g,t.p,id.slice(4),true)},
+ discLoop(g,t,id){const P=g.P[t.p];if(id==="done"){const n=t.data.n;if(t.data.why==="H"){askAny(g,t.p,Math.floor(n/2),"Haven")}else draw(g,t.p,2*n);return}
+  g.disc.push(P.hand.splice(+id.slice(2),1)[0]);t.data.n++;g.q.unshift(t);refreshDisc(g)},
+ journeyDisc(g,t,id){const P=g.P[t.p];g.disc.push(P.hand.splice(+id.slice(2),1)[0]);refreshJourney(g)},
+ meadow2(g,t,id){const P=g.P[t.p];const i=+id.slice(2);const k=g.meadow[i];g.meadow[i]=null;refill(g);t.data.got.push(k);P.hand.push(k);
+  if(t.data.got.length<2&&g.meadow.length){t.title="Take a Meadow card (2 of 2)";t.opts=g.meadow.map((c,j)=>({id:"m:"+j,k:c,l:NAMES[c]}));g.q.unshift(t);return}
+  const got=t.data.got;freeplay(g,t.p,got.map(k=>({src:"h",i:P.hand.lastIndexOf(k),k})),1,"Play one of them for 1 less?")},
+ monastery(g,t,id){const q=+id.slice(2);for(let i=0;i<2;i++)g.q.unshift({p:t.p,title:"Give a resource to "+g.P[q].name+" ("+(2-i)+"/2)",opts:null,cb:"giveTo",data:{q}});g.P[t.p].vp+=4;refreshGiveTo(g)},
+ giveTo(g,t,id){const P=g.P[t.p];if(id!=="done"){const k=id.slice(2);P.r[k]--;g.P[t.data.q].r[k]++}refreshGiveTo(g)},
+ cemetery(g,t,id){const cs=[];for(let i=0;i<4;i++){let c;if(id==="disc"&&g.disc.length)c=g.disc.splice(ri(g,g.disc.length),1)[0];else c=drawCard(g);if(c)cs.push(c)}
+  const P=g.P[t.p];const ok=cs.map((c,j)=>({c,j})).filter(y=>y.c==="FOOL"?foolTargets(g,t.p).length:canPlace(g,t.p,y.c));ask(g,t.p,"Cemetery: play one for free",ok.map(y=>({id:"x:"+y.j,k:y.c,l:"Play "+NAMES[y.c]})).concat([{id:"none",l:"None"}]),"pigeon",{cs})},
+ postOpp(g,t,id){const q=+id.slice(2);for(let i=0;i<2;i++)g.q.push({p:t.p,title:"Give "+g.P[q].name+" a card ("+(i+1)+"/2)",opts:null,cb:"postGive",data:{q}});g.q.push({p:t.p,title:"Post Office: discard any cards, then draw up to 8",opts:null,cb:"postDisc",data:{}});refreshPost(g)},
+ postGive(g,t,id){const P=g.P[t.p];const k=P.hand.splice(+id.slice(2),1)[0];if(g.P[t.data.q].hand.length<8)g.P[t.data.q].hand.push(k);else g.disc.push(k);refreshPost(g)},
+ postDisc(g,t,id){const P=g.P[t.p];if(id==="done"){draw(g,t.p,8);return}g.disc.push(P.hand.splice(+id.slice(2),1)[0]);g.q.unshift(t);refreshPost(g)},
+ university(g,t,id){const P=g.P[t.p];const j=+id.slice(2);const x=P.city.splice(j,1)[0];returnCard(g,x);gain(g,t.p,Object.assign({},CD[x.k].cost,{v:1}));askAny(g,t.p,1,"University");L(g,P.name+" recycles "+NAMES[x.k]+" at the University.",t.p)},
+ pay(g,t,id,o){doPlay(g,t.p,t.data.src,t.data.i,o.plan)},
+ fool(g,t,id){putFool(g,t.p,+id.slice(2))},
+ bard(g,t,id){const P=g.P[t.p];if(id==="done"){P.vp+=t.data.n;return}g.disc.push(P.hand.splice(+id.slice(2),1)[0]);t.data.n++;g.q.unshift(t);refreshBard(g)},
+ pigeon(g,t,id){const cs=t.data.cs.slice();if(id!=="none"){const j=+id.slice(2);const k=cs.splice(j,1)[0];doPlay(g,t.p,null,null,{cost:z()},k)}cs.forEach(c=>g.disc.push(c))},
+ ranger(g,t,id){if(id==="none")return;const P=g.P[t.p];const w=id.slice(2);const j=P.out.indexOf(w);P.out.splice(j,1);const a=g.occ[w];if(a)a.splice(a.indexOf(t.p),1);
+  const ls=freeLocs(g,t.p).filter(x=>x!==w);ask(g,t.p,"Ranger: move it to…",ls.map(x=>({id:"w:"+x,l:locLabel(g,x)})),"rangerTo")},
+ rangerTo(g,t,id){const w=id.slice(2);const P=g.P[t.p];(g.occ[w]=g.occ[w]||[]).push(t.p);P.out.push(w);L(g,P.name+" moves a worker to "+locLabel(g,w)+".",t.p);visit(g,t.p,w,false)},
+ ruins(g,t,id){const P=g.P[t.p];const x=P.city.splice(+id.slice(2),1)[0];returnCard(g,x);gain(g,t.p,CD[x.k].cost);draw(g,t.p,2)},
+ undertake(g,t,id){if(id!=="done"){g.disc.push(g.meadow[+id.slice(2)]);g.meadow[+id.slice(2)]=null;g.meadow=g.meadow.filter(c=>c!=null)}if(!g.q[0]||g.q[0].cb!=="undertake")refill(g);refreshMeadowTask(g)},
+ undertake2(g,t,id){if(id==="done")return;const P=g.P[t.p];const i=+id.slice(2);if(P.hand.length<8){P.hand.push(g.meadow[i]);g.meadow[i]=null;refill(g)}},
+ chip(g,t,id){produce(g,t.p,+id.slice(2),t.p)},
+ mole(g,t,id){const [,q,j]=id.split(":").map(Number);produce(g,t.p,j,q)},
+ payVP(g,t,id){const n=+id.slice(2);g.P[t.p].r[t.data.res]-=n;g.P[t.p].vp+=n},
+ peddler(g,t,id){const P=g.P[t.p];if(id==="done"){askAny(g,t.p,t.data.n,"Peddler");return}P.r[id.slice(2)]--;t.data.n++;g.q.unshift(t);refreshPeddler(g)},
+ teacher(g,t,id){const P=g.P[t.p];const j=+id.slice(2);const keep=t.data.cs[j],give=t.data.cs[1-j];if(P.hand.length<8)P.hand.push(keep);else g.disc.push(keep);
+  if(give){const os=g.P.map((Q,q)=>q).filter(q=>q!==t.p);if(os.length===1){const Q=g.P[os[0]];if(Q.hand.length<8)Q.hand.push(give);else g.disc.push(give)}else ask(g,t.p,"Teacher: give the other card to…",os.map(q=>({id:"p:"+q,l:g.P[q].name})),"teachGive",{give})}},
+ teachGive(g,t,id){const Q=g.P[+id.slice(2)];if(Q.hand.length<8)Q.hand.push(t.data.give);else g.disc.push(t.data.give)},
+ monk(g,t,id){const n=+id.slice(2);if(!n)return;const os=g.P.map((Q,q)=>q).filter(q=>q!==t.p);ask(g,t.p,"Monk: give "+n+" berr"+(n>1?"ies":"y")+" to…",os.map(q=>({id:"p:"+q,l:g.P[q].name})),"monkTo",{n})},
+ monkTo(g,t,id){const P=g.P[t.p];P.r.b-=t.data.n;g.P[+id.slice(2)].r.b+=t.data.n;P.vp+=2*t.data.n},
+ store(g,t,id){const P=g.P[t.p];const x=P.city[t.data.i];const k=id.slice(2);x.res=x.res||z();x.res[k]+= {t:3,r:2,p:1,b:2}[k]},
+ freeplay(g,t,id){if(id==="none")return;const [,src,i]=id.split(":");const P=g.P[t.p];const k=src==="h"?P.hand[+i]:g.meadow[+i];
+  if(t.data.disc>=99)doPlay(g,t.p,src,+i,{cost:z()});else startPlay(g,t.p,src,+i,t.data.disc,"free")},
+ clock(g,t,id){if(id==="none")return;const P=g.P[t.p];const ct=P.city.find(x=>x.k==="CLOCK_TOWER");ct.vp--;visit(g,t.p,id.slice(4),true)},
+ summer(g,t,id){const P=g.P[t.p];if(id==="done")return;const i=+id.slice(2);P.hand.push(g.meadow[i]);g.meadow[i]=null;refill(g);t.data.n++;if(t.data.n<2&&P.hand.length<8){t.title="Summer: take a Meadow card (2 of 2)";g.q.unshift(t);refreshMeadowSummer(g)}},
+ giveRes(g,t,id){const P=g.P[t.p];if(id==="done"){g.q=g.q.filter(x=>x.cb!=="giveRes");return}const k=id.slice(2);P.r[k]--;const os=g.P.map((Q,q)=>q).filter(q=>q!==t.p);g.P[os[ri(g,os.length)]].r[k]++;P.evx[t.data.id]=(P.evx[t.data.id]||0)+2;refreshGive(g)},
+ bringBack(g,t,id){const P=g.P[t.p];const w=id.slice(2);P.out.splice(P.out.indexOf(w),1);const a=g.occ[w];if(a)a.splice(a.indexOf(t.p),1)},
+ evRes(g,t,id){const P=g.P[t.p];const n=+id.slice(2);P.r[t.data.res]-=n;P.evx[t.data.id]=(P.evx[t.data.id]||0)+n*t.data.per},
+ scrolls(g,t,id){const P=g.P[t.p];if(id==="done"){P.evx[t.data.id]=(P.evx[t.data.id]||0)+t.data.cs.length;return}const i=+id.slice(2);const k=t.data.cs.splice(i,1)[0];if(P.hand.length<8)P.hand.push(k);else g.disc.push(k);g.q.unshift(t);refreshScrolls(g)},
+ thieves(g,t,id){const P=g.P[t.p];if(id==="done")return;const x=P.city.splice(+id.slice(2),1)[0];P.evx[t.data.id]=(P.evx[t.data.id]||0)+3;t.data.n++;if(t.data.n<2){t.opts=P.city.map((y,j)=>({id:"c:"+j,k:y.k,l:NAMES[y.k]})).filter(o=>isCritter(o.k)).concat([{id:"done",l:"Done"}]);g.q.unshift(t)}},
+ croak(g,t,id){const P=g.P[t.p];if(id!=="done"){const x=P.city.splice(+id.slice(2),1)[0];returnCard(g,x)}refreshCroak(g)},
+ grad(g,t,id){const P=g.P[t.p];if(id==="done")return;P.hand.splice(+id.slice(2),1);P.evx[t.data.id]=(P.evx[t.data.id]||0)+2;t.data.n++;g.q.unshift(t);refreshGrad(g)},
+ manage(g,t,id){const P=g.P[t.p];if(id==="done"){g.q=g.q.filter(x=>x.cb!=="manage");return}const k=id.slice(2);P.r[k]--;P.evx[t.data.id]=(P.evx[t.data.id]||0)+(k==="r"||k==="p"?2:1);refreshManage(g)},
+};
+function refreshGiveTo(g){const t=g.q[0];if(!t||t.cb!=="giveTo")return;const P=g.P[t.p];t.opts=RS.filter(k=>P.r[k]>0).map(k=>({id:"r:"+k,l:"Give 1 "+RN[k]}));if(!t.opts.length)t.opts=[{id:"done",l:"Nothing left"}]}
+function refreshJourney(g){const t=g.q[0];if(!t||t.cb!=="journeyDisc")return;const P=g.P[t.p];t.opts=P.hand.map((k,j)=>({id:"h:"+j,k,l:NAMES[k]}))}
+function refreshPost(g){const t=g.q[0];if(!t)return;const P=g.P[t.p];if(t.cb==="postGive")t.opts=P.hand.map((k,j)=>({id:"h:"+j,k,l:"Give "+NAMES[k]}));if(t.cb==="postDisc")t.opts=P.hand.map((k,j)=>({id:"h:"+j,k,l:"Discard "+NAMES[k]})).concat([{id:"done",l:"Done — draw up to 8"}])}
+function returnCard(g,x){/* a card leaving a city: free its occupant link, return prisoners */g.disc.push(x.k);(x.under||[]).forEach(k=>g.disc.push(k))}
+/* refresh dynamic task lists whenever a task comes to the front */
+const REF=[refreshDisc,refreshGive,refreshScrolls,refreshCroak,refreshGrad,refreshManage,refreshBard,refreshMeadowTask,refreshPeddler,refreshMeadowSummer,refreshGiveTo,refreshJourney,refreshPost];
+const _dec=dec;function dec2(g){if(g.q[0])REF.forEach(f=>f(g));let guard=0;while(g.q[0]&&(!g.q[0].opts||!g.q[0].opts.length)&&guard++<20){g.q.shift();if(g.q[0])REF.forEach(f=>f(g))}if(!g.q.length&&g.turnDone){g.turnDone=false;endTurn(g)}return _dec(g)}
+/* ---------- scoring ---------- */
+function pros(g,p,x){const P=g.P[p];const k=x.k;const C=P.city;
+ switch(k){case"ARCHITECT":return Math.min(6,P.r.r+P.r.p);case"CASTLE":return C.filter(y=>CD[y.k].c&&!CD[y.k].u).length;case"PALACE":return C.filter(y=>CD[y.k].c&&CD[y.k].u).length;
+ case"SCHOOL":return C.filter(y=>!CD[y.k].c&&!CD[y.k].u).length;case"THEATRE":return C.filter(y=>!CD[y.k].c&&CD[y.k].u).length;case"EVERTREE":return C.filter(y=>CD[y.k].ty==="pros").length;
+ case"KING":return P.ev.reduce((a,e)=>a+(e.startsWith("EB")?1:2),0);case"WIFE":{const ws=C.filter(y=>y.k==="WIFE");return ws.indexOf(x)<Math.min(cnt(P,"HUSBAND"),cnt(P,"WIFE"))?3:0}}return 0}
+function score(g,p){const P=g.P[p];let base=0,bonus=0,tok=P.vp,ev=0;P.city.forEach(x=>{base+=CD[x.k].vp;bonus+=pros(g,p,x);tok+=(x.k==="CLOCK_TOWER"||x.k==="CHAPEL")?(x.vp||0):0});
+ P.ev.forEach(e=>{let v=P.evx[e]||0;const k=e.slice(3);if(k==="FLYING")v+=3*g.P.reduce((a,Q)=>a+Math.min(cnt(Q,"HUSBAND"),cnt(Q,"WIFE")),0);if(k==="MISCREANTS")v+=3*((P.city.find(x=>x.k==="DUNGEON")||{under:[]}).under.length);if(k==="PILGRIMS")v+=3*((P.city.find(x=>x.k==="MONASTERY")||{}).w||0);if(k==="FALLEN")v+=3*((P.city.find(x=>x.k==="CEMETARY")||{}).w||0);if(k==="CEILING")v+=2*((P.city.find(x=>x.k==="CHAPEL")||{}).vp||0);ev+=v});
+ return{base,bonus,tok,ev,journey:P.journey,total:base+bonus+tok+ev+P.journey}}
+function final(g){const rows=g.P.map((P,p)=>Object.assign({p,name:P.name,evn:P.ev.length,left:tot(P.r)},score(g,p)));const order=rows.slice().sort((a,b)=>b.total-a.total||b.evn-a.evn||b.left-a.left).map(r=>r.p);return{rows,order}}
+function over(g){g.ph="over";g.q=[];g.final=final(g);L(g,"The year is over! "+g.P[g.final.order[0]].name+" wins with "+g.final.rows[g.final.order[0]].total+" points.")}
+/* ---------- computer ---------- */
+let ROLLK=3,ROLLN=2,PRODV=1.5,GOVV=1;const RV={t:0.7,r:1.0,p:1.3,b:0.65};
+function value(g,p){const P=g.P[p];const s=score(g,p);const left=Math.max(0,3-P.season)+ (avail(P)>0?0.5:0);const late=P.season>=3;
+ let v=s.total;const need=z();const cv=k=>CD[k].vp+(CD[k].ty==="prod"?2:0)+(CD[k].ty==="pros"?3:0);
+ P.hand.forEach(k=>{if(!canPlace(g,p,k))return;RS.forEach(x=>need[x]+=(CD[k].cost[x]||0))});g.meadow.forEach(k=>RS.forEach(x=>need[x]+=(CD[k].cost[x]||0)*0.25));
+ const m=late?0.45:1;RS.forEach(k=>{const u=Math.min(P.r[k],need[k]);v+=(u*RV[k]*1.35+(P.r[k]-u)*RV[k]*0.45)*m});
+ P.hand.forEach(k=>{if(!canPlace(g,p,k))return;const c=CD[k].cost;const tc=tot(c)||1;const have=RS.reduce((a,x)=>a+Math.min(P.r[x],c[x]||0),0);v+=(late?0.1:0.35)+cv(k)*0.25*(have/tc)});
+ const RA=[2,1,1,0][P.season],GV=[3,2,1.5,0.4][P.season];P.city.forEach(x=>{const ty=CD[x.k].ty;if(ty==="prod")v+=RA*PRODV;if(ty==="gove")v+=GV*GOVV});v-=Math.max(0,space(P)-13)*1.5;
+ if(P.passed)v+=0;return v}
+function quick(g,lvl){/* pick a sub-choice greedily by one-step value */const d=dec2(g);const p=d.who;let best=d.opts[0].id,bv=-1e9;
+ d.opts.forEach(o=>{const c=clone(g);c.log=null;act(c,o.id);const v=value(c,p)+(lvl===0?rnd(g)*2:0);if(v>bv){bv=v;best=o.id}});return best}
+function finishTurn(g,p,lvl){let guard=0;while(g.ph!=="over"&&g.q.length&&guard++<60){const d=dec2(g);if(d.who<0)break;const id=quickFast(g,d);if(!act(g,id))break}}
+function quickFast(g,d){/* cheap heuristic for nested choices inside a simulation */const p=d.who,P=g.P[p];let best=d.opts[0].id,bv=-1e9;d.opts.forEach(o=>{let v=0;const id=o.id;
+  if(id==="done"||id==="none")v=0.1;else if(id.startsWith("r:"))v=(d.title||"").startsWith("Give")||(d.title||"").startsWith("Place")||(d.title||"").startsWith("Peddler")?-RV[id.slice(2)]:RV[id.slice(2)];else if(id.startsWith("n:"))v=+id.slice(2)*0.3;else if(o.k)v=CD[o.k].vp+(CD[o.k].ty==="prod"?1:0)-((d.title||"").match(/discard|Discard|Give|give/)?CD[o.k].vp+1:0);else if(o.plan)v=-tot(o.plan.cost);
+  if(v>bv){bv=v;best=id}});return best}
+function rolloutVal(g,p){let k=0;while(g.ph!=="over"&&k++<600){const d=dec2(g);if(d.who<0)break;const id=bot(g,1);if(!act(g,id))break}const f=g.ph==="over"?g.final.rows:g.P.map((P,q)=>score(g,q));const me=f[p].total;let ob=0;f.forEach((r,q)=>{if(q!==p)ob=Math.max(ob,r.total)});return me-0.6*ob}
+function bot(g,lvl){const d=dec2(g);if(!d.opts.length)return null;const p=d.who;
+ if(lvl>=2&&d.kind==="turn"&&d.opts.length>1){const sc=[];const base=value(g,p);d.opts.forEach(o=>{const c=clone(g);c.log=null;if(!act(c,o.id))return;finishTurn(c,p,1);let v=value(c,p)-base;if(o.id==="prep")v+=2.5;if(o.id==="pass")v=-0.5;sc.push({id:o.id,v})});sc.sort((a,b)=>b.v-a.v);
+  const top=sc.slice(0,ROLLK);const RN2=g.n>=4?1:ROLLN;if(top.length===1)return top[0].id;let best=top[0].id,bv=-1e9;top.forEach(t=>{let s=0;for(let r=0;r<RN2;r++){const c=clone(g);c.log=null;c.rs=(g.rs+r*7919+1)|0;act(c,t.id);s+=rolloutVal(c,p)}s/=RN2;if(s>bv){bv=s;best=t.id}});return best}
+ if(d.kind==="ch")return quick(g,lvl);
+ /* main turn: simulate each option to the end of the turn */let best=d.opts[0].id,bv=-1e9;const base=value(g,p);
+ d.opts.forEach(o=>{const c=clone(g);c.log=null;if(!act(c,o.id))return;finishTurn(c,p,lvl);let v=value(c,p)-base;
+  if(o.id==="prep"){v+=2.5}if(o.id==="pass")v=-0.5;if(o.id.startsWith("w:J"))v+=0;if(lvl===0)v+=rnd(g)*2.5;if(v>bv){bv=v;best=o.id}});return best}
+function coach(g){const d=dec2(g);const id=bot(clone(g),2);const o=d.opts.find(x=>x.id===id)||d.opts[0];const why=[];
+ if(id.startsWith("pc:"))why.push("Cards in your city are your main source of points, and some keep paying off every season.");else if(id.startsWith("w:"))why.push("Resources now let you play bigger cards later.");else if(id==="prep")why.push("All your workers are out — get them back and earn more for the next season.");
+ return{best:{id,t:(o.l||id),why}}}
+function clone(g){return JSON.parse(JSON.stringify(g))}
+const API={tune:(a,b)=>{PRODV=a;GOVV=b},botRaw:bot,CD,NAMES,TEXT,TYN,RN,RS,BASIC,FOREST,BEV,SEV,SEAS,newGame,dec:dec2,act,bot:(g,l)=>bot(g,l===1?2:l),coach,score,final,clone,payPlans,locLabel,avail,space,has,isCritter,fmtG};
+if(typeof module!=="undefined")module.exports=API;else root.EV=API;
+})(typeof window!=="undefined"?window:globalThis);
+
+</script>
+<script>
+"use strict";
+if(/github\.io$/.test(location.hostname))document.body.classList.add("site");
+const $=id=>document.getElementById(id);
+function setH(el,h){if(el.__h===h)return false;el.__h=h;el.innerHTML=h;return true}
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const QS=new URLSearchParams(location.search),FAST=QS.has("fast");
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({sound:true,anim:true,helper:true,timer:false,timerSec:90,recap:true,autoT:true},LS.get("ev_set",{}));
+const saveS=()=>LS.set("ev_set",S);
+const CD=EV.C;
+
+const PC=["#e0473a","#3a7ae0","#e8c02a","#9a5ad8"];
+const RI={t:"🪵",r:"🍯",p:"🪨",b:"🫐"};
+const EMO={ARCHITECT:"📐",BARD:"🪕",BARGE_TOAD:"🐸",CASTLE:"🏰",CEMETARY:"🪦",CHAPEL:"⛪",CHIP_SWEEP:"🧹",CLOCK_TOWER:"🕰️",COURTHOUSE:"⚖️",CRANE:"🏗️",DOCTOR:"🩺",DUNGEON:"⛓️",EVERTREE:"🌳",FAIRGROUNDS:"🎪",FARM:"🌾",FOOL:"🃏",GENERAL_STORE:"🏪",HISTORIAN:"📜",HUSBAND:"🧑‍🌾",INN:"🏨",INNKEEPER:"🍺",JUDGE:"👨‍⚖️",KING:"👑",LOOKOUT:"🔭",MINE:"⛏️",MINER_MOLE:"🦫",MONASTERY:"🛕",MONK:"🙏",PALACE:"🏯",PEDDLER:"🎒",POST_OFFICE:"📮",POSTAL_PIGEON:"🕊️",QUEEN:"👸",RANGER:"🏹",RESIN_REFINERY:"🏭",RUINS:"🏚️",SCHOOL:"🏫",SHEPHERD:"🐑",SHOPKEEPER:"🧺",STOREHOUSE:"🛖",TEACHER:"🧑‍🏫",THEATRE:"🎭",TWIG_BARGE:"🛶",UNDERTAKER:"⚰️",UNIVERSITY:"🎓",WANDERER:"🚶",WIFE:"👩‍🌾",WOODCARVER:"🪚"};
+const icG=m=>[...EV.RS.filter(k=>m[k]).map(k=>RI[k].repeat(Math.min(m[k],3))+(m[k]>3?"×"+m[k]:"")),m.c?"🂠".repeat(Math.min(m.c,3)):"",m.v?"⭐"+m.v:"",m.any?"✨"+m.any:""].filter(Boolean).join(" ");
+const costTxt=c=>EV.RS.filter(k=>c[k]).map(k=>RI[k]+c[k]).join(" ")||"free";
+function cardHTML(k,o){o=o||{};const C=EV.CD[k];return`<div class="ec ${C.ty} ${o.cls||""}" ${o.attr||""}><div class="band"></div><div class="hd"><span class="kind">${C.c?"🏛":"🐾"}${C.u?" ★":""}</span><span class="vp">${C.vp}</span></div><div class="ic">${EMO[k]||"🍂"}</div><div class="nm">${esc(EV.NAMES[k])}</div>${o.w||""}${o.tag?`<span class="tag">${o.tag}</span>`:""}<div class="cost">${o.nocost?"&nbsp;":costTxt(C.cost)}</div></div>`}
+const wkHTML=p=>`<span class="wk" style="background:${PC[p]}"></span>`;
+function crestSVG(){return`<svg viewBox="0 0 120 84" width="120" height="84"><path d="M60 6c-20 0-34 14-34 30 0 6 2 11 6 15-10 2-16 9-16 17h88c0-8-6-15-16-17 4-4 6-9 6-15 0-16-14-30-34-30z" fill="#4f8a3a"/><path d="M60 26c-10 0-18 6-18 15h36c0-9-8-15-18-15z" fill="#7ab35a"/><rect x="55" y="50" width="10" height="26" fill="#6b4a2a"/><circle cx="44" cy="40" r="4" fill="#e0473a"/><circle cx="76" cy="34" r="4" fill="#e0473a"/><circle cx="62" cy="20" r="4" fill="#e8c02a"/></svg>`}
+$("crest").innerHTML=$("crest2").innerHTML=crestSVG();
+function cardSheet(k,acts){const C=EV.CD[k];const assoc=C.a?`<p class="small">${C.c?"Houses":"Lives in"}: <b>${esc(EV.NAMES[C.a]||C.a)}</b>${C.c?" — play it for free by putting it here.":" — play it free if you have one with a spare spot."}</p>`:"";
+ sheet(`<div class="big">${cardHTML(k)}<div><h3 style="margin:0">${esc(EV.NAMES[k])}</h3><p class="small muted" style="margin:2px 0">${EV.TYN[C.ty]} · ${C.c?"Construction":"Critter"} · ${C.u?"Unique":"Common"} · ${C.vp} VP · ${C.n} in the deck</p><p>${esc(EV.TEXT[k]||"")}</p><p class="small">Cost: ${costTxt(C.cost)}</p>${assoc}</div></div>${(acts||[]).map(a=>`<button class="btn" data-sa="${a.id}">${esc(a.l)}</button>`).join("")}`);
+ $("sheetIn").querySelectorAll("[data-sa]").forEach(b=>b.onclick=()=>{$("sheet").classList.add("hidden");SFX.tap();choose(b.dataset.sa)})}
+/* ---------- sound ---------- */
+let AC=null;function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
+function tone(f,t0,d,type,gn){if(FAST||!S.sound)return;const c=ac();if(!c)return;const o=c.createOscillator(),v=c.createGain();o.type=type||"triangle";o.frequency.value=f;const t=c.currentTime+t0;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(gn||.1,t+.005);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.05)}
+const SFX={tap(){tone(900,0,.04,"sine",.06)},card(){tone(320,0,.08,"triangle",.07);tone(480,.05,.12,"triangle",.06)},coin(n){for(let k=0;k<Math.min(n||1,4);k++){tone(2400+k*180,k*.07,.09,"square",.03);tone(3200+k*150,k*.07+.02,.12,"sine",.05)}},
+ buy(){[523,784].forEach((f,i)=>tone(f,i*.08,.22,"triangle",.09))},attack(){tone(200,0,.25,"sawtooth",.06);tone(150,.12,.3,"sawtooth",.05)},turn(){[784,988].forEach((f,i)=>tone(f,i*.12,.3,"sine",.1))},bad(){tone(180,0,.3,"sawtooth",.06)},shuffle(){for(let k=0;k<6;k++)tone(1500+Math.random()*800,k*.03,.03,"square",.015)},win(){[523,659,784,1046,1318].forEach((f,i)=>tone(f,i*.12,.5))}};
+/* ---------- helpers ---------- */
+function show(id){["menu","setup","lobby","room","game"].forEach(s=>$(s).classList.toggle("hidden",s!==id));window.scrollTo(0,0)}
+function tip(t){const e=$("tip");e.innerHTML=t;e.classList.remove("hidden");clearTimeout(tip.t);tip.t=setTimeout(()=>e.classList.add("hidden"),3200)}
+function sheet(h){$("sheetIn").innerHTML=h+'<button class="btn sec" data-close="1">Close</button>';$("sheet").classList.remove("hidden")}
+const closeSheet=()=>$("sheet").classList.add("hidden");
+$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet"||e.target.dataset.close)closeSheet()});
+function fmtT(ms){const s=Math.ceil(ms/1000);if(s>=3600)return Math.round(s/3600)+" h";if(s>=120)return Math.round(s/60)+" min";return s+" s"}
+
+function extrasSheet(){const tg=(k,l,s)=>`<label class="tg"><span>${l}${s?`<br><span class="small muted">${s}</span>`:""}</span><input type="checkbox" class="sw" data-s="${k}" ${S[k]?"checked":""}></label>`;
+ sheet(`<h3>⚙️ Extras</h3>${tg("helper","Smart helper","Outlines the cards you can afford and the places you can go")}${tg("anim","Animations")}${tg("sound","Sound")}${tg("timer","Turn timer (this device)","Off by default. When time runs out, the computer plays for you.")}
+ <div class="row" style="padding:6px 0"><span class="grow">Timer length</span><select id="tSec" style="width:auto">${[30,60,90].map(s=>`<option ${S.timerSec==s?"selected":""} value="${s}">${s} s</option>`).join("")}</select></div>${tg("recap","Recap + stats","Point breakdown at the end")}`);
+ $("sheetIn").querySelectorAll("[data-s]").forEach(i=>i.onchange=()=>{S[i.dataset.s]=i.checked;saveS();if(G)render()});$("tSec").onchange=e=>{S.timerSec=+e.target.value;saveS()}}
+$("mSet").onclick=extrasSheet;
+let GO=Object.assign({live:true},LS.get("ev_opts",{}));
+function optsHTML(pre){return`<label class="tg"><span>Show points during the game<br><span class="small muted">Off: scores are only revealed at the end</span></span><input type="checkbox" class="sw" id="${pre}live" ${GO.live?"checked":""}></label>`}
+function wireOpts(box){box.querySelectorAll("input").forEach(s=>s.onchange=()=>{GO.live=s.checked;LS.set("ev_opts",GO)})}
+function optSummary(o){return o.live===false?"Hidden scores":"Live scores"}
+function rulesSheet(){sheet(`<h3>📜 How to play Everdell</h3>
+ <p>Build a city of up to 15 cards over four seasons. On your turn do <b>one</b> thing:</p>
+ <ol><li><b>Place a worker</b> on a location: basic spots give resources (🪵 twig, 🍯 resin, 🪨 pebble, 🫐 berry) or cards. Spots with 🔒 hold one worker only. Forest spots are better; Destination cards in your city are spots too.</li>
+ <li><b>Play a card</b> from your hand or the Meadow (8 face-up cards) by paying its cost. Critters 🐾 can live in their matching Construction 🏛 for free (one each). Production cards (green) pay out when played and in Spring and Autumn.</li>
+ <li><b>Prepare for the next season</b> once all your workers are out: bring them home and gain more. Spring: +1 worker and Production. Summer: +1 worker and take 2 Meadow cards. Autumn: +2 workers and Production.</li></ol>
+ <p><b>Events</b>: reach one (e.g. 4 Production cards) and send a worker to claim it. <b>Journey</b> (Autumn only): discard cards for VP. <b>Haven</b>: discard 2 cards for 1 resource.</p>
+ <p>Hand limit 8. When everyone is done in Autumn, add card VP, ⭐ tokens, bonuses, events and journeys. Most points wins.</p>
+ <p class="small muted">Everdell is by James A. Wilson (Starling Games / Tabletop Tycoon). Card list and numbers from the open-source ymichael/everdell project; card wording, art and code are our own.</p>`)}
+$("mRules").onclick=rulesSheet;$("tRules").onclick=rulesSheet;
+$("mCards").onclick=()=>{const ty=["prod","trav","gove","dest","pros"];sheet(`<h3>🍂 All 48 cards</h3>${ty.map(t=>`<div class="sec2">${EV.TYN[t]}</div><div class="mead">${Object.keys(EV.CD).filter(k=>EV.CD[k].ty===t).map(k=>cardHTML(k,{attr:`data-ck="${k}"`})).join("")}</div>`).join("")}`);$("sheetIn").querySelectorAll("[data-ck]").forEach(e=>e.onclick=()=>cardSheet(e.dataset.ck))};
+/* ---------- state ---------- */
+let G=null,MODE=null,VIEW=-1,lastHuman=-1,coverFor=-1,botT=null,timerT=null,decStart=0,decKey="";
+const isHere=u=>{const t=NET.here&&NET.here[u];return !!t&&(t===true||Date.now()-t<75000)};
+const NET={on:false,gid:null,uid:null,db:null,cfg:null,v:0,ts:0,seats:{},here:{},tv:false};
+const botLvl=P=>P.bot===3?0:1;
+function botMove(g){const d=EV.dec(g);return EV.bot(EV.clone(g),botLvl(g.P[d.who]))}
+/* ---------- local setup ---------- */
+let seats=LS.get("ev_seats",[{name:"You",bot:0},{name:"Hazel",bot:1}]);
+const BOTN=["Hazel","Bramble","Juniper","Thistle"];
+function drawSeats(){$("pList").innerHTML=seats.map((s,i)=>`<div class="prow"><span>${s.bot?"🤖":"🙂"}</span><input type="text" maxlength="14" value="${esc(s.name)}" data-i="${i}"><button data-tog="${i}">${s.bot===3?"Computer · easy":s.bot?"Computer · sharp":"Person"}</button>${s.bot?"":`<button data-coach="${i}" title="Coach mode" style="${s.coach?"background:#ffd75a;color:#3a2a00":""}">🎓${s.coach?" On":""}</button>`}<button data-del="${i}">✕</button></div>`).join("");
+ $("pList").querySelectorAll("input").forEach(e=>e.oninput=()=>{seats[e.dataset.i].name=e.value});
+ $("pList").querySelectorAll("[data-tog]").forEach(e=>e.onclick=()=>{const s=seats[e.dataset.tog];s.bot=s.bot===0?1:s.bot===1?3:0;drawSeats()});
+ $("pList").querySelectorAll("[data-coach]").forEach(e=>e.onclick=()=>{const s=seats[e.dataset.coach];s.coach=!s.coach;drawSeats()});
+ $("coachNote").innerHTML=seats.some(s=>s.coach&&!s.bot)?`<p class="cwarn">⚠️ 🎓 Coach mode suggests the best move and why. Everyone will be told: a 🎓 badge shows next to that name for the whole game. If it's turned off mid-game, it stays off.</p>`:`<p class="small muted">🎓 First time playing? Tap 🎓 next to a person for Coach mode: the best move and why, each turn. Only before the game starts.</p>`;
+ $("pList").querySelectorAll("[data-del]").forEach(e=>e.onclick=()=>{if(seats.length>2){seats.splice(+e.dataset.del,1);drawSeats()}});
+ $("addH").disabled=$("addB").disabled=seats.length>=4;$("optBox").innerHTML=optsHTML("l_");wireOpts($("optBox"))}
+$("addH").onclick=()=>{seats.push({name:"Player "+(seats.length+1),bot:0});drawSeats()};
+$("addB").onclick=()=>{seats.push({name:BOTN.find(n=>!seats.some(s=>s.name===n))||"Bot",bot:1});drawSeats()};
+$("mLocal").onclick=()=>{seats.forEach(s=>s.coach=false);drawSeats();show("setup")};$("backMenu1").onclick=()=>show("menu");
+$("startLocal").onclick=()=>{seats.forEach((s,i)=>{if(!s.name.trim())s.name=(s.bot?"Bot ":"Player ")+(i+1)});LS.set("ev_seats",seats);
+ G=EV.newGame({players:seats.map(s=>({name:s.name.trim(),bot:s.bot,coach:!!s.coach})),opts:GO,seed:(Math.random()*2**31)|0});MODE="local";lastHuman=-1;PREV=null;const cw=G.P.filter(P=>P.coach).map(P=>P.name);if(cw.length)tip("🎓 Coach is on for "+esc(cw.join(" and ")));saveLocal();show("game");render()};
+function saveLocal(){if(MODE==="local")LS.set("ev_local",G)}
+if(LS.get("ev_local",null)&&LS.get("ev_local",{}).ph!=="over")$("mResume").classList.remove("hidden");
+$("mResume").onclick=()=>{G=LS.get("ev_local",null);if(!G)return;MODE="local";lastHuman=-1;PREV=null;show("game");render()};
+$("tSnd").onclick=()=>{S.sound=!S.sound;saveS();$("tSnd").textContent=S.sound?"🔊":"🔇"};
+$("tQuit").onclick=()=>{if(MODE==="local"&&G&&G.ph!=="over"){sheet(`<h3>Leave the game?</h3><p class="muted">Your game is saved on this device. Resume it from the menu.</p><button class="btn" id="xQ">Leave</button>`);$("xQ").onclick=()=>{closeSheet();leaveGame()}}else leaveGame()};
+$("tMenu").onclick=()=>{const hostAuto=(MODE==="online"||MODE==="tv")&&NET.isHost&&G?G.P.map((P,i)=>(!P.bot||P.bot===2)&&i!==NET.me?`<button class="btn sec" data-auto="${i}" data-on="${P.bot===2?0:1}">${P.bot===2?"🙋 Give "+esc(P.name)+" their seat back":"🤖 Computer plays for "+esc(P.name)}${isHere(P.id)?"":" (away)"}</button>`:"").join(""):"";
+ sheet(`<h3>Menu</h3>${MODE==="online"||MODE==="tv"?`<button class="btn sec" id="xShare">📲 Share the game link</button>`:""}${hostAuto?`<h3>Host: absent players</h3><p class="small muted">If someone walks away, let the computer take their turns until they're back.</p>${hostAuto}`:""}<button class="btn sec" id="xSet">⚙️ Extras</button>${MODE==="local"?'<button class="btn sec" id="xNew">🔄 New game</button>':""}<button class="btn sec" id="xQuit">🏠 Main menu</button>`);
+ $("sheetIn").querySelectorAll("[data-auto]").forEach(b=>b.onclick=()=>{setAuto(+b.dataset.auto,+b.dataset.on);closeSheet()});
+ if($("xShare"))$("xShare").onclick=()=>shareLink("Come play Everdell!");
+ $("xSet").onclick=extrasSheet;if($("xNew"))$("xNew").onclick=()=>{closeSheet();drawSeats();show("setup")};
+ $("xQuit").onclick=()=>{closeSheet();leaveGame()}};
+function leaveGame(){clearTimeout(botT);clearTimeout(timerT);if(NET.on)netStop();MODE=null;G=null;document.title="Everdell";$("cover").classList.add("hidden");
+ if(LS.get("ev_local",null)&&LS.get("ev_local",{}).ph!=="over")$("mResume").classList.remove("hidden");show("menu")}
+
+function humans(){return G.P.map((P,i)=>P.bot?-1:i).filter(i=>i>=0)}
+function viewerFor(d){if(MODE==="online")return NET.me;if(MODE==="tv")return -1;const hs=humans();if(hs.length===1)return hs[0];if(hs.length===0)return -1;if(d.who>=0&&!G.P[d.who].bot)return d.who;return lastHuman}
+let PREV=null,CB=null,CBk="";
+function coachGet(g){const k=g.turn+"|"+g.log.length+"|"+JSON.stringify(g.q[0]?g.q[0].title:"");if(k!==CBk){CBk=k;CB=EV.coach(g)}return CB}
+function coachPanel(who,best){return`<div class="cpanel"><div class="ch">🎓 Coach for ${esc(who)}</div><div class="mv">🥇 ${esc(best.t)}</div><ul>${best.why.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><div class="r2"><button class="btn sm" data-act="cshow">👉 Do it</button><button class="btn sm" data-act="coff">I've got it from here</button></div></div>`}
+const live=()=>G.o.live!==false;
+function render(){if(!G)return;const g=G,d=EV.dec(g);
+ if(MODE==="local"){const hs=humans();if(hs.length>1&&d.who>=0&&!g.P[d.who].bot&&d.who!==lastHuman){coverFor=d.who;$("coverName").textContent="Pass to "+g.P[d.who].name+(g.P[d.who].coach?" (🎓 Coach on)":"");$("cover").classList.remove("hidden")}else if(coverFor<0)$("cover").classList.add("hidden")}
+ VIEW=!$("cover").classList.contains("hidden")?-1:viewerFor(d);const v=VIEW;
+ CB=v>=0&&d.who===v&&g.ph!=="over"&&g.P[v].coach?coachGet(g):null;
+ const key=g.turn+"|"+d.who+"|"+d.kind+"|"+(NET.v||g.log.length);if(key!==decKey){decKey=key;decStart=Date.now()}
+ const sv=v>=0?g.P[v].season:(d.who>=0?g.P[d.who].season:0);
+ $("tInfo").innerHTML=EV.SEAS[sv]+(MODE==="online"?' <span class="online">🌐</span>':"");$("tSnd").textContent=S.sound?"🔊":"🔇";
+ renderBoard(g,d,v);renderStatus(g,d,v);renderPanel(g,d,v);renderMe(g,v,d);renderOpps(g,v,d);renderLog(g,v);sounds(PREV,g);PREV=EV.clone(g);schedule(g,d)}
+const mine=(d,v)=>v>=0&&d.who===v&&G.ph!=="over";
+function cgId(){return CB&&CB.best?CB.best.id:null}
+const optSet=(d,v)=>mine(d,v)&&d.kind==="turn"?new Set(d.opts.map(o=>o.id)):new Set();
+function occHTML(g,id){return(g.occ[id]||[]).map(wkHTML).join("")}
+function renderBoard(g,d,v){const os=optSet(d,v),cg=cgId(),hp=S.helper!==false;
+ const locT=(id,cls,body,extra)=>{const can=os.has("w:"+id);return`<div class="loc ${cls}${can&&hp?" can":""}${cg==="w:"+id?" cg":""}" data-loc="${id}">${body}${extra||""}<div class="ws">${occHTML(g,id)}</div></div>`};
+ let h=`<div class="sec2">🌼 Meadow<span class="grow"></span><span>🂠 ${g.deck.length} · 🗑 ${g.disc.length}</span></div><div class="mead">${g.meadow.map((k,i)=>{const id="pc:m:"+i;return cardHTML(k,{cls:(os.has(id)&&hp?"play":"")+(cg===id?" cg":""),attr:`data-mc="${i}"`})}).join("")}</div>`;
+ h+=`<div class="sec2">📍 Locations</div><div class="locs">${EV.BASIC.map(b=>locT(b.id,"",icG(b.g),b.ex?'<span class="ex">🔒</span>':"")).join("")}${g.forest.map(f=>{const F=EV.FOREST[+f[1]];return locT(f,"f","🌲 "+(F.g?icG(F.g)+(F.any?" ✨1":""):esc(F.l)),'<span class="ex">🔒</span>')}).join("")}
+  ${locT("H","h","🏡 Haven: 2 cards → ✨1")}${["J5","J4","J3","J2"].map(j=>locT(j,"j"+(v>=0&&g.P[v].season<3?" off":""),"🧭 Journey ⭐"+j[1],j!=="J2"?'<span class="ex">🔒</span>':"")).join("")}</div>`;
+ h+=`<div class="sec2">🏆 Events</div><div class="locs">${EV.BEV.map(e=>{const o=g.evOwner[e.id];return locT(e.id,"ev","⭐3 · "+esc(e.l),o!=null?`<div class="own" style="color:${PC[o]}">✔ ${esc(g.P[o].name)}</div>`:"")}).join("")}
+  ${g.sev.map(k=>{const s=EV.SEV[k],id="ES:"+k,o=g.evOwner[id];return locT(id,"sev",`${esc(s.n)}<div class="small" style="font-weight:600;opacity:.75">${s.req.length?s.req.map(r=>EMO[r]+" "+esc(EV.NAMES[r])).join(" + "):"2 of each color"}</div>`,o!=null?`<div class="own" style="color:${PC[o]}">✔ ${esc(g.P[o].name)}</div>`:"")}).join("")}</div>`;
+ if(setH($("table"),h)){$("table").querySelectorAll("[data-mc]").forEach(e=>e.onclick=()=>{const i=+e.dataset.mc;const dd=EV.dec(G);const id="pc:m:"+i;cardSheet(G.meadow[i],mine(dd,VIEW)&&dd.opts.some(o=>o.id===id)?[{id,l:"Play "+EV.NAMES[G.meadow[i]]+" from the Meadow"}]:[])});
+  $("table").querySelectorAll("[data-loc]").forEach(e=>e.onclick=()=>{const id=e.dataset.loc;const dd=EV.dec(G);const ok=mine(dd,VIEW)&&dd.opts.some(o=>o.id==="w:"+id);if(id.startsWith("ES:")){const s=EV.SEV[id.slice(3)];sheet(`<h3>${esc(s.n)}</h3><p>Needs: ${s.req.length?s.req.map(r=>esc(EV.NAMES[r])).join(" and "):"2 cards of each of the 5 colors"} in your city.</p><p>${esc(s.t)}</p>${ok?`<button class="btn" id="goEv">Send a worker</button>`:""}`);if(ok)$("goEv").onclick=()=>{$("sheet").classList.add("hidden");SFX.tap();choose("w:"+id)};return}
+   if(ok){SFX.tap();choose("w:"+id)}else tip(mine(dd,VIEW)?"You can't go there right now":"Not your turn")})}}
+function renderStatus(g,d,v){let t;if(g.ph==="over")t="🍂 The year is over";else{const P=g.P[d.who];t=`${esc(P.name)} · ${EV.SEAS[P.season]} · 👷 ${EV.avail(P)}/${P.wk} free`}setH($("status"),`<div class="small muted" style="text-align:center;margin:2px 0 4px">${t}</div>`)}
+function renderMe(g,v,d){if(v<0){setH($("meBox"),"");return}const P=g.P[v];const os=optSet(d,v),cg=cgId(),hp=S.helper!==false;const sc=EV.score(g,v);
+ const hand=P.hand.map((k,i)=>{const id="pc:h:"+i;return cardHTML(k,{cls:(os.has(id)&&hp?"play":"")+(cg===id?" cg":""),attr:`data-hc="${i}"`})}).join("")||'<div class="small muted">No cards in hand</div>';
+ const city=P.city.map((x,i)=>{const id="w:D:"+v+":"+x.u;const w=(x.k==="CEMETARY"||x.k==="MONASTERY")&&x.w?Array(x.w).fill(wkHTML(v)).join(""):occHTML(g,"D:"+v+":"+x.u);
+  const tag=[x.occ?"🏠":"",x.vp?"⭐"+x.vp:"",x.under&&x.under.length?"⛓"+x.under.length:"",x.res&&EV.RS.some(r=>x.res[r])?"📦":""].join("");return cardHTML(x.k,{cls:(os.has(id)&&hp?"dest2":"")+(cg===id?" cg":""),attr:`data-cc="${i}"`,w:`<div class="w">${w}</div>`,tag,nocost:1})}).join("")||'<div class="small muted">Your city is empty — play cards to build it</div>';
+ const h=`<div class="me${d.who===v?" turn":""}"><div class="hd"><span class="wk" style="width:14px;height:14px;background:${PC[v]}"></span><span class="nm" data-gnuid="${P.bot?"":(P.id||"")}">${esc(P.name)}${P.name==="You"?"":" (you)"}${P.coach?`<span class="cbadge">🎓 Coach</span>`:""}</span><span class="pts">${live()?sc.total+"<small> pts</small>":""}</span></div>
+ <div class="res">${EV.RS.map(k=>`<span>${RI[k]} ${P.r[k]}</span>`).join("")}<span>⭐ ${P.vp}</span><span>👷 ${EV.avail(P)}/${P.wk}</span><span>🍂 ${EV.SEAS[P.season]}</span></div>
+ <div class="sec2">✋ Hand ${P.hand.length}/8</div><div class="hand">${hand}</div><div class="sec2">🏘 Your city ${EV.space(P)}/15</div><div class="city">${city}</div></div>`;
+ if(setH($("meBox"),h)){$("meBox").querySelectorAll("[data-hc]").forEach(e=>e.onclick=()=>{const i=+e.dataset.hc;const dd=EV.dec(G);const id="pc:h:"+i;const k=G.P[VIEW].hand[i];cardSheet(k,mine(dd,VIEW)&&dd.opts.some(o=>o.id===id)?[{id,l:"Play "+EV.NAMES[k]}]:[])});
+  $("meBox").querySelectorAll("[data-cc]").forEach(e=>e.onclick=()=>{const x=G.P[VIEW].city[+e.dataset.cc];const dd=EV.dec(G);const id="w:D:"+VIEW+":"+x.u;cardSheet(x.k,mine(dd,VIEW)&&dd.opts.some(o=>o.id===id)?[{id,l:"Send a worker here"}]:[])})}}
+function renderOpps(g,v,d){setH($("opps"),g.P.map((P,p)=>{if(p===v)return"";const here=(MODE==="online"||MODE==="tv")&&!P.bot?`<span class="dot${isHere(P.id)?"":" off"}"></span>`:"";const sc=EV.score(g,p);const os=optSet(d,v);
+  return`<div class="op${d.who===p?" turn":""}"><div class="hd">${here}<span class="wk" style="background:${PC[p]}"></span><span class="nm" data-gnuid="${P.bot?"":(P.id||"")}">${esc(P.name)}${P.bot?" 🤖":""}</span><span class="pts">${live()?sc.total+"<small> pts</small>":""}</span></div><div class="mini">${EV.RS.map(k=>`<span>${RI[k]}${P.r[k]}</span>`).join("")}<span>✋${P.hand.length}</span><span>👷${EV.avail(P)}/${P.wk}</span><span>🍂${EV.SEAS[P.season]}</span>${P.passed?"<span>✅ done</span>":""}</div>
+  <div class="ocity">${P.city.map(x=>{const id="w:D:"+p+":"+x.u;return`<span class="t-${EV.CD[x.k].ty}" data-oc="${x.k}" data-oid="${os.has(id)?id:""}" style="${os.has(id)?"box-shadow:0 0 0 2px #ffd75a":""}">${EMO[x.k]} ${esc(EV.NAMES[x.k])}${(g.occ["D:"+p+":"+x.u]||[]).map(q=>" "+["🔴","🔵","🟡","🟣"][q]).join("")}</span>`}).join("")}</div></div>`}).join(""));
+ $("opps").querySelectorAll("[data-oc]").forEach(e=>e.onclick=()=>{const id=e.dataset.oid;cardSheet(e.dataset.oc,id?[{id,l:"Visit (the owner gets 1 VP)"}]:[])})}
+const YOUV={plays:"play",sends:"send",prepares:"prepare",journeys:"journey",gets:"get",achieves:"achieve",draws:"draw",moves:"move",recycles:"recycle",empties:"empty",is:"are",goes:"go"};const youFix=t=>t.replace(/(^|[.!:;] )You (\w+)/g,(m,a,w)=>a+"You "+(YOUV[w]||w)).replace("You are done","You are done");
+function renderLog(g,v){const L=g.log.slice(-(renderLog.all?200:6));if(setH($("log"),L.map(l=>`<div class="${l.p===v&&v>=0?"me2":""}">${esc(youFix(l.t))}</div>`).join("")))$("log").scrollTop=1e6}
+$("logMore").onclick=()=>{renderLog.all=!renderLog.all;$("logMore").textContent=renderLog.all?"Less":"More";render()};
+function optBtn(o,cg){const ic=o.k?(EMO[o.k]||"")+" ":"";return`<button class="opt${cg===o.id?" cglow":""}" data-o="${esc(o.id)}"${o.k?` data-k="${o.k}"`:""}>${ic}${esc(o.l)}</button>`}
+function renderPanel(g,d,v){netBanner(g);let h="";
+ if(g.ph==="over"){h=overHTML(g);if(setH($("panel"),h))wireOver();return}
+ if(!mine(d,v)){const P=g.P[d.who];h=`<div class="panel"><h3>⏳ ${esc(P.name)}${P.bot?" 🤖":""} is ${d.kind==="ch"?"deciding…":"taking a turn…"}</h3>`;if(MODE==="online"&&!P.bot)h+=`<button class="btn sm sec" id="nudge">📲 Nudge ${esc(P.name)}</button>`;h+=`<div id="tmr"></div></div>`;if(setH($("panel"),h)&&$("nudge"))$("nudge").onclick=()=>nudge(P.name);updTimer(g,d);return}
+ h=`<div class="panel">`;if(CB)h=coachPanel(g.P[v].name,CB.best)+h;const cg=cgId();const P=g.P[v];
+ if(d.kind==="turn"){const nW=d.opts.filter(o=>o.id.startsWith("w:")).length,nC=d.opts.filter(o=>o.id.startsWith("pc:")).length;const end=d.opts.find(o=>o.id==="prep"||o.id==="pass");
+  h+=`<h3>Your turn · ${EV.SEAS[P.season]}</h3><div class="help">${EV.avail(P)?`Tap a glowing location to send a worker (${nW} open)`:"All your workers are out"}${nC?` or tap a glowing card to play it (${nC} you can afford)`:""}.</div>`;
+  if(end)h+=`<div class="opts"><button class="opt${end.id==="prep"?" go":""}${cg===end.id?" cglow":""}" data-o="${end.id}">${end.id==="prep"?"🍂 "+esc(end.l):"✅ "+esc(end.l)}</button></div>`}
+ else{h+=`<h3>${esc(d.title||"Choose")}</h3><div class="opts">${d.opts.map(o=>optBtn(o,cg)).join("")}</div>`}
+ h+=`<div id="tmr"></div></div>`;
+ if(setH($("panel"),h)){$("panel").querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{if(b.disabled)return;SFX.tap();choose(b.dataset.o)});$("panel").querySelectorAll('[data-act="coff"]').forEach(b=>b.onclick=coachOff);$("panel").querySelectorAll('[data-act="cshow"]').forEach(b=>b.onclick=()=>{if(CB)choose(CB.best.id)})}
+ updTimer(g,d)}
+function coachOff(){const v=VIEW;if(v<0)return;const nm=G.P[v].name;if(MODE==="online"){stEdit(g=>{g.P[v].coach=false;g.log.push({t:nm+" turned Coach off."})})}else{G.P[v].coach=false;G.log.push({t:nm+" turned Coach off."});saveLocal();render()}tip("Coach is off for "+esc(nm))}
+/* ---------- timer ---------- */
+function timerOn(){return MODE==="online"||MODE==="tv"?(NET.cfg&&NET.cfg.timer>0):S.timer}
+function timerLen(){return MODE==="online"||MODE==="tv"?NET.cfg.timer:S.timerSec}
+function deadline(){return (MODE==="online"||MODE==="tv"?NET.ts:decStart||Date.now())+timerLen()*1000}
+function updTimer(g,d){const e=$("tmr");if(!e)return;if(!timerOn()||d.who<0||G.P[d.who].bot||g.ph==="over"){e.innerHTML="";return}const left=deadline()-Date.now();const pct=Math.max(0,Math.min(100,left/(timerLen()*1000)*100));
+ e.innerHTML=`<div class="timer"><i style="width:${pct}%"></i></div><div class="small muted">⏱ ${fmtT(Math.max(0,left))} left</div>`}
+/* ---------- moves ---------- */
+function choose(id){if(MODE==="online"){if(NET.pending)return;NET.pending=true;$("panel").style.opacity=".55";netMove(id,NET.me).finally(()=>{NET.pending=false;$("panel").style.opacity=""});return}
+ const d=EV.dec(G);if(d.who<0)return;if(!EV.act(G,id)){SFX.bad();return}afterMove(d)}
+function afterMove(d){if(MODE==="local"){const nd=EV.dec(G);if(d.who>=0&&!G.P[d.who].bot)lastHuman=d.who;if(nd.who>=0&&!G.P[nd.who].bot&&nd.who!==d.who&&humans().length>1)lastHuman=-1;saveLocal()}render()}
+$("coverGo").onclick=()=>{const d=EV.dec(G);lastHuman=d.who;coverFor=-1;$("cover").classList.add("hidden");render()};
+function schedule(g,d){clearTimeout(botT);clearTimeout(timerT);if(g.ph==="over"||d.who<0)return;
+ if(MODE==="local"){if(g.P[d.who].bot){botT=setTimeout(()=>{if(G!==g)return;const dd=EV.dec(G);if(dd.who!==d.who)return;const id=botMove(G);EV.act(G,id);afterMove(dd)},FAST?5:(d.kind==="buy"?850:d.kind==="act"?700:450)+Math.random()*300);return}
+  if(S.timer){const ms=deadline()-Date.now();if(ms<=0){timerT=setTimeout(()=>{if(G!==g)return;const dd=EV.dec(G);if(dd.who!==d.who)return;tip("⏱ Time's up — the computer played for "+esc(G.P[d.who].name));EV.act(G,botMove(G));afterMove(dd)},50)}else timerT=setTimeout(()=>{updTimer(G,EV.dec(G));schedule(G,EV.dec(G))},Math.min(ms,1000))}return}
+ if(MODE==="online"||MODE==="tv")netSchedule(g,d)}
+
+function sounds(a,b){if(!a||!b||a===b)return;try{if(b.ph==="over"&&a.ph!=="over"){setTimeout(()=>SFX.win(),300);return}const L=b.log.slice(a.log.length);if(L.some(l=>/achieves/.test(l.t)))SFX.coin(3);else if(L.some(l=>/ plays /.test(l.t)))SFX.card();else if(L.length)SFX.tap()}catch(e){}}
+function overHTML(g){const f=g.final,w=f.order[0];
+ let h=`<div class="panel" style="text-align:center"><div style="font-size:44px">🌳🏆</div><h3 style="font-size:26px">${g.P[w].name==="You"?"You win!":esc(g.P[w].name)+" wins!"}</h3></div><div class="card"><table class="st"><tr><th>Player</th><th>Cards</th><th>Bonus</th><th>⭐</th><th>Events</th><th>Journey</th><th>Total</th></tr>`;
+ f.order.forEach((p,k)=>{const r=f.rows[p];h+=`<tr class="${k===0?"win":""}"><td data-gnuid="${(g.P[p]&&!g.P[p].bot&&g.P[p].id)||""}">${k+1}. ${esc(r.name)}</td><td>${r.base}</td><td>${r.bonus}</td><td>${r.tok}</td><td>${r.ev}</td><td>${r.journey}</td><td><b>${r.total}</b></td></tr>`});h+=`</table></div>`;
+ if(S.recap){const max=Math.max(1,...f.rows.map(r=>r.total));const seg=[["base","#c9a46a"],["bonus","#7a4aa0"],["tok","#e8c02a"],["ev","#3f6fae"],["journey","#b04a3a"]];
+  h+=`<div class="card"><h3>📊 Where the points came from</h3>${f.order.map(p=>{const r=f.rows[p];return`<div class="small" style="margin:6px 0 2px">${esc(r.name)} · ${r.total}</div><div style="display:flex;width:100%">${seg.map(([k,c])=>r[k]?`<span class="bar" style="background:${c};width:${(r[k]/max*100).toFixed(1)}%"></span>`:"").join("")}</div>`}).join("")}<div class="small muted" style="margin-top:6px">🟫 cards · 🟪 bonus · 🟨 tokens · 🟦 events · 🟥 journey</div></div>`}
+ if(MODE==="local")h+=`<button class="btn" id="again">🔄 Play again</button>`;else if((MODE==="online"||MODE==="tv")&&NET.isHost)h+=`<button class="btn" id="again">🔄 Rematch (same seats)</button>`;
+ h+=`<button class="btn sec" id="toMenu">Main menu</button>`;return h}
+function wireOver(){if($("again"))$("again").onclick=()=>{if(MODE==="local"){G=EV.newGame({players:G.P.map(P=>({name:P.name,bot:P.bot,coach:P.coach})),opts:GO,seed:(Math.random()*2**31)|0});lastHuman=-1;PREV=null;saveLocal();render()}else netRematch()};$("toMenu").onclick=leaveGame}
+function netBanner(g){if(MODE!=="online"&&MODE!=="tv"){setH($("gBanner"),"");return}let h="";
+ if(MODE==="online"&&NET.me<0&&g.ph!=="over"){const free=g.P.map((P,i)=>({P,i})).filter(x=>!x.P.bot||x.P.bot===2).filter(x=>!isHere(x.P.id));
+  h+=`<div class="banner">👀 You're watching this game.${free.length?" If you're one of these players on a different phone or browser, tap your name to take your seat back:":""}<div class="row" style="margin-top:6px">${free.map(x=>`<button class="btn sm" data-claim="${x.i}">I'm ${esc(x.P.name)}</button>`).join("")}</div></div>`}
+ if(MODE==="online"&&NET.me>=0&&g.P[NET.me].bot===2)h+=`<div class="banner">🤖 The computer is playing your seat. <button class="btn sm" data-back="1">I'm back — let me play</button></div>`;
+if(!setH($("gBanner"),h))return;
+ $("gBanner").querySelectorAll("[data-claim]").forEach(b=>b.onclick=()=>claimSeat(+b.dataset.claim));
+ $("gBanner").querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>setAuto(NET.me,0))}
+async function stEdit(fn){const r=ref("g/"+NET.gid+"/st");return txn(r,cur=>{if(!cur)return;const g=JSON.parse(cur.s);if(fn(g)===false)return;return{v:cur.v+1,ts:cur.ts,s:JSON.stringify(g)}})}
+function claimSeat(i){const n=G.P[i].name;sheet(`<h3>Take ${esc(n)}'s seat?</h3><p>Only do this if you are ${esc(n)} on a new phone or browser. Your cards will show here.</p><button class="btn" id="xClaim">Yes, I'm ${esc(n)}</button>`);$("xClaim").onclick=()=>{$("sheet").classList.add("hidden");doClaim(i,n)}}
+async function doClaim(i,n){const old=G.P[i].id;await stEdit(g=>{const P=g.P[i];if(!P||(P.bot&&P.bot!==2))return false;P.id=NET.uid;if(P.bot===2)P.bot=0});
+ if(old&&NET.cfg&&NET.cfg.host===old){await ref("g/"+NET.gid+"/cfg/host").set(NET.uid);ref("lobby/"+NET.gid+"/host").set(NET.uid)}if(old)ref("g/"+NET.gid+"/seats/"+old).remove();await ref("g/"+NET.gid+"/seats/"+NET.uid).set({name:n,t:Date.now()});tip("Welcome back, "+esc(n)+"!")}
+async function setAuto(i,on){await stEdit(g=>{const P=g.P[i];if(!P||(P.bot&&P.bot!==2))return false;P.bot=on?2:0})}
+
+/* ================= ONLINE ================= */
+const FBV="10.12.2",FBJS=["app","auth","database"].map(x=>`https://www.gstatic.com/firebasejs/${FBV}/firebase-${x}-compat.js`);
+const CFG={apiKey:"AIzaSyDnpQSau4WYf-v8MO2MwZxY0MtEkaqe0-s",authDomain:"nb-game-night.firebaseapp.com",databaseURL:"https://nb-game-night-default-rtdb.firebaseio.com",projectId:"nb-game-night",storageBucket:"nb-game-night.firebasestorage.app",messagingSenderId:"945812072823",appId:"1:945812072823:web:cbd8adb267291cbc9a9972"};
+function loadS(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error("load"));document.head.appendChild(s)})}
+let fbP=null;
+function fb(){if(!fbP)fbP=(async()=>{const mock=QS.get("fbmock");if(window.firebase&&window.firebase.auth&&window.firebase.database);else if(mock)await loadS(mock);else for(const s of FBJS)await loadS(s);
+ const fz=window.firebase;if(!fz.apps.length)fz.initializeApp(CFG);const auth=fz.auth();await new Promise(r=>{try{const u=auth.onAuthStateChanged(()=>{u();r()})}catch(e){r()}});if(!auth.currentUser)await auth.signInAnonymously();NET.uid=auth.currentUser.uid;NET.db=fz.database();return NET.db})().catch(e=>{fbP=null;throw e});return fbP}
+const ref=p=>NET.db.ref("online/everdell/"+p);
+function gidNew(){const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<6;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
+function gameURL(gid){return location.origin+location.pathname+"?g="+gid+(QS.get("fbmock")?"&fbmock="+encodeURIComponent(QS.get("fbmock")):"")}
+async function txn(r,fn){if(r.transaction){const res=await r.transaction(fn);return res&&res.committed}return false}
+function myName(){return ($("myName").value||LS.get("ev_name","")).trim()}
+/* lobby */
+let lobOff=null;
+async function openLobby(){show("lobby");$("myName").value=LS.get("ev_name","");$("gMax").innerHTML=[2,3,4].map(n=>`<option ${n===2?"selected":""}>${n}</option>`).join("");
+ $("gOptBox").innerHTML=optsHTML("o_");wireOpts($("gOptBox"));
+ $("nameCard").classList.toggle("hidden",NET.tv);$("lobSub").textContent=NET.tv?"This TV hosts the table — players join from their phones":"Create a game and share the link";
+ try{await fb()}catch(e){$("lobList").innerHTML=`<p class="muted">Online play needs the Game Night website (it can't connect from here). <a style="color:var(--gold)" href="https://amartin1983.github.io/everdell/">Open it there ›</a></p>`;return}
+ const L=ref("lobby");const cb=s=>drawLobby(s.val()||{});L.on("value",cb);lobOff=()=>L.off("value",cb)}
+function drawLobby(all){const now=Date.now();const list=Object.keys(all).map(k=>Object.assign({id:k},all[k])).filter(x=>x.status!=="over"&&now-(x.last||x.created||0)<(x.status==="playing"?14:2)*864e5).sort((a,b)=>b.created-a.created);
+ $("lobList").innerHTML=list.map(x=>{const mine=x.host===NET.uid;const seated=x.who&&x.who[NET.uid];return `<div class="lob"><div class="grow"><b>${esc(x.name)}</b><div class="small muted">${esc(x.hostName||"")} · ${x.n||0}/${x.max} seats · ${esc(optSummary(x.o||{}))} · ${x.status==="playing"?"in progress":"waiting"}</div></div>
+  <button class="btn sm" data-j="${x.id}">${seated||mine?"Open":NET.tv?"Show":x.status==="open"?"Join":"Watch / rejoin"}</button>${mine?`<button class="btn sm sec" data-del="${x.id}">✕</button>`:""}</div>`}).join("")||'<p class="muted">No games yet — create one!</p>';
+ $("lobList").querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{saveName();goRoom(b.dataset.j)});
+ $("lobList").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{ref("lobby/"+b.dataset.del).remove();ref("g/"+b.dataset.del).remove()})}
+function saveName(){const n=myName();if(n)LS.set("ev_name",n)}
+$("mOnline").onclick=()=>{NET.tv=false;document.body.classList.remove("tv");openLobby()};
+$("mTV").onclick=()=>{NET.tv=true;document.body.classList.add("tv");openLobby()};
+$("backMenu2").onclick=()=>{if(lobOff)lobOff();show("menu")};
+$("gCreate").onclick=async()=>{const nm=myName();if(!nm&&!NET.tv){tip("Type your name first");$("myName").focus();return}saveName();
+ await fb();const gid=gidNew(),max=+$("gMax").value,opts=Object.assign({},GO);
+ const cfg={name:$("gName").value.trim()||(NET.tv?"TV game":nm+"'s game"),host:NET.uid,max,opts,bots:$("gBots").checked?1:0,timer:+$("gTimer").value,created:Date.now(),tv:NET.tv?1:0};
+ await ref("g/"+gid+"/cfg").set(cfg);
+ if(!NET.tv)await ref("g/"+gid+"/seats/"+NET.uid).set({name:nm,t:Date.now()});
+ await ref("lobby/"+gid).set({name:cfg.name,host:NET.uid,hostName:NET.tv?"📺 TV":nm,created:cfg.created,status:"open",max,o:opts,n:NET.tv?0:1,who:NET.tv?{}:{[NET.uid]:1}});
+ goRoom(gid)};
+/* room + game sync */
+let offs=[];
+async function goRoom(gid){if(lobOff){lobOff();lobOff=null}await fb();netStop();NET.on=true;NET.gid=gid;NET.seats={};NET.cfg=null;NET.v=0;NET.me=-1;NET.here={};
+ history.replaceState(null,"","?g="+gid+(NET.tv?"&tv=1":"")+(QS.get("fbmock")?"&fbmock="+encodeURIComponent(QS.get("fbmock")):"")+(FAST?"&fast=1":""));
+ const on=(p,cb)=>{const r=ref("g/"+gid+"/"+p);r.on("value",cb);offs.push(()=>r.off("value",cb))};
+ on("cfg",s=>{NET.cfg=s.val();if(!NET.cfg){tip("That game was deleted.");leaveGame();return}NET.isHost=NET.cfg.host===NET.uid;if(G)render();else drawRoom()});
+ on("seats",s=>{NET.seats=s.val()||{};drawRoom()});
+ on("here",s=>{NET.here=s.val()||{};if(G)render();else drawRoom()});
+ on("st",s=>{const v=s.val();if(!v){if(G){G=null}show("room");drawRoom();return}onState(v)});
+ if(!NET.tv){const hr=ref("g/"+gid+"/here/"+NET.uid);hr.set(Date.now());try{hr.onDisconnect().remove()}catch(e){}NET.hb=setInterval(()=>hr.set(Date.now()),25000)}
+ show("room");drawRoom()}
+function netStop(){offs.forEach(f=>f());offs=[];clearInterval(NET.hb);if(NET.on&&NET.gid&&NET.uid&&!NET.tv){try{ref("g/"+NET.gid+"/here/"+NET.uid).remove()}catch(e){}}NET.on=false}
+function seatList(){return Object.keys(NET.seats).map(u=>Object.assign({uid:u},NET.seats[u])).sort((a,b)=>a.t-b.t)}
+function drawRoom(){if(!NET.cfg||G)return;const c=NET.cfg,ss=seatList(),seated=!!NET.seats[NET.uid],url=gameURL(NET.gid);
+ $("rmName").textContent=c.name;$("rmInfo").textContent=optSummary(c.opts||{})+(c.timer?" · ⏱ "+fmtT(c.timer*1000):"");
+ $("rmLink").textContent=url;drawQR($("rmQR"),url);
+ $("rmJoin").classList.toggle("hidden",seated||NET.tv||ss.length>=c.max);$("rmMyName").value=LS.get("ev_name","");
+ const bots=c.botN||0;
+ $("rmSeats").innerHTML=ss.map(s=>`<div class="seat" data-gnuid="${s.uid}"><span class="dot${isHere(s.uid)?"":" off"}"></span><b class="grow">${esc(s.name)}</b>${s.uid===c.host?"<span class='small muted'>host</span>":""}${s.coach?"<span class='cbadge'>🎓 Coach</span>":""}${s.uid===NET.uid?"<span class='small'>(you)</span>":""}${NET.isHost&&s.uid!==NET.uid?`<button class="btn sm sec" data-kick="${s.uid}">✕</button>`:""}</div>`).join("")+
+  Array.from({length:bots},(_,i)=>`<div class="seat">🤖 <b class="grow">${BOTN[i]} (computer)</b></div>`).join("");
+ const total=ss.length+bots;$("rmCount").textContent=total+"/"+c.max;
+ $("rmHostRow").classList.toggle("hidden",!NET.isHost);$("rmAddBot").disabled=total>=c.max;$("rmDelBot").disabled=!bots;
+ $("rmStart").classList.toggle("hidden",!NET.isHost);$("rmStart").disabled=(c.bots?Math.max(total,c.max):total)<2;
+ $("rmStart").textContent=c.bots&&total<c.max?`Start (fill ${c.max-total} with computers)`:"Start game";
+ $("rmSeats").querySelectorAll("[data-kick]").forEach(b=>b.onclick=async()=>{await ref("g/"+NET.gid+"/seats/"+b.dataset.kick).remove();ref("lobby/"+NET.gid+"/who/"+b.dataset.kick).remove();ref("lobby/"+NET.gid+"/n").set(Math.max(0,seatList().length-1))});
+ if(seated&&!NET.tv){const on=!!NET.seats[NET.uid].coach;$("rmSeats").insertAdjacentHTML("beforeend",`<div class="seat" style="flex-wrap:wrap"><button class="btn sm ${on?"":"sec"}" id="rmCoach">${on?"🎓 Coach on":"🎓 First time? Coach me"}</button><span class="small muted grow">Best move + why, each turn. Only before the game starts.</span>${on?`<p class="cwarn" style="width:100%">⚠️ Everyone will be told: a 🎓 badge shows next to your name for the whole game. If you turn it off mid-game, it stays off.</p>`:""}</div>`);
+  $("rmCoach").onclick=()=>ref("g/"+NET.gid+"/seats/"+NET.uid+"/coach").set(!on)}
+ $("rmWait").textContent=NET.isHost?"Start whenever you're ready.":"Waiting for the host to start…"}
+$("rmAddBot").onclick=()=>ref("g/"+NET.gid+"/cfg/botN").set((NET.cfg.botN||0)+1);
+$("rmDelBot").onclick=()=>ref("g/"+NET.gid+"/cfg/botN").set(Math.max(0,(NET.cfg.botN||0)-1));
+$("rmJoinBtn").onclick=async()=>{const n=$("rmMyName").value.trim();if(!n){tip("Type your name");return}LS.set("ev_name",n);
+ if(seatList().length+(NET.cfg.botN||0)>=NET.cfg.max){tip("The game is full");return}
+ await ref("g/"+NET.gid+"/seats/"+NET.uid).set({name:n,t:Date.now()});await ref("lobby/"+NET.gid+"/who/"+NET.uid).set(1);await ref("lobby/"+NET.gid+"/n").set(seatList().length+1)};
+$("rmLeave").onclick=async()=>{if(NET.seats[NET.uid]&&!G){await ref("g/"+NET.gid+"/seats/"+NET.uid).remove();ref("lobby/"+NET.gid+"/who/"+NET.uid).remove();ref("lobby/"+NET.gid+"/n").set(Math.max(0,seatList().length-1))}leaveGame()};
+$("rmShare").onclick=()=>shareLink("Join my Everdell game!");$("rmCopy").onclick=()=>{try{navigator.clipboard.writeText(gameURL(NET.gid));tip("Link copied")}catch(e){}};
+function shareLink(text){const url=gameURL(NET.gid);if(navigator.share)navigator.share({title:"Everdell",text,url}).catch(()=>{});else{try{navigator.clipboard.writeText(text+" "+url);tip("Link copied")}catch(e){}}}
+function nudge(name){shareLink("🌳 "+name+", it's your turn in Everdell!")}
+let qrLib=null;async function drawQR(el,url){if(el.dataset.u===url)return;el.dataset.u=url;try{if(!window.qrcode){if(!qrLib)qrLib=loadS("https://unpkg.com/qrcode-generator@1.4.4/qrcode.js");await qrLib}const q=qrcode(0,"M");q.addData(url);q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){el.innerHTML='<p class="small" style="color:#333">QR unavailable</p>'}}
+$("rmStart").onclick=async()=>{const c=NET.cfg,ss=seatList();let bots=c.botN||0;if(c.bots)bots=Math.max(bots,c.max-ss.length);if(ss.length+bots<2){tip("Need at least 2 players");return}
+ const players=ss.map(s=>({name:s.name,id:s.uid,bot:0,coach:!!s.coach})).concat(Array.from({length:bots},(_,i)=>({name:BOTN[i],bot:1})));
+ for(let i=players.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[players[i],players[j]]=[players[j],players[i]]}
+ const g=EV.newGame({players,opts:c.opts,seed:(Math.random()*2**31)|0});
+ await ref("g/"+NET.gid+"/st").set({v:1,ts:Date.now(),s:JSON.stringify(g)});await ref("lobby/"+NET.gid+"/status").set("playing")};
+async function netRematch(){const g0=G;const players=g0.P.map(P=>({name:P.name,id:P.id,bot:P.bot}));const g=EV.newGame({players,opts:{},seed:(Math.random()*2**31)|0});
+ await ref("g/"+NET.gid+"/st").set({v:(NET.v||0)+1,ts:Date.now(),s:JSON.stringify(g)});await ref("lobby/"+NET.gid+"/status").set("playing")}
+let prevWho=-2,flashT=null;
+function onState(v){if(v.v<NET.v&&v.v!==1)return;const first=!G;NET.v=v.v;NET.ts=v.ts||Date.now();
+ try{G=JSON.parse(v.s)}catch(e){return}
+ MODE=NET.tv?"tv":"online";NET.me=G.P.findIndex(P=>P.id===NET.uid);
+ if($("game").classList.contains("hidden"))show("game");
+ const d=EV.dec(G);
+ if(MODE==="online"&&d.who===NET.me&&NET.me>=0&&prevWho!==NET.me&&!first)yourTurn();
+ if(MODE==="online"&&d.who!==NET.me)stopFlash();
+ prevWho=d.who;
+ if(G.ph==="over")ref("lobby/"+NET.gid+"/status").set("over");
+ if(NET.isHost&&v.v%10===0)ref("lobby/"+NET.gid+"/last").set(Date.now());
+ $("tvQR").innerHTML=NET.tv?`<div class="card" style="text-align:center"><div class="small muted">Join from your phone</div><div class="qr" id="tvq"></div></div>`:"";if(NET.tv)drawQR($("tvq"),gameURL(NET.gid));
+ render()}
+function yourTurn(){SFX.turn();try{navigator.vibrate&&navigator.vibrate([120,80,120])}catch(e){}
+ stopFlash();let on=false;flashT=setInterval(()=>{document.title=(on=!on)?"🔔 Your turn!":"Everdell"},1000)}
+function stopFlash(){clearInterval(flashT);flashT=null;document.title="Everdell"}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){if(flashT)setTimeout(stopFlash,4000);if(G&&(MODE==="online"||MODE==="tv"))render()}});
+async function netMove(id,who){const r=ref("g/"+NET.gid+"/st"),expect=NET.v;let ok=false;
+ const done=await txn(r,cur=>{if(!cur||cur.v!==expect)return;const g=JSON.parse(cur.s);const d=EV.dec(g);if(d.who!==who)return;if(!EV.act(g,id))return;ok=true;return{v:cur.v+1,ts:Date.now(),s:JSON.stringify(g)}});
+ if(!done&&who===NET.me)tip("That move didn't go through — the table changed. Try again.");
+ }
+let netTimer=null;
+function netSchedule(g,d){clearTimeout(netTimer);if(d.who<0)return;const P=g.P[d.who];const v=NET.v;
+ const vis=document.visibilityState!=="hidden";const quick=(NET.isHost?500:1300)+Math.random()*500;
+ if(P.bot){const delay=FAST?20:(vis?quick:9000+Math.random()*4000);netTimer=setTimeout(()=>{if(NET.v!==v||!G)return;netMove(botMove(G),d.who)},delay);return}
+ if(NET.cfg.timer>0){const ms=deadline()-Date.now();
+  if(ms<=0){netTimer=setTimeout(()=>{if(NET.v!==v||!G)return;netMove(botMove(G),d.who)},d.who===NET.me?0:(vis?quick+800:10000));return}
+  netTimer=setTimeout(()=>render(),Math.min(ms,1000))}}
+/* ---------- boot ---------- */
+if(QS.get("g")){NET.tv=QS.has("tv");if(NET.tv)document.body.classList.add("tv");goRoom(QS.get("g").toUpperCase()).catch(()=>{tip("Couldn't connect");show("menu")})}
+else if(QS.has("tv")){NET.tv=true;document.body.classList.add("tv");openLobby()}
+window.__ev={get G(){return G},EV,choose,get NET(){return NET},get MODE(){return MODE}};
+
+</script>
+<script>/* Game Night app install + offline */if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
+<script>/* gntitleart v1: the game's painting behind its title on the start screen (Dec 15) */(function(){var G="everdell";
+function src(){return /github\.io$|^localhost$|^127\./.test(location.hostname)?"../art/cards/"+G+".webp":"title-art.webp"}
+function lighten(w){[].slice.call(w.querySelectorAll("*")).concat([w.firstElementChild]).forEach(function(n){if(!n||!n.childNodes)return;var t=[].some.call(n.childNodes,function(c){return c.nodeType===3&&c.textContent.trim()});if(!t)return;var cs=getComputedStyle(n);for(var q=n;q&&q!==w;q=q.parentElement){var bg=getComputedStyle(q).backgroundColor;if(bg&&bg!=="transparent"&&!/,\s*0\)$/.test(bg))return}if((cs.webkitBackgroundClip||cs.backgroundClip)==="text")return;var m=cs.color.match(/[\d.]+/g);if(!m)return;var L=(0.299*m[0]+0.587*m[1]+0.114*m[2])/255,a=m[3]==null?1:+m[3];if(L<0.55)n.style.setProperty("color","#fff6e4","important");else if(a<0.95)n.style.setProperty("color","rgb("+m[0]+","+m[1]+","+m[2]+")","important")})}
+var SIG=null,T=0;function watch(){new MutationObserver(function(){clearTimeout(T);T=setTimeout(function(){if(!document.querySelector(".gnta"))go()},80)}).observe(document.body,{childList:true,subtree:true})}
+function go(){try{if(localStorage.getItem("gn_art")==="0")return}catch(e){}
+ var els=[].slice.call(document.querySelectorAll(".title,.logo,h1"));var el=null;
+ for(var i=0;i<els.length;i++){var e=els[i];if(!e.offsetParent)continue;var r=e.getBoundingClientRect();if(r.top<320&&r.height>20&&r.width>120){el=e.closest(".title")||e;break}}
+ if(!el||el.closest(".gnta"))return;var sig=el.tagName+"|"+el.className+"|"+el.textContent.trim();if(SIG&&sig!==SIG)return;SIG=sig;
+ var w=document.createElement("div");w.className="gnta";el.parentNode.insertBefore(w,el);w.appendChild(el);
+ var img=new Image();img.onload=function(){w.style.backgroundImage="linear-gradient(180deg,rgba(0,0,0,.08) 20%,rgba(0,0,0,.8)),url("+img.src+")";w.classList.add("on");lighten(w)};img.onerror=function(){var p=w.parentNode;p.insertBefore(el,w);p.removeChild(w)};img.src=src()}
+var st=document.createElement("style");st.textContent=".gnta{position:relative;border-radius:18px;overflow:hidden;margin:0 0 12px;background:center 38%/cover no-repeat}.gnta.on{padding:118px 12px 12px;box-shadow:0 10px 24px rgba(0,0,0,.4)}.gnta.on>*{margin-top:0!important;filter:drop-shadow(0 2px 2px rgba(0,0,0,.95)) drop-shadow(0 0 12px rgba(0,0,0,.7))}@media (min-width:760px) and (hover:hover){.gnta.on{padding-top:170px}}";document.head.appendChild(st);
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(function(){go();watch()},60)});else setTimeout(function(){go();watch()},60)})();</script>
+<script src="../gnnight.js?v=2" defer></script>
+</body></html>
