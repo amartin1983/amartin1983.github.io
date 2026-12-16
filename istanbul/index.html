@@ -368,7 +368,7 @@ function finish(g){g.ph="over";const rows=g.P.map(P=>({name:P.name,ru:P.ru,lira:
  g.final={order,rows};L(g,`Game over — ${g.P[order[0]].name} ${g.P[order[0]].name==="You"?"win":"wins"} with ${rows[order[0]].ru} rubies!`)}
 function final(g){return g.final}
 /* ---------- computer ---------- */
-const RV=26;/* a ruby is worth ~26 lira to the bot */
+const RV=18,FUT=.4;/* a ruby is worth ~26 lira to the bot */
 function goodsVal(g,P,c){const need=[];if(g.sultan<SULTAN.length){const r=sultanReq(g);need.push(r[G4.indexOf(c)]>P.gd[c]?4:1)}if(!P.tiles.includes(c)&&P.gd[c]<tileReq(g,c))need.push(3.5);return Math.max(1.5,...need)+(c==="J"?1:0)}
 function placeValue(g,p,pl,lvl){const P=g.P[p];const room=c=>P.cap-P.gd[c];
  switch(pl){case 1:return P.ext<3&&P.lira>=7?(P.ext===2?RV-7+6:12-7+(P.ru<2?4:0)):-2;
@@ -383,6 +383,7 @@ function placeValue(g,p,pl,lvl){const P=g.P[p];const room=c=>P.cap-P.gd[c];
 function destValue(g,p,i,lvl){const P=g.P[p];const pl=plAt(i);let v=placeValue(g,p,pl,lvl);
  if(pl!==7){const own=P.asst.includes(i);if(!own&&P.stack===0)return-5;if(!own)v-=1.2;const others=g.P.filter((Q,q)=>q!==p&&Q.pos===i).length;v-=others*2.5;if(P.lira<2*others)return-5}
  if(g.o.fam&&g.P.some((Q,q)=>q!==p&&Q.fam===i&&i!==posOf(12)))v+=3;if(g.o.gov&&(g.gov===i||g.smug===i))v+=1.5;
+ if(lvl>0&&(+FUT)){/* look one move ahead: best place reachable from here next turn */let nx=0;for(let j=0;j<16;j++){const dd=manh(i,j);if(dd<1||dd>2)continue;const pv=placeValue(g,p,plAt(j),lvl)-(P.asst.includes(j)||plAt(j)===7?0:1.2);if(pv>nx)nx=pv}v+=nx*FUT}
  if(lvl===0)v+=rnd(g)*8;return v}
 function bot(g,lvl){const d=dec(g);const p=d.who,P=g.P[p];
  const bcs=d.opts.filter(o=>o.startsWith("bc:"));

@@ -304,7 +304,10 @@ function over(g){g.ph="over";g.final=final(g);const f=g.final;L(g,f.tied.length>
 function botPick(g,lvl){const d=dec(g),p=d.who,q=1-p;
  if(d.kind==="draw"){const t=top(g);const v=t.map(f=>f?faceVal(g,p,f):-99);if(lvl===0)return d.opts[ri(g,d.opts.length)].id;return d.opts.sort((a,b)=>v[b.i]-v[a.i])[0].id}
  const v=d.opts.map(o=>faceVal(g,p,o.face)+(lvl===0?rnd(g)*2:0));return v[0]>=v[1]?"s:0":"s:1"}
-function faceVal(g,p,f){const me=counts(g.P[p].col),op=counts(g.P[1-p].col);
+function standing(g,p){const f=final(g);const q=1-p;const a=f.c[p],b=f.c[q];let m=0;FAM.forEach(x=>{const d=a.c[x]-b.c[x];m+=Math.max(-2,Math.min(2,d))*STARS[x]*.08});return f.stars[p]-f.stars[q]+m-(a.sp-b.sp)*.6}
+function faceVal(g,p,f){if(typeof NEWV==="undefined"||NEWV){const c=JSON.parse(JSON.stringify(g));const q=1-p;if(f.sp)c.P[q].col.push(f);else c.P[p].col.push(f);return standing(c,p)-standing(g,p)}
+ return faceValOld(g,p,f)}
+function faceValOld(g,p,f){const me=counts(g.P[p].col),op=counts(g.P[1-p].col);
  if(f.sp){/* spiders hurt whoever ends with more */return(op.sp>=me.sp?1.2:2.2)}
  const k=f.leg?2:1;const diff=me.c[f.f]-op.c[f.f];let v=k*(diff<0&&diff>-3?2:diff>=0&&diff<2?1.6:.6);return v+STARS[f.f]*.25}
 function bot(g,lvl){return botPick(g,lvl==null?1:lvl)}
@@ -368,7 +371,7 @@ function rulesSheet(){sheet(`<h3>📜 How to play Mooki Island</h3>
  <p>Make friends with more Mookies of each family than the other player to win their trophies. Most ⭐ wins!</p>
  <ul><li>On your turn, take the top card of either pile. Look at <b>both sides</b>.</li><li>Pick a side: a <b>Mooki</b> goes on top of your collection. A <b>Spider</b> 🕷️ goes on top of the other player's collection!</li><li>You can only see the top card of each collection — try to remember the rest.</li><li>Shiny <b>Legendary</b> Mookies count as 2.</li><li>The game ends when one pile runs out.</li></ul>
  <h3>Trophies</h3><p>For each family, whoever has more Mookies wins that trophy (a tie: nobody). Then whoever has more Spiders gives back one trophy. Add up the ⭐ on your trophies.</p>
- <p class="small muted">Rules from the Scorpion Masqué rulebook. Our own Mooki drawings; trophy stars (${MK.FAM.map(f=>MK.FN[f]+" "+MK.STARS[f]).join(", ")}) checked against a real copy (BoardGameGeek GameNight video). Which faces share a card is our own layout.</p>`)}
+ <p class="small muted">Rules from the Scorpion Masqué rulebook. Our own Mooki drawings; which faces share a card and the stars on each trophy (${MK.FAM.map(f=>MK.FN[f]+" "+MK.STARS[f]).join(", ")}) are our own until we check a real copy.</p>`)}
 $("mRules").onclick=rulesSheet;$("tRules").onclick=rulesSheet;
 /* ---------- state ---------- */
 let G=null,MODE=null,VIEW=-1,lastHuman=-1,coverFor=-1,botT=null,timerT=null,decStart=0,decKey="";

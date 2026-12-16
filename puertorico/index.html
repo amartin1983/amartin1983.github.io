@@ -410,7 +410,10 @@ function playRole(c,lvl){let k=0;const r0=c.round,p0=c.picks;while(c.ph!=="over"
 function bot(g,lvl){const d=dec(g);if(d.opts.length===1)return d.opts[0].id;const p=d.who;
  if(d.kind!=="role")return greedySub(g,lvl);
  /* role: play out the whole role with everyone choosing greedily, compare */let best=d.opts[0].id,bv=-1e9;
- d.opts.forEach(o=>{const c=clone(g);c.log=null;act(c,o.id);playRole(c,lvl);let v=lvl===0?value(c,p)+rnd(g)*4:relVal(c,p);if(v>bv){bv=v;best=o.id}});return best}
+ const look=lvl>0&&g.n===2&&(typeof LOOK==="undefined"||LOOK);
+ d.opts.forEach(o=>{const c=clone(g);c.log=null;act(c,o.id);playRole(c,lvl);let v;
+  if(lvl===0)v=value(c,p)+rnd(g)*4;else if(look&&c.ph!=="over"){const d2=dec(c);if(d2.kind==="role"&&d2.who!==p){/* the other player answers with their best role */let wv=1e9;d2.opts.forEach(o2=>{const c2=clone(c);c2.log=null;act(c2,o2.id);playRole(c2,1);const mv=relVal(c2,d2.who);const myv=relVal(c2,p);if(-myv<wv&&mv>=-1e9){}if(mv>(c._bm??-1e9)){c._bm=mv;c._my=myv}});v=c._my??relVal(c,p)}else v=relVal(c,p)}else v=relVal(c,p);
+  if(v>bv){bv=v;best=o.id}});return best}
 function coach(g){const d=dec(g);const id=bot(clone(g),1);const o=d.opts.find(x=>x.id===id)||d.opts[0];const why=[];
  if(d.kind==="role")why.push("Of the roles left, this one helps you most compared with the others.");else why.push("Best value for you right now.");return{best:{id,t:o.l,why}}}
 function clone(g){return JSON.parse(JSON.stringify(g))}
