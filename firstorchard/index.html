@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<script>/* Game Night layout switch: Auto / Computer / Phone (saved for the whole site) */
+(function(){var K="gnLayout",H="gnLayoutHide",d=document;
+ function g(k,v){try{return localStorage.getItem(k)||v}catch(e){return v}}function s(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+ var mode=function(){return g(K,"auto")};window.gnLayoutMode=mode;
+ window.gnPC=function(w){var m=mode();if(m==="pc")return true;if(m==="phone")return false;return innerWidth>=w&&matchMedia("(hover:hover) and (pointer:fine)").matches};
+ var orig=new WeakMap();
+ function css(){var m=mode();for(var i=0;i<d.styleSheets.length;i++){var r;try{r=d.styleSheets[i].cssRules}catch(e){continue}
+  for(var j=0;j<r.length;j++){var q=r[j];if(!q.media||!q.cssRules)continue;var o=orig.get(q);if(o===undefined){o=q.media.mediaText;if(!/pointer:\s*fine/.test(o)){orig.set(q,null);continue}orig.set(q,o)}if(o===null)continue;
+   q.media.mediaText=m==="pc"?"all":m==="phone"?"not all":o}}}
+ window.gnLayoutApply=function(){css();dispatchEvent(new Event("resize"))};
+ var L={auto:["✨","Auto"],pc:["🖥️","Computer"],phone:["📱","Phone"]};
+ function ui(){if(d.getElementById("gnLay"))return;var st=d.createElement("style");st.textContent="#gnLay{position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9997;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:#fff;font:16px/1 system-ui;display:grid;place-items:center;opacity:.6;cursor:pointer;padding:0}#gnLay:hover{opacity:1}@media (pointer:coarse){#gnLay{width:28px;height:28px;font-size:13px;opacity:.45;left:6px}}body.tv #gnLay,body:has(#app.wide) #gnLay,body.tv #gnLayM,body:has(#app.wide) #gnLayM{display:none}html.gnLayHide #gnLay{display:none}#gnLayM{position:fixed;left:10px;bottom:calc(52px + env(safe-area-inset-bottom));z-index:9998;background:#1d1d1f;color:#fff;border-radius:14px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.45);font:600 14px system-ui;min-width:200px}#gnLayM b{display:block;padding:4px 8px 6px;font-size:12px;opacity:.7}#gnLayM button{display:flex;gap:8px;align-items:center;width:100%;border:0;background:none;color:#fff;font:inherit;padding:8px;border-radius:9px;text-align:left;cursor:pointer}#gnLayM button:hover,#gnLayM button.on{background:rgba(255,255,255,.14)}#gnLayM .x{font-size:12px;opacity:.7;border-top:1px solid rgba(255,255,255,.15);margin-top:4px;border-radius:0}";d.head.appendChild(st);
+  var b=d.createElement("button");b.id="gnLay";b.type="button";b.setAttribute("aria-label","Layout");b.title="Layout: computer or phone";d.body.appendChild(b);
+  function paint(){b.textContent=L[mode()][0]}paint();var lift=function(){var t=d.getElementById("gnTipB"),y=10;if(t){var r=t.getBoundingClientRect();if(r.width&&r.left<60&&r.bottom>innerHeight-60)y=innerHeight-r.top+8}var v="calc("+y+"px + env(safe-area-inset-bottom))";b.dataset.y=y;if(b.style.bottom!==v){b.style.bottom=v;var m=d.getElementById("gnLayM");if(m)m.style.bottom="calc("+(y+42)+"px + env(safe-area-inset-bottom))"}};lift();setInterval(lift,800);addEventListener("resize",lift);
+  b.onclick=function(e){e.stopPropagation();var m=d.getElementById("gnLayM");if(m){m.remove();return}m=d.createElement("div");m.id="gnLayM";m.style.bottom="calc("+(+b.dataset.y||10)+"px + 42px + env(safe-area-inset-bottom))";m.innerHTML="<b>Layout</b>"+["auto","pc","phone"].map(function(k){return'<button data-k="'+k+'" class="'+(mode()===k?"on":"")+'">'+L[k][0]+" "+L[k][1]+(k==="auto"?" <small style=\"opacity:.6\">(picks for you)</small>":"")+"</button>"}).join("")+'<button class="x" data-k="hide">'+(home?(g(H,"")==="1"?"Show this button in games":"Hide this button in games"):"Hide this button")+'</button>';d.body.appendChild(m);
+   m.onclick=function(ev){var t=ev.target.closest("button");if(!t)return;var k=t.dataset.k;if(k==="hide"){if(home){s(H,g(H,"")==="1"?"":"1")}else{s(H,"1");d.documentElement.classList.add("gnLayHide")}}else{s(K,k);paint();window.gnLayoutApply()}m.remove()}};
+  d.addEventListener("click",function(e){var m=d.getElementById("gnLayM");if(m&&!m.contains(e.target)&&e.target!==b)m.remove()})}
+ var home=/(^|\.)github\.io$|^localhost$/.test(location.hostname)&&/^\/(index\.html)?$/.test(location.pathname);if(!home&&g(H,"")==="1")d.documentElement.classList.add("gnLayHide");
+ function ready(){css();ui();if(mode()!=="auto")dispatchEvent(new Event("resize"))}
+ if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",ready);else ready();
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>First Orchard · Little kids · Game Night</title>
+<meta name="theme-color" content="#7cb342">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>/* Little kids kit v1 */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:#3b2f2a;font:600 17px/1.3 "Nunito","Trebuchet MS",system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
+[hidden]{display:none!important}
+.kwrap{max-width:720px;margin:0 auto;padding:14px 14px 40px;display:flex;flex-direction:column;gap:12px}
+.ktitle{font:900 clamp(34px,9vw,56px)/1.05 "Nunito","Trebuchet MS",system-ui;text-align:center;margin:6px 0 0;color:var(--ac);text-shadow:0 3px 0 #fff,0 5px 0 rgba(0,0,0,.08)}
+.ksub{text-align:center;font-size:15px;opacity:.75}
+.kbox{background:#fff;border-radius:22px;padding:12px 14px;box-shadow:0 4px 0 rgba(0,0,0,.06),0 8px 20px rgba(0,0,0,.05)}
+.klab{font-size:26px;margin-bottom:8px}.kq{font-size:15px;opacity:.6;vertical-align:middle}
+.kseats{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}
+.kseat{display:flex;flex-direction:column;align-items:center;gap:4px}
+.kav{width:66px;height:66px;border-radius:50%;font-size:40px;background:var(--c);box-shadow:inset 0 -5px 0 rgba(0,0,0,.15),0 3px 8px rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;transition:transform .15s}
+.kav:active{transform:scale(.9)}
+.kwho{font-size:24px;width:46px;height:34px;border-radius:17px;background:#f3ece4;display:flex;align-items:center;justify-content:center}
+.kbtog.on{background:#dfe9ff}
+.kpm{display:flex;flex-direction:column;gap:6px;margin-left:4px}
+.kround{width:46px;height:46px;border-radius:50%;background:#fff;font-size:22px;box-shadow:0 3px 0 rgba(0,0,0,.1),0 4px 10px rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center;flex:none}
+.kround:active{transform:scale(.92)}
+.khint{font-size:13px;opacity:.55;margin-top:8px}
+.kchips{display:flex;flex-wrap:wrap;gap:8px}
+.kchip{min-width:64px;padding:10px 14px;border-radius:18px;background:#f3ece4;font-size:22px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.08)}
+.kchip.on{background:var(--ac2);box-shadow:inset 0 -3px 0 rgba(0,0,0,.15),0 0 0 3px var(--ac)}
+.kplay{display:block;width:100%;padding:16px;border-radius:26px;background:var(--ac);color:#fff;font:900 40px/1 system-ui;box-shadow:inset 0 -6px 0 rgba(0,0,0,.2),0 6px 16px rgba(0,0,0,.18);animation:kpulse 1.6s ease-in-out infinite}
+.kplay:active{transform:translateY(3px)}
+.kplay.ksm{width:auto;flex:1;font-size:32px;padding:14px;animation:none}.kplay.kalt{background:#90a4ae}
+@keyframes kpulse{50%{transform:scale(1.03)}}
+.krow{display:flex;gap:10px;align-items:center;justify-content:center}
+.ksmall{padding:10px 14px;border-radius:16px;background:#fff;font-size:15px;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.kstars{font-size:20px;padding:6px 12px;background:#fff7d6;border-radius:16px}
+.kback{text-align:center;color:inherit;opacity:.55;font-size:14px}
+#kGame{min-height:100vh;display:flex;flex-direction:column}
+#kBar{display:flex;align-items:center;gap:8px;padding:8px 10px;position:sticky;top:0;z-index:20;background:linear-gradient(var(--bg) 70%,transparent)}
+.kturn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;font-size:22px;min-height:52px}
+.kturn.bump{animation:kbump .5s}
+@keyframes kbump{40%{transform:scale(1.18)}}
+.kta{width:52px;height:52px;border-radius:50%;background:var(--c);font-size:32px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px #fff,0 0 0 7px var(--c)}
+.ktb{font-size:20px}
+#kBoard{flex:1;max-width:900px;width:100%;margin:0 auto;padding:6px 10px 30px;position:relative}
+.kglow{animation:kglow 1s ease-in-out infinite;cursor:pointer;position:relative;z-index:2}
+@keyframes kglow{0%,100%{filter:drop-shadow(0 0 0 #fff0);transform:scale(1)}50%{filter:drop-shadow(0 0 10px #fff) drop-shadow(0 0 6px var(--ac2));transform:scale(1.08)}}
+.kdie{width:84px;height:84px;border-radius:20px;background:#fff;font-size:50px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -6px 0 rgba(0,0,0,.1),0 6px 14px rgba(0,0,0,.18);transition:transform .2s}
+.krolling{animation:kshake .16s linear infinite}
+@keyframes kshake{25%{transform:rotate(-12deg) translateY(-4px)}75%{transform:rotate(12deg) translateY(2px)}}
+.kland{animation:kland .4s}
+@keyframes kland{40%{transform:scale(1.25)}}
+.kend{position:fixed;inset:0;z-index:50;background:rgba(40,25,10,.45);display:flex;align-items:center;justify-content:center;padding:20px}
+.kendin{background:#fff;border-radius:30px;padding:22px;max-width:420px;width:100%;text-align:center;display:flex;flex-direction:column;gap:12px;animation:kpop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes kpop{from{transform:scale(.4);opacity:0}}
+.kbig{font-size:84px;line-height:1}
+.kwin{font-size:70px;position:relative;display:inline-flex;align-items:center;justify-content:center;width:110px;height:110px;margin:0 auto;border-radius:50%;background:var(--c)}
+.kwin span{position:absolute;right:-12px;top:-14px;font-size:40px}
+.krank{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.krank span{background:var(--c);border-radius:18px;padding:4px 10px;font-size:28px}.krank b{font-size:18px;margin-left:4px;color:#fff;text-shadow:0 1px 2px #0006}
+.ksticker{font-size:30px;color:#f9a825;font-weight:900}.kagain{font-size:22px;opacity:.7}
+.ksheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center}
+.kshin{background:#fff;border-radius:24px 24px 0 0;max-width:640px;width:100%;max-height:85vh;overflow:auto;padding:18px 18px 30px;position:relative;font-weight:500;font-size:16px}
+.kshin h2{margin:0 0 8px}.kx{position:absolute;right:12px;top:10px;font-size:22px;width:40px;height:40px;border-radius:50%;background:#f3ece4}
+.krules li{margin:4px 0}.knote{opacity:.6;font-size:14px}
+.kconf{position:fixed;inset:0;pointer-events:none;z-index:70;overflow:hidden}.kconf i{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:kfall linear forwards}
+@keyframes kfall{to{top:105%;transform:rotate(720deg) translateX(40px)}}
+.kfloat{position:fixed;z-index:65;font-size:34px;font-weight:900;transform:translate(-50%,-50%);pointer-events:none;animation:kup 1.1s ease-out forwards;text-shadow:0 2px 0 #fff}
+@keyframes kup{to{transform:translate(-50%,-160%);opacity:0}}
+.kfly{position:fixed;z-index:64;font-size:40px;pointer-events:none;transform:translate(-50%,-50%)}
+@media (min-width:760px){.kav{width:80px;height:80px;font-size:48px}.kdie{width:100px;height:100px;font-size:60px}}
+.kspin{position:relative;width:180px;height:180px;margin:0 auto}
+.kwheel{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 6px #fff,0 8px 20px rgba(0,0,0,.25)}
+.kslice{position:absolute;left:50%;top:0;height:50%;width:0;transform-origin:50% 100%}
+.kslice span{position:absolute;left:0;top:10%;translate:-50% 0;font-size:28px;line-height:1;display:block}
+.kptr{position:absolute;left:50%;top:-14px;translate:-50% 0;border:14px solid transparent;border-top:26px solid #d32f2f;filter:drop-shadow(0 2px 2px #0005)}
+.khub{position:absolute;left:50%;top:50%;width:30px;height:30px;translate:-50% -50%;border-radius:50%;background:#fff;box-shadow:0 2px 6px #0004}
+.kpass{position:fixed;inset:0;z-index:55;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+.kpassa{width:130px;height:130px;font-size:84px}.kpassh{font-size:40px}.kpass .kplay{width:200px;flex:none}
+.kcard{border-radius:12px;background:#fff;box-shadow:inset 0 0 0 4px var(--cb,#e0e0e0),0 3px 8px #0003;display:flex;align-items:center;justify-content:center;position:relative}
+.kcback{background:repeating-linear-gradient(45deg,var(--k1,#ef9a9a) 0 8px,var(--k2,#e57373) 8px 16px);box-shadow:inset 0 0 0 4px #fff,0 3px 8px #0003}
+</style>
+</head><body>
+<script>/* Little kids kit v1: start screen with animal seats, top bar, turn banner, dice, sounds, confetti, stickers (Dec 15) */
+const K=(()=>{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const AV=[{e:'🐰',c:'#f06292'},{e:'🐻',c:'#a1887f'},{e:'🐼',c:'#78909c'},{e:'🐸',c:'#66bb6a'},{e:'🐯',c:'#ffa726'},{e:'🐵',c:'#8d6e63'},{e:'🦄',c:'#ba68c8'},{e:'🐶',c:'#d4a373'},{e:'🐱',c:'#ffb74d'},{e:'🐧',c:'#4fc3f7'}];
+let C=null,S=null,muted=false,ac=null;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+function load(){try{return JSON.parse(localStorage.getItem('kids_'+C.id))||{}}catch(e){return{}}}
+function save(){try{localStorage.setItem('kids_'+C.id,JSON.stringify(S))}catch(e){}}
+try{muted=localStorage.getItem('kids_mute')==='1'}catch(e){}
+/* ---- sound: little synth blips, no files ---- */
+function tone(f,d,t='sine',v=.18,delay=0){if(muted)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+delay;o.type=t;o.frequency.setValueAtTime(f,s);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d+.02)}catch(e){}}
+const SFX={tap:()=>tone(660,.08,'triangle',.12),pop:()=>{tone(520,.07,'square',.06);tone(880,.09,'triangle',.12,.05)},
+ good:()=>[523,659,784].forEach((f,i)=>tone(f,.18,'triangle',.16,i*.09)),
+ bad:()=>[392,330].forEach((f,i)=>tone(f,.22,'sawtooth',.07,i*.14)),
+ roll:()=>{for(let i=0;i<6;i++)tone(200+rnd(300),.04,'square',.05,i*.06)},
+ flip:()=>tone(900,.05,'triangle',.1),
+ win:()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.18,i*.12)),
+ lose:()=>[440,392,349,294].forEach((f,i)=>tone(f,.28,'triangle',.12,i*.18)),
+ step:()=>tone(440+rnd(80),.05,'sine',.12)};
+function sfx(n){SFX[n]&&SFX[n]()}
+/* ---- confetti ---- */
+function confetti(n=90){const box=document.createElement('div');box.className='kconf';document.body.appendChild(box);
+ const cols=['#ff5252','#ffd740','#69f0ae','#40c4ff','#e040fb','#ff9100'];
+ for(let i=0;i<n;i++){const p=document.createElement('i');p.style.left=rnd(100)+'%';p.style.background=cols[i%6];p.style.animationDelay=(Math.random()*.6)+'s';p.style.animationDuration=(1.6+Math.random()*1.4)+'s';p.style.transform=`rotate(${rnd(360)}deg)`;box.appendChild(p)}
+ setTimeout(()=>box.remove(),3600)}
+/* ---- start screen ---- */
+function seatsDefault(){const n=Math.max(C.min,Math.min(C.max,C.defSeats||2));return Array.from({length:n},(_,i)=>({a:i,bot:i>0&&!!C.defBot}))}
+function renderStart(){
+ const st=S.setup||(S.setup={seats:seatsDefault(),opts:{}});
+ st.seats=st.seats.slice(0,C.max);while(st.seats.length<C.min)st.seats.push({a:st.seats.length,bot:true});
+ (C.opts||[]).forEach(o=>{if(!o.choices.some(c=>c.v===st.opts[o.k]))st.opts[o.k]=o.def});
+ const stars=S.stars||0;
+ $('#kStart').innerHTML=`<div class="kwrap">
+  <h1 class="title ktitle">${C.title}</h1>
+  <div class="ksub">${C.tag||''}</div>
+  <div class="kbox"><div class="klab">${C.coop?'🤝':'🏁'} <span class="kq">Who's playing?</span></div>
+   <div class="kseats">${st.seats.map((s,i)=>{const a=AV[s.a];return `<div class="kseat"><button class="kav" data-av="${i}" style="--c:${a.c}" aria-label="Change animal">${a.e}</button>
+     ${i===0&&!C.firstCanBot?`<div class="kwho">🧒</div>`:`<button class="kwho kbtog${s.bot?' on':''}" data-bot="${i}" aria-label="Person or computer">${s.bot?'🤖':'🧒'}</button>`}</div>`}).join('')}
+    <div class="kpm">${st.seats.length<C.max?`<button class="kround" id="kAdd" aria-label="Add a player">➕</button>`:''}${st.seats.length>C.min?`<button class="kround" id="kDel" aria-label="Remove a player">➖</button>`:''}</div></div>
+   <div class="khint">Tap an animal to change it · 🧒 person / 🤖 friendly computer</div></div>
+  ${(C.opts||[]).map(o=>`<div class="kbox"><div class="klab">${o.icon} <span class="kq">${o.label}</span></div><div class="kchips">${o.choices.map(c=>`<button class="kchip${st.opts[o.k]===c.v?' on':''}" data-o="${o.k}" data-v="${c.v}">${c.l}</button>`).join('')}</div></div>`).join('')}
+  <button class="kplay" id="kGo">▶</button>
+  <div class="krow"><button class="ksmall" id="kRules">📜 How to play</button><span class="kstars" title="Stickers">⭐ ${stars}</span><button class="ksmall" id="kSnd">${muted?'🔇':'🔊'}</button></div>
+  <a class="kback" href="../">‹ Back to Game Night</a></div>`;
+ $$('[data-av]').forEach(b=>b.onclick=()=>{const s=st.seats[+b.dataset.av];const used=st.seats.map(x=>x.a);let a=s.a;do{a=(a+1)%AV.length}while(used.includes(a)&&a!==s.a);s.a=a;sfx('pop');save();renderStart()});
+ $$('[data-bot]').forEach(b=>b.onclick=()=>{const s=st.seats[+b.dataset.bot];s.bot=!s.bot;sfx('tap');save();renderStart()});
+ const add=$('#kAdd');if(add)add.onclick=()=>{const used=st.seats.map(x=>x.a);let a=0;while(used.includes(a))a++;st.seats.push({a,bot:true});sfx('pop');save();renderStart()};
+ const del=$('#kDel');if(del)del.onclick=()=>{st.seats.pop();sfx('tap');save();renderStart()};
+ $$('[data-o]').forEach(b=>b.onclick=()=>{const o=(C.opts||[]).find(x=>x.k===b.dataset.o);const v=o.choices.find(c=>String(c.v)===b.dataset.v).v;st.opts[o.k]=v;sfx('tap');save();renderStart()});
+ $('#kGo').onclick=()=>{sfx('good');begin()};
+ $('#kRules').onclick=rules;
+ $('#kSnd').onclick=()=>{muted=!muted;try{localStorage.setItem('kids_mute',muted?'1':'0')}catch(e){}renderStart()};
+}
+function players(){return S.setup.seats.map((s,i)=>({i,e:AV[s.a].e,c:AV[s.a].c,bot:i===0&&!C.firstCanBot?false:!!s.bot}))}
+function begin(){K.gen++;$('#kStart').hidden=true;$('#kGame').hidden=false;$('#kEnd').hidden=true;window.scrollTo(0,0);
+ C.start(players(),Object.assign({},S.setup.opts))}
+function menu(){K.gen++;$('#kGame').hidden=true;$('#kEnd').hidden=true;$('#kStart').hidden=false;renderStart();window.scrollTo(0,0)}
+/* ---- game chrome ---- */
+function rules(){const d=$('#kSheet');d.innerHTML=`<div class="kshin"><button class="kx" id="kShX">✕</button><h2>📜 ${C.title}</h2><div class="krules">${C.rules}</div><p class="knote">For grown-ups: read it once, then let the pictures do the talking.</p></div>`;d.hidden=false;$('#kShX').onclick=()=>d.hidden=true;d.onclick=e=>{if(e.target===d)d.hidden=true}}
+function bar(){$('#kBar').innerHTML=`<button class="kround" id="kHome" aria-label="Menu">✕</button><div class="kturn" id="kTurn"></div><button class="kround" id="kR2" aria-label="Rules">📜</button><button class="kround" id="kS2" aria-label="Sound">${muted?'🔇':'🔊'}</button>`;
+ $('#kHome').onclick=menu;$('#kR2').onclick=rules;$('#kS2').onclick=()=>{muted=!muted;try{localStorage.setItem('kids_mute',muted?'1':'0')}catch(e){}$('#kS2').textContent=muted?'🔇':'🔊'}}
+function turn(p,extra=''){const t=$('#kTurn');if(!t)return;t.innerHTML=p?`<span class="kta" style="--c:${p.c}">${p.e}</span>${p.bot?'<span class="ktb">🤖</span>':''}${extra}`:extra;t.classList.remove('bump');void t.offsetWidth;t.classList.add('bump')}
+function end(o){/* o:{win:bool, winner:player|null, players[], big:'🎉', coop} */
+ const e=$('#kEnd');const happy=o.win!==false;if(happy){S.stars=(S.stars||0)+1;save();confetti();sfx('win')}else sfx('lose');
+ e.innerHTML=`<div class="kendin"><div class="kbig">${o.big||(happy?'🎉':'🙈')}</div>
+  ${o.winner?`<div class="kwin" style="--c:${o.winner.c}">${o.winner.e}<span>🏆</span></div>`:''}
+  ${o.rank?`<div class="krank">${o.rank.map((r,i)=>`<span style="--c:${r.p.c}">${['🥇','🥈','🥉'][i]||''}${r.p.e}<b>${r.s??''}</b></span>`).join('')}</div>`:''}
+  ${happy?`<div class="ksticker">⭐ +1</div>`:'<div class="kagain">Try again!</div>'}
+  <div class="krow"><button class="kplay ksm" id="kAgain">🔁</button><button class="kplay ksm kalt" id="kMenu">🏠</button></div></div>`;
+ e.hidden=false;$('#kAgain').onclick=()=>{sfx('good');begin()};$('#kMenu').onclick=menu}
+/* ---- spinner: slices [{bg,html}] clockwise from the top; pointer at the top ---- */
+function spinner(slices){const n=slices.length,a=360/n;const grad=slices.map((s,i)=>`${s.bg} ${i*a}deg ${(i+1)*a}deg`).join(',');
+ return `<div class="kspin"><div class="kwheel" style="background:conic-gradient(${grad})">${slices.map((s,i)=>`<div class="kslice" style="transform:rotate(${(i+.5)*a}deg)"><span style="transform:rotate(${-(i+.5)*a}deg)">${s.html}</span></div>`).join('')}</div><div class="kptr"></div><div class="khub"></div></div>`}
+async function spin(el,n,i){const w=el.querySelector('.kwheel');const a=360/n;const base=+(w.dataset.rot||0);let F=Math.ceil((base+1260)/360)*360-(i+.5)*a+(Math.random()-.5)*a*.5;w.dataset.rot=F;sfx('roll');
+ w.style.transition='transform 1.6s cubic-bezier(.15,.7,.2,1)';w.style.transform=`rotate(${F}deg)`;await sleep(1650);sfx('pop');return i}
+/* hand-over screen for hidden hands: only when 2+ people share the device */
+async function pass(p,P){if(p.bot||P.filter(x=>!x.bot).length<2)return;const d=document.createElement('div');d.className='kpass';d.innerHTML=`<div class="kta kpassa" style="--c:${p.c}">${p.e}</div><div class="kpassh">👀🙈</div><button class="kplay ksm">👆</button>`;document.body.appendChild(d);sfx('pop');await new Promise(r=>d.querySelector('button').onclick=r);d.remove();sfx('tap')}
+/* ---- dice ---- */
+async function roll(el,faces,result,ms=900){/* faces: array of html; result: index */
+ el.classList.add('krolling');sfx('roll');const t0=Date.now();let i=0;
+ while(Date.now()-t0<ms){el.innerHTML=faces[i++%faces.length];await sleep(80)}
+ el.classList.remove('krolling');el.innerHTML=faces[result];el.classList.add('kland');setTimeout(()=>el.classList.remove('kland'),400);return result}
+function float(html,x,y){const f=document.createElement('div');f.className='kfloat';f.innerHTML=html;f.style.left=x+'px';f.style.top=y+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1100)}
+function center(el){if(!el)return{x:innerWidth/2,y:innerHeight/2};const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}}
+/* fly a clone of an element (or html) from one element to another */
+async function fly(html,from,to,ms=450){const a=center(from),b=center(to);const f=document.createElement('div');f.className='kfly';f.innerHTML=html;f.style.left=a.x+'px';f.style.top=a.y+'px';document.body.appendChild(f);
+ f.animate([{transform:'translate(-50%,-50%) scale(1)'},{transform:`translate(calc(-50% + ${b.x-a.x}px),calc(-50% + ${b.y-a.y}px)) scale(.9)`}],{duration:ms,easing:'cubic-bezier(.5,0,.3,1)'});await sleep(ms);f.remove()}
+/* wait for the player to tap one of the given elements (resolves with the element); bots pick after a pause */
+function pick(els,bot,choose){return new Promise(res=>{const g=K.gen;els=els.filter(Boolean);if(!els.length)return res(null);
+ if(bot){els.forEach(e=>e.classList.add('kglow'));setTimeout(()=>{els.forEach(e=>e.classList.remove('kglow'));if(g!==K.gen)return;const e=choose?choose(els):els[rnd(els.length)];res(e)},K.botMs);return}
+ els.forEach(e=>{e.classList.add('kglow');e.onclick=()=>{if(g!==K.gen)return;els.forEach(x=>{x.classList.remove('kglow');x.onclick=null});sfx('tap');res(e)}})})}
+function tapWait(el,bot){return pick([el],bot)}
+function init(cfg){C=cfg;S=load();document.documentElement.style.setProperty('--bg',cfg.theme?.bg||'#fff6e8');document.documentElement.style.setProperty('--ac',cfg.theme?.ac||'#ff7043');document.documentElement.style.setProperty('--ac2',cfg.theme?.ac2||'#ffd54f');
+ document.body.insertAdjacentHTML('afterbegin',`<div id="kStart"></div><div id="kGame" hidden><div id="kBar"></div><div id="kBoard"></div></div><div id="kEnd" class="kend" hidden></div><div id="kSheet" class="ksheet" hidden></div>`);
+ bar();renderStart()}
+return {init,spinner,spin,pass,players,turn,end,roll,sfx,confetti,sleep,rnd,shuffle,pick,tapWait,fly,float,center,menu,AV,gen:0,botMs:900,get board(){return $('#kBoard')},$:$,$$:$$,get muted(){return muted}};
+})();
+</script>
+<style>
+.fo{display:flex;flex-direction:column;gap:12px;align-items:center}
+.fopath{display:flex;align-items:center;gap:6px;background:#c5e1a5;border-radius:24px;padding:8px 10px;width:100%;max-width:560px;justify-content:space-between;box-shadow:inset 0 -4px 0 #0001}
+.fostone{flex:1;height:46px;border-radius:50%;background:#d7ccc8;box-shadow:inset 0 -4px 0 #0002;display:flex;align-items:center;justify-content:center;position:relative}
+.fostone.done{background:#bcaaa4}
+.fonest,.fogate{font-size:30px;width:46px;text-align:center;flex:none}
+.foraven svg{width:100%;height:100%}.foraven{width:46px;height:46px;position:absolute;left:50%;top:50%;translate:-50% -60%;transition:all .4s}
+.foorch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;max-width:560px;position:relative}
+.fotree{position:relative;aspect-ratio:1/1.05;display:flex;flex-direction:column;align-items:center}
+.focan{width:100%;flex:1;border-radius:46% 46% 40% 40%;background:radial-gradient(circle at 35% 30%,#9ccc65,#558b2f 70%);box-shadow:inset 0 -8px 0 #33691e55;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:16% 16% 14%;place-items:center}
+.fotrunk{width:22%;height:16%;background:#8d6e63;border-radius:0 0 8px 8px}
+.fofr{width:min(15vw,62px);height:min(15vw,62px);display:flex;align-items:center;justify-content:center}
+.fofr svg{width:100%;height:100%;filter:drop-shadow(0 3px 2px #0003)}
+.fofr.gone{visibility:hidden}
+.fobasket{position:absolute;left:50%;top:50%;translate:-50% -50%;width:34%;max-width:150px;z-index:3;text-align:center}
+.fobasket svg{width:100%}
+.focount{position:absolute;left:50%;top:58%;translate:-50% -50%;font:900 26px system-ui;color:#fff;text-shadow:0 2px 2px #0007}
+.fodie{margin-top:4px}
+.fodie svg{width:62px;height:62px}
+.fohint{font-size:28px;min-height:34px}
+</style>
+<script>
+const FR=[{k:'r',c:'#e53935'},{k:'g',c:'#8bc34a'},{k:'y',c:'#fdd835'},{k:'b',c:'#5c6bc0'}];
+function fruit(k){const c=FR.find(f=>f.k===k).c;
+ if(k==='y')return `<svg viewBox="0 0 60 60"><path d="M30 12c6 0 8 8 8 13 8 4 12 11 12 18 0 9-9 14-20 14S10 52 10 43c0-7 4-14 12-18 0-5 2-13 8-13z" fill="${c}"/><path d="M30 13l2-7" stroke="#6d4c41" stroke-width="3" stroke-linecap="round"/><ellipse cx="22" cy="40" rx="4" ry="7" fill="#fff8" transform="rotate(20 22 40)"/></svg>`;
+ if(k==='b')return `<svg viewBox="0 0 60 60"><ellipse cx="30" cy="34" rx="17" ry="20" fill="${c}"/><path d="M30 16c-2 6-2 30 0 37" stroke="#3949ab" stroke-width="2" fill="none"/><path d="M30 15l3-7" stroke="#6d4c41" stroke-width="3" stroke-linecap="round"/><ellipse cx="22" cy="28" rx="4" ry="7" fill="#fff6"/></svg>`;
+ return `<svg viewBox="0 0 60 60"><path d="M30 18c-6-5-20-4-20 12 0 14 10 24 20 22 10 2 20-8 20-22 0-16-14-17-20-12z" fill="${c}"/><path d="M30 18l1-8" stroke="#6d4c41" stroke-width="3" stroke-linecap="round"/><path d="M32 12c6-6 12-4 13-2-4 4-9 5-13 2z" fill="#43a047"/><ellipse cx="20" cy="30" rx="4" ry="8" fill="#fff7"/></svg>`}
+const RAVEN=`<svg viewBox="0 0 60 60"><ellipse cx="28" cy="36" rx="17" ry="13" fill="#263238"/><path d="M12 36l-9 6 11-1z" fill="#263238"/><circle cx="42" cy="24" r="10" fill="#263238"/><path d="M50 22l9 4-9 3z" fill="#ffb300"/><circle cx="45" cy="22" r="3" fill="#fff"/><circle cx="46" cy="22" r="1.5" fill="#000"/><path d="M22 34c6-6 14-6 16 0" stroke="#455a64" stroke-width="3" fill="none"/><path d="M24 48v6M32 48v6" stroke="#ffb300" stroke-width="3"/></svg>`;
+const BASKET=`<svg viewBox="0 0 120 90"><path d="M20 34c0-30 80-30 80 0" stroke="#8d6e63" stroke-width="7" fill="none"/><path d="M8 36h104l-12 48H20z" fill="#a1887f"/><path d="M8 36h104l-2 8H10z" fill="#795548"/><path d="M14 52h92M17 66h86M34 38l4 44M60 38v44M86 38l-4 44" stroke="#6d4c41" stroke-width="3" opacity=".6"/></svg>`;
+const DIE=[...FR.map(f=>`<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="22" fill="${f.c}" stroke="#0002" stroke-width="3"/></svg>`),BASKET,RAVEN];
+async function play(P,O){
+ const g=K.gen,B=K.board,N=+O.path;
+ const trees=FR.map(f=>({k:f.k,left:4}));let raven=0,basket=0,t=0;
+ B.innerHTML=`<div class="fo"><div class="fopath"><div class="fonest">🪺</div>${Array.from({length:N},(_,i)=>`<div class="fostone" data-s="${i+1}"></div>`).join('')}<div class="fogate">🌳</div></div>
+ <div class="foorch">${trees.map((tr,ti)=>`<div class="fotree"><div class="focan">${[0,1,2,3].map(j=>`<div class="fofr" data-t="${ti}" data-k="${tr.k}">${fruit(tr.k)}</div>`).join('')}</div><div class="fotrunk"></div></div>`).join('')}
+ <div class="fobasket" id="foB">${BASKET}<div class="focount" id="foC">0</div></div></div>
+ <div class="fohint" id="foH"></div><button class="kdie fodie" id="foD">${DIE[4]}</button></div>`;
+ const die=K.$('#foD'),nest=K.$('.fonest');nest.innerHTML='🪺';const rv=document.createElement('div');rv.className='foraven';rv.innerHTML=RAVEN;
+ const placeRaven=()=>{const host=raven===0?nest:K.$(`.fostone[data-s="${raven}"]`);host.style.position='relative';host.appendChild(rv);K.$$('.fostone').forEach(s=>s.classList.toggle('done',+s.dataset.s<=raven))};
+ placeRaven();
+ while(true){if(g!==K.gen)return;const p=P[t%P.length];K.turn(p);K.$('#foH').textContent='';
+  await K.tapWait(die,p.bot);if(g!==K.gen)return;
+  const r=K.rnd(6);await K.roll(die,DIE,r);if(g!==K.gen)return;
+  if(r===5){raven++;K.sfx('bad');placeRaven();K.$('#foH').textContent='🐦‍⬛ !';
+   if(raven>=N){await K.sleep(700);return K.end({win:false,big:'🐦‍⬛🍎'})}}
+  else{const left=K.$$('.fofr:not(.gone)').filter(e=>r===4||e.dataset.k===FR[r].k);
+   if(!left.length){K.$('#foH').textContent='🤷';K.sfx('bad')}
+   else{const e=await K.pick(left,p.bot,els=>{const cnt=k=>els.filter(x=>x.dataset.k===k).length;return els.slice().sort((a,b)=>cnt(b.dataset.k)-cnt(a.dataset.k))[0]});if(g!==K.gen)return;
+    e.classList.add('gone');await K.fly(fruit(e.dataset.k),e,K.$('#foB'));basket++;K.$('#foC').textContent=basket;K.sfx('good');
+    if(basket>=16){await K.sleep(500);return K.end({win:true,big:'🧺🎉'})}}}
+  t++;await K.sleep(650)}}
+K.init({id:'firstorchard',title:'First Orchard',tag:'Pick all the fruit before the raven gets to the orchard!',min:1,max:4,coop:true,defSeats:2,
+ theme:{bg:'#f1f8e9',ac:'#7cb342',ac2:'#ffe082'},
+ opts:[{k:'path',icon:'🐦‍⬛',label:'Raven path',def:5,choices:[{v:5,l:'🪨🪨🪨🪨🪨'},{v:7,l:'🪨🪨🪨🪨🪨🪨🪨'}]}],
+ rules:`<ul><li><b>Everyone plays together</b> against the raven.</li><li>On your turn tap the <b>die</b>.</li><li><b>A color:</b> pick one fruit of that color and it goes in the basket. If that tree is empty, nothing happens.</li><li><b>Basket:</b> pick any fruit you like.</li><li><b>Raven:</b> the raven hops one stone closer.</li><li>All 16 fruits in the basket before the raven reaches the orchard? <b>Everyone wins!</b></li></ul><p>Like HABA's <i>My Very First Games – First Orchard</i> (2 years and up). The longer raven path is an easier game for the very little ones.</p>`,
+ start:play});
+</script>
+
+<script>/* gn-fullscreen v1: ⤢ button in the game's top bar (or a small corner button) */(function(){if(window.__gnfs)return;window.__gnfs=1;
+var d=document,de=d.documentElement,can=!!(d.fullscreenEnabled||d.webkitFullscreenEnabled),ios=/iPhone|iPod/.test(navigator.userAgent),site=/github\.io$/.test(location.hostname);
+var standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;
+if(standalone||(!can&&!(ios&&site)))return;
+var IN='<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" style="vertical-align:-.12em"><path d="M14 3h7v7M10 21H3v-7M21 3l-7 7M3 21l7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var OUT='<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" style="vertical-align:-.12em"><path d="M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function isFs(){return !!(d.fullscreenElement||d.webkitFullscreenElement)}
+function tipIOS(){var t=d.getElementById("gnfsTip");if(t){t.remove();return}t=d.createElement("div");t.id="gnfsTip";t.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999;max-width:330px;background:#1d1d1f;color:#fff;padding:12px 14px;border-radius:14px;font:600 14px/1.35 system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.4)";
+ t.innerHTML="iPhone doesn't allow full screen in the browser. For no bars: in Safari tap <b>Share</b> → <b>Add to Home Screen</b>, then open Game Night from your home screen.<div style='text-align:right;margin-top:6px;opacity:.7'>tap to close</div>";t.onclick=function(){t.remove()};d.body.appendChild(t)}
+function toggle(){if(!can){tipIOS();return}try{if(isFs()){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{var r=(de.requestFullscreen||de.webkitRequestFullscreen).call(de);if(r&&r.catch)r.catch(function(){})}}catch(e){}}
+function paint(b){var f=isFs();b.innerHTML=f?OUT:IN;b.title=f?"Exit full screen":"Full screen";b.setAttribute("aria-label",b.title)}
+function mk(cls){var b=d.createElement("button");b.type="button";b.className=cls;b.setAttribute("data-gnfs","1");b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();toggle()});paint(b);return b}
+var fl=null;function floatBtn(){if(fl)return fl;fl=mk("gnfs-float");fl.style.cssText="position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:9998;width:40px;height:40px;border-radius:12px;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:19px;display:none;align-items:center;justify-content:center;cursor:pointer;opacity:.75;backdrop-filter:blur(4px)";d.body.appendChild(fl);return fl}
+function vis(e){if(!e||!e.getClientRects().length)return false;var r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.top<140&&r.bottom>0}
+function place(){if(!d.body)return;var c=[].slice.call(d.querySelectorAll('#tMenu,.top .ib,header .ib,.ib[data-act="menu"],.ib[data-act="snd"],.ib[data-act="sound"],.ib[data-act="rules"],.ib[data-act="rules2"],.ib')).filter(function(e){return !e.hasAttribute("data-gnfs")&&vis(e)});
+ var a=c[0],f=floatBtn();
+ if(a){var p=a.parentNode,mine=p.querySelector('[data-gnfs]');if(!mine){var menu=p.querySelector('#tMenu,[data-act="menu"]')||null;var cls=(a.className||"").replace(/\b(on|active|sel)\b/g,"").trim();mine=mk(cls);if(menu&&menu.parentNode===p)p.insertBefore(mine,menu);else p.appendChild(mine)}f.style.display="none"}
+ else f.style.display="flex"}
+function repaint(){[].forEach.call(d.querySelectorAll('[data-gnfs]'),paint)}
+d.addEventListener("fullscreenchange",repaint);d.addEventListener("webkitfullscreenchange",repaint);
+setInterval(place,700);if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",place);else place()})();</script>
+<script>/* Game Night app install + offline */if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
+<script>/* gntitleart v1: the game's painting behind its title on the start screen (Dec 15) */(function(){var G="firstorchard";
+function src(){return /github\.io$|^localhost$|^127\./.test(location.hostname)?"../art/cards/"+G+".webp":"title-art.webp"}
+function lighten(w){[].slice.call(w.querySelectorAll("*")).concat([w.firstElementChild]).forEach(function(n){if(!n||!n.childNodes)return;var t=[].some.call(n.childNodes,function(c){return c.nodeType===3&&c.textContent.trim()});if(!t)return;var cs=getComputedStyle(n);for(var q=n;q&&q!==w;q=q.parentElement){var bg=getComputedStyle(q).backgroundColor;if(bg&&bg!=="transparent"&&!/,\s*0\)$/.test(bg))return}if((cs.webkitBackgroundClip||cs.backgroundClip)==="text")return;var m=cs.color.match(/[\d.]+/g);if(!m)return;var L=(0.299*m[0]+0.587*m[1]+0.114*m[2])/255,a=m[3]==null?1:+m[3];if(L<0.55)n.style.setProperty("color","#fff6e4","important");else if(a<0.95)n.style.setProperty("color","rgb("+m[0]+","+m[1]+","+m[2]+")","important")})}
+var SIG=null,T=0;function watch(){new MutationObserver(function(){clearTimeout(T);T=setTimeout(function(){if(!document.querySelector(".gnta"))go()},80)}).observe(document.body,{childList:true,subtree:true})}
+function go(){try{if(localStorage.getItem("gn_art")==="0")return}catch(e){}
+ var els=[].slice.call(document.querySelectorAll(".title,.logo,h1"));var el=null;
+ for(var i=0;i<els.length;i++){var e=els[i];if(!e.offsetParent)continue;var r=e.getBoundingClientRect();if(r.top<320&&r.height>20&&r.width>120){el=e.closest(".title")||e;break}}
+ if(!el||el.closest(".gnta"))return;var sig=el.tagName+"|"+el.className+"|"+el.textContent.trim();if(SIG&&sig!==SIG)return;SIG=sig;
+ var w=document.createElement("div");w.className="gnta";el.parentNode.insertBefore(w,el);w.appendChild(el);
+ var img=new Image();img.onload=function(){w.style.backgroundImage="linear-gradient(180deg,rgba(0,0,0,.08) 20%,rgba(0,0,0,.8)),url("+img.src+")";w.classList.add("on");lighten(w)};img.onerror=function(){var p=w.parentNode;p.insertBefore(el,w);p.removeChild(w)};img.src=src()}
+var st=document.createElement("style");st.textContent=".gnta{position:relative;border-radius:18px;overflow:hidden;margin:0 0 12px;background:center 38%/cover no-repeat}.gnta.on{padding:118px 12px 12px;box-shadow:0 10px 24px rgba(0,0,0,.4)}.gnta.on>*{margin-top:0!important;filter:drop-shadow(0 2px 2px rgba(0,0,0,.95)) drop-shadow(0 0 12px rgba(0,0,0,.7))}@media (min-width:760px) and (hover:hover){.gnta.on{padding-top:170px}}";document.head.appendChild(st);
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(function(){go();watch()},60)});else setTimeout(function(){go();watch()},60)})();</script>
+</body></html>
