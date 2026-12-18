@@ -55,7 +55,7 @@ function sheet(){var old=d.getElementById("gncS");if(old){old.remove();return}sw
   (navigator.vibrate?'<button class="i" data-k="vib"><span class="e">📳</span>Vibration<span class="sw'+(on("gn_vib")?' on':'')+'"></span></button>':'')+
   '<button class="i" data-k="art"><span class="e">🎨</span>Painted art<span class="sw'+(LS.g("gn_art","1")!=="0"?' on':'')+'"></span></button>'+
   (hasLay?'<div class="i"><span class="e">🖥️</span>Layout<span class="seg">'+[["auto","Auto"],["pc","Computer"],["phone","Phone"]].map(function(x){return '<b data-l="'+x[0]+'" class="'+(lay===x[0]?'on':'')+'">'+x[1]+'</b>'}).join("")+'</span></div>':'')+
-  (FS?'<button class="i" data-k="fs"><span class="e">⤢</span>'+(isFs()?'Exit full screen':'Full screen')+'</button>':(/iPhone|iPod/.test(navigator.userAgent)&&site?'<button class="i" data-k="ios"><span class="e">⤢</span>Full screen<span class="v">how?</span></button>':''))+
+  '<button class="i" data-k="rf"><span class="e">↻</span>Refresh<span class="v">get updates</span></button>'+(FS?'<button class="i" data-k="fs"><span class="e">⤢</span>'+(isFs()?'Exit full screen':'Full screen')+'</button>':(/iPhone|iPod/.test(navigator.userAgent)&&site?'<button class="i" data-k="ios"><span class="e">⤢</span>Full screen<span class="v">how?</span></button>':''))+
   '</div>';
  var s=d.createElement("div");s.id="gncS";s.innerHTML=h;d.body.appendChild(s);
  s.addEventListener("click",function(e){if(e.target===s){s.remove();return}var l=e.target.closest("[data-l]");if(l){LS.s("gnLayout",l.dataset.l);try{window.gnLayoutApply()}catch(x){}s.remove();return}
@@ -67,8 +67,10 @@ function sheet(){var old=d.getElementById("gncS");if(old){old.remove();return}sw
   if(k==="rules"){if(R){R.classList.remove("gncH");R.click();if(R.dataset.gncR)R.classList.add("gncH")}else{var out;try{out=RF()}catch(x){}if(typeof out==="string")rulesSheet(out)}}
   else if(k==="menu"){M.classList.remove("gncH");M.click();M.classList.add("gncH")}
   else if(k==="quit")Q.click();
+  else if(k==="rf")gnRefresh();
   else if(k==="fs")toggleFs();
   else if(k==="ios")alert("iPhone doesn't allow full screen in Safari. Tap Share → Add to Home Screen, then open Game Night from your home screen.")})}
+function gnRefresh(){var go=function(){location.reload()};setTimeout(go,2500);try{var p=[];if(window.caches)p.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}));if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)p.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}));Promise.all(p).then(go,go)}catch(e){go()}}
 function rulesSheet(html){var s=d.createElement("div");s.id="gncS";s.className="r";s.innerHTML='<div class="p r" role="dialog" aria-label="How to play"><button class="x" aria-label="Close">✕</button>'+html+'</div>';d.body.appendChild(s);s.addEventListener("click",function(e){if(e.target===s||e.target.closest(".x"))s.remove()})}
 /* sit inside the game's own top bar when it has one, else in the corner */
 var BTN=null;function place(){var b=BTN;if(!b)return;if(!b.isConnected){d.body.appendChild(b);if(!d.getElementById("gncCss"))css()}var bars=[].slice.call(d.querySelectorAll(".top-in,.top,#kBar,.topbar,.mtop,.rrtop")).filter(function(e){if(e.closest("#gncS")||!e.getClientRects().length)return false;var r=e.getBoundingClientRect();return r.top<90&&r.bottom>0&&r.width>220&&r.height<120&&getComputedStyle(e).display.indexOf("flex")>=0});
