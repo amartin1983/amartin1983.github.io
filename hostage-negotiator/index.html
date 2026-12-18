@@ -254,12 +254,12 @@ const TER=[
  {id:"imp1",name:"I'm growing impatient",fx:[["nextTerror"]],text:"Draw and resolve the next Terror card."},
  {id:"imp2",name:"I'm growing impatient",fx:[["nextTerror"]],text:"Draw and resolve the next Terror card."},
  {id:"time",name:"Your time is running out",fx:[["timeOut"]],text:"Discard half the remaining red Terror cards (round down) — or discard 2 and shuffle this card back in."},
- {id:"more",name:"I've taken more hostages",fx:[["moreHostages"]],text:"Roll a die: 1–2 none, 3–5 +1 hostage, 6 +2 hostages.",ourNumbers:true},
+ {id:"more",name:"I've taken more hostages",fx:[["moreHostages"]],text:"Roll a die and add hostages to the pool: 4–6 one, 2–3 two, 1 three."},
  {id:"escape",name:"Hostage escape attempt",fx:[["escapeAttempt"]],text:"Threat roll: success saves 1 hostage, failure kills 1.",ourNumbers:true},
  {id:"mMedia",name:"Minor Demand: Media Coverage",fx:[["minor","media"]]},
  {id:"mFood",name:"Minor Demand: Food",fx:[["minor","food"]]},
  {id:"mCall",name:"Minor Demand: Let me call my brother",fx:[["minor","call"]],our:true},
- {id:"shots",name:"Shots fired",fx:[["kill",1]],sec:[["th",1]],our:true},
+ {id:"nowhere",name:"This is going nowhere",fx:[["kill",1]],sec:[["th",1]]},
  {id:"panic",name:"Panic inside",fx:[["th",2]],our:true},
  {id:"news",name:"He's watching the news",fx:[["startCp",-2]],sec:[["th",1]],our:true,text:"Start the next conversation at −2."},
  {id:"barr",name:"Barricades go up",fx:[["dice",-1,"nextConv"]],our:true,text:"−1 die for the whole next conversation."},
@@ -272,7 +272,7 @@ const TER=[
  {id:"guards",name:"Bodyguards",fx:[["noElim"]],our:true,text:"Next conversation: the abductor can't be eliminated."}];
 const PIV=[
  {id:"point",name:"Get to the point",fx:[["dice",-1,"rest"]],text:"−1 die for the rest of the game.",realName:true},
- {id:"last",name:"Last chance",fx:[["th",2]],realName:true,our:true},
+ {id:"last",name:"Last chance, make it quick!",fx:[["discardTo",4]],text:"Discard Conversation cards from your hand until you have 4 or fewer (the app keeps your most expensive cards)."},
  {id:"exec",name:"An example is made",fx:[["kill",1]],our:true},
  {id:"frenzy",name:"Media frenzy",fx:[["th",1],["cp",3]],our:true,text:"+1 threat; start the final conversation with +3."},
  {id:"silence",name:"Silence",fx:[["th",1]],our:true},
@@ -313,6 +313,7 @@ function apply(g,ops,ctx){ctx=ctx||{};for(const op of ops){if(g.ph==="over")retu
  else if(k==="th")setThreat(g,a);
  else if(k==="save")saveH(g,a,a+" hostage"+(a>1?"s":"")+" released.");
  else if(k==="kill")killH(g,a,a+" hostage"+(a>1?"s":"")+" killed.");
+ else if(k==="discardTo"){if(g.hand.length>a){const srt=g.hand.slice().sort((x,y)=>CCI[base(y)].cost-CCI[base(x)].cost);const keep=srt.slice(0,a);const gone=g.hand.filter(x=>!keep.includes(x));g.hand=keep;g.played.push(...gone);L(g,"Discarded "+gone.length+" card"+(gone.length>1?"s":"")+" down to "+a+".")}else L(g,"Your hand is already "+a+" or fewer.")}
  else if(k==="end"){if(ctx.card)g.endPending=true}
  else if(k==="rev"){revealOne(g)}
  else if(k==="revOr"){g.choice={t:"revOr"};}
@@ -329,7 +330,7 @@ function apply(g,ops,ctx){ctx=ctx||{};for(const op of ops){if(g.ph==="over")retu
  else if(k==="testKill"){const r=d6(g);g.last={dice:[r],note:"Don't test me"};L(g,"Rolled "+r+" vs threat "+TL[g.threat]+".");if(r<=g.threat)killH(g,1,"He meant it.")}
  else if(k==="nextTerror"){g.extraTerror=(g.extraTerror||0)+1}
  else if(k==="timeOut"){const red=g.terror.length-1;const half=Math.floor(red/2);if(half>=2){g.terror.splice(0,half);L(g,"⏳ "+half+" Terror cards discarded.")}else if(red>=2){g.terror.splice(0,2);g.terror.splice(Math.floor(rnd(g)*(g.terror.length)),0,"time");L(g,"⏳ 2 Terror cards discarded; this card is shuffled back in.")}else if(red===1){g.terror.splice(0,1);L(g,"⏳ 1 Terror card discarded.")}}
- else if(k==="moreHostages"){const r=d6(g);const n=r<=2?0:r<=5?1:2;g.last={dice:[r],note:"More hostages"};g.pool+=n;g.total+=n;L(g,"Rolled "+r+": "+(n?n+" more hostage"+(n>1?"s":"")+" taken.":"no one new."));if(n)fx(g,"😨 +"+n+" hostage"+(n>1?"s":""))}
+ else if(k==="moreHostages"){const r=d6(g);const n=r>=4?1:r>=2?2:3;g.last={dice:[r],note:"More hostages"};g.pool+=n;g.total+=n;L(g,"Rolled "+r+": "+(n?n+" more hostage"+(n>1?"s":"")+" taken.":"no one new."));if(n)fx(g,"😨 +"+n+" hostage"+(n>1?"s":""))}
  else if(k==="escapeAttempt"){const ds=[];for(let i=0;i<dieBase(g.threat);i++)ds.push(d6(g));const s=ds.filter(x=>x>=5).length;g.last={dice:ds,note:"Escape attempt"};if(s)saveH(g,1,"A hostage slips out!");else killH(g,1,"The escape attempt fails.")}
  else if(k==="hurt"){const r=d6(g);g.last={dice:[r],note:"A hostage is hurt"};if(r<=2)killH(g,1,"The injured hostage doesn't make it.");else L(g,"Rolled "+r+": the hostage holds on.")}
  else if(k==="lights"){if(g.threat>=5)killH(g,1,"Chaos in the dark.");else setThreat(g,1)}
