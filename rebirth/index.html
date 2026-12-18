@@ -146,6 +146,7 @@ label.tg{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1p
 .htile.on{border-color:#ffd84a;background:rgba(255,216,74,.18)}
 .hx{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);font-size:15px;color:#fff;font-weight:900}
 .mis{background:linear-gradient(180deg,#f3e9d2,#dccaa0);color:#2a1e0e;border-radius:10px;padding:6px 8px;margin:4px 0;font-size:13px}.mis b{display:block;font-size:13.5px}.mis .pv{float:right;font:900 15px system-ui;color:#7a3a10}
+.mis.adjC{background:linear-gradient(180deg,#f6d2ea,#e09ac8)}.mis.adjK{background:linear-gradient(180deg,#fbe8a8,#f0c040)}.mis.gen{background:linear-gradient(180deg,#d4ecfa,#8cc8ec)}.mis.set{background:linear-gradient(180deg,#f0e0c8,#d4b48a)}
 .mis.ok{box-shadow:0 0 0 2px #3aa856}.mis.no{opacity:.6}
 .legend{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center;font-size:12px;color:#cfe;margin:4px 0}
 @media(min-width:900px){body:not(.tv) .felt{max-width:min(600px,calc((100vh - 110px)*.74))}}
@@ -318,15 +319,15 @@ const cname=i=>CELLS[i].name+(CELLS[i].k==="C"?" Castle":" Cathedral");
 const MIS=[];
 for(let i=0;i<4;i++)MIS.push({k:"cb",n:"Cathedral Bonus",t:"No condition — just score it.",v:3});
 MIS.push({k:"port",n:"Most Ports",t:"Occupy the most Port ⚓ spaces.",v:5});
-MIS.push({k:"med",n:"Medium Settlements",t:"Win (most Influence in) the most Medium Settlements.",v:5});
-MIS.push({k:"lrg",n:"Large Settlements",t:"Win the most Large Settlements.",v:5});
+MIS.push({k:"med",n:"Medium Settlements Presence",t:"Have the most Medium Settlements where you occupy at least 1 space.",v:5});
+MIS.push({k:"lrg",n:"Large Settlements Presence",t:"Have the most Large Settlements where you occupy at least 1 space.",v:5});
 MIS.push({k:"ec",n:"Most Energy Farms",t:"Have the most Energy Farm clusters of 3 or more tiles.",v:5});
 MIS.push({k:"fc",n:"Most Food Farms",t:"Have the most Food Farm clusters of 3 or more tiles.",v:5});
 MIS.push({k:"cas",n:"Most Castles",t:"Control the most Castles.",v:5});
 MIS.push({k:"bord",n:"English Border",t:"Occupy the most spaces in the three southern rows.",v:5});
 MIS.push({k:"coast",n:"Coastline",t:"Occupy the most coastal spaces.",v:5});
-["Thurso","Stornoway","Ardvreck","Dornoch","Eilean Donan","Inverness","Armadale","Invergarry","Blair","Duart","Glamis","Inveraray","Kilberry","Hermitage"].forEach(nm=>{const i=CASTLES.find(j=>CELLS[j].name===nm);MIS.push({k:"adj",at:i,n:nm+" Castle",t:"Occupy the most spaces next to "+nm+" Castle.",v:5})});
-["Inverness","Elgin","Oban","Perth","Glasgow","Dumfries"].forEach(nm=>{const i=CATHS.find(j=>CELLS[j].name===nm);MIS.push({k:"adj",at:i,n:nm+" Cathedral",t:"Occupy the most spaces next to "+nm+" Cathedral.",v:5})});
+["Thurso","Stornoway","Ardvreck","Dornoch","Eilean Donan","Inverness","Armadale","Invergarry","Blair","Duart","Glamis","Inveraray","Kilberry","Hermitage"].forEach(nm=>{const i=CASTLES.find(j=>CELLS[j].name===nm);MIS.push({k:"adj",at:i,n:nm+" Castle",t:"Occupy the most spaces adjacent to "+nm+" Castle.",v:5})});
+["Inverness","Elgin","Oban","Perth","Glasgow","Dumfries"].forEach(nm=>{const i=CATHS.find(j=>CELLS[j].name===nm);MIS.push({k:"adj",at:i,n:nm+" Cathedral",t:"Occupy the most spaces adjacent to "+nm+" Cathedral.",v:5})});
 const TNAME={E:"Energy Farm",F:"Food Farm",S:"Settlement"};
 function rnd(g){let t=(g.rs=(g.rs+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
 function shuffle(g,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd(g)*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -379,9 +380,10 @@ function act(g,id){const d=dec(g);if(!d.opts.includes(id))return false;const p=g
 /* end-game */
 function clusters3(g,p,T){const seen=new Set();let n=0;for(let i=0;i<NC;i++){const b=g.B[i];if(!b||b.p!==p||b.t!==T||seen.has(i))continue;const c=cluster(g,i,p,T);c.forEach(x=>seen.add(x));if(c.size>=3)n++}return n}
 function wins(g,p,len){let n=0;for(const grp in GROUPS){if(GROUPS[grp].length!==len||!g.setl[grp])continue;const r=setlResult(g,grp,-9);if(r.order[0]===p)n++}return n}
+function pres(g,p,len){let n=0;for(const grp in GROUPS){const cs=GROUPS[grp];if(cs.length===len&&cs.some(i=>g.B[i]&&g.B[i].p===p))n++}return n}
 function misCount(g,p,m){const own=i=>g.B[i]&&g.B[i].p===p;let s=0;switch(m.k){
  case"port":for(let i=0;i<NC;i++)if(CELLS[i].h&&own(i))s++;return s;
- case"med":return wins(g,p,2);case"lrg":return wins(g,p,3);
+ case"med":return pres(g,p,2);case"lrg":return pres(g,p,3);
  case"ec":return clusters3(g,p,"E");case"fc":return clusters3(g,p,"F");
  case"cas":return CASTLES.filter(c=>g.cas[c]===p).length;
  case"bord":for(let i=0;i<NC;i++)if(BORDER[i]&&own(i))s++;return s;
@@ -447,6 +449,7 @@ const CD=RB.C;
 function crestSVG(){const hx=(x,y,c,t)=>`<g transform="translate(${x},${y})"><polygon points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5" fill="${c}" stroke="#0a2030" stroke-width="1.5"/><text y="5" text-anchor="middle" font-size="12">${t}</text></g>`;
  return`<svg viewBox="0 0 110 62" width="120" height="68">${hx(22,20,"#3a7ad8","⚡")}${hx(44,20,"#9a9aa8","🏰")}${hx(66,20,"#e8873a","🌾")}${hx(33,40,"#c9a7d8","🏠")}${hx(55,40,"#d8435a","⛪")}${hx(77,40,"#3aa856","⚡")}${hx(88,20,"#8cc46a","🌾")}</svg>`}
 $("crest").innerHTML=$("crest2").innerHTML=crestSVG();
+const misCls=m=>m.k==="adj"?(RB.CELLS[m.at].k==="C"?"adjC":"adjK"):(m.k==="med"||m.k==="lrg")?"set":m.k==="cb"?"":"gen";
 const PC=["#3a7ad8","#e8873a","#d8435a","#3aa856"];
 const KF={E:"#d3d98a",F:"#8fc86e",B:"#b6d39a",S:"#cdb3df",C:"#8e8e9c",K:"#e2d3a8"};
 const TI={E:"⚡",F:"🌾"};
@@ -487,9 +490,9 @@ function rulesSheet(){sheet(`<h3>📜 How to play Rebirth</h3>
  <p><b>Castles:</b> when every space around a castle is filled, the player with the most tiles there rebuilds it (tie: most farms there, then not the player who filled the last space). Each castle is worth 5 at the end.</p>
  <p><b>Cathedrals:</b> the first time you place next to each cathedral you draw a secret mission. 🎁 Cathedral Bonus is a free 3; others score 5 if you have the most (ties count) at the end.</p>
  <p><b>End:</b> when every tile is placed. Unfinished settlements score each tile's Influence. Ties: whoever holds Edinburgh Castle, then Stirling.</p>
- <p class="small muted">Rebirth is by Reiner Knizia (Mighty Boards). This is a fan companion: the Scotland map is traced from photos, and the tile mix (12 ⚡, 12 🌾, 3 each of 🏠1–4), the mission deck and the 2-player covered spaces are our own reconstruction. Code and art are our own.</p>`)}
+ <p class="small muted">Rebirth is by Reiner Knizia (Mighty Boards). This is a fan companion: the Scotland map is traced from photos, and the exact mission list (the card types are real) and the 2-player covered spaces are our own reconstruction. Code and art are our own.</p>`)}
 $("mRules").onclick=rulesSheet;$("tRules").onclick=rulesSheet;
-$("mCards").onclick=()=>{const g={};sheet(`<h3>📜 The 32 missions</h3><p class="small muted">Our reconstruction of the Scotland deck.</p>${RB.MIS.map(m=>`<div class="mis"><span class="pv">${m.v}</span><b>${m.k==="cb"?"🎁 ":""}${esc(m.n)}</b>${esc(m.t)}</div>`).join("")}
+$("mCards").onclick=()=>{const g={};sheet(`<h3>📜 The 32 missions</h3><p class="small muted">Card types match the real deck (seen in how-to videos: Most Ports, Invergarry Castle, Medium Settlements Presence, Glasgow Cathedral). The exact list of 32 is our reconstruction.</p>${RB.MIS.map(m=>`<div class="mis ${misCls(m)}"><span class="pv">${m.v}</span><b>${m.k==="cb"?"🎁 ":""}${esc(m.n)}</b>${esc(m.t)}</div>`).join("")}
  <h3 style="margin-top:8px">The map</h3><p class="small">114 spaces · 21 castles · 8 cathedrals · 13 Medium/Large settlements · 6 lone settlements. Coastal = a space with sea next to it. English Border = the three southern rows.</p>`)};
 /* ---------- state ---------- */
 let G=null,MODE=null,VIEW=-1,lastHuman=-1,coverFor=-1,botT=null,timerT=null,decStart=0,decKey="";
@@ -569,7 +572,7 @@ function renderBoard(g,d,v){const my=mine(d,v);const tg=my&&S.helper!==false?tar
  h+=`<text x="440" y="300" font-size="22" fill="rgba(255,255,255,.22)" font-weight="900" transform="rotate(90 440 300)" letter-spacing="6">SCOTLAND</text></svg>`;
  const box=$("table");if(setH(box,`<div class="felt">${h}</div><div class="legend"><span>⚡ energy</span><span>🌾 food</span><span>🏠 settlement</span><span>⚓ port +1</span><span>🏰 castle 5</span><span>⛪ cathedral → mission</span></div>`)){box.querySelectorAll("[data-c]").forEach(e=>e.onclick=()=>tapCell(+e.dataset.c))}}
 function renderStatus(g,d,v){setH($("status"),`<div class="small muted" style="text-align:center;margin:2px 0 4px">${g.ph==="over"?"Game over":d.who===v?"Your turn":esc(g.P[d.who].name)+"'s turn"}</div>`)}
-function misH(g,p,show){const P=g.P[p];if(!P.miss.length)return"";if(!show)return`<span>📜 ${P.miss.length}</span>`;return P.miss.map(mi=>{const m=RB.MIS[mi];const ok=RB.misOK(g,p,mi);return`<div class="mis ${ok?"ok":"no"}"><span class="pv">${m.v}</span><b>${m.k==="cb"?"🎁 ":""}${esc(m.n)} ${ok?"✅":""}</b>${esc(m.t)}${m.k!=="cb"?` <span class="small">(you: ${RB.misCount(g,p,m)})</span>`:""}</div>`}).join("")}
+function misH(g,p,show){const P=g.P[p];if(!P.miss.length)return"";if(!show)return`<span>📜 ${P.miss.length}</span>`;return P.miss.map(mi=>{const m=RB.MIS[mi];const ok=RB.misOK(g,p,mi);return`<div class="mis ${misCls(m)} ${ok?"ok":"no"}"><span class="pv">${m.v}</span><b>${m.k==="cb"?"🎁 ":""}${esc(m.n)} ${ok?"✅":""}</b>${esc(m.t)}${m.k!=="cb"?` <span class="small">(you: ${RB.misCount(g,p,m)})</span>`:""}</div>`}).join("")}
 function statH(g,p){const P=g.P[p];const cas=RB.CASTLES.filter(c=>g.cas[c]===p).length;return`<div class="hand2"><span>🧱 ${P.bag.length+P.hand.length} left</span><span>🏰 ${cas}</span><span>⛪ ${P.cath.length}</span>${p===VIEW?"":misH(g,p,false)}</div>`}
 function renderMe(g,v,d){if(v<0){setH($("meBox"),"");return}const P=g.P[v];
  setH($("meBox"),`<div class="me${d.who===v?" turn":""}"><div class="hd"><span class="sw2" style="background:${PC[v]}"></span><span class="nm" data-gnuid="${P.bot?"":(P.id||"")}">${esc(P.name)}${P.name==="You"?"":" (you)"}${P.coach?`<span class="cbadge">🎓 Coach</span>`:""}</span><span class="pts">${P.sc}<small> pts</small></span></div>${statH(g,v)}${P.hand.length&&d.who!==v?`<div class="small muted" style="margin-top:4px">Next tile: ${P.hand.map(t=>RB.tdesc(t)).join(", ")}</div>`:""}${misH(g,v,true)}</div>`)}
