@@ -1981,7 +1981,7 @@ header.hero .pieces{display:none}
     </div>
   </a>
 
-  <div class="section gnhwh" id="gnHwH" role="button" aria-expanded="false">How it works<span class="gnhwb">5 steps <i>▾</i></span></div>
+  <div class="section gnhwh" id="gnHwH" role="button" aria-expanded="false">How it works<span class="gnhwb"><em id="gnHwN">7</em> steps <i>▾</i></span></div>
   <div class="steps hw" id="gnHw">
     <div class="step" style="--c:#e5534b"><div class="pic" style="background-image:url(art/how/pick.webp)"><div class="n">1</div></div><div class="tx"><b>Pick a game</b><span>Tap a card, use the section buttons up top, or let 🎲 “Pick for me” choose.</span></div></div>
     <div class="step" style="--c:#d1793a"><div class="pic" style="background-image:url(art/how/profile.webp)"><div class="n">2</div></div><div class="tx"><b>Set up your profile</b><span>Add your name and a photo so friends see who's who. Email and phone stay private.</span><a class="hb" href="me/">👤 My profile</a></div></div>
@@ -2301,13 +2301,22 @@ addEventListener("touchend",function(){if(y0===null)return;if(dy>90)go();else pl
 <style>/* how it works fold (Dec 17) */
 .gnhwh{position:relative;cursor:pointer;user-select:none}
 .gnhwb{position:absolute;right:0;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:rgba(0,0,0,.35);color:#fff6e4;font:800 12.5px/1 system-ui,sans-serif;border:1px solid rgba(255,255,255,.25);letter-spacing:0;text-transform:none}
-.gnhwb i{font-style:normal;display:inline-block;transition:transform .2s}
+.gnhwb em{font-style:normal}.gnhwb i{font-style:normal;display:inline-block;transition:transform .2s}
 .gnhwh.fold .gnhwb i{transform:rotate(-90deg)}
-#gnHw.fold{display:none!important}
+#gnHw.fold,.gnfavfold{display:none!important}
 </style>
 <script>/* how it works fold */(function(){var h=document.getElementById("gnHwH"),b=document.getElementById("gnHw");if(!h||!b)return;
 var k="gn_hw_open",open=false;try{open=localStorage.getItem(k)==="1"}catch(e){}
 function set(o,save){h.classList.toggle("fold",!o);b.classList.toggle("fold",!o);h.setAttribute("aria-expanded",o?"true":"false");if(save)try{localStorage.setItem(k,o?"1":"0")}catch(e){}}
-set(open,false);h.addEventListener("click",function(){set(h.classList.contains("fold"),true)})})();</script>
+var nn=document.getElementById("gnHwN");if(nn)nn.textContent=b.querySelectorAll(".step").length;
+set(open,false);h.addEventListener("click",function(){set(h.classList.contains("fold"),true)})})();
+/* favorites fold */(function(){function init(){var sec=[].slice.call(document.querySelectorAll(".section")).filter(function(x){return /Favorites/.test(x.textContent)&&!x.classList.contains("art")})[0];if(!sec){return setTimeout(init,200)}
+ var w=sec.nextElementSibling;if(!w)return;sec.classList.add("gnhwh");var bt=document.createElement("span");bt.className="gnhwb";bt.innerHTML='<em>0</em> <i>▾</i>';sec.appendChild(bt);sec.setAttribute("role","button");
+ var k="gn_fav_fold",fold=false;try{fold=localStorage.getItem(k)==="1"}catch(e){}
+ function cnt(){bt.querySelector("em").textContent=w.querySelectorAll("a.game").length}
+ function set(f,save){sec.classList.toggle("fold",f);w.classList.toggle("gnfavfold",f);sec.setAttribute("aria-expanded",f?"false":"true");if(save)try{localStorage.setItem(k,f?"1":"0")}catch(e){}}
+ set(fold,false);cnt();new MutationObserver(cnt).observe(w,{childList:true});
+ sec.addEventListener("click",function(){set(!sec.classList.contains("fold"),true)});document.addEventListener("click",function(e){var x=e.target.closest("#gnColAll button");if(x)set(x.dataset.f==="1",true)})}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(init,150)});else setTimeout(init,150)})();</script>
 </body>
 </html>
