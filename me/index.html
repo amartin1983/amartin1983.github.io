@@ -42,7 +42,7 @@ input[type=text],input[type=email],input[type=tel],input[type=url]{width:100%;pa
   <div class="card" id="acct">
     <h3 style="margin:0 0 6px">Your account</h3>
     <div id="acctOut">
-      <p class="note" style="margin-top:0">Optional: sign in so your profile follows you to any phone or computer. No password needed.</p>
+      <p class="note" style="margin-top:0">Optional: sign in so your profile and your 📊 game night stats follow you to any phone, computer or TV. No password needed.</p>
       <button class="b w" id="gg" type="button" style="background:#fff;color:#1f1f1f">
         <svg width="18" height="18" viewBox="0 0 48 48" style="vertical-align:-3px;margin-right:6px"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.8 6C12.3 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6C1 16.5 0 20.1 0 24s1 7.5 2.6 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.7-4.1-13.6-9.8l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>Sign in with Google</button>
       <button class="b w s" id="send" type="button">✉️ Email me a sign-in link</button>
@@ -69,10 +69,10 @@ $("file").onchange=function(){var f=this.files&&this.files[0];if(!f)return;var i
   x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,S,S);photo=c.toDataURL("image/jpeg",.8);URL.revokeObjectURL(url);preview();$("phNote").textContent="Looks good! Tap Save."};
  img.onerror=function(){$("phNote").textContent="That photo couldn't be opened — try another."};img.src=url};
 function signedIn(){return F&&F.auth.currentUser&&!F.auth.currentUser.isAnonymous}
-function acct(){var u=F&&F.auth.currentUser,on=signedIn();$("acctOut").classList.toggle("hidden",on);$("acctIn").classList.toggle("hidden",!on);if(on)$("acctWho").textContent="✅ Signed in as "+(u.email||(u.providerData&&u.providerData[0]&&u.providerData[0].email)||"you")}
+function acct(){try{if(signedIn()){localStorage.setItem("gn_acct",F.auth.currentUser.uid);if(window.gnStatsSync)window.gnStatsSync()}else{localStorage.removeItem("gn_acct");localStorage.removeItem("gn_stats_other");localStorage.removeItem("gn_stats_devs")}}catch(e){}var u=F&&F.auth.currentUser,on=signedIn();$("acctOut").classList.toggle("hidden",on);$("acctIn").classList.toggle("hidden",!on);if(on)$("acctWho").textContent="✅ Signed in as "+(u.email||(u.providerData&&u.providerData[0]&&u.providerData[0].email)||"you")}
 async function cloudSave(m){if(!F)return;var uid=F.auth.currentUser.uid,t=Date.now();
  await F.db.ref("people/"+uid+"/pub").set({name:m.name||"",photo:m.photo||"",t:t});
- await F.db.ref("people/"+uid+"/priv").set({email:m.email||F.auth.currentUser.email||"",phone:m.phone||"",t:t})}
+ await F.db.ref("people/"+uid+"/priv").update({email:m.email||F.auth.currentUser.email||"",phone:m.phone||"",t:t})}
 async function cloudLoad(){if(!signedIn())return;var uid=F.auth.currentUser.uid;
  var a=(await F.db.ref("people/"+uid+"/pub").once("value")).val()||{},b=(await F.db.ref("people/"+uid+"/priv").once("value")).val()||{},m=G.me();
  if(a.t||b.t){G.setMe({name:a.name||m.name||"",photo:a.photo||m.photo||"",email:b.email||m.email||F.auth.currentUser.email||"",phone:b.phone||m.phone||""});load()}

@@ -8,7 +8,8 @@ const WW_CATS={
  hi:{name:"History",emo:"📜"},
  sc:{name:"Science & Nature",emo:"🔬"},
  ge:{name:"Geography",emo:"🌎"},
- pc:{name:"Pop Culture & Tech",emo:"🎮"}
+ pc:{name:"Pop Culture & Tech",emo:"🎮"},
+ ho:{name:"Holidays",emo:"🎄"}
 };
 const WW_Q=[
 /* ---------- Movies & TV ---------- */
@@ -358,5 +359,33 @@ const WW_Q=[
 ["pc",0,"In what year did ChatGPT come out?",2022,"yr","It hit 100 million users in about two months."],
 ["pc",0,"In what year did Grand Theft Auto V come out?",2013,"yr","It made $1 billion in its first three days."],
 ["pc",1,"How many squares are on a tic-tac-toe board?",9,"squares","If both players play perfectly, it's always a tie."],
-["pc",0,"In what year did Super Mario Kart come out?",1992,"yr","It started the whole Mario Kart series."]
+["pc",0,"In what year did Super Mario Kart come out?",1992,"yr","It started the whole Mario Kart series."],
+["ho",1,"How many reindeer pull Santa's sleigh in the poem \"A Visit from St. Nicholas\" (\"'Twas the Night Before Christmas\")?",8,"reindeer","Rudolph wasn't one of them. He was created in 1939 for a store coloring book."],
+["ho",0,"In what year was the poem \"A Visit from St. Nicholas\" first published?",1823,"yr","It first appeared, unsigned, in a newspaper in Troy, New York."],
+["ho",0,"Counting every repeat, how many gifts are given in total in \"The Twelve Days of Christmas\"?",364,"gifts","That's almost one for every day of the year."],
+["ho",1,"How many nights does Hanukkah last?",8,"nights","One more candle is lit each night."],
+["ho",1,"How many candles does a Hanukkah menorah hold, counting the helper candle?",9,"candles","The helper candle is called the shamash."],
+["ho",1,"How many days does Kwanzaa last?",7,"days","It runs from December 26 to January 1."],
+["ho",0,"In what year did the movie \"Home Alone\" come out?",1990,"yr","Kevin's family lived in a Chicago suburb."],
+["ho",0,"In what year did the movie \"Elf\" come out?",2003,"yr","Buddy the elf was raised at the North Pole."],
+["ho",0,"In what year did \"A Charlie Brown Christmas\" first air on TV?",1965,"yr","It used real kids' voices, which was unusual back then."],
+["ho",0,"In what year did the stop-motion TV special \"Rudolph the Red-Nosed Reindeer\" first air?",1964,"yr","It's the longest-running Christmas TV special in the US."],
+["ho",0,"In what year did Mariah Carey's \"All I Want for Christmas Is You\" come out?",1994,"yr","It finally hit #1 on the Billboard Hot 100 in 2019."],
+["ho",0,"In what year did the first New Year's Eve ball drop in Times Square?",1907,"yr","The first ball was made of iron and wood."],
+["ho",1,"How many grapes do people eat at midnight on New Year's Eve in the Spanish and Mexican tradition?",12,"grapes","One for each stroke of midnight, for luck in each month."],
+["ho",1,"How many points does a snowflake almost always have?",6,"points","It comes from the way water molecules lock together."],
+["ho",1,"In \"A Christmas Carol\", how many spirits visit Scrooge after Marley's ghost?",3,"spirits","Christmas Past, Present and Yet to Come."],
+["ho",0,"In what year was Charles Dickens' \"A Christmas Carol\" published?",1843,"yr","Dickens wrote it in about six weeks."],
+["ho",0,"In what year was \"Jingle Bells\" first published?",1857,"yr","It was first called \"One Horse Open Sleigh\"."],
+["ho",0,"In what year did \"The Nutcracker\" ballet premiere?",1892,"yr","It opened in St. Petersburg, Russia."],
+["ho",0,"In what year was \"Silent Night\" first performed?",1818,"yr","It was first sung in a small church in Austria, with a guitar."],
+["ho",0,"In what year did Dr. Seuss's book \"How the Grinch Stole Christmas!\" come out?",1957,"yr","The cartoon followed in 1966."],
+["ho",0,"In what year did \"National Lampoon's Christmas Vacation\" come out?",1989,"yr","Clark Griswold's house had 25,000 lights."],
+["ho",0,"In what year did the movie \"The Polar Express\" come out?",2004,"yr","It was one of the first movies made fully with motion capture."],
+["ho",0,"In what year did \"It's a Wonderful Life\" come out?",1946,"yr","It flopped at first and became a classic on TV."],
+["ho",0,"In what year did the song \"White Christmas\" first appear in a movie?",1942,"yr","The movie was \"Holiday Inn\". Bing Crosby's recording is one of the best-selling singles ever."],
+["ho",0,"In what year was the first Rose Parade held in Pasadena?",1890,"yr","It's held on New Year's Day, or January 2 when New Year's Day is a Sunday."],
+["ho",0,"In what year was the first National Christmas Tree lit at the White House?",1923,"yr","President Calvin Coolidge lit it."],
+["ho",0,"In what year did Christmas become a US federal holiday?",1870,"yr","President Ulysses S. Grant signed the law."],
+["ho",1,"Counting Rudolph, how many reindeer pull Santa's sleigh?",9,"reindeer","Rudolph leads the way with his shiny nose."]
 ];

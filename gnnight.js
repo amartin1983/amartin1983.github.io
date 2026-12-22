@@ -143,7 +143,7 @@ function drawSheet(){var s=d.getElementById("gnnS");if(!s)return;var N=NIGHT,h='
 /* ☰ menu items */
 function menuItems(){var S=d.getElementById("gncS");if(!S||S.classList.contains("r")||S.querySelector(".gnnI"))return;var P=S.querySelector(".p");if(!P)return;css();
   var m=me(),N=NIGHT,h='<a class="i gnnI" href="'+withMock(ROOT+"me/")+'"><span class="e">'+(m.name?avHTML(m):"👤")+'</span>'+(m.name?esc(m.name):"My profile")+'<span class="v">'+(m.name?"profile":"set up")+'</span></a>'+
-   '<button class="i gnnI" data-gnn="room"><span class="e">🎉</span>Game Night room<span class="v">'+(N?esc(N.code)+" · "+Object.keys(N.members||{}).length+" here":"start / join")+'</span></button>';
+   '<button class="i gnnI" data-gnn="room"><span class="e">🎉</span>Game Night room<span class="v">'+(N?esc(N.code)+" · "+Object.keys(N.members||{}).length+" here":"start / join")+'</span></button>'+(function(){var t='set one up';try{var db=JSON.parse(localStorage.getItem('gn_leagues')||'null');var lg=db&&db.active&&db.list[db.active];if(lg)t=esc(lg.name)}catch(e){}return '<a class="i gnnI" href="'+withMock(ROOT+"league/")+'"><span class="e">🏆</span>Tournament<span class="v">'+t+'</span></a>'})();
   var first=P.querySelector("a.i");if(first)first.insertAdjacentHTML("afterend",h);else P.insertAdjacentHTML("afterbegin",h);
   var r=P.querySelector('[data-gnn="room"]');r.addEventListener("click",function(e){e.stopPropagation();S.remove();openSheet()})}
 /* TV: who's here, big */
@@ -170,7 +170,7 @@ if(d.body)boot();else d.addEventListener("DOMContentLoaded",boot);
    as played after 3 minutes of tapping around. Games can also call window.gnStatsRecord({won:true|false}). */
 (function(){try{
  var seg=location.pathname.split('/').filter(Boolean);var slug=seg[seg.length-1]||'';if(/\.html?$/.test(slug))slug=seg[seg.length-2]||'';
- if(!slug||/^(me|tv|remote|amartin1983\.github\.io)$/.test(slug)||!document.querySelector('script[src*="gnnight.js"]'))return;
+ if(!slug||/^(me|tv|remote|league|players|amartin1983\.github\.io)$/.test(slug)||!document.querySelector('script[src*="gnnight.js"]'))return;
  var KEY='gn_stats';function load(){try{return JSON.parse(localStorage.getItem(KEY))||{v:1,games:{},hist:[]}}catch(e){return{v:1,games:{},hist:[]}}}
  function save(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
  var done=false,finKeys={};
@@ -187,7 +187,15 @@ if(d.body)boot();else d.addEventListener("DOMContentLoaded",boot);
    var k=(G.rs0||G.seed||'')+'|'+(G.log?G.log.length:0)+'|'+G.P.length;if(finKeys[k])return;finKeys[k]=1;
    var me=seat(G),W=G.final.winners||(G.final.winner!=null?[G.final.winner]:null),won=null;
    if(me>=0&&W)won=W.indexOf(me)>=0;else if(me>=0&&G.final.win!=null)won=!!G.final.win;
-   rec({won:won,np:G.P.length,how:gM()||''})}catch(e){}},2500);
+   rec({won:won,np:G.P.length,how:gM()||''});leagueOffer(G,W)}catch(e){}},2500);
+ function leagueOffer(G,W){try{var db=JSON.parse(localStorage.getItem('gn_leagues')||'null');var lg=db&&db.active&&db.list[db.active];if(!lg||lg.done||!W)return;
+   var myName=((JSON.parse(localStorage.getItem('gn_me')||'{}')||{}).name)||'';var nm=function(P){return P.name==='You'&&myName?myName:P.name};
+   var win=W.map(function(i){return G.P[i]}).filter(function(P){return P&&!P.bot}).map(nm);var rest=G.P.filter(function(P,i){return !P.bot&&W.indexOf(i)<0}).map(nm);
+   var low=lg.players.map(function(x){return x.toLowerCase()});var hits=win.concat(rest).filter(function(n){return low.indexOf(String(n).toLowerCase())>=0}).length;
+   localStorage.setItem('gn_league_pending',JSON.stringify({game:slug,places:win.length?[win]:[],t:Date.now()}));
+   var b=document.createElement('div');b.id='gnLgOffer';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:2147483000;background:#2a1d0a;color:#fff6e4;border:2px solid #f4c24a;border-radius:16px;padding:10px 12px;display:flex;gap:10px;align-items:center;font:700 15px system-ui;box-shadow:0 8px 30px rgba(0,0,0,.5);width:min(94vw,440px);box-sizing:border-box';
+   b.innerHTML='<span>🏆 Add this game to <b>'+String(lg.name).replace(/[<>&]/g,'')+'</b>?</span><a href="../league/?add=1" style="background:#f4c24a;color:#2a1d0a;border-radius:11px;padding:8px 12px;text-decoration:none;font-weight:900">Add</a><button style="background:none;border:0;color:#fff6e4;font-size:18px;cursor:pointer" aria-label="No thanks">✕</button>';
+   b.querySelector('button').onclick=function(){b.remove()};var o=document.getElementById('gnLgOffer');if(o)o.remove();document.body.appendChild(b)}catch(e){}}
  var taps=0,t0=Date.now();document.addEventListener('pointerdown',function(){taps++},{passive:true});
  setInterval(function(){if(done)return;if(Date.now()-t0>180000&&taps>=8)rec({how:'played'})},20000);
 }catch(e){}})();
@@ -195,3 +203,26 @@ if(d.body)boot();else d.addEventListener("DOMContentLoaded",boot);
 /* tvauto (Dec 22, 2026): opened from the Game Night TV hub (?tvauto=1): start the game's own "Show on a TV" room automatically. */
 (function(){try{var q=new URLSearchParams(location.search);if(!q.get('tvauto'))return;var tries=0;
  var t=setInterval(function(){tries++;var b=document.getElementById('mTV');if(b&&b.offsetParent!==null){clearInterval(t);b.click();var k=0;var t2=setInterval(function(){k++;var c=document.getElementById('gCreate');if(c&&c.offsetParent!==null){clearInterval(t2);c.click()}if(k>20)clearInterval(t2)},250)}if(tries>40)clearInterval(t)},250)}catch(e){}})();
+
+/* gnstats sync (Dec 22, 2026): when signed in (Google / email link on /me/), each device keeps its own copy at
+   people/<uid>/priv/stats/dev/<deviceId> and reads the others, so stats follow you between phone, PC and TV.
+   priv is readable only by you (and the Game Night admin). Anonymous players stay device-only. */
+(function(){try{
+ var LSg=function(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},LSs=function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+ function dev(){var d=null;try{d=localStorage.getItem('gn_dev')}catch(e){}if(!d){d='d'+Math.random().toString(36).slice(2,10);try{localStorage.setItem('gn_dev',d)}catch(e){}}return d}
+ function devName(){var u=navigator.userAgent;return /iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?(/Mobile/.test(u)?'Android phone':'Android tablet'):/CrKey|SmartTV|Tizen|Web0S|AFT/.test(u)?'TV':/Mac/.test(u)?'Mac':/Windows/.test(u)?'Windows PC':'Computer'}
+ function merge(list){var out={v:1,games:{},hist:[]};list.forEach(function(s){if(!s)return;var G=s.games||{};Object.keys(G).forEach(function(k){var a=out.games[k]=out.games[k]||{n:0,w:0,l:0,last:0};var b=G[k];a.n+=b.n||0;a.w+=b.w||0;a.l+=b.l||0;a.last=Math.max(a.last,b.last||0)});(s.hist||[]).forEach(function(h){out.hist.push(h)})});out.hist.sort(function(a,b){return b.t-a.t});if(out.hist.length>200)out.hist.length=200;return out}
+ window.gnStatsAll=function(){return merge([LSg('gn_stats',null),LSg('gn_stats_other',null)])};
+ window.gnStatsDevices=function(){return LSg('gn_stats_devs',[])};
+ var busy=false,again=false;
+ window.gnStatsSync=function(){var acct=null;try{acct=localStorage.getItem('gn_acct')}catch(e){}if(!acct||!window.GNN_fb)return;if(busy){again=true;return}busy=true;
+  window.GNN_fb().then(function(F){if(!F.auth.currentUser||F.auth.currentUser.isAnonymous||F.auth.currentUser.uid!==acct){busy=false;return}
+   var base=F.db.ref('people/'+acct+'/priv/stats/dev');var mine=LSg('gn_stats',{v:1,games:{},hist:[]});
+   return base.child(dev()).set({games:mine.games||{},hist:(mine.hist||[]).slice(0,80),t:Date.now(),name:devName()}).then(function(){return base.once('value')}).then(function(snap){var all=snap.val()||{},others=[],devs=[];
+     Object.keys(all).forEach(function(k){var v=all[k];var n=0;Object.keys(v.games||{}).forEach(function(g){n+=v.games[g].n||0});devs.push({id:k,name:v.name||'Device',t:v.t||0,n:n,me:k===dev()});if(k!==dev())others.push(v)});
+     LSs('gn_stats_other',merge(others));LSs('gn_stats_devs',devs);try{localStorage.setItem('gn_stats_synced',String(Date.now()))}catch(e){}
+     try{window.dispatchEvent(new Event('gnstats'))}catch(e){}busy=false;if(again){again=false;window.gnStatsSync()}})}).catch(function(){busy=false})};
+ window.gnStatsResetMine=function(){try{localStorage.removeItem('gn_stats')}catch(e){}window.gnStatsSync()};
+ var go=function(){setTimeout(window.gnStatsSync,2500)};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
+ /* push after each recorded game */var lastLen=-1;setInterval(function(){var s=LSg('gn_stats',null);var n=s&&s.hist?s.hist.length+':'+(s.hist[0]||{}).t:'0';if(lastLen===-1){lastLen=n;return}if(n!==lastLen){lastLen=n;window.gnStatsSync()}},5000);
+}catch(e){}})();

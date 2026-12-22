@@ -544,7 +544,8 @@ body.v-list .row{display:contents}
 .gnbar .who .gnav{width:46px;height:46px;font-size:20px}.gnbar .who small{display:block;font-weight:600;opacity:.7;font-size:13px}.gnbar .who .go{margin-left:auto;opacity:.6}
 .gnbar .acts{display:flex;flex-direction:column;gap:8px}
 .gnbar button,.gnbar input{border:0;border-radius:14px;padding:12px;font:800 15px system-ui,-apple-system,sans-serif;cursor:pointer}
-.gnbar .room{background:#e2584d;color:#fff;box-shadow:0 4px 0 #8e2c24}.gnbar .room.on{background:#2f9e6a;box-shadow:0 4px 0 #17603d}
+.gnbar .room{background:#e2584d;color:#fff;box-shadow:0 4px 0 #8e2c24}
+.gnbar .trn{display:block;text-align:center;border-radius:14px;padding:12px;font:800 15px system-ui,-apple-system,sans-serif;background:#f4c24a;color:#2a1d0a;box-shadow:0 4px 0 #a77a12;text-decoration:none}.gnbar .room.on{background:#2f9e6a;box-shadow:0 4px 0 #17603d}
 .gnbar form{display:flex;gap:6px}.gnbar input{flex:1;min-width:0;background:#fff6e4;color:#2a1d0a;text-transform:uppercase;letter-spacing:.14em;text-align:center;cursor:text}.gnbar input::placeholder{letter-spacing:.04em;text-transform:none;opacity:.6}
 .gnbar form button{background:var(--gold,#f4c24a);color:#2a1d0a;box-shadow:0 4px 0 #a77a12;flex:none}.gnbar .msg{color:#ffb4a8;font:600 13px system-ui;min-height:0}
 </style>
@@ -601,6 +602,7 @@ header.hero .pieces{display:none}
   <div class="gnbar" id="gnbar">
     <a class="who" id="gnWho" href="me/"><span class="gnav gnav0" style="background:#6b5a48">👤</span><span>Set up your profile<small>Name, photo — so friends know it's you</small></span><span class="go">›</span></a>
     <div class="acts"><button class="room" id="gnRoom" type="button">🎉 Start a Game Night room</button>
+      <a class="trn" id="gnTrn" href="league/">🏆 Run a tournament</a>
       <form id="gnJoin" autocomplete="off"><input id="gnCode" maxlength="8" placeholder="Have a code?" autocapitalize="characters" aria-label="Game or room code"><button type="submit">Join</button></form></div>
     <div class="msg" id="gnMsg"></div>
   </div>
@@ -2338,7 +2340,7 @@ function apply(){document.body.classList.remove("v-list","v-grid","v-full");docu
   cards.forEach(c=>c.classList.toggle("gnhide",!fits(c)));document.querySelectorAll(".section").forEach(sec=>{if(!sec._wrap)return;const any=[...sec._wrap.children].some(c=>!c.classList.contains("gnhide"));sec.classList.toggle("gnhide",!any);sec._wrap.classList.toggle("gnhide",!any)});shown=vis.length}
  else{favSec.classList.add("gnhide");favWrap.classList.add("gnhide");sortSec.classList.remove("gnhide");sortWrap.classList.remove("gnhide");
   document.querySelectorAll(".section").forEach(sec=>{if(sec._wrap){sec.classList.add("gnhide");sec._wrap.classList.add("gnhide")}});
-  const ST=(()=>{try{return(JSON.parse(localStorage.getItem("gn_stats"))||{}).games||{}}catch(e){return{}}})(),sk=c=>ST[(c.dataset.k||"").replace(/\/$/,"")]||{n:0,last:0};
+  const ST=(()=>{try{return((window.gnStatsAll?gnStatsAll():JSON.parse(localStorage.getItem("gn_stats")))||{}).games||{}}catch(e){return{}}})(),sk=c=>ST[(c.dataset.k||"").replace(/\/$/,"")]||{n:0,last:0};
   const key={most:c=>-sk(c).n,stale:c=>sk(c).last||0,rate:c=>-(D[c.dataset.k]?.[0]||0),easy:c=>D[c.dataset.k]?.[1]||9,hard:c=>-(D[c.dataset.k]?.[1]||0),time:c=>D[c.dataset.k]?.[4]||99,az:c=>name(c)}[SO];
   const list=vis.slice().sort((a,b)=>{const fa=FAV.includes(a.dataset.k)?0:1,fb=FAV.includes(b.dataset.k)?0:1;if(fa!==fb&&SO!=="most"&&SO!=="stale")return fa-fb;const x=key(a),y=key(b);return typeof x==="string"?x.localeCompare(y):x-y});
   sortSec.textContent={most:"📊 Most played on this device",stale:"🕰️ Not played lately (never played first)",rate:"★ Highest rated",easy:"🟢 Easiest first",hard:"🧠 Hardest first",time:"⏱ Quickest first",az:"🔤 A–Z"}[SO];
@@ -2507,7 +2509,7 @@ let S=Object.assign({n:4,t:"any",who:"adults",vibe:[]},LSg("gn_pickq",{}));
 const VIBES=[["bluff","🐺 Bluffing"],["party","🎉 Party"],["words","🧠 Words & trivia"],["coop","🤝 Co-op"],["strat","🏰 Strategy"],["family","👨‍👩‍👧 Family"],["quick","⚡ Quick & light"]];
 function games(){const D=window.GND||{};const seen=new Set();return[...document.querySelectorAll("a.game")].filter(c=>{const h=c.getAttribute("href");if(c.dataset.clone||seen.has(h))return false;seen.add(h);return true}).map(c=>{const h=c.getAttribute("href");const d=D[h];const meta=(c.querySelector(".meta")||{}).textContent||"";const chips=(c.querySelector(".chips")||{}).textContent||"";
   return{c,h,d,name:(c.querySelector("h2")||{}).textContent||h,sec:c.dataset.sec||"",bots:/vs computer/i.test(meta+" "+chips),isNew:!!c.querySelector(".ribbon"),th:(c.querySelector(".gnthumb")||{}).innerHTML||"",scene:(c.querySelector(".kidsc")||{}).textContent||""}})}
-function score(G){const n=S.n,favs=LSg("gn_favs",[]);const STATS=(LSg("gn_stats",{})||{}).games||{};const out=[];
+function score(G){const n=S.n,favs=LSg("gn_favs",[]);const STATS=((window.gnStatsAll?gnStatsAll():LSg("gn_stats",{}))||{}).games||{};const out=[];
  G.forEach(g=>{const d=g.d;if(!d)return;const [rt,wt,mn,mx,mins]=d;let note=[],s=(rt||6.7);let bots=false;
   if(n>=10){if(mx<10)return}else if(n>mx)return;else if(n<mn){if(g.bots&&n>=1){bots=true;s-=.5}else return}
   if(S.t!=="any"&&mins>+S.t)return;
@@ -2569,7 +2571,7 @@ if(!("IntersectionObserver"in window)){els.forEach(set);return}const io=new Inte
 const LS=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 function nameOf(slug){const a=document.querySelector('a.game[href="'+slug+'/"]');return a?((a.querySelector("h2")||{}).textContent||slug):null}
 function ago(t){const d=(Date.now()-t)/864e5;if(d<1/24)return"just now";if(d<1)return Math.round(d*24)+"h ago";if(d<2)return"yesterday";if(d<14)return Math.round(d)+" days ago";if(d<60)return Math.round(d/7)+" weeks ago";return Math.round(d/30)+" months ago"}
-function build(){const old=document.getElementById("gnSt");const S=LS("gn_stats");const G=S&&S.games||{};const keys=Object.keys(G).filter(nameOf);
+function build(){const old=document.getElementById("gnSt");const S=window.gnStatsAll?window.gnStatsAll():LS("gn_stats");const G=S&&S.games||{};const keys=Object.keys(G).filter(nameOf);
  if(!keys.length){if(old)old.remove();return}
  const tot=keys.reduce((a,k)=>a+G[k].n,0),w=keys.reduce((a,k)=>a+G[k].w,0),l=keys.reduce((a,k)=>a+G[k].l,0);
  const most=keys.slice().sort((a,b)=>G[b].n-G[a].n).slice(0,5);const recent=(S.hist||[]).filter(h=>nameOf(h.s)).slice(0,5);
@@ -2582,12 +2584,51 @@ function build(){const old=document.getElementById("gnSt");const S=LS("gn_stats"
  <h4>Most played</h4><div class="ls">${most.map(k=>chip(k,"×"+G[k].n+(G[k].w+G[k].l?" · "+G[k].w+"W":""))).join("")}</div>
  <h4>Recently</h4><div class="ls">${recent.map(h=>chip(h.s,(h.won===true?"🏆 ":h.won===false?"":"")+ago(h.t))).join("")}</div>
  ${stale.length?`<h4>Haven't played in a while</h4><div class="ls">${stale.map(k=>chip(k,G[k]?ago(G[k].last):"⭐ never")).join("")}</div>`:""}
- <div class="rs">Kept on this device only. Wins count when you play against the computer or online. <button type="button" id="gnStReset">Reset stats</button></div></div>`;
+ <div class="rs">${(()=>{const dv=(window.gnStatsDevices?gnStatsDevices():[]);const ac=localStorage.getItem("gn_acct");if(ac&&dv.length)return"☁️ Synced across "+dv.length+" device"+(dv.length>1?"s":"")+": "+dv.map(d=>d.name+(d.me?" (this one)":"")).join(", ")+".";if(ac)return"☁️ Syncing to your profile…";return"Kept on this device. <a href=\"me/\" style=\"color:#f4c24a\">Sign in on your profile</a> to keep stats in sync across your phone, PC and TV."})()} Wins count when you play against the computer or online. <button type="button" id="gnStReset">Reset ${localStorage.getItem("gn_acct")?"this device's ":""}stats</button></div></div>`;
  el.querySelector(".hd").onclick=()=>{el.classList.toggle("open");try{localStorage.setItem("gn_st_open",el.classList.contains("open")?"1":"0")}catch(e){}};
  if(localStorage.getItem("gn_st_open")==="1")el.classList.add("open");
- const rb=el.querySelector("#gnStReset");rb.onclick=()=>{if(rb.dataset.sure){localStorage.removeItem("gn_stats");build()}else{rb.dataset.sure=1;rb.textContent="Tap again to erase all stats"}}}
+ const rb=el.querySelector("#gnStReset");rb.onclick=()=>{if(rb.dataset.sure){if(window.gnStatsResetMine)gnStatsResetMine();else localStorage.removeItem("gn_stats");build()}else{rb.dataset.sure=1;rb.textContent="Tap again to erase all stats"}}}
 window.gnStatsBuild=build;if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(build,50));else setTimeout(build,50);
-window.addEventListener("pageshow",e=>{if(e.persisted)build()});
+window.addEventListener("pageshow",e=>{if(e.persisted)build()});window.addEventListener("gnstats",build);
+})();</script>
+
+<script>(()=>{try{const db=JSON.parse(localStorage.getItem("gn_leagues")||"null");const lg=db&&db.active&&db.list[db.active];const b=document.getElementById("gnTrn");if(lg&&b)b.textContent="🏆 "+lg.name+" · "+lg.results.length+" game"+(lg.results.length!==1?"s":"")}catch(e){}})();</script>
+<style id="gnHolCss">
+body.hol .gnlights{position:fixed;top:0;left:0;right:0;height:22px;z-index:60;pointer-events:none;display:flex;justify-content:space-around;padding-top:calc(env(safe-area-inset-top));background:linear-gradient(transparent 6px,#2a4a1a 6px,#2a4a1a 8px,transparent 8px)}
+body.hol .gnlights i{width:9px;height:13px;border-radius:50% 50% 45% 45%;margin-top:6px;box-shadow:0 0 8px 2px currentColor;animation:twk 1.6s ease-in-out infinite;background:currentColor}
+body.hol .gnlights i:nth-child(4n+1){color:#ff4d4d}body.hol .gnlights i:nth-child(4n+2){color:#ffd84a;animation-delay:.4s}body.hol .gnlights i:nth-child(4n+3){color:#4dd17a;animation-delay:.8s}body.hol .gnlights i:nth-child(4n){color:#5ab0ff;animation-delay:1.2s}
+@keyframes twk{50%{opacity:.35;box-shadow:none}}
+body.hol .gnsnow{position:fixed;inset:0;pointer-events:none;z-index:59;overflow:hidden}
+body.hol .gnsnow b{position:absolute;top:-12px;color:#fff;opacity:.8;animation:snow linear infinite;font-weight:400;text-shadow:0 0 4px rgba(255,255,255,.6)}
+@keyframes snow{to{transform:translateY(108vh) translateX(30px) rotate(180deg)}}
+@media (prefers-reduced-motion:reduce){body.hol .gnsnow{display:none}body.hol .gnlights i{animation:none}}
+#gnHol{margin:12px 0 0;border-radius:20px;padding:14px;background:linear-gradient(135deg,#7a1e1e,#3c1010 60%,#163a20);border:2px solid #f4c24a;color:#fff6e4;box-shadow:0 8px 24px rgba(0,0,0,.35);position:relative;overflow:hidden}
+#gnHol h3{margin:0 0 2px;font:400 24px Georgia,serif;color:#ffd86a}#gnHol p{margin:0 0 10px;font:500 14px system-ui;opacity:.9}
+#gnHol .hl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#gnHol .hl a{display:flex;flex-direction:column;gap:2px;background:rgba(0,0,0,.28);border-radius:14px;padding:10px;color:#fff6e4;text-decoration:none;font:800 15px system-ui;border:1px solid rgba(255,216,106,.35)}
+#gnHol .hl a small{font:600 12px system-ui;opacity:.8}
+#gnHol .off{display:block;margin:10px auto 0;background:none;border:0;color:#ffd86a;font:700 12px system-ui;cursor:pointer;text-decoration:underline}
+#gnHolOn{display:block;margin:10px auto 0;background:none;border:0;color:#f4c24a;font:700 13px system-ui;cursor:pointer;text-decoration:underline}
+</style>
+<script>/* 🎄 holiday look + holiday game night picks (auto Dec 1 – Jan 6; switchable, saved as gn_holiday) */(()=>{
+const now=new Date(),m=now.getMonth(),dd=now.getDate(),season=(m===11)||(m===0&&dd<=6);
+const pref=(()=>{try{return localStorage.getItem("gn_holiday")}catch(e){return null}})();const on=pref==="1"||(pref!=="0"&&season);
+const bar=document.getElementById("gnbar");
+function lights(){if(document.querySelector(".gnlights"))return;const l=document.createElement("div");l.className="gnlights";l.innerHTML="<i></i>".repeat(Math.max(10,Math.round(innerWidth/38)));document.body.appendChild(l);
+ const s=document.createElement("div");s.className="gnsnow";let h="";for(let i=0;i<28;i++){const sz=8+Math.random()*12;h+=`<b style="left:${Math.random()*100}vw;font-size:${sz}px;animation-duration:${9+Math.random()*12}s;animation-delay:${-Math.random()*20}s">❄</b>`}s.innerHTML=h;document.body.appendChild(s)}
+function set(v){try{localStorage.setItem("gn_holiday",v?"1":"0")}catch(e){}location.reload()}
+const prep=w=>{try{if(w==="cn"){const p=JSON.parse(localStorage.getItem("cn-packs")||"[]");if(!p.includes("holiday"))p.push("holiday");localStorage.setItem("cn-packs",JSON.stringify(p));localStorage.setItem("cn-mix",JSON.stringify("lots"))}if(w==="jo")localStorage.setItem("jo-holiday","1")}catch(e){}};
+if(on){document.body.classList.add("hol");lights();
+ const c=document.createElement("div");c.id="gnHol";const yr=m===0?now.getFullYear():now.getFullYear();
+ c.innerHTML=`<h3>🎄 Holiday game night</h3><p>Festive decks are ready to go. Tap one and play.</p><div class="hl">
+ <a href="codenames/" data-prep="cn">🕵️ Codenames<small>🎄 Holidays word pack switched on</small></a>
+ <a href="wavelength/">🌈 Wavelength<small>🎁 Family &amp; holidays deck</small></a>
+ <a href="witsandwagers/">💰 Wits &amp; Wagers<small>🎄 28 new holiday questions</small></a>
+ <a href="justone/" data-prep="jo">☝️ Just One<small>🎄 Holiday mystery words</small></a>
+ <a href="league/">🏆 Holiday Cup<small>Run a tournament all night</small></a>
+ <a href="popcorn/">🍿 Pass the Popcorn<small>Movie night classic</small></a></div><button class="off" type="button">Turn off holiday look</button>`;
+ (bar||document.querySelector("#pick")).after(c);c.querySelector(".off").onclick=()=>set(false);c.querySelectorAll("[data-prep]").forEach(a=>a.addEventListener("click",()=>prep(a.dataset.prep)))}
+else if(season&&bar){const b=document.createElement("button");b.id="gnHolOn";b.type="button";b.textContent="🎄 Turn on the holiday look";b.onclick=()=>set(true);bar.after(b)}
 })();</script>
 
 </body>

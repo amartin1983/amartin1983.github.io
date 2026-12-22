@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tournament — Game Night</title>
+<meta name="theme-color" content="#1a1410">
+<link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+:root{--gold:#f4c24a;--cream:#fff6e4;--ink:#2a1d0a}
+*{box-sizing:border-box}html,body{margin:0;background:#1a1410 radial-gradient(ellipse at top,#3b2a1c,#1a1410 70%) fixed;color:var(--cream);font:500 16px/1.4 system-ui,-apple-system,sans-serif;min-height:100%}
+main{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 16px 60px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:10px}.top a{color:var(--cream);text-decoration:none;font-weight:700;opacity:.8}.top .sp{flex:1}
+h1{font:400 34px/1.05 Georgia,serif;margin:4px 0 2px;color:var(--gold)}.sub{opacity:.75;margin:0 0 14px}
+h2{font:400 22px Georgia,serif;color:var(--gold);margin:0 0 8px}
+.card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:16px;margin:0 0 14px}
+label{display:block;font-weight:800;font-size:14px;margin:12px 0 4px;opacity:.9}
+input[type=text],select{width:100%;padding:12px;border-radius:12px;border:1px solid #5a524b;background:#2c2620;color:#fff;font:600 16px system-ui}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:14px;padding:12px 16px;font:800 16px system-ui;cursor:pointer;background:var(--gold);color:var(--ink);text-decoration:none}
+.b.s{background:#3a332c;color:var(--cream)}.b.r{background:#5b2a24;color:#ffd9d2}.b.w{display:flex;width:100%;margin-top:10px}.b.sm{padding:7px 11px;font-size:14px;border-radius:11px}
+.b:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:8px;align-items:center}.row>.grow{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.09);border:1.5px solid transparent;border-radius:999px;padding:7px 12px;font:700 14px system-ui;color:var(--cream);cursor:pointer}
+.chip.on{background:var(--gold);color:var(--ink)}.chip .x{opacity:.6;font-weight:900}
+.note{font-size:13px;opacity:.72;margin:8px 0 0}
+table{width:100%;border-collapse:collapse}th,td{padding:9px 6px;text-align:left;border-bottom:1px solid rgba(255,255,255,.08)}th{font:800 12px system-ui;text-transform:uppercase;letter-spacing:.04em;opacity:.7}
+td.n{text-align:right;font-variant-numeric:tabular-nums}td.pts{font:900 20px system-ui;color:var(--gold);text-align:right}
+tr.lead td{background:rgba(244,194,74,.12)}.medal{font-size:20px;width:30px}
+.hist{display:flex;flex-direction:column;gap:6px}.hi{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.22);border-radius:12px;padding:8px 10px}.hi .g{font-weight:800}.hi small{display:block;opacity:.75;font-size:13px}.hi .del{margin-left:auto;background:none;border:0;color:#ff9a8a;font-size:18px;cursor:pointer}
+.rank{display:flex;flex-direction:column;gap:6px;margin-top:8px}.rk{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.25);border:2px solid transparent;border-radius:14px;padding:10px 12px;cursor:pointer;font:700 16px system-ui}
+.rk.set{border-color:var(--gold);background:rgba(244,194,74,.14)}.rk .pl{width:46px;font:900 15px system-ui;color:var(--gold)}.rk .tie{margin-left:auto}
+.hidden{display:none!important}
+.big{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 35%,#4a3416,#120c06 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;overflow:hidden}
+.big .tro{font-size:min(30vw,190px);line-height:1;filter:drop-shadow(0 8px 30px rgba(244,194,74,.6));animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px) rotate(-3deg)}}
+.big h1{font-size:min(11vw,84px);margin:10px 0 0}.big .sc{font:800 min(5vw,30px) system-ui;opacity:.9}.big .cl{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:14px}
+.big table{max-width:760px;margin-top:18px;font-size:min(4.4vw,30px)}.big td.pts{font-size:min(5vw,34px)}
+.conf{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.tv .big table{font-size:34px}
+</style>
+</head><body>
+<main id="app"></main>
+<script>
+(()=>{const $=s=>document.querySelector(s),esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const LSg=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},LSs=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const SCHEMES={classic:{name:"5-3-2-1 (everyone else who played gets 1)",pts:[5,3,2],rest:1},podium:{name:"3-2-1 (others 0)",pts:[3,2,1],rest:0},wins:{name:"Wins only (1 per win)",pts:[1],rest:0}};
+let DB=LSg("gn_leagues",{list:{},active:null});let GAMES=[];let VIEW="main",DRAFT=null;
+function save(){LSs("gn_leagues",DB)}
+function L(){return DB.active&&DB.list[DB.active]}
+function uid(){return"L"+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
+/* points: places = [[names at 1st],[names at 2nd],...] ties share the same place */
+function ptsFor(L,place){const S=SCHEMES[L.scheme]||SCHEMES.classic;return place<S.pts.length?S.pts[place]:S.rest}
+function standings(L){const T={};L.players.forEach(p=>T[p]={name:p,pts:0,wins:0,games:0,best:99});
+ L.results.forEach(r=>{let pos=0;r.places.forEach(grp=>{grp.forEach(n=>{if(!T[n])T[n]={name:n,pts:0,wins:0,games:0,best:99};const t=T[n];t.pts+=ptsFor(L,pos);t.games++;if(pos===0)t.wins++;t.best=Math.min(t.best,pos)});pos+=grp.length})});
+ return Object.values(T).sort((a,b)=>b.pts-a.pts||b.wins-a.wins||a.games-b.games||a.name.localeCompare(b.name))}
+function gameName(slug){const g=GAMES.find(x=>x.s===slug);return g?g.n:slug}
+function ago(t){const d=(Date.now()-t)/864e5;if(d<1/24)return"just now";if(d<1)return Math.round(d*24)+"h ago";if(d<2)return"yesterday";return Math.round(d)+" days ago"}
+const medal=i=>["🥇","🥈","🥉"][i]||"";
+async function loadGames(){try{const t=await (await fetch("../index.html")).text();const doc=new DOMParser().parseFromString(t,"text/html");const seen=new Set();
+ GAMES=[...doc.querySelectorAll("a.game")].map(a=>({s:(a.getAttribute("href")||"").replace(/\/$/,""),n:((a.querySelector("h2")||{}).textContent||"").trim()})).filter(g=>g.s&&g.n&&!seen.has(g.s)&&seen.add(g.s)).sort((a,b)=>a.n.localeCompare(b.n))}catch(e){GAMES=[]}}
+/* ---------- screens ---------- */
+function draw(){const a=$("#app");const lg=L();
+ if(VIEW==="new"||!lg){a.innerHTML=newHTML();wireNew();return}
+ if(VIEW==="add"){a.innerHTML=addHTML(lg);wireAdd(lg);return}
+ a.innerHTML=mainHTML(lg);wireMain(lg)}
+function top(){const others=Object.values(DB.list).filter(x=>x.id!==DB.active);return`<div class="top"><a href="../">‹ Game Night</a><span class="sp"></span>${others.length?`<select id="swL" style="width:auto;padding:7px 10px;font-size:14px"><option value="">Switch tournament…</option>${others.sort((a,b)=>b.created-a.created).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select>`:""}</div>`}
+function newHTML(){const me=(LSg("gn_me",{})||{}).name||"";const d=DRAFT=DRAFT||{name:defName(),players:me?[me]:[],scheme:"classic",games:[]};
+ return`${top()}<h1>🏆 Tournament</h1><p class="sub">Run a game night league: play several games, everyone earns points for how they place, and the top scorer is crowned champion.</p>
+ <div class="card"><h2>New tournament</h2><label>Name</label><input type="text" id="nm" value="${esc(d.name)}" maxlength="40">
+ <label>Players</label><form class="row" id="addP"><input type="text" id="pn" class="grow" placeholder="Name (or several, with commas)" autocomplete="off"><button class="b" type="submit">Add</button></form>
+ <div class="chips" id="pl">${d.players.map((p,i)=>`<span class="chip" data-rm="${i}">${esc(p)} <span class="x">✕</span></span>`).join("")||'<span class="note">Add at least 2 players.</span>'}</div>
+ <label>Scoring</label><select id="sc">${Object.entries(SCHEMES).map(([k,v])=>`<option value="${k}" ${d.scheme===k?"selected":""}>${v.name}</option>`).join("")}</select>
+ <label>Planned games <span style="font-weight:600;opacity:.7">(optional)</span></label><select id="gp"><option value="">Add a game…</option>${GAMES.map(g=>`<option value="${g.s}">${esc(g.n)}</option>`).join("")}</select>
+ <div class="chips" id="gl">${d.games.map((s,i)=>`<span class="chip" data-rg="${i}">${esc(gameName(s))} <span class="x">✕</span></span>`).join("")}</div>
+ <button class="b w" id="go" ${d.players.length<2?"disabled":""}>🏁 Start the tournament</button>
+ ${L()?`<button class="b s w" id="cancel">Back to ${esc(L().name)}</button>`:""}</div>
+ <p class="note">Saved on this device. After any game on the site, a banner offers to add the result here.</p>`}
+function defName(){const d=new Date();const m=d.getMonth();return(m===11?"Holiday Cup ":m===0?"New Year Cup ":"Game Night Cup ")+d.getFullYear()}
+function wireNew(){const d=DRAFT;$("#nm").oninput=e=>d.name=e.target.value;$("#sc").onchange=e=>d.scheme=e.target.value;
+ $("#addP").onsubmit=e=>{e.preventDefault();$("#pn").value.split(",").map(x=>x.trim()).filter(Boolean).forEach(n=>{if(!d.players.some(p=>p.toLowerCase()===n.toLowerCase()))d.players.push(n.slice(0,20))});draw();setTimeout(()=>$("#pn").focus(),0)};
+ document.querySelectorAll("[data-rm]").forEach(c=>c.onclick=()=>{d.players.splice(+c.dataset.rm,1);draw()});
+ $("#gp").onchange=e=>{if(e.target.value&&!d.games.includes(e.target.value))d.games.push(e.target.value);draw()};
+ document.querySelectorAll("[data-rg]").forEach(c=>c.onclick=()=>{d.games.splice(+c.dataset.rg,1);draw()});
+ $("#go").onclick=()=>{const id=uid();DB.list[id]={id,name:(d.name||defName()).trim(),players:d.players.slice(),scheme:d.scheme,games:d.games.slice(),results:[],created:Date.now()};DB.active=id;DRAFT=null;VIEW="main";save();draw()};
+ if($("#cancel"))$("#cancel").onclick=()=>{VIEW="main";DRAFT=null;draw()};wireTop()}
+function wireTop(){const s=$("#swL");if(s)s.onchange=()=>{if(s.value){DB.active=s.value;save();VIEW="main";draw()}}}
+function tableHTML(lg,big){const st=standings(lg);return`<table><tr><th></th><th>Player</th><th style="text-align:right">Wins</th><th style="text-align:right">Games</th><th style="text-align:right">Points</th></tr>${st.map((t,i)=>`<tr class="${i===0&&t.pts>0?"lead":""}"><td class="medal">${t.pts>0?medal(i):""}</td><td><b>${esc(t.name)}</b></td><td class="n">${t.wins}</td><td class="n">${t.games}</td><td class="pts">${t.pts}</td></tr>`).join("")}</table>`}
+function mainHTML(lg){const played=new Set(lg.results.map(r=>r.game));
+ return`${top()}<h1>🏆 ${esc(lg.name)}</h1><p class="sub">${lg.players.length} players · ${lg.results.length} game${lg.results.length!==1?"s":""} played · scoring ${esc((SCHEMES[lg.scheme]||SCHEMES.classic).name.split(" (")[0])}${lg.done?" · 👑 finished":""}</p>
+ <div class="card"><h2>Standings</h2>${tableHTML(lg)}
+ <button class="b w" id="add">➕ Add a game result</button>
+ <div class="row" style="margin-top:8px"><button class="b s grow" id="tvB">📺 Show big</button><button class="b s grow" id="share">📤 Share</button></div>
+ <button class="b w" id="crown" style="background:linear-gradient(#ffd86a,#e0a21b)" ${lg.results.length?"":"disabled"}>👑 Crown the champion</button></div>
+ ${lg.games.length?`<div class="card"><h2>Tonight's games</h2><div class="chips">${lg.games.map(s=>`<a class="chip ${played.has(s)?"on":""}" href="../${s}/">${played.has(s)?"✓ ":""}${esc(gameName(s))}</a>`).join("")}</div><p class="note">Tap a game to play it. Results come back here.</p></div>`:""}
+ <div class="card"><h2>Results</h2><div class="hist">${lg.results.length?lg.results.slice().reverse().map((r,ri)=>{const i=lg.results.length-1-ri;let pos=0;const txt=r.places.map(g=>{const s=(pos===0?"🏆 ":(pos+1)+". ")+g.map(esc).join(" = ");pos+=g.length;return s}).join(" · ");return`<div class="hi"><div><span class="g">${esc(gameName(r.game))}</span><small>${txt}</small><small>${ago(r.t)}</small></div><button class="del" data-del="${i}" title="Remove">✕</button></div>`}).join(""):'<span class="note">No games yet. Play one and add the result.</span>'}</div></div>
+ <div class="card"><h2>Players</h2><div class="chips">${lg.players.map(p=>`<span class="chip">${esc(p)}</span>`).join("")}</div>
+ <form class="row" id="addP2" style="margin-top:10px"><input type="text" id="pn2" class="grow" placeholder="Add a late arrival" autocomplete="off"><button class="b s" type="submit">Add</button></form>
+ <div class="row" style="margin-top:12px"><button class="b s grow" id="newL">🆕 New tournament</button><button class="b r grow" id="delL">🗑 Delete</button></div></div>`}
+function wireMain(lg){wireTop();$("#add").onclick=()=>{VIEW="add";DRAFT={game:lg.games.find(s=>!lg.results.some(r=>r.game===s))||"",order:[],tie:{}};draw()};
+ $("#tvB").onclick=()=>showBig(lg,false);$("#crown").onclick=()=>{lg.done=true;save();showBig(lg,true)};
+ $("#share").onclick=async()=>{const st=standings(lg);const t="🏆 "+lg.name+"\n"+st.map((x,i)=>(medal(i)||(i+1)+".")+" "+x.name+" — "+x.pts+" pts").join("\n")+"\n"+lg.results.length+" games · amartin1983.github.io";
+  try{if(navigator.share){await navigator.share({text:t});return}}catch(e){return}try{await navigator.clipboard.writeText(t);$("#share").textContent="✓ Copied"}catch(e){}};
+ document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{if(b.dataset.sure){lg.results.splice(+b.dataset.del,1);save();draw()}else{b.dataset.sure=1;b.textContent="Remove?";b.style.fontSize="13px"}});
+ $("#addP2").onsubmit=e=>{e.preventDefault();const n=$("#pn2").value.trim().slice(0,20);if(n&&!lg.players.some(p=>p.toLowerCase()===n.toLowerCase())){lg.players.push(n);save()}draw()};
+ $("#newL").onclick=()=>{VIEW="new";DRAFT={name:defName(),players:lg.players.slice(),scheme:lg.scheme,games:[]};draw()};
+ const dl=$("#delL");dl.onclick=()=>{if(dl.dataset.sure){delete DB.list[lg.id];DB.active=Object.keys(DB.list)[0]||null;save();VIEW="main";draw()}else{dl.dataset.sure=1;dl.textContent="Tap again to delete"}}}
+function addHTML(lg){const d=DRAFT;const P=[...new Set(lg.players.concat(d.extra||[]))];
+ const placeOf=n=>{let pos=0,cur=-1;d.order.forEach((m,i)=>{if(i>0&&!d.tie[m])pos=i;if(m===n)cur=pos});return cur};
+ return`${top()}<h1>➕ Add a result</h1><p class="sub">${esc(lg.name)}</p><div class="card"><label>Game</label><select id="gm"><option value="">Pick the game…</option>${GAMES.map(g=>`<option value="${g.s}" ${d.game===g.s?"selected":""}>${esc(g.n)}</option>`).join("")}</select>
+ <label>Finishing order</label><p class="note" style="margin-top:0">Tap players from the winner down. Tap again to undo. Skip anyone who didn't play this one.</p>
+ <div class="rank">${d.order.map((n,i)=>`<div class="rk set" data-p="${esc(n)}"><span class="pl">${(()=>{const p=placeOf(n);return p===0?"🏆 1st":(p+1)+(["st","nd","rd"][p]||"th")})()}</span>${esc(n)}${i>0?`<button class="b s sm tie" data-tie="${esc(n)}">${d.tie[n]?"🤝 tied":"tie?"}</button>`:""}</div>`).join("")}
+ ${P.filter(n=>!d.order.includes(n)).map(n=>`<div class="rk" data-p="${esc(n)}"><span class="pl">—</span>${esc(n)}</div>`).join("")}</div>
+ <button class="b w" id="sv" ${d.game&&d.order.length>=1?"":"disabled"}>✓ Save result</button><button class="b s w" id="bk">Cancel</button></div>`}
+function wireAdd(lg){const d=DRAFT;$("#gm").onchange=e=>{d.game=e.target.value;draw()};wireTop();
+ document.querySelectorAll(".rk").forEach(r=>r.onclick=e=>{if(e.target.closest("[data-tie]"))return;const n=r.dataset.p;const i=d.order.indexOf(n);if(i>=0){d.order.splice(i,1);delete d.tie[n]}else d.order.push(n);draw()});
+ document.querySelectorAll("[data-tie]").forEach(b=>b.onclick=e=>{e.stopPropagation();const n=b.dataset.tie;d.tie[n]=!d.tie[n];draw()});
+ $("#bk").onclick=()=>{VIEW="main";DRAFT=null;localStorage.removeItem("gn_league_pending");draw()};
+ $("#sv").onclick=()=>{const places=[];d.order.forEach((n,i)=>{if(i>0&&d.tie[n])places[places.length-1].push(n);else places.push([n])});
+  (d.extra||[]).forEach(n=>{if(!lg.players.includes(n))lg.players.push(n)});lg.results.push({game:d.game,places,t:Date.now()});save();localStorage.removeItem("gn_league_pending");VIEW="main";DRAFT=null;draw()}}
+function confetti(el){const C=["#f4c24a","#e2584d","#58e08a","#5ab0ff","#ff8ad8","#fff"];for(let i=0;i<120;i++){const c=document.createElement("i");c.className="conf";c.style.left=Math.random()*100+"vw";c.style.background=C[i%C.length];c.style.animationDuration=(2.5+Math.random()*3)+"s";c.style.animationDelay=Math.random()*1.5+"s";el.appendChild(c)}}
+function fanfare(){try{const A=new(window.AudioContext||window.webkitAudioContext)();[523,659,784,1047,784,1047].forEach((f,k)=>{const o=A.createOscillator(),g=A.createGain(),t=A.currentTime+k*.16;o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.0001,t+.5);o.connect(g).connect(A.destination);o.start(t);o.stop(t+.5)})}catch(e){}}
+function showBig(lg,crown){const st=standings(lg);const el=document.createElement("div");el.className="big";
+ el.innerHTML=`<button class="b s cl">✕ Close</button>${crown&&st[0]?(()=>{const ch=st.filter(t=>t.pts===st[0].pts&&t.wins===st[0].wins);return`<div class="tro">🏆</div><div class="sc">${esc(lg.name)} ${ch.length>1?"co-champions":"champion"}</div><h1>👑 ${ch.map(t=>esc(t.name)).join(" &amp; ")}</h1><div class="sc">${st[0].pts} points · ${st[0].wins} win${st[0].wins!==1?"s":""}</div>`})():`<h1 style="font-size:min(9vw,60px)">🏆 ${esc(lg.name)}</h1>`}${tableHTML(lg,true)}`;
+ document.body.appendChild(el);el.querySelector(".cl").onclick=()=>el.remove();if(crown){confetti(el);fanfare()}}
+/* result handed over from a game page (gnnight.js banner) */
+function pending(){const p=LSg("gn_league_pending",null);const lg=L();if(!p||!lg||Date.now()-p.t>6*36e5)return;
+ const match=n=>lg.players.find(x=>x.toLowerCase()===String(n).toLowerCase())||null;const order=[],tie={},extra=[];
+ (p.places||[]).forEach((grp,gi)=>grp.forEach((n,k)=>{let m=match(n);if(!m){if(p.addNew){m=String(n).slice(0,20);extra.push(m)}else return}if(order.includes(m))return;if(order.length&&(k>0))tie[m]=true;order.push(m)}));
+ VIEW="add";DRAFT={game:p.game||"",order,tie,extra}}
+(async()=>{await loadGames();if(new URLSearchParams(location.search).get("add"))pending();if(new URLSearchParams(location.search).get("tv")==="1")document.body.classList.add("tv");draw()})();
+})();
+</script>
+<script src="../gnnight.js?v=2" defer></script>
+</body></html>
