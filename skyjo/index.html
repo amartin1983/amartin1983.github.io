@@ -285,6 +285,7 @@ const DECK=[];[[-2,5],[-1,10],[0,15]].forEach(([v,n])=>{for(let i=0;i<n;i++)DECK
 const AVG=DECK.reduce((a,b)=>a+b,0)/DECK.length;
 function rnd(g){let t=(g.rs=(g.rs+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
 function shuffle(g,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd(g)*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const VB=(P,a,b)=>P.name==="You"?b:a;
 function L(g,t,p){g.log.push(p==null?{t}:{t,p})}
 /* grid: 12 slots, index = col*3+row (4 columns of 3). slot: {v, up, gone} */
 const col=i=>Math.floor(i/3);
@@ -300,9 +301,9 @@ const alive=P=>P.grid.map((s,i)=>s.gone?-1:i).filter(i=>i>=0);
 const hidden=P=>alive(P).filter(i=>!P.grid[i].up);
 function visSum(P){return P.grid.reduce((a,s)=>a+(s.up&&!s.gone?s.v:0),0)}
 function fullSum(P){return P.grid.reduce((a,s)=>a+(s.gone?0:s.v),0)}
-function checkCols(g,p){const P=g.P[p];for(let c=0;c<4;c++){const s=[0,1,2].map(r=>P.grid[c*3+r]);if(s.every(x=>!x.gone&&x.up)&&s[0].v===s[1].v&&s[1].v===s[2].v){s.forEach(x=>{x.gone=true;g.disc.push(x.v)});L(g,`${P.name} clears a column of three ${s[0].v}s!`,p)}}}
+function checkCols(g,p){const P=g.P[p];for(let c=0;c<4;c++){const s=[0,1,2].map(r=>P.grid[c*3+r]);if(s.every(x=>!x.gone&&x.up)&&s[0].v===s[1].v&&s[1].v===s[2].v){s.forEach(x=>{x.gone=true;g.disc.push(x.v)});L(g,`${P.name} ${VB(P,"clears","clear")} a column of three ${s[0].v}s!`,p)}}}
 function afterTurn(g,p){checkCols(g,p);const P=g.P[p];g.turn++;
- if(g.ender<0&&hidden(P).length===0){g.ender=p;g.lastTurns=g.P.map((Q,q)=>q).filter(q=>q!==p);L(g,`${P.name} has every card face up! Everyone else gets one last turn.`,p)}
+ if(g.ender<0&&hidden(P).length===0){g.ender=p;g.lastTurns=g.P.map((Q,q)=>q).filter(q=>q!==p);L(g,`${P.name} ${VB(P,"has","have")} every card face up! Everyone else gets one last turn.`,p)}
  else if(g.ender>=0){g.lastTurns=g.lastTurns.filter(q=>q!==p)}
  if(g.ender>=0&&!g.lastTurns.length){endRound(g);return}
  g.cur=(p+1)%g.n;g.ph="turn"}
@@ -324,13 +325,13 @@ function dec(g){if(g.ph==="over")return{who:-1,kind:"over",opts:[]};
  return{who:p,kind:"turn",top:g.disc[g.disc.length-1],opts:["draw"].concat(alive(P).map(i=>"d:"+i))}}
 function act(g,id){const d=dec(g);if(!d.opts.includes(id))return false;const p=d.who,P=g.P[p];
  if(d.kind==="flip"){const i=+id.slice(2);P.grid[i].up=true;g.flips[p]++;if(g.flips[p]>=2)g.fq.shift();
-  if(!g.fq.length){g.ph="turn";if(g.starter>=0)g.cur=g.starter;else{let b=0,bv=-99;g.P.forEach((Q,q)=>{const v=visSum(Q);if(v>bv){bv=v;b=q}});g.cur=b;L(g,`${g.P[b].name} shows the highest cards (${bv}) and goes first.`)}}return true}
+  if(!g.fq.length){g.ph="turn";if(g.starter>=0)g.cur=g.starter;else{let b=0,bv=-99;g.P.forEach((Q,q)=>{const v=visSum(Q);if(v>bv){bv=v;b=q}});g.cur=b;L(g,`${g.P[b].name} ${VB(g.P[b],"shows","show")} the highest cards (${bv}) and goes first.`)}}return true}
  if(d.kind==="next"){startRound(g,g.nextStarter);return true}
- if(d.kind==="turn"){if(id==="draw"){g.drawn=draw(g);g.ph="drawn";L(g,`${P.name} draws a card.`,p);g.last={k:"draw",p};return true}
-  const i=+id.slice(2),v=g.disc.pop(),old=P.grid[i];g.disc.push(old.v);L(g,`${P.name} takes the ${v} from the discard pile and swaps out ${old.up?"a "+old.v:"a hidden "+old.v}.`,p);P.grid[i]={v,up:true,gone:false};g.last={k:"swap",p,i,v,out:old.v};afterTurn(g,p);return true}
+ if(d.kind==="turn"){if(id==="draw"){g.drawn=draw(g);g.ph="drawn";L(g,`${P.name} ${VB(P,"draws","draw")} a card.`,p);g.last={k:"draw",p};return true}
+  const i=+id.slice(2),v=g.disc.pop(),old=P.grid[i];g.disc.push(old.v);L(g,`${P.name} ${VB(P,"takes","take")} the ${v} from the discard pile and swaps out ${old.up?"a "+old.v:"a hidden "+old.v}.`,p);P.grid[i]={v,up:true,gone:false};g.last={k:"swap",p,i,v,out:old.v};afterTurn(g,p);return true}
  if(d.kind==="drawn"){const i=+id.slice(2),v=g.drawn;g.drawn=null;
-  if(id[0]==="r"){const old=P.grid[i];g.disc.push(old.v);P.grid[i]={v,up:true,gone:false};L(g,`${P.name} keeps the ${v} and swaps out ${old.up?"a "+old.v:"a hidden "+old.v}.`,p);g.last={k:"swap",p,i,v,out:old.v}}
-  else{g.disc.push(v);P.grid[i].up=true;L(g,`${P.name} throws away the ${v} and turns over a ${P.grid[i].v}.`,p);g.last={k:"flip",p,i,v:P.grid[i].v}}
+  if(id[0]==="r"){const old=P.grid[i];g.disc.push(old.v);P.grid[i]={v,up:true,gone:false};L(g,`${P.name} ${VB(P,"keeps","keep")} the ${v} and swaps out ${old.up?"a "+old.v:"a hidden "+old.v}.`,p);g.last={k:"swap",p,i,v,out:old.v}}
+  else{g.disc.push(v);P.grid[i].up=true;L(g,`${P.name} ${VB(P,"throws","throw")} away the ${v} and turns over a ${P.grid[i].v}.`,p);g.last={k:"flip",p,i,v:P.grid[i].v}}
   afterTurn(g,p);return true}
  return false}
 /* ---------- computer ---------- */

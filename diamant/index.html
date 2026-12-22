@@ -290,7 +290,7 @@ function newRound(g,quiet){g.round++;g.P.forEach(P=>{P.carry=0;P.inC=true});g.pa
  if(!quiet||g.round===1)L(g,`⛏️ Round ${g.round} of 5: everyone enters the temple.`);flip(g,quiet)}
 function inCave(g){return g.P.map((P,i)=>P.inC?i:-1).filter(i=>i>=0)}
 function flip(g,quiet){const c=g.deck.pop();const ins=inCave(g);
- if(c.t==="g"){const each=Math.floor(c.v/ins.length);ins.forEach(i=>g.P[i].carry+=each);c.left=c.v-each*ins.length;g.path.push(c);if(!quiet)L(g,`💎 ${c.v} gems: ${each} each${c.left?", "+c.left+" left on the path":""}.`)}
+ if(c.t==="g"){const each=Math.floor(c.v/ins.length);ins.forEach(i=>g.P[i].carry+=each);c.left=c.v-each*ins.length;g.path.push(c);if(!quiet)L(g,`💎 ${c.v} gem${c.v===1?"":"s"}: ${each} each${c.left?", "+c.left+" left on the path":""}.`)}
  else if(c.t==="a"){c.left=0;g.path.push(c);if(!quiet)L(g,`🗿 An artifact (worth ${c.v})! Only a player who leaves alone can take it.`)}
  else{const seen=g.path.some(x=>x.t==="h"&&x.h===c.h);g.path.push(c);
   if(seen){/* remove one copy of this hazard from future rounds */const idx=g.base.findIndex((b,i)=>b.t==="h"&&b.h===c.h&&!g.removed.includes(i));if(idx>=0)g.removed.push(idx);
@@ -449,7 +449,7 @@ function renderPanel(g,d,v){netBanner(g);let h="";
   if(setH($("panel"),h))$("panel").querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>{SFX.tap();choose(b.dataset.act)});updTimer(g,d);return}
  if(!mine(d,v)){const P=g.P[d.who];h=`<div class="panel"><h3>⏳ ${esc(P.name)}${P.bot?" 🤖":""} is deciding…</h3><div class="help">Choices are secret until everyone inside has decided.</div>${MODE==="online"&&!P.bot?`<button class="btn sm sec" id="nudge">📲 Nudge ${esc(P.name)}</button>`:""}<div id="tmr"></div></div>`;if(setH($("panel"),h)&&$("nudge"))$("nudge").onclick=()=>nudge(P.name);updTimer(g,d);return}
  const P=g.P[v];h=`<div class="panel">`;if(CB)h=coachPanel(P.name,CB.best)+h;const left=g.path.reduce((s,c)=>s+(c.t==="g"?c.left:0),0);const art=g.path.some(c=>c.t==="a"&&!c.taken);
- h+=`<h3>Deeper, or back to camp?</h3><div class="help">You're carrying <b>${P.carry}</b> gems. ${left?left+" gems are left on the path for whoever leaves now. ":""}${art?"🗿 An artifact waits for anyone who leaves alone. ":""}Your choice stays secret until everyone has picked.</div>
+ h+=`<h3>Deeper, or back to camp?</h3><div class="help">You're carrying <b>${P.carry}</b> gem${P.carry===1?"":"s"}. ${left?left+(left===1?" gem is":" gems are")+" left on the path for whoever leaves now. ":""}${art?"🗿 An artifact waits for anyone who leaves alone. ":""}Your choice stays secret until everyone has picked.</div>
  <div class="r2"><button class="btn" data-act="stay">🔦 Go deeper</button><button class="btn sec" data-act="leave">🏕️ Head back</button></div><div id="tmr"></div></div>`;
  if(setH($("panel"),h)){$("panel").querySelectorAll("[data-act]").forEach(b=>{const a=b.dataset.act;if(a==="coff")b.onclick=coachOff;else if(a==="cshow")b.onclick=()=>{if(CB)choose(CB.best.id)};else b.onclick=()=>{SFX.tap();choose(a)}})}
  updTimer(g,d)}

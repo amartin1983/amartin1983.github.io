@@ -300,7 +300,7 @@ function act(g,id,quiet){const d=dec(g);if(!d.opts.includes(id))return false;con
  if(id==="go"){g.start=(g.start+1)%g.n;newRound(g,quiet);return true}
  const f=+id.slice(2);const mineN=g.roll.filter(x=>x.v===f&&!x.w).length,wN=g.roll.filter(x=>x.v===f&&x.w).length;
  g.cas[f-1].dice[p]+=mineN;g.cas[f-1].dice[g.n]+=wN;P.left-=mineN;P.w-=wN;g.last={k:"place",p,f,n:mineN,w:wN,roll:g.roll.map(x=>Object.assign({},x))};
- if(!quiet)L(g,`${P.name} ${VB(P,"rolls","roll")} ${g.roll.map(x=>x.v+(x.w?"w":"")).join(" ")} and ${VB(P,"puts","put")} ${mineN?mineN+" dice":""}${mineN&&wN?" + ":""}${wN?wN+" white":""} on casino ${f}.`,p);
+ if(!quiet)L(g,`${P.name} ${VB(P,"rolls","roll")} ${g.roll.filter(x=>!x.w).map(x=>x.v).join(" ")}${g.roll.some(x=>x.w)?" (white: "+g.roll.filter(x=>x.w).map(x=>x.v).join(" ")+")":""} and ${VB(P,"puts","put")} ${mineN?mineN+(mineN===1?" die":" dice"):""}${mineN&&wN?" + ":""}${wN?wN+" white":""} on casino ${f}.`,p);
  /* next player with dice */let nx=p;for(let k=0;k<g.n;k++){nx=(nx+1)%g.n;if(g.P[nx].left+g.P[nx].w>0)break}
  if(g.P[nx].left+g.P[nx].w===0){scoreRound(g,quiet);return true}g.cur=nx;doRoll(g);return true}
 function scoreRound(g,quiet){const won=Array(g.n).fill(0);const lines=[];const back=[];
@@ -314,13 +314,16 @@ function scoreRound(g,quiet){const won=Array(g.n).fill(0);const lines=[];const b
 const total=P=>P.money.reduce((s,x)=>s+x,0);
 /* ---------- computer ---------- */
 function posVal(g,p){let v=0;g.cas.forEach((C,c)=>{payout(g,c).forEach(x=>{if(x.p===p)v+=x.amt;else if(x.p<g.n)v-=x.amt/(g.n-1)})});return v}
-function greedy(g,noise,pen){const d=dec(g);const p=d.who;let b=d.opts[0],bv=-1e9;d.opts.forEach(o=>{const h=clone(g);h.log=[];act(h,o,true);const P=h.P[p];/* value per die used: save dice for later */
-  const used=(g.P[p].left-P.left);let v=posVal2(h,p)-used*(pen==null?.6:pen)+(rnd(g)-.5)*noise;if(v>bv){bv=v;b=o}});return b}
+function posValE(g,p){let v=0;const rem=g.P.map(P=>P.left);const remW=g.P.reduce((s,P)=>s+P.w,0);
+ g.cas.forEach(C=>{const ex=C.dice.map((c,q)=>c+(q<g.n?rem[q]:remW)/(5));const ord=ex.map((x,q)=>({x,q})).filter(o=>o.x>0.3).sort((a,b)=>b.x-a.x);
+  const solo=ord.filter((o,i)=>!ord.some((r,j)=>j!==i&&Math.abs(r.x-o.x)<.5));solo.slice(0,C.bills.length).forEach((o,i)=>{if(o.q===p)v+=C.bills[i];else if(o.q<g.n)v-=C.bills[i]/(g.n-1)})});return v}
+function greedy(g,noise,pen,E){const d=dec(g);const p=d.who;let b=d.opts[0],bv=-1e9;d.opts.forEach(o=>{const h=clone(g);h.log=[];act(h,o,true);const P=h.P[p];/* value per die used: save dice for later */
+  const used=(g.P[p].left-P.left);let v=(E&&!(h.last&&h.last.k==="round")?posValE(h,p):posVal2(h,p))-used*(pen==null?.6:pen)+(rnd(g)-.5)*noise;if(v>bv){bv=v;b=o}});return b}
 function posVal2(h,p){/* if round already scored, use winnings */if(h.last&&h.last.k==="round")return h.last.won[p]*1.0-Math.max(...h.last.won.filter((x,i)=>i!==p))*.5;return posVal(h,p)}
 function bot(g,lvl){const d=dec(g);if(d.kind==="next")return"go";if(d.opts.length===1)return d.opts[0];const p=d.who;
- if(lvl===0)return greedy(g,25);
- const IT=24;let best=d.opts[0],bv=-1e9;d.opts.forEach(o=>{let tot=0;for(let it=0;it<IT;it++){const h=clone(g);h.log=[];h.rs=(g.rs+it*9973+o.charCodeAt(2)*31)|0;act(h,o,true);let c=0;
-   while(h.ph==="place"&&c++<60)act(h,greedy(h,6,.4*45/h.n),true);const w=h.last&&h.last.k==="round"?h.last.won:Array(g.n).fill(0);const O=w.filter((x,i)=>i!==p);const M=g.n>2?.5:1;tot+=w[p]-(g.n>2?O.reduce((s,x)=>s+x,0)/O.length:Math.max(...O))*M}
+ if(lvl===0)return greedy(g,40);
+ const IT=40;let best=d.opts[0],bv=-1e9;d.opts.forEach(o=>{let tot=0;for(let it=0;it<IT;it++){const h=clone(g);h.log=[];h.rs=(g.rs+it*9973+o.charCodeAt(2)*31)|0;act(h,o,true);let c=0;
+   while(h.ph==="place"&&c++<60)act(h,greedy(h,6,0,true),true);const w=h.last&&h.last.k==="round"?h.last.won:Array(g.n).fill(0);const O=w.filter((x,i)=>i!==p);const M=g.n>2?.5:1;tot+=w[p]-(g.n>2?O.reduce((s,x)=>s+x,0)/O.length:Math.max(...O))*M}
   const v=tot/IT;if(v>bv){bv=v;best=o}});return best}
 function coach(g){const d=dec(g);const id=bot(clone(g),1);let t,why=[];
  if(id==="go"){t="Start the next round";why.push("New money goes on every casino.")}
@@ -448,7 +451,7 @@ function renderPanel(g,d,v){netBanner(g);let h="";
   if(setH($("panel"),h))$("panel").querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>{SFX.tap();choose(b.dataset.act)});updTimer(g,d);return}
  if(!mine(d,v)){const P=g.P[d.who];h=`<div class="panel"><h3>⏳ ${esc(P.name)}${P.bot?" 🤖":""} is choosing…</h3>${MODE==="online"&&!P.bot?`<button class="btn sm sec" id="nudge">📲 Nudge ${esc(P.name)}</button>`:""}<div id="tmr"></div></div>`;if(setH($("panel"),h)&&$("nudge"))$("nudge").onclick=()=>nudge(P.name);updTimer(g,d);return}
  const P=g.P[v];h=`<div class="panel">`;if(CB)h=coachPanel(P.name,CB.best)+h;
- h+=`<h3>Pick a number</h3><div class="help">All your dice showing that number go on that casino. Tap a glowing casino or a button.</div><div class="pickb">${d.opts.map(o=>{const f=+o.slice(2);const n=g.roll.filter(x=>x.v===f&&!x.w).length,w=g.roll.filter(x=>x.v===f&&x.w).length;return`<button class="btn ${SELF===f||(CB&&CB.best.id===o)?"":"sec"}" data-act="${o}">#${f} · ${n}🎲${w?" +"+w+"⚪":""}</button>`}).join("")}</div><div id="tmr"></div></div>`;
+ h+=`<h3>Pick a number</h3><div class="help">All your dice showing that number go on that casino. Tap a glowing casino or a button.</div><div class="pickb">${d.opts.map(o=>{const f=+o.slice(2);const n=g.roll.filter(x=>x.v===f&&!x.w).length,w=g.roll.filter(x=>x.v===f&&x.w).length;return`<button class="btn ${SELF===f||(CB&&CB.best.id===o)?"":"sec"}" data-act="${o}">#${f} · ${n?n+"🎲":""}${n&&w?" +":""}${w?w+"⚪":""}</button>`}).join("")}</div><div id="tmr"></div></div>`;
  if(setH($("panel"),h)){$("panel").querySelectorAll("[data-act]").forEach(b=>{const a=b.dataset.act;if(a==="coff")b.onclick=coachOff;else if(a==="cshow")b.onclick=()=>{if(CB)choose(CB.best.id)};else b.onclick=()=>{SFX.tap();choose(a)}})}
  updTimer(g,d)}
 /* ---------- timer ---------- */
