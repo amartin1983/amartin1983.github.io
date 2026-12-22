@@ -163,3 +163,31 @@ function boot(){css();
   pushName(me().name);setInterval(tick,1500);tick()}
 if(d.body)boot();else d.addEventListener("DOMContentLoaded",boot);
 })();
+
+/* gnstats v1 (Dec 22, 2026): Game night stats, kept on this device only (localStorage gn_stats).
+   Records a finished game whenever a game page reaches game over (G.ph==="over" with G.final), with a win/loss
+   for the player on this device when that is clear (playing against computers, or online). Other games count
+   as played after 3 minutes of tapping around. Games can also call window.gnStatsRecord({won:true|false}). */
+(function(){try{
+ var seg=location.pathname.split('/').filter(Boolean);var slug=seg[seg.length-1]||'';if(/\.html?$/.test(slug))slug=seg[seg.length-2]||'';
+ if(!slug||/^(me|tv|remote|amartin1983\.github\.io)$/.test(slug)||!document.querySelector('script[src*="gnnight.js"]'))return;
+ var KEY='gn_stats';function load(){try{return JSON.parse(localStorage.getItem(KEY))||{v:1,games:{},hist:[]}}catch(e){return{v:1,games:{},hist:[]}}}
+ function save(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+ var done=false,finKeys={};
+ function gG(){try{return G}catch(e){return undefined}} function gM(){try{return MODE}catch(e){return ''}} function gN(){try{return NET}catch(e){return null}}
+ var tRec=0;
+ function rec(o){var s=load();var g=s.games[slug]=s.games[slug]||{n:0,w:0,l:0,last:0,first:Date.now()};
+  if(tRec&&o.how!=='played'){/* this page load was already counted as played: just add the result */for(var i=0;i<s.hist.length;i++)if(s.hist[i].t===tRec&&s.hist[i].s===slug){s.hist.splice(i,1);g.n--;break}tRec=0}
+  g.n++;if(o.won===true)g.w++;else if(o.won===false)g.l++;g.last=Date.now();
+  if(o.how==='played')tRec=g.last;s.hist.unshift({s:slug,t:g.last,won:o.won==null?null:!!o.won,np:o.np||0,how:o.how||''});if(s.hist.length>200)s.hist.length=200;save(s);done=true}
+ window.gnStatsRecord=function(o){rec(o||{})};
+ function seat(G){try{var hs=G.P.map(function(P,i){return P.bot?-1:i}).filter(function(i){return i>=0});
+   var M=gM(),N=gN();if(M==='online'&&N&&N.me>=0)return N.me;if(M==='tv')return -1;return hs.length===1?hs[0]:-1}catch(e){return -1}}
+ setInterval(function(){try{var G=gG();if(!G||G.ph!=='over'||!G.final||!G.P)return;
+   var k=(G.rs0||G.seed||'')+'|'+(G.log?G.log.length:0)+'|'+G.P.length;if(finKeys[k])return;finKeys[k]=1;
+   var me=seat(G),W=G.final.winners||(G.final.winner!=null?[G.final.winner]:null),won=null;
+   if(me>=0&&W)won=W.indexOf(me)>=0;else if(me>=0&&G.final.win!=null)won=!!G.final.win;
+   rec({won:won,np:G.P.length,how:gM()||''})}catch(e){}},2500);
+ var taps=0,t0=Date.now();document.addEventListener('pointerdown',function(){taps++},{passive:true});
+ setInterval(function(){if(done)return;if(Date.now()-t0>180000&&taps>=8)rec({how:'played'})},20000);
+}catch(e){}})();

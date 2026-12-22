@@ -1366,7 +1366,7 @@ function audRun(plan,text,cb){
 function speak(text,cb){
   ensureMedia();text=stripClassic(text);
   if(!/[\p{L}\p{N}]/u.test(text)){if(cb)cb();return}   // nothing left to say (just punctuation)
-  const gk=AUD.guide&&clipsOn()&&AUD.guide[audNorm(text)];   // Guide tab voice (tutorial, FAQ, role card reads)
+  if(!AUD.guide)audLoadGuide();const gk=AUD.guide&&clipsOn()&&AUD.guide[audNorm(text)];   // Guide tab voice (tutorial, FAQ, role card reads)
   if(gk&&CLIPS[gk]){if(audCtxOk()&&simSpd()===1)audRun([{k:gk}],text,cb);else playClip({k:gk,rest:''},text,cb);return}
   if(clipsOn()&&audCtxOk()&&simSpd()===1){const plan=audPlan(text);if(plan.some(x=>x.k)){audRun(plan,text,cb);return}}
   const c=clipFor(text);if(c){playClip(c,text,cb);return}
@@ -2599,13 +2599,17 @@ function audResumeAt0(text){
   return 0;
 }
 function audLoad(){
-  if(AUD.ready||AUD.loading||typeof CLIPS==='undefined')return;AUD.loading=true;
+  /* Load recorded-narrator packs only when a recorded narrator is chosen, and Mortimer's only for Mortimer (saves ~30 MB on phones). */
+  if(typeof CLIPS==='undefined'||narratorId()==='phone')return;
   const get=f=>fetch('audio/'+f).then(r=>{if(!r.ok)throw 0;return r.json()});
+  if(!AUD.ready&&!AUD.loading){AUD.loading=true;
   get('stories.json').then(st=>{Object.assign(CLIPS,st.clips);AUD.texts=st.texts.map(([k,t])=>audNorm(t));st.texts.forEach(([k,t])=>{try{CLIP_RULES.push([storyRx(t),'S:'+k])}catch(e){}});AUD.ready=true;
-    return get('extra.json').then(x=>{Object.assign(CLIPS,x.clips);x.rules.forEach(([p,f,k])=>{try{CLIP_RULES.push([new RegExp(p,f),k])}catch(e){}});return get('roles.json')}).then(r=>{Object.assign(CLIPS,r);return get('names.json')}).then(n=>Object.assign(CLIPS,n))}).catch(()=>{AUD.loading=false});
-  get('mortimer.json').then(m=>{Object.assign(MCLIPS,m.clips);return get('mortimer-r.json')}).then(m=>{Object.assign(MCLIPS,m.clips);m.texts.forEach(([k,t])=>{try{CLIP_RULES.push([storyRx(t),k])}catch(e){}});setupRecR(m.texts)}).catch(()=>{});
-  get('guide.json').then(g=>{Object.assign(CLIPS,g.clips);const m={};g.texts.forEach(([k,t])=>{m[audNorm(t)]=k});AUD.guide=m}).catch(()=>{});
+    return get('extra.json').then(x=>{Object.assign(CLIPS,x.clips);x.rules.forEach(([p,f,k])=>{try{CLIP_RULES.push([new RegExp(p,f),k])}catch(e){}});return get('roles.json')}).then(r=>{Object.assign(CLIPS,r);return get('names.json')}).then(n=>Object.assign(CLIPS,n))}).catch(()=>{AUD.loading=false});}
+  if(narratorId()==='mortimer'&&!AUD.mLoading){AUD.mLoading=true;
+  get('mortimer.json').then(m=>{Object.assign(MCLIPS,m.clips);return get('mortimer-r.json')}).then(m=>{Object.assign(MCLIPS,m.clips);m.texts.forEach(([k,t])=>{try{CLIP_RULES.push([storyRx(t),k])}catch(e){}});setupRecR(m.texts)}).catch(()=>{AUD.mLoading=false});}
 }
+function audLoadGuide(){if(AUD.gLoading||typeof CLIPS==='undefined'||narratorId()==='phone')return;AUD.gLoading=true;
+  fetch('audio/guide.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(g=>{Object.assign(CLIPS,g.clips);const m={};g.texts.forEach(([k,t])=>{m[audNorm(t)]=k});AUD.guide=m}).catch(()=>{AUD.gLoading=false});}
 setTimeout(audLoad,1500);
 
 function viewSetup(){
@@ -3771,7 +3775,7 @@ const onClick=e=>{
     case 'cardback':lsSet('uw-moderator-cardback',v);break;
     case 'artTitle':ART_SPLASH=true;break;
       case 'slook':lsSet('uw-moderator-slook',v);break;
-    case 'narrator':stopSpeaking();lsSet('uw-moderator-narrator',v);ui.clipPrimed=false;if(AUD.buf)AUD.buf.clear();break;
+    case 'narrator':stopSpeaking();lsSet('uw-moderator-narrator',v);ui.clipPrimed=false;if(AUD.buf)AUD.buf.clear();setTimeout(audLoad,50);break;
     case 'rating':{lsSet('uw-moderator-rating',v);const d=S.dawn;if(d&&d.story){const k={};d.story.deaths.forEach(x=>k[x.id]=x.key);d.story=buildStory(d.story.deaths.map(x=>x.id),k,d.notes.some(n=>/saved|healed|blessing/.test(n)))}toast({r:'Stories set to PG-13',nc17:'Stories set to R',x:'Stories set to NC-17'}[v]||'Stories set to PG');break}
     case 'newStory':{const d=S.dawn;if(d&&d.story){const k={};d.story.deaths.forEach(x=>k[x.id]=x.key);d.story=buildStory(d.story.deaths.map(x=>x.id),k,d.notes.some(n=>/saved|healed|blessing/.test(n)))}break}
     case 'openPicker':ui.rolePicker={pid:v,all:!!el.dataset.all};break;
