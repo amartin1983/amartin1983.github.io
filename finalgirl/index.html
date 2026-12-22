@@ -1,111 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head>
-<meta charset="utf-8">
-<script>/* gnctl v1.1: one ☰ in the same corner of every game — home, how to play, sound, vibration, art, layout, full screen (Dec 15) */
-(function(){if(window.__gnctl)return;window.__gnctl=1;window.__gnfs=1;/* the old ⤢ buttons are folded into ☰ */
-var d=document,LS={g:function(k,v){try{var x=localStorage.getItem(k);return x===null?v:x}catch(e){return v}},s:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-var on=function(k){return LS.g(k,"1")!=="0"};
-/* ---- one sound switch for every game: everything that plays goes through here ---- */
-var muted=!on("gn_sound"),masters=[],medias=new Set();
-var AC=window.AudioContext||window.webkitAudioContext;
-if(AC&&window.AudioNode){var oc=AudioNode.prototype.connect,mk=new WeakMap();
- var master=function(ctx){var m=mk.get(ctx);if(!m){m=ctx.createGain();oc.call(m,ctx.destination);m.gain.value=muted?0:1;mk.set(ctx,m);masters.push(m)}return m};
- AudioNode.prototype.connect=function(dst){if(dst&&dst.context&&dst===dst.context.destination&&this!==mk.get(dst.context)){var a=[].slice.call(arguments);a[0]=master(dst.context);oc.apply(this,a);return dst}return oc.apply(this,arguments)}}
-if(window.HTMLMediaElement){var op=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){medias.add(this);if(muted)this.muted=true;return op.apply(this,arguments)}}
-if(window.speechSynthesis){var sp=speechSynthesis.speak.bind(speechSynthesis);try{speechSynthesis.speak=function(u){if(muted)return;return sp(u)}}catch(e){}}
-if(navigator.vibrate){var vb=navigator.vibrate.bind(navigator);try{navigator.vibrate=function(p){if(!on("gn_vib"))return false;return vb(p)}}catch(e){}}
-function setSound(v){muted=!v;LS.s("gn_sound",v?"1":"0");masters.forEach(function(m){try{m.gain.value=muted?0:1}catch(e){}});medias.forEach(function(a){a.muted=muted});d.querySelectorAll("audio,video").forEach(function(a){a.muted=muted});if(muted&&window.speechSynthesis)try{speechSynthesis.cancel()}catch(e){}}
-/* ---- find the game's own controls (they stay in the page, hidden, and ☰ presses them) ---- */
-var ICON=/^(📜|📖|📘|🔊|🔇|🔈|🔉|☰|⤢|⛶|≡)$/;
-function txt(e){return (e.textContent||"").replace(/\s+/g," ").trim()}
-function own(re,vis){return [].slice.call(d.querySelectorAll("button,a,[role=button],.ib")).filter(function(e){if(e.closest("#gnc,#gncS"))return false;var t=txt(e)+" "+(e.getAttribute("aria-label")||"")+" "+(e.title||"");if(!re.test(t))return false;return vis?e.getClientRects().length>0||e.classList.contains("gncH"):true})}
-function sweep(){if(!d.body)return;
- [].forEach.call(d.querySelectorAll("button,.ib,[role=button]"),function(e){if(e.closest("#gnc,#gncS")||e.classList.contains("gncH"))return;var t=txt(e);
-  if(ICON.test(t)||/^sound$/i.test(t)){/* its own sound off? turn it on inside the game; ☰ is the real switch now */if(/^(🔇|🔈)$/.test(t)&&!e.dataset.gncOn){e.dataset.gncOn=1;try{e.click()}catch(x){}}e.classList.add("gncH");if(/^(📜|📖|📘)$/.test(t))e.dataset.gncR=1;if(/^(☰|≡)$/.test(t))e.dataset.gncM=1}});
- /* "🔊 Sound" switch rows on setup screens */
- [].forEach.call(d.querySelectorAll("label,.row,.opt,.tog,.sw,div"),function(r){if(r.dataset.gncS||r.children.length>6)return;var t=txt(r);if(!/^(🔊\s*)?Sound( on| effects)?$/i.test(t))return;var c=r.querySelector("input[type=checkbox]");var tg=r.querySelector(".kbtog,.switch,.tgl,[role=switch]");if(!c&&!tg)return;r.dataset.gncS=1;if(c&&!c.checked){c.checked=true;c.dispatchEvent(new Event("change",{bubbles:true}));c.dispatchEvent(new Event("input",{bubbles:true}))}r.classList.add("gncH")});}
-/* ---- the ☰ button + sheet ---- */
-var site=/(^|\.)github\.io$|^localhost$|^127\./.test(location.hostname);
-var FS=!!(d.fullscreenEnabled||d.webkitFullscreenEnabled),isFs=function(){return !!(d.fullscreenElement||d.webkitFullscreenElement)};
-function toggleFs(){try{if(isFs())(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{var r=(d.documentElement.requestFullscreen||d.documentElement.webkitRequestFullscreen).call(d.documentElement);if(r&&r.catch)r.catch(function(){})}}catch(e){}}
-function css(){var st=d.createElement("style");st.id="gncCss";st.textContent=
- ".gncH{display:none!important}html.gnLayHide #gnLay,#gnLay,#gnLayM,.gnfs-float,[data-gnfs]{display:none!important}"+
- "#gnc{position:fixed;top:calc(env(safe-area-inset-top) + 8px);right:calc(env(safe-area-inset-right) + 8px);z-index:99990;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(20,16,12,.62);color:#fff;font:22px/1 system-ui;display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 4px 12px rgba(0,0,0,.3);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}"+
- "#gnc.in{position:static;flex:none;width:38px;height:38px;font-size:20px;margin-left:auto;align-self:center;box-shadow:none}#gnc.in~*{order:0}"+"#gnc:active{transform:scale(.92)}body.tv #gnc{display:none}"+
- "#gncS{position:fixed;inset:0;z-index:99991;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:flex-end;padding:calc(env(safe-area-inset-top) + 56px) 10px 10px}"+
- "#gncS .p{width:min(320px,100%);max-height:calc(100vh - 80px);overflow:auto;background:#1f1b17;color:#fff6e4;border-radius:20px;padding:8px;box-shadow:0 16px 40px rgba(0,0,0,.5);font:700 16px/1.2 system-ui,-apple-system,sans-serif}"+
- "#gncS .i{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:0;background:none;color:inherit;font:inherit;text-align:left;border-radius:12px;cursor:pointer;text-decoration:none;box-sizing:border-box}"+
- "#gncS .i:hover{background:rgba(255,255,255,.08)}#gncS .i .e{width:26px;text-align:center;font-size:20px}#gncS .i .v{margin-left:auto;font-size:13px;opacity:.75}"+
- "#gncS .sep{height:1px;background:rgba(255,255,255,.12);margin:6px 8px}"+
- "#gncS .sw{margin-left:auto;width:44px;height:26px;border-radius:13px;background:#5a524b;position:relative;flex:none;transition:background .15s}#gncS .sw::after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}#gncS .sw.on{background:#43a047}#gncS .sw.on::after{left:21px}"+
- "#gncS .seg{display:flex;gap:4px;margin-left:auto}#gncS .seg b{padding:6px 8px;border-radius:9px;background:rgba(255,255,255,.08);font-size:13px}#gncS .seg b.on{background:#f4c24a;color:#2a1d0a}"+
- "#gncS.r{justify-content:center;align-items:flex-start}#gncS .p.r{width:min(560px,100%);padding:6px 18px 18px;font:500 16px/1.45 system-ui,-apple-system,sans-serif;position:relative}#gncS .p.r h2,#gncS .p.r h3{font-weight:800;color:#f4c24a;margin:16px 0 6px}#gncS .p.r h2{font-size:22px}#gncS .p.r h3{font-size:18px}#gncS .p.r p,#gncS .p.r li{margin:0 0 8px}#gncS .p.r ul,#gncS .p.r ol{padding-left:22px;margin:0 0 8px}#gncS .p.r .x{position:sticky;top:0;float:right;margin:6px -8px 0 0;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font:20px/1 system-ui;cursor:pointer}";
- d.head.appendChild(st)}
-function sheet(){var old=d.getElementById("gncS");if(old){old.remove();return}sweep();
- var R=own(/📜|📖|📘|How to play|HOW TO PLAY|^ *Rules|Rules$/,true).filter(function(e){return e.dataset.gncR||e.getClientRects().length})[0];
- var RF=!R&&typeof window.GN_RULES==="function"?window.GN_RULES:null;
- var M=d.querySelector("[data-gnc-m]")||[].slice.call(d.querySelectorAll(".gncH")).filter(function(e){return e.dataset.gncM})[0];
- var Q=[].slice.call(d.querySelectorAll('[data-act="quit"],#kHome,.top .ib,header .ib,#bar button,.topbar button')).filter(function(e){return !e.classList.contains("gncH")&&e.getClientRects().length&&/^(✕|×|←|‹)/.test(txt(e))})[0];
- var lay=LS.g("gnLayout","auto"),hasLay=!!window.gnLayoutApply;
- var h='<div class="p" role="menu">'+
-  (site?'<a class="i" href="../"><span class="e">🏠</span>Game Night home</a>':'')+
-  (Q?'<button class="i" data-k="quit"><span class="e">↩️</span>Leave this game</button>':'')+
-  (R||RF?'<button class="i" data-k="rules"><span class="e">📜</span>How to play</button>':'')+
-  (M?'<button class="i" data-k="menu"><span class="e">🎮</span>Game options</button>':'')+
-  '<div class="sep"></div>'+
-  '<button class="i" data-k="snd"><span class="e">'+(muted?'🔇':'🔊')+'</span>Sound<span class="sw'+(muted?'':' on')+'"></span></button>'+
-  (navigator.vibrate?'<button class="i" data-k="vib"><span class="e">📳</span>Vibration<span class="sw'+(on("gn_vib")?' on':'')+'"></span></button>':'')+
-  '<button class="i" data-k="art"><span class="e">🎨</span>Painted art<span class="sw'+(LS.g("gn_art","1")!=="0"?' on':'')+'"></span></button>'+
-  (hasLay?'<div class="i"><span class="e">🖥️</span>Layout<span class="seg">'+[["auto","Auto"],["pc","Computer"],["phone","Phone"]].map(function(x){return '<b data-l="'+x[0]+'" class="'+(lay===x[0]?'on':'')+'">'+x[1]+'</b>'}).join("")+'</span></div>':'')+
-  '<button class="i" data-k="rf"><span class="e">↻</span>Refresh<span class="v">get updates</span></button>'+(FS?'<button class="i" data-k="fs"><span class="e">⤢</span>'+(isFs()?'Exit full screen':'Full screen')+'</button>':(/iPhone|iPod/.test(navigator.userAgent)&&site?'<button class="i" data-k="ios"><span class="e">⤢</span>Full screen<span class="v">how?</span></button>':''))+
-  '</div>';
- var s=d.createElement("div");s.id="gncS";s.innerHTML=h;d.body.appendChild(s);
- s.addEventListener("click",function(e){if(e.target===s){s.remove();return}var l=e.target.closest("[data-l]");if(l){LS.s("gnLayout",l.dataset.l);try{window.gnLayoutApply()}catch(x){}s.remove();return}
-  var b=e.target.closest("[data-k]");if(!b)return;var k=b.dataset.k;
-  if(k==="snd"){setSound(muted);b.querySelector(".sw").classList.toggle("on",!muted);b.querySelector(".e").textContent=muted?"🔇":"🔊";return}
-  if(k==="vib"){var v=!on("gn_vib");LS.s("gn_vib",v?"1":"0");b.querySelector(".sw").classList.toggle("on",v);if(v)try{navigator.vibrate(30)}catch(x){}return}
-  if(k==="art"){var a=LS.g("gn_art","1")!=="0";LS.s("gn_art",a?"0":"1");b.querySelector(".sw").classList.toggle("on",!a);var w=d.querySelector(".gnta");if(w){w.style.backgroundImage=a?"none":"";w.classList.toggle("on",!a&&!!w.style.backgroundImage)}if(!a)location.reload();return}
-  s.remove();
-  if(k==="rules"){if(R){R.classList.remove("gncH");R.click();if(R.dataset.gncR)R.classList.add("gncH")}else{var out;try{out=RF()}catch(x){}if(typeof out==="string")rulesSheet(out)}}
-  else if(k==="menu"){M.classList.remove("gncH");M.click();M.classList.add("gncH")}
-  else if(k==="quit")Q.click();
-  else if(k==="rf")gnRefresh();
-  else if(k==="fs")toggleFs();
-  else if(k==="ios")alert("iPhone doesn't allow full screen in Safari. Tap Share → Add to Home Screen, then open Game Night from your home screen.")})}
-function gnRefresh(){var go=function(){location.reload()};setTimeout(go,2500);try{var p=[];if(window.caches)p.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}));if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)p.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}));Promise.all(p).then(go,go)}catch(e){go()}}
-function rulesSheet(html){var s=d.createElement("div");s.id="gncS";s.className="r";s.innerHTML='<div class="p r" role="dialog" aria-label="How to play"><button class="x" aria-label="Close">✕</button>'+html+'</div>';d.body.appendChild(s);s.addEventListener("click",function(e){if(e.target===s||e.target.closest(".x"))s.remove()})}
-/* sit inside the game's own top bar when it has one, else in the corner */
-var BTN=null;function place(){var b=BTN;if(!b)return;if(!b.isConnected){d.body.appendChild(b);if(!d.getElementById("gncCss"))css()}var bars=[].slice.call(d.querySelectorAll(".top-in,.top,#kBar,.topbar,.mtop,.rrtop")).filter(function(e){if(e.closest("#gncS")||!e.getClientRects().length)return false;var r=e.getBoundingClientRect();return r.top<90&&r.bottom>0&&r.width>220&&r.height<120&&getComputedStyle(e).display.indexOf("flex")>=0});
- var t=bars.filter(function(e){return !e.querySelector(".top-in")})[0];
- if(t){if(b.parentNode!==t||t.lastElementChild!==b)t.appendChild(b);b.classList.add("in")}else if(b.parentNode!==d.body){d.body.appendChild(b);b.classList.remove("in")}}
-function ui(){if(d.getElementById("gnc"))return;css();var b=BTN=d.createElement("button");b.id="gnc";b.type="button";b.setAttribute("aria-label","Menu: home, how to play, sound, settings");b.textContent="☰";b.onclick=function(e){e.stopPropagation();sheet()};d.body.appendChild(b);
- sweep();new MutationObserver(function(){clearTimeout(ui.t);ui.t=setTimeout(sweep,60)}).observe(d.body,{childList:true,subtree:true});place();setInterval(place,500)}
-if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",ui);else ui();
-})();</script>
-
-
-<script>/* Game Night layout switch: Auto / Computer / Phone (saved for the whole site) */
-(function(){var K="gnLayout",H="gnLayoutHide",d=document;
- function g(k,v){try{return localStorage.getItem(k)||v}catch(e){return v}}function s(k,v){try{localStorage.setItem(k,v)}catch(e){}}
- var mode=function(){return g(K,"auto")};window.gnLayoutMode=mode;
- window.gnPC=function(w){var m=mode();if(m==="pc")return true;if(m==="phone")return false;return innerWidth>=w&&matchMedia("(hover:hover) and (pointer:fine)").matches};
- var orig=new WeakMap();
- function css(){var m=mode();for(var i=0;i<d.styleSheets.length;i++){var r;try{r=d.styleSheets[i].cssRules}catch(e){continue}
-  for(var j=0;j<r.length;j++){var q=r[j];if(!q.media||!q.cssRules)continue;var o=orig.get(q);if(o===undefined){o=q.media.mediaText;if(!/pointer:\s*fine/.test(o)){orig.set(q,null);continue}orig.set(q,o)}if(o===null)continue;
-   q.media.mediaText=m==="pc"?"all":m==="phone"?"not all":o}}}
- window.gnLayoutApply=function(){css();dispatchEvent(new Event("resize"))};
- var L={auto:["✨","Auto"],pc:["🖥️","Computer"],phone:["📱","Phone"]};
- function ui(){if(d.getElementById("gnLay"))return;var st=d.createElement("style");st.textContent="#gnLay{position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9997;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:#fff;font:16px/1 system-ui;display:grid;place-items:center;opacity:.6;cursor:pointer;padding:0}#gnLay:hover{opacity:1}@media (pointer:coarse){#gnLay{width:28px;height:28px;font-size:13px;opacity:.45;left:6px}}body.tv #gnLay,body:has(#app.wide) #gnLay,body.tv #gnLayM,body:has(#app.wide) #gnLayM{display:none}html.gnLayHide #gnLay{display:none}#gnLayM{position:fixed;left:10px;bottom:calc(52px + env(safe-area-inset-bottom));z-index:9998;background:#1d1d1f;color:#fff;border-radius:14px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.45);font:600 14px system-ui;min-width:200px}#gnLayM b{display:block;padding:4px 8px 6px;font-size:12px;opacity:.7}#gnLayM button{display:flex;gap:8px;align-items:center;width:100%;border:0;background:none;color:#fff;font:inherit;padding:8px;border-radius:9px;text-align:left;cursor:pointer}#gnLayM button:hover,#gnLayM button.on{background:rgba(255,255,255,.14)}#gnLayM .x{font-size:12px;opacity:.7;border-top:1px solid rgba(255,255,255,.15);margin-top:4px;border-radius:0}";d.head.appendChild(st);
-  var b=d.createElement("button");b.id="gnLay";b.type="button";b.setAttribute("aria-label","Layout");b.title="Layout: computer or phone";d.body.appendChild(b);
-  function paint(){b.textContent=L[mode()][0]}paint();var lift=function(){var t=d.getElementById("gnTipB"),y=10;if(t){var r=t.getBoundingClientRect();if(r.width&&r.left<60&&r.bottom>innerHeight-60)y=innerHeight-r.top+8}var v="calc("+y+"px + env(safe-area-inset-bottom))";b.dataset.y=y;if(b.style.bottom!==v){b.style.bottom=v;var m=d.getElementById("gnLayM");if(m)m.style.bottom="calc("+(y+42)+"px + env(safe-area-inset-bottom))"}};lift();setInterval(lift,800);addEventListener("resize",lift);
-  b.onclick=function(e){e.stopPropagation();var m=d.getElementById("gnLayM");if(m){m.remove();return}m=d.createElement("div");m.id="gnLayM";m.style.bottom="calc("+(+b.dataset.y||10)+"px + 42px + env(safe-area-inset-bottom))";m.innerHTML="<b>Layout</b>"+["auto","pc","phone"].map(function(k){return'<button data-k="'+k+'" class="'+(mode()===k?"on":"")+'">'+L[k][0]+" "+L[k][1]+(k==="auto"?" <small style=\"opacity:.6\">(picks for you)</small>":"")+"</button>"}).join("")+'<button class="x" data-k="hide">'+(home?(g(H,"")==="1"?"Show this button in games":"Hide this button in games"):"Hide this button")+'</button>';d.body.appendChild(m);
-   m.onclick=function(ev){var t=ev.target.closest("button");if(!t)return;var k=t.dataset.k;if(k==="hide"){if(home){s(H,g(H,"")==="1"?"":"1")}else{s(H,"1");d.documentElement.classList.add("gnLayHide")}}else{s(K,k);paint();window.gnLayoutApply()}m.remove()}};
-  d.addEventListener("click",function(e){var m=d.getElementById("gnLayM");if(m&&!m.contains(e.target)&&e.target!==b)m.remove()})}
- var home=/(^|\.)github\.io$|^localhost$/.test(location.hostname)&&/^\/(index\.html)?$/.test(location.pathname);if(!home&&g(H,"")==="1")d.documentElement.classList.add("gnLayHide");
- function ready(){css();ui();if(mode()!=="auto")dispatchEvent(new Event("resize"))}
- if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",ready);else ready();
-})();</script>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Final Girl</title>
 <meta name="theme-color" content="#0d0a0c">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png">
@@ -217,10 +112,18 @@ body.fgart .mapw svg .trees{display:none}
 body.fgart .slot:not(.rev){background:linear-gradient(rgba(10,4,6,.5),rgba(10,4,6,.62)),url(art/back.webp) center/cover;border-style:solid;border-color:#6a2a3a}
 .endimg{display:block;width:100%;border-radius:10px;margin:2px 0 8px}
 
-/* ===== PC scale-up (wide screen + mouse) ===== */
-html.pcz .wrap:has(#game:not(.hidden)){zoom:var(--pcz,1.25)}
-html.pcz #gnTipB{top:auto;bottom:16px}
-html.pcz .wrap:has(#game:not(.hidden)) button:not(:disabled){transition:transform .12s}html.pcz .wrap:has(#game:not(.hidden)) button:not(:disabled):hover{transform:translateY(-2px)}
+.lesson{background:linear-gradient(180deg,#1d2a3a,#142030);border:2px solid #5aa9e6;border-radius:14px;padding:10px 12px;margin:0 0 8px;box-shadow:0 0 18px rgba(90,169,230,.25)}
+.lesson .lk{font:800 10.5px system-ui;letter-spacing:.12em;color:#8ccaf5}.lesson h4{margin:4px 0;font:800 17px system-ui;color:#fff}.lesson p{margin:0 0 8px;font-size:14.5px;line-height:1.4;color:#dbe9f5}
+.lhl{outline:3px solid #5aa9e6!important;outline-offset:3px;border-radius:12px;animation:lhl 1.3s ease-in-out infinite}@keyframes lhl{50%{outline-color:rgba(90,169,230,.25)}}
+.whyb{background:none;border:0;color:#ffd84a;font:800 12.5px system-ui;text-decoration:underline;cursor:pointer;padding:2px 0}
+#whyTxt{font-size:13px;line-height:1.4;margin:4px 0 6px;color:#f0e6d0}
+.dice.roll .die{animation:fgroll .55s cubic-bezier(.3,1.6,.5,1) both}.dice.roll .die:nth-child(2){animation-delay:.07s}.dice.roll .die:nth-child(3){animation-delay:.14s}.dice.roll .die:nth-child(4){animation-delay:.21s}
+@keyframes fgroll{0%{transform:translateY(-30px) rotate(-200deg) scale(.6);opacity:0}100%{transform:none;opacity:1}}
+#fxv{position:fixed;inset:0;pointer-events:none;z-index:50}#fxv.red{animation:fxred .7s ease-out}#fxv.hit{animation:fxhit .55s ease-out}
+@keyframes fxred{0%{box-shadow:inset 0 0 0 0 rgba(200,0,0,0)}30%{box-shadow:inset 0 0 120px 30px rgba(200,0,0,.55)}100%{box-shadow:inset 0 0 0 0 rgba(200,0,0,0)}}
+@keyframes fxhit{0%{background:rgba(255,0,0,.35)}100%{background:rgba(255,0,0,0)}}
+.mapw .fglight{animation:fgflick 2.6s infinite}@keyframes fgflick{0%,100%{opacity:.85}45%{opacity:.7}50%{opacity:.95}53%{opacity:.6}56%{opacity:.9}}
+[data-ex]{cursor:help}
 </style><style>/* gn-safe v1: keep content below the iPhone status bar when opened from the Home Screen */:root{--gnsat:env(safe-area-inset-top,0px)}html.gnsa body{padding-top:var(--gnsat)!important}html.gnsa .top{top:var(--gnsat)!important}html.gnsa .tip{top:calc(var(--gnsat) + 12px)!important}</style><script>try{if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone)document.documentElement.classList.add("gnsa")}catch(e){}</script>
 </head>
 <body>
@@ -241,7 +144,8 @@ html.pcz .wrap:has(#game:not(.hidden)) button:not(:disabled){transition:transfor
   <div class="girls" id="girls"></div>
   <div class="card"><h3 style="color:var(--yel)">Difficulty</h3><div class="seg" id="diffSeg"><button data-d="normal">Normal</button><button data-d="extreme">☠️ Extreme Horror</button></div><p class="small muted" id="diffTxt"></p>
    <label class="tg"><span>Epic Dark Power<br><span class="small muted">Adds Blood Frenzy to Hans' possible powers. Harder.</span></span><input type="checkbox" class="sw" id="epicSw"></label>
-   <label class="tg"><span>🎓 Coach<br><span class="small muted">Suggests your next move and why. Games played with it are marked 🎓 in your records. Once off, it stays off.</span></span><input type="checkbox" class="sw" id="coachSw"></label></div>
+   <label class="tg"><span>🎓 Coach<br><span class="small muted">Suggests your next move and why. Games played with it are marked 🎓 in your records. Once off, it stays off.</span></span><input type="checkbox" class="sw" id="coachSw"></label>
+   <label class="tg"><span>📘 Learn to play<br><span class="small muted">Short lessons pop up the first time each part of the game happens, and the matching area glows. Great for a first film.</span></span><input type="checkbox" class="sw" id="learnSw"></label></div>
   <button class="btn" id="startGame">🎬 Roll camera</button><button class="btn sec" id="back1">Back</button>
  </section>
  <section id="game" class="hidden">
@@ -761,15 +665,15 @@ function rulesSheet(){sheet(`<h3>📜 How to play</h3>
 $("mRules").onclick=rulesSheet;$("tRules").onclick=rulesSheet;
 /* ---------- setup ---------- */
 function unlocked(k){const R=LS.get("fg_rec",{});return !!(R.unlock&&R.unlock[k])}
-let OPT=Object.assign({girl:"laurie",diff:"normal",epic:false},LS.get("fg_opt",{}));OPT.coach=false;
+let OPT=Object.assign({girl:"laurie",diff:"normal",epic:false},LS.get("fg_opt",{}));OPT.coach=false;OPT.learn=!(LS.get("fg_rec",{plays:0}).plays>0);
 function drawSetup(){$("girls").innerHTML=Object.keys(FG.GIRLS).map(k=>{const G=FG.GIRLS[k];return `<div class="gc${OPT.girl===k?" on":""}" data-girl="${k}">${S.art?`<img class="pimg" src="art/${k}.webp" alt="">`:girlArt(k)}<b>${G.n}</b><div class="small">${"❤".repeat(G.hp)} · ${G.tag}</div><div class="small muted" style="margin-top:4px">⚡ ${esc(G.ult)}</div><div class="small" style="margin-top:4px">${unlocked(k)?"🎒 "+esc(FG.IT[G.item].n)+" in the item decks":"🔒 "+esc(FG.IT[G.item].n)+": win with her to unlock"}</div></div>`}).join("");
  $("diffSeg").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.d===OPT.diff));$("diffTxt").textContent=OPT.diff==="extreme"?"Harsher Horror track and only 5 Time a turn.":"The standard game. Best for your first nights at camp.";
  $("epicSw").checked=OPT.epic;$("coachSw").checked=OPT.coach}
 $("girls").onclick=e=>{const c=e.target.closest("[data-girl]");if(c){OPT.girl=c.dataset.girl;drawSetup()}};
 $("diffSeg").onclick=e=>{const b=e.target.closest("[data-d]");if(b){OPT.diff=b.dataset.d;drawSetup()}};
-$("epicSw").onchange=e=>OPT.epic=e.target.checked;$("coachSw").onchange=e=>OPT.coach=e.target.checked;
+$("epicSw").onchange=e=>OPT.epic=e.target.checked;$("coachSw").onchange=e=>OPT.coach=e.target.checked;if($("learnSw")){$("learnSw").checked=OPT.learn;$("learnSw").onchange=e=>OPT.learn=e.target.checked}
 $("mNew").onclick=()=>{OPT.coach=false;drawSetup();show("setup")};$("back1").onclick=()=>show("menu");
-$("startGame").onclick=()=>{LS.set("fg_opt",{girl:OPT.girl,diff:OPT.diff,epic:OPT.epic});G=FG.newGame({girl:OPT.girl,diff:OPT.diff,epic:OPT.epic,coach:OPT.coach,charItem:unlocked(OPT.girl),seed:(Math.random()*2**31)|0});G.coach=OPT.coach;PREVLOG=G.log.length;save();show("game");
+$("startGame").onclick=()=>{LS.set("fg_opt",{girl:OPT.girl,diff:OPT.diff,epic:OPT.epic});G=FG.newGame({girl:OPT.girl,diff:OPT.diff,epic:OPT.epic,coach:OPT.coach,charItem:unlocked(OPT.girl),seed:(Math.random()*2**31)|0});G.coach=OPT.coach;G.learn=!!OPT.learn;G.lseen=[];PREVLOG=G.log.length;save();show("game");
  if(OPT.coach)tip("🎓 Coach is on. This film will be marked 🎓 in your records.");render();intro()};
 function intro(){AFTERCLOSE=()=>{DROP=true;render();setTimeout(()=>{DROP=false},1600)};const sk=Object.keys(FG.SETUP).find(k=>FG.SETUP[k].n===G.setup);sheet(`<div class="tcard ecard"><div class="k">TONIGHT'S FEATURE · SETUP CARD</div><h3>${esc(G.setup)}${Object.values(FG.SETUP).some(x=>x.n===G.setup&&x.ours)?A():""}</h3>${sk?setupCardSVG(sk):""}<p class="small muted">🟡 you · 🔴 K = Hans · numbers = Victims</p><p>${esc(FG.GIRLS[G.girl].n)} has a bad feeling about tonight. Somewhere in the dark, a hammer drags through the leaves.</p></div>${evCard()}`)}
 function evCard(){const e=G.events.length?G.events[G.events.length-1]:null;const last=G.log.find(l=>l.startsWith("📰"));if(!last)return"";const n=last.replace("📰 Event: ","");const k=Object.keys(FG.EV).find(x=>FG.EV[x].n===n);return k?`<div class="tcard ecard"><div class="k">EVENT</div><h3>${esc(n)}</h3><p>${esc(FG.EV[k].txt)}</p></div>`:""}
@@ -785,14 +689,76 @@ function decksSheet(){const g=G;sheet(`<h3>🗂 Decks</h3><p>Terror deck: <b>${g
  ${[0,1,2].map(i=>`<p><b>${FG.SEARCHN[i]}</b>: ${g.decks[i].length} item${g.decks[i].length===1?"":"s"}${g.decks[i].length&&g.up[i]?` · on top: <b>${esc(FG.IT[g.decks[i][0]].n)}</b>`:""}</p>`).join("")}
  <p>Active events: ${g.events.map(e=>`<b>${esc(FG.EV[e].n)}</b>`).join(", ")||"none"}</p>`)}
 /* ---------- render ---------- */
+
+/* ===== Learn to play (Dec 21) — our own plain-English lessons ===== */
+const LESSON={
+ start:{t:"Welcome to camp",hl:"#mapBox",x:"You are the Final Girl (pink). Hans (red) is hunting the camp. You win by killing him, or by saving enough Victims (yellow) that he gives up and you take him on in the Finale. You lose if you die, or if the Terror deck runs out before you finish him."},
+ action:{t:"Action phase: spend your hand",hl:"#handBox",x:"Each turn starts with you playing cards from your hand, one at a time. Most cards make you roll dice. The more successes you roll, the better the result. Your turn ends when you run out of Time or choose to stop."},
+ time:{t:"Time is your clock",hl:"#playerBox",x:"The dial shows your Time (outer ring). Cards and rolls cost Time. When Time drops below zero, your turn ends early, so watch it. Leftover Time is what you spend in the Planning phase to buy new cards."},
+ roll:{t:"Reading the dice",hl:".dice",x:"A full star (5–6) is a success. An outline star (3–4) is a partial: you can force it into a success by discarding 2 cards from your hand. Blank faces are misses. The result row matching your successes is what happens."},
+ horror:{t:"Horror means fewer dice",hl:"#playerBox",x:"The inner ring is your Horror. As it rises, you roll fewer dice (3, then 2, then 1). Focus, Distraction and saving Victims bring it down. Keeping Horror low keeps your rolls strong."},
+ move:{t:"Moving and rescuing",hl:"#mapBox",x:"Tap a glowing space to move. Victims on your space come with you (usually up to 2). Walk them onto a green EXIT space to save them. Every save makes you stronger and gets you closer to the Finale."},
+ plan:{t:"Planning: buy your next hand",hl:"#handBox",x:"Now you spend leftover Time on cards from the tableau. Free cards (cost 0) can always be taken back. Expensive cards like Planning, Retaliate and Critical Blow are much stronger. Time you don't spend is lost."},
+ killer:{t:"Hans's turn",hl:"#killerBox",x:"After you plan, Hans acts. His Bloodlust (the row under his name) sets how far he moves and how hard he hits. He goes after nearby Victims first, and you if you're close. Each turn he also draws a Terror card."},
+ terror:{t:"Terror cards",hl:"#killerBox",x:"A Terror card is a nasty surprise: Hans moves, attacks, or the camp turns against you. The Terror deck is also your timer. When it runs out and Hans still stands, you lose."},
+ react:{t:"Hans attacks you",hl:"#panel",x:"When Hans swings at you, you can react with Guard (block damage) or Retaliate (block and hit back) from your hand. Items like Pepper Spray can save you too. With no defence, you take the hit."},
+ search:{t:"Searching for items",hl:"#panel",x:"Cabins, the Dock and the Utility Shed hold items. Weapons add damage to Furious Strike and Critical Blow. Other items heal, move or protect you. You hold 2 items in hand; extras go in your backpack."},
+ panic:{t:"Panic",hl:"#mapBox",x:"Victims who are close to Hans panic and run along the numbered paths. Panic can push them toward you or toward him. The little numbers on the paths show where they flee."},
+ saved:{t:"You saved someone!",hl:"#playerBox",x:"Each save gives you a reward (Time, healing, less Horror, or a move). Save enough and Hans's Finale starts: a last fight where he's tougher, but so are you."},
+ finale:{t:"The Finale",hl:"#killerBox",x:"The Finale card is now face up. Read it: it changes how Hans fights. You still win by bringing his health to zero. Your strongest cards and best weapon matter most now."},
+ item:{t:"You found an item",hl:"#playerBox",x:"Tap any item to see what it does and to use it, or swap it between hand and backpack. Weapons in hand power up your attack cards."}
+};
+const LEARNSEEN={};
+function learnOn(){return G&&G.learn}
+function lessonFor(g){if(!learnOn()||g.ph==="over")return null;const seen=g.lseen||(g.lseen=[]);const p=g.pend;const want=[];
+ if(g.turn===1)want.push("start");
+ if(p&&p.type==="roll")want.push("roll");if(p&&p.type==="move")want.push("move");if(p&&p.type==="react")want.push("react");if(p&&p.type==="search")want.push("search");
+ if(g.ph==="action")want.push("action","time");if(g.ph==="plan")want.push("plan","killer");
+ if(g.horror>=3)want.push("horror");if(g.stats.saved>0)want.push("saved");if(g.K.finRev)want.push("finale");if((g.hands||[]).length||(g.pack||[]).length)want.push("item");
+ if(g.log.some(l=>/Terror:/.test(l)))want.push("terror");if(g.log.some(l=>/panic/i.test(l)))want.push("panic");
+ const k=want.find(x=>!seen.includes(x));return k||null}
+function lessonH(g){const k=lessonFor(g);document.querySelectorAll(".lhl").forEach(e=>e.classList.remove("lhl"));if(!k)return"";const L=LESSON[k];
+ setTimeout(()=>{const e=document.querySelector(L.hl);if(e)e.classList.add("lhl")},30);
+ const n=Object.keys(LESSON).length,d=(g.lseen||[]).length;
+ return`<div class="lesson"><div class="lk">📘 LEARN TO PLAY · ${d+1}/${n}</div><h4>${esc(L.t)}</h4><p>${esc(L.x)}</p><div class="r2"><button class="btn sm yel" id="lessonOk">Got it</button><button class="btn sm sec" id="lessonOff">Stop lessons</button></div></div>`}
+function wireLesson(){const ok=$("lessonOk"),off=$("lessonOff");if(ok)ok.onclick=()=>{const k=lessonFor(G);if(k)G.lseen.push(k);SFX.tap();render()};if(off)off.onclick=()=>{G.learn=false;document.querySelectorAll(".lhl").forEach(e=>e.classList.remove("lhl"));tip("📘 Lessons off for this film");render()}}
+/* longer Coach reasons */
+function whyMore(a,g){const id=a.id||"";
+ if(id.startsWith("conv:"))return"A 3 or 4 is a partial. Discarding two cheap cards (like Walk or Focus) turns it into a full success, which moves you up to the better result row. It's worth it when the next row is clearly better and you can afford to lose those cards.";
+ if(id==="cc")return"Close Call lets you re-roll after a bad result. With zero successes the roll is wasted anyway, so spending Close Call here has the biggest payoff.";
+ if(id==="ok")return"Either you're already on the best row you can reach, or improving it would cost cards you need more later. Taking the result keeps your hand intact.";
+ if(id.startsWith("mv:"))return"Moving toward Victims lets you collect them and walk them to an EXIT; moving away from Hans keeps you out of his attack range. The Coach weighs both and picks the space with the best mix.";
+ if(id.startsWith("km:"))return"Hans goes for nearby Victims. Pulling him toward an empty part of camp buys the Victims time and lets you rescue them safely.";
+ if(id.startsWith("take:"))return"Weapons add damage to your attack cards, and healing or moving items help you survive. The Coach picks the item that helps most with the fight you're in right now.";
+ if(id==="pepper")return"Pepper Spray stops this attack completely. Since this hit would take your last health, it's the one moment it matters most.";
+ if(id.startsWith("react:"))return"Reaction cards are played only when Hans attacks. Guard soaks damage; Retaliate also hurts him back. Using one here keeps your health up for the fights ahead.";
+ if(id==="take")return"You have no reaction card that helps, so you take the damage. Next Planning phase, consider buying Guard or Retaliate.";
+ if(id.startsWith("buy:"))return"Free cards (Walk, Focus, Short Rest, Weak Attack) cost nothing to take back, so always grab them first. Then spend leftover Time on the strongest cards you can afford, especially attack cards once you hold a weapon.";
+ if(id.startsWith("play:"))return"The Coach looks at your Time, Hans's distance, nearby Victims and your Horror, then picks the card with the best expected result this turn.";
+ if(id.startsWith("ch:"))return"This option gives the most value right now based on your health, Horror and Time.";
+ if(id.startsWith("dc:"))return"Discard the cheapest cards first. Free cards can be bought back for 0 Time in Planning.";
+ if(id==="done")return"You've done what's useful this phase. Ending now saves your remaining Time for buying cards in Planning.";
+ return a.why||"Best expected result this turn."}
+/* tap-to-explain extras */
+function explain(k){const g=G;const T={
+ dial:["Time & Horror dial","The outer ring is Time: cards and rolls cost it, and your turn ends if it drops below zero. Leftover Time buys new cards in Planning. The inner ring is Horror: the higher it is, the fewer dice you roll (3, 2, then 1)."],
+ phase:["Turn order","Action: play cards from your hand. Plan: spend leftover Time on new cards. Killer: Hans moves and attacks. Terror: draw a Terror card. Panic: Victims near Hans flee. Upkeep: reset for the next turn."],
+ bl:["Bloodlust","The Bloodlust track sets Hans's attack damage (⚔) and move distance (👣). It climbs as he kills Victims and when Terror cards push it up. Saving Victims keeps him slower and weaker."],
+ hp:["Health","Your hearts. Reach zero and the film ends. Short Rest, Long Rest, some items and save rewards heal you."]}[k];if(T)sheet(`<h3>${T[0]}</h3><p>${T[1]}</p>`)}
+document.addEventListener("click",e=>{if(!G)return;const x=e.target.closest("[data-ex]");if(x){explain(x.dataset.ex)}const w=e.target.closest("#whyBtn");if(w){const d=$("whyTxt");if(d)d.classList.toggle("hidden")}});
+/* look pass */
+function fxFlash(cls){if(!S.anim)return;let v=$("fxv");if(!v){v=document.createElement("div");v.id="fxv";document.body.appendChild(v)}v.className="";void v.offsetWidth;v.className=cls}
+SFX.heart=function(){tone(60,0,.12,"sine",.18);tone(55,.22,.14,"sine",.14)};
+SFX.creep=function(){tone(70,0,.9,"sawtooth",.035,62);tone(140,.05,.7,"triangle",.02,120)};
+
 function render(){if(!G)return;const g=G;
  $("tInfo").innerHTML=`<span class="pill">Turn ${g.turn}</span> <span class="small muted">${g.ph==="action"?"Action":g.ph==="plan"?"Planning":g.ph==="killer"?"Hans":"The End"}</span>`;$("tSnd").textContent=S.sound?"🔊":"🔇";
  renderKiller(g);renderMap(g);renderPanel(g);renderPlayer(g);renderHand(g);renderLog(g);save();effects(g)}
-function phaseStrip(g){const P=[["action","Action"],["plan","Plan"],["killer","Killer"],["terror","Terror"],["panic","Panic"],["up","Upkeep"]];const cur=g.ph==="killer"?["killer","terror","panic","up"]:[g.ph];return `<div class="phs">${P.map(([k,l])=>`<span class="${cur.includes(k)?"on":""}">${l}</span>`).join("")}</div>`}
+function phaseStrip(g){const P=[["action","Action"],["plan","Plan"],["killer","Killer"],["terror","Terror"],["panic","Panic"],["up","Upkeep"]];const cur=g.ph==="killer"?["killer","terror","panic","up"]:[g.ph];return `<div class="phs" data-ex="phase">${P.map(([k,l])=>`<span class="${cur.includes(k)?"on":""}">${l}</span>`).join("")}</div>`}
 function renderKiller(g){const K=g.K;const pips=Array.from({length:K.max},(_,i)=>`<span class="pip${i<K.hp?"":" x"}"></span>`).join("")+` <span class="ftok${K.ftok==="white"?" w":""}" title="Final Health token"></span>`;
  const bl=FG.BL.map((b,i)=>`<div class="${i===K.bl?"on":""}">${i}<i>⚔${b[0]} 👣${b[1]}</i></div>`).join("");
  setH($("killerBox"),`<div class="kb"><div class="por">${S.art?`<img src="art/hans.webp" alt="Hans">`:hansArt()}</div><div><div class="nm">HANS <small>the Butcher</small></div><div class="pips">${pips}</div></div>
- <div style="grid-column:1/-1"><div class="small muted" style="font-weight:800;letter-spacing:.08em">BLOODLUST · attack ${FG.atkVal(g)} · move ${FG.moveVal(g)}</div><div class="bl">${bl}</div>
+ <div style="grid-column:1/-1"><div class="small muted" data-ex="bl" style="font-weight:800;letter-spacing:.08em">BLOODLUST · attack ${FG.atkVal(g)} · move ${FG.moveVal(g)}</div><div class="bl">${bl}</div>
  <div class="slots2"><div class="slot${K.dpRev?" rev":""}" data-info="dp">${K.dpRev?`<b>${esc(FG.DP[K.dp].n)}</b>${esc(FG.DP[K.dp].txt)}${FG.DP[K.dp].ours?A():""}${K.dp2?`<br><b>${esc(FG.DP[K.dp2].n)}</b>${esc(FG.DP[K.dp2].txt)}${FG.DP[K.dp2].ours?A():""}`:""}`:"<b>Dark Power</b>face down · revealed at Bloodlust 5"}</div>
  <div class="slot${K.finRev?" rev":""}" data-info="fin">${K.finRev?`<b>${esc(FG.FIN[K.fin].n)}</b>${esc(FG.FIN[K.fin].txt)}`:`<b>Finale</b>face down · ${g.terror.length} Terror card${g.terror.length===1?"":"s"} left`}</div>
  ${K.minors.map(m=>`<div class="slot rev"><b>${m.id==="rage"?"Unholy Rage":"Unholy Speed"}</b>${"🩸".repeat(m.hp)} health</div>`).join("")}</div></div></div>`)}
@@ -812,7 +778,7 @@ function renderPlayer(g){const Gl=FG.GIRLS[g.girl];const hearts=Array.from({leng
  const itm=id=>`<span class="itm" data-item="${id}">${itemIcon(id)} ${esc(FG.IT[id].n)}${id==="bow"&&g.uses.bow!=null?` (${g.uses.bow})`:id==="lid"&&g.uses.lid!=null?` (${g.uses.lid})`:""}</span>`;
  const slots=Gl.slots.map((r,i)=>`<span class="sv${g.slotUsed&&g.slotUsed[i]?" on":""}" title="${esc(FG.SLOTTXT[r]||r)}">${{heal:"❤",hor:"😨",time:"⏱",time2:"⏱²",move:"👣",card2:"🃏",plan:"📝"}[r]||"⚡"}</span>`).join("");
  setH($("playerBox"),`<div class="pb"><div class="row"><b style="font:400 20px var(--disp);letter-spacing:.06em">${esc(Gl.n.toUpperCase())}</b>${g.coach?'<span class="cbadge">🎓</span>':""}<span class="grow"></span><span class="hp">${hearts}</span></div>
- <div style="margin-top:6px">${dialSVG(g)}</div><div class="small muted" style="font-weight:800;letter-spacing:.08em;text-align:center">HORROR ${g.horror} · you roll ${FG.diceN(g)} ${FG.diceN(g)===1?"die":"dice"}${g.gf!=null&&g.gf===g.pos?" (Girlfriend +1)":""} · TIME ${g.time}${g.bank?` · +${g.bank} banked`:""}${g.xdice?` · 🎲 +${g.xdice} dice next roll`:""}${g.s34p?" · 3s & 4s succeed this phase":g.s34n?" · 3s & 4s succeed next roll":""}</div>
+ <div style="margin-top:6px" data-ex="dial" title="Tap to explain">${dialSVG(g)}</div><div class="small muted" style="font-weight:800;letter-spacing:.08em;text-align:center">HORROR ${g.horror} · you roll ${FG.diceN(g)} ${FG.diceN(g)===1?"die":"dice"}${g.gf!=null&&g.gf===g.pos?" (Girlfriend +1)":""} · TIME ${g.time}${g.bank?` · +${g.bank} banked`:""}${g.xdice?` · 🎲 +${g.xdice} dice next roll`:""}${g.s34p?" · 3s & 4s succeed this phase":g.s34n?" · 3s & 4s succeed next roll":""}</div>
  <div class="small muted" style="font-weight:800;letter-spacing:.08em;margin-top:8px">ITEMS IN HAND${FG.weapon(g,"furious")?` · 🔪 ${esc(FG.weapon(g,"furious").n)} +${FG.weapon(g,"furious").dmg}`:""}</div><div class="islots">${(()=>{const c=[];g.hands.forEach(id=>{c.push(`<div class="isl f">${itm(id)}</div>`);if((FG.IT[id].h||0)>1)c.push(`<div class="isl f" style="opacity:.45">${itemIcon(id)}</div>`)});while(c.length<2)c.push('<div class="isl">✋</div>');return c.slice(0,2).join("")})()}</div>
  <div class="small muted" style="font-weight:800;letter-spacing:.08em;margin-top:6px">ITEMS IN BACKPACK</div><div class="islots bp">${g.pack.map(id=>`<div class="isl f">${itm(id)}</div>`).join("")}${Array.from({length:Math.max(0,4-g.pack.length)},()=>'<div class="isl">🎒</div>').join("")}</div>
  <div class="fgc"><span class="small muted" style="font-weight:800">SAVED ${g.stats.saved}</span>${slots}${g.ult?` <span class="cbadge" style="background:var(--yel)">⚡ ${esc(Gl.ult)}</span>`:""}</div></div>`)}
@@ -831,8 +797,8 @@ function itemSheet(id){const g=G,I=FG.IT[id];const L=FG.legal(g);const acts=[];i
  if(g.ph==="action"&&L.includes("swap"))acts.push(`<button class="btn sec" data-mv="swap:${id}">${g.hands.includes(id)?"Put it in the backpack":"Take it in hand"}</button>`);
  sheet(`<h3>${itemIcon(id)} ${esc(I.n)}</h3><p class="small muted">${esc(I.t)}${I.h?" · "+I.h+" hand"+(I.h>1?"s":""):""}</p><p>${esc(I.txt)}</p>${acts.join("")}`);$("sheetIn").querySelectorAll("[data-mv]").forEach(b=>b.addEventListener("click",closeSheet))}
 /* ---------- the panel ---------- */
-function coachH(g){if(!g.coach||g.ph==="over")return"";const a=FG.advice(g);if(!a)return"";return `<div class="cpanel"><div class="ch">🎓 Coach</div><div class="mv">👉 ${esc(a.t)}</div><div class="small">${esc(a.why)}</div><div class="r2"><button class="btn sm yel" data-mv="${a.id}">Do it</button><button class="btn sm sec" id="coachOff">I've got it from here</button></div></div>`}
-function renderPanel(g){let h=coachH(g);const p=g.pend;const L=FG.legal(g);
+function coachH(g){if(!g.coach||g.ph==="over")return"";const a=FG.advice(g);if(!a)return"";return `<div class="cpanel"><div class="ch">🎓 Coach</div><div class="mv">👉 ${esc(a.t)}</div><div class="small">${esc(a.why)} <button class="whyb" id="whyBtn">Why?</button></div><div id="whyTxt" class="hidden">${esc(whyMore(a,g))}</div><div class="r2"><button class="btn sm yel" data-mv="${a.id}">Do it</button><button class="btn sm sec" id="coachOff">I've got it from here</button></div></div>`}
+function renderPanel(g){let h=lessonH(g)+coachH(g);const p=g.pend;const L=FG.legal(g);
  if(g.ph==="over"){h=overHTML(g);setH($("panel"),h);wireOver();return}
  if(p&&p.type==="roll"){const C=FG.AC[p.card];const s=FG.successes(p);
   h+=`<div class="panel"><h3>${esc(C.n.toUpperCase())}</h3><div class="dice">${p.dice.map((d,i)=>`<div class="die ${d>=(p.s34?3:5)?"s":p.conv.includes(i)?"c":d>=3?"p":""}">${dieFace(d,d>=(p.s34?3:5)||p.conv.includes(i),d>=3)}<small>${d>=(p.s34?3:5)?"hit":p.conv.includes(i)?"forced":d>=3?"partial":"miss"}</small></div>`).join("")}</div>
@@ -861,7 +827,7 @@ function hansRecap(start,mid){const g=G;const lines=g.log.slice(0,g.log.length-s
  if(tid)SFX.terror();sheet(h)}
 function renderLog(g){const L=(g.log||[]).slice(0,renderLog.all?120:8);setH($("log"),L.map(l=>`<div>${esc(l)}</div>`).join(""))}
 $("logMore").onclick=()=>{renderLog.all=!renderLog.all;$("logMore").textContent=renderLog.all?"Less":"More";render()};
-let PREV=null;function effects(g){if(PREV){if(g.hp<PREV.hp){SFX.hit();buzz([80,40,120])}if(g.K.hp<PREV.K.hp)SFX.stab();if(g.stats.saved>PREV.stats.saved)SFX.save();if(g.stats.dead>PREV.stats.dead)SFX.scream();if(g.ph==="over"&&PREV.ph!=="over"){g.ended==="win"?SFX.win():SFX.lose()}}PREV=FG.clone(g)}
+let PREV=null;function effects(g){wireLesson();if(PREV){if(g.K.pos!==PREV.K.pos){fxFlash("red");SFX.creep()}if(g.hp<PREV.hp)fxFlash("hit");const near=FG.SP&&g.K.pos!==PREV.K.pos&&(g.K.pos===g.pos||(FG.ADJ&&FG.ADJ[g.pos]&&FG.ADJ[g.pos].includes(g.K.pos)));if(near)setTimeout(()=>SFX.heart(),500);if(g.pend&&g.pend.type==="roll"&&!(PREV.pend&&PREV.pend.type==="roll"&&PREV.pend.dice.join()===g.pend.dice.join())){const d=document.querySelector("#panel .dice");if(d&&S.anim)d.classList.add("roll")}}if(PREV){if(g.hp<PREV.hp){SFX.hit();buzz([80,40,120])}if(g.K.hp<PREV.K.hp)SFX.stab();if(g.stats.saved>PREV.stats.saved)SFX.save();if(g.stats.dead>PREV.stats.dead)SFX.scream();if(g.ph==="over"&&PREV.ph!=="over"){g.ended==="win"?SFX.win():SFX.lose()}}PREV=FG.clone(g)}
 /* ---------- end ---------- */
 const ACH=[["first","🏕","First night","Win a film"],["clean","🩹","Not a scratch","Win without losing health"],["hero","🚗","Camp counselor","Save 8 Victims in one film"],["ext","☠️","Extreme survivor","Win on Extreme Horror"],
  ["epic","🩸","Frenzy breaker","Win with the Epic Dark Power in play"],["fin","🎬","Final reel","Win during the Finale"],["both","👯","Double feature","Win with both Laurie and Reiko"],["nocoach","🎓","Graduated","Win without the Coach"],["nodead","🕊","Nobody dies","Win with no Victim deaths"]];
@@ -906,25 +872,4 @@ function place(){if(!d.body)return;var c=[].slice.call(d.querySelectorAll('#tMen
 function repaint(){[].forEach.call(d.querySelectorAll('[data-gnfs]'),paint)}
 d.addEventListener("fullscreenchange",repaint);d.addEventListener("webkitfullscreenchange",repaint);
 setInterval(place,700);if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",place);else place()})();</script>
-<script>
-/* PC scale-up: size, "click" wording, Esc closes pop-ups (wide screen + mouse only) */
-(function(){const isPC=()=>gnPC(1000);
- const set=()=>{const on=isPC();document.documentElement.classList.toggle("pcz",on);document.documentElement.style.setProperty("--pcz",Math.max(1.05,Math.min(1.05,innerHeight/99999)).toFixed(2))};set();addEventListener("resize",set);
- const g=document.getElementById("game")||document.body;new MutationObserver(()=>{if(!isPC())return;const w=document.createTreeWalker(g,NodeFilter.SHOW_TEXT);let x;while(x=w.nextNode()){if(/\b[Tt]ap\b/.test(x.nodeValue))x.nodeValue=x.nodeValue.replace(/\bTap\b/g,"Click").replace(/\btap\b/g,"click")}}).observe(g,{childList:true,subtree:true});
- document.addEventListener("keydown",e=>{if(e.key!=="Escape"||!isPC())return;const s=document.getElementById("sheet");if(s&&!s.classList.contains("hidden"))s.classList.add("hidden")})})();
-</script>
-<script>/* Game Night app install + offline */if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
-<script>/* gntitleart v1: the game's painting behind its title on the start screen (Dec 15) */(function(){var G="finalgirl";
-function src(){return /github\.io$|^localhost$|^127\./.test(location.hostname)?"../art/cards/"+G+".webp":"title-art.webp"}
-function lighten(w){[].slice.call(w.querySelectorAll("*")).concat([w.firstElementChild]).forEach(function(n){if(!n||!n.childNodes)return;var t=[].some.call(n.childNodes,function(c){return c.nodeType===3&&c.textContent.trim()});if(!t)return;var cs=getComputedStyle(n);for(var q=n;q&&q!==w;q=q.parentElement){var bg=getComputedStyle(q).backgroundColor;if(bg&&bg!=="transparent"&&!/,\s*0\)$/.test(bg))return}if((cs.webkitBackgroundClip||cs.backgroundClip)==="text")return;var m=cs.color.match(/[\d.]+/g);if(!m)return;var L=(0.299*m[0]+0.587*m[1]+0.114*m[2])/255,a=m[3]==null?1:+m[3];if(L<0.55)n.style.setProperty("color","#fff6e4","important");else if(a<0.95)n.style.setProperty("color","rgb("+m[0]+","+m[1]+","+m[2]+")","important")})}
-var SIG=null,T=0;function watch(){new MutationObserver(function(){clearTimeout(T);T=setTimeout(function(){if(!document.querySelector(".gnta"))go()},80)}).observe(document.body,{childList:true,subtree:true})}
-function go(){try{if(localStorage.getItem("gn_art")==="0")return}catch(e){}
- var els=[].slice.call(document.querySelectorAll(".title,.logo,h1"));var el=null;
- for(var i=0;i<els.length;i++){var e=els[i];if(!e.offsetParent)continue;var r=e.getBoundingClientRect();if(r.top<320&&r.height>20&&r.width>120){el=e.closest(".title")||e;break}}
- if(!el||el.closest(".gnta"))return;var sig=el.tagName+"|"+el.className+"|"+el.textContent.trim();if(SIG&&sig!==SIG)return;SIG=sig;
- var w=document.createElement("div");w.className="gnta";el.parentNode.insertBefore(w,el);w.appendChild(el);
- var img=new Image();img.onload=function(){w.style.backgroundImage="linear-gradient(180deg,rgba(0,0,0,.08) 20%,rgba(0,0,0,.8)),url("+img.src+")";w.classList.add("on");lighten(w)};img.onerror=function(){var p=w.parentNode;p.insertBefore(el,w);p.removeChild(w)};img.src=src()}
-var st=document.createElement("style");st.textContent=".gnta{position:relative;border-radius:18px;overflow:hidden;margin:0 0 12px;background:center 38%/cover no-repeat}.gnta.on{padding:118px 12px 12px;box-shadow:0 10px 24px rgba(0,0,0,.4)}.gnta.on>*{margin-top:0!important;filter:drop-shadow(0 2px 2px rgba(0,0,0,.95)) drop-shadow(0 0 12px rgba(0,0,0,.7))}@media (min-width:760px) and (hover:hover){.gnta.on{padding-top:170px}}";document.head.appendChild(st);
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(function(){go();watch()},60)});else setTimeout(function(){go();watch()},60)})();</script>
-<script src="../gnnight.js?v=2" defer></script>
 </body></html>
