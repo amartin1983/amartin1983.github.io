@@ -142,7 +142,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
 #kGame{min-height:100vh;display:flex;flex-direction:column}
 #kBar{display:flex;align-items:center;gap:8px;padding:8px 10px;position:sticky;top:0;z-index:20;background:linear-gradient(var(--bg) 70%,transparent)}
 .kturn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;font-size:22px;min-height:52px}
-.kturn.bump{animation:kbump .5s}
+.kturn.bump>*{animation:kbump .5s;display:inline-block}
 @keyframes kbump{40%{transform:scale(1.18)}}
 .kta{width:52px;height:52px;border-radius:50%;background:var(--c);font-size:32px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px #fff,0 0 0 7px var(--c)}
 .ktb{font-size:20px}
@@ -341,7 +341,7 @@ async function play(P,O){
    const top=s.cake[s.cake.length-1];
    const gain=pc=>{let n=0;pc.c.forEach((c,j)=>{if(c>=0&&top.c[j]===c)n+=2;if(c>=0&&top.c[j]===c&&pc.s===j)n+=2});return n};
    K.$('#tcC').innerHTML=s.face.map((pc,i)=>`<div class="tcch" data-f="${i}">${pieceHTML(pc)}<button class="tcflip" data-x="${i}">🔄</button></div>`).join('');
-   K.$$('.tcflip').forEach(b=>b.onclick=e=>{e.stopPropagation();const i=+b.dataset.x;s.face[i]=flip(s.face[i]);K.sfx('flip');b.parentElement.querySelector('.tcpc').innerHTML=pieceIn(s.face[i])});
+   K.$$('.tcflip').forEach(b=>b.onclick=e=>{e.stopPropagation();const i=+b.dataset.x;if(!s.face[i])return;s.face[i]=flip(s.face[i]);K.sfx('flip');b.parentElement.querySelector('.tcpc').innerHTML=pieceIn(s.face[i])});
    if(p.bot){s.face=s.face.map(pc=>gain(flip(pc))>gain(pc)?flip(pc):pc);K.$$('.tcch').forEach((e,i)=>e.querySelector('.tcpc').innerHTML=pieceIn(s.face[i]))}
    const ce=await K.pick(K.$$('.tcch .tcpc'),p.bot,els=>els[gain(s.face[0])>=gain(s.face[1])?0:1]);if(g!==K.gen)return;
    const fi=+ce.parentElement.dataset.f;const pc=s.face.splice(fi,1)[0];s.pass=s.face.pop();

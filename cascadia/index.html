@@ -395,7 +395,7 @@ function setH(el,h){if(el.__h===h)return false;el.__h=h;el.innerHTML=h;return tr
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const QS=new URLSearchParams(location.search),FAST=QS.has("fast");if(FAST)document.body.classList.add("fast");
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const S=Object.assign({sound:true,anim:true,undo:true,hints:true,scores:true},LS.get("ca_set",{}));const saveS=()=>LS.set("ca_set",S);
+const S=Object.assign({sound:true,anim:true,undo:true,hints:true,scores:true},LS.get("cas_set",{}));const saveS=()=>LS.set("cas_set",S);
 let AC=null;function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
 function tone(f,t0,d,type,gn){if(FAST||!S.sound)return;const c=ac();if(!c)return;const o=c.createOscillator(),v=c.createGain();o.type=type||"triangle";o.frequency.value=f;const t=c.currentTime+t0;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(gn||.1,t+.005);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.05)}
 const SFX={tap(){tone(990,0,.04,"sine",.05)},pick(){tone(660,0,.07,"sine",.08);tone(990,.05,.07,"sine",.05)},reveal(){[523,784,1046].forEach((f,i)=>tone(f,i*.06,.18,"triangle",.07))},
@@ -440,16 +440,16 @@ document.addEventListener("click",e=>{const c=e.target.closest("[data-card]");if
 /* ---------- state ---------- */
 let G=null,PREV=null,UNDO=[],SEL={i:null,mix:false,mt:null,mk:null,wipe:false,wm:[0,0,0,0]},SPOT=null,ROT=0,ZOOM=1,HB=null,HBk="",GLOW=false,NEWTOK=null,LASTPLACE=null;
 function startGame(o){G=CA.newGame(o);PREV=null;UNDO=[];SEL={i:null,mix:false,mt:null,mk:null,wipe:false,wm:[0,0,0,0]};SPOT=null;ROT=0;ZOOM=1;fitLater=true;save();show("game");render()}
-function save(){LS.set("ca_game",G)}
-function resumeBtn(){const g=LS.get("ca_game",null);$("mResume").classList.toggle("hidden",!(g&&g.map&&g.ph!=="over"))}resumeBtn();
-$("mResume").onclick=()=>{const g=LS.get("ca_game",null);if(!g)return;G=g;PREV=null;UNDO=[];fitLater=true;show("game");render()};
+function save(){LS.set("cas_game",G)}
+function resumeBtn(){const g=LS.get("cas_game",null);$("mResume").classList.toggle("hidden",!(g&&g.map&&g.ph!=="over"))}resumeBtn();
+$("mResume").onclick=()=>{const g=LS.get("cas_game",null);if(!g)return;G=g;PREV=null;UNDO=[];fitLater=true;show("game");render()};
 $("mNew").onclick=()=>{$("coachOn").checked=false;show("setup")};$("backMenu").onclick=()=>show("menu");
 $("cardSet").onchange=()=>{const v=$("cardSet").value;$("pickCards").classList.toggle("hidden",v!=="pick");if(v==="pick")$("pickCards").innerHTML=CA.ANI.map(a=>`<div class="row" style="margin:4px 0"><span style="width:90px">${AEMO[a]} ${CA.AN[a]}</span><select data-pc="${a}" style="flex:1">${"ABCD".split("").map(L=>`<option value="${L}">${L} · ${esc(CARDTXT[a][L][0])}</option>`).join("")}</select></div>`).join("")};
 $("startGo").onclick=()=>{const v=$("cardSet").value;const o={seed:(Math.random()*2**31)|0,coach:$("coachOn").checked};if(v==="A")o.cardSet="A";if(v==="family"||v==="inter")o.mode=v;
- if(v==="pick"){o.cards={};document.querySelectorAll("[data-pc]").forEach(s=>o.cards[s.dataset.pc]=s.value)}LS.set("ca_lastset",v);startGame(o);if(o.coach)tip("🎓 Coach is on for this game")};
+ if(v==="pick"){o.cards={};document.querySelectorAll("[data-pc]").forEach(s=>o.cards[s.dataset.pc]=s.value)}LS.set("cas_lastset",v);startGame(o);if(o.coach)tip("🎓 Coach is on for this game")};
 function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function dailySeed(ds){let x=0;for(const c of "cascadia|"+ds)x=(Math.imul(x,31)+c.charCodeAt(0))>>>0;return x||9}
-$("mDaily").onclick=()=>{const ds=today(),rec=LS.get("ca_rec",{daily:{}}),done=(rec.daily||{})[ds];
+$("mDaily").onclick=()=>{const ds=today(),rec=LS.get("cas_rec",{daily:{}}),done=(rec.daily||{})[ds];
  sheet(`<h3>📅 Daily challenge · ${ds}</h3><p>Everyone gets the same starter tile, scoring cards, tiles and wildlife today.</p>${done!=null?`<p>Your score today: <b>${done}</b>${rec.dailyC&&rec.dailyC[ds]?" 🎓":""}. Only your first game counts.</p>`:""}<label class="tg"><span>🎓 Coach me<br><span class="small muted">Marked 🎓 on your daily score</span></span><input type="checkbox" class="sw" id="dCoach"></label><button class="btn" id="dGo">Play today's map</button>`);
  $("dGo").onclick=()=>{const c=$("dCoach").checked;closeSheet();startGame({seed:dailySeed(ds),daily:ds,coach:c})}};
 $("tSnd").onclick=()=>{S.sound=!S.sound;saveS();$("tSnd").textContent=S.sound?"🔊":"🔇"};
@@ -542,14 +542,14 @@ $("logMore").onclick=()=>{renderLog.all=!renderLog.all;$("logMore").textContent=
 function fxShow(a,b){if(!a||!b||a.moves===b.moves||!S.anim)return;const q=b.fx||[];if(!q.length)return;const box=$("fxs");box.innerHTML="";q.forEach((t,k)=>setTimeout(()=>{const d=document.createElement("div");d.textContent=t;box.appendChild(d);SFX.cone()},k*350));clearTimeout(fxShow.t);fxShow.t=setTimeout(()=>box.innerHTML="",1500)}
 /* ---------- records ---------- */
 const ACH=[["first","First trail","Finish a game"],["s80","Very Good","80+ points"],["s90","Excellent","90+ points"],["s100","Elite","100+ points"],["s110","Ascended","110+ points"],["none","Missing species","End with none of one animal"],["ten","Crowd","10+ of one animal"],["maj3","Corridors","3 habitats with 7+ tiles"],["maj5","Grand tour","All 5 habitats with 7+ tiles"],["n5","Pine cones","End with 5+ Nature tokens"],["daily3","Daily walker","Play 3 daily challenges"],["clean","On my own","90+ without Coach"]];
-function recordGame(g){const rec=LS.get("ca_rec",{games:0,best:0,sum:0,daily:{},dailyC:{},ach:[],hist:[],done:[]});rec.done=rec.done||[];const id=g.seed+"|"+g.moves;if(rec.done.includes(id))return rec;
+function recordGame(g){const rec=LS.get("cas_rec",{games:0,best:0,sum:0,daily:{},dailyC:{},ach:[],hist:[],done:[]});rec.done=rec.done||[];const id=g.seed+"|"+g.moves;if(rec.done.includes(id))return rec;
  const f=g.final,coach=g.coach||g.coachOff;rec.done=rec.done.concat([id]).slice(-50);rec.games++;rec.sum+=f.total;const nb=!coach&&f.total>rec.best;if(nb)rec.best=f.total;if(coach&&f.total>(rec.bestC||0))rec.bestC=f.total;
  rec.hist=[{s:f.total,c:coach?1:0,d:g.daily||"",m:g.mode==="cards"?CA.ANI.map(a=>g.cards[a]).join(""):g.mode}].concat(rec.hist||[]).slice(0,30);
  if(g.daily&&rec.daily[g.daily]==null){rec.daily[g.daily]=f.total;if(coach)rec.dailyC[g.daily]=1}
  const got=new Set(rec.ach||[]),before=new Set(got);const add=k=>got.add(k);add("first");if(f.total>=80)add("s80");if(f.total>=90)add("s90");if(f.total>=100)add("s100");if(f.total>=110)add("s110");
  if(Object.values(f.counts).some(n=>n===0))add("none");if(Object.values(f.counts).some(n=>n>=10))add("ten");const big=Object.values(f.hab).filter(n=>n>=7).length;if(big>=3)add("maj3");if(big>=5)add("maj5");if(f.nature>=5)add("n5");if(Object.keys(rec.daily).length>=3)add("daily3");if(!coach&&f.total>=90)add("clean");
- rec.ach=[...got];rec.newAch=[...got].filter(k=>!before.has(k));rec.newBest=nb;LS.set("ca_rec",rec);return rec}
-$("mRec").onclick=()=>{const r=LS.get("ca_rec",{games:0,best:0,sum:0,ach:[],daily:{},hist:[]});const ds=Object.keys(r.daily||{}).sort().reverse().slice(0,7);
+ rec.ach=[...got];rec.newAch=[...got].filter(k=>!before.has(k));rec.newBest=nb;LS.set("cas_rec",rec);return rec}
+$("mRec").onclick=()=>{const r=LS.get("cas_rec",{games:0,best:0,sum:0,ach:[],daily:{},hist:[]});const ds=Object.keys(r.daily||{}).sort().reverse().slice(0,7);
  sheet(`<h3>🏆 Records</h3><div class="row"><div class="card grow" style="text-align:center;margin:4px 0"><div class="small muted">Best</div><b style="font-size:26px">${r.best||"—"}</b>${r.best?`<div class="small muted">${esc(CA.title(r.best))}</div>`:""}</div><div class="card grow" style="text-align:center;margin:4px 0"><div class="small muted">Games</div><b style="font-size:26px">${r.games}</b><div class="small muted">avg ${r.games?Math.round(r.sum/r.games):0}</div></div></div>
  ${r.bestC?`<p class="small muted">Best with 🎓 Coach: ${r.bestC}</p>`:""}<h3>📅 Daily</h3>${ds.length?ds.map(d=>`<div class="row"><span class="grow">${d}</span><b>${r.daily[d]}</b>${r.dailyC&&r.dailyC[d]?" 🎓":""}</div>`).join(""):'<p class="small muted">No daily games yet.</p>'}
  <h3>Recent</h3><p class="small">${(r.hist||[]).slice(0,10).map(x=>x.s+(x.c?"🎓":"")+(x.d?"📅":"")).join(" · ")||"—"}</p>

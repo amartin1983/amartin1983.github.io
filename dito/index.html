@@ -342,8 +342,8 @@ function setH(el,h){if(el.__h===h)return false;el.__h=h;el.innerHTML=h;return tr
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const QS=new URLSearchParams(location.search),FAST=QS.has("fast");
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const S=Object.assign({sound:true,anim:true,helper:true,timer:false,timerSec:90,recap:true,autoT:true},LS.get("dt_set",{}));
-const saveS=()=>LS.set("dt_set",S);
+const S=Object.assign({sound:true,anim:true,helper:true,timer:false,timerSec:90,recap:true,autoT:true},LS.get("dito_set",{}));
+const saveS=()=>LS.set("dito_set",S);
 const CD=DT.C;
 
 /* ---------- topics (our own, not the official cards) ---------- */
@@ -367,7 +367,7 @@ function extrasSheet(){const tg=(k,l,s)=>`<label class="tg"><span>${l}${s?`<br><
  sheet(`<h3>⚙️ Extras</h3>${tg("helper","Smart helper","Suggests matching answers (you can always change them)")}${tg("sound","Sound")}${tg("recap","Recap + stats","Score chart at the end")}`);
  $("sheetIn").querySelectorAll("[data-s]").forEach(i=>i.onchange=()=>{S[i.dataset.s]=i.checked;saveS();if(G)render()})}
 $("mSet").onclick=extrasSheet;
-let GO=Object.assign({},LS.get("dt_opts",{}));
+let GO=Object.assign({},LS.get("dito_opts",{}));
 function optsHTML(pre){return `<p class="small muted">Best with 4–7 players. 3 rounds, 3 topics each round, 3 answers per topic. ${CARDS.length} topic cards (our own topics).</p>`}
 function wireOpts(box){}
 function optSummary(o){return"3 rounds"}
@@ -385,7 +385,7 @@ const NET={on:false,gid:null,uid:null,db:null,cfg:null,v:0,ts:0,seats:{},here:{}
 const botLvl=P=>P.bot===3?0:1;
 function botMove(g){const d=DT.dec(g);return DT.bot(DT.clone(g),botLvl(g.P[d.who]))}
 /* ---------- local setup ---------- */
-let seats=LS.get("dt_seats",[{name:"Player 1",bot:0},{name:"Player 2",bot:0},{name:"Player 3",bot:0},{name:"Player 4",bot:0}]);
+let seats=LS.get("dito_seats",[{name:"Player 1",bot:0},{name:"Player 2",bot:0},{name:"Player 3",bot:0},{name:"Player 4",bot:0}]);
 const BOTN=[];
 function drawSeats(){$("pList").innerHTML=seats.map((s,i)=>`<div class="prow"><span>${s.bot?"🤖":"🙂"}</span><input type="text" maxlength="14" value="${esc(s.name)}" data-i="${i}"><button data-tog="${i}">${s.bot===3?"Computer · easy":s.bot?"Computer · sharp":"Person"}</button>${s.bot?"":`<button data-coach="${i}" title="Coach mode" style="${s.coach?"background:#ffd75a;color:#3a2a00":""}">🎓${s.coach?" On":""}</button>`}<button data-del="${i}">✕</button></div>`).join("");
  $("pList").querySelectorAll("input").forEach(e=>e.oninput=()=>{seats[e.dataset.i].name=e.value});
@@ -397,11 +397,11 @@ function drawSeats(){$("pList").innerHTML=seats.map((s,i)=>`<div class="prow"><s
 $("addH").onclick=()=>{seats.push({name:"Player "+(seats.length+1),bot:0});drawSeats()};
 $("addB").onclick=()=>{seats.push({name:BOTN.find(n=>!seats.some(s=>s.name===n))||"Bot",bot:1});drawSeats()};
 $("mLocal").onclick=()=>{seats.forEach(s=>s.coach=false);drawSeats();show("setup")};$("backMenu1").onclick=()=>show("menu");
-$("startLocal").onclick=()=>{seats.forEach((s,i)=>{if(!s.name.trim())s.name=(s.bot?"Bot ":"Player ")+(i+1)});LS.set("dt_seats",seats);
+$("startLocal").onclick=()=>{seats.forEach((s,i)=>{if(!s.name.trim())s.name=(s.bot?"Bot ":"Player ")+(i+1)});LS.set("dito_seats",seats);
  G=DT.newGame({players:seats.map(s=>({name:s.name.trim(),bot:s.bot,coach:!!s.coach})),opts:GO,seed:(Math.random()*2**31)|0});MODE="local";lastHuman=-1;PREV=null;const cw=G.P.filter(P=>P.coach).map(P=>P.name);if(cw.length)tip("🎓 Coach is on for "+esc(cw.join(" and ")));saveLocal();show("game");render()};
-function saveLocal(){if(MODE==="local")LS.set("dt_local",G)}
-if(LS.get("dt_local",null)&&LS.get("dt_local",{}).ph!=="over")$("mResume").classList.remove("hidden");
-$("mResume").onclick=()=>{G=LS.get("dt_local",null);if(!G)return;MODE="local";lastHuman=-1;PREV=null;show("game");render()};
+function saveLocal(){if(MODE==="local")LS.set("dito_local",G)}
+if(LS.get("dito_local",null)&&LS.get("dito_local",{}).ph!=="over")$("mResume").classList.remove("hidden");
+$("mResume").onclick=()=>{G=LS.get("dito_local",null);if(!G)return;MODE="local";lastHuman=-1;PREV=null;show("game");render()};
 $("tSnd").onclick=()=>{S.sound=!S.sound;saveS();$("tSnd").textContent=S.sound?"🔊":"🔇"};
 $("tQuit").onclick=()=>{if(MODE==="local"&&G&&G.ph!=="over"){sheet(`<h3>Leave the game?</h3><p class="muted">Your game is saved on this device. Resume it from the menu.</p><button class="btn" id="xQ">Leave</button>`);$("xQ").onclick=()=>{closeSheet();leaveGame()}}else leaveGame()};
 $("tMenu").onclick=()=>{const hostAuto=(MODE==="online"||MODE==="tv")&&NET.isHost&&G?G.P.map((P,i)=>(!P.bot||P.bot===2)&&i!==NET.me?`<button class="btn sec" data-auto="${i}" data-on="${P.bot===2?0:1}">${P.bot===2?"🙋 Give "+esc(P.name)+" their seat back":"🤖 Computer plays for "+esc(P.name)}${isHere(P.id)?"":" (away)"}</button>`:"").join(""):"";
@@ -411,7 +411,7 @@ $("tMenu").onclick=()=>{const hostAuto=(MODE==="online"||MODE==="tv")&&NET.isHos
  $("xSet").onclick=extrasSheet;if($("xNew"))$("xNew").onclick=()=>{closeSheet();drawSeats();show("setup")};
  $("xQuit").onclick=()=>{closeSheet();leaveGame()}};
 function leaveGame(){clearTimeout(botT);clearTimeout(timerT);if(NET.on)netStop();MODE=null;G=null;document.title="Dito!";$("cover").classList.add("hidden");
- if(LS.get("dt_local",null)&&LS.get("dt_local",{}).ph!=="over")$("mResume").classList.remove("hidden");show("menu")}
+ if(LS.get("dito_local",null)&&LS.get("dito_local",{}).ph!=="over")$("mResume").classList.remove("hidden");show("menu")}
 
 /* ---------- render ---------- */
 function humans(){return G.P.map((P,i)=>i)}
@@ -508,7 +508,7 @@ function drawSeats(){$("pList").innerHTML=seats.map((s,i)=>`<div class="prow"><s
  $("pList").querySelectorAll("[data-del]").forEach(e=>e.onclick=()=>{if(seats.length>3){seats.splice(+e.dataset.del,1);drawSeats()}});
  $("coachNote").innerHTML=`<p class="small muted">Everyone plays on this device: each person writes in secret, then you call answers together. For everyone on their own phone, use 🌐 Play online.</p>`;
  $("addH").disabled=seats.length>=8;$("addB").classList.add("hidden");$("optBox").innerHTML=optsHTML("l_")}
-$("startLocal").onclick=()=>{seats.forEach((s,i)=>{if(!s.name.trim())s.name="Player "+(i+1)});LS.set("dt_seats",seats);
+$("startLocal").onclick=()=>{seats.forEach((s,i)=>{if(!s.name.trim())s.name="Player "+(i+1)});LS.set("dito_seats",seats);
  G=DT.newGame({players:seats.map(s=>({name:s.name.trim()})),cards:CARDS,seed:(Math.random()*2**31)|0});MODE="local";lastHuman=-1;PREV=null;saveLocal();show("game");render()};
 $("mLocal").onclick=()=>{drawSeats();show("setup")};
 $("tMenu").onclick=()=>{sheet(`<h3>Menu</h3>${MODE==="online"||MODE==="tv"?`<button class="btn sec" id="xShare">📲 Share the game link</button>`:""}<button class="btn sec" id="xSet">⚙️ Extras</button>${MODE==="local"?'<button class="btn sec" id="xNew">🔄 New game</button>':""}<button class="btn sec" id="xQuit">🏠 Main menu</button>`);
@@ -537,10 +537,10 @@ const ref=p=>NET.db.ref("online/dito/"+p);
 function gidNew(){const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<6;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
 function gameURL(gid){return location.origin+location.pathname+"?g="+gid+(QS.get("fbmock")?"&fbmock="+encodeURIComponent(QS.get("fbmock")):"")}
 async function txn(r,fn){if(r.transaction){const res=await r.transaction(fn);return res&&res.committed}return false}
-function myName(){return ($("myName").value||LS.get("dt_name","")).trim()}
+function myName(){return ($("myName").value||LS.get("dito_name","")).trim()}
 /* lobby */
 let lobOff=null;
-async function openLobby(){show("lobby");$("myName").value=LS.get("dt_name","");$("gMax").innerHTML=[3,4,5,6,7,8].map(n=>`<option ${n===6?"selected":""}>${n}</option>`).join("");$("gBots").checked=false;$("gBots").closest("label").classList.add("hidden");
+async function openLobby(){show("lobby");$("myName").value=LS.get("dito_name","");$("gMax").innerHTML=[3,4,5,6,7,8].map(n=>`<option ${n===6?"selected":""}>${n}</option>`).join("");$("gBots").checked=false;$("gBots").closest("label").classList.add("hidden");
  $("gOptBox").innerHTML=optsHTML("o_");
  $("nameCard").classList.toggle("hidden",NET.tv);$("lobSub").textContent=NET.tv?"This TV hosts the table — players join from their phones":"Create a game and share the link";
  try{await fb()}catch(e){$("lobList").innerHTML=`<p class="muted">Online play needs the Game Night website (it can't connect from here). <a style="color:var(--gold)" href="https://amartin1983.github.io/dito/">Open it there ›</a></p>`;return}
@@ -550,7 +550,7 @@ function drawLobby(all){const now=Date.now();const list=Object.keys(all).map(k=>
   <button class="btn sm" data-j="${x.id}">${seated||mine?"Open":NET.tv?"Show":x.status==="open"?"Join":"Watch / rejoin"}</button>${mine?`<button class="btn sm sec" data-del="${x.id}">✕</button>`:""}</div>`}).join("")||'<p class="muted">No games yet — create one!</p>';
  $("lobList").querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{saveName();goRoom(b.dataset.j)});
  $("lobList").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{ref("lobby/"+b.dataset.del).remove();ref("g/"+b.dataset.del).remove()})}
-function saveName(){const n=myName();if(n)LS.set("dt_name",n)}
+function saveName(){const n=myName();if(n)LS.set("dito_name",n)}
 $("mOnline").onclick=()=>{NET.tv=false;document.body.classList.remove("tv");openLobby()};
 $("mTV").onclick=()=>{NET.tv=true;document.body.classList.add("tv");openLobby()};
 $("backMenu2").onclick=()=>{if(lobOff)lobOff();show("menu")};
@@ -577,7 +577,7 @@ function seatList(){return Object.keys(NET.seats).map(u=>Object.assign({uid:u},N
 function drawRoom(){if(!NET.cfg||G)return;const c=NET.cfg,ss=seatList(),seated=!!NET.seats[NET.uid],url=gameURL(NET.gid);
  $("rmName").textContent=c.name;$("rmInfo").textContent=optSummary(c.opts||{})+(c.timer?" · ⏱ "+fmtT(c.timer*1000):"");
  $("rmLink").textContent=url;drawQR($("rmQR"),url);
- $("rmJoin").classList.toggle("hidden",seated||NET.tv||ss.length>=c.max);$("rmMyName").value=LS.get("dt_name","");
+ $("rmJoin").classList.toggle("hidden",seated||NET.tv||ss.length>=c.max);$("rmMyName").value=LS.get("dito_name","");
  const bots=c.botN||0;
  $("rmSeats").innerHTML=ss.map(s=>`<div class="seat" data-gnuid="${s.uid}"><span class="dot${isHere(s.uid)?"":" off"}"></span><b class="grow">${esc(s.name)}</b>${s.uid===c.host?"<span class='small muted'>host</span>":""}${s.coach?"<span class='cbadge'>🎓 Coach</span>":""}${s.uid===NET.uid?"<span class='small'>(you)</span>":""}${NET.isHost&&s.uid!==NET.uid?`<button class="btn sm sec" data-kick="${s.uid}">✕</button>`:""}</div>`).join("")+
   Array.from({length:bots},(_,i)=>`<div class="seat">🤖 <b class="grow">${BOTN[i]} (computer)</b></div>`).join("");
@@ -591,7 +591,7 @@ function drawRoom(){if(!NET.cfg||G)return;const c=NET.cfg,ss=seatList(),seated=!
  $("rmWait").textContent=NET.isHost?"Start whenever you're ready.":"Waiting for the host to start…"}
 $("rmHostRow").style.display="none";$("rmAddBot").onclick=()=>ref("g/"+NET.gid+"/cfg/botN").set((NET.cfg.botN||0)+1);
 $("rmDelBot").onclick=()=>ref("g/"+NET.gid+"/cfg/botN").set(Math.max(0,(NET.cfg.botN||0)-1));
-$("rmJoinBtn").onclick=async()=>{const n=$("rmMyName").value.trim();if(!n){tip("Type your name");return}LS.set("dt_name",n);
+$("rmJoinBtn").onclick=async()=>{const n=$("rmMyName").value.trim();if(!n){tip("Type your name");return}LS.set("dito_name",n);
  if(seatList().length+(NET.cfg.botN||0)>=NET.cfg.max){tip("The game is full");return}
  await ref("g/"+NET.gid+"/seats/"+NET.uid).set({name:n,t:Date.now()});await ref("lobby/"+NET.gid+"/who/"+NET.uid).set(1);await ref("lobby/"+NET.gid+"/n").set(seatList().length+1)};
 $("rmLeave").onclick=async()=>{if(NET.seats[NET.uid]&&!G){await ref("g/"+NET.gid+"/seats/"+NET.uid).remove();ref("lobby/"+NET.gid+"/who/"+NET.uid).remove();ref("lobby/"+NET.gid+"/n").set(Math.max(0,seatList().length-1))}leaveGame()};

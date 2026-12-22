@@ -92,7 +92,7 @@ async function finish(link){var fz=F.fz;if(!F.auth.isSignInWithEmailLink(link)){
   else await F.auth.signInWithEmailLink(e,link);
   localStorage.removeItem("gn_signin_email");history.replaceState(null,"",location.pathname);acct();await cloudLoad();$("acctMsg").innerHTML='<span class="ok">You\'re signed in ✓</span>'}
  catch(x){$("acctMsg").innerHTML='<span class="err">Sign-in didn\'t work ('+(x.code||"error")+'). The link may be old — send a new one.</span>'}}
-$("gg").onclick=async function(){var fz=F.fz,p=new fz.auth.GoogleAuthProvider(),u=F.auth.currentUser;this.disabled=true;$("acctMsg").textContent="";
+$("gg").onclick=async function(){if(!F||!F.fz){$("acctMsg").textContent="Can't reach Google sign-in right now. Check your internet and try again.";return}var fz=F.fz,p=new fz.auth.GoogleAuthProvider(),u=F.auth.currentUser;this.disabled=true;$("acctMsg").textContent="";
  try{if(u&&u.isAnonymous){try{await u.linkWithPopup(p)}catch(x){if(x.credential&&/already-in-use|credential-already/.test(x.code||""))await F.auth.signInWithCredential(x.credential);else throw x}}else await F.auth.signInWithPopup(p);
   acct();await cloudLoad();$("acctMsg").innerHTML='<span class="ok">You\'re signed in ✓</span>'}
  catch(x){$("acctMsg").innerHTML='<span class="err">'+(/popup-blocked|operation-not-supported/.test(x.code||"")?"Google sign-in can't open here — open Game Night in Safari or Chrome, or use the email link.":/popup-closed|cancelled/.test(x.code||"")?"Sign-in was cancelled.":"Google sign-in didn't work ("+(x.code||"error")+").")+'</span>'}this.disabled=false};
