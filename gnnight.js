@@ -191,3 +191,7 @@ if(d.body)boot();else d.addEventListener("DOMContentLoaded",boot);
  var taps=0,t0=Date.now();document.addEventListener('pointerdown',function(){taps++},{passive:true});
  setInterval(function(){if(done)return;if(Date.now()-t0>180000&&taps>=8)rec({how:'played'})},20000);
 }catch(e){}})();
+
+/* tvauto (Dec 22, 2026): opened from the Game Night TV hub (?tvauto=1): start the game's own "Show on a TV" room automatically. */
+(function(){try{var q=new URLSearchParams(location.search);if(!q.get('tvauto'))return;var tries=0;
+ var t=setInterval(function(){tries++;var b=document.getElementById('mTV');if(b&&b.offsetParent!==null){clearInterval(t);b.click();var k=0;var t2=setInterval(function(){k++;var c=document.getElementById('gCreate');if(c&&c.offsetParent!==null){clearInterval(t2);c.click()}if(k>20)clearInterval(t2)},250)}if(tries>40)clearInterval(t)},250)}catch(e){}})();
