@@ -229,3 +229,20 @@ if(d.body)boot();else d.addEventListener("DOMContentLoaded",boot);
  var go=function(){setTimeout(window.gnStatsSync,2500)};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
  /* push after each recorded game */var lastLen=-1;setInterval(function(){var s=LSg('gn_stats',null);var n=s&&s.hist?s.hist.length+':'+(s.hist[0]||{}).t:'0';if(lastLen===-1){lastLen=n;return}var lt=localStorage.getItem('gn_leagues_t')||'';if(n!==lastLen||lt!==lastLt){lastLen=n;lastLt=lt;window.gnStatsSync()}},5000);var lastLt=localStorage.getItem('gn_leagues_t')||'';
 }catch(e){}})();
+
+/* Trivia Night (Dec 22, 2026): /trivianight/ sends players here with ?tnight=1 after setting up seats and options.
+   On this device the game starts by itself; on a TV the tvauto room opens. When the game ends, the result goes back to the scoreboard. */
+(function(){try{var q=new URLSearchParams(location.search);if(!q.get('tnight'))return;
+ var plan=null;try{plan=JSON.parse(localStorage.getItem('gn_tnight')||'null')}catch(e){}
+ var slug=(location.pathname.split('/').filter(Boolean).pop()||'');if(!plan||plan.done||plan.cur!==slug)return;
+ var back='../trivianight/';
+ if(!q.get('tvauto')){var k=0,t=setInterval(function(){k++;var m=document.getElementById('mLocal');if(m&&m.offsetParent!==null){clearInterval(t);m.click();var j=0,t2=setInterval(function(){j++;var s=document.getElementById('startLocal');if(s&&s.offsetParent!==null){clearInterval(t2);s.click()}if(j>20)clearInterval(t2)},200)}if(k>40)clearInterval(t)},200)}
+ var lastG=null;
+ setInterval(function(){var g=null;try{g=G}catch(e){}if(!g||g===lastG||g.ph!=='over'||!g.final)return;lastG=g;
+  var W=g.final.winners||[g.final.winner],sc=g.final.sc||g.P.map(function(){return 0});
+  var rest=g.P.map(function(P,i){return i}).filter(function(i){return W.indexOf(i)<0}).sort(function(a,b){return sc[b]-sc[a]});
+  var places=[W.map(function(i){return g.P[i].name})],prev=null;rest.forEach(function(i){if(prev!==null&&sc[i]===sc[prev])places[places.length-1].push(g.P[i].name);else places.push([g.P[i].name]);prev=i});
+  try{localStorage.setItem('gn_tnight_res',JSON.stringify({game:slug,places:places,t:Date.now()}))}catch(e){}
+  var b=document.createElement('div');b.id='gnTnBack';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 64px);z-index:2147483001;background:#1a1030;color:#f4f0ff;border:2px solid #ffcc33;border-radius:16px;padding:10px 12px;display:flex;gap:10px;align-items:center;font:700 15px system-ui;box-shadow:0 8px 30px rgba(0,0,0,.5);width:min(94vw,440px);box-sizing:border-box';
+  b.innerHTML='<span style="flex:1">🎯 Result saved for Trivia Night</span><a href="'+back+'" style="background:#ffcc33;color:#1a1030;border-radius:11px;padding:9px 12px;text-decoration:none;font-weight:900;white-space:nowrap">Back to Trivia Night ›</a>';
+  var o=document.getElementById('gnTnBack');if(o)o.remove();document.body.appendChild(b)},1500)}catch(e){}})();
