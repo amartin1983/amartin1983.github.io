@@ -313,9 +313,9 @@ function newGame(cfg){const n=Math.max(2,Math.min(5,cfg.players.length));const o
   pdeck:[],pface:[],quarries:8,bsup:B.map(b=>b.num),roles:S.roles.map(r=>({r,db:0,taken:-1})),gov:0,cur:0,ph:"role",q:[],picks:0,log:[],turn:1,round:1,end:null,last:null};
  if(n===2){g.gs={corn:8,indigo:9,sugar:9,tobacco:7,coffee:7};g.quarries=5;g.bsup=B.map(b=>b.big?1:Math.min(b.num,b.prod?2:1));if(g.bsup[BI.sind]<3)g.bsup[BI.sind]=2}
  const pl={corn:10,indigo:12,sugar:11,tobacco:9,coffee:8};const start=n===2?["indigo","corn"]:n===3?["indigo","indigo","corn"]:n===4?["indigo","indigo","corn","corn"]:["indigo","indigo","indigo","corn","corn"];
- start.forEach(k=>pl[k]--);GK.forEach(k=>{for(let i=0;i<pl[k];i++)g.pdeck.push(k)});shuf(g,g.pdeck);
- g.P=cfg.players.slice(0,n).map((p,i)=>({name:p.name,bot:p.bot|0,coach:!!p.coach,id:p.id||null,db:S.db+(n===2?0:0),vp:0,plant:[{t:start[i],w:0}],city:[],sj:0,goods:{corn:0,indigo:0,sugar:0,tobacco:0,coffee:0},wharfUsed:false}));
- drawFace(g);g.colSupply-=g.colShip;L(g,g.P[0].name+" is the governor and picks the first role.");g.cur=0;return g}
+ g.gov=o.gov0!=null?o.gov0:Math.floor(rnd(g)*n);start.forEach(k=>pl[k]--);GK.forEach(k=>{for(let i=0;i<pl[k];i++)g.pdeck.push(k)});shuf(g,g.pdeck);
+ g.P=cfg.players.slice(0,n).map((p,i)=>({name:p.name,bot:p.bot|0,coach:!!p.coach,id:p.id||null,db:S.db+(n===2?0:0),vp:0,plant:[{t:start[(i-g.gov+n)%n],w:0}],city:[],sj:0,goods:{corn:0,indigo:0,sugar:0,tobacco:0,coffee:0},wharfUsed:false}));
+ drawFace(g);g.colSupply-=g.colShip;L(g,g.P[g.gov].name+" is the governor (picked at random) and picks the first role.");g.cur=g.gov;return g}
 function drawFace(g){g.pface=[];for(let i=0;i<g.n+1&&g.pdeck.length;i++)g.pface.push(g.pdeck.pop())}
 const has=(P,k)=>P.city.some(c=>c.b===BI[k]&&c.w>0);
 const owns=(P,k)=>P.city.some(c=>c.b===BI[k]);
