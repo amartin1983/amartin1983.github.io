@@ -115,7 +115,7 @@ var bt=null;
 function banner(N){css();var o=d.getElementById("gnnB");if(o)o.remove();clearInterval(bt);
   var host=(N.members||{})[N.host]||{name:N.hostName},n=HOME?3:8,e=d.createElement("div");e.id="gnnB";
   e.innerHTML=avHTML(host)+'<div class="t">'+esc(host.name||N.hostName||"The host")+' opened '+esc(N.title||N.game)+'<small>Game Night room '+esc(N.code)+' · going in <span>'+n+'</span>s</small></div><button data-a="go">Join</button><button class="s" data-a="no">Stay</button>';
-  d.body.appendChild(e);var done=function(go){clearInterval(bt);LS.s("gn_night_seen_"+N.code,String(N.ts));e.remove();if(go)location.href=N.url};
+  d.body.appendChild(e);var done=function(go){clearInterval(bt);LS.s("gn_night_seen_"+N.code,String(N.ts));e.remove();if(go){try{sessionStorage.setItem("gnauto","1")}catch(e){}location.href=N.url+(N.url.indexOf("?")>=0?"&":"?")+"gnauto=1"}};
   e.addEventListener("click",function(x){var b=x.target.closest("[data-a]");if(b)done(b.dataset.a==="go")});
   bt=setInterval(function(){n--;var s=e.querySelector(".t span");if(s)s.textContent=n;if(n<=0)done(true)},1000)}
 function share(url,text){if(navigator.share)navigator.share({title:"Game Night",text:text,url:url}).catch(function(){});else copy(url)}
@@ -246,3 +246,11 @@ if(d.body)boot();else d.addEventListener("DOMContentLoaded",boot);
   var b=document.createElement('div');b.id='gnTnBack';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 64px);z-index:2147483001;background:#1a1030;color:#f4f0ff;border:2px solid #ffcc33;border-radius:16px;padding:10px 12px;display:flex;gap:10px;align-items:center;font:700 15px system-ui;box-shadow:0 8px 30px rgba(0,0,0,.5);width:min(94vw,440px);box-sizing:border-box';
   b.innerHTML='<span style="flex:1">🎯 Result saved for Trivia Night</span><a href="'+back+'" style="background:#ffcc33;color:#1a1030;border-radius:11px;padding:9px 12px;text-decoration:none;font-weight:900;white-space:nowrap">Back to Trivia Night ›</a>';
   var o=document.getElementById('gnTnBack');if(o)o.remove();document.body.appendChild(b)},1500)}catch(e){}})();
+
+
+/* gnauto (Dec 22, 2026): arriving from a Game Night room banner (?gnauto=1) takes your seat in the game's online room by itself,
+   using the name saved in your profile, so a TV game night needs no extra taps on each phone. */
+(function(){try{var q=new URLSearchParams(location.search),ss=null;try{ss=sessionStorage.getItem('gnauto');sessionStorage.removeItem('gnauto')}catch(e){}if(!q.get('gnauto')&&!ss)return;var k=0;
+ var t=setInterval(function(){k++;var b=document.getElementById('rmJoinBtn'),n=document.getElementById('rmMyName');
+  if(b&&n&&b.offsetParent!==null&&!b.disabled){if(!n.value){var nm='';try{nm=(JSON.parse(localStorage.getItem('gn_me')||'{}')||{}).name||''}catch(e){}if(nm){n.value=nm;n.dispatchEvent(new Event('input',{bubbles:true}))}}
+   if(n.value){clearInterval(t);b.click()}}if(k>60)clearInterval(t)},500)}catch(e){}})();

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Test night — Game Night</title>
+<meta name="theme-color" content="#1a1410">
+<link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+:root{--gold:#f4c24a;--cream:#fff6e4;--ink:#2a1d0a;--ok:#3ddc84;--bad:#ff6a5a}
+*{box-sizing:border-box}html,body{margin:0;background:#1a1410 radial-gradient(ellipse at top,#3b2a1c,#1a1410 70%) fixed;color:var(--cream);font:500 16px/1.45 system-ui,-apple-system,sans-serif;min-height:100%}
+main{max-width:620px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 16px 60px}
+.top a{color:var(--cream);text-decoration:none;font-weight:700;opacity:.8}
+h1{font:400 34px/1.05 Georgia,serif;margin:8px 0 4px;color:var(--gold)}.sub{opacity:.75;margin:0 0 14px}
+h2{font:400 22px Georgia,serif;color:var(--gold);margin:0 0 8px}
+.card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:16px;margin:0 0 14px}
+.step{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)}.step:last-child{border:0}
+.step input{width:24px;height:24px;accent-color:var(--gold);flex:none;margin-top:2px}
+.step b{display:block}.step span{opacity:.8;font-size:14px}
+.step a{color:var(--gold)}
+.dx{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:15px}.dx:last-child{border:0}
+.ok{color:var(--ok);font-weight:800}.bad{color:var(--bad);font-weight:800}.wait{opacity:.7}
+.b{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:14px;padding:12px 16px;font:800 16px system-ui;cursor:pointer;background:var(--gold);color:var(--ink);text-decoration:none;margin:4px 4px 0 0}.b.s{background:#3a332c;color:var(--cream)}
+.prog{height:10px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden;margin:6px 0 2px}.prog i{display:block;height:100%;background:var(--gold);width:0}
+</style></head><body><main>
+<div class="top"><a href="../">← Game Night</a></div>
+<h1>📺 Test night</h1><p class="sub">A 10-minute check before game night: TV, phones and the Game Night room. Do it on each phone too (the checks below are for this device).</p>
+<div class="card"><h2>This device</h2><div id="dx"></div><button class="b s" id="re">↻ Check again</button></div>
+<div class="card"><h2>Checklist</h2><div class="prog"><i id="pg"></i></div><div id="steps"></div><button class="b s" id="reset">Start over</button></div>
+<div class="card"><h2>If something goes wrong</h2>
+<p><b>A phone can't join:</b> make sure it's on Wi-Fi or data, open amartin1983.github.io and type the code in the Join box. Codes are not case-sensitive.</p>
+<p><b>The TV's browser is slow or blank:</b> try the TV's newest browser, or cast a laptop/phone screen instead and open the TV hub there.</p>
+<p><b>A phone fell out of a game:</b> open the same link again; you get your seat back. On the TV, the host can let a computer play for someone who left.</p>
+<p><b>No internet at all:</b> every game still works on one device. Choose "Play on this device" and pass it around.</p></div>
+</main>
+<script>
+(function(){"use strict";const $=id=>document.getElementById(id);const LSg=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},LSs=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const STEPS=[
+ ["Set your name on each phone","Open your <a href='../me/'>profile</a> and type the name everyone knows you by. Games fill it in for you."],
+ ["Open the TV hub on the TV","On the TV's browser go to amartin1983.github.io/tv (or tap 📺 Show on a TV on the home page)."],
+ ["Start a Game Night room","On the TV hub or home page, start a Game Night room. Write down the 5-letter code."],
+ ["Join the room on every phone","On each phone open amartin1983.github.io and type the code in the Join box. Everyone's name should show up in the room."],
+ ["Play one quick game","On the TV pick a short game (Herd Mentality or Shot in the Dark with 5 questions). Phones should get a \"going in 8s\" banner and take their seats."],
+ ["Check the sound and screen","Can everyone read the TV from the couch? Is the sound on? Use ☰ on the TV for full screen."],
+ ["Try Trivia Night","Open <a href='../trivianight/?tv=1'>Trivia Night</a> on the TV, choose 📺 TV + phones and 2 quick games. After game 1, tap Back to Trivia Night, then play game 2: phones should follow by themselves."],
+ ["Test a dropout","Close the game on one phone, then open it again from the same link. It should get its seat back."]];
+let done=LSg("gn_testnight",{});
+function drawSteps(){$("steps").innerHTML=STEPS.map((s,i)=>`<label class="step"><input type="checkbox" data-i="${i}" ${done[i]?"checked":""}><div><b>${i+1}. ${s[0]}</b><span>${s[1]}</span></div></label>`).join("");
+ const n=STEPS.filter((s,i)=>done[i]).length;$("pg").style.width=(n/STEPS.length*100)+"%";
+ $("steps").querySelectorAll("input").forEach(c=>c.onchange=()=>{done[c.dataset.i]=c.checked;LSs("gn_testnight",done);drawSteps()})}
+$("reset").onclick=()=>{done={};LSs("gn_testnight",done);drawSteps()};
+async function diag(){const rows=[];const me=LSg("gn_me",{})||{};
+ rows.push(["Your name",me.name?`<span class="ok">✔ ${me.name.replace(/[<>&]/g,"")}</span>`:`<span class="bad">Not set</span> · <a href="../me/" style="color:var(--gold)">set it</a>`]);
+ rows.push(["Internet",navigator.onLine?'<span class="ok">✔ online</span>':'<span class="bad">offline</span>']);
+ rows.push(["Screen",`${screen.width}×${screen.height}${matchMedia("(pointer:coarse)").matches?" · touch":""}`]);
+ rows.push(["Installed as an app",matchMedia("(display-mode: standalone)").matches?'<span class="ok">✔ yes</span>':'<span class="wait">no (optional)</span>']);
+ rows.push(["Game Night room",'<span class="wait" id="dxRoom">checking…</span>']);
+ rows.push(["Online games server",'<span class="wait" id="dxFb">checking…</span>']);
+ $("dx").innerHTML=rows.map(r=>`<div class="dx"><span>${r[0]}</span><span>${r[1]}</span></div>`).join("");
+ const t0=Date.now();const wait=ms=>new Promise(r=>setTimeout(r,ms));for(let k=0;k<20&&!window.GNN;k++)await wait(250);
+ if(!window.GNN){$("dxFb").outerHTML='<span class="bad">couldn\'t load</span>';$("dxRoom").textContent="?";return}
+ try{const f=await Promise.race([GNN.fb(),wait(8000).then(()=>{throw new Error("timeout")})]);const ms=Date.now()-t0;const el=document.getElementById("dxFb");if(el)el.outerHTML=`<span class="ok">✔ connected (${ms} ms)</span>`}catch(e){const el=document.getElementById("dxFb");if(el)el.outerHTML='<span class="bad">can\'t connect</span>'}
+ const N=GNN.night&&GNN.night();const el=document.getElementById("dxRoom");if(el)el.outerHTML=N?`<span class="ok">✔ ${N.code} · ${Object.keys(N.members||{}).length} in the room</span>`:'<span class="wait">not in a room</span>'}
+$("re").onclick=diag;drawSteps();window.addEventListener("load",diag);
+})();
+</script>
+<script src="../gnnight.js?v=2" defer></script>
+</body></html>

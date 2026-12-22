@@ -76,6 +76,13 @@ function playing(){return P.idx>=0&&!P.done}
 function active(){return P.games.filter(s=>!P.off.includes(s))}
 function totals(){const T={};P.roster.forEach(r=>T[r.name]=0);P.results.forEach(R=>R.places.forEach((grp,k)=>{const pl=R.places.slice(0,k).reduce((a,g)=>a+g.length,0);grp.forEach(n=>{T[n]=(T[n]||0)+ptsFor(pl)})}));return T}
 function rankOf(R,name){let pl=0;for(const grp of R.places){if(grp.includes(name))return pl;pl+=grp.length}return -1}
+function phonesCard(){if(!SITE)return"";const G2=window.GNN;const N=G2&&G2.night&&G2.night();
+ if(!N)return`<div class="card"><h2>📱 Phones</h2><p class="note">${G2?"Starting a Game Night room…":"Loading…"}</p></div>`;
+ const url=G2.nightURL(N.code);const mem=Object.values(N.members||{}).map(m=>m.name).filter(Boolean);
+ return`<div class="card" style="text-align:center"><h2>📱 Players: join on your phone</h2><div style="display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap"><div id="tnQR" style="width:150px;height:150px;background:#fff;border-radius:12px;padding:6px"></div><div><div class="note" style="margin:0">Game Night room</div><div style="font:900 44px ui-monospace,monospace;letter-spacing:.15em;color:var(--gold)">${esc(N.code)}</div><div class="note" style="margin:0">Scan, or type the code in the Join box on amartin1983.github.io</div></div></div>
+ <p class="note">Join <b>once</b>. Each next game opens on your phone by itself and takes your seat.</p>${mem.length?`<p class="note">In the room: ${mem.map(esc).join(", ")}</p>`:""}</div>`}
+let qrL=null;async function drawQR(){const el=document.getElementById("tnQR");if(!el)return;const N=window.GNN&&GNN.night();if(!N)return;const url=GNN.nightURL(N.code);if(el.dataset.u===url)return;el.dataset.u=url;try{if(!window.qrcode){if(!qrL)qrL=new Promise((r,j)=>{const sc=document.createElement("script");sc.src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js";sc.onload=r;sc.onerror=j;document.head.appendChild(sc)});await qrL}const q=qrcode(0,"M");q.addData(url);q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:1,scalable:true})}catch(e){el.innerHTML='<p style="color:#333;font-size:12px">QR unavailable</p>'}}
+async function ensureRoom(){try{if(window.GNN&&!GNN.night())await GNN.startNight()}catch(e){}draw()}
 function drawNight(){const a=$("app");
  if(!playing())return drawSetup(a);
  const list=active();if(P.idx>=list.length)return drawFinal(a);
@@ -84,9 +91,9 @@ function drawNight(){const a=$("app");
   <img src="../art/cards/${g.s}.webp" alt=""><h2 style="font-size:28px">${esc(g.n)}</h2><p class="note" style="margin:0 0 6px">${esc(g.d)}</p>
   <button class="b big w" id="go">▶ Play ${esc(g.n)}</button>
   <p class="note">${P.mode==="tv"?"The TV opens the game's room. Everyone joins on their phone by scanning the code. When the game ends, tap <b>Back to Trivia Night</b>.":"Everyone plays on this device. When the game ends, tap <b>Back to Trivia Night</b>."}</p></div>
-  <div class="card"><h2>📊 Scoreboard</h2>${names.length?board(names,T,top):`<p class="note">Players show up here after the first game.</p>`}<p class="note">Each game: 1st = 5 points, 2nd = 3, 3rd = 2, everyone else = 1.</p></div>
+  ${P.mode==="tv"?phonesCard():""}<div class="card"><h2>📊 Scoreboard</h2>${names.length?board(names,T,top):`<p class="note">Players show up here after the first game.</p>`}<p class="note">Each game: 1st = 5 points, 2nd = 3, 3rd = 2, everyone else = 1.</p></div>
   <div class="row"><button class="b s sm grow" id="skip">⏭ Skip this game</button><button class="b r sm grow" id="end">⏹ End the night</button></div>`;
- $("go").onclick=()=>launch(g);$("skip").onclick=()=>{P.results.push({game:g.s,places:[],skipped:1});P.idx++;save();draw()};
+ $("go").onclick=()=>launch(g);if(P.mode==="tv"){drawQR();if(window.GNN&&!GNN.night())ensureRoom()}$("skip").onclick=()=>{P.results.push({game:g.s,places:[],skipped:1});P.idx++;save();draw()};
  $("end").onclick=()=>finish()}
 function board(names,T,top){const played=P.results.filter(R=>!R.skipped);
  return`<table><tr><th>Player</th>${played.map(R=>`<th title="${esc(GBY[R.game].n)}">${esc(GBY[R.game].n.split(" ")[0])}</th>`).join("")}<th>Total</th></tr>${names.map(n=>`<tr class="${T[n]===top&&top>0?"lead":""}"><td>${esc(n)}</td>${played.map(R=>{const r=rankOf(R,n);return`<td>${r<0?"–":ptsFor(r)}</td>`}).join("")}<td><b>${T[n]}</b></td></tr>`).join("")}</table>`}
@@ -94,7 +101,7 @@ function launch(g){const o=P.len==="short"?g.short:g.norm;P.saved=P.saved||{};
  [g.pre+"_seats",g.pre+"_opts"].forEach(k=>{if(!(k in P.saved))P.saved[k]=localStorage.getItem(k)});
  LSs(g.pre+"_opts",Object.assign({},LSg(g.pre+"_opts",{}),o));
  if(P.mode==="local")LSs(g.pre+"_seats",P.roster.map(r=>({name:r.name,bot:r.bot?(r.bot===3?3:1):0})));
- P.cur=g.s;save();location.href="../"+g.s+"/?tnight=1"+(P.mode==="tv"?"&tvauto=1":"")}
+ P.cur=g.s;save();const fm=new URLSearchParams(location.search).get("fbmock");location.href="../"+g.s+"/?tnight=1"+(P.mode==="tv"?"&tvauto=1":"")+(fm?"&fbmock="+encodeURIComponent(fm):"")}
 function restore(){if(P.saved)Object.keys(P.saved).forEach(k=>{try{const v=P.saved[k];if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}});P.saved={}}
 function finish(){P.done=true;restore();save();draw()}
 function drawSetup(a){const last=P.done&&P.results.length;
@@ -102,14 +109,14 @@ function drawSetup(a){const last=P.done&&P.results.length;
  <div class="card"><h2>Where are you playing?</h2><div class="seg" id="mode"><button data-m="local" class="${P.mode==="local"?"on":""}"><b>📱 This device</b>Pass it around, with or without computer players</button><button data-m="tv" class="${P.mode==="tv"?"on":""}"><b>📺 TV + phones</b>The TV shows the game, everyone plays on their phone</button></div></div>
  <div class="card" id="rosC" style="${P.mode==="tv"?"display:none":""}"><h2>Players</h2><div id="ros"></div><div class="row"><button class="b s sm grow" id="addP">+ Person</button><button class="b s sm grow" id="addB">+ Computer</button></div></div>
  <div class="card"><h2>Games</h2><div id="gl"></div><label class="l">Length</label><div class="seg" id="len"><button data-l="short" class="${P.len==="short"?"on":""}"><b>⚡ Quick</b>About 10 minutes a game</button><button data-l="norm" class="${P.len==="norm"?"on":""}"><b>🕰 Full</b>Each game's normal length</button></div></div>
- <button class="b big w" id="start">🎯 Start Trivia Night</button><p class="note" style="text-align:center">Scores: 1st = 5, 2nd = 3, 3rd = 2, everyone else = 1 per game. Most points at the end wins.</p>`;
+ <button class="b big w" id="start">🎯 Start Trivia Night</button>${P.mode==="tv"?`<p class="note" style="text-align:center">📺 Tip: run a <a href="../testnight/" style="color:var(--gold)">quick test night</a> first to check the TV and phones.</p>`:""}<p class="note" style="text-align:center">Scores: 1st = 5, 2nd = 3, 3rd = 2, everyone else = 1 per game. Most points at the end wins.</p>`;
  $("mode").querySelectorAll("button").forEach(b=>b.onclick=()=>{P.mode=b.dataset.m;save();draw()});
  $("len").querySelectorAll("button").forEach(b=>b.onclick=()=>{P.len=b.dataset.l;save();draw()});
  drawRos();drawGl();
  $("addP").onclick=()=>{if(P.roster.length>=8)return;P.roster.push({name:"Player "+(P.roster.length+1),bot:0});save();drawRos()};
  $("addB").onclick=()=>{if(P.roster.length>=8)return;const bn=["Ada","Bix","Cora","Dex","Eli","Fay","Gus","Hal"].find(n=>!P.roster.some(r=>r.name===n))||"Bot";P.roster.push({name:bn,bot:1});save();drawRos()};
  $("start").onclick=()=>{const list=active();if(!list.length)return alert("Pick at least one game.");if(P.mode==="local"){const nm=P.roster.map(r=>r.name.trim());if(P.roster.length<2)return alert("Add at least 2 players.");if(new Set(nm.map(n=>n.toLowerCase())).size!==nm.length)return alert("Give everyone a different name.");P.roster.forEach(r=>r.name=r.name.trim().slice(0,20))}else P.roster=[];
-  P.idx=0;P.results=[];P.done=false;P.saved={};save();draw();scrollTo(0,0)}}
+  P.idx=0;P.results=[];P.done=false;P.saved={};save();draw();scrollTo(0,0);if(P.mode==="tv")ensureRoom()}}
 function drawRos(){$("ros").innerHTML=P.roster.map((r,i)=>`<div class="row"><input type="text" class="grow" value="${esc(r.name)}" data-i="${i}" maxlength="20" aria-label="Player name"><select data-b="${i}" style="width:auto"><option value="0" ${!r.bot?"selected":""}>Person</option><option value="1" ${r.bot===1?"selected":""}>Computer · sharp</option><option value="3" ${r.bot===3?"selected":""}>Computer · easy</option></select><button class="b s sm" data-x="${i}" aria-label="Remove" ${P.roster.length<=2?"disabled":""}>✕</button></div>`).join("");
  $("ros").querySelectorAll("[data-i]").forEach(e=>e.oninput=()=>{P.roster[+e.dataset.i].name=e.value;save()});
  $("ros").querySelectorAll("[data-b]").forEach(e=>e.onchange=()=>{P.roster[+e.dataset.b].bot=+e.value;save()});
@@ -162,7 +169,7 @@ function dailyDone(a,D,day,qs){const sc=D.hist[day],grid=(D.grid||{})[day]||[];c
  $("shr").onclick=()=>{const t="Game Night Daily 10 · "+dayName(day)+"\n"+sc+"/10 "+grid.map(x=>x?"🟩":"🟥").join("")+(D.streak>1?"\n🔥 "+D.streak+"-day streak":"")+"\namartin1983.github.io/trivianight/?daily=1";if(navigator.share)navigator.share({text:t}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(t);$("shr").textContent="✔ Copied"}};
  if($("tn"))$("tn").onclick=()=>{TAB="night";draw()}}
 let AC=null;function beep(ok){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type="triangle";o.frequency.value=ok?880:220;g.gain.setValueAtTime(.1,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.3);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+.32)}catch(e){}}
-takeResult();draw();
+takeResult();draw();window.addEventListener("load",()=>{if(window.GNN){try{GNN.onChange(()=>{if(TAB==="night"&&P.mode==="tv"&&!document.querySelector("input:focus"))draw()})}catch(e){}if(TAB==="night"&&P.mode==="tv")draw()}});
 window.__tn={get P(){return P},dayQs,today,takeResult};
 })();
 </script>
