@@ -359,7 +359,7 @@ function bot(g,lvl){const d=dec(g);if(!d.opts.length)return null;const p=d.who,P
  if(d.kind==="cards"){const pl=bestFor(P.gnew);if(!pl)return"back";const tg=d.opts.find(o=>o.id.startsWith("t:")&&(pl.idx.includes(o.i)!==d.sel.includes(o.i)));if(tg)return tg.id;return d.opts.some(o=>o.id==="ok")?"ok":"back"}
  if(d.kind==="boost"){const s=g.step;let need=0;cornersIn(g,s.start,P.pos+5).forEach(c=>{need+=Math.max(0,s.speed+5-c.lim)});const already=cornersIn(g,s.start,P.pos).reduce((a,c)=>a+Math.max(0,s.speed-c.lim),0);return P.engine-1>=Math.max(need,already)+(lvl===0?0:1)&&(lvl!==0||rnd(g)<.6)?"y":"n"}
  if(d.kind==="slip"){const s=g.step;const c=nextCorner(g,s.start);if(c&&P.pos<c.at&&P.pos+2>=c.at&&s.speed>c.lim&&P.engine<s.speed-c.lim)return"n";return"y"}
- if(d.kind==="disc"){const s=g.step;const want=P.hand.map((c,i)=>({c,i})).filter(x=>isSp(x.c)&&(x.c<=1||(P.gear>=3&&x.c===2&&lvl!==0))).map(x=>x.i);const tg=d.opts.find(o=>o.id.startsWith("t:")&&(want.includes(o.i)!==s.sel.includes(o.i)));return tg?tg.id:"ok"}
+ if(d.kind==="disc"){const s=g.step;const want=P.hand.map((c,i)=>({c,i})).filter(x=>isSp(x.c)&&(x.c<=1||(lvl!==0&&(x.c===2||(P.gear>=3&&x.c===3))))).map(x=>x.i);const tg=d.opts.find(o=>o.id.startsWith("t:")&&(want.includes(o.i)!==s.sel.includes(o.i)));return tg?tg.id:"ok"}
  return d.opts[0].id}
 function coach(g){const d=dec(g);const P=g.P[d.who];const id=bot(clone(g),1);const why=[];let t=id;const c=nextCorner(g,P.pos);
  if(d.kind==="gear"){t="Shift to gear "+id.slice(2);why.push(c?"Next corner in "+(c.at-P.pos)+" spaces, limit "+c.lim+".":"Open road ahead.","Higher gears play more cards but give no Cooldown.")}

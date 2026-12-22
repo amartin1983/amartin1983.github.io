@@ -747,8 +747,12 @@ function charScore(g,p,c,det){const P=g.P[p],x=CH[c].x;let s=1+(det?.8:rnd(g)*1.
  return s}
 const WT={2:1,3:1.2,4:2,5:1,6:2.6,7:2.6,8:1.8,9:1};
 function pickW(g,opts){if(!opts.length)return null;let tot=0;const w=opts.map(o=>{const v=o.r?WT[o.r]||1:1;tot+=v;return v});let x=rnd(g)*tot;for(let i=0;i<opts.length;i++){x-=w[i];if(x<=0)return opts[i].id}return opts[opts.length-1].id}
-function bot(g){const d=dec(g);if(!d.opts.length)return null;const p=d.who,P=g.P[p],O=d.opts,find=pre=>O.filter(o=>o.id.startsWith(pre));
+/* sharp target: think about which characters the others probably took, and hit the one that hurts the leader / the richest most */
+function smartTarget(g,p,kind,r){const lead=others(g,p).sort((a,b)=>(csize(g,b)*3+g.P[b].gold)-(csize(g,a)*3+g.P[a].gold))[0];const rich=Math.max(...others(g,p).map(q=>g.P[q].gold));
+ let b=r[0].id,bv=-1e9;r.forEach(o=>{let v=WT[o.r]||1;if(kind==="rob"){if(o.r===6)v+=rich>=4?1.5:0.5;if(o.r===4)v+=0.6}else{if(o.r===7)v+=1;if(o.r===8&&csize(g,lead)>=g.target-2)v+=2;if(o.r===6)v+=0.8}v+=rnd(g)*1.2;if(v>bv){bv=v;b=o.id}});return b}
+function bot(g,lvl){if(lvl==null)lvl=1;const d=dec(g);if(!d.opts.length)return null;const p=d.who,P=g.P[p],O=d.opts,find=pre=>O.filter(o=>o.id.startsWith(pre));
  const any=()=>O[ri(g,O.length)].id;
+ if(lvl===0&&["sel","keep","gather"].includes(d.kind)&&rnd(g)<.35)return any();
  switch(d.kind){
  case"sel":{const s=g.sel,st=s.steps[s.i];let best=null,bv=-1e9;O.forEach(o=>{const v=charScore(g,p,o.c);if(st.a==="pick"?v>bv:-v>bv){bv=st.a==="pick"?v:-v;best=o.id}});return best}
  case"theater":return rnd(g)<.25&&O.length>1?O[1+ri(g,O.length-1)].id:"th:no";
@@ -760,7 +764,7 @@ function bot(g){const d=dec(g);if(!d.opts.length)return null;const p=d.who,P=g.P
   if(!P.hand.length||(!aff&&P.gold>=5))return find("gt:c").length?"gt:c":"gt:g";return"gt:g"}
  case"keep":{let b=O[0].id,bv=-1e9;O.forEach(o=>{const c=dd(g,o.i).c,dup=has(g,p,nm(g,o.i))?-20:0;const v=dup-Math.abs(c-(P.gold+2))+c*.3;if(v>bv){bv=v;b=o.id}});return b}
  case"sch":{let b=O[0].id,bv=-1e9;O.forEach(o=>{const i=g.T.sub.cards[+o.id.split(":")[1]];const c=dd(g,i).c;const v=(has(g,p,nm(g,i))?-20:0)-Math.abs(c-(P.gold+1))+c*.4;if(v>bv){bv=v;b=o.id}});return b}
- case"kill":case"rob":case"war1":case"war2":case"thr1":case"thr2":{const r=O.filter(o=>o.r);return r.length?pickW(g,r):O[0].id}
+ case"kill":case"rob":case"war1":case"war2":case"thr1":case"thr2":{const r=O.filter(o=>o.r);if(!r.length)return O[0].id;if(lvl===0)return pickW(g,r);return smartTarget(g,p,d.kind,r)}
  case"spy1":{let b=null,bv=-1;O.forEach(o=>{if(o.id==="x")return;const q=+o.id.split(":")[1];if(g.P[q].hand.length>bv){bv=g.P[q].hand.length;b=o.id}});return b||"x"}
  case"spy2":return["sp2:T","sp2:T","sp2:N","sp2:R","sp2:M"][ri(g,5)];
  case"magd":{const h=P.hand.findIndex(i=>has(g,p,nm(g,i))||dd(g,i).c>P.gold+5);if(h>=0&&g.T.sub.n<3)return"md:"+h;return"md:done"}
@@ -791,7 +795,7 @@ function bot(g){const d=dec(g);if(!d.opts.length)return null;const p=d.who,P=g.P
    if(c==="navigator")return P.hand.some(i=>buildCost(g,p,i)>P.gold&&!has(g,p,nm(g,i)))?"nv:g":"nv:c";
    if(c==="magician"){const mine=P.hand.length;let bq=-1,bn=mine+1;others(g,p).forEach(q=>{if(g.P[q].hand.length>bn){bn=g.P[q].hand.length;bq=q}});if(bq>=0&&mine<=2)return"mg:"+bq;if(P.hand.some(i=>has(g,p,nm(g,i))||dd(g,i).c>P.gold+5))return"ab"}}
   // build: most expensive by gold
-  const bs=O.filter(o=>o.b);if(bs.length){let b=null,bv=-1e9;bs.forEach(o=>{const i=P.hand[o.hi],d=dd(g,i);let v=d.c+(d.t==="U"?1:0);const how=o.id.split(":")[2];
+  const bs=O.filter(o=>o.b);if(bs.length){let b=null,bv=-1e9;bs.forEach(o=>{const i=P.hand[o.hi],d=dd(g,i);let v=d.c+(d.t==="U"?1:0)+(lvl&&!P.city.some(ci=>dd(g,ci)&&dd(g,ci).t===d.t)?1.5:0);const how=o.id.split(":")[2];
     if(how==="fw")v-=2.5;if(how==="nc")v-=dcost(g,P.city[+o.id.split(":")[3]])+1;if(how==="td")v+=0.3*(+o.id.split(":")[3])-1;if(how==="cd")v-=1;if(v>bv){bv=v;b=o.id}});if(b&&bv>-1)return b}
   if(!T.used.ab&&["warlord","diplomat","marshal"].includes(T.c)&&find("ab").length){const c2=JSON.parse(JSON.stringify(g));doAct(c2,"ab");if(bot(c2)!=="x")return"ab"}
   if(find("art").length&&P.gold>=1&&rnd(g)<.7)return"art";
