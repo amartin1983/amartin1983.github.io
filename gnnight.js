@@ -221,8 +221,11 @@ if(d.body)boot();else d.addEventListener("DOMContentLoaded",boot);
    return base.child(dev()).set({games:mine.games||{},hist:(mine.hist||[]).slice(0,80),t:Date.now(),name:devName()}).then(function(){return base.once('value')}).then(function(snap){var all=snap.val()||{},others=[],devs=[];
      Object.keys(all).forEach(function(k){var v=all[k];var n=0;Object.keys(v.games||{}).forEach(function(g){n+=v.games[g].n||0});devs.push({id:k,name:v.name||'Device',t:v.t||0,n:n,me:k===dev()});if(k!==dev())others.push(v)});
      LSs('gn_stats_other',merge(others));LSs('gn_stats_devs',devs);try{localStorage.setItem('gn_stats_synced',String(Date.now()))}catch(e){}
-     try{window.dispatchEvent(new Event('gnstats'))}catch(e){}busy=false;if(again){again=false;window.gnStatsSync()}})}).catch(function(){busy=false})};
+     try{window.dispatchEvent(new Event('gnstats'))}catch(e){}
+     /* tournaments follow you too (newest copy wins) */var lref=F.db.ref('people/'+acct+'/priv/leagues');return lref.once('value').then(function(ls){var r=ls.val(),lt=+(localStorage.getItem('gn_leagues_t')||0);
+      if(r&&r.t>lt&&r.db){try{localStorage.setItem('gn_leagues',r.db);localStorage.setItem('gn_leagues_t',String(r.t));window.dispatchEvent(new Event('gnleagues'))}catch(e){}}
+      else if(lt&&(!r||lt>r.t)){var db=localStorage.getItem('gn_leagues');if(db&&db.length<200000)return lref.set({t:lt,db:db})}}).catch(function(){})}).then(function(){busy=false;if(again){again=false;window.gnStatsSync()}})}).catch(function(){busy=false})};
  window.gnStatsResetMine=function(){try{localStorage.removeItem('gn_stats')}catch(e){}window.gnStatsSync()};
  var go=function(){setTimeout(window.gnStatsSync,2500)};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
- /* push after each recorded game */var lastLen=-1;setInterval(function(){var s=LSg('gn_stats',null);var n=s&&s.hist?s.hist.length+':'+(s.hist[0]||{}).t:'0';if(lastLen===-1){lastLen=n;return}if(n!==lastLen){lastLen=n;window.gnStatsSync()}},5000);
+ /* push after each recorded game */var lastLen=-1;setInterval(function(){var s=LSg('gn_stats',null);var n=s&&s.hist?s.hist.length+':'+(s.hist[0]||{}).t:'0';if(lastLen===-1){lastLen=n;return}var lt=localStorage.getItem('gn_leagues_t')||'';if(n!==lastLen||lt!==lastLt){lastLen=n;lastLt=lt;window.gnStatsSync()}},5000);var lastLt=localStorage.getItem('gn_leagues_t')||'';
 }catch(e){}})();

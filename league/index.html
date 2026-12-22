@@ -45,7 +45,7 @@ tr.lead td{background:rgba(244,194,74,.12)}.medal{font-size:20px;width:30px}
 const LSg=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},LSs=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const SCHEMES={classic:{name:"5-3-2-1 (everyone else who played gets 1)",pts:[5,3,2],rest:1},podium:{name:"3-2-1 (others 0)",pts:[3,2,1],rest:0},wins:{name:"Wins only (1 per win)",pts:[1],rest:0}};
 let DB=LSg("gn_leagues",{list:{},active:null});let GAMES=[];let VIEW="main",DRAFT=null;
-function save(){LSs("gn_leagues",DB)}
+function save(){LSs("gn_leagues",DB);try{localStorage.setItem("gn_leagues_t",String(Date.now()))}catch(e){};if(window.gnStatsSync)setTimeout(window.gnStatsSync,300)}
 function L(){return DB.active&&DB.list[DB.active]}
 function uid(){return"L"+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
 /* points: places = [[names at 1st],[names at 2nd],...] ties share the same place */
@@ -127,6 +127,7 @@ function pending(){const p=LSg("gn_league_pending",null);const lg=L();if(!p||!lg
  const match=n=>lg.players.find(x=>x.toLowerCase()===String(n).toLowerCase())||null;const order=[],tie={},extra=[];
  (p.places||[]).forEach((grp,gi)=>grp.forEach((n,k)=>{let m=match(n);if(!m){if(p.addNew){m=String(n).slice(0,20);extra.push(m)}else return}if(order.includes(m))return;if(order.length&&(k>0))tie[m]=true;order.push(m)}));
  VIEW="add";DRAFT={game:p.game||"",order,tie,extra}}
+window.addEventListener("gnleagues",()=>{DB=LSg("gn_leagues",{list:{},active:null});if(VIEW==="main")draw()});
 (async()=>{await loadGames();if(new URLSearchParams(location.search).get("add"))pending();if(new URLSearchParams(location.search).get("tv")==="1")document.body.classList.add("tv");draw()})();
 })();
 </script>
