@@ -901,9 +901,9 @@ let seats=LS.get("cit_seats",[{name:"You",bot:0},{name:"Rowan",bot:1},{name:"Ivy
 const BOTN=["Rowan","Ivy","Bram","Elsa","Tobin","Mira","Hugo","Wren"];
 function presetOpts(sel){return Object.keys(CIT.PRESETS).map(k=>`<option value="${k}">${CIT.PRESETS[k].n}</option>`).join("")}
 function presetInfo(k,n){const p=CIT.PRESETS[k];return "Characters: "+p.c.map((c,i)=>CIT.CH[c].e+" "+CIT.CH[c].n+(i===8?" (only with 3 or 8 players)":"")).join(" · ")+"<br>Unique districts: "+p.u.join(", ")}
-function drawSeats(){$("pList").innerHTML=seats.map((s,i)=>`<div class="prow"><span>${s.bot?"🤖":"🙂"}</span><input type="text" maxlength="14" value="${esc(s.name)}" data-i="${i}"><button data-tog="${i}">${s.bot?"Computer":"Person"}</button>${s.bot?"":`<button data-coach="${i}" title="Coach mode" style="${s.coach?"background:#ffd75a;color:#3a2a00":""}">🎓${s.coach?" On":""}</button>`}<button data-del="${i}">✕</button></div>`).join("");
+function drawSeats(){$("pList").innerHTML=seats.map((s,i)=>`<div class="prow"><span>${s.bot?"🤖":"🙂"}</span><input type="text" maxlength="14" value="${esc(s.name)}" data-i="${i}"><button data-tog="${i}">${s.bot===3?"Computer · easy":s.bot?"Computer · sharp":"Person"}</button>${s.bot?"":`<button data-coach="${i}" title="Coach mode" style="${s.coach?"background:#ffd75a;color:#3a2a00":""}">🎓${s.coach?" On":""}</button>`}<button data-del="${i}">✕</button></div>`).join("");
  $("pList").querySelectorAll("input").forEach(e=>e.oninput=()=>{seats[e.dataset.i].name=e.value});
- $("pList").querySelectorAll("[data-tog]").forEach(e=>e.onclick=()=>{const s=seats[e.dataset.tog];s.bot=s.bot?0:1;drawSeats()});
+ $("pList").querySelectorAll("[data-tog]").forEach(e=>e.onclick=()=>{const s=seats[e.dataset.tog];s.bot=s.bot===0||!s.bot?1:s.bot===1?3:0;drawSeats()});
  $("pList").querySelectorAll("[data-coach]").forEach(e=>e.onclick=()=>{const s=seats[e.dataset.coach];s.coach=!s.coach;drawSeats()});
  if($("coachNote"))$("coachNote").innerHTML=seats.some(s=>s.coach&&!s.bot)?`<p class="cwarn">⚠️ 🎓 Coach mode suggests the best move and why. Everyone will be told: a 🎓 badge shows next to that name for the whole game. If it's turned off mid-game, it stays off.</p>`:`<p class="small muted">🎓 First time playing? Tap 🎓 next to a person for Coach mode: the best move and why, each turn. Only before the game starts.</p>`;
  $("pList").querySelectorAll("[data-del]").forEach(e=>e.onclick=()=>{if(seats.length>2){seats.splice(+e.dataset.del,1);drawSeats()}});
@@ -1034,8 +1034,8 @@ function afterMove(d,id){if(id.startsWith("b:")||id.startsWith("wz3:b"))SFX.buil
 $("coverGo").onclick=()=>{const d=CIT.dec(G);lastHuman=d.who;coverFor=-1;$("cover").classList.add("hidden");render()};
 function schedule(g,d){clearTimeout(botT);clearTimeout(timerT);
  if(g.ph==="over"||d.who<0)return;
- if(MODE==="local"){if(g.P[d.who].bot){botT=setTimeout(()=>{if(G!==g)return;const dd=CIT.dec(G);if(dd.who!==d.who)return;const id=CIT.bot(G);CIT.act(G,id);afterMove(dd,id)},FAST?5:(d.kind==="main"?650:450)+Math.random()*350);return}
-  if(S.timer){const ms=deadline()-Date.now();timerT=setTimeout(()=>{if(G!==g)return;const id=CIT.bot(G);const dd=CIT.dec(G);if(dd.who!==d.who)return;tip("⏱ Time's up — the computer played for "+esc(G.P[d.who].name));CIT.act(G,id);afterMove(dd,id)},Math.max(0,Math.min(ms,1000)));
+ if(MODE==="local"){if(g.P[d.who].bot){botT=setTimeout(()=>{if(G!==g)return;const dd=CIT.dec(G);if(dd.who!==d.who)return;const id=CIT.bot(CIT.clone(G),G.P[G.ph==="over"?0:CIT.dec(G).who].bot===3?0:1);CIT.act(G,id);afterMove(dd,id)},FAST?5:(d.kind==="main"?650:450)+Math.random()*350);return}
+  if(S.timer){const ms=deadline()-Date.now();timerT=setTimeout(()=>{if(G!==g)return;const id=CIT.bot(CIT.clone(G),G.P[G.ph==="over"?0:CIT.dec(G).who].bot===3?0:1);const dd=CIT.dec(G);if(dd.who!==d.who)return;tip("⏱ Time's up — the computer played for "+esc(G.P[d.who].name));CIT.act(G,id);afterMove(dd,id)},Math.max(0,Math.min(ms,1000)));
    if(ms>1000){clearTimeout(timerT);timerT=setTimeout(()=>render(),1000)}}return}
  if(MODE==="online"||MODE==="tv")netSchedule(g,d)}
 /* ---------- game over ---------- */
@@ -1159,9 +1159,9 @@ async function netMove(id,who){const r=ref("g/"+NET.gid+"/st"),expect=NET.v;let 
 let netTimer=null;
 function netSchedule(g,d){clearTimeout(netTimer);if(d.who<0)return;const P=g.P[d.who];const v=NET.v;
  const vis=document.visibilityState!=="hidden";const quick=(NET.isHost?500:1300)+Math.random()*500;
- if(P.bot){const delay=FAST?20:(vis?quick:9000+Math.random()*4000);netTimer=setTimeout(()=>{if(NET.v!==v||!G)return;netMove(CIT.bot(CIT.clone(G)),d.who)},delay);return}
+ if(P.bot){const delay=FAST?20:(vis?quick:9000+Math.random()*4000);netTimer=setTimeout(()=>{if(NET.v!==v||!G)return;netMove(CIT.bot(CIT.clone(G),G.P[d.who].bot===3?0:1),d.who)},delay);return}
  if(NET.cfg.timer>0){const ms=deadline()-Date.now();
-  if(ms<=0){netTimer=setTimeout(()=>{if(NET.v!==v||!G)return;netMove(CIT.bot(CIT.clone(G)),d.who)},d.who===NET.me?0:(vis?quick+800:10000));return}
+  if(ms<=0){netTimer=setTimeout(()=>{if(NET.v!==v||!G)return;netMove(CIT.bot(CIT.clone(G),G.P[d.who].bot===3?0:1),d.who)},d.who===NET.me?0:(vis?quick+800:10000));return}
   netTimer=setTimeout(()=>render(),Math.min(ms,1000))}}
 /* ---------- boot ---------- */
 if(QS.get("g")){NET.tv=QS.has("tv");if(NET.tv)document.body.classList.add("tv");goRoom(QS.get("g").toUpperCase()).catch(()=>{tip("Couldn't connect");show("menu")})}
