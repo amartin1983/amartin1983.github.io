@@ -391,7 +391,7 @@ function needW(g,p){/* weight each resource by what my quests still need */const
 function value(g,p,sharp){const P=g.P[p];const left=8-g.round+(g.ph==="over"?0:1);let v=P.vp+(sharp?lordBonus(g,p):0)*.9;const w=sharp?needW(g,p):BASEW;
  RES.forEach(k=>v+=P.res[k]*w[k]*(left<=1?.45:1));
  P.quests.forEach(qi=>{const Q=QUESTS[qi];let miss=0,tot=0;RES.forEach(k=>{tot+=Q.need[k]*BASEW[k];miss+=Math.max(0,Q.need[k]-P.res[k])*BASEW[k]});const f=1-miss/Math.max(1,tot);v+=Q.vp*f*f*(left>2?.55:left>0?.35:0)+(sharp&&LORDS[P.lord].t.includes(Q.t)?2*f:0)});
- v-=P.mand.length*3;v+=P.intr.length*1.6*(left>0?1:0);v+=P.owned.length*left*.6;
+ v-=P.mand.length*3;v+=P.intr.length*(sharp?0.6:1.6)*(left>0?1:0);v+=P.owned.length*left*.6;
  if(g.ph==="over")v+=(g.final.order[0]===p?20:0);return v}
 function resolve(g,p,sharp){let k=0;while(g.q.length&&g.q[0].p===p&&k++<20){const d=dec(g);let best=d.opts[0].id,bv=-1e9;d.opts.forEach(o=>{const c=clone(g);c.log=null;act(c,o.id);const v=value(c,p,sharp)+(o.id==="q:no"?-.01:0);if(v>bv){bv=v;best=o.id}});act(g,best)}}
 function bot(g,lvl){const d=dec(g);if(d.opts.length===1)return d.opts[0].id;const p=d.who;const sharp=lvl!==0;
