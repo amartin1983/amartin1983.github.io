@@ -51,7 +51,11 @@ input:focus{border-color:var(--gold)}
 .cnpk{position:fixed;inset:0;z-index:999;background:rgba(5,4,14,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}.cnpk .t{font:400 30px/1.1 var(--display);color:var(--gold);text-align:center}.cnpk .c{width:100%;max-width:360px;border-radius:20px;padding:16px;text-align:center;color:#fff;border:3px solid rgba(255,255,255,.35)}.cnpk small{display:block;font:800 14px var(--body);letter-spacing:.12em;text-transform:uppercase}.cnpk b{display:block;font:400 38px/1.1 var(--display);min-height:1.1em}.cnpk.done .c{animation:cnpk .6s}@keyframes cnpk{40%{transform:scale(1.08)}}
 details.cnsec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between}details.cnsec>summary::-webkit-details-marker{display:none}
 details.cnsec>summary::after{content:"▾";color:var(--gold);font-size:18px;transition:transform .15s}details.cnsec:not([open])>summary::after{transform:rotate(-90deg)}details.cnsec>summary h3{margin:0}details.cnsec[open]>summary{margin-bottom:8px}
-.wc{position:relative;display:flex}.wc>button[data-tap]{flex:1;width:100%}
+.wc{position:relative;display:flex}.words button.rsel{outline:3px solid var(--coral);outline-offset:-3px;background:#ffd9d4}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.row3 .btn{font-size:15px;padding:12px 4px;margin:4px 0}
+.omh{display:flex;justify-content:space-between;font-weight:800;margin:6px 0 4px}.omh b{color:var(--gold)}
+.ombar{display:flex;gap:2px;height:30px;border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,.2)}.ombar button{flex:1;border:0;padding:0;background:rgba(255,255,255,.08)}.ombar button.on{background:linear-gradient(180deg,#f2c766,#c99a3a)}.ombar button.z{flex:none;width:32px;font:800 12px var(--body);color:var(--muted);background:rgba(0,0,0,.3)}.ombar button.z.on{color:#fff;background:#3a355e}
+.row2.lv{display:grid;grid-template-columns:1fr 1fr;gap:6px}.row2.lv .btn{margin:0;font-size:15px;padding:10px 4px}.row2.lv.dim{opacity:.45}.wc>button[data-tap]{flex:1;width:100%}
 .words button.wi,.wi{position:absolute;min-height:0;letter-spacing:0;text-transform:none;box-shadow:none;top:3px;right:3px;width:17px;height:17px;border-radius:50%;border:1.5px solid rgba(29,26,22,.55);background:rgba(255,255,255,.55);color:#1d1a16;font:800 11px/1 Georgia,serif;font-style:italic;display:grid;place-items:center;padding:0;cursor:pointer;z-index:2}
 .words .wc button.cov+.wi{border-color:rgba(255,255,255,.8);color:#fff;background:rgba(0,0,0,.25)}
 #wipop{position:fixed;inset:0;z-index:998;background:rgba(5,4,14,.75);display:flex;align-items:flex-end;justify-content:center;padding:12px}
@@ -268,6 +272,7 @@ function cnPickAnim(pk){if(!pk||pk.id===cnPickSeen)return;cnPickSeen=pk.id;store
   const st=()=>{if(!ov.isConnected)return;k++;a.textContent=N[k%2];b.textContent=N[1-k%2];try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}
     if(d<420){d*=1.16;setTimeout(st,d)}else{a.textContent=pk.res[T[0]];b.textContent=pk.res[T[1]];ov.querySelector(".t").textContent="👑 Your captains";ov.classList.add("done");try{navigator.vibrate&&navigator.vibrate([40,60,40])}catch(e){}setTimeout(()=>ov.remove(),3600)}};st();
   ov.addEventListener("click",()=>ov.remove())}
+let cnRepl=null,cnClr=0;
 let cnOpen=(()=>{try{return JSON.parse(store.get("gnr_cn_open","{}"))||{}}catch(e){return{}}})(),cnProxy="";
 function cnSec(k,title,inner,holdLabel){const open=cnOpen[k]!==0;
   return`<details class="box cnsec" data-sec="${k}" ${open?"open":""}><summary><h3>${title}</h3></summary>${holdLabel?`<div class="secret" id="sec">${inner}<div class="veil">🤫 Hidden. Hold the button below.</div></div><button class="btn hold" data-hold>${holdLabel}</button>`:inner}</details>`}
@@ -318,9 +323,21 @@ function cnWidgets(){let h="";
   const et=(S.buttons||[]).find(b=>b.a==="endturn");
   if(et&&tap&&!S.over){h+=`<button class="btn" data-b="${et.i}" style="font-size:18px;padding:14px;margin:4px 0 10px">⏭ ${!duet?`Done guessing — pass to ${S.turn==="red"?"Blue":"Red"}`:"End this turn"}</button>`;et._own=1}
   const cc=(S.buttons||[]).find(b=>b.a==="confirmcover"),cl=(S.buttons||[]).find(b=>b.a==="closesheet");
-  let conf="";if(S.sheet&&tap&&cc){cc._own=1;if(cl)cl._own=1;conf=`<div class="cnconf"><b>Cover “${esc(S.sheet)}”?</b><div class="row2"><button class="btn" data-b="${cc.i}">✓ ${esc(cc.t)}</button>${cl?`<button class="btn ghost" data-b="${cl.i}">Cancel</button>`:""}</div></div>`}
-  h+=cnSec("board",!tap?"The board":"Tap a word to guess it",conf+`<div class="words">${S.words.map((w,i)=>{const c=S.covers[i];return`<div class="wc"><button data-tap="${i}" class="${c?"cov":""}" style="${c?`background:${KC[c]}`:""}" ${c||!tap?"disabled":""}>${esc(w)}</button><button class="wi" data-info="${esc(w)}" aria-label="What does ${esc(w)} mean?">i</button></div>`}).join("")}</div><p class="small" style="margin:6px 0 0;opacity:.7">Tap ⓘ on a card to see what the word means.</p>`);
-  if(!S.over&&S.canClue!==false)h+=`<div class="box"><h3>Spymaster: send a clue</h3><div class="cform"><input id="cword" maxlength="24" placeholder="Clue word"><select id="cn">${["1","2","3","4","5","6","7","8","9","0","∞"].map(n=>`<option>${n}</option>`).join("")}</select></div><button class="btn" data-sendclue>Send clue</button></div>`;
+  if(S.mode==="caps"||S.isHost)S._ownBtns=true;
+  const rp=cnRepl&&S.isHost;let conf="";if(rp){conf=`<div class="cnconf"><b>${cnRepl.size?`${cnRepl.size} word${cnRepl.size>1?"s":""} picked`:"Tap the words you want gone"}</b><div class="row2"><button class="btn" data-cnrepgo ${cnRepl.size?"":"disabled"}>🔁 Replace</button><button class="btn ghost" data-cnrepnever ${cnRepl.size?"":"disabled"}>👎 Never show</button></div><button class="btn ghost" data-cnrepx style="margin-top:6px">Cancel</button></div>`}
+  else if(S.sheet&&tap&&cc){cc._own=1;if(cl)cl._own=1;conf=`<div class="cnconf"><b>Cover “${esc(S.sheet)}”?</b><div class="row2"><button class="btn" data-b="${cc.i}">✓ ${esc(cc.t)}</button>${cl?`<button class="btn ghost" data-b="${cl.i}">Cancel</button>`:""}</div></div>`}
+  h+=cnSec("board",rp?"Pick words to replace":!tap?"The board":"Tap a word to guess it",conf+`<div class="words">${S.words.map((w,i)=>{const c=S.covers[i];return`<div class="wc"><button data-tap="${i}" class="${c?"cov":""} ${rp&&cnRepl.has(i)?"rsel":""}" style="${c?`background:${KC[c]}`:""}" ${rp?"":c||!tap?"disabled":""}>${esc(w)}</button><button class="wi" data-info="${esc(w)}" aria-label="What does ${esc(w)} mean?">i</button></div>`}).join("")}</div><p class="small" style="margin:6px 0 0;opacity:.7">Tap ⓘ on a card to see what the word means.</p>`);
+  if(!S.over&&S.canClue!==false)h+=cnSec("clue","✏️ Send a clue",`<div class="cform"><input id="cword" maxlength="24" placeholder="Clue word"><select id="cn">${["1","2","3","4","5","6","7","8","9","0","∞"].map(n=>`<option>${n}</option>`).join("")}</select></div><button class="btn" data-sendclue>Send clue</button>`);
+  if(S.isHost)h+=cnSec("host","🎛️ Game controls",cnHostCtl(duet));
+  return h}
+function cnHostCtl(duet){const f=S.cfg||{o:10,lv:"easy",undo:0,ed:"classic"},allO=f.o===10;const L=[["easy","🟢 Easy"],["medium","🟡 Medium"],["hard","🔴 Hard"],["all","🎲 Everything"]];
+  let h=`<div class="row3"><button class="btn ghost" data-cna="undo" ${f.undo?"":"disabled"}>↶ Undo</button><button class="btn ghost" data-cnclr>${cnClr?"Tap again":"🧹 Clear covers"}</button><button class="btn ghost" data-cna="endturn" ${S.over?"disabled":""}>⏭ End turn</button></div>`;
+  if(duet)h+=`<button class="btn ghost" data-cna="giver">🔄 Switch who gives the clue</button>`;
+  h+=`<button class="btn ghost" data-cnrep>🔁 Replace words${cnRepl?" (picking…)":""}</button>`;
+  h+=`<div class="csh">New game</div><div class="row2"><button class="btn ${duet?"ghost":""}" data-cna="mode" data-v="classic">Classic</button><button class="btn ${duet?"":"ghost"}" data-cna="mode" data-v="duet">Duet</button></div>`;
+  if(f.ed==="classic"){h+=`<div class="omh"><span>📦 Original words</span><b>${f.o*10}%</b></div><div class="ombar"><button class="${f.o===0?"on z":"z"}" data-cna="orig" data-v="0">0</button>${Array.from({length:10},(_,k)=>`<button class="${k<f.o?"on":""}" data-cna="orig" data-v="${k+1}" aria-label="${(k+1)*10}%"></button>`).join("")}</div>
+    <p class="small" style="margin:4px 0 6px">${allO?"All words come from the real boxes. Pick a lower step to mix in new words.":`${100-f.o*10}% new words at this level:`}</p><div class="row2 lv ${allO?"dim":""}">${L.map(([k,n])=>`<button class="btn ${!allO&&f.lv===k?"":"ghost"}" data-cna="lvl" data-v="${k}">${n}</button>`).join("")}</div>`}
+  h+=`<button class="btn" data-cna="deal">🃏 Deal new grid</button><div class="cform"><input id="cncode" maxlength="4" placeholder="Game code" autocapitalize="characters" style="text-transform:uppercase"><button class="btn" data-cncode style="width:auto;margin:0;padding:10px 16px;font-size:16px">Go</button></div>`;
   return h}
 // Poorly Explained
 let peAs=store.get("gnr_pe_as","");
@@ -776,6 +793,7 @@ function bind(){
   const hd=document.getElementById("hostd");if(hd)hd.addEventListener("toggle",()=>{ctlOpen=hd.open});
   const ha=document.getElementById("hadd");if(ha){ha.addEventListener("focus",()=>{typing=true});ha.addEventListener("blur",()=>{setTimeout(()=>{typing=false},400)})}
   document.querySelectorAll("details.cnsec").forEach(d=>d.addEventListener("toggle",()=>{cnOpen[d.dataset.sec]=d.open?1:0;store.set("gnr_cn_open",JSON.stringify(cnOpen))}));
+  {const i=document.getElementById("cncode");if(i){i.addEventListener("focus",()=>{typing=true});i.addEventListener("blur",()=>{setTimeout(()=>{typing=false},400)})}}
   const ca=document.getElementById("capadd");if(ca){ca.addEventListener("focus",()=>{typing=true});ca.addEventListener("blur",()=>{setTimeout(()=>{typing=false},400)});ca.addEventListener("keydown",e=>{if(e.key==="Enter"){const b=document.querySelector("[data-capadd]");if(b)b.click()}})}
   const rn=document.getElementById("cnren");if(rn){rn.addEventListener("focus",()=>{typing=true});rn.addEventListener("blur",()=>{setTimeout(()=>{typing=false},400)});rn.addEventListener("keydown",e=>{if(e.key==="Enter"){const b=document.querySelector("[data-rensave]");if(b)b.click()}})}
   const cw=document.getElementById("cword");if(cw){cw.addEventListener("focus",()=>{typing=true});cw.addEventListener("blur",()=>{setTimeout(()=>{typing=false;render()},400)})}
@@ -792,7 +810,13 @@ app.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return
   if(t.dataset.nudge){S.needle=Math.max(0,Math.min(100,(S.needle||50)+(+t.dataset.nudge)));send({t:"needle",v:S.needle});render();return}
   if(t.dataset.pick!=null){send({t:"pick",i:+t.dataset.pick});buzz();return}
   if(t.dataset.cell){const[r,c]=t.dataset.cell.split(",").map(Number);localSel={r,c};send({t:"cell",r,c});buzz();render();return}
-  if(t.dataset.tap!=null){send({t:"tap",i:+t.dataset.tap});buzz();return}
+  if(t.dataset.tap!=null){if(cnRepl&&S&&S.isHost){const i=+t.dataset.tap;cnRepl.has(i)?cnRepl.delete(i):cnRepl.add(i);buzz();render();return}send({t:"tap",i:+t.dataset.tap});buzz();return}
+  if(t.dataset.cna!=null){const m={t:"cnact",a:t.dataset.cna};if(t.dataset.v!=null)m.v=t.dataset.v;send(m);buzz();return}
+  if(t.hasAttribute("data-cnclr")){if(cnClr){cnClr=0;send({t:"cnact",a:"clear"})}else{cnClr=1;setTimeout(()=>{cnClr=0;render()},3000)}buzz();render();return}
+  if(t.hasAttribute("data-cnrep")){cnRepl=cnRepl?null:new Set();const d=document.querySelector('details[data-sec="board"]');cnOpen.board=1;buzz();render();const b=document.querySelector('details[data-sec="board"]');if(b&&cnRepl)b.scrollIntoView({behavior:"smooth",block:"start"});return}
+  if(t.hasAttribute("data-cnrepx")){cnRepl=null;render();return}
+  if(t.hasAttribute("data-cnrepgo")||t.hasAttribute("data-cnrepnever")){if(cnRepl&&cnRepl.size)send({t:"cnact",a:t.hasAttribute("data-cnrepnever")?"nevershow":"replace",idx:[...cnRepl]});cnRepl=null;buzz();render();return}
+  if(t.hasAttribute("data-cncode")){const i=document.getElementById("cncode"),v=(i&&i.value||"").toUpperCase().replace(/[^A-Z]/g,"");if(v.length===4){send({t:"cncode",code:v});i.value=""}typing=false;buzz();return}
   if(t.dataset.side){side=t.dataset.side;render();return}
   if(t.dataset.info!=null){cnInfo(t.dataset.info);return}
   if(t.dataset.proxy!=null){cnProxy=t.dataset.proxy;buzz();window.scrollTo(0,0);render();return}
