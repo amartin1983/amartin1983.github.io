@@ -380,7 +380,9 @@ html.pcz{--KH:calc(100vh/var(--pcz,1.25))}
 .om-bar button.on{background:linear-gradient(180deg,#f2c766,#c99a3a)}
 .om-bar button:hover,.om-bar button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
 .om-bar .om0{flex:none;width:28px;font:700 11px var(--f-type);color:var(--muted);background:rgba(0,0,0,.25)}.om-bar .om0.on{background:var(--panel);color:#fff}
-.om-s{margin:5px 0 0;font-size:12px}
+.om-s{margin:5px 0 0;font-size:11.5px;line-height:1.35}
+.setup .moderow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex-basis:100%}.setup .dealbtn{margin-left:auto}
+@media (orientation:landscape) and (min-width:900px){.setup .moderow{flex-wrap:nowrap}.setup .moderow .dealbtn{margin:0 0 0 auto}}
 .lvlseg.off{opacity:.45}
 .lvlseg{flex-basis:100%}
 .pool button.banned{text-decoration:line-through;color:var(--faint);opacity:.6}
@@ -794,7 +796,8 @@ html.slim .logdown{display:block}
   .toptabs{display:flex!important}
   main{padding-bottom:16px}
   .top-in{max-width:none!important}
-  html.slim main.bview{padding-bottom:10px;row-gap:8px}
+  html.slim main.bview{padding-bottom:10px;row-gap:0}
+  html.slim main.bview>*:not(.board){margin-bottom:8px!important}
   html.slim main.bview>.board{width:min(100%,calc((var(--H) - 84px)*1.62));grid-auto-rows:calc((var(--H) - 84px)/5 - 8px)}
   html.slim main.bview .codebox{display:none}
   html.slim.showcode main.bview .codebox{display:flex}
@@ -802,6 +805,12 @@ html.slim .logdown{display:block}
   html.slim .setup .lvlseg,html.tv .setup .lvlseg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row;width:100%}
   html.slim .setup .lvlseg button,html.tv .setup .lvlseg button{padding:6px 4px;font-size:12.5px;min-height:0;white-space:nowrap}
   html.slim .setup .btn{padding:8px 12px}
+  html.slim .setup .newg{display:none}
+  html.slim .setup{flex-wrap:wrap;align-items:center}
+  html.slim .setup .seg[aria-label="Game mode"]{gap:3px}html.slim .setup .seg[aria-label="Game mode"] button{padding:6px 8px;min-height:0;font-size:12.5px}
+  html.slim .setup{gap:6px!important}
+  html.slim .setup .dealbtn{padding:7px 8px;font-size:12.5px;white-space:nowrap;min-height:0;gap:4px;flex:0 1 auto;min-width:0}
+  html.slim .setup .dealbtn svg{width:14px;height:14px;flex:none}
   html.slim .boardbar{flex-wrap:nowrap!important;gap:5px}
   html.slim .boardbar .btn{padding:6px 8px;font-size:12px;min-height:0}
   html.slim .boardbar .btn svg{display:none}
@@ -811,7 +820,7 @@ html.slim .logdown{display:block}
   html.slim .cluein input,html.slim .cluein select,html.slim .cluein .btn{min-height:0}
 }
 @media (orientation:landscape) and (min-width:900px) and (max-width:1180px){.toptabs .tab{padding:7px 9px}}
-@media (orientation:landscape) and (min-width:900px) and (min-height:600px){html.slim,html.slim body{overflow:hidden!important;height:100%}}
+@media (orientation:landscape) and (min-width:900px){html.slim,html.slim body{overflow:hidden!important;height:100%}}
 /* Grid-only on phones and upright iPads: no side lists, cards use the whole width */
 @media (max-width:819px),(orientation:portrait){
   html.gridonly main.bview{grid-template-columns:minmax(0,1fr)}
@@ -1516,7 +1525,7 @@ function boardTab(){
   return `
   ${mismatch?`<div class="warnbox">Another linked device has different words for code ${esc(G.code)}. Tap <b>Use theirs</b> so everyone plays the same grid. <button class="btn" data-act="usetheirs" style="margin-left:6px;padding:6px 10px">Use theirs</button></div>`:""}
   ${G.over&&dismissed?`<div class="banner">Game over: ${esc(G.over.why)} Tap Deal new grid to play again.</div>`:""}
-  ${tvMode?tvBanner():""}
+
   ${scoreboard()}
   ${clueBlock()}
   ${goSides()}
@@ -1530,9 +1539,8 @@ function boardTab(){
     <button class="btn ghost" data-act="clear">Clear covers</button>
   </div>
   <div class="row setup"><span class="newg">New game</span>
-    <div class="seg" role="group" aria-label="Game mode"><button data-act="mode" data-v="classic" aria-pressed="${G.mode==="classic"}">Classic</button><button data-act="mode" data-v="duet" aria-pressed="${G.mode==="duet"}">Duet</button></div>
-    ${edition==="classic"?(()=>{ const f=codeCfg(G.code), allO=f.o===10; return `<div class="origmeter" role="group" aria-label="Original words"><div class="om-h"><span>📦 Original words</span><b>${f.o*10}%</b></div><div class="om-bar"><button class="om0 ${f.o===0?"on":""}" data-act="orig" data-v="0" title="No original words" aria-pressed="${f.o===0}">0</button>${Array.from({length:10},(_,k)=>`<button class="${k<f.o?"on":""}" data-act="orig" data-v="${k+1}" title="${(k+1)*10}% original words" aria-label="${(k+1)*10}% original words" aria-pressed="${f.o===k+1}"></button>`).join("")}</div><div class="om-s small muted">${allO?"Every word comes from the Codenames + Duet boxes. Tap a lower step to mix in new words.":`${f.o*10}% from the boxes, ${100-f.o*10}% new words at this level:`}</div></div><div class="seg lvlseg ${allO?"off":""}" role="group" aria-label="Word difficulty">${Object.entries(LVLS).map(([k,l])=>`<button data-act="lvl" data-v="${k}" aria-pressed="${!allO&&f.lv===k}" title="${l.n} new words">${l.e} ${l.n}</button>`).join("")}</div>`; })():""}
-    <button class="btn primary" data-act="deal">${ico("i-deal")}Deal new grid</button>
+    <div class="moderow"><div class="seg" role="group" aria-label="Game mode"><button data-act="mode" data-v="classic" aria-pressed="${G.mode==="classic"}">Classic</button><button data-act="mode" data-v="duet" aria-pressed="${G.mode==="duet"}">Duet</button></div><button class="btn primary dealbtn" data-act="deal">${ico("i-deal")}Deal new grid</button></div>
+    ${edition==="classic"?(()=>{ const f=codeCfg(G.code), allO=f.o===10; return `<div class="origmeter" role="group" aria-label="Original words"><div class="om-h"><span>📦 Original words</span><b>${f.o*10}%</b></div><div class="om-bar"><button class="om0 ${f.o===0?"on":""}" data-act="orig" data-v="0" title="No original words" aria-pressed="${f.o===0}">0</button>${Array.from({length:10},(_,k)=>`<button class="${k<f.o?"on":""}" data-act="orig" data-v="${k+1}" title="${(k+1)*10}% original words" aria-label="${(k+1)*10}% original words" aria-pressed="${f.o===k+1}"></button>`).join("")}</div><div class="om-s small muted">${allO?"All words come from the real boxes.<br>Pick a lower step to mix in new words.":`${f.o*10}% from the boxes, ${100-f.o*10}% new words<br>at this level:`}</div></div><div class="seg lvlseg ${allO?"off":""}" role="group" aria-label="Word difficulty">${Object.entries(LVLS).map(([k,l])=>`<button data-act="lvl" data-v="${k}" aria-pressed="${!allO&&f.lv===k}" title="${l.n} new words">${l.e} ${l.n}</button>`).join("")}</div>`; })():""}
     <div class="codebox"><label for="code">Game code</label><input id="code" maxlength="4" value="${G.code}" autocomplete="off" spellcheck="false"></div>
   </div>
   ${logDown()}
@@ -1754,8 +1762,8 @@ function spyKeyTab(){
 }
 function render(){
   const hc=document.documentElement.classList;
-  hc.toggle("tv", tvMode); if(tvMode&&tab==="key") tab="board";
-  hc.toggle("gridonly", gridOnly && tab==="board"); hc.toggle("slim", !tvMode && !gridOnly && tab==="board");
+  hc.toggle("tv", false); /* TV mode now uses the computer layout; it just hides the Key tab */ if(tvMode&&tab==="key") tab="board";
+  hc.toggle("gridonly", gridOnly && tab==="board"); hc.toggle("slim", !gridOnly && tab==="board");
   hc.toggle("file", look==="file" && edition==="classic");   hc.toggle("cnart", artOn && edition==="classic");
   Object.keys(EDS).forEach(k=>hc.toggle("ed-"+k, k===edition && k!=="classic"));
   const body = tab==="board"?boardTab():tab==="key"?keyTab():tab==="words"?wordsTab():rulesTab();
@@ -1770,7 +1778,7 @@ function render(){
 function fit(){
   document.querySelectorAll(".cn:not(.cov) .cn-w").forEach(el=>{
     const box=el.parentElement, maxW=box.clientWidth-6;
-    const slim=!tvMode&&!gridOnly; let size=Math.min(tvMode||gridOnly?46:slim?34:17, Math.max(8, box.clientWidth*(slim?.23:.2)));
+    const slim=!gridOnly; let size=Math.min(gridOnly?46:slim?34:17, Math.max(8, box.clientWidth*(slim?.23:.2)));
     el.style.fontSize=size+"px";
     while(el.scrollWidth>maxW && size>6.5){ size-=.5; el.style.fontSize=size+"px"; }
     const up=el.closest(".cn").querySelector(".cn-up"); if(up) up.style.fontSize=Math.max(7,size*.6)+"px";
