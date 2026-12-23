@@ -49,6 +49,16 @@ input:focus{border-color:var(--gold)}
 .dct{background:#f4eee2;color:#1b1424;border-radius:12px;margin:6px 0;overflow:hidden}.dct b{display:block;background:#e06d1f;color:#fff;padding:4px 8px;font:400 18px var(--display)}.dct.cause b{background:#7b3fb8}.dct.loc b{background:#2a9d5c}
 .dct div{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:4px}.dct span,.dct button{font:800 13px/1.1 var(--body);padding:6px;border-radius:7px;border:0;background:rgba(0,0,0,.06);color:inherit;text-align:left}.dct .hit{background:#1b1424;color:#ffd166}
 .cnpk{position:fixed;inset:0;z-index:999;background:rgba(5,4,14,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}.cnpk .t{font:400 30px/1.1 var(--display);color:var(--gold);text-align:center}.cnpk .c{width:100%;max-width:360px;border-radius:20px;padding:16px;text-align:center;color:#fff;border:3px solid rgba(255,255,255,.35)}.cnpk small{display:block;font:800 14px var(--body);letter-spacing:.12em;text-transform:uppercase}.cnpk b{display:block;font:400 38px/1.1 var(--display);min-height:1.1em}.cnpk.done .c{animation:cnpk .6s}@keyframes cnpk{40%{transform:scale(1.08)}}
+details.cnsec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between}details.cnsec>summary::-webkit-details-marker{display:none}
+details.cnsec>summary::after{content:"▾";color:var(--gold);font-size:18px;transition:transform .15s}details.cnsec:not([open])>summary::after{transform:rotate(-90deg)}details.cnsec>summary h3{margin:0}details.cnsec[open]>summary{margin-bottom:8px}
+.wc{position:relative;display:flex}.wc>button[data-tap]{flex:1;width:100%}
+.words button.wi,.wi{position:absolute;min-height:0;letter-spacing:0;text-transform:none;box-shadow:none;top:3px;right:3px;width:17px;height:17px;border-radius:50%;border:1.5px solid rgba(29,26,22,.55);background:rgba(255,255,255,.55);color:#1d1a16;font:800 11px/1 Georgia,serif;font-style:italic;display:grid;place-items:center;padding:0;cursor:pointer;z-index:2}
+.words .wc button.cov+.wi{border-color:rgba(255,255,255,.8);color:#fff;background:rgba(0,0,0,.25)}
+#wipop{position:fixed;inset:0;z-index:998;background:rgba(5,4,14,.75);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+#wipop .wp{background:#221e3d;color:var(--cream);border:2px solid var(--gold);border-radius:20px;padding:16px;width:100%;max-width:480px;max-height:80vh;overflow:auto;font:600 16px/1.4 var(--body)}
+#wipop h3{font:400 26px var(--display);color:var(--gold);margin:0 0 8px}#wipop .wm{display:flex;gap:10px;margin:8px 0}#wipop .wn{flex:none;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#1d1a16;display:grid;place-items:center;font-size:13px;font-weight:800}
+#wipop .wk{font-size:13px;color:var(--muted);margin-top:2px}#wipop .wpos{color:var(--teal);font-size:13px}#wipop .wsyn{margin:10px 0 4px;font-size:15px}#wipop .wd{font-size:18px}
+.cnconf{background:rgba(244,194,74,.12);border:2px solid var(--gold);border-radius:14px;padding:10px;margin-bottom:8px;text-align:center}.cnconf .btn{margin:6px 0 0}
 .box{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:12px;margin:10px 0}
 .box h3{margin:0 0 8px;font:400 18px var(--display);color:var(--gold)}
 .secret{position:relative}
@@ -258,36 +268,58 @@ function cnPickAnim(pk){if(!pk||pk.id===cnPickSeen)return;cnPickSeen=pk.id;store
   const st=()=>{if(!ov.isConnected)return;k++;a.textContent=N[k%2];b.textContent=N[1-k%2];try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}
     if(d<420){d*=1.16;setTimeout(st,d)}else{a.textContent=pk.res[T[0]];b.textContent=pk.res[T[1]];ov.querySelector(".t").textContent="👑 Your captains";ov.classList.add("done");try{navigator.vibrate&&navigator.vibrate([40,60,40])}catch(e){}setTimeout(()=>ov.remove(),3600)}};st();
   ov.addEventListener("click",()=>ov.remove())}
+let cnOpen=(()=>{try{return JSON.parse(store.get("gnr_cn_open","{}"))||{}}catch(e){return{}}})(),cnProxy="";
+function cnSec(k,title,inner,holdLabel){const open=cnOpen[k]!==0;
+  return`<details class="box cnsec" data-sec="${k}" ${open?"open":""}><summary><h3>${title}</h3></summary>${holdLabel?`<div class="secret" id="sec">${inner}<div class="veil">🤫 Hidden. Hold the button below.</div></div><button class="btn hold" data-hold>${holdLabel}</button>`:inner}</details>`}
+function cnKeyInner(key){return`<div class="kgrid">${S.words.map((w,i)=>`<div style="background:${KC[key[i]]};${S.covers[i]?"opacity:.35":""}">${esc(w)}</div>`).join("")}</div>`}
+let WINFO=null;
+async function cnInfo(w){let ov=document.getElementById("wipop");if(ov)ov.remove();ov=document.createElement("div");ov.id="wipop";ov.innerHTML=`<div class="wp"><h3>${esc(w)}</h3><p class="small">Loading…</p></div>`;document.body.appendChild(ov);
+  ov.addEventListener("click",e=>{if(e.target===ov||e.target.closest("[data-wpx]"))ov.remove()});
+  try{if(!WINFO)WINFO=await fetch("../codenames/word-info.json").then(r=>r.json())}catch(e){}
+  const v=WINFO&&WINFO[w];let body="";
+  if(!v)body=`<p>No dictionary entry for this one yet.</p>`;
+  else if(typeof v==="string")body=`<p class="wd">${esc(v)}</p>`;
+  else{const[ms,syn]=v;body=ms.map((m,i)=>`<div class="wm"><span class="wn">${i+1}</span><div>${m[2]?`<i class="wpos">${esc(m[2])}</i> `:""}${esc(m[0])}${m[1]?`<div class="wk">${esc(m[1])}</div>`:""}</div></div>`).join("")+(syn&&syn.length?`<p class="wsyn"><b>Similar:</b> ${syn.map(esc).join(", ")}</p>`:"")}
+  const wp=ov.querySelector(".wp");if(wp)wp.innerHTML=`<h3>${esc(w)}</h3>${body}<button class="btn ghost" data-wpx>Close</button>`}
+function cnProxyView(){const o=(S.offCaps||[]).find(x=>x.name===cnProxy);if(!o){cnProxy="";return""}
+  const key=o.side==="B"?S.pkB:S.pkA;let h=`<div class="wait" style="color:var(--gold)">🤫 Only ${esc(o.name)} looks now</div>`;
+  h+=`<div class="box"><h3>🔑 ${esc(o.name)}'s key${o.team?` · ${esc(o.team)}`:""}</h3><div class="secret" id="sec">${key?cnKeyInner(key):""}<div class="veil">🤫 Hidden. Hold the button below.</div></div><button class="btn hold" data-hold>🔑 ${esc(o.name)}: hold to see the key</button></div>`;
+  if(S.clue)h+=`<div class="clue"><small>${esc(S.clue.label||"CLUE")}</small>${esc(S.clue.word)} · ${esc(S.clue.n)}</div>`;
+  if(!S.over&&o.canClue)h+=`<div class="box"><h3>${esc(o.name)}: send a clue</h3><div class="cform"><input id="cword" maxlength="24" placeholder="Clue word"><select id="cn">${["1","2","3","4","5","6","7","8","9","0","∞"].map(n=>`<option>${n}</option>`).join("")}</select></div><button class="btn" data-sendclue>Send clue</button></div>`;
+  return h+`<button class="btn ghost" data-proxy="">Done, give the phone back</button>`}
 function cnCaps(){const me=S.me||{},C=S.caps||[],T=S.teams||["Red","Blue"];let h="";
   cnPickAnim(S.pick);
   if(me.cap===null&&S.capOpen&&!S.isHost)return`<div class="box" style="text-align:center"><h3 style="font-size:22px">👑 Are you joining as a captain?</h3><p class="small">Captains see the secret key and give the clues. ${C.length?`${esc(C[0].name)} is already a captain.`:"There are 2 captain seats."}</p>
     <button class="btn" data-cap="1">Yes, I'm a captain</button><button class="btn ghost" data-cap="0">No, I'm a teammate</button></div>`;
-  const slot=i=>{const c=C[i];return c?`<div class="lrow" style="border-left:6px solid ${TCOL(c.team)};padding-left:8px"><span>👑</span><b>${esc(c.name)}${c.me?" (you)":""}</b><span class="small">${c.team?esc(c.team):"Team not picked"}</span></div>`:`<div class="lrow"><span>💺</span><span class="small">Open captain seat</span><span></span></div>`};
-  h+=`<div class="box"><h3>Captains</h3>${slot(0)}${slot(1)}`;
-  if(me.cap)h+=`<p class="small" style="margin:8px 0 0">You're ${me.team?`the <b style="color:${TCOL(me.team)}">${esc(me.team)}</b> captain`:"a captain"}. Hold the key button below to see the colors.</p>`;
-  else h+=`<p class="small" style="margin:8px 0 0">You're a teammate${me.team?` on <b style="color:${TCOL(me.team)}">${esc(me.team)}</b>`:""}. Guess words with your team.</p>`;
+  const slot=i=>{const c=C[i];return c?`<div class="lrow" style="border-left:6px solid ${TCOL(c.team)};padding-left:8px"><span>👑</span><b>${esc(c.name)}${c.me?" (you)":""}${c.off?` <span class="small">(no phone)</span>`:""}</b><span class="small">${c.team?esc(c.team):"Team not picked"}${c.off&&S.isHost?` <button class="lnk" data-capdel="${esc(c.name)}" aria-label="Remove">✕</button>`:""}</span></div>`:`<div class="lrow"><span>💺</span><span class="small">Open captain seat</span><span></span></div>`};
+  let ch=`${slot(0)}${slot(1)}`;
+  if(me.cap)ch+=`<p class="small" style="margin:8px 0 0">You're ${me.team?`the <b style="color:${TCOL(me.team)}">${esc(me.team)}</b> captain`:"a captain"}. Hold the key button below to see the colors.</p>`;
+  else ch+=`<p class="small" style="margin:8px 0 0">You're a teammate${me.team?` on <b style="color:${TCOL(me.team)}">${esc(me.team)}</b>`:""}. Guess words with your team.</p>`;
   const can=S.capOpen&&!me.cap;
-  h+=`<div class="row2" style="margin-top:6px">${me.cap?`<button class="btn ghost" data-cap="0">Step down as captain</button>`:can?`<button class="btn" data-cap="1">👑 ${S.isHost?"I'm also a captain":"Become a captain"}</button>`:""}<button class="btn ghost" data-ren>✏️ ${esc(me.label||me.name||"Name")}</button></div>`;
-  if(cnRen)h+=`<div class="cform"><input id="cnren" maxlength="20" value="${esc(me.cap&&/^phone/i.test(me.name)?"":me.name)}" placeholder="Your name"><button class="btn" data-rensave style="width:auto;margin:0">Save</button></div>`;
-  if(S.isHost&&C.length===2)h+=`<button class="btn" data-pickcaps>🎲 ${C.every(c=>c.team)?"Pick teams again":"Pick teams for the captains"}</button>`;
-  else if(S.isHost&&C.length<2)h+=`<p class="small" style="margin:6px 0 0">When 2 captains have joined, you can pick their teams here.</p>`;
-  if(!me.cap&&C.length===2&&C.every(c=>c.team))h+=`<div class="row2">${T.map(t=>`<button class="btn ${me.team===t?"":"ghost"}" data-myteam="${esc(me.team===t?"":t)}" style="${me.team===t?`background:${TCOL(t)};color:#fff;box-shadow:none`:""}">${me.team===t?"✓ ":""}${esc(t)} team</button>`).join("")}</div>`;
-  return h+`</div>`}
+  ch+=`<div class="row2" style="margin-top:6px">${me.cap?`<button class="btn ghost" data-cap="0">Step down as captain</button>`:can?`<button class="btn" data-cap="1">👑 ${S.isHost?"I'm also a captain":"Become a captain"}</button>`:""}<button class="btn ghost" data-ren>✏️ ${esc(me.label||me.name||"Name")}</button></div>`;
+  if(cnRen)ch+=`<div class="cform"><input id="cnren" maxlength="20" value="${esc(me.cap&&/^phone/i.test(me.name)?"":me.name)}" placeholder="Your name"><button class="btn" data-rensave style="width:auto;margin:0">Save</button></div>`;
+  if(S.isHost&&C.length===2)ch+=`<button class="btn" data-pickcaps>🎲 ${C.every(c=>c.team)?"Pick teams again":"Pick teams for the captains"}</button>`;
+  else if(S.isHost&&C.length<2)ch+=`<p class="small" style="margin:6px 0 0">When 2 captains have joined, you can pick their teams here.</p><div class="cform" style="margin-top:6px"><input id="capadd" maxlength="20" placeholder="Captain without a phone"><button class="btn" data-capadd style="width:auto;margin:0;padding:10px 14px;font-size:16px">➕ Add</button></div>`;
+  if(S.isHost&&(S.offCaps||[]).length)ch+=(S.offCaps||[]).map(o=>`<button class="btn" data-proxy="${esc(o.name)}" style="background:var(--teal)">🤝 Hand the phone to ${esc(o.name)}${o.team?` (${esc(o.team)})`:""}</button>`).join("");
+  if(!me.cap&&C.length===2&&C.every(c=>c.team))ch+=`<div class="row2">${T.map(t=>`<button class="btn ${me.team===t?"":"ghost"}" data-myteam="${esc(me.team===t?"":t)}" style="${me.team===t?`background:${TCOL(t)};color:#fff;box-shadow:none`:""}">${me.team===t?"✓ ":""}${esc(t)} team</button>`).join("")}</div>`;
+  return h+cnSec("caps","👑 Captains",ch)}
 function cnWidgets(){let h="";
+  if(S.mode==="caps"&&cnProxy){const pv=cnProxyView();if(pv)return pv}
   if(S.mode==="caps")h+=cnCaps();
   if(S.mode==="caps"&&(S.me||{}).cap===null&&S.capOpen&&!S.isHost)return h;
   const duet=(S.gmode||S.mode)==="duet";
   if(S.side)side=S.side;
   const key=duet&&side==="B"?S.keyB:S.keyA;
-  if(key)h+=holdBox(duet?`Key card · Side ${side}`:`Spymaster key · ${S.first==="red"?"Red":"Blue"} goes first`,
-    `<div class="kgrid">${S.words.map((w,i)=>`<div style="background:${KC[key[i]]};${S.covers[i]?"opacity:.35":""}">${esc(w)}</div>`).join("")}</div>`,"🔑 Spymaster: hold to see the key");
-  if(duet&&!S.side)h+=`<div class="row2"><button class="btn ${side==="A"?"":"ghost"}" data-side="A">Side A key</button><button class="btn ${side==="B"?"":"ghost"}" data-side="B">Side B key</button></div>`;
+  if(key)h+=cnSec("key",duet?`🔑 Key card · Side ${side}`:`🔑 Spymaster key · ${S.first==="red"?"Red":"Blue"} goes first`,cnKeyInner(key),"🔑 Spymaster: hold to see the key");
+  if(duet&&!S.side&&key)h+=`<div class="row2"><button class="btn ${side==="A"?"":"ghost"}" data-side="A">Side A key</button><button class="btn ${side==="B"?"":"ghost"}" data-side="B">Side B key</button></div>`;
   if(S.clue)h+=`<div class="clue"><small>${esc(S.clue.label||"CLUE")}</small>${esc(S.clue.word)} · ${esc(S.clue.n)}</div>`;
   if(S.guesses)h+=`<p class="hint">${esc(S.guesses)}</p>`;
   const tap=S.canTap!==false;
   const et=(S.buttons||[]).find(b=>b.a==="endturn");
   if(et&&tap&&!S.over){h+=`<button class="btn" data-b="${et.i}" style="font-size:18px;padding:14px;margin:4px 0 10px">⏭ ${!duet?`Done guessing — pass to ${S.turn==="red"?"Blue":"Red"}`:"End this turn"}</button>`;et._own=1}
-  h+=`<div class="box"><h3>${!tap?"The board":S.sheet?`Cover “${esc(S.sheet)}”? Confirm below`:"Tap a word to guess it"}</h3><div class="words">${S.words.map((w,i)=>{const c=S.covers[i];return`<button data-tap="${i}" class="${c?"cov":""}" style="${c?`background:${KC[c]}`:""}" ${c||!tap?"disabled":""}>${esc(w)}</button>`}).join("")}</div></div>`;
+  const cc=(S.buttons||[]).find(b=>b.a==="confirmcover"),cl=(S.buttons||[]).find(b=>b.a==="closesheet");
+  let conf="";if(S.sheet&&tap&&cc){cc._own=1;if(cl)cl._own=1;conf=`<div class="cnconf"><b>Cover “${esc(S.sheet)}”?</b><div class="row2"><button class="btn" data-b="${cc.i}">✓ ${esc(cc.t)}</button>${cl?`<button class="btn ghost" data-b="${cl.i}">Cancel</button>`:""}</div></div>`}
+  h+=cnSec("board",!tap?"The board":"Tap a word to guess it",conf+`<div class="words">${S.words.map((w,i)=>{const c=S.covers[i];return`<div class="wc"><button data-tap="${i}" class="${c?"cov":""}" style="${c?`background:${KC[c]}`:""}" ${c||!tap?"disabled":""}>${esc(w)}</button><button class="wi" data-info="${esc(w)}" aria-label="What does ${esc(w)} mean?">i</button></div>`}).join("")}</div><p class="small" style="margin:6px 0 0;opacity:.7">Tap ⓘ on a card to see what the word means.</p>`);
   if(!S.over&&S.canClue!==false)h+=`<div class="box"><h3>Spymaster: send a clue</h3><div class="cform"><input id="cword" maxlength="24" placeholder="Clue word"><select id="cn">${["1","2","3","4","5","6","7","8","9","0","∞"].map(n=>`<option>${n}</option>`).join("")}</select></div><button class="btn" data-sendclue>Send clue</button></div>`;
   return h}
 // Poorly Explained
@@ -743,6 +775,8 @@ function bind(){
   document.querySelectorAll("[data-ctlc]").forEach(i=>i.addEventListener("change",()=>{send({t:"ctl",op:"set",i:+i.dataset.ctlc,sig:i.dataset.sig,v:i.checked});buzz()}));
   const hd=document.getElementById("hostd");if(hd)hd.addEventListener("toggle",()=>{ctlOpen=hd.open});
   const ha=document.getElementById("hadd");if(ha){ha.addEventListener("focus",()=>{typing=true});ha.addEventListener("blur",()=>{setTimeout(()=>{typing=false},400)})}
+  document.querySelectorAll("details.cnsec").forEach(d=>d.addEventListener("toggle",()=>{cnOpen[d.dataset.sec]=d.open?1:0;store.set("gnr_cn_open",JSON.stringify(cnOpen))}));
+  const ca=document.getElementById("capadd");if(ca){ca.addEventListener("focus",()=>{typing=true});ca.addEventListener("blur",()=>{setTimeout(()=>{typing=false},400)});ca.addEventListener("keydown",e=>{if(e.key==="Enter"){const b=document.querySelector("[data-capadd]");if(b)b.click()}})}
   const rn=document.getElementById("cnren");if(rn){rn.addEventListener("focus",()=>{typing=true});rn.addEventListener("blur",()=>{setTimeout(()=>{typing=false},400)});rn.addEventListener("keydown",e=>{if(e.key==="Enter"){const b=document.querySelector("[data-rensave]");if(b)b.click()}})}
   const cw=document.getElementById("cword");if(cw){cw.addEventListener("focus",()=>{typing=true});cw.addEventListener("blur",()=>{setTimeout(()=>{typing=false;render()},400)})}
 }
@@ -760,6 +794,10 @@ app.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return
   if(t.dataset.cell){const[r,c]=t.dataset.cell.split(",").map(Number);localSel={r,c};send({t:"cell",r,c});buzz();render();return}
   if(t.dataset.tap!=null){send({t:"tap",i:+t.dataset.tap});buzz();return}
   if(t.dataset.side){side=t.dataset.side;render();return}
+  if(t.dataset.info!=null){cnInfo(t.dataset.info);return}
+  if(t.dataset.proxy!=null){cnProxy=t.dataset.proxy;buzz();window.scrollTo(0,0);render();return}
+  if(t.hasAttribute("data-capadd")){const i=document.getElementById("capadd"),v=(i&&i.value||"").trim().slice(0,20);if(v)send({t:"addcap",name:v});typing=false;buzz();return}
+  if(t.dataset.capdel!=null){send({t:"delcap",name:t.dataset.capdel});buzz();return}
   if(t.dataset.cap!=null){send({t:"cap",on:t.dataset.cap==="1"});buzz();return}
   if(t.hasAttribute("data-pickcaps")){send({t:"pickcaps"});buzz();return}
   if(t.dataset.myteam!=null){send({t:"myteam",team:t.dataset.myteam});buzz();return}

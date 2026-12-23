@@ -357,9 +357,12 @@ function baseSnap(){let s={};try{s=A.snap()||{}}catch(e){s={screen:"menu"}}
 function lobbyInfo(){return{teams:A.teams?A.teams():null,roles:A.roleList?A.roleList():null,players:[...lobby.values()].map(p=>({name:p.name,team:p.team||null,role:p.role||null,ready:!!p.ready,phone:!!p.peer,host:norm(p.name)===hostKey}))}}
 /* ---- Codenames CAPTAINS mode: first phone is host; up to 2 captains see the key; everyone else is a teammate ---- */
 let pick=null; // {id,t0,res:{[team]:name}}
-const capList=()=>[...lobby.values()].filter(p=>p.cap&&p.peer);
+const capList=()=>[...lobby.values()].filter(p=>p.cap&&(p.peer||p.nophone));
 const isDefName=n=>/^phone( \d+)?$/i.test(String(n||"").trim());
 function capName(p){if(!isDefName(p.name))return p.name;const L=capList();const i=L.indexOf(p);return "Captain "+(i<0?L.length+1:i+1)}
+function addOffCap(name){const n=String(name||"").trim().slice(0,20);if(!n||capList().length>=2)return;let k=norm(n),nm=n;let i=2;while(lobby.has(k)){nm=n+" "+i++;k=norm(nm)}
+ const p={name:nm,team:null,role:null,ready:true,peer:null,nophone:true,cap:false};lobby.set(k,p);capsSet(p,true)}
+function delOffCap(name){const k=[...lobby.keys()].find(k=>{const p=lobby.get(k);return p.nophone&&(norm(p.name)===norm(name)||norm(capName(p))===norm(name))});if(k)lobby.delete(k)}
 function capsSet(p,on){const T=A.teams();if(on){if(p.cap)return;if(capList().length>=2)return;p.cap=true;p.team=null;const o=capList().find(q=>q!==p&&q.team);if(o)p.team=T.find(t=>t!==o.team)}else{p.cap=false;p.team=null}}
 function doPick(){const L=capList();if(L.length<2)return;const T=A.teams(),a=Math.random()<.5?[L[0],L[1]]:[L[1],L[0]];a[0].team=T[0];a[1].team=T[1];
  panelOpen=false;pick={id:Date.now()+"",t0:Date.now(),teams:T,res:{[T[0]]:capName(a[0]),[T[1]]:capName(a[1])},names:[capName(L[0]),capName(L[1])]};showPick(pick);ui();broadcast(true)}
@@ -371,14 +374,16 @@ function showPick(pk){let ov=document.getElementById("gnr-pick");if(ov)ov.remove
    ov.querySelector(".pk-t").textContent="👑 Your captains";chime();setTimeout(()=>{ov.classList.add("out");setTimeout(()=>ov.remove(),600)},3200)}};step();
  ov.addEventListener("click",()=>ov.remove())}
 function capsPhone(o,me,isHost){const T=A.teams(),gm=o.gmode,L=capList();
- o.caps=L.map(p=>({name:capName(p),team:p.team||null,me:p===me}));o.capOpen=L.length<2;o.pick=pick;o.teams=T;
+ o.caps=L.map(p=>({name:capName(p),team:p.team||null,me:p===me,off:!p.peer}));o.capOpen=L.length<2;o.pick=pick;o.teams=T;
  o.me={name:me.name,team:me.team||null,cap:me.cap===true?true:me.cap===false?false:null,label:me.cap?capName(me):me.name};
  o.mates=[...lobby.values()].filter(p=>p.peer&&!p.cap).map(p=>({name:p.name,team:p.team||null}));
  const cur=gm==="duet"?"Side "+o.giver:(o.turn==="red"?T[0]:T[1]);
+ const off=L.filter(p=>!p.peer);
+ if(isHost&&off.length){o.pkA=o.keyA;o.pkB=o.keyB;o.offCaps=off.map(p=>{const side=p.team?(p.team===T[1]?"B":"A"):(L.indexOf(p)===1?"B":"A");return{name:capName(p),team:p.team||null,side,canClue:!p.team||p.team===cur}})}
  if(me.cap){if(gm==="duet"){const side=me.team?(me.team===T[1]?"B":"A"):(L.indexOf(me)===1?"B":"A");o.side=side;if(side==="A")delete o.keyB;else delete o.keyA}}
  else{delete o.keyA;delete o.keyB}
- o.canClue=!!me.cap&&(!me.team||me.team===cur);
- o.canTap=gm==="duet"?(me.cap?(!!me.team&&me.team!==cur):true):(!me.cap&&(!me.team||me.team===cur));
+ o.canClue=(!!me.cap&&(!me.team||me.team===cur))||(isHost&&off.some(p=>!p.team||p.team===cur));
+ o.canTap=isHost||(gm==="duet"?(me.cap?(!!me.team&&me.team!==cur):true):(!me.cap&&(!me.team||me.team===cur)));
  o.buttons=(o.buttons||[]).filter(b=>{if(["deal","undo","clear","giver"].includes(b.a))return isHost;if(["endturn","confirmcover","closesheet"].includes(b.a))return o.canTap||isHost;return true});
  if(!o.canTap&&!o.canClue)o.wait=`${cur}'s turn`;
  return o}
@@ -419,7 +424,9 @@ function handle(x,d){if(!d||typeof d!=="object")return;x.seen=Date.now();{const 
   if(mode==="caps"){const p=lobby.get(x.key);
    if(d.t==="cap"&&p){capsSet(p,!!d.on);ui();setTimeout(()=>broadcast(true),30);return}
    if(d.t==="myteam"&&p&&!p.cap){const T=A.teams();p.team=T.includes(d.team)?d.team:null;setTimeout(()=>broadcast(true),30);return}
-   if(d.t==="pickcaps"&&isHost){doPick();return}}
+   if(d.t==="pickcaps"&&isHost){doPick();return}
+   if(d.t==="addcap"&&isHost){addOffCap(d.name);ui();setTimeout(()=>broadcast(true),30);return}
+   if(d.t==="delcap"&&isHost){delOffCap(d.name);ui();setTimeout(()=>broadcast(true),30);return}}
   if(d.t==="rename"){const p=lobby.get(x.key);let n=String(d.name||"").trim().slice(0,20);
    if(p&&n){const nk=norm(n);if(nk!==x.key){if(lobby.has(nk))n=uniqueName(n);const k2=norm(n);lobby.delete(x.key);p.name=n;lobby.set(k2,p);if(hostKey===x.key)hostKey=k2;x.key=k2}else p.name=n}
    ui();setTimeout(()=>broadcast(true),30);return}
@@ -507,10 +514,12 @@ const css=`#gnr-btn{position:fixed;right:14px;bottom:calc(${GAME==="codenames"?"
 #gnr-pick .pk-row{display:flex;gap:4vw;flex-wrap:wrap;justify-content:center}#gnr-pick .pk-c{background:var(--c);border-radius:28px;padding:3vh 3vw;min-width:min(38vw,520px);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5);border:4px solid rgba(255,255,255,.35)}
 #gnr-pick .pk-team{font:800 clamp(16px,2.4vw,32px) system-ui;text-transform:uppercase;letter-spacing:.12em;opacity:.9}#gnr-pick .pk-n{font:900 clamp(30px,6vw,86px)/1.1 system-ui;margin-top:1vh;min-height:1.1em}
 #gnr-pick.done .pk-c{animation:gnrpk .6s ease}@keyframes gnrpk{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
+#gnr-pan .cq{display:flex;align-items:center;justify-content:center;gap:22px}#gnr-pan .cq .code{margin:0}
 #gnr-pan .s{color:#c9c3ee;font-size:13px}#gnr-pan .err{color:#ffb3ab;font-weight:800}
-@media (max-height:820px){#gnr-pan .qr{width:112px;height:112px;margin:4px auto}#gnr-pan .code{font-size:38px;margin:4px 0 2px}#gnr-pan .c{padding:14px 18px 12px}#gnr-pan .lp{padding:5px 4px}#gnr-pan .row{margin-top:8px}}`;
+@media (max-height:820px){#gnr-pan .qr{width:112px;height:112px;margin:4px 0}#gnr-pan .code{font-size:40px;margin:0}#gnr-pan .c{padding:12px 18px 10px}#gnr-pan .lp{padding:4px 4px}#gnr-pan .row{margin-top:8px}#gnr-pan button{padding:9px}#gnr-pan .seg button{padding:7px 10px}#gnr-pan .seg small{display:none}#gnr-pan h3{font-size:19px}}
+@media (max-height:620px){#gnr-pan .qr{width:92px;height:92px}#gnr-pan .c{max-height:98vh}}`;
 function capsPanel(){const L=capList(),M=[...lobby.values()].filter(p=>p.peer&&!p.cap);
- const slot=i=>{const p=L[i];return p?`<div class="lp"><span>👑</span><span class="nm">${esc(capName(p))}${norm(p.name)===hostKey?" <span class=\"s\">(host)</span>":""}</span>${p.team?`<span class="tag">${esc(p.team)}</span>`:""}<button class="x" data-capoff="${esc(norm(p.name))}" aria-label="Remove captain">✕</button></div>`:`<div class="lp"><span>💺</span><span class="nm s">Open captain seat</span></div>`};
+ const slot=i=>{const p=L[i];return p?`<div class="lp"><span>👑</span><span class="nm">${esc(capName(p))}${norm(p.name)===hostKey?" <span class=\"s\">(host)</span>":""}${p.nophone?" <span class=\"s\">(no phone)</span>":""}</span>${p.team?`<span class="tag">${esc(p.team)}</span>`:""}<button class="x" data-capoff="${esc(norm(p.name))}" aria-label="Remove captain">✕</button></div>`:`<div class="lp"><span>💺</span><span class="nm s">Open captain seat</span>${i===L.length?`<input id="gnr-capadd" maxlength="20" placeholder="Captain without a phone" style="flex:0 1 210px;padding:6px 8px;font-size:13px"><button type="button" class="tag" data-capadd>➕ Add</button>`:""}</div>`};
  return`<div class="s">The first phone is the 👑 host. Next, two phones can join as captains (they see the key). Everyone after that plays along as a teammate.</div>
   <div style="margin-top:6px">${slot(0)}${slot(1)}</div>
   ${M.length?`<div class="s" style="margin-top:6px">Teammates: ${M.map(p=>esc(p.name)+(norm(p.name)===hostKey?" 👑":"")+(p.team?` (${esc(p.team)})`:"")).join(", ")}</div>`:""}
@@ -532,18 +541,19 @@ function ui(){
  b.innerHTML=`📱 ${mode==="lobby"?"Lobby":mode==="caps"?"Phones":"Remote"}${conns.size?` <b>${conns.size}</b>`:""}`;
  let p=document.getElementById("gnr-pan");
  if(!panelOpen){if(p)p.remove();return}
- const keepVal=(document.getElementById("gnr-add")||{}).value||"";
+ const keepVal=(document.getElementById("gnr-add")||{}).value||"";const keepCap=(document.getElementById("gnr-capadd")||{}).value||"";
  if(!p){p=document.createElement("div");p.id="gnr-pan";document.body.appendChild(p);p.addEventListener("click",e=>{if(e.target===p){panelOpen=false;ui()}})}
  const names=[...lobby.values()].filter(x=>x.peer).map(x=>`<span>${x.photo?`<img class="gnav gnsm" src="${x.photo}" alt="">`:"📱"} ${esc(x.name)}</span>`).join("");
  p.innerHTML=`<div class="c"><h3>📱 Phone remote · ${NAMES[GAME]}</h3>
   <div class="seg">${GAME==="codenames"?`<button type="button" data-mode="caps" class="${mode==="caps"?"on":""}">👑 Captains<small>2 captains see the key, everyone else plays along</small></button>`:""}<button type="button" data-mode="open" class="${mode==="open"?"on":""}">🎮 Open remote<small>Any phone can tap anything and peek</small></button>
    ${GAME==="codenames"?"":`<button type="button" data-mode="lobby" class="${mode==="lobby"?"on":""}">👥 Lobby<small>Join as players, ready up, secrets only for your role</small></button>`}</div>
   <div class="s">On each phone, scan the code or open <b>amartin1983.github.io/remote</b> and type:</div>
-  ${code&&!status?`<div class="code">${code}</div>${qrSVG?`<div class="qr">${qrSVG}</div>`:""}`:`<p class="${status.startsWith("Starting")?"s":"err"}">${status||"Starting..."}</p>`}
+  ${code&&!status?`<div class="cq"><div class="code">${code}</div>${qrSVG?`<div class="qr">${qrSVG}</div>`:""}</div>`:`<p class="${status.startsWith("Starting")?"s":"err"}">${status||"Starting..."}</p>`}
   ${mode==="caps"?capsPanel():mode==="lobby"?(started?`<p class="s">✅ Game started from the lobby. Each phone only sees its own role's secrets and turns.</p><div class="who">${names}</div>
      <div class="row"><button type="button" class="g" data-x="relobby">Back to the lobby (new game)</button></div>`:lobbyHTML())
    :`<div class="s">${conns.size?`${conns.size} phone${conns.size>1?"s":""} connected:`:"No phones connected yet. Works best when the phones and the TV are on the same Wi-Fi."}</div><div class="who">${names}</div>`}
   <div class="row"><button type="button" data-x="close">Done</button>${peer?`<button type="button" class="g" data-x="stop">Stop remote</button>`:`<button type="button" class="g" data-x="restart">Restart</button>`}</div></div>`;
+ {const ci=document.getElementById("gnr-capadd");if(ci&&keepCap)ci.value=keepCap}
  const add=document.getElementById("gnr-add");
  const act=k=>{if(k==="close"){panelOpen=false}else if(k==="stop"){stop();panelOpen=false}else if(k==="restart"){stop();panelOpen=true;start()}
   else if(k==="add"){const v=(document.getElementById("gnr-add").value||"").trim().slice(0,20);if(v&&!lobby.has(norm(v)))lobby.set(norm(v),{name:v,team:null,role:null,ready:true,peer:null});document.getElementById("gnr-add").value=""}
@@ -553,7 +563,9 @@ function ui(){
  if(add){add.value=keepVal;add.addEventListener("keydown",e=>{if(e.key==="Enter")act("add")})}
  p.querySelectorAll("[data-x]").forEach(x=>x.addEventListener("click",()=>act(x.dataset.x)));
  p.querySelectorAll("[data-pickcaps]").forEach(x=>x.addEventListener("click",()=>{panelOpen=false;doPick()}));
- p.querySelectorAll("[data-capoff]").forEach(x=>x.addEventListener("click",()=>{const q=lobby.get(x.dataset.capoff);if(q)capsSet(q,false);ui();broadcast(true)}));
+ p.querySelectorAll("[data-capoff]").forEach(x=>x.addEventListener("click",()=>{const q=lobby.get(x.dataset.capoff);if(q){if(q.nophone)lobby.delete(x.dataset.capoff);else capsSet(q,false)}ui();broadcast(true)}));
+ p.querySelectorAll("[data-capadd]").forEach(x=>x.addEventListener("click",()=>{const i=document.getElementById("gnr-capadd");addOffCap(i&&i.value);ui();broadcast(true)}));
+ {const i=document.getElementById("gnr-capadd");if(i)i.addEventListener("keydown",e=>{if(e.key==="Enter"){addOffCap(i.value);ui();broadcast(true)}})}
  p.querySelectorAll("[data-mode]").forEach(x=>x.addEventListener("click",()=>{mode=x.dataset.mode;started=false;lobbyErr="";ui();broadcast(true)}));
  p.querySelectorAll("[data-del]").forEach(x=>x.addEventListener("click",()=>{lobby.delete(x.dataset.del);ui();broadcast(true)}));
  p.querySelectorAll("[data-team]").forEach(x=>x.addEventListener("click",()=>{const q=lobby.get(x.dataset.team),T=A.teams();if(q){q.team=T[(T.indexOf(q.team)+1)%T.length]}ui();broadcast(true)}));
