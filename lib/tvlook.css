@@ -1,0 +1,47 @@
+/* tvlook v1 (Dec 23, 2026): dark painted backdrop + TV-friendly layout for the trivia games.
+   Each page sets --tvbg; body gets .ingame while a game is on screen (set by the small script next to the link). */
+html,body{background-color:#040408!important}
+body{background:#040408 var(--tvbg,none) center/cover fixed no-repeat!important}
+.top{background:rgba(6,6,12,.78)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,255,255,.08)}
+.card,.op,.me{background:rgba(12,12,20,.74)!important;border-color:rgba(255,255,255,.12)!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.panel{background:rgba(14,16,28,.82)!important;border-color:rgba(233,196,106,.45)!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.me.turn,.op.turn{border-color:var(--gold)!important}
+.felt{box-shadow:0 10px 40px rgba(0,0,0,.6),inset 0 0 40px rgba(0,0,0,.45)!important}
+.log div{border-bottom-color:rgba(255,255,255,.05)!important}
+.title h1{text-shadow:0 2px 18px rgba(0,0,0,.8)}
+
+/* ---------- wide screens (TV / computer) ---------- */
+@media (min-width:1000px) and (orientation:landscape){
+  body:not(.tv) .wrap,body.tv .wrap{max-width:min(1640px,96vw)!important}
+  /* a game on screen never scrolls the page: each column scrolls on its own if it must */
+  body.ingame{overflow:hidden}
+  body.ingame .wrap{height:var(--tvh,100vh);box-sizing:border-box;padding-bottom:8px!important;display:flex;flex-direction:column}
+  body.ingame #game{flex:1;min-height:0;display:flex;flex-direction:column}
+  body.ingame #game>.gridtv{flex:1;min-height:0;display:grid!important;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr)!important;gap:18px!important;align-items:stretch!important}
+  body.ingame #game>.gridtv>div{min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent;padding-right:2px}
+  body.ingame #game>.gridtv>div::-webkit-scrollbar{width:6px}body.ingame #game>.gridtv>div::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:3px}
+  body.ingame .felt{max-width:none!important;margin:6px 0!important}
+  body.ingame #status{margin:2px 0}
+  body.ingame .panel{margin:6px 0;padding:10px 14px}
+  body.ingame .panel .btn{padding:11px 14px;margin:5px 0}
+  body.ingame .log{max-height:none!important}
+  /* bigger, crisper type for the couch */
+  body.ingame .felt{font-size:1.08em}
+  body.ingame .qtext{font-size:clamp(24px,2.3vw,44px)!important;line-height:1.18!important}
+  body.ingame .op .hd,body.ingame .me .hd{font-size:1.06em}
+  /* Timeline: long timelines flow into two columns */
+  body.ingame #panel .tlv{display:block;columns:2;column-gap:10px}body.ingame #panel .tlv>*{break-inside:avoid;margin:0 0 4px;display:flex}body.ingame #panel .tlv>.slot{display:block}
+  /* Murder Party: answers 2 by 2 */
+  body.ingame .chs{grid-template-columns:1fr 1fr!important}body.ingame .chs .btn{margin:0}
+  /* TV room lobby: QR on the left, seats on the right */
+  body.tv #room{display:grid;grid-template-columns:minmax(300px,.9fr) 1.2fr;column-gap:22px;align-items:start}
+  body.tv #room>*{grid-column:2;margin-top:0}
+  body.tv #room>.title{grid-column:1/-1;grid-row:1}
+  body.tv #room>.rmqrcard{grid-column:1;grid-row:2/span 6;text-align:center}
+  body.tv #room #rmQR{width:min(320px,30vw);height:auto;margin:6px auto}
+  body.tv #room #rmQR svg{width:100%;height:auto}
+  body.tv #room>.rmqrcard::before{content:"📱 Scan with your phone camera to join";display:block;font:800 18px system-ui,sans-serif;color:var(--gold);margin:4px 0 6px}
+}
+/* big TVs: scale everything up a step, keeping it on one screen */
+@media (min-width:1600px) and (orientation:landscape){body.ingame .wrap,body.tv .wrap{zoom:1.18;--tvh:calc(100vh/1.18)}}
+@media (min-width:2200px) and (orientation:landscape){body.ingame .wrap,body.tv .wrap{zoom:1.4;--tvh:calc(100vh/1.4)}}
