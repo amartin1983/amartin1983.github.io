@@ -329,7 +329,7 @@ const AD={
 const A=AD[GAME];
 
 /* ---------------- host state ---------------- */
-let peer=null,code=null,timer=null,panelOpen=false,status="",tries=0,mode="open",started=false,lobbyErr="";
+let peer=null,code=null,timer=null,panelOpen=false,status="",tries=0,mode=GAME==="codenames"?"caps":"open",started=false,lobbyErr="";
 const RC=(qs.get("rc")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,4),RM=qs.get("rm"); // opened from the /tv pairing page
 let hostKey=qs.get("rh")?norm(qs.get("rh")):null; // 👑 the host phone (first to join, or passed from /tv)
 const conns=new Map();   // peerId -> {c, key, last}
@@ -355,13 +355,41 @@ function baseSnap(){let s={};try{s=A.snap()||{}}catch(e){s={screen:"menu"}}
  const els=A.btnEls();s.g=GAME;s.game=NAMES[GAME];s.code=code;
  s.buttons=els.map((e,i)=>({i,t:txt(e).slice(0,60),a:(e.dataset&&e.dataset.act)||"",dis:!!e.disabled,ghost:/ghost|mini/.test(e.className)})).filter(b=>b.t);return s}
 function lobbyInfo(){return{teams:A.teams?A.teams():null,roles:A.roleList?A.roleList():null,players:[...lobby.values()].map(p=>({name:p.name,team:p.team||null,role:p.role||null,ready:!!p.ready,phone:!!p.peer,host:norm(p.name)===hostKey}))}}
+/* ---- Codenames CAPTAINS mode: first phone is host; up to 2 captains see the key; everyone else is a teammate ---- */
+let pick=null; // {id,t0,res:{[team]:name}}
+const capList=()=>[...lobby.values()].filter(p=>p.cap&&p.peer);
+const isDefName=n=>/^phone( \d+)?$/i.test(String(n||"").trim());
+function capName(p){if(!isDefName(p.name))return p.name;const L=capList();const i=L.indexOf(p);return "Captain "+(i<0?L.length+1:i+1)}
+function capsSet(p,on){const T=A.teams();if(on){if(p.cap)return;if(capList().length>=2)return;p.cap=true;p.team=null;const o=capList().find(q=>q!==p&&q.team);if(o)p.team=T.find(t=>t!==o.team)}else{p.cap=false;p.team=null}}
+function doPick(){const L=capList();if(L.length<2)return;const T=A.teams(),a=Math.random()<.5?[L[0],L[1]]:[L[1],L[0]];a[0].team=T[0];a[1].team=T[1];
+ panelOpen=false;pick={id:Date.now()+"",t0:Date.now(),teams:T,res:{[T[0]]:capName(a[0]),[T[1]]:capName(a[1])},names:[capName(L[0]),capName(L[1])]};showPick(pick);ui();broadcast(true)}
+function showPick(pk){let ov=document.getElementById("gnr-pick");if(ov)ov.remove();ov=document.createElement("div");ov.id="gnr-pick";document.body.appendChild(ov);
+ const T=pk.teams,col=t=>/red|side a/i.test(t)?(/side/i.test(t)?"#2f9e5b":"#d9534f"):(/side/i.test(t)?"#3d8f6a":"#4a86e8");
+ ov.innerHTML=`<div class="pk-t">🎲 Picking captains…</div><div class="pk-row">${T.map((t,i)=>`<div class="pk-c" style="--c:${col(t)}"><div class="pk-team">${esc(t)}</div><div class="pk-n" id="gnr-pk${i}">?</div></div>`).join("")}</div>`;
+ const n0=ov.querySelector("#gnr-pk0"),n1=ov.querySelector("#gnr-pk1"),N=pk.names;let k=0,delay=60;
+ const step=()=>{if(!ov.isConnected)return;k++;const f=k%2;n0.textContent=N[f];n1.textContent=N[1-f];if(delay<420){delay*=1.16;setTimeout(step,delay)}else{n0.textContent=pk.res[T[0]];n1.textContent=pk.res[T[1]];ov.classList.add("done");
+   ov.querySelector(".pk-t").textContent="👑 Your captains";chime();setTimeout(()=>{ov.classList.add("out");setTimeout(()=>ov.remove(),600)},3200)}};step();
+ ov.addEventListener("click",()=>ov.remove())}
+function capsPhone(o,me,isHost){const T=A.teams(),gm=o.gmode,L=capList();
+ o.caps=L.map(p=>({name:capName(p),team:p.team||null,me:p===me}));o.capOpen=L.length<2;o.pick=pick;o.teams=T;
+ o.me={name:me.name,team:me.team||null,cap:me.cap===true?true:me.cap===false?false:null,label:me.cap?capName(me):me.name};
+ o.mates=[...lobby.values()].filter(p=>p.peer&&!p.cap).map(p=>({name:p.name,team:p.team||null}));
+ const cur=gm==="duet"?"Side "+o.giver:(o.turn==="red"?T[0]:T[1]);
+ if(me.cap){if(gm==="duet"){const side=me.team?(me.team===T[1]?"B":"A"):(L.indexOf(me)===1?"B":"A");o.side=side;if(side==="A")delete o.keyB;else delete o.keyA}}
+ else{delete o.keyA;delete o.keyB}
+ o.canClue=!!me.cap&&(!me.team||me.team===cur);
+ o.canTap=gm==="duet"?(me.cap?(!!me.team&&me.team!==cur):true):(!me.cap&&(!me.team||me.team===cur));
+ o.buttons=(o.buttons||[]).filter(b=>{if(["deal","undo","clear","giver"].includes(b.a))return isHost;if(["endturn","confirmcover","closesheet"].includes(b.a))return o.canTap||isHost;return true});
+ if(!o.canTap&&!o.canClue)o.wait=`${cur}'s turn`;
+ return o}
 function forPhone(base,key){
  const isHost=!!hostKey&&key===hostKey,hostP=hostKey&&lobby.get(hostKey);
  const H={isHost,hostName:hostP?hostP.name:null,hostOn:!!(hostP&&hostP.peer),phones:[...lobby.values()].filter(z=>z.peer).map(z=>z.name)};
  if(isHost&&base._ctl)H.ctl=base._ctl;
- if(mode!=="lobby")return Object.assign({},base,{mode:"open"},H);
+ if(mode==="caps"&&GAME==="codenames"){const me=lobby.get(key)||{name:"?"};return capsPhone(Object.assign({},base,H,{gmode:base.mode,mode:"caps"}),me,isHost)}
+ if(mode!=="lobby")return Object.assign({},base,{gmode:base.mode,mode:"open"},H);
  const me=lobby.get(key)||{name:"?"};
- const o=Object.assign({},base,H,{mode:"lobby",started,me:{name:me.name,team:me.team||null,role:me.role||null,ready:!!me.ready},lobby:lobbyInfo()});
+ const o=Object.assign({},base,H,{gmode:base.mode,mode:"lobby",started,me:{name:me.name,team:me.team||null,role:me.role||null,ready:!!me.ready},lobby:lobbyInfo()});
  if(!started){o.buttons=[];return o}
  const live=new Set([...lobby.values()].filter(p=>p.peer&&!p.off).map(p=>norm(p.name)));
  if(A.filter)return A.filter(o,me,live,lobby);
@@ -388,12 +416,19 @@ function handle(x,d){if(!d||typeof d!=="object")return;x.seen=Date.now();{const 
    else if(d.op==="role"&&q&&Rl)q.role=Rl[(Rl.indexOf(q.role)+1)%Rl.length];
    else if(d.op==="relobby"){started=false;lobby.forEach(z=>z.ready=false)}
    ui()}
+  if(mode==="caps"){const p=lobby.get(x.key);
+   if(d.t==="cap"&&p){capsSet(p,!!d.on);ui();setTimeout(()=>broadcast(true),30);return}
+   if(d.t==="myteam"&&p&&!p.cap){const T=A.teams();p.team=T.includes(d.team)?d.team:null;setTimeout(()=>broadcast(true),30);return}
+   if(d.t==="pickcaps"&&isHost){doPick();return}}
+  if(d.t==="rename"){const p=lobby.get(x.key);let n=String(d.name||"").trim().slice(0,20);
+   if(p&&n){const nk=norm(n);if(nk!==x.key){if(lobby.has(nk))n=uniqueName(n);const k2=norm(n);lobby.delete(x.key);p.name=n;lobby.set(k2,p);if(hostKey===x.key)hostKey=k2;x.key=k2}else p.name=n}
+   ui();setTimeout(()=>broadcast(true),30);return}
   if(d.t==="tvhome"){for(const z of conns.values()){try{z.c.send({going:"tv"})}catch(_){}}const hp=hostKey&&lobby.get(hostKey);setTimeout(()=>{try{peer.destroy()}catch(_){}},250);location.href="../tv/?c="+code+(hp?"&rh="+encodeURIComponent(hp.name):"")+(PH?"&peerhost="+encodeURIComponent(PH):"")+(qs.get("fbmock")?"&fbmock="+encodeURIComponent(qs.get("fbmock")):"");return}
   if(d.t==="lobby"){const p=lobby.get(x.key);if(p){if("team" in d)p.team=d.team||null;if("role" in d)p.role=d.role||null;if("ready" in d)p.ready=!!d.ready}ui()}
   else if(d.t==="click"){const mine=forPhone(baseSnap(),x.key),b=(mine.buttons||[]).find(z=>z.i===+d.i&&z.t===d.txt);
    if(b){const el=A.btnEls()[b.i];if(el&&!el.disabled)el.click()}}
   else{const mine=forPhone(baseSnap(),x.key);if(mine.canAct===false)return;
-   if(GAME==="codenames"&&mode==="lobby"&&started){if(d.t==="tap"&&!mine.canTap)return;if(d.t==="clue"&&!mine.canClue)return}
+   if(GAME==="codenames"&&((mode==="lobby"&&started)||mode==="caps")){if(d.t==="tap"&&!mine.canTap)return;if(d.t==="clue"&&!mine.canClue)return}
    A.on(d,{name:(lobby.get(x.key)||{}).name,lobby:mode==="lobby"&&started,host:isHost})}
  }catch(e){}
  setTimeout(()=>broadcast(true),60)}
@@ -415,6 +450,7 @@ async function start(){
  peer.on("connection",c=>{
   c.on("open",()=>{const name=uniqueName(c.metadata&&c.metadata.name),key=norm(name);
    const p=lobby.get(key)||{name,team:null,role:null,ready:false};p.peer=c.peer;lobby.set(key,p);if(!hostKey)hostKey=key;
+   if(GAME==="codenames"){if(p.cap&&capList().filter(q=>q!==p).length>=2){p.cap=false;p.team=null}if(p.cap===undefined)p.cap=(key===hostKey||capList().filter(q=>q!==p).length>=2)?false:null}
    conns.set(c.peer,{c,key,last:"",seen:Date.now()});p.off=false;ui();broadcast(true);chime()});
   c.on("data",d=>{const x=conns.get(c.peer);if(x)handle(x,d)});
   const bye=()=>{const x=conns.get(c.peer);conns.delete(c.peer);if(x){const p=lobby.get(x.key);if(p&&p.peer===c.peer){p.peer=null;if(!started&&mode==="lobby")lobby.delete(x.key)}}ui()};
@@ -466,8 +502,19 @@ const css=`#gnr-btn{position:fixed;right:14px;bottom:calc(${GAME==="codenames"?"
 #gnr-pan .tag{flex:none;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:5px 10px;font:800 12px system-ui,sans-serif;cursor:pointer}
 #gnr-pan .x{flex:none;background:none;color:#ffb3ab;border:0;font:800 16px system-ui;cursor:pointer;padding:4px 6px}
 #gnr-pan input{flex:1;min-width:0;padding:10px;border-radius:10px;border:2px solid rgba(255,255,255,.2);background:rgba(0,0,0,.3);color:#fff;font:700 15px system-ui,sans-serif}
+#gnr-pick{position:fixed;inset:0;z-index:100000;background:rgba(5,4,14,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vh;font-family:system-ui,-apple-system,sans-serif;color:#fff;transition:opacity .5s}
+#gnr-pick.out{opacity:0}#gnr-pick .pk-t{font:900 clamp(26px,5vw,64px)/1.1 system-ui;color:#f4c24a;text-align:center}
+#gnr-pick .pk-row{display:flex;gap:4vw;flex-wrap:wrap;justify-content:center}#gnr-pick .pk-c{background:var(--c);border-radius:28px;padding:3vh 3vw;min-width:min(38vw,520px);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5);border:4px solid rgba(255,255,255,.35)}
+#gnr-pick .pk-team{font:800 clamp(16px,2.4vw,32px) system-ui;text-transform:uppercase;letter-spacing:.12em;opacity:.9}#gnr-pick .pk-n{font:900 clamp(30px,6vw,86px)/1.1 system-ui;margin-top:1vh;min-height:1.1em}
+#gnr-pick.done .pk-c{animation:gnrpk .6s ease}@keyframes gnrpk{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
 #gnr-pan .s{color:#c9c3ee;font-size:13px}#gnr-pan .err{color:#ffb3ab;font-weight:800}
 @media (max-height:820px){#gnr-pan .qr{width:112px;height:112px;margin:4px auto}#gnr-pan .code{font-size:38px;margin:4px 0 2px}#gnr-pan .c{padding:14px 18px 12px}#gnr-pan .lp{padding:5px 4px}#gnr-pan .row{margin-top:8px}}`;
+function capsPanel(){const L=capList(),M=[...lobby.values()].filter(p=>p.peer&&!p.cap);
+ const slot=i=>{const p=L[i];return p?`<div class="lp"><span>👑</span><span class="nm">${esc(capName(p))}${norm(p.name)===hostKey?" <span class=\"s\">(host)</span>":""}</span>${p.team?`<span class="tag">${esc(p.team)}</span>`:""}<button class="x" data-capoff="${esc(norm(p.name))}" aria-label="Remove captain">✕</button></div>`:`<div class="lp"><span>💺</span><span class="nm s">Open captain seat</span></div>`};
+ return`<div class="s">The first phone is the 👑 host. Next, two phones can join as captains (they see the key). Everyone after that plays along as a teammate.</div>
+  <div style="margin-top:6px">${slot(0)}${slot(1)}</div>
+  ${M.length?`<div class="s" style="margin-top:6px">Teammates: ${M.map(p=>esc(p.name)+(norm(p.name)===hostKey?" 👑":"")+(p.team?` (${esc(p.team)})`:"")).join(", ")}</div>`:""}
+  <div class="row"><button type="button" data-pickcaps ${L.length<2?"disabled":""}>🎲 Pick teams for the captains</button></div>`}
 function lobbyHTML(){
  const T=A.teams?A.teams():null,Rl=A.roleList?A.roleList():null,list=[...lobby.values()];
  const ready=list.filter(p=>p.ready||!p.peer).length;
@@ -482,18 +529,18 @@ function lobbyHTML(){
 function ui(){
  let st=document.getElementById("gnr-css");if(!st){st=document.createElement("style");st.id="gnr-css";st.textContent=css;document.head.appendChild(st)}
  let b=document.getElementById("gnr-btn");if(!b){b=document.createElement("button");b.id="gnr-btn";b.type="button";b.addEventListener("click",()=>{panelOpen=true;start();ui()});document.body.appendChild(b)}
- b.innerHTML=`📱 ${mode==="lobby"?"Lobby":"Remote"}${conns.size?` <b>${conns.size}</b>`:""}`;
+ b.innerHTML=`📱 ${mode==="lobby"?"Lobby":mode==="caps"?"Phones":"Remote"}${conns.size?` <b>${conns.size}</b>`:""}`;
  let p=document.getElementById("gnr-pan");
  if(!panelOpen){if(p)p.remove();return}
  const keepVal=(document.getElementById("gnr-add")||{}).value||"";
  if(!p){p=document.createElement("div");p.id="gnr-pan";document.body.appendChild(p);p.addEventListener("click",e=>{if(e.target===p){panelOpen=false;ui()}})}
  const names=[...lobby.values()].filter(x=>x.peer).map(x=>`<span>${x.photo?`<img class="gnav gnsm" src="${x.photo}" alt="">`:"📱"} ${esc(x.name)}</span>`).join("");
  p.innerHTML=`<div class="c"><h3>📱 Phone remote · ${NAMES[GAME]}</h3>
-  <div class="seg"><button type="button" data-mode="open" class="${mode==="open"?"on":""}">🎮 Open remote<small>Any phone can tap anything and peek</small></button>
-   <button type="button" data-mode="lobby" class="${mode==="lobby"?"on":""}">👥 Lobby<small>Join as players, ready up, secrets only for your role</small></button></div>
+  <div class="seg">${GAME==="codenames"?`<button type="button" data-mode="caps" class="${mode==="caps"?"on":""}">👑 Captains<small>2 captains see the key, everyone else plays along</small></button>`:""}<button type="button" data-mode="open" class="${mode==="open"?"on":""}">🎮 Open remote<small>Any phone can tap anything and peek</small></button>
+   ${GAME==="codenames"?"":`<button type="button" data-mode="lobby" class="${mode==="lobby"?"on":""}">👥 Lobby<small>Join as players, ready up, secrets only for your role</small></button>`}</div>
   <div class="s">On each phone, scan the code or open <b>amartin1983.github.io/remote</b> and type:</div>
   ${code&&!status?`<div class="code">${code}</div>${qrSVG?`<div class="qr">${qrSVG}</div>`:""}`:`<p class="${status.startsWith("Starting")?"s":"err"}">${status||"Starting..."}</p>`}
-  ${mode==="lobby"?(started?`<p class="s">✅ Game started from the lobby. Each phone only sees its own role's secrets and turns.</p><div class="who">${names}</div>
+  ${mode==="caps"?capsPanel():mode==="lobby"?(started?`<p class="s">✅ Game started from the lobby. Each phone only sees its own role's secrets and turns.</p><div class="who">${names}</div>
      <div class="row"><button type="button" class="g" data-x="relobby">Back to the lobby (new game)</button></div>`:lobbyHTML())
    :`<div class="s">${conns.size?`${conns.size} phone${conns.size>1?"s":""} connected:`:"No phones connected yet. Works best when the phones and the TV are on the same Wi-Fi."}</div><div class="who">${names}</div>`}
   <div class="row"><button type="button" data-x="close">Done</button>${peer?`<button type="button" class="g" data-x="stop">Stop remote</button>`:`<button type="button" class="g" data-x="restart">Restart</button>`}</div></div>`;
@@ -505,12 +552,14 @@ function ui(){
   ui();broadcast(true)};
  if(add){add.value=keepVal;add.addEventListener("keydown",e=>{if(e.key==="Enter")act("add")})}
  p.querySelectorAll("[data-x]").forEach(x=>x.addEventListener("click",()=>act(x.dataset.x)));
+ p.querySelectorAll("[data-pickcaps]").forEach(x=>x.addEventListener("click",()=>{panelOpen=false;doPick()}));
+ p.querySelectorAll("[data-capoff]").forEach(x=>x.addEventListener("click",()=>{const q=lobby.get(x.dataset.capoff);if(q)capsSet(q,false);ui();broadcast(true)}));
  p.querySelectorAll("[data-mode]").forEach(x=>x.addEventListener("click",()=>{mode=x.dataset.mode;started=false;lobbyErr="";ui();broadcast(true)}));
  p.querySelectorAll("[data-del]").forEach(x=>x.addEventListener("click",()=>{lobby.delete(x.dataset.del);ui();broadcast(true)}));
  p.querySelectorAll("[data-team]").forEach(x=>x.addEventListener("click",()=>{const q=lobby.get(x.dataset.team),T=A.teams();if(q){q.team=T[(T.indexOf(q.team)+1)%T.length]}ui();broadcast(true)}));
  p.querySelectorAll("[data-role]").forEach(x=>x.addEventListener("click",()=>{const q=lobby.get(x.dataset.role),R=A.roleList();if(q){q.role=R[(R.indexOf(q.role)+1)%R.length]}ui();broadcast(true)}));
 }
 window.GNR={tellTV(){for(const z of conns.values()){try{z.c.send({going:"tv"})}catch(_){}}},start,stop,startGame,get code(){return code},get count(){return conns.size},get _c(){return[...conns.values()].map(x=>({k:x.key,hb:!!x.hb,age:Date.now()-x.seen}))},get mode(){return mode},set mode(v){mode=v;started=false;ui()},get started(){return started},lobby,baseSnap,forPhone};
-function boot(){ui();if(RC.length===4){mode=RM==="lobby"?"lobby":"open";panelOpen=mode==="lobby";start()}}
+function boot(){ui();if(RC.length===4){mode=GAME==="codenames"?"caps":RM==="lobby"?"lobby":"open";panelOpen=mode==="lobby";start()}}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })();

@@ -48,6 +48,7 @@ input:focus{border-color:var(--gold)}
 .dcd{display:inline-block;border:0;border-radius:8px;padding:7px 9px;margin:3px;font:800 14px/1.1 var(--body);color:#fff;background:#b8243a}.dcd.m{background:#1f5fbf}.dcd.on{box-shadow:0 0 0 3px var(--gold)}.dcd.out{opacity:.25;text-decoration:line-through}.dcd:disabled{opacity:.3}
 .dct{background:#f4eee2;color:#1b1424;border-radius:12px;margin:6px 0;overflow:hidden}.dct b{display:block;background:#e06d1f;color:#fff;padding:4px 8px;font:400 18px var(--display)}.dct.cause b{background:#7b3fb8}.dct.loc b{background:#2a9d5c}
 .dct div{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:4px}.dct span,.dct button{font:800 13px/1.1 var(--body);padding:6px;border-radius:7px;border:0;background:rgba(0,0,0,.06);color:inherit;text-align:left}.dct .hit{background:#1b1424;color:#ffd166}
+.cnpk{position:fixed;inset:0;z-index:999;background:rgba(5,4,14,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}.cnpk .t{font:400 30px/1.1 var(--display);color:var(--gold);text-align:center}.cnpk .c{width:100%;max-width:360px;border-radius:20px;padding:16px;text-align:center;color:#fff;border:3px solid rgba(255,255,255,.35)}.cnpk small{display:block;font:800 14px var(--body);letter-spacing:.12em;text-transform:uppercase}.cnpk b{display:block;font:400 38px/1.1 var(--display);min-height:1.1em}.cnpk.done .c{animation:cnpk .6s}@keyframes cnpk{40%{transform:scale(1.08)}}
 .box{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:12px;margin:10px 0}
 .box h3{margin:0 0 8px;font:400 18px var(--display);color:var(--gold)}
 .secret{position:relative}
@@ -154,7 +155,7 @@ const qs=new URLSearchParams(location.search),PH=qs.get("peerhost");
 const PEER_OPTS=PH?{host:PH.split(":")[0],port:+PH.split(":")[1],path:"/",secure:false,debug:0}:{debug:0};
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let state="join",err="",peer=null,conn=null,S=null,code=(qs.get("c")||store.get("gnr_code","")).toUpperCase().replace(/[^A-Z]/g,"").slice(0,4),name=store.get("gnr_name","");
+let state="join",err="",peer=null,conn=null,S=null,code=(qs.get("c")||store.get("gnr_code","")).toUpperCase().replace(/[^A-Z]/g,"").slice(0,4),name=store.get("gnr_name","")||(()=>{try{return(JSON.parse(localStorage.getItem("gn_me")||"{}")||{}).name||""}catch(e){return""}})();
 let holding=false,dragging=false,lastNeedle=-1,typing=false,localSel=null,ctlOpen=false,ctlTimer=null;
 function load(src){return new Promise((res,rej)=>{if(window.Peer)return res();const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 let WL=null;async function wake(){try{if("wakeLock" in navigator&&!WL){WL=await navigator.wakeLock.request("screen");WL.addEventListener("release",()=>{WL=null})}}catch(e){}}
@@ -248,17 +249,44 @@ function hcWidgets(){let h="";const cols=S.kids?15:30,rows=S.kids?8:16,ph=S.phas
 // Codenames
 const KC={red:"#d9534f",blue:"#4a86e8",green:"#3aa357",tan:"#cdb98f",black:"#111"};
 let side="A";
+window.GNRS=()=>S;/* read-only peek for tests */
+let cnPickSeen=store.get("gnr_cnpick",""),cnRen=false;
+const TCOL=t=>/red/i.test(t||"")?"#d9534f":/blue/i.test(t||"")?"#4a86e8":/side/i.test(t||"")?"#2f9e5b":"#6b6690";
+function cnPickAnim(pk){if(!pk||pk.id===cnPickSeen)return;cnPickSeen=pk.id;store.set("gnr_cnpick",pk.id);if(Date.now()-pk.t0>60000)return;
+  let ov=document.createElement("div");ov.className="cnpk";const T=pk.teams;ov.innerHTML=`<div class="t">🎲 Picking captains…</div>${T.map((t,i)=>`<div class="c" style="background:${TCOL(t)}"><small>${esc(t)}</small><b id="cnpk${i}">?</b></div>`).join("")}`;document.body.appendChild(ov);
+  const a=ov.querySelector("#cnpk0"),b=ov.querySelector("#cnpk1"),N=pk.names;let k=0,d=60;
+  const st=()=>{if(!ov.isConnected)return;k++;a.textContent=N[k%2];b.textContent=N[1-k%2];try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}
+    if(d<420){d*=1.16;setTimeout(st,d)}else{a.textContent=pk.res[T[0]];b.textContent=pk.res[T[1]];ov.querySelector(".t").textContent="👑 Your captains";ov.classList.add("done");try{navigator.vibrate&&navigator.vibrate([40,60,40])}catch(e){}setTimeout(()=>ov.remove(),3600)}};st();
+  ov.addEventListener("click",()=>ov.remove())}
+function cnCaps(){const me=S.me||{},C=S.caps||[],T=S.teams||["Red","Blue"];let h="";
+  cnPickAnim(S.pick);
+  if(me.cap===null&&S.capOpen&&!S.isHost)return`<div class="box" style="text-align:center"><h3 style="font-size:22px">👑 Are you joining as a captain?</h3><p class="small">Captains see the secret key and give the clues. ${C.length?`${esc(C[0].name)} is already a captain.`:"There are 2 captain seats."}</p>
+    <button class="btn" data-cap="1">Yes, I'm a captain</button><button class="btn ghost" data-cap="0">No, I'm a teammate</button></div>`;
+  const slot=i=>{const c=C[i];return c?`<div class="lrow" style="border-left:6px solid ${TCOL(c.team)};padding-left:8px"><span>👑</span><b>${esc(c.name)}${c.me?" (you)":""}</b><span class="small">${c.team?esc(c.team):"Team not picked"}</span></div>`:`<div class="lrow"><span>💺</span><span class="small">Open captain seat</span><span></span></div>`};
+  h+=`<div class="box"><h3>Captains</h3>${slot(0)}${slot(1)}`;
+  if(me.cap)h+=`<p class="small" style="margin:8px 0 0">You're ${me.team?`the <b style="color:${TCOL(me.team)}">${esc(me.team)}</b> captain`:"a captain"}. Hold the key button below to see the colors.</p>`;
+  else h+=`<p class="small" style="margin:8px 0 0">You're a teammate${me.team?` on <b style="color:${TCOL(me.team)}">${esc(me.team)}</b>`:""}. Guess words with your team.</p>`;
+  const can=S.capOpen&&!me.cap;
+  h+=`<div class="row2" style="margin-top:6px">${me.cap?`<button class="btn ghost" data-cap="0">Step down as captain</button>`:can?`<button class="btn" data-cap="1">👑 ${S.isHost?"I'm also a captain":"Become a captain"}</button>`:""}<button class="btn ghost" data-ren>✏️ ${esc(me.label||me.name||"Name")}</button></div>`;
+  if(cnRen)h+=`<div class="cform"><input id="cnren" maxlength="20" value="${esc(me.cap&&/^phone/i.test(me.name)?"":me.name)}" placeholder="Your name"><button class="btn" data-rensave style="width:auto;margin:0">Save</button></div>`;
+  if(S.isHost&&C.length===2)h+=`<button class="btn" data-pickcaps>🎲 ${C.every(c=>c.team)?"Pick teams again":"Pick teams for the captains"}</button>`;
+  else if(S.isHost&&C.length<2)h+=`<p class="small" style="margin:6px 0 0">When 2 captains have joined, you can pick their teams here.</p>`;
+  if(!me.cap&&C.length===2&&C.every(c=>c.team))h+=`<div class="row2">${T.map(t=>`<button class="btn ${me.team===t?"":"ghost"}" data-myteam="${esc(me.team===t?"":t)}" style="${me.team===t?`background:${TCOL(t)};color:#fff;box-shadow:none`:""}">${me.team===t?"✓ ":""}${esc(t)} team</button>`).join("")}</div>`;
+  return h+`</div>`}
 function cnWidgets(){let h="";
+  if(S.mode==="caps")h+=cnCaps();
+  if(S.mode==="caps"&&(S.me||{}).cap===null&&S.capOpen&&!S.isHost)return h;
+  const duet=(S.gmode||S.mode)==="duet";
   if(S.side)side=S.side;
-  const key=S.mode==="duet"&&side==="B"?S.keyB:S.keyA;
-  if(key)h+=holdBox(S.mode==="duet"?`Key card · Side ${side}`:`Spymaster key · ${S.first==="red"?"Red":"Blue"} goes first`,
+  const key=duet&&side==="B"?S.keyB:S.keyA;
+  if(key)h+=holdBox(duet?`Key card · Side ${side}`:`Spymaster key · ${S.first==="red"?"Red":"Blue"} goes first`,
     `<div class="kgrid">${S.words.map((w,i)=>`<div style="background:${KC[key[i]]};${S.covers[i]?"opacity:.35":""}">${esc(w)}</div>`).join("")}</div>`,"🔑 Spymaster: hold to see the key");
-  if(S.mode==="duet"&&!S.side)h+=`<div class="row2"><button class="btn ${side==="A"?"":"ghost"}" data-side="A">Side A key</button><button class="btn ${side==="B"?"":"ghost"}" data-side="B">Side B key</button></div>`;
+  if(duet&&!S.side)h+=`<div class="row2"><button class="btn ${side==="A"?"":"ghost"}" data-side="A">Side A key</button><button class="btn ${side==="B"?"":"ghost"}" data-side="B">Side B key</button></div>`;
   if(S.clue)h+=`<div class="clue"><small>${esc(S.clue.label||"CLUE")}</small>${esc(S.clue.word)} · ${esc(S.clue.n)}</div>`;
   if(S.guesses)h+=`<p class="hint">${esc(S.guesses)}</p>`;
   const tap=S.canTap!==false;
   const et=(S.buttons||[]).find(b=>b.a==="endturn");
-  if(et&&tap&&!S.over){h+=`<button class="btn" data-b="${et.i}" style="font-size:18px;padding:14px;margin:4px 0 10px">⏭ ${S.mode!=="duet"?`Done guessing — pass to ${S.turn==="red"?"Blue":"Red"}`:"End this turn"}</button>`;et._own=1}
+  if(et&&tap&&!S.over){h+=`<button class="btn" data-b="${et.i}" style="font-size:18px;padding:14px;margin:4px 0 10px">⏭ ${!duet?`Done guessing — pass to ${S.turn==="red"?"Blue":"Red"}`:"End this turn"}</button>`;et._own=1}
   h+=`<div class="box"><h3>${!tap?"The board":S.sheet?`Cover “${esc(S.sheet)}”? Confirm below`:"Tap a word to guess it"}</h3><div class="words">${S.words.map((w,i)=>{const c=S.covers[i];return`<button data-tap="${i}" class="${c?"cov":""}" style="${c?`background:${KC[c]}`:""}" ${c||!tap?"disabled":""}>${esc(w)}</button>`}).join("")}</div></div>`;
   if(!S.over&&S.canClue!==false)h+=`<div class="box"><h3>Spymaster: send a clue</h3><div class="cform"><input id="cword" maxlength="24" placeholder="Clue word"><select id="cn">${["1","2","3","4","5","6","7","8","9","0","∞"].map(n=>`<option>${n}</option>`).join("")}</select></div><button class="btn" data-sendclue>Send clue</button></div>`;
   return h}
@@ -715,6 +743,7 @@ function bind(){
   document.querySelectorAll("[data-ctlc]").forEach(i=>i.addEventListener("change",()=>{send({t:"ctl",op:"set",i:+i.dataset.ctlc,sig:i.dataset.sig,v:i.checked});buzz()}));
   const hd=document.getElementById("hostd");if(hd)hd.addEventListener("toggle",()=>{ctlOpen=hd.open});
   const ha=document.getElementById("hadd");if(ha){ha.addEventListener("focus",()=>{typing=true});ha.addEventListener("blur",()=>{setTimeout(()=>{typing=false},400)})}
+  const rn=document.getElementById("cnren");if(rn){rn.addEventListener("focus",()=>{typing=true});rn.addEventListener("blur",()=>{setTimeout(()=>{typing=false},400)});rn.addEventListener("keydown",e=>{if(e.key==="Enter"){const b=document.querySelector("[data-rensave]");if(b)b.click()}})}
   const cw=document.getElementById("cword");if(cw){cw.addEventListener("focus",()=>{typing=true});cw.addEventListener("blur",()=>{setTimeout(()=>{typing=false;render()},400)})}
 }
 app.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
@@ -731,6 +760,11 @@ app.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return
   if(t.dataset.cell){const[r,c]=t.dataset.cell.split(",").map(Number);localSel={r,c};send({t:"cell",r,c});buzz();render();return}
   if(t.dataset.tap!=null){send({t:"tap",i:+t.dataset.tap});buzz();return}
   if(t.dataset.side){side=t.dataset.side;render();return}
+  if(t.dataset.cap!=null){send({t:"cap",on:t.dataset.cap==="1"});buzz();return}
+  if(t.hasAttribute("data-pickcaps")){send({t:"pickcaps"});buzz();return}
+  if(t.dataset.myteam!=null){send({t:"myteam",team:t.dataset.myteam});buzz();return}
+  if(t.hasAttribute("data-ren")){cnRen=!cnRen;render();if(cnRen){const i=document.getElementById("cnren");if(i)i.focus()}return}
+  if(t.hasAttribute("data-rensave")){const i=document.getElementById("cnren"),v=(i&&i.value||"").trim().slice(0,20);if(v){name=v;store.set("gnr_name",v);send({t:"rename",name:v})}cnRen=false;typing=false;buzz();render();return}
   if(t.dataset.stas!=null){stAs=t.dataset.stas;store.set("gnr_st_as",stAs);stSel=null;buzz();render();return}
   if(t.dataset.stproxy!=null){stProxy=t.dataset.stproxy;stSel=null;stRr=[];buzz();window.scrollTo(0,0);render();return}
   if(t.dataset.stsel!=null){const k=+t.dataset.stsel;stSel=stSel===k?null:k;buzz();render();return}
