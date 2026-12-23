@@ -58,6 +58,18 @@ h1 span{color:var(--gold)}
 .tfav.on{color:#f4c24a;border-color:#f4c24a}
 .tfav:focus,.tfav:hover{outline:none;background:#f4c24a;color:#1d1a16;border-color:#fff;transform:scale(1.12)}
 .gempty{opacity:.75;font-weight:700;font-size:clamp(15px,1.4vw,22px);margin:0}
+/* tile info: BGG rating, players, time, difficulty (same numbers as the home page) */
+.tinfo{display:flex;align-items:center;gap:5px;letter-spacing:-.01em;padding:0 10px 7px;font-weight:800;font-size:clamp(11.5px,1vw,17px);line-height:1;white-space:nowrap;overflow:hidden;color:#e9dfc8}
+.tile b{padding-bottom:7px}
+.tbgg{flex:none;background:#ff5100;color:#fff;border-radius:6px;padding:3px 6px}.tbgg.none{background:rgba(255,255,255,.16);color:#d8cfba}
+.tdif{display:block;position:relative;height:clamp(17px,1.45vw,24px);margin:0 10px 10px;border-radius:99px;background:rgba(255,255,255,.13);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.tdif i{position:absolute;left:0;top:0;bottom:0;border-radius:99px}
+.tdif em{position:absolute;right:0;top:0;bottom:0;padding-right:9px;display:flex;align-items:center;font:800 clamp(10.5px,.92vw,15.5px)/1 var(--body);color:#fff;text-shadow:0 1px 3px #000,0 0 2px #000}
+.tnew{position:absolute;left:8px;top:8px;z-index:2;background:#e5484d;color:#fff;border-radius:7px;padding:3px 7px;font:900 clamp(10px,.85vw,15px)/1 var(--body);letter-spacing:.06em;pointer-events:none}
+/* category bar: always two tight rows */
+.jump{display:grid;grid-template-columns:repeat(var(--jc,7),minmax(0,1fr));gap:6px;padding:7px 8px;margin-left:-8px;margin-right:-8px}
+.jump a{padding:6px 4px;font-size:clamp(12.5px,1.12vw,20px);line-height:1.15;text-align:center;overflow:hidden;text-overflow:ellipsis;border-width:1.5px}
+@media (max-width:760px){.jump{grid-template-columns:none;grid-template-rows:auto auto;grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto}.jump a{padding:7px 12px;font-size:14px}}
 </style>
 
 <script>
@@ -70,9 +82,13 @@ function buildPicker(onNew){
  const LSg=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
  const favs=()=>LSg("gn_favs",[]).map(f=>String(f).replace(/\/$/,""));
  const isTool=x=>tools.includes(x);
- const tile=x=>{const on=!isTool(x)&&favs().includes(x.seg);return`<div class="tw"><a class="tile" href="${x.href}" data-tseg="${x.seg}"><div class="im" data-seg="${x.seg}"></div><b>${x.name.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</b></a>${isTool(x)?"":`<button class="tfav${on?" on":""}" data-fav="${x.seg}" aria-label="${on?"Remove from":"Add to"} favorites" title="${on?"Remove from":"Add to"} favorites">${on?"★":"☆"}</button>`}</div>`};
+ const tile=x=>{const on=!isTool(x)&&favs().includes(x.seg);return`<div class="tw"><a class="tile" href="${x.href}" data-tseg="${x.seg}"><div class="im" data-seg="${x.seg}"></div><b>${x.name.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</b>${info(x)}</a>${NEWS.has(x.seg)?`<span class="tnew">NEW</span>`:""}${isTool(x)?"":`<button class="tfav${on?" on":""}" data-fav="${x.seg}" aria-label="${on?"Remove from":"Add to"} favorites" title="${on?"Remove from":"Add to"} favorites">${on?"★":"☆"}</button>`}</div>`};
  const recent=()=>{const st=(window.gnStatsAll?gnStatsAll():LSg("gn_stats",{}))||{};const h=(st.hist||[]).map(x=>({s:x.s,t:x.t})).concat(LSg("gn_tv_recent",[]));h.sort((a,b)=>b.t-a.t);const out=[],seen=new Set();for(const x of h){if(!x||seen.has(x.s)||!bySeg[x.s])continue;seen.add(x.s);out.push(bySeg[x.s]);if(out.length>=5)break}return out};
- let LASTG=null;
+ let LASTG=null,GND={};const META={},NEWS=new Set();
+ const word=w=>w<1.3?"Very easy":w<1.7?"Easy":w<2.1?"Light strategy":w<2.6?"Medium":"Heavy",dcol=w=>w<1.3?"#3fbf6f":w<1.7?"#8bbf3f":w<2.1?"#e0ab2e":w<2.6?"#ee8436":"#e5544b";
+ const info=x=>{const d=GND[x.seg+"/"];if(!d)return META[x.seg]?`<span class="tinfo">${META[x.seg]}</span>`:"";const p=d[2]===d[3]?d[2]:d[2]+"–"+(d[3]>30?d[2]+"+":d[3]);
+  return`<span class="tinfo"><span class="tbgg${d[0]?"":" none"}">★ ${d[0]?d[0].toFixed(1):"—"}</span>${META[x.seg]||`<span>👥 ${p}</span><span>⏱ ${d[4]}m</span>`}</span><span class="tdif"><i style="width:${Math.round(d[1]/5*100)}%;background:${dcol(d[1])}"></i><em>${word(d[1])}</em></span>`};
+ const short=l=>l.replace(/ly played$/,"").replace(/ (games|& bluffing|& clues)$/,"");
  /* pictures load only near the screen, a few at a time, small copy first (art/tv), and retry if the TV drops one */
  const Q=[];let busy=0;const wait=ms=>new Promise(r=>setTimeout(r,ms));
  const one=(el,src)=>new Promise((ok,no)=>{const im=new Image();let done=0;const end=f=>()=>{if(!done){done=1;f(im)}};im.alt="";im.onload=end(ok);im.onerror=end(no);setTimeout(end(no),20000);im.src=src});
@@ -84,7 +100,7 @@ function buildPicker(onNew){
   LASTG=groups;const fv=favs().map(k=>bySeg[k]).filter(Boolean);
   const all=[{id:"g-recent",label:"🕘 Recently played",items:recent(),empty:"Games you play will show up here."},{id:"g-favs",label:"⭐ Favorites",items:fv,empty:"Press the ☆ on any game to add it here."},{id:"g-tools",label:"✨ Specials",items:tools}].concat(groups);
   const ae=document.activeElement,keep=ae&&ae.closest&&ae.closest("#groups")?{a:ae.dataset.fav?"fav":"tseg",v:ae.dataset.fav||ae.dataset.tseg,grp:(ae.closest(".grp")||{}).id}:null;
-  J.innerHTML=all.filter(g=>g.items.length||g.empty).map(g=>`<a href="#${g.id}">${g.label}</a>`).join("");
+  J.innerHTML=all.filter(g=>g.items.length||g.empty).map(g=>`<a href="#${g.id}">${short(g.label)}</a>`).join("");J.style.setProperty("--jc",Math.ceil(J.children.length/2));
   G.innerHTML=all.filter(g=>g.items.length||g.empty).map(g=>`<div class="grp" id="${g.id}"><h3>${g.label}</h3>${g.items.length?`<div class="tiles">${g.items.map(tile).join("")}</div>`:`<p class="gempty">${g.empty}</p>`}</div>`).join("");
   if(keep&&keep.v){const sel=`[data-${keep.a}="${keep.v}"]`;const el=(keep.grp&&document.querySelector("#"+keep.grp+" "+sel))||document.querySelector(sel);if(el)el.focus({preventScroll:true})}
   G.querySelectorAll(".im").forEach(el=>{if(IO)IO.observe(el);else Q.push(el)});pump()};
@@ -93,6 +109,9 @@ function buildPicker(onNew){
   const t=e.target.closest("a.tile[data-tseg]");if(t&&t.dataset.tseg){let R=LSg("gn_tv_recent",[]).filter(x=>x.s!==t.dataset.tseg);R.unshift({s:t.dataset.tseg,t:Date.now()});try{localStorage.setItem("gn_tv_recent",JSON.stringify(R.slice(0,20)))}catch(_){}}});
  window.addEventListener("gnfavs",()=>draw(LASTG||az()));window.addEventListener("gnstats",()=>draw(LASTG||az()));
  fetch("../",{cache:"no-cache"}).then(r=>r.text()).then(t=>{const d=new DOMParser().parseFromString(t,"text/html");const groups=[];let cur=null;const used=new Set();
+  try{const m=/const D=(\{[\s\S]*?\});\s*window\.GND/.exec(t);if(m)GND=JSON.parse(m[1])}catch(e){}
+  try{const m=/ADDED\s*=\s*(\{[^}]*\})/.exec(t);if(m)for(const q of m[1].matchAll(/["']?([\w-]+)\/?["']?\s*:\s*["'](\d{4}-\d\d-\d\d)/g))if(Date.now()-new Date(q[2]+"T00:00:00").getTime()<7*864e5)NEWS.add(q[1])}catch(e){}
+  d.querySelectorAll("a.game").forEach(el=>{const g=(el.getAttribute("href")||"").split("/")[0],x=((el.querySelector(".meta")||{}).textContent||"");const p=/(\d+(?:\s*[–-]\s*\d+)?\+?)\s*players?/i.exec(x)||/👥\s*(\d+(?:[–-]\d+)?\+?)/.exec(x),m=/(\d+(?:\s*[–-]\s*\d+)?)\s*min/i.exec(x);if(p||m)META[g]=(p?`<span>👥 ${p[1]}</span>`:"")+(m?`<span>⏱ ${m[1]}m</span>`:"")});
   d.querySelectorAll(".section, a.game").forEach(el=>{if(el.classList.contains("section")){const lb=(el.textContent||"").trim();cur={id:"g-"+groups.length,label:lb,items:[]};groups.push(cur);return}
    const seg=(el.getAttribute("href")||"").split(/[/?]/)[0];let x=bySeg[seg];if(!x&&seg&&!tools.some(z=>z.seg===seg)){/* new on the home page, not in the list above yet */const h=el.querySelector("h2");x=bySeg[seg]={href:"../"+seg+"/",name:h?h.textContent.trim():seg,seg};games.push(x);if(onNew)onNew(x)}if(x&&cur&&!used.has(seg)){used.add(seg);cur.items.push(x)}});
   const rest=games.filter(x=>!used.has(x.seg));if(rest.length)groups.push({id:"g-more",label:"🎲 More games",items:rest});
@@ -134,7 +153,7 @@ function buildPicker(onNew){
   </div>
 </div>
 <section class="pick" id="pick"><h2>🎲 Pick a game</h2><nav class="jump" id="jump"></nav><div id="groups"></div></section>
-<div style="text-align:center;opacity:.6;font-size:13px;margin:0 0 10px">TV page version: Dec 22 · QR 2</div>
+<div style="text-align:center;opacity:.6;font-size:13px;margin:0 0 10px">TV page version: Dec 22 · Tiles 3</div>
 <div class="going" id="going"></div>
 <script>/* QR maker built into the page (same as /lib/qrcode.js) so the TV never has to fetch it */
 //---------------------------------------------------------------------
