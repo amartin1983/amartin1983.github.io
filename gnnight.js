@@ -202,7 +202,12 @@ if(d.body)boot();else d.addEventListener("DOMContentLoaded",boot);
 
 /* tvauto (Dec 22, 2026): opened from the Game Night TV hub (?tvauto=1): start the game's own "Show on a TV" room automatically. */
 (function(){try{var q=new URLSearchParams(location.search);if(!q.get('tvauto'))return;var tries=0;
- var t=setInterval(function(){tries++;var b=document.getElementById('mTV');if(b&&b.offsetParent!==null){clearInterval(t);b.click();var k=0;var t2=setInterval(function(){k++;var c=document.getElementById('gCreate');if(c&&c.offsetParent!==null){clearInterval(t2);c.click()}if(k>20)clearInterval(t2)},250)}if(tries>40)clearInterval(t)},250)}catch(e){}})();
+ /* Dec 23: keep trying until the room is really open (the first click can land before the connection is ready).
+    From Trivia Night: no computer fillers, as many seats as the game allows, and the room is named after the game. */
+ var vis=function(id){var e=document.getElementById(id);return e&&e.offsetParent!==null?e:null};
+ var t=setInterval(function(){tries++;var b=vis('mTV');if(b){clearInterval(t);b.click();var k=0,last=0;var t2=setInterval(function(){k++;
+   if(vis('room')||vis('game')||k>120){clearInterval(t2);return}
+   var c=vis('gCreate');if(c&&(last===0||k-last>=16)){last=k;if(q.get('tnight')){var gb=document.getElementById('gBots');if(gb)gb.checked=false;var gm=document.getElementById('gMax');if(gm&&gm.options.length)gm.value=gm.options[gm.options.length-1].value;var gn=document.getElementById('gName');if(gn&&!gn.value)gn.value=(document.title||'').replace(/\s*[·|–-].*$/,'')}c.click()}},250)}if(tries>40)clearInterval(t)},250)}catch(e){}})();
 
 /* gnstats sync (Dec 22, 2026): when signed in (Google / email link on /me/), each device keeps its own copy at
    people/<uid>/priv/stats/dev/<deviceId> and reads the others, so stats follow you between phone, PC and TV.
