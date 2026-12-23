@@ -201,6 +201,7 @@ svg [fill="none"]{fill:none}
 .brand{font-family:var(--f-stencil);font-weight:700;font-size:22px;letter-spacing:.06em;line-height:1;text-transform:uppercase;min-width:0}
 .brand small{display:block;font-family:var(--f-type);font-weight:400;font-size:11.5px;letter-spacing:.06em;text-transform:none;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top .sp{flex:1}
+.brand .codebtn{all:unset;cursor:pointer;color:inherit;text-decoration:underline dotted;text-underline-offset:3px}
 .iconbtn{border:1px solid var(--line);background:var(--panel);border-radius:999px;height:36px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;white-space:nowrap}
 .iconbtn svg{width:16px;height:16px}
 
@@ -427,7 +428,7 @@ details.faq b{color:var(--fg)}
 .packrow .cnt{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
 .packrow[aria-pressed="true"] .sw{background:var(--brass);border-color:var(--brass)}
 .packrow[aria-pressed="true"] .sw::after{left:20px;background:var(--brass-ink)}
-.cn.packword .cn-ico{color:var(--brass)}
+
 .seg.wide{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .vol svg{width:20px;height:20px;flex:none;color:var(--muted)}
 .plate-ct{white-space:nowrap}
@@ -766,6 +767,31 @@ html.slim .logdown{display:block}
   html.slim .boardbar{flex-wrap:wrap;padding:0}html.slim .boardbar .sp{display:none}
   html.slim .setup .codebox{margin-left:0}
 }
+/* Wide screens (TV / computer): tabs live in the middle of the top bar, no bottom bar; side panel fits the board height */
+@media (orientation:landscape) and (min-width:900px){
+  .tabs{top:0;bottom:auto;left:50%;right:auto;transform:translateX(-50%);background:none;border:0;padding:0;z-index:21;height:var(--toph,57px);display:flex;align-items:center}
+  .tabs-in{display:flex!important;gap:4px;max-width:none;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px}
+  .tab{flex-direction:row;gap:6px;padding:7px 14px;border-radius:999px;font-size:12px}
+  .tab svg{width:16px;height:16px}
+  .tab[aria-current="page"]{background:rgba(255,255,255,.08)}
+  main{padding-bottom:16px}
+  .top-in{max-width:none!important}
+  html.slim main.bview{padding-bottom:10px;row-gap:8px}
+  html.slim main.bview>.board{width:min(100%,calc((var(--H) - 84px)*1.62));grid-auto-rows:calc((var(--H) - 84px)/5 - 8px)}
+  html.slim main.bview .codebox{display:none}
+  html.slim.showcode main.bview .codebox{display:flex}
+  html.slim .setup{padding:8px;gap:6px;margin-top:0}
+  html.slim .setup .seg[aria-label="Word difficulty"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row;width:100%}
+  html.slim .setup .seg[aria-label="Word difficulty"] button{padding:6px 4px;font-size:12.5px;min-height:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html.slim .setup .origseg button{padding:6px 8px;font-size:12px;min-height:0}
+  html.slim .setup .origseg small{display:none}
+  html.slim .setup .btn{padding:8px 12px}
+  html.slim .boardbar .btn{padding:7px 9px}
+  html.tv .setup .seg[aria-label="Word difficulty"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row;width:100%}
+  html.tv .setup .seg[aria-label="Word difficulty"] button{padding:6px 4px;font-size:12.5px;min-height:0;white-space:nowrap}
+  html.tv .setup .origseg button{padding:6px 8px;font-size:12px;min-height:0}html.tv .setup .origseg small{display:none}
+}
+@media (orientation:landscape) and (min-width:900px) and (max-width:1180px){.tab{padding:7px 10px}}
 /* Grid-only on phones and upright iPads: no side lists, cards use the whole width */
 @media (max-width:819px),(orientation:portrait){
   html.gridonly main.bview{grid-template-columns:minmax(0,1fr)}
@@ -1373,7 +1399,7 @@ function header(){
   const n = syncPeers();
   return `<header class="top"><div class="top-in">
     <svg class="logo" aria-hidden="true"><use href="#${ED().logo}"/></svg>
-    <div class="brand">${esc(ED().title)}<small><span class="xt">${G.mode==="classic"?"Classic":"Duet"} · </span>${G.code}<span class="xt"> · Match</span> <span class="matchtag">${fingerprint(G)}</span></small></div>
+    <div class="brand">${esc(ED().title)}<small><span class="xt">${G.mode==="classic"?"Classic":"Duet"} · </span><button class="codebtn" data-act="showcode" title="Type a different game code">${G.code}</button><span class="xt"> · Match</span> <span class="matchtag">${fingerprint(G)}</span></small></div>
     <span class="sp"></span>
     ${room&&syncOn?`<span class="sync ${n?"on":""}" title="Live sync">${n?`<i></i>${n+1} linked`:`<i></i>Solo`}</span>`:""}
     ${/github\.io$/.test(location.hostname)&&!tvMode?`<a class="iconbtn" href="../" title="Back to Game Night" aria-label="Back to Game Night" style="text-decoration:none;color:inherit">🏠</a>`:""}
@@ -1877,6 +1903,7 @@ document.addEventListener("click",e=>{
   if(t.dataset.w && t.closest("#pool")){ const w=t.dataset.w; banned.has(w)?banned.delete(w):banned.add(w); ls.set("banned",[...banned]); render(); return; }
   const a=t.dataset.act, v=t.dataset.v;
   if(a==="clueedit"){ clueEdit=clueEdit===G.clues.length?-1:G.clues.length; render(); if(clueEdit>=0)$("#clueword")?.focus(); return; }
+  if(a==="showcode"){ document.documentElement.classList.toggle("showcode"); if(tab!=="board"){tab="board";ls.set("cn-tab",tab);render();document.documentElement.classList.add("showcode");} setTimeout(()=>{const c=$("#code"); if(c&&c.getClientRects().length){c.focus();c.select();}},30); return; }
   if(a==="gridonly"){ gridOnly=!gridOnly; ls.set("cn-grid",gridOnly); render(); window.scrollTo(0,0); return; }
   if(a==="tvmode"){ tvMode=!tvMode; ls.set("cn-tv",tvMode); if(tvMode){ tab="board"; ls.set("cn-tab",tab); wake(); } render(); window.scrollTo(0,0); return; }
   if(a==="fs"){ try{ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(()=>{}); }catch(e){} return; }
