@@ -320,4 +320,4 @@ if(d.body)boot();else d.addEventListener("DOMContentLoaded",boot);
 
 /* gnfx loader (Dec 23, 2026): shared motion for the game pages (see gnfx.js) */
 (function(){try{var c=document.querySelector('script[src*="gnnight.js"]');if(!c)return;var root=c.src.replace(/gnnight\.js.*$/,'');var rel=location.pathname.slice(new URL(root).pathname.length).split('/')[0];
- if(!rel||/^(tv|remote|me|players|league|testnight|trivianight|index\.html)$/.test(rel))return;var s=document.createElement('script');s.src=root+'gnfx.js?v=1';s.defer=true;document.head.appendChild(s)}catch(e){}})();
+ if(!rel||/^(tv|remote|me|players|league|testnight|trivianight|index\.html)$/.test(rel))return;var s=document.createElement('script');s.src=root+'gnfx.js?v=2';s.defer=true;document.head.appendChild(s)}catch(e){}})();

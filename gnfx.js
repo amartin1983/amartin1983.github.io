@@ -81,8 +81,9 @@
    if(one||(rest[0].board&&more===0&&rest.length<=2&&as.length===rest.length)){rest.forEach(function(b){var bi=0,bd=1e9;as.forEach(function(a,i){var q=Math.hypot(a.x+sx-b.x,a.y+sy-b.y);if(q<bd){bd=q;bi=i}});var a=as.splice(bi,1)[0];if(a)mvs.push([b,a.x+sx-b.x,a.y+sy-b.y,a])});return}
    /* really new: there are more of them than before */
    if(more>0&&!(bs[0].svg&&more>6))rest.slice(-more).forEach(function(b){ent.push(b)})});
-  if(ent.length>Math.max(14,B.length*.55))ent=[]; /* a new screen, not a move */
+  var fresh=ent.length>Math.max(14,B.length*.55);if(fresh)ent=[]; /* a new screen, not a move */
   if(mvs.length>10)mvs=[];
+  var d0=stats.dice,e0=stats.entered,m0=stats.moved;
   mvs.forEach(function(m,i){var b=m[0],dx=m[1],dy=m[2],far=Math.hypot(dx,dy);if(far<5||busy(b.e))return;
    if(b.svg){var c=b.e.parentNode.getScreenCTM&&b.e.parentNode.getScreenCTM();if(!c)return;var q=c.a*c.d-c.b*c.c;if(!q)return;var ux=(c.d*dx-c.c*dy)/q,uy=(c.a*dy-c.b*dx)/q;dx=ux;dy=uy}
    if(!b.svg)lift(b.e,b.board);
@@ -95,8 +96,11 @@
     if(/\d/.test(b.s)&&o.s.replace(/\d+/g,'')===b.s.replace(/\d+/g,'')||cls(o.s)===cls(b.s))b.e.animate([{scale:'1'},{scale:'1.07',offset:.4},{scale:'1'}],{duration:260,easing:'ease-out'});
     else b.e.animate([{scale:'.12 1'},{scale:'1 1'}],{duration:200,easing:'ease-out'})}
    else b.e.animate([{scale:'.55',opacity:0},{scale:'1.06',opacity:1,offset:.7},{scale:'1',opacity:1}],{duration:280,delay:Math.min(i*35,240),fill:'backwards',easing:'ease-out'});
-   stats.entered++})}
- function scores(A,B){var made=0;for(var k in B){var a=A[k],b=B[k];if(!a||a.length!==b.length)continue;for(var i=0;i<b.length&&made<6;i++){var v=b[i].v-a[i].v;if(!v||!isFinite(v)||Math.abs(v)>1e6)continue;var r=b[i].e.getBoundingClientRect();if(!r.width||r.bottom<0||r.top>innerHeight)continue;made++;stats.scores++;
+   stats.entered++});
+  fill(stats.dice>d0?'roll':stats.moved>m0?(mvs[0][0].board?'place':'slide'):stats.entered>e0?'card':'')}
+ /* a soft sound for a move the game itself left silent */
+ function fill(k){if(k&&W.__gnsnd)W.__gnsnd.fill(k)}
+ function scores(A,B){var made=0;for(var k in B){var a=A[k],b=B[k];if(!a||a.length!==b.length)continue;for(var i=0;i<b.length&&made<6;i++){var v=b[i].v-a[i].v;if(!v||!isFinite(v)||Math.abs(v)>1e6)continue;var r=b[i].e.getBoundingClientRect();if(!r.width||r.bottom<0||r.top>innerHeight)continue;made++;stats.scores++;if(v>0)fill('ding');
    if(Element.prototype.animate)b[i].e.animate([{transform:'scale(1)'},{transform:'scale(1.35)',offset:.35},{transform:'scale(1)'}],{duration:420,easing:'ease-out'});
    var f=d.createElement('div');f.className='gnfxN';f.textContent=(v>0?'+':'−')+Math.abs(v).toLocaleString();f.style.cssText='position:fixed;z-index:9000;pointer-events:none;left:'+(r.left+r.width/2)+'px;top:'+(r.top-4)+'px;font:900 '+(innerWidth>1500?30:19)+'px system-ui,sans-serif;color:'+(v>0?'#7CF29A':'#FF9B8F')+';text-shadow:0 2px 6px #000,0 0 3px #000;transform:translate(-50%,-50%)';d.body.appendChild(f);
    if(f.animate)f.animate([{transform:'translate(-50%,-20%) scale(.6)',opacity:0},{transform:'translate(-50%,-90%) scale(1.15)',opacity:1,offset:.25},{transform:'translate(-50%,-210%) scale(1)',opacity:0}],{duration:1100,easing:'ease-out',fill:'forwards'});
@@ -116,4 +120,70 @@
  function boot(){new MutationObserver(function(ms){var go=false,sh=false;for(var i=0;i<ms.length;i++){var t=ms[i].target;if(t===d.body){sh=true;continue}if(ig.test(t.id||'')||(t.closest&&t.closest('#gncS,#gnGoS,#sheet,.toast,#toast,#gnTip,.gnLrn')))continue;go=true;break}if(sh)sw();if(go)try{diff()}catch(e){W.__gnfx.err=String(e)}}).observe(d.body,{childList:true,subtree:true});try{diff()}catch(e){}}
  W.__gnfx={stats:stats,confetti:confetti,diff:diff,on:on};
  if(d.body)boot();else d.addEventListener('DOMContentLoaded',boot);
+}catch(e){}})();
+
+/* gnsnd v1 (Dec 23, 2026): richer shared sounds. Games call SFX.card(), SFX.coin(n), SFX.win()…; the plain beeps behind the common
+   names are swapped for synthesized card, wood, coin, dice and bell sounds. Sounds a game made specially are kept. Nothing is downloaded.
+   Obeys the game's own sound setting and the ☰ Sound switch (which mutes every AudioContext). window.GNFX={sounds:false} keeps a game's originals. */
+(function(){try{
+ var W=window,SEG=location.pathname.replace(/index\.html$/,'').split('/').filter(Boolean).pop()||'';if(W.__gnsnd||SEG==='lcr'||SEG==='werewolf')return;
+ var C=null,NB=null;
+ function ctx(){if(!C){var A=W.AudioContext||W.webkitAudioContext;if(!A)return null;C=new A()}if(C.state==='suspended')C.resume();return C}
+ function quiet(){try{if(W.__gnq&&W.__gnq())return true}catch(e){}try{if(S&&(S.sound===false||S.snd===false||S.sound===0))return true}catch(e){}try{if(FAST)return true}catch(e){}return (W.GNFX||{}).sounds===false}
+ var soft=1;function out(c){if(!c.__g){var g=c.createGain();g.gain.value=.9;var k=c.createDynamicsCompressor();k.threshold.value=-14;k.ratio.value=5;g.connect(k);k.connect(c.destination);c.__g=g}return c.__g}
+ function nbuf(c){if(!NB||NB.sampleRate!==c.sampleRate){NB=c.createBuffer(1,c.sampleRate,c.sampleRate);var d=NB.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1}return NB}
+ var R=function(a,b){return a+Math.random()*(b-a)};
+ function noise(c,t,dur,type,f0,f1,q,v){var s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=nbuf(c);f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v*soft,t+Math.min(.012,dur*.25));g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(g);g.connect(out(c));s.start(t,Math.random()*.4,dur+.05)}
+ function osc(c,t,dur,f0,f1,type,v){var o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v*soft,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(out(c));o.start(t);o.stop(t+dur+.03)}
+ /* building blocks */
+ function mar(c,t,f,v,d){osc(c,t,d||.45,f,f,'sine',v);osc(c,t,(d||.45)*.3,f*3.93,f*3.93,'sine',v*.28);noise(c,t,.012,'bandpass',f*2,f*2,1,v*.25)} /* marimba */
+ function bell(c,t,f,v,d){[1,2.01,2.76,5.4].forEach(function(m,i){osc(c,t,d/(1+i*.7),f*m,f*m,'sine',v/(1+i*1.3))})}
+ function wood(c,t,f,v){v*=1.7;osc(c,t,.085,f*1.5,f,'sine',v);noise(c,t,.02,'bandpass',f*6,f*5,1.2,v*.5)}
+ function swish(c,t,v){v*=2.4;noise(c,t,.11,'bandpass',R(1500,1900),R(4600,5600),.8,v);noise(c,t+.07,.035,'lowpass',900,500,.7,v*1.1)}
+ function clink(c,t,v){var f=R(2450,2800);[1,1.63,2.33].forEach(function(m,i){osc(c,t,.24-.05*i,f*m,f*m,'sine',v/(1+i*.6))});noise(c,t,.008,'highpass',5000,5000,.7,v*.6)}
+ var K={
+  tap:function(c,t){wood(c,t,R(300,340),.24)},
+  card:function(c,t){swish(c,t,.24)},
+  draw:function(c,t){swish(c,t,.22)},
+  slide:function(c,t){swish(c,t,.2)},
+  page:function(c,t){noise(c,t,.2,'bandpass',900,4200,.7,.42);noise(c,t+.16,.05,'lowpass',1200,600,.7,.34)},
+  flip:function(c,t){swish(c,t,.2);noise(c,t+.09,.03,'highpass',2600,2600,.7,.16)},
+  deal:function(c,t){for(var i=0;i<4;i++)swish(c,t+i*.09,.2)},
+  shuffle:function(c,t){for(var i=0;i<11;i++)noise(c,t+i*.034+R(0,.008),.03,'bandpass',R(2200,3600),R(1800,2600),1,.24+.08*Math.sin(i/3));noise(c,t+.44,.12,'lowpass',1100,500,.7,.24)},
+  coin:function(c,t,n){n=Math.max(1,Math.min(+n||1,5));for(var i=0;i<n;i++)clink(c,t+i*.075+R(0,.012),.075)},
+  chip:function(c,t){noise(c,t,.02,'bandpass',2600,2300,3,.7);osc(c,t,.05,1500,1350,'sine',.1);noise(c,t+.05,.018,'bandpass',2900,2600,3,.5)},
+  clink:function(c,t){clink(c,t,.085);clink(c,t+.06,.05)},
+  place:function(c,t){wood(c,t,R(180,210),.3)},
+  tile:function(c,t){wood(c,t,R(230,270),.24);noise(c,t,.02,'bandpass',3000,2600,2,.12)},
+  disc:function(c,t){wood(c,t,R(200,240),.24);wood(c,t+.07,R(210,250),.1)},
+  step:function(c,t){wood(c,t,R(260,320),.18)},
+  pick:function(c,t){wood(c,t,R(330,370),.16)},
+  take:function(c,t){wood(c,t,R(280,320),.18)},
+  clack:function(c,t){wood(c,t,R(240,280),.28)},
+  roll:function(c,t){var x=0;for(var i=0;i<9;i++){var v=.7*(1-i/12);noise(c,t+x,.03,'bandpass',R(900,2400),R(700,1500),2.2,v);osc(c,t+x,.03,R(240,420),180,'sine',v*.4);x+=R(.028,.05)+i*.007}},
+  turn:function(c,t){mar(c,t,784,.17);mar(c,t+.11,1046.5,.17)},
+  good:function(c,t){mar(c,t,659,.18);mar(c,t+.08,784,.18);mar(c,t+.16,1046.5,.19)},
+  yes:function(c,t){mar(c,t,784,.18);mar(c,t+.09,1174.7,.18)},
+  ding:function(c,t){bell(c,t,1318.5,.11,1.1)},
+  buy:function(c,t){clink(c,t,.07);clink(c,t+.07,.06);mar(c,t+.1,523,.15);mar(c,t+.17,784,.16)},
+  bad:function(c,t){mar(c,t,233,.24,.3);mar(c,t+.13,185,.24,.4)},
+  no:function(c,t){mar(c,t,208,.24,.25);mar(c,t+.1,196,.22,.3)},
+  attack:function(c,t){osc(c,t,.22,150,55,'sine',.42);noise(c,t,.09,'lowpass',1600,300,.8,.3)},
+  pop:function(c,t){osc(c,t,.09,320,980,'sine',.3)},
+  reveal:function(c,t){noise(c,t,.42,'bandpass',350,3600,1.4,.16);bell(c,t+.38,1046.5,.1,.9);mar(c,t+.38,1568,.1)},
+  lose:function(c,t){[440,415.3,349.2,261.6].forEach(function(f,i){mar(c,t+i*.2,f,.18,.55)})},
+  win:function(c,t){[523.3,659.3,784,1046.5].forEach(function(f,i){mar(c,t+i*.1,f,.18,.5)});var u=t+.44;[523.3,659.3,784,1046.5].forEach(function(f){osc(c,u,1.1,f,f,'triangle',.055);osc(c,u,1.1,f*1.004,f*1.004,'sine',.045)});bell(c,u,1568,.07,1.4);for(var i=0;i<6;i++)bell(c,u+.12+i*.085,R(2000,3600),.022,.5)}
+ };
+ K.dice=K.roll;K.done=K.good;K.ok=K.yes;K.chime=K.ding;
+ var last={},swapped=[];
+ /* fill(): a quiet sound for a visible move, only when the game played nothing around it */
+ var heard=0,filled=0,has=false,fills=0;
+ try{var P=AudioScheduledSourceNode.prototype,o0=P.start;P.start=function(){heard=performance.now();return o0.apply(this,arguments)}}catch(e){}
+ try{var p0=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){heard=performance.now()+1500;return p0.apply(this,arguments)}}catch(e){}
+ function fill(n){if(!has||(W.GNFX||{}).fill===false||performance.now()-filled<650)return;filled=performance.now();setTimeout(function(){if(performance.now()-heard<520||quiet())return;var ua=navigator.userActivation;if(ua&&!ua.hasBeenActive)return;fills++;soft=.55;play(n);soft=1},110)}
+ function play(n,arg){if(quiet())return;var c=ctx();if(!c)return;var now=c.currentTime;if(last[n]&&now-last[n]<.03)return;last[n]=now;try{K[n](c,now+.004,arg)}catch(e){}}
+ function plain(f,n){var s=String(f);if(f.length&&n!=='coin')return false; /* pitch depends on play: keep */ if(n==='yes'&&(s.match(/\d{3,4}/g)||[]).length>3)return false;return s.length<330&&/tone\(|beep\(|note\(|blip\(/.test(s)&&!/createBuffer|noise|Audio\(/.test(s)}
+ function install(){var X=null;try{X=SFX}catch(e){}if(!X||typeof X!=='object'||Object.isFrozen(X))return;has=true;Object.keys(K).forEach(function(n){if(typeof X[n]==='function'&&plain(X[n],n)){X[n]=function(a){play(n,a)};swapped.push(n)}})}
+ W.__gnsnd={K:K,play:play,fill:fill,get fills(){return fills},swapped:swapped,out:out};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();
 }catch(e){}})();
