@@ -166,6 +166,25 @@ html.pcz #app:not(.wide){zoom:var(--pcz,1.25)}
 html.pcz #gnTipB{top:auto;bottom:16px}
 html.pcz #app:not(.wide) button:not(:disabled){transition:transform .12s}html.pcz #app:not(.wide) button:not(:disabled):hover{transform:translateY(-2px)}
 .themes{display:grid;grid-template-columns:1fr 1fr;gap:8px}.thb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:14px;border:2px solid #e3d6b3;background:#fffaf0;color:#1f3b25;font:800 15px system-ui;cursor:pointer}.thb span{font-size:26px}.thb small{font:600 11px system-ui;opacity:.7}.thb.on{border-color:#3fa34d;background:#eaf7e6;box-shadow:0 0 0 2px #3fa34d inset}
+
+.disc{margin-top:6px;font:900 20px system-ui;letter-spacing:.5px}.disc.up{color:#ffe066}
+.gconf{background:#fff8e8;color:#1f3b25;border-radius:14px;padding:10px;margin-top:8px;text-align:center}.gconf b{display:block;font:900 18px system-ui;margin-bottom:6px}.gconf .row{gap:8px}.gconf .btn{margin:0}.gconf .btn.s{background:#efe6cc;color:#1f3b25}
+.w.gsel{background:#ffe066!important;border-color:#c9a400!important}
+.bigclue{text-align:center;background:#fff8e8;color:#1f3b25;border-radius:16px;padding:10px 14px;margin-bottom:10px;font:900 clamp(34px,5vw,72px)/1.05 "Trebuchet MS",system-ui;animation:bcIn .5s ease-out}.bigclue small{display:block;font:800 clamp(14px,1.6vw,24px) system-ui;opacity:.7}
+@keyframes bcIn{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+#rev{position:fixed;inset:0;z-index:9000;background:rgba(8,20,12,.96);display:grid;place-items:center;padding:16px;color:#fff;cursor:pointer}
+.rv-box{width:min(520px,94vw);text-align:center}
+.rv-n{font:900 clamp(110px,30vw,220px)/1 "Trebuchet MS",system-ui;color:#ffe066;animation:rvp .9s ease-out}
+@keyframes rvp{from{transform:scale(1.6);opacity:0}to{transform:none;opacity:1}}
+.rv-s{font:800 clamp(20px,4.5vw,34px) system-ui;margin:6px 0 12px}
+.rv-votes{display:grid;gap:6px;margin:0 auto 14px;max-width:360px}
+.rv-v{display:flex;justify-content:space-between;gap:10px;background:rgba(255,255,255,.1);border-radius:10px;padding:6px 12px;font:700 17px system-ui;animation:rvp .4s ease-out}.rv-v b.ok{color:#9be58f}
+.rv-card{perspective:800px;margin:0 auto;max-width:420px}
+.rv-in{border-radius:18px;padding:20px 14px;font:900 clamp(22px,5vw,34px)/1.2 system-ui;animation:rvf .8s ease-out;transform-origin:center}
+.rv-card.cham .rv-in{background:linear-gradient(135deg,#7b2ff7,#2fbf71);box-shadow:0 0 40px rgba(155,229,143,.6)}
+.rv-card.no .rv-in{background:linear-gradient(135deg,#8a2433,#3a0c15)}.rv-in span{font-size:.8em;color:#ffe066}
+@keyframes rvf{from{transform:rotateY(90deg)}to{transform:none}}
+.rv-tap{margin-top:12px;font:600 14px system-ui;opacity:.8}
 </style>
 </head>
 <body>
@@ -206,11 +225,11 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random
 /* ============ RULES ============ */
 function newRound(g){const n=g.players.length;g.round++;g.topic=g.deck.pop();if(g.deck.length===0)g.deck=themeDeck(g.theme||"classic");g.secret=Math.floor(Math.random()*16);
  g.cham=Math.floor(Math.random()*n);g.dealer=(g.dealer+1)%n;g.start=(g.dealer+1)%n;g.clues={};g.step=0;g.phase="clues";g.votes={};g.res=null;g.guess=null;g.turn++;g.log=[`🦎 Round ${g.round}: ${TOP[g.topic].name}`]}
-function newGame(players){const g={v:1,players:players.map(p=>({name:p.name,uid:p.uid||null})),score:players.map(()=>0),theme:THEMES[S.theme]?S.theme:"classic",deck:themeDeck(THEMES[S.theme]?S.theme:"classic"),round:0,dealer:players.length-1,turn:0,t0:Date.now()};newRound(g);return g}
+function newGame(players){const g={v:1,players:players.map(p=>({name:p.name,uid:p.uid||null})),score:players.map(()=>0),disc:+S.disc||0,theme:THEMES[S.theme]?S.theme:"classic",deck:themeDeck(THEMES[S.theme]?S.theme:"classic"),round:0,dealer:players.length-1,turn:0,t0:Date.now()};newRound(g);return g}
 const order=g=>g.players.map((_,k)=>(g.start+k)%g.players.length);
 const curClue=g=>order(g)[g.step];
 function doClue(g,p,txt){if(g.phase!=="clues"||curClue(g)!==p)return"Not your turn";const t=String(txt||"").trim().slice(0,30);if(!t)return"Say (or type) one word";if(/\s/.test(t)&&t.split(/\s+/).length>2)return"Just one word";
- g.clues[p]=t;g.step++;g.turn++;if(g.step>=g.players.length)g.phase="vote";return""}
+ g.clues[p]=t;g.step++;g.turn++;if(g.step>=g.players.length){g.phase="vote";g.voteT0=Date.now()}return""}
 function doVote(g,p,t){if(g.phase!=="vote")return"Not now";if(t===p)return"Not yourself";g.votes[p]=t;g.turn++;if(Object.keys(g.votes).length>=g.players.length)tally(g);return""}
 function tally(g){const c={};Object.values(g.votes).forEach(v=>c[v]=(c[v]||0)+1);const mx=Math.max(...Object.values(c));let top=Object.keys(c).filter(k=>c[k]===mx).map(Number);
  /* ties: the dealer's vote decides among the tied players, else the first tied */const acc=top.length===1?top[0]:(top.includes(g.votes[g.dealer])?g.votes[g.dealer]:top[0]);g.accused=acc;g.voteCount=c;
@@ -222,8 +241,8 @@ function doNext(g,p,turn){if(g.phase!=="end")return"Not now";if(turn!=null&&turn
 /* ============ APP ============ */
 const QS=new URLSearchParams(location.search);
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const S=Object.assign({mode:"phones",names:["","",""],sound:true,typed:true,theme:"classic"},ls.get("ch-set",{}));const saveSet=()=>ls.set("ch-set",S);
-let G=null,screen="menu",ON=false,SEAT=-1,DUO=false,tvMode=false,err="",screen0="menu",show=false,passI=-1,passShow=false;
+const S=Object.assign({mode:"phones",names:["","",""],sound:true,typed:true,theme:"classic",disc:0},ls.get("ch-set",{}));const saveSet=()=>ls.set("ch-set",S);
+let GSEL=-1,REV={k:"",step:0,t:0},G=null,screen="menu",ON=false,SEAT=-1,DUO=false,tvMode=false,err="",screen0="menu",show=false,passI=-1,passShow=false;
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=s=>document.querySelector(s);
 let toastT=0;function toast(m){clearTimeout(toastT);let t=$(".toast");if(!t){t=document.createElement("div");t.className="toast";document.body.appendChild(t)}t.textContent=m;toastT=setTimeout(()=>t.remove(),2600)}
@@ -233,12 +252,12 @@ const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 const nm=i=>esc(G.players[i].name);
 const COLS="ABCD",ROWS="1234";
 function gridH(o){o=o||{};const W=TOP[G.topic].words;let h=`<div class="grid"><span></span>${[..."ABCD"].map(c=>`<span class="h">${c}</span>`).join("")}`;
- for(let r=0;r<4;r++){h+=`<span class="h">${r+1}</span>`;for(let c=0;c<4;c++){const i=r*4+c;h+=`<span class="w ${o.sec&&i===G.secret?"sec":""} ${o.pick?"pick":""}" ${o.pick?`data-act="guess" data-v="${i}"`:""}>${esc(W[i])}</span>`}}return h+"</div>"}
+ for(let r=0;r<4;r++){h+=`<span class="h">${r+1}</span>`;for(let c=0;c<4;c++){const i=r*4+c;h+=`<span class="w ${o.sec&&i===G.secret?"sec":""} ${o.pick?"pick":""} ${o.pick&&i===GSEL?"gsel":""}" ${o.pick?`data-act="guess" data-v="${i}"`:""}>${esc(W[i])}</span>`}}return h+"</div>"}
 const coord=i=>"ABCD"[i%4]+(Math.floor(i/4)+1);
 function cardH(i){return i===G.cham?`<div class="card cham"><div class="k">You are</div><div class="w">🦎 The Chameleon</div><div class="small" style="color:#e5c4ff">Blend in! Listen to the clues and guess the secret word.</div></div>`:`<div class="card"><div class="k">Secret word (${coord(G.secret)})</div><div class="w">${esc(TOP[G.topic].words[G.secret])}</div><div class="small">Give a clue that proves you know it, without giving it away.</div></div>`}
 function cluesH(){return`<div class="clues">${order(G).map((p,k)=>`<div class="clue ${G.phase==="clues"&&k===G.step?"cur":""}"><span>${nm(p)}</span><b>${G.clues[p]!=null?esc(G.clues[p]):k===G.step&&G.phase==="clues"?"…":""}</b></div>`).join("")}</div>`}
 function statusH(me){if(G.phase==="clues"){const c=curClue(G);return`<div class="banner gold">${c===me?"💬 Your turn: give ONE word":"💬 "+nm(c)+" is giving a clue"}<small>${nm(G.dealer)} dealt · ${nm(G.start)} goes first</small></div>`}
- if(G.phase==="vote")return`<div class="banner red">🔎 Discuss! Then vote: who's the chameleon?<small>${Object.keys(G.votes).length}/${G.players.length} voted</small></div>`;
+ if(G.phase==="vote")return`<div class="banner red">🔎 Discuss! Then vote: who's the chameleon?<small>${Object.keys(G.votes).length}/${G.players.length} voted</small>${G.disc&&G.voteT0?`<div class="disc" id="discT" data-end="${G.voteT0+G.disc*1000}"></div>`:""}</div>`;
  if(G.phase==="guess")return`<div class="banner red">🎯 ${nm(G.cham)} was caught!<small>The chameleon can still escape by guessing the secret word.</small></div>`;
  const r=G.res;return`<div class="banner ${r.win==="cham"?"red":"green"}">${r.win==="cham"?"🦎 The chameleon wins!":"🎉 The group wins!"}<small>${nm(G.cham)} was the chameleon. ${r.how==="escaped"?(G.accused!=null?nm(G.accused)+" was accused by mistake.":"They escaped."):r.how==="guessed"?"They guessed the word!":"They guessed “"+esc(TOP[G.topic].words[G.guess])+"”."} The word was <b>${esc(TOP[G.topic].words[G.secret])}</b>.</small></div>`}
 function scoreH(){return`<div class="panel"><h3>🏆 Score</h3><table class="score">${G.players.map((p,i)=>({i,s:G.score[i]})).sort((a,b)=>b.s-a.s).map(x=>`<tr><td>${nm(x.i)}</td><td style="text-align:right"><b>${x.s}</b></td></tr>`).join("")}</table><p class="small">Chameleon: +2 escaping, +1 caught but guessed. Everyone else: +2 for a catch.</p></div>`}
@@ -251,8 +270,8 @@ function seatV(me){const tv=me<0;let side=statusH(me);
  if(!tv&&G.phase==="vote")side+=G.votes[me]!=null?`<p style="text-align:center">You voted for <b>${nm(G.votes[me])}</b>.</p>`:`<div>${G.players.map((p,i)=>i===me?"":`<div class="pl"><b>${esc(p.name)}</b><button data-act="vote" data-v="${i}">🦎 Chameleon!</button></div>`).join("")}</div>`;
  if(G.phase==="end")side+=scoreH()+endBtns();
  const pick=!tv&&G.phase==="guess"&&me===G.cham;
- const grid=`<div class="topic">${esc(TOP[G.topic].name)}</div>${gridH({sec:G.phase==="end",pick})}${pick?`<p class="small" style="text-align:center">Tap the word you think is secret.</p>`:""}`;
- if(tv)return head()+`<div class="tvg"><div>${grid}</div><div>${side}</div></div>`;
+ const grid=`<div class="topic">${esc(TOP[G.topic].name)}</div>${gridH({sec:G.phase==="end",pick})}${pick?(GSEL>=0?`<div class="gconf"><b>Guess “${esc(TOP[G.topic].words[GSEL])}”?</b><div class="row"><button class="btn" data-act="gyes">✅ That's my guess</button><button class="btn s" data-act="gno">Pick again</button></div></div>`:`<p class="small" style="text-align:center">Tap the word you think is secret.</p>`):""}`;
+ if(tv){const ord=order(G),last=G.phase==="clues"?G.step-1:ord.length-1,lp=last>=0?ord[last]:-1;const big=lp>=0&&G.clues[lp]!=null&&G.phase!=="end"?`<div class="bigclue" key="${G.round}-${last}"><small>${nm(lp)} says</small>${esc(G.clues[lp])}</div>`:"";return head()+`<div class="tvg"><div>${big}${grid}</div><div>${side}</div></div>`}
  return head()+side+grid}
 function passV(){if(G.phase==="deal"){if(passI>=G.players.length){G.phase="clues";save();return passV()}
   if(!passShow)return`<div class="cover"><div class="small">Pass the phone to</div><div class="nm">${nm(passI)}</div><button class="btn" data-act="pshow">Show my card</button></div>`;
@@ -274,6 +293,7 @@ function menuV(){return`${/github\.io$/.test(location.hostname)?`<a href="../" s
   <p class="hint">${S.mode==="phones"?"The host creates the game; others tap Join (same Wi-Fi), scan the QR, or use the link. Type your clue on your turn so it shows for everyone.":S.mode==="tv"?"Create the game on a phone, then on the TV open The Chameleon → TV + phones, type the code and tap “Use this screen as the table.”":"Everyone peeks at their card, then clues are said out loud."}</p></div>
  ${S.mode==="pass"||!DUO?`<div class="panel"><h3>👥 Players (3–8)</h3>${S.names.map((x,i)=>`<div class="row" style="margin:6px 0"><input type="text" data-name="${i}" maxlength="14" value="${esc(x)}" placeholder="Player ${i+1}">${S.names.length>3?`<button class="ib" style="flex:none;background:#efe6cc;color:#333" data-act="delname" data-v="${i}">✕</button>`:""}</div>`).join("")}${S.names.length<8?`<button class="btn s" data-act="addname">➕ Add player</button>`:""}</div>`:""}
  <div class="panel"><h3>🎨 Theme</h3><div class="themes">${Object.keys(THEMES).map(k=>`<button class="thb ${S.theme===k?"on":""}" data-act="theme" data-v="${k}"><span>${THEMES[k].em}</span>${THEMES[k].name}<small>${TOP.filter(t=>t.pack===k).length} topic cards</small></button>`).join("")}</div></div>
+ <div class="panel"><h3>⏱ Talk-it-over timer</h3><div class="themes" style="grid-template-columns:repeat(3,1fr)">${[[0,"Off"],[60,"1 min"],[120,"2 min"]].map(([v,t])=>`<button class="thb ${(+S.disc||0)===v?"on":""}" data-act="disc" data-v="${v}">${t}</button>`).join("")}</div><p class="small" style="margin:6px 0 0">A countdown after the last clue, before everyone votes.</p></div>
  <div class="panel"><div class="tog"><span>🔊 Sound</span><button class="sw ${S.sound?"on":""}" data-act="sound"></button></div></div>
  ${err?`<p class="err">${esc(err)}</p>`:""}
  <button class="btn" data-act="start">${S.mode==="pass"||!DUO?"🦎 Start":S.mode==="tv"?"📺 Open the game panel":"📱 Play on everyone's phone"}</button>
@@ -284,7 +304,7 @@ function rulesV(){return`<div class="top"><button class="ib" data-act="back">‹
  <p><b>Vote.</b> Discuss, then point at who you think is the chameleon. A tie is decided by the dealer.</p>
  <p><b>Wrong person?</b> The chameleon escapes (+2). <b>Caught?</b> The chameleon can still guess the secret word to escape (+1). Otherwise everyone else gets +2.</p>
  <p class="small">Topics are our own list.</p></div>`}
-function render(){const a=$("#app");a.className=tvMode&&screen==="game"?"wide":"";a.innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();if(window.GNLink)GNLink.redraw()}
+function render(){const a=$("#app");a.className=tvMode&&screen==="game"?"wide":"";a.innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();if(window.GNLink)GNLink.redraw();if(screen==="game")revealCheck()}
 
 /* ============ ACTIONS ============ */
 function save(){if(!ON)ls.set("ch-game",G)}
@@ -292,7 +312,7 @@ let pushT=0;function push(redo){clearTimeout(pushT);const g=G,bv=GNDuo.version;p
 let lastT=-1;function fx(){if(!G||G.turn===lastT)return;lastT=G.turn;if(G.phase==="end")G.res.win==="cham"?SFX.lose():SFX.win();else SFX.clue()}
 function act(fn){const e=fn(G);if(e){toast(e);return false}if(ON)push(st=>fn(st)?null:st);else save();fx();render();return true}
 const ACT={
- mode(b){S.mode=b.dataset.v;saveSet();render()},theme(b){S.theme=b.dataset.v;saveSet();render()},sound(){S.sound=!S.sound;saveSet();render()},
+ mode(b){S.mode=b.dataset.v;saveSet();render()},disc(b){S.disc=+b.dataset.v;saveSet();render()},theme(b){S.theme=b.dataset.v;saveSet();render()},sound(){S.sound=!S.sound;saveSet();render()},
  addname(){S.names.push("");saveSet();render()},delname(b){S.names.splice(+b.dataset.v,1);saveSet();render()},
  rules(){screen0=screen;screen="rules";render()},back(){screen=screen0||"menu";render()},
  start(){err="";if(DUO&&S.mode!=="pass"){GNDuo.open();return}const ps=S.names.map(x=>x.trim()).filter(Boolean).map(name=>({name}));
@@ -301,7 +321,7 @@ const ACT={
  show(){show=true;render()},hide(){show=false;render()},
  clue(){const v=($("#clIn")||{}).value;act(g=>doClue(g,SEAT,v))},
  vote(b){const t=+b.dataset.v;act(g=>doVote(g,SEAT,t))},
- guess(b){const i=+b.dataset.v;if(!confirm("Guess “"+TOP[G.topic].words[i]+"”?"))return;const p=ON?SEAT:G.cham;act(g=>doGuess(g,p,i))},
+ guess(b){GSEL=+b.dataset.v;render()},gyes(){const i=GSEL;GSEL=-1;const p=ON?SEAT:G.cham;act(g=>doGuess(g,p,i))},gno(){GSEL=-1;render()},
  next(){const t=G.turn;show=false;act(g=>doNext(g,SEAT,t));startPeek();render()},
  pshow(){passShow=true;render()},pnext(){passShow=false;passI++;render()},
  pclue(){const p=curClue(G);act(g=>doClue(g,p,"(said aloud)"))},
@@ -315,6 +335,20 @@ document.addEventListener("input",e=>{const t=e.target;if(t.dataset.name!=null){
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="clIn")ACT.clue()});
 
 /* ============ EVERYONE'S PHONE / TV (website only) ============ */
+
+/* reveal: 3-2-1, everyone's votes, then the chameleon's card flips */
+function revealCheck(){if(!G||!G.voteCount||(G.phase!=="guess"&&G.phase!=="end"))return;const k=G.round+"|"+(G.t0||0);if(REV.k===k)return;REV={k,step:0,t:Date.now()};runReveal()}
+function runReveal(){let o=document.getElementById("rev");if(!o){o=document.createElement("div");o.id="rev";document.body.appendChild(o);o.onclick=()=>{if(REV.step>=4){o.remove();REV.step=9}}}
+ const k=REV.k;const step=n=>{if(REV.k!==k)return;REV.step=n;draw()};
+ const draw=()=>{if(!G)return;const s=REV.step;let h="";
+  if(s<3)h=`<div class="rv-n">${3-s}</div><div class="rv-s">Who did you pick?</div>`;
+  else{const votes=G.players.map((p,i)=>G.votes&&G.votes[i]!=null?`<div class="rv-v"><span>${nm(i)}</span>→<b class="${G.votes[i]===G.cham?"ok":""}">${nm(G.votes[i])}</b></div>`:"").join("");
+   const acc=G.accused,caught=acc===G.cham;
+   h=`<div class="rv-s">The group accused <b>${nm(acc)}</b></div><div class="rv-votes">${votes}</div>`+(s>=4?`<div class="rv-card ${caught?"cham":"no"}"><div class="rv-in">${caught?`🦎 ${nm(acc)} IS the Chameleon!`:`❌ ${nm(acc)} is NOT the Chameleon…<br><span>It was ${nm(G.cham)}! 🦎</span>`}</div></div><div class="rv-tap">${caught?"The chameleon gets one guess at the secret word.":""} Tap to continue</div>`:"")}
+  o.innerHTML=`<div class="rv-box">${h}</div>`;if(s===4){caughtSfx(G.accused===G.cham)}};
+ draw();if(S.sound)tone(520,.12,"square",.05);setTimeout(()=>{step(1);if(S.sound)tone(520,.12,"square",.05)},900);setTimeout(()=>{step(2);if(S.sound)tone(520,.12,"square",.05)},1800);setTimeout(()=>step(3),2700);setTimeout(()=>step(4),5200);setTimeout(()=>{if(REV.k===k&&REV.step===4){const e=document.getElementById("rev");if(e)e.remove()}},13000)}
+function caughtSfx(c){if(!S.sound)return;if(c){[523,659,784].forEach((f,i)=>tone(f,.2,"triangle",.08,i*.09))}else{tone(330,.25,"sawtooth",.05);tone(247,.35,"sawtooth",.05,.18)}}
+setInterval(()=>{const el=document.getElementById("discT");if(!el)return;const ms=+el.dataset.end-Date.now();const s=Math.max(0,Math.ceil(ms/1000));el.textContent=s>0?`⏱ ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")} to talk it over`:"⏱ Time to vote!";el.classList.toggle("up",s<=0)},250);
 function duoApply(st,seat,first){const old=G;G=st;SEAT=seat;ON=seat>=0;tvMode=seat<0;screen="game";if(old&&old.round!==G.round)show=false;if(first)lastT=G.turn;else{fx();if(ON&&G.phase==="clues"&&curClue(G)===SEAT&&(!old||curClue(old)!==SEAT||old.round!==G.round))buzz(70)}
  const a=document.activeElement;if(a&&a.id==="clIn"&&old&&old.phase===G.phase&&curClue(G)===SEAT)return;render()}
 function duoLeft(){ON=false;tvMode=false;SEAT=-1;G=null;screen="menu";render()}
