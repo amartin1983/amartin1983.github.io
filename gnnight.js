@@ -179,7 +179,7 @@ if(d.body)boot();else d.addEventListener("DOMContentLoaded",boot);
  function rec(o){var s=load();var g=s.games[slug]=s.games[slug]||{n:0,w:0,l:0,last:0,first:Date.now()};
   if(tRec&&o.how!=='played'){/* this page load was already counted as played: just add the result */for(var i=0;i<s.hist.length;i++)if(s.hist[i].t===tRec&&s.hist[i].s===slug){s.hist.splice(i,1);g.n--;break}tRec=0}
   g.n++;if(o.won===true)g.w++;else if(o.won===false)g.l++;g.last=Date.now();
-  if(o.how==='played')tRec=g.last;s.hist.unshift({s:slug,t:g.last,won:o.won==null?null:!!o.won,np:o.np||0,how:o.how||''});if(s.hist.length>200)s.hist.length=200;save(s);done=true}
+  if(o.how==='played')tRec=g.last;s.hist.unshift({s:slug,t:g.last,won:o.won==null?null:!!o.won,np:o.np||0,how:o.how||''});if(s.hist.length>200)s.hist.length=200;save(s);done=true;if(o.how!=='played')try{document.dispatchEvent(new CustomEvent('gn:over',{detail:{won:o.won==null?null:!!o.won}}))}catch(e){}}
  window.gnStatsRecord=function(o){rec(o||{})};
  function seat(G){try{var hs=G.P.map(function(P,i){return P.bot?-1:i}).filter(function(i){return i>=0});
    var M=gM(),N=gN();if(M==='online'&&N&&N.me>=0)return N.me;if(M==='tv')return -1;return hs.length===1?hs[0]:-1}catch(e){return -1}}
@@ -317,3 +317,7 @@ if(d.body)boot();else d.addEventListener("DOMContentLoaded",boot);
  function boot(){new MutationObserver(sheet).observe(d.body,{childList:true});var t=function(){try{button();label()}catch(e){}};setTimeout(t,300);setInterval(t,1500);W.addEventListener('resize',t)}
  if(d.body)boot();else d.addEventListener('DOMContentLoaded',boot);
 }catch(e){}})();
+
+/* gnfx loader (Dec 23, 2026): shared motion for the game pages (see gnfx.js) */
+(function(){try{var c=document.querySelector('script[src*="gnnight.js"]');if(!c)return;var root=c.src.replace(/gnnight\.js.*$/,'');var rel=location.pathname.slice(new URL(root).pathname.length).split('/')[0];
+ if(!rel||/^(tv|remote|me|players|league|testnight|trivianight|index\.html)$/.test(rel))return;var s=document.createElement('script');s.src=root+'gnfx.js?v=1';s.defer=true;document.head.appendChild(s)}catch(e){}})();
