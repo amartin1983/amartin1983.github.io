@@ -672,6 +672,7 @@ function renderLog(g,v){const L=g.log.slice(-(renderLog.all?300:5));if(setH($("l
 $("logMore").onclick=()=>{renderLog.all=!renderLog.all;$("logMore").textContent=renderLog.all?"Less":"More";render()};
 function resultsHTML(g){const r=g.res,qq=qOf(g);const ord=g.P.map((P,i)=>i).sort((a,b)=>Math.abs(r.guesses[a]-r.a)-Math.abs(r.guesses[b]-r.a));
  const B=g.o.bet;return`<table class="st rt"><tr><th>Player</th><th>Guess</th><th>Off by</th>${B?"<th>Bet on</th>":""}<th>+</th></tr>${ord.map(i=>{const P=g.P[i];return`<tr class="${r.W.includes(i)?"win":""}"><td>${esc(P.name)}</td><td>${SD.fmt(r.guesses[i],qq)}</td><td>${SD.fmt(Math.abs(r.guesses[i]-r.a),null)}</td>${B?`<td>${r.bets[i]==null?"":esc(g.P[r.bets[i]].name)}</td>`:""}<td title="${esc(r.why[i].join(", "))}"><b>${r.gain[i]?"+"+r.gain[i]:"0"}</b></td></tr>`}).join("")}</table>`}
+function coachOff(){const v=VIEW;if(v<0)return;const nm=G.P[v].name;if(MODE==="online"){stEdit(g=>{g.P[v].coach=false;g.log.push({t:nm+" turned Coach off."})})}else{G.P[v].coach=false;G.log.push({t:nm+" turned Coach off."});saveLocal();render()}tip("Coach is off for "+esc(nm))}
 function renderPanel(g,d,v){netBanner(g);let h="";
  if(g.ph==="over"){h=overHTML(g);if(setH($("panel"),h))wireOver();return}
  if(g.ph==="reveal"){h=`<div class="panel"><h3>🎯 Round results</h3>${resultsHTML(g)}`;if(mine(d,v))h+=`<button class="btn" data-act="next">${g.r+1>=g.qs.length?"🏁 Final scores":"➡️ Next question"}</button>`;else h+=`<div class="small muted">Waiting for ${esc(g.P[d.who].name)} to go on…</div>`;h+=`<div id="tmr"></div></div>`;

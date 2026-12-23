@@ -457,6 +457,7 @@ function renderOpps(g,v,d){setH($("opps"),g.P.map((P,p)=>{if(p===v)return"";cons
   return`<div class="op${d.who===p?" turn":""}"><div class="hd">${here}<span class="nm" data-gnuid="${P.bot?"":(P.id||"")}">${esc(P.name)}${P.bot?" 🤖":""} · ${PC[colOf(p)].n}</span><span class="pts">${catsOwned(g,p)}<small> 🐈</small></span></div>${info(g,p)}</div>`}).join(""))}
 function renderLog(g,v){const L=g.log.slice(-(renderLog.all?300:5));if(setH($("log"),L.map(l=>`<div class="${l.p===v&&v>=0?"me2":""}">${esc(l.t)}</div>`).join("")))$("log").scrollTop=1e6}
 $("logMore").onclick=()=>{renderLog.all=!renderLog.all;$("logMore").textContent=renderLog.all?"Less":"More";render()};
+function coachOff(){const v=VIEW;if(v<0)return;const nm=G.P[v].name;if(MODE==="online"){stEdit(g=>{g.P[v].coach=false;g.log.push({t:nm+" turned Coach off."})})}else{G.P[v].coach=false;G.log.push({t:nm+" turned Coach off."});saveLocal();render()}tip("Coach is off for "+esc(nm))}
 function renderPanel(g,d,v){netBanner(g);let h="";
  if(g.ph==="over"){h=overHTML(g);if(setH($("panel"),h))wireOver();return}
  if(!mine(d,v)){const P=g.P[d.who];h=`<div class="panel"><h3>⏳ ${esc(P.name)}${P.bot?" 🤖":""} is thinking…</h3>${MODE==="online"&&!P.bot?`<button class="btn sm sec" id="nudge">📲 Nudge ${esc(P.name)}</button>`:""}<div id="tmr"></div></div>`;if(setH($("panel"),h)&&$("nudge"))$("nudge").onclick=()=>nudge(P.name);updTimer(g,d);return}

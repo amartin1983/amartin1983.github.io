@@ -427,6 +427,7 @@ function row(g,p,v,d,cls){const P=g.P[p];const here=(MODE==="online"||MODE==="tv
  return`<div class="${cls}${d.who===p&&g.ph!=="over"?" turn":""}"><div class="hd">${here}<span class="nm" data-gnuid="${P.bot?"":(P.id||"")}">${GX.dot?GX.dot(g,p):""}${esc(P.name)}${p===v&&P.name!=="You"?" (you)":""}${P.bot?" 🤖":""}${P.coach&&p===v?`<span class="cbadge">🎓 Coach</span>`:""}</span>${GX.stat?GX.stat(g,p,v):""}<span class="pts">${GX.pts(g,p)}</span></div>${GX.rowExtra?GX.rowExtra(g,p,v):""}</div>`}
 function renderLog(g,v){const L=g.log.slice(-(renderLog.all?300:5));if(setH($("log"),L.map(l=>`<div class="${l.p===v&&v>=0?"me2":""}">${esc(l.t)}</div>`).join("")))$("log").scrollTop=1e6}
 $("logMore").onclick=()=>{renderLog.all=!renderLog.all;$("logMore").textContent=renderLog.all?"Less":"More";render()};
+function coachOff(){const v=VIEW;if(v<0)return;const nm=G.P[v].name;if(MODE==="online"){stEdit(g=>{g.P[v].coach=false;g.log.push({t:nm+" turned Coach off."})})}else{G.P[v].coach=false;G.log.push({t:nm+" turned Coach off."});saveLocal();render()}tip("Coach is off for "+esc(nm))}
 function wireActs(box){box.querySelectorAll("[data-act]").forEach(b=>{const a=b.dataset.act;if(a==="coff")b.onclick=coachOff;else if(a==="cshow")b.onclick=()=>{if(CB&&CB.best.id)choose(CB.best.id)};else if(!b.onclick)b.onclick=()=>{SFX.tap();choose(a)}})}
 function renderPanel(g,d,v){netBanner(g);let h="";
  if(g.ph==="over"){h=overHTML(g);if(setH($("panel"),h))wireOver();return}
