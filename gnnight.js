@@ -254,3 +254,60 @@ if(d.body)boot();else d.addEventListener("DOMContentLoaded",boot);
  var t=setInterval(function(){k++;var b=document.getElementById('rmJoinBtn'),n=document.getElementById('rmMyName');
   if(b&&n&&b.offsetParent!==null&&!b.disabled){if(!n.value){var nm='';try{nm=(JSON.parse(localStorage.getItem('gn_me')||'{}')||{}).name||''}catch(e){}if(nm){n.value=nm;n.dispatchEvent(new Event('input',{bubbles:true}))}}
    if(n.value){clearInterval(t);b.click()}}if(k>60)clearInterval(t)},500)}catch(e){}})();
+
+/* gngo v1 (Dec 22, 2026): "Go to" links between the site's pages, and Home that remembers the TV.
+   - /tv saves sessionStorage gn_from_tv = {c:code, h:host, q:extra params, t}. While it is set, every Home link in this tab
+     goes back to /tv (same code + host). Opening the regular home page or /remote clears it.
+   - Games already have ☰ (gnctl): the links are added to that sheet. Pages without it, and TV mode (where ☰ is hidden),
+     get a small ☰ of their own (#gnGo). Links marked data-gngo are never redirected. */
+(function(){try{
+ var d=document,W=window;if(!/(^|\.)github\.io$|^localhost$|^127\./.test(location.hostname))return;
+ var src=d.currentScript&&d.currentScript.src,ROOT=src?src.replace(/gnnight\.js.*$/,''):location.origin+'/',RP=new URL(ROOT).pathname;
+ var REL=location.pathname.slice(RP.length).replace(/index\.html$/,''),SEG=REL.split('/')[0],HOME=REL==='';
+ var mock=new URLSearchParams(location.search).get('fbmock');
+ var KEY='gn_from_tv';
+ if(HOME||SEG==='remote')try{sessionStorage.removeItem(KEY)}catch(e){}
+ function from(){try{var v=JSON.parse(sessionStorage.getItem(KEY)||'null');return v&&v.c&&Date.now()-v.t<12*3600e3?v:null}catch(e){return null}}
+ function url(p){return ROOT+p+(mock?'?fbmock='+encodeURIComponent(mock):'')}
+ function tvURL(){var f=from();return f?ROOT+'tv/?c='+f.c+(f.h?'&rh='+encodeURIComponent(f.h):'')+(f.q||''):url('tv/')}
+ var leaving=false;
+ function goTV(){if(leaving)return;leaving=true;var u=tvURL(),n=0,go=function(){if(n++)return;location.href=u};
+  try{if(W.GNR&&W.GNR.tellTV&&W.GNR.count>0){W.GNR.tellTV();setTimeout(go,350);return}}catch(e){}
+  try{if(W.__gnTvTell){W.__gnTvTell().then(go,go);setTimeout(go,1500);return}}catch(e){}
+  go()}
+ W.addEventListener('pageshow',function(){leaving=false});
+ function isHome(a){try{var u=new URL(a.href);return u.origin===location.origin&&u.pathname.replace(/index\.html$/,'')===RP&&!a.hasAttribute('data-gngo')&&!/^#/.test(a.getAttribute('href'))}catch(e){return false}}
+ W.addEventListener('click',function(e){if(HOME||SEG==='tv'||!from()||e.defaultPrevented)return;var a=e.target.closest&&e.target.closest('a[href]');
+  if(a&&(a.hasAttribute('data-gntv')||isHome(a))){e.preventDefault();goTV()}});
+ var L=[['','🏠','Home page'],['tv/','📺','TV mode'],['remote/','📱','Phone remote'],['trivianight/','🏆','Trivia Night'],['league/','🥇','Tournament'],['players/','👥','Players'],['me/','👤','My profile'],['testnight/','🔧','Test night']];
+ function links(skip){var f=from();return L.filter(function(x){return skip.indexOf(x[0])<0&&x[0]!==REL}).map(function(x){var tv=x[0]==='tv/';
+  return '<a href="'+(tv?tvURL():url(x[0]))+'" '+(tv&&f?'data-gntv':'data-gngo')+'><span>'+x[1]+'</span>'+(x[0]===''&&f?'Regular website':tv&&f?'TV menu':x[2])+'</a>'}).join('')}
+ function css(){if(d.getElementById('gnGoCss'))return;var s=d.createElement('style');s.id='gnGoCss';s.textContent=
+  '.gnGoL{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:2px 6px 8px}.gnGoL a{display:flex;align-items:center;gap:8px;padding:11px 10px;border-radius:12px;background:rgba(255,255,255,.09);color:#fff6e4;text-decoration:none;font:700 14px/1.15 system-ui,-apple-system,sans-serif}.gnGoL a span{font-size:19px;flex:none}.gnGoL a:hover,.gnGoL a:focus{background:#f4c24a;color:#2a1d0a;outline:none}.gnGoH{padding:8px 12px 6px;font:800 13px system-ui,sans-serif;color:#f4c24a}'+
+  '#gnGo{position:fixed;z-index:99989;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(20,16,12,.62);color:#fff;font:22px/1 system-ui;display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 4px 12px rgba(0,0,0,.3)}#gnGo.t{opacity:.6}#gnGo:hover,#gnGo:focus{opacity:1;outline:3px solid #f4c24a}'+
+  '#gnGoS{position:fixed;inset:0;z-index:99995;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:14px}#gnGoS .p{width:min(440px,100%);max-height:calc(100vh - 28px);overflow:auto;background:#1f1b17;border-radius:22px;padding:12px;box-shadow:0 16px 40px rgba(0,0,0,.5);position:relative}#gnGoS .gnGoH{font-size:20px;padding:6px 10px 12px}#gnGoS .gnGoL{gap:8px}#gnGoS .gnGoL a{padding:15px 12px;font-size:17px}#gnGoS .gnGoL a span{font-size:24px}#gnGoS button{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font:18px system-ui;cursor:pointer}#gnGoS button:focus{outline:3px solid #f4c24a}';d.head.appendChild(s)}
+ /* own sheet; arrow keys work for TV remotes */
+ function close(){var s=d.getElementById('gnGoS');if(s){s.remove();var b=d.getElementById('gnGo');if(b)b.focus({preventScroll:true})}}
+ function open(){css();if(d.getElementById('gnGoS')){close();return}var s=d.createElement('div');s.id='gnGoS';s.innerHTML='<div class="p"><div class="gnGoH">Go to…</div><button aria-label="Close">✕</button><div class="gnGoL">'+links([])+'</div></div>';
+  s.onclick=function(e){if(e.target===s||e.target.closest('button'))close()};d.body.appendChild(s);var a=s.querySelector('[data-gntv]')||s.querySelector('a');if(a)a.focus()}
+ W.addEventListener('keydown',function(e){var s=d.getElementById('gnGoS');if(!s)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();close();return}
+  var k={ArrowRight:1,ArrowLeft:-1,ArrowDown:2,ArrowUp:-2}[e.key];if(!k)return;e.preventDefault();e.stopImmediatePropagation();
+  var A=[].slice.call(s.querySelectorAll('a')),B=s.querySelector('button'),i=A.indexOf(d.activeElement);if(i<0){A[0].focus();return}var j=i+k;if(j<0)B.focus();else A[Math.min(j,A.length-1)].focus()},true);
+ /* the game's ☰ sheet: relabel Home, add the links */
+ function sheet(){var P=d.querySelector('#gncS .p');if(!P||P.classList.contains('r')||P.querySelector('.gnGoL'))return;var h=[].filter.call(P.querySelectorAll('a.i'),isHome)[0];if(!h)return;css();
+  if(from())h.innerHTML='<span class="e">📺</span>Back to the TV menu';
+  h.insertAdjacentHTML('afterend','<div class="gnGoL">'+links((from()?['tv/']:['']).concat(['league/','me/']))+'</div>')}
+ /* keep our button out of the way of the game's own buttons and text */
+ function busy(x,y){return [[0,0],[-16,-16],[16,-16],[-16,16],[16,16]].some(function(o){return d.elementsFromPoint(x+o[0],y+o[1]).some(function(e){if(e.closest('#gnGo,#gnGoS'))return false;
+   if(/^(BUTTON|A|INPUT|SELECT|IMG)$/.test(e.tagName)||(e.closest('button,a')))return true;return [].some.call(e.childNodes,function(n){if(n.nodeType!==3||!n.nodeValue.trim())return false;var r=d.createRange();r.selectNodeContents(n);return [].some.call(r.getClientRects(),function(q){return x+20>q.left&&x-20<q.right&&y+20>q.top&&y-20<q.bottom})})})})}
+ function spots(){var w=d.documentElement.clientWidth,h=innerHeight;return [[w-31,31],[w-83,31],[31,31],[w-31,h-83],[31,h-83],[w-31,h/2]]}
+ var spot=-1;
+ function button(){var g=d.getElementById('gnc'),need=!g||!g.getClientRects().length,b=d.getElementById('gnGo');
+  if(!need){if(b)b.remove();return}css();var tv=!!g||d.body.classList.contains('tv')||REL==='werewolf/tv/'||SEG==='remote';
+  if(!b){b=d.createElement('button');b.id='gnGo';b.type='button';b.textContent='☰';b.title='Go to another page';b.setAttribute('aria-label','Go to another page');b.onclick=function(e){e.stopPropagation();open()};d.body.appendChild(b);spot=-1}
+  b.classList.toggle('t',tv);var S=spots();if(spot<0||(tv&&busy(S[spot][0],S[spot][1]))){var n=-1;for(var i=0;i<S.length;i++)if(!busy(S[i][0],S[i][1])){n=i;break}spot=n<0?(spot<0?0:spot):n}
+  b.style.left=(S[spot][0]-21)+'px';b.style.top=(S[spot][1]-21)+'px'}
+ function label(){if(HOME||SEG==='tv'||!from())return;d.querySelectorAll('a[href="../"],a[href="../../"]').forEach(function(a){if(!a.children.length&&!a.hasAttribute('data-gngo')&&/^(🏠|‹|←)\s*(Back to )?Game Night( home)?$/.test(a.textContent.trim()))a.textContent='📺 Game Night TV'})}
+ function boot(){new MutationObserver(sheet).observe(d.body,{childList:true});var t=function(){try{button();label()}catch(e){}};setTimeout(t,300);setInterval(t,1500);W.addEventListener('resize',t)}
+ if(d.body)boot();else d.addEventListener('DOMContentLoaded',boot);
+}catch(e){}})();

@@ -510,7 +510,7 @@ function ui(){
  p.querySelectorAll("[data-team]").forEach(x=>x.addEventListener("click",()=>{const q=lobby.get(x.dataset.team),T=A.teams();if(q){q.team=T[(T.indexOf(q.team)+1)%T.length]}ui();broadcast(true)}));
  p.querySelectorAll("[data-role]").forEach(x=>x.addEventListener("click",()=>{const q=lobby.get(x.dataset.role),R=A.roleList();if(q){q.role=R[(R.indexOf(q.role)+1)%R.length]}ui();broadcast(true)}));
 }
-window.GNR={start,stop,startGame,get code(){return code},get count(){return conns.size},get _c(){return[...conns.values()].map(x=>({k:x.key,hb:!!x.hb,age:Date.now()-x.seen}))},get mode(){return mode},set mode(v){mode=v;started=false;ui()},get started(){return started},lobby,baseSnap,forPhone};
+window.GNR={tellTV(){for(const z of conns.values()){try{z.c.send({going:"tv"})}catch(_){}}},start,stop,startGame,get code(){return code},get count(){return conns.size},get _c(){return[...conns.values()].map(x=>({k:x.key,hb:!!x.hb,age:Date.now()-x.seen}))},get mode(){return mode},set mode(v){mode=v;started=false;ui()},get started(){return started},lobby,baseSnap,forPhone};
 function boot(){ui();if(RC.length===4){mode=RM==="lobby"?"lobby":"open";panelOpen=mode==="lobby";start()}}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })();

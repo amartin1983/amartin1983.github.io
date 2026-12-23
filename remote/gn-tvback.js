@@ -9,6 +9,7 @@
   const go=()=>{location.href=T.r==="t"?"../tv/?c="+T.c+(T.h?"&rh="+encodeURIComponent(T.h):"")+qx:"../remote/?c="+T.c+qx};
   function db(){return new Promise(res=>{const tick=()=>{const f=window.firebase;if(f&&f.apps&&f.apps.length&&f.auth&&f.auth().currentUser&&f.database)return res(f.database());setTimeout(tick,500)};tick()})}
   db().then(DB=>{const r=DB.ref("online/tvlink/"+T.c+"/menu");r.on("value",s=>{const v=s.val();if(v&&v.t>loaded)go()})
+    if(T.r==="t")window.__gnTvTell=()=>r.set({t:Date.now()});
     if(T.r==="t"||T.r==="h"){const st=d.createElement("style");st.textContent="#gnTvBack{position:fixed;left:52px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9997;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.55);color:#fff;border-radius:18px;padding:7px 12px;font:700 13px/1 system-ui,sans-serif;cursor:pointer;opacity:.75}#gnTvBack:hover{opacity:1}@media (pointer:coarse){#gnTvBack{left:40px;padding:6px 10px;font-size:12px}}";d.head.appendChild(st);
       const b=d.createElement("button");b.id="gnTvBack";b.type="button";b.textContent="📺 TV menu";b.title="Back to the TV game menu (everyone goes back)";
       b.onclick=()=>{if(!confirm("Back to the TV game menu? Everyone goes back with you."))return;r.set({t:Date.now()}).then(go,go)};d.body.appendChild(b)}});
