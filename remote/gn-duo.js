@@ -70,7 +70,7 @@
       p.innerHTML=`<div class="gd-card"><h2>That game is full</h2><p class="gd-sub">${D.st?"It already started.":"All seats are taken."}</p><button class="gd-b" data-d="watch">👀 Watch</button><button class="gd-b gd-s" data-d="leave">✕ Back</button></div>`;
     }else if(D.view==="msg"){p.innerHTML=`<div class="gd-card"><h2>${esc(D.msg)}</h2><button class="gd-b gd-s" data-d="close">OK</button></div>`}
   }
-  let qrLib=null;async function qr(el,u){if(!el)return;try{if(!window.qrcode){if(!qrLib)qrLib=loadS("https://unpkg.com/qrcode-generator@1.4.4/qrcode.js");await qrLib}const q=qrcode(0,"M");q.addData(u);q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:2})}catch(e){el.innerHTML=""}}
+  let qrLib=null;async function qr(el,u){if(!el)return;try{if(!window.qrcode){if(!qrLib)qrLib=loadS("/lib/qrcode.js");await qrLib}const q=qrcode(0,"M");q.addData(u);q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:2})}catch(e){el.innerHTML=""}}
   const nameIn=()=>{const e=document.getElementById("gdName");const n=(e?e.value:lsName.get()).trim();if(n)lsName.set(n);return n};
 
   async function onClick(e){const b=e.target.closest("[data-d]");if(!b)return;const a=b.dataset.d;

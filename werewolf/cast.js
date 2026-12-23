@@ -7,7 +7,7 @@
    vote counts while voting is still open. The TV page cannot send anything back. */
 (()=>{
 "use strict";
-const PEERJS="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
+const PEERJS="/lib/peerjs.min.js";
 const qs=new URLSearchParams(location.search),PH=qs.get("peerhost");
 const PEER_OPTS=PH?{host:PH.split(":")[0],port:+PH.split(":")[1],path:"/",secure:false,debug:0}:{debug:0};
 let peer=null,conn=null,code="",status="",open=false,timer=null,last="",frozen=null,storyC=null;

@@ -6,8 +6,8 @@
    Phones connect straight to the TV with WebRTC (PeerJS free cloud broker, no accounts). */
 (()=>{
 "use strict";
-const PEERJS="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
-const QRJS="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js";
+const PEERJS="/lib/peerjs.min.js";
+const QRJS="/lib/qrcode.js";
 const qs=new URLSearchParams(location.search);
 const PH=qs.get("peerhost"); // testing only: use a local PeerServer
 const PEER_OPTS=PH?{host:PH.split(":")[0],port:+PH.split(":")[1],path:"/",secure:false,debug:0}:{debug:0};
