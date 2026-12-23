@@ -203,6 +203,7 @@ svg [fill="none"]{fill:none}
 .top .sp{flex:1}
 .toptabs{display:none;gap:4px;flex:none;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px}
 .toptabs .tab{flex-direction:row;gap:6px;padding:7px 14px;border-radius:999px;font-size:12px}.toptabs .tab svg{width:16px;height:16px}.toptabs .tab[aria-current="page"]{background:rgba(255,255,255,.08)}
+.brand .rcode{color:var(--brass);font-weight:700;letter-spacing:.12em}
 .brand .codebtn{all:unset;cursor:pointer;color:inherit;text-decoration:underline dotted;text-underline-offset:3px}
 .iconbtn{border:1px solid var(--line);background:var(--panel);border-radius:999px;height:36px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;white-space:nowrap}
 .iconbtn svg{width:16px;height:16px}
@@ -1436,7 +1437,7 @@ function header(){
   const n = syncPeers();
   return `<header class="top"><div class="top-in">
     <svg class="logo" aria-hidden="true"><use href="#${ED().logo}"/></svg>
-    <div class="brand">${esc(ED().title)}<small><span class="xt">${G.mode==="classic"?"Classic":"Duet"} · </span><button class="codebtn" data-act="showcode" title="Type a different game code">${G.code}</button><span class="xt"> · Match</span> <span class="matchtag">${fingerprint(G)}</span></small></div>
+    <div class="brand">${esc(ED().title)}<small><span class="xt">${G.mode==="classic"?"Classic":"Duet"}</span>${window.GNR&&GNR.code?` · <span class="rcode" title="Phones join with this code">📱 ${GNR.code}</span>`:""}</small></div>
     <span class="sp"></span>
     <nav class="toptabs" aria-label="Pages">${tabList().map(([id,l,i])=>`<button class="tab" data-tab="${id}" ${tab===id?'aria-current="page"':""}>${ico(i)}${l}</button>`).join("")}</nav>
     <span class="sp"></span>
@@ -1541,7 +1542,6 @@ function boardTab(){
   <div class="row setup"><span class="newg">New game</span>
     <div class="moderow"><div class="seg" role="group" aria-label="Game mode"><button data-act="mode" data-v="classic" aria-pressed="${G.mode==="classic"}">Classic</button><button data-act="mode" data-v="duet" aria-pressed="${G.mode==="duet"}">Duet</button></div><button class="btn primary dealbtn" data-act="deal">${ico("i-deal")}Deal new grid</button></div>
     ${edition==="classic"?(()=>{ const f=codeCfg(G.code), allO=f.o===10; return `<div class="origmeter" role="group" aria-label="Original words"><div class="om-h"><span>📦 Original words</span><b>${f.o*10}%</b></div><div class="om-bar"><button class="om0 ${f.o===0?"on":""}" data-act="orig" data-v="0" title="No original words" aria-pressed="${f.o===0}">0</button>${Array.from({length:10},(_,k)=>`<button class="${k<f.o?"on":""}" data-act="orig" data-v="${k+1}" title="${(k+1)*10}% original words" aria-label="${(k+1)*10}% original words" aria-pressed="${f.o===k+1}"></button>`).join("")}</div><div class="om-s small muted">${allO?"All words come from the real boxes.<br>Pick a lower step to mix in new words.":`${f.o*10}% from the boxes, ${100-f.o*10}% new words<br>at this level:`}</div></div><div class="seg lvlseg ${allO?"off":""}" role="group" aria-label="Word difficulty">${Object.entries(LVLS).map(([k,l])=>`<button data-act="lvl" data-v="${k}" aria-pressed="${!allO&&f.lv===k}" title="${l.n} new words">${l.e} ${l.n}</button>`).join("")}</div>`; })():""}
-    <div class="codebox"><label for="code">Game code</label><input id="code" maxlength="4" value="${G.code}" autocomplete="off" spellcheck="false"></div>
   </div>
   ${logDown()}
   ${noticeText?`<p class="notice">${esc(noticeText)}</p>`:""}`;
@@ -1554,7 +1554,7 @@ function keyTab(){
   const show = reveal||keepShow;
   const cells = G.grid.map((w,i)=>`<div class="kc ${keyArr[i]==="tan"?"tan":""} ${G.covers[i]?"done":""}" style="--kcol:${kcol[keyArr[i]]}">${ico(ROLE_ICO[keyArr[i]])}<span>${esc(w)}</span></div>`).join("");
   return `<div class="sec keytab">
-    <div><div class="eyebrow">For the spymaster only · Match ${fingerprint(G)}</div><h2>${duet?`Key card · Side ${side}`:"Spymaster key"}</h2></div>
+    <div><div class="eyebrow">For the spymaster only</div><h2>${duet?`Key card · Side ${side}`:"Spymaster key"}</h2></div>
     ${duet?`<div class="seg" role="group" aria-label="Key side"><button data-act="side" data-v="A" aria-pressed="${side==="A"}">Side A</button><button data-act="side" data-v="B" aria-pressed="${side==="B"}">Side B</button></div>
       <p class="hint">Each player holds their own side. Side ${side} shows 9 agents and 3 assassins.</p>`
       :`<p class="small" style="margin:0"><b style="color:var(--${G.first})">${esc(TEAM[G.first])} goes first</b> with 9. The border shows the starting team, like the real key card.</p>`}
@@ -1666,9 +1666,10 @@ function rulesTab(){
       <li>Hit an assassin and you both lose. When the tokens run out you're in sudden death: no more clues, and any mistake loses.</li>
     </ul></details>
     <details class="faq"><summary>Playing on several devices</summary><ul>
-      <li>Pick the same mode and type the same 4-letter <b>game code</b> on every device. The header shows a 3-letter <b>Match</b> code; if every device shows the same one, you're on the same grid and key.</li>
+      <li><b>Easiest:</b> on the TV, tap the 📱 tab on the left edge. Phones scan the QR or type the 📱 code shown in the top bar. The first phone is the host; two phones (or two names without phones) are captains and see the key.</li>
+      <li>Every board also has its own <b>board code</b> (in Settings). Typing it on another screen deals that exact board, with no phones needed.</li>
       <li><b>Live sync</b> (in Settings) links every device on the same code: covers, clues, turns and replaced words show up everywhere in a second or two. The header shows how many devices are linked. Everyone needs to be signed in and have access to this page.</li>
-      <li>A good setup: an iPad on the table on the Board tab, and each captain's phone on the Key tab with <b>Keep the key showing</b> on.</li>
+
     </ul></details>
     <details class="faq"><summary>Full themes</summary><ul>
       <li>Open <b>Settings</b> (gear, top right) and pick a theme: ${Object.values(EDS).map(e=>esc(e.name)).join(", ")}.</li>
@@ -1699,6 +1700,8 @@ function settingsModal(){
       <button class="togrow" data-act="sound" aria-pressed="${soundOn}"><span class="sw"></span><span class="grow"><b>Sound effects</b><br><span class="small muted">Card flips, agents, bystanders, the assassin and wins.</span></span></button>
       <div class="vol">${ico("i-sound")}<input type="range" id="vol" min="0" max="100" step="5" value="${volume}" aria-label="Volume" ${soundOn?"":"disabled"}><span class="num" id="volnum">${volume}</span></div>
       <button class="btn" data-act="testsound" ${soundOn?"":"disabled"}>Play a test sound</button></div>
+    <div class="setrow"><div class="eyebrow">Board code</div>
+      <div class="codebox" style="margin:0"><input id="code" maxlength="4" value="${G.code}" autocomplete="off" spellcheck="false"><span class="small muted">Every board has its own code. Type one here to deal that exact board again (or the same board on another screen). Phones don't need it: they join with the 📱 code in the top bar.</span></div></div>
     <div class="setrow"><div class="eyebrow">Live sync</div>
       <button class="togrow" data-act="sync" aria-pressed="${syncOn}"><span class="sw"></span><span class="grow"><b>Link devices on the same code</b><br><span class="small muted">${!room?"Not available here. Sync works on the Game Night website and on claude.ai while signed in.":syncOn?(n?`Linked with ${n} other device${n>1?"s":""} on code ${esc(G.code)}.`:`Waiting for other devices on code ${esc(G.code)}.`):"Off. Each device keeps its own covers."}</span></span></button></div>
     <button class="btn" data-act="closesettings">Done</button></div>`;
@@ -1729,6 +1732,7 @@ function overlays(){
 }
 /* ---------- TV mode (v9): board on a TV, spymasters follow it from their phones ---------- */
 let tvMode = ls.get("cn-tv", false)===true;
+let lastRC=null; setInterval(()=>{ const c=(window.GNR&&GNR.code)||null; if(c!==lastRC){ lastRC=c; const a=document.activeElement; if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))) render(); } },1000);
 let gridOnly = ls.get("cn-grid", false)===true;
 let spyTV = null, spyModePick = "classic", spyErr = "";
 const TV_ICO='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="12.5" rx="2"/><path d="M8 21h8M12 17.5V21"/></svg>', FS_ICO='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';

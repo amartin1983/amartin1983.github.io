@@ -283,7 +283,7 @@ const AD={
    const last=G.clues&&G.clues.length?G.clues[G.clues.length-1]:null;
    return{screen:"game",mode:G.mode,words:G.grid,covers:G.covers,by:G.by,turn:G.turn,giver:G.giver,first:G.first,keyA:G.keyA,keyB:G.keyB,code:G.code,
     over:G.over?(G.over.why||"Game over"):null,who:G.over?"Game over":G.mode==="classic"?`${TEAM[G.turn]}'s turn`:`Side ${G.giver} gives the clue`,
-    clue:last?{word:last.word,n:last.n,label:last.label}:null,sheet:sf!=null?G.grid[sf]:null,cfg:(()=>{try{const f=gg("codeCfg")(G.code);return{o:f.o,lv:f.lv,undo:(gg("hist")||[]).length,ed:gg("edition"),pick:!!gg("picking")}}catch(e){return null}})(),guesses:G.cg&&G.cg.lim?`${G.cg.lim-G.cg.used} of ${G.cg.lim} guesses left`:""}},
+    clue:last?{word:last.word,n:last.n,label:last.label}:null,sheet:sf!=null?G.grid[sf]:null,cfg:(()=>{try{const f=gg("codeCfg")(G.code);return{o:f.o,lv:f.lv,undo:(gg("hist")||[]).length,ed:gg("edition"),pick:!!gg("picking"),set:!!gg("settingsOpen"),grid:!!gg("gridOnly"),tvm:!!gg("tvMode")}}catch(e){return null}})(),guesses:G.cg&&G.cg.lim?`${G.cg.lim-G.cg.used} of ${G.cg.lim} guesses left`:""}},
   btnEls(){return[...document.querySelectorAll("main [data-act], .sheet [data-act], [role=dialog] [data-act]")].filter(vis)
    .filter(e=>["deal","endturn","giver","undo","clear","confirmcover","closesheet"].includes(e.dataset.act)||!!e.closest("[role=dialog]"))},
   on(d){const G=gg("G");if(!G)return;
@@ -430,7 +430,7 @@ function handle(x,d){if(!d||typeof d!=="object")return;x.seen=Date.now();{const 
   if(d.t==="rename"){const p=lobby.get(x.key);let n=String(d.name||"").trim().slice(0,20);
    if(p&&n){const nk=norm(n);if(nk!==x.key){if(lobby.has(nk))n=uniqueName(n);const k2=norm(n);lobby.delete(x.key);p.name=n;lobby.set(k2,p);if(hostKey===x.key)hostKey=k2;x.key=k2}else p.name=n}
    ui();setTimeout(()=>broadcast(true),30);return}
-  if(GAME==="codenames"&&d.t==="cnact"){if(!isHost)return;const ok=["deal","mode","undo","clear","endturn","replace","nevershow","cancelrep","orig","lvl","giver"];if(!ok.includes(d.a))return;
+  if(GAME==="codenames"&&d.t==="cnact"){if(!isHost)return;const ok=["deal","mode","undo","clear","endturn","replace","nevershow","cancelrep","orig","lvl","giver","gridonly","closesettings","settings","tvmode"];if(!ok.includes(d.a))return;
    if(gg("tab")!=="board"){const tb=document.querySelector('[data-tab="board"]');if(tb)tb.click()}
    if(d.a==="replace"||d.a==="nevershow"){const idx=(Array.isArray(d.idx)?d.idx:[]).map(Number).filter(i=>i>=0&&i<25);if(!idx.length)return;try{(0,eval)("picking=true;selected=new Set(["+idx.join(",")+"])")}catch(e){return}}
    if(d.a==="code"){}
