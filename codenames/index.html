@@ -961,7 +961,10 @@ const LV_M=new Set("AARDVARK|ABBEY|ACROBAT|ADMIRAL|AIRSHIP|ALABAMA|ALBATROSS|ALM
 const lvOf=w=>LV_H.has(w)?"H":LV_M.has(w)?"M":"E";
 const LVLS={easy:{n:"Easy",e:"🟢",ok:"E"},medium:{n:"Medium",e:"🟡",ok:"EM"},hard:{n:"Hard",e:"🔴",ok:"MH"},all:{n:"Everything",e:"🎲",ok:"EMH"}};
 let wLvl=ls.get("cn-lvl","easy"); if(!LVLS[wLvl]) wLvl="easy";
-const lvOk=w=>LVLS[wLvl].ok.includes(lvOf(w));
+const lvOk=(w,lv=wLvl)=>LVLS[lv].ok.includes(lvOf(w));
+/* the game code carries its word level, so any device typing the code gets the same grid */
+const LVK=["easy","medium","hard","all"];
+function codeLvl(c){ return LVK[hash(String(c).toUpperCase()+":lvl")%4]; }
 const PACKWORDS = new Set(Object.values(PACKS).flatMap(p=>p.words));
 function allBase(){ return [...new Set([...WORDS, ...S.added.map(a=>a.word)])].sort(); }
 function allWords(){ return [...new Set([...allBase(), ...PACKWORDS])].sort(); }
@@ -977,7 +980,7 @@ const MIXN = {few:6, lots:12, only:25};
 function hash(s){ let h=1779033703^s.length; for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19;} return h>>>0; }
 function rng(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
 function shuffle(a,r){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
-function newCode(){ let s=""; for(let i=0;i<4;i++) s+=ALPH[Math.floor(Math.random()*ALPH.length)]; return s; }
+function newCode(){ let s; do{ s=""; for(let i=0;i<4;i++) s+=ALPH[Math.floor(Math.random()*ALPH.length)]; }while(edition==="classic" && codeLvl(s)!==wLvl); return s; }
 function makeKey(mode, code){
   // The key depends only on mode + code, never on the word list, so it can't shift.
   const r = rng(hash(mode+":"+code+":key"));
@@ -999,8 +1002,9 @@ function deal(mode, code){
       keyA:k.keyA, keyB:k.keyB, first:k.first, turn:k.first, giver:"A", rev:0, at:0};
   }
   const packKeys=[...packsOn].sort();
-  const r = rng(hash(mode+":"+code+":"+packKeys.join(",")+":"+packMix+(wLvl==="all"?"":":"+wLvl)));
-  const base = shuffle(live(allBase()).filter(w=>!PACKWORDS.has(w)&&lvOk(w)), r);
+  const lv = codeLvl(code);
+  const r = rng(hash(mode+":"+code+":"+packKeys.join(",")+":"+packMix+(lv==="all"?"":":"+lv)));
+  const base = shuffle(live(allBase()).filter(w=>!PACKWORDS.has(w)&&lvOk(w,lv)), r);
   const pk = shuffle(live([...new Set(packKeys.flatMap(k=>PACKS[k].words))]), r);
   const nPack = packKeys.length ? Math.min(pk.length, MIXN[packMix]) : 0;
   const chosen = [...pk.slice(0,nPack), ...base.slice(0,25-nPack)];
@@ -1467,7 +1471,7 @@ function boardTab(){
   </div>
   <div class="row setup"><span class="newg">New game</span>
     <div class="seg" role="group" aria-label="Game mode"><button data-act="mode" data-v="classic" aria-pressed="${G.mode==="classic"}">Classic</button><button data-act="mode" data-v="duet" aria-pressed="${G.mode==="duet"}">Duet</button></div>
-    ${edition==="classic"?`<div class="seg" role="group" aria-label="Word difficulty">${Object.entries(LVLS).map(([k,l])=>`<button data-act="lvl" data-v="${k}" aria-pressed="${wLvl===k}" title="${l.n} words">${l.e} ${l.n}</button>`).join("")}</div>`:""}
+    ${edition==="classic"?`<div class="seg" role="group" aria-label="Word difficulty">${Object.entries(LVLS).map(([k,l])=>`<button data-act="lvl" data-v="${k}" aria-pressed="${codeLvl(G.code)===k}" title="${l.n} words">${l.e} ${l.n}</button>`).join("")}</div>`:""}
     <button class="btn primary" data-act="deal">${ico("i-deal")}Deal new grid</button>
     <div class="codebox"><label for="code">Game code</label><input id="code" maxlength="4" value="${G.code}" autocomplete="off" spellcheck="false"></div>
   </div>
@@ -1850,6 +1854,7 @@ async function leaveRoom(){ try{ peerUnsub&&peerUnsub(); }catch(e){} peerUnsub=n
 /* ---------- events ---------- */
 function newGame(mode, code, opts={}){
   const prevRoom = room;
+  if(code && edition==="classic"){ wLvl=codeLvl(code); ls.set("cn-lvl",wLvl); }
   G=deal(mode, code||newCode()); hist=[]; dismissed=false; picking=false; selected=new Set(); sheetFor=null; noticeText=""; side="A";
   G.rev = opts.quiet ? 0 : 1; G.at=Date.now(); saveGame(); render();
   (async()=>{
