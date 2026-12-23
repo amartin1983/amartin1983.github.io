@@ -187,3 +187,20 @@
  W.__gnsnd={K:K,play:play,fill:fill,get fills(){return fills},swapped:swapped,out:out};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();
 }catch(e){}})();
+
+/* gnsafe v1 (Dec 23, 2026): a computer player can never freeze a game. Every computer move is tried on a copy first; if the rules refuse it
+   (or the computer's thinking fails), another legal move is used instead, so the turn always goes on. */
+(function(){try{
+ function wrap(E){if(E.__safe)return;var bot=E.bot;function cp(g){return E.clone?E.clone(g):JSON.parse(JSON.stringify(g))}
+  function works(g,m){try{var c=cp(g),a=JSON.stringify(c),r=E.act(c,m);return !((r===false||r==null||typeof r==='string')&&JSON.stringify(c)===a)}catch(e){return false}}
+  try{E.bot=function(g){var m=null,bad=null;try{m=bot.apply(this,arguments)}catch(e){bad=e}
+   if(m!=null&&typeof m!=='string'&&typeof m!=='number')return m;
+   if(m!=null&&works(g,m))return m;
+   var o;try{o=E.dec(g).opts}catch(e){}if(!Array.isArray(o)||!o.length){if(bad)throw bad;return m}
+   o=o.map(function(x){return x&&typeof x==='object'?x.id:x}).filter(function(x){return x!=null&&x!==m}).sort(function(a,b){return (/^(back|undo|cancel)/.test(a)?1:0)-(/^(back|undo|cancel)/.test(b)?1:0)});
+   for(var i=0;i<o.length&&i<80;i++)if(works(g,o[i])){(window.__gnsafe=window.__gnsafe||[]).push([String(m),String(o[i])]);return o[i]}
+   if(bad)throw bad;return m};E.__safe=bot}catch(e){}}
+ function find(){Object.keys(window).forEach(function(k){if(k.slice(0,2)!=='__')return;var v;try{v=window[k]}catch(e){return}if(!v||typeof v!=='object'||v.nodeType)return;
+  Object.keys(v).forEach(function(n){var E;try{E=v[n]}catch(e){return}if(E&&typeof E==='object'&&typeof E.newGame==='function'&&typeof E.dec==='function'&&typeof E.act==='function'&&typeof E.bot==='function'&&E.bot.length<3&&!Object.isFrozen(E))wrap(E)})})}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',find);else find();
+}catch(e){}})();

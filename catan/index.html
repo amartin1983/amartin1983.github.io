@@ -421,7 +421,7 @@ function bot(g,lvl){const d=dec(g);if(!d.opts.length)return null;const p=d.who,P
  case"froad":{const t=roadTarget(g,p);return t!=null?"e:"+t:"stop"}
  case"yop":case"mono":{const nd=need(g,p);let best=d.opts[0].id,bv=-1e9;d.opts.forEach(o=>{let v;if(d.kind==="mono")v=g.P.reduce((a,Q,q)=>a+(q!==p?Q.r[o.r]:0),0);else{const r=Object.assign({},P.r);r[o.r]++;v=handVal(g,p,r)}if(v>bv){bv=v;best=o.id}});return best}
  case"resp":{const O=g.offer;const r=Object.assign({},P.r);RES.forEach(k=>{r[k]+=(O.give[k]||0)-(O.get[k]||0)});const gain=handVal(g,p,r)-handVal(g,p,P.r);const danger=vpOf(g,O.p,false)>=g.o.vp-2;
-  return gain>(lvl===0?0:0.12)&&!danger&&cnt(O.get)<=cnt(O.give)+1?"yes":"no"}
+  return has(P.r,O.get)&&gain>(lvl===0?0:0.12)&&!danger&&cnt(O.get)<=cnt(O.give)+1?"yes":"no"}
  case"pickp":return d.opts.length>1?d.opts.filter(o=>o.id!=="none").sort((a,b)=>vpOf(g,a.q,false)-vpOf(g,b.q,false))[0].id:"none";
  case"offer":{/* bots build a 1-for-1 offer: surplus → biggest need */const t=g.q[0];if(cnt(t.give)&&cnt(t.get))return"send";const sur=RES.slice().sort((a,b)=>P.r[b]-P.r[a])[0];
   const goal=need(g,p).sort((a,b)=>b[2]/(1+shortfall(P.r,b[1]))-a[2]/(1+shortfall(P.r,a[1])))[0];const want=goal?RES.find(k=>(goal[1][k]||0)>P.r[k]&&k!==sur):null;
