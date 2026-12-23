@@ -338,7 +338,7 @@ A.addp=()=>{UI.lp.push({n:"",e:EMO[UI.lp.length%EMO.length]});render()};
 A.lstart=()=>{const ps=UI.lp.map((p,i)=>({n:(p.n||"").trim()||`Player ${i+1}`,e:p.e}));MODE="local";S=deal(CFG,ps,Math.floor(Math.random()*1e9));UI.local={turn:0,cover:true};saveLocal();go("clues")};
 A.resume=()=>{MODE="local";S=SAVE.local;UI.local={turn:S.boards.findIndex(b=>!b.done),cover:true};if(UI.local.turn<0)UI.local.turn=S.players.length;go(S.phase==="clues"&&UI.local.turn<S.players.length?"clues":S.phase)};
 A.uncover=()=>{UI.local.cover=false;render()};
-A.clued=()=>{const who=MODE==="local"?UI.local.turn:ME;const b=S.boards[who];document.querySelectorAll("[data-clue]").forEach(i=>b.clues[+i.dataset.clue]=i.value.trim());
+A.clued=()=>{if(!S)return;const who=MODE==="local"?UI.local.turn:ME;const b=S.boards[who];document.querySelectorAll("[data-clue]").forEach(i=>b.clues[+i.dataset.clue]=i.value.trim());
  for(let k=0;k<4;k++){const e=clueErr(b.clues[k],pairWords(b.cards,k));if(e){$("#cerr").textContent=`Leaf ${k+1}: ${e}`;const inp=document.querySelector(`[data-clue="${k}"]`);inp&&inp.focus();return}}
  b.done=true;chime();if(MODE==="local"){saveLocal();UI.local.turn++;UI.local.cover=true;if(UI.local.turn>=S.players.length){startSolve(S);saveLocal();go("solve")}else render()}else commit([`boards/${who}/clues`,`boards/${who}/done`])};
 A.unclue=()=>{S.boards[ME].done=false;commit([`boards/${ME}/done`])};

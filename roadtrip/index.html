@@ -495,23 +495,23 @@ function wyrSay(){const L=wyrList(),q=WYR[L[T().wyr.i%L.length]];if(q)say("Would
 function bingoCard(pi){const t=T(),kids=DB.ages.k&&!DB.ages.g&&!DB.ages.f;const r=rng((t.bingo.gen||1)*7919+pi*104729+(t.created%100000));
  const ok=SPOT.map((s,i)=>i).filter(i=>!kids||SPOT[i][2]),by=x=>shuf(ok.filter(i=>SPOT[i][3]===x),r);const pick=[...by(1).slice(0,12),...by(2).slice(0,8),...by(3).slice(0,4)];const s=shuf(pick,r);s.splice(12,0,-1);return s}
 const LINES=(()=>{const L=[];for(let i=0;i<5;i++){L.push([0,1,2,3,4].map(j=>i*5+j));L.push([0,1,2,3,4].map(j=>j*5+i))}L.push([0,6,12,18,24],[4,8,12,16,20]);return L})();
-function marks(pi){const c=T().bingo.cards[pi];return(c&&c.g===T().bingo.gen&&c.m)||"0000000000001000000000000"}
+function marks(pi){const c=(T().bingo.cards||{})[pi];return(c&&c.g===T().bingo.gen&&c.m)||"0000000000001000000000000"}
 VIEWS.bingo=()=>{const t=T();let pi=UI.bTab;if(pi==null||pi>=t.players.length)pi=UI.bTab=me();const card=bingoCard(pi),m=marks(pi);const won=LINES.filter(l=>l.every(i=>m[i]==="1"));const winSet=new Set(won.flat());
  return topbar("🎯 Car Bingo")+(t.players.length>1?`<div class="chips" style="margin-bottom:10px">${t.players.map((p,i)=>`<button class="chip ${i===pi?"on":""}" onclick="UI.bTab=${i};render()">${p.e} ${esc(p.n)} · ${marks(i).split("1").length-2}</button>`).join("")}</div>`:"")+
  `<div class="bingo"><div class="bh"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>${card.map((x,i)=>x<0?`<div class="bc m ${winSet.has(i)?"win":""}"><span class="e">🚗</span>FREE</div>`:`<button class="bc ${m[i]==="1"?"m":""} ${winSet.has(i)?"win":""}" onclick="bingoTap(${pi},${i})"><span class="e">${SPOT[x][0]}</span>${esc(SPOT[x][1])}</button>`).join("")}</div>
  <div class="panel" style="margin-top:12px">${won.length?`<b>🎉 BINGO${won.length>1?" ×"+won.length:""}!</b> Keep going for a blackout.`:`Get 5 in a row — across, down or corner to corner.`}<div class="hint">Everyone gets their own card. ${t.code?"On your own phone you'll see your card first.":"Pass the phone or switch cards above."}</div>
  <button class="btn sm" style="margin-top:10px" onclick="if(confirm('Deal new cards for everyone?')){put('bingo/gen',(T().bingo.gen||1)+1);put('bingo/cards',null);render()}">🔄 New cards for everyone</button></div>
- <div class="panel"><h3>Bingos this trip</h3><div class="score">${t.players.map((p,i)=>`<span class="pill">${p.e} ${esc(p.n)} · <b>${t.bingo.wins[i]||0}</b></span>`).join("")}</div></div>`};
+ <div class="panel"><h3>Bingos this trip</h3><div class="score">${t.players.map((p,i)=>`<span class="pill">${p.e} ${esc(p.n)} · <b>${(t.bingo.wins||{})[i]||0}</b></span>`).join("")}</div></div>`};
 function bingoTap(pi,i){const t=T();let m=marks(pi).split("");const before=LINES.filter(l=>l.every(j=>m[j]==="1")).length;m[i]=m[i]==="1"?"0":"1";const after=LINES.filter(l=>l.every(j=>m[j]==="1")).length;m=m.join("");
- const c=t.bingo.cards[pi]&&t.bingo.cards[pi].g===t.bingo.gen?t.bingo.cards[pi]:{g:t.bingo.gen,won:0,bl:0};c.m=m;played("bingo");
- if(after>before&&!c.won){c.won=1;put("bingo/wins/"+pi,(t.bingo.wins[pi]||0)+1);boom("🎯🎉🚗⭐");honk();say("Bingo! "+P(pi).n+" got bingo!")}else beep(m[i]==="1"?720:420,.07);
- if(!m.includes("0")&&!c.bl){c.bl=1;put("bingo/black/"+pi,(t.bingo.black[pi]||0)+1);boom("⬛🎉🏆");toast("BLACKOUT! "+P(pi).n+" found everything!")}
+ const c=(t.bingo.cards||{})[pi]&&(t.bingo.cards||{})[pi].g===t.bingo.gen?(t.bingo.cards||{})[pi]:{g:t.bingo.gen,won:0,bl:0};c.m=m;played("bingo");
+ if(after>before&&!c.won){c.won=1;put("bingo/wins/"+pi,((t.bingo.wins||{})[pi]||0)+1);boom("🎯🎉🚗⭐");honk();say("Bingo! "+P(pi).n+" got bingo!")}else beep(m[i]==="1"?720:420,.07);
+ if(!m.includes("0")&&!c.bl){c.bl=1;put("bingo/black/"+pi,((t.bingo.black||{})[pi]||0)+1);boom("⬛🎉🏆");toast("BLACKOUT! "+P(pi).n+" found everything!")}
  put("bingo/cards/"+pi,c);render();badgeCheck()}
 /* ---------- Stats ---------- */
 VIEWS.stats=()=>{const t=T(),cnt={};for(const k in t.plates){const b=t.plates[k].by;cnt[b]=(cnt[b]||0)+1}const cc=c=>Object.keys(t.plates).filter(k=>k.startsWith(c+"-")).length;
  return topbar("🏆 Trip stats")+`<div class="panel"><h3>${esc(t.name)}</h3><div class="small muted">Started ${new Date(t.created).toLocaleDateString()} · ${t.players.length} rider${t.players.length>1?"s":""}</div>
  <div class="row" style="margin-top:10px"><span class="pill">🇺🇸 ${cc("US")}/51</span><span class="pill">🇨🇦 ${cc("CA")}/13</span><span class="pill">🇲🇽 ${cc("MX")}/32</span><span class="pill">🔤 ${t.alpha.best?fmt(t.alpha.best.ms):"—"}</span><span class="pill">🤔 ${t.wyr.answered||0}</span></div></div>
- <div class="panel"><h3>Leaderboard</h3><table class="st"><tr><th>Rider</th><th>🚘</th><th>👀</th><th>❓</th><th>🎯</th></tr>${t.players.map((p,i)=>`<tr><td>${p.e} ${esc(p.n)}</td><td>${cnt[i]||0}</td><td>${t.spy.scores[i]||0}</td><td>${t.tq.wins[i]||0}</td><td>${t.bingo.wins[i]||0}</td></tr>`).join("")}</table><div class="hint">🚘 plates spotted · 👀 I Spy points · ❓ 20 Questions wins · 🎯 bingos</div></div>
+ <div class="panel"><h3>Leaderboard</h3><table class="st"><tr><th>Rider</th><th>🚘</th><th>👀</th><th>❓</th><th>🎯</th></tr>${t.players.map((p,i)=>`<tr><td>${p.e} ${esc(p.n)}</td><td>${cnt[i]||0}</td><td>${t.spy.scores[i]||0}</td><td>${t.tq.wins[i]||0}</td><td>${(t.bingo.wins||{})[i]||0}</td></tr>`).join("")}</table><div class="hint">🚘 plates spotted · 👀 I Spy points · ❓ 20 Questions wins · 🎯 bingos</div></div>
  <div class="panel"><h3>Badges ${Object.keys(t.badges).length}/${BADGES.length}</h3><div class="badges">${BADGES.map(b=>`<div class="bd ${t.badges[b[0]]?"on":""}"><span>${b[1]}</span><div><b>${b[2]}</b><small>${b[3]}</small></div></div>`).join("")}</div></div>
  <div class="panel"><h3>Games played</h3><div class="row">${GAMES.map(g=>`<span class="pill" style="opacity:${t.played[g[0]]?1:.4}">${g[2]} ${g[3]}</span>`).join("")}</div></div>
  <button class="btn blk" onclick="openSheet('trips')">🗺️ All trips</button>`};
