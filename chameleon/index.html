@@ -165,6 +165,7 @@ footer{text-align:center;margin:24px 0 0}footer a{color:#cfe6d4}
 html.pcz #app:not(.wide){zoom:var(--pcz,1.25)}
 html.pcz #gnTipB{top:auto;bottom:16px}
 html.pcz #app:not(.wide) button:not(:disabled){transition:transform .12s}html.pcz #app:not(.wide) button:not(:disabled):hover{transform:translateY(-2px)}
+.themes{display:grid;grid-template-columns:1fr 1fr;gap:8px}.thb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:14px;border:2px solid #e3d6b3;background:#fffaf0;color:#1f3b25;font:800 15px system-ui;cursor:pointer}.thb span{font-size:26px}.thb small{font:600 11px system-ui;opacity:.7}.thb.on{border-color:#3fa34d;background:#eaf7e6;box-shadow:0 0 0 2px #3fa34d inset}
 </style>
 </head>
 <body>
@@ -197,12 +198,15 @@ const TOPICS={"Fast Food":"Burger Fries Pizza Taco Hot Dog Nuggets Milkshake Bur
 /* split topic strings into 16 entries (multi-word entries are listed by known pairs) */
 const MULTI=["Hot Dog","Onion Rings","Fried Chicken","Corn Dog","Cutting Board","Sci-Fi","Gas Station","Heat Wave","New Year","Fourth of July","Mother's Day","Cinco de Mayo","Mardi Gras","Day of the Dead","Hot Air Balloon","Gym Class","Ice Cream","Time Travel","Shape Shift","Laser Eyes","X-Ray Vision","Talk to Animals","Super Jump","Mind Control","Movies Genres"];
 function split16(s){let out=[],t=s;MULTI.forEach(m=>{t=t.split(m).join(m.replace(/ /g,"_"))});out=t.split(" ").map(x=>x.replace(/_/g," "));return out}
-const TOP=Object.keys(TOPICS).map(k=>({name:k,words:split16(TOPICS[k])}));
+const TOPICS_XMAS={"Christmas Treats": ["Candy Cane", "Gingerbread", "Fruitcake", "Eggnog", "Hot Cocoa", "Sugar Cookie", "Fudge", "Peppermint", "Pumpkin Pie", "Tamales", "Buñuelos", "Churros", "Marshmallow", "Cinnamon Roll", "Chocolate", "Panettone"], "Decorations": ["Tree", "Star", "Angel", "Wreath", "Tinsel", "Lights", "Ornament", "Garland", "Stocking", "Mistletoe", "Holly", "Bow", "Candle", "Snow Globe", "Nativity", "Poinsettia"], "Santa's Workshop": ["Elf", "Sleigh", "Reindeer", "Toys", "Wrapping Paper", "Ribbon", "Hammer", "Paint", "Teddy Bear", "Doll", "Toy Train", "Robot", "Bicycle", "Naughty List", "Nice List", "Workbench"], "North Pole": ["Igloo", "Polar Bear", "Snowflake", "Ice Skates", "Snowman", "Sled", "Icicle", "Blizzard", "Northern Lights", "Cabin", "Snowball", "Mittens", "Scarf", "Earmuffs", "Snow Boots", "Penguin"], "Christmas Eve": ["Midnight", "Church", "Carols", "Cookies", "Milk", "Chimney", "Pajamas", "Presents", "Bedtime", "Story", "Dinner", "Candles", "Family", "Ham", "Turkey", "Countdown"], "Gifts": ["Socks", "Sweater", "Video Game", "Book", "Puzzle", "Perfume", "Watch", "Gift Card", "Blocks", "Headphones", "Phone", "Skateboard", "Board Game", "Jewelry", "Slippers", "Coal"], "Navidad": ["Posada", "Piñata", "Ponche", "Champurrado", "Pastorela", "Nacimiento", "Luminarias", "Villancicos", "Aguinaldo", "Nochebuena", "Farolito", "Misa de Gallo", "Bacalao", "Romeritos", "Rosca", "Tamalada"], "Christmas Characters": ["Santa", "Mrs. Claus", "Elf", "Reindeer", "Snowman", "Angel", "Shepherd", "Wise Man", "Gingerbread Man", "Nutcracker", "Toy Soldier", "Drummer Boy", "Carolers", "Baby Jesus", "Mary", "Joseph"], "Winter Fun": ["Sledding", "Skiing", "Snowboarding", "Ice Skating", "Snowball Fight", "Snow Angel", "Hockey", "Hot Tub", "Fireplace", "Movie Night", "Caroling", "Baking", "Light Tour", "Board Games", "Ugly Sweater", "Gift Swap"], "Christmas Sounds": ["Bells", "Carols", "Choir", "Laughter", "Ho Ho Ho", "Crackling Fire", "Ripping Paper", "Doorbell", "Sleigh Bells", "Music Box", "Drum", "Trumpet", "Organ", "Cheering", "Snow Crunch", "Oven Timer"]};
+const THEMES={classic:{name:"Classic",em:"🦎"},xmas:{name:"Christmas",em:"🎄"}};
+const TOP=Object.keys(TOPICS).map(k=>({name:k,words:split16(TOPICS[k]),pack:"classic"})).concat(Object.keys(TOPICS_XMAS).map(k=>({name:k,words:TOPICS_XMAS[k],pack:"xmas"})));
+const themeDeck=th=>shuffle(TOP.map((t,i)=>t.pack===(THEMES[th]?th:"classic")?i:-1).filter(i=>i>=0));
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 /* ============ RULES ============ */
-function newRound(g){const n=g.players.length;g.round++;g.topic=g.deck.pop();if(g.deck.length===0)g.deck=shuffle(TOP.map((_,i)=>i));g.secret=Math.floor(Math.random()*16);
+function newRound(g){const n=g.players.length;g.round++;g.topic=g.deck.pop();if(g.deck.length===0)g.deck=themeDeck(g.theme||"classic");g.secret=Math.floor(Math.random()*16);
  g.cham=Math.floor(Math.random()*n);g.dealer=(g.dealer+1)%n;g.start=(g.dealer+1)%n;g.clues={};g.step=0;g.phase="clues";g.votes={};g.res=null;g.guess=null;g.turn++;g.log=[`🦎 Round ${g.round}: ${TOP[g.topic].name}`]}
-function newGame(players){const g={v:1,players:players.map(p=>({name:p.name,uid:p.uid||null})),score:players.map(()=>0),deck:shuffle(TOP.map((_,i)=>i)),round:0,dealer:players.length-1,turn:0,t0:Date.now()};newRound(g);return g}
+function newGame(players){const g={v:1,players:players.map(p=>({name:p.name,uid:p.uid||null})),score:players.map(()=>0),theme:THEMES[S.theme]?S.theme:"classic",deck:themeDeck(THEMES[S.theme]?S.theme:"classic"),round:0,dealer:players.length-1,turn:0,t0:Date.now()};newRound(g);return g}
 const order=g=>g.players.map((_,k)=>(g.start+k)%g.players.length);
 const curClue=g=>order(g)[g.step];
 function doClue(g,p,txt){if(g.phase!=="clues"||curClue(g)!==p)return"Not your turn";const t=String(txt||"").trim().slice(0,30);if(!t)return"Say (or type) one word";if(/\s/.test(t)&&t.split(/\s+/).length>2)return"Just one word";
@@ -218,7 +222,7 @@ function doNext(g,p,turn){if(g.phase!=="end")return"Not now";if(turn!=null&&turn
 /* ============ APP ============ */
 const QS=new URLSearchParams(location.search);
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const S=Object.assign({mode:"phones",names:["","",""],sound:true,typed:true},ls.get("ch-set",{}));const saveSet=()=>ls.set("ch-set",S);
+const S=Object.assign({mode:"phones",names:["","",""],sound:true,typed:true,theme:"classic"},ls.get("ch-set",{}));const saveSet=()=>ls.set("ch-set",S);
 let G=null,screen="menu",ON=false,SEAT=-1,DUO=false,tvMode=false,err="",screen0="menu",show=false,passI=-1,passShow=false;
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=s=>document.querySelector(s);
@@ -269,6 +273,7 @@ function menuV(){return`${/github\.io$/.test(location.hostname)?`<a href="../" s
   ${DUO?`<button class="opt ${S.mode==="tv"?"on":""}" data-act="mode" data-v="tv">📺 TV + phones<small>Word grid on TV</small></button>`:""}</div>
   <p class="hint">${S.mode==="phones"?"The host creates the game; others tap Join (same Wi-Fi), scan the QR, or use the link. Type your clue on your turn so it shows for everyone.":S.mode==="tv"?"Create the game on a phone, then on the TV open The Chameleon → TV + phones, type the code and tap “Use this screen as the table.”":"Everyone peeks at their card, then clues are said out loud."}</p></div>
  ${S.mode==="pass"||!DUO?`<div class="panel"><h3>👥 Players (3–8)</h3>${S.names.map((x,i)=>`<div class="row" style="margin:6px 0"><input type="text" data-name="${i}" maxlength="14" value="${esc(x)}" placeholder="Player ${i+1}">${S.names.length>3?`<button class="ib" style="flex:none;background:#efe6cc;color:#333" data-act="delname" data-v="${i}">✕</button>`:""}</div>`).join("")}${S.names.length<8?`<button class="btn s" data-act="addname">➕ Add player</button>`:""}</div>`:""}
+ <div class="panel"><h3>🎨 Theme</h3><div class="themes">${Object.keys(THEMES).map(k=>`<button class="thb ${S.theme===k?"on":""}" data-act="theme" data-v="${k}"><span>${THEMES[k].em}</span>${THEMES[k].name}<small>${TOP.filter(t=>t.pack===k).length} topic cards</small></button>`).join("")}</div></div>
  <div class="panel"><div class="tog"><span>🔊 Sound</span><button class="sw ${S.sound?"on":""}" data-act="sound"></button></div></div>
  ${err?`<p class="err">${esc(err)}</p>`:""}
  <button class="btn" data-act="start">${S.mode==="pass"||!DUO?"🦎 Start":S.mode==="tv"?"📺 Open the game panel":"📱 Play on everyone's phone"}</button>
@@ -287,7 +292,7 @@ let pushT=0;function push(redo){clearTimeout(pushT);const g=G,bv=GNDuo.version;p
 let lastT=-1;function fx(){if(!G||G.turn===lastT)return;lastT=G.turn;if(G.phase==="end")G.res.win==="cham"?SFX.lose():SFX.win();else SFX.clue()}
 function act(fn){const e=fn(G);if(e){toast(e);return false}if(ON)push(st=>fn(st)?null:st);else save();fx();render();return true}
 const ACT={
- mode(b){S.mode=b.dataset.v;saveSet();render()},sound(){S.sound=!S.sound;saveSet();render()},
+ mode(b){S.mode=b.dataset.v;saveSet();render()},theme(b){S.theme=b.dataset.v;saveSet();render()},sound(){S.sound=!S.sound;saveSet();render()},
  addname(){S.names.push("");saveSet();render()},delname(b){S.names.splice(+b.dataset.v,1);saveSet();render()},
  rules(){screen0=screen;screen="rules";render()},back(){screen=screen0||"menu";render()},
  start(){err="";if(DUO&&S.mode!=="pass"){GNDuo.open();return}const ps=S.names.map(x=>x.trim()).filter(Boolean).map(name=>({name}));
