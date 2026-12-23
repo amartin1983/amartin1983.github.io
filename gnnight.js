@@ -306,7 +306,7 @@ if(d.body)boot();else d.addEventListener("DOMContentLoaded",boot);
  function button(){var g=d.getElementById('gnc'),need=!g||!g.getClientRects().length,b=d.getElementById('gnGo');
   if(!need){if(b)b.remove();return}css();var tv=!!g||d.body.classList.contains('tv')||REL==='werewolf/tv/'||SEG==='remote';
   if(!b){b=d.createElement('button');b.id='gnGo';b.type='button';b.textContent='☰';b.title='Go to another page';b.setAttribute('aria-label','Go to another page');b.onclick=function(e){e.stopPropagation();open()};d.body.appendChild(b);spot=-1}
-  b.classList.toggle('t',tv);var S=spots();if(spot<0||(tv&&busy(S[spot][0],S[spot][1]))){var n=-1;for(var i=0;i<S.length;i++)if(!busy(S[i][0],S[i][1])){n=i;break}spot=n<0?(spot<0?0:spot):n}
+  b.classList.toggle('t',tv);var S=spots();if(spot<0||(tv&&SEG!=='remote'&&busy(S[spot][0],S[spot][1]))){/* the remote page scrolls: pick a spot once, don't hop */var n=-1;for(var i=0;i<S.length;i++)if(!busy(S[i][0],S[i][1])){n=i;break}spot=n<0?(spot<0?0:spot):n}
   b.style.left=(S[spot][0]-21)+'px';b.style.top=(S[spot][1]-21)+'px'}
  function label(){if(HOME||SEG==='tv'||!from())return;d.querySelectorAll('a[href="../"],a[href="../../"]').forEach(function(a){if(!a.children.length&&!a.hasAttribute('data-gngo')&&/^(🏠|‹|←)\s*(Back to )?Game Night( home)?$/.test(a.textContent.trim()))a.textContent='📺 Game Night TV'})}
  function boot(){new MutationObserver(sheet).observe(d.body,{childList:true});var t=function(){try{button();label()}catch(e){}};setTimeout(t,300);setInterval(t,1500);W.addEventListener('resize',t)}
