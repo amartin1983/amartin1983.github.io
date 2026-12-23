@@ -688,10 +688,10 @@ html.cnart:not(.file) body{background:linear-gradient(rgba(8,12,10,.55),rgba(8,1
 
 /* Grid-only side panels: guesses log (left) and clues (right) */
 .goside{display:none}
-html.gridonly main.bview{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:clamp(8px,1.2vw,22px);align-items:start;justify-items:center}
+html.gridonly main.bview{height:100vh;min-height:0!important;overflow:hidden;display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto auto auto;align-content:start;row-gap:8px;column-gap:clamp(8px,1.2vw,22px);align-items:start;justify-items:center}
 html.gridonly main.bview>.score{grid-column:1 / span 3;grid-row:1}
-html.gridonly main.bview>.board{grid-column:2;grid-row:2;width:min(calc(98vw - 2*clamp(170px,17vw,330px)),calc((100vh - 66px)*1.4))!important}
-html.gridonly main.bview>.goside{display:block!important;grid-row:2;align-self:stretch;justify-self:stretch;max-height:calc(100vh - 70px);overflow-y:auto;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px 12px;color:#f3ecdd;box-sizing:border-box}
+html.gridonly main.bview>.board{grid-column:2;grid-row:2;width:min(calc(98vw - 2*clamp(170px,14.5vw,320px)),calc((100vh - 130px)*1.42))!important}
+html.gridonly main.bview>.goside{display:block!important;grid-row:2 / span 2;align-self:stretch;justify-self:stretch;max-height:calc(100vh - 70px);overflow-y:auto;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px 12px;color:#f3ecdd;box-sizing:border-box}
 html.gridonly main.bview>.golog{grid-column:1}html.gridonly main.bview>.goclues{grid-column:3}
 .goside h4{margin:0 0 8px;font:800 clamp(13px,1.2vw,20px) var(--f-type,system-ui);letter-spacing:.08em;text-transform:uppercase;opacity:.75}
 .goside ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(4px,.5vw,8px)}
@@ -705,6 +705,16 @@ html.gridonly main.bview>.golog{grid-column:1}html.gridonly main.bview>.goclues{
 .goclues li.gcur .gcw{font-size:clamp(15px,1.55vw,30px)}
 .goclues .gcn{flex:none;min-width:1.6em;text-align:center;border-radius:999px;background:rgba(255,255,255,.14);padding:0 .35em;font:900 clamp(13px,1.2vw,22px) var(--f-type,system-ui)}.goclues li.gcur .gcn{font-size:clamp(16px,1.7vw,32px);background:#f4c24a;color:#1d1a16}
 .goside .gnone{opacity:.55;font:600 13px system-ui}
+
+.goclue{display:none}
+html.gridonly main.bview>.goclue{display:flex!important;grid-column:2;grid-row:3;align-items:center;gap:8px;width:100%;justify-content:center}
+.goclue .gowho{font:800 clamp(12px,1.1vw,18px) var(--f-type,system-ui);text-transform:uppercase;color:var(--tc);white-space:nowrap}
+.goclue input{flex:1;max-width:420px;min-width:0;font:700 clamp(14px,1.3vw,22px) var(--f-word,system-ui);text-transform:uppercase;padding:6px 10px;border-radius:10px;border:2px solid var(--tc);background:rgba(0,0,0,.4);color:#fff}
+.goclue select{font:800 clamp(14px,1.3vw,22px) system-ui;padding:5px 8px;border-radius:10px;border:2px solid var(--tc);background:rgba(0,0,0,.4);color:#fff}
+.goclue .btn{padding:7px 14px;min-height:0;height:auto;font-size:clamp(13px,1.15vw,19px);white-space:nowrap}
+html.gridonly .goexit{top:10px;bottom:auto;right:64px}
+
+html.gridonly #app{zoom:1!important}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-agent" viewBox="0 0 48 48"><path d="M8 46c1-10 7-16 16-16s15 6 16 16z"/><path class="cut" d="M20.5 30.5L24 39l3.5-8.5z"/><circle cx="24" cy="21" r="7"/><path d="M14.5 15.5c.8-6.5 3.6-10 9.5-10s8.7 3.5 9.5 10z"/><ellipse cx="24" cy="16" rx="14" ry="3.2"/></symbol>
@@ -1335,7 +1345,9 @@ function goSides(){
   const L=log.length?log.map(x=>`<li><span class="gt" style="color:${TC(x.t)}">${esc(TN(x.t))}</span><span class="gw gw-${esc(x.c)}">${esc(x.w)}</span></li>`).join(""):`<li class="gnone">No guesses yet</li>`;
   const cl=G.clues.slice().reverse();
   const C=cl.length?cl.map((c,k)=>`<li class="${k===0?"gcur":""}"><span class="gcw" style="color:${TC(c.team)}">${esc(c.word)}</span><span class="gcn">${esc(String(c.n))}</span></li>`).join(""):`<li class="gnone">No clues yet</li>`;
-  return `<aside class="goside golog"><h4>Guesses</h4><ol>${L}</ol></aside><aside class="goside goclues"><h4>Clues</h4><ol>${C}</ol></aside>`;
+  const who = G.mode==="classic" ? TEAM[G.turn] : "Side "+G.giver;
+  const F=`<form class="goclue" id="goclueform" autocomplete="off" style="--tc:${TC(G.mode==="classic"?G.turn:"green")}"><span class="gowho">${esc(who)} clue</span><input id="gocw" maxlength="24" placeholder="Type the clue" aria-label="Clue word" ${G.over?"disabled":""}><select id="gocn" aria-label="Number">${[1,2,3,4,5,6,7,8,9].map(n=>`<option value="${n}">${n}</option>`).join("")}</select><button class="btn primary" type="submit" ${G.over?"disabled":""}>Give clue</button></form>`;
+  return `<aside class="goside golog"><h4>Guesses</h4><ol>${L}</ol></aside><aside class="goside goclues"><h4>Clues</h4><ol>${C}</ol></aside>${F}`;
 }
 function boardTab(){
   const keyArr = G.mode==="classic"||side==="A" ? G.keyA : G.keyB;
@@ -1800,6 +1812,17 @@ document.addEventListener("click",e=>{
   else if(a==="side"){ side=v; render(); }
   else if(a==="keep"){ keepShow=!keepShow; render(); }
   else if(a==="tint"){ tint=!tint; render(); }
+});
+document.addEventListener("submit",e=>{
+  if(e.target.id!=="goclueform") return;
+  e.preventDefault();
+  const w=($("#gocw").value||"").trim(), n=String($("#gocn").value||"");
+  if(!w){ toast("Type the clue first."); return; }
+  if(!/^[1-9]$/.test(n)){ toast("Pick a number from 1 to 9."); return; }
+  const cw=$("#clueword"), cn=$("#cluen"); if(!cw||!cn) return;
+  cw.value=w; cn.value=n;
+  const prob=clueProblem(w); if(prob==="SOFT"){ ckOpen(w,true); return; } if(prob){ toast(prob); return; }
+  sendClueNow();
 });
 document.addEventListener("submit",e=>{
   if(e.target.id!=="clueform") return;
