@@ -338,7 +338,7 @@ const ALPHA="ABCDEFGHJKMNPQRSTUVWXYZ";
 const newCode=()=>Array.from({length:4},()=>ALPHA[Math.floor(Math.random()*ALPHA.length)]).join("");
 /* ---- full TV controls, mirrored to the host phone ---- */
 function controls(){const sel="#app button,#app input,#app textarea,#app select,main button,main input,main select,main textarea,[role=dialog] button,[role=dialog] input,[role=dialog] select,.sheet button,.modal button,.modal input,.modal select";
- return[...new Set(document.querySelectorAll(sel))].filter(e=>vis(e)&&!e.closest("#gnr-pan")&&e.id!=="gnr-btn"&&e.type!=="hidden"&&e.type!=="file").slice(0,160)}
+ return[...new Set(document.querySelectorAll(sel))].filter(e=>vis(e)&&!e.closest("#gnr-pan")&&e.id!=="gnr-btn"&&e.type!=="hidden"&&e.type!=="file"&&!(GAME==="codenames"&&e.closest("#board,.goside,.goclue"))).slice(0,160)}
 const secOf=e=>{const p=e.closest(".panel,.card,.sec,section,.box,[role=dialog],.sheet,nav,header,details,.stage,.top");if(!p)return"";const h=p.querySelector("h3,h2,summary,.eyebrow,.who");return h?txt(h).slice(0,40):(p.tagName==="NAV"?"Tabs":"")};
 const labelOf=e=>{if(e.id){const l=document.querySelector(`label[for="${e.id}"]`);if(l)return txt(l).slice(0,60)}let pl=e.previousElementSibling;if(pl&&pl.tagName==="LABEL")return txt(pl).slice(0,60);
  const par=e.parentElement;if(par){const l=par.querySelector("label");if(l&&!l.contains(e))return txt(l).slice(0,60)}return e.getAttribute("aria-label")||e.placeholder||e.name||e.id||"Field"};

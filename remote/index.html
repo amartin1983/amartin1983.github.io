@@ -257,6 +257,8 @@ function cnWidgets(){let h="";
   if(S.clue)h+=`<div class="clue"><small>${esc(S.clue.label||"CLUE")}</small>${esc(S.clue.word)} · ${esc(S.clue.n)}</div>`;
   if(S.guesses)h+=`<p class="hint">${esc(S.guesses)}</p>`;
   const tap=S.canTap!==false;
+  const et=(S.buttons||[]).find(b=>b.a==="endturn");
+  if(et&&tap&&!S.over){h+=`<button class="btn" data-b="${et.i}" style="font-size:18px;padding:14px;margin:4px 0 10px">⏭ ${S.mode!=="duet"?`Done guessing — pass to ${S.turn==="red"?"Blue":"Red"}`:"End this turn"}</button>`;et._own=1}
   h+=`<div class="box"><h3>${!tap?"The board":S.sheet?`Cover “${esc(S.sheet)}”? Confirm below`:"Tap a word to guess it"}</h3><div class="words">${S.words.map((w,i)=>{const c=S.covers[i];return`<button data-tap="${i}" class="${c?"cov":""}" style="${c?`background:${KC[c]}`:""}" ${c||!tap?"disabled":""}>${esc(w)}</button>`}).join("")}</div></div>`;
   if(!S.over&&S.canClue!==false)h+=`<div class="box"><h3>Spymaster: send a clue</h3><div class="cform"><input id="cword" maxlength="24" placeholder="Clue word"><select id="cn">${["1","2","3","4","5","6","7","8","9","0","∞"].map(n=>`<option>${n}</option>`).join("")}</select></div><button class="btn" data-sendclue>Send clue</button></div>`;
   return h}
@@ -680,7 +682,7 @@ function render(){
   if(setupPhase&&!s.isHost&&s.hostName)h+=`<div class="wait">⏳ 👑 ${esc(s.hostName)} is setting up the game</div>`;
   if(s.isHost&&setupPhase){h+=hostBlock(s,true);app.innerHTML=h;bind();return}
   if(!s.hostOn&&s.hostName&&!s.isHost)h+=`<button class="btn ghost" data-claim>👑 ${esc(s.hostName)} left? Become host</button>`;
-  if(s.buttons&&s.buttons.length&&!s._ownBtns)h+=`<div class="box"><h3>TV buttons</h3>${s.buttons.map(b=>`<button class="btn ${b.ghost?"ghost":""}" data-b="${b.i}" ${b.dis?"disabled":""}>${esc(b.t)}</button>`).join("")}</div>`;
+  if(s.buttons&&s.buttons.some(b=>!b._own)&&!s._ownBtns)h+=`<div class="box"><h3>TV buttons</h3>${s.buttons.filter(b=>!b._own).map(b=>`<button class="btn ${b.ghost?"ghost":""}" data-b="${b.i}" ${b.dis?"disabled":""}>${esc(b.t)}</button>`).join("")}</div>`;
   if(s.isHost)h+=hostBlock(s,false);
   const y=window.scrollY;app.innerHTML=h;window.scrollTo(0,y);bind();
 }
