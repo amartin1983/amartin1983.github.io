@@ -108,6 +108,41 @@ if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",ui);else ui();
 html.pcz #app:not(.wide){zoom:var(--pcz,1.25)}
 html.pcz #gnTipB{top:auto;bottom:16px}
 html.pcz #app:not(.wide) button:not(:disabled){transition:transform .12s}html.pcz #app:not(.wide) button:not(:disabled):hover{transform:translateY(-2px)}
+
+/* TV layout v10 (no :has, works in TV browsers): board fills the screen, controls in a slim side column */
+.golbl{font:700 12px var(--f-type,system-ui);margin-left:3px}
+.goexit{position:fixed;right:12px;bottom:12px;z-index:60;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:8px 14px;font:700 13px system-ui;cursor:pointer;opacity:.55}
+.goexit:hover,.goexit:focus{opacity:1;outline:2px solid #f4c24a}
+@media (orientation:landscape) and (min-width:820px){
+  html.tv main.bview{display:grid!important;grid-template-columns:clamp(220px,19vw,330px) minmax(0,1fr);column-gap:clamp(14px,1.6vw,28px);row-gap:10px;align-items:start;align-content:start;max-width:98vw!important;padding-top:10px}
+  html.tv main.bview>*{grid-column:1;margin:0!important;min-width:0}
+  html.tv main.bview>.board{grid-column:2;grid-row:1 / span 30;width:min(100%,calc((100vh - 150px)*1.38));justify-self:center;align-self:start}
+  html.tv main.bview .codebox{display:none!important}
+  html.tv main.bview>.row{order:20;flex-wrap:wrap;gap:6px}
+  html.tv main.bview>.row .seg button,html.tv main.bview>.row .btn{padding:6px 10px;font-size:13px;min-height:0;height:auto}
+  html.tv main.bview>.boardbar{order:21;flex-wrap:wrap;gap:6px;justify-content:flex-start}
+  html.tv main.bview>.boardbar .btn{padding:6px 10px;font-size:13px;min-height:0;height:auto}
+  html.tv main.bview>.hint{display:none}
+  html.tv main.bview .score{grid-template-columns:1fr 1fr;gap:6px}
+  html.tv main.bview .score .mid{grid-column:1 / span 2;order:3}
+  html.tv main.bview .score .mid .btn{width:100%;padding:6px;min-height:0;height:auto}
+  html.tv main.bview .plate{padding:6px 8px;gap:2px}
+  html.tv main.bview .plate .pips{display:none}
+  html.tv main.bview .plate-ct{font-size:clamp(22px,2vw,36px)}
+  html.tv main.bview .sec{display:flex;flex-direction:column;gap:6px}
+  html.tv main.bview .cluein{flex-wrap:nowrap}
+}
+/* Grid only: just the cards plus a one-line score strip (any device) */
+html.gridonly .top,html.gridonly .tabs,html.gridonly #gnTipB,html.gridonly #gnLay,html.gridonly #gnLayM{display:none!important}
+html.gridonly main.bview{max-width:100vw!important;width:100vw!important;margin:0!important;box-sizing:border-box;padding:8px 10px 0!important;display:flex!important;flex-direction:column;align-items:center;gap:8px;min-height:100vh}
+html.gridonly main.bview>*{display:none!important}
+html.gridonly main.bview>.score{display:flex!important;gap:10px;justify-content:center;align-items:center;width:auto;order:0;align-self:center}
+html.gridonly main.bview>.score .plate{flex-direction:row;align-items:center;gap:10px;padding:4px 14px;border-radius:999px}
+html.gridonly main.bview>.score .plate .pips,html.gridonly main.bview>.score .mid{display:none}
+html.gridonly main.bview>.score .plate-h{gap:10px}
+html.gridonly main.bview>.score .turnflag{min-height:0}
+html.gridonly main.bview>.board{display:grid!important;width:min(98vw,calc((100vh - 66px)*1.4));max-width:none!important;margin:0 auto!important;order:1}
+html.gridonly body{overflow:auto}
 </style></head><body>
 <title>Fresh Codenames Grids</title>
 <meta name="theme-color" content="#1f2433">
@@ -1220,6 +1255,7 @@ function header(){
     ${room&&syncOn?`<span class="sync ${n?"on":""}" title="Live sync">${n?`<i></i>${n+1} linked`:`<i></i>Solo`}</span>`:""}
     ${/github\.io$/.test(location.hostname)&&!tvMode?`<a class="iconbtn" href="../" title="Back to Game Night" aria-label="Back to Game Night" style="text-decoration:none;color:inherit">🏠</a>`:""}
     ${tvMode&&document.fullscreenEnabled?`<button class="iconbtn" data-act="fs" aria-label="Fullscreen" title="Fullscreen">${FS_ICO}</button>`:""}
+    ${tab==="board"?`<button class="iconbtn" data-act="gridonly" aria-label="Grid only" title="Show only the grid">⛶<span class="golbl">Grid</span></button>`:""}
     <button class="iconbtn ${tvMode?"on":""}" data-act="tvmode" aria-label="TV mode" title="TV mode" aria-pressed="${tvMode}">${TV_ICO}${tvMode?"TV":""}</button>
     <button class="iconbtn" data-act="settings" aria-label="Settings">${ico("i-gear")}</button>
   </div></header>`;
@@ -1482,6 +1518,7 @@ function overlays(){
 }
 /* ---------- TV mode (v9): board on a TV, spymasters follow it from their phones ---------- */
 let tvMode = ls.get("cn-tv", false)===true;
+let gridOnly = ls.get("cn-grid", false)===true;
 let spyTV = null, spyModePick = "classic", spyErr = "";
 const TV_ICO='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="12.5" rx="2"/><path d="M8 21h8M12 17.5V21"/></svg>', FS_ICO='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
 let wakeLock=null;
@@ -1516,12 +1553,13 @@ function spyKeyTab(){
 function render(){
   const hc=document.documentElement.classList;
   hc.toggle("tv", tvMode); if(tvMode&&tab==="key") tab="board";
+  hc.toggle("gridonly", gridOnly && tab==="board");
   hc.toggle("file", look==="file" && edition==="classic");   hc.toggle("cnart", artOn && edition==="classic");
   Object.keys(EDS).forEach(k=>hc.toggle("ed-"+k, k===edition && k!=="classic"));
   const body = tab==="board"?boardTab():tab==="key"?keyTab():tab==="words"?wordsTab():rulesTab();
   const t=$("#toast"), tt=t&&!t.hidden?t.textContent:null;
   const sy = window.scrollY;
-  $("#app").innerHTML = header() + `<main>${body}</main>` + tabsBar() + overlays();
+  $("#app").innerHTML = header() + `<main class="${tab==="board"?"bview":""}">${body}</main>` + tabsBar() + overlays() + (gridOnly&&tab==="board"?`<button class="goexit" data-act="gridonly">✕ Show controls</button>`:"");
   if(tt){ const n=$("#toast"); n.textContent=tt; n.hidden=false; }
   window.scrollTo(0,sy);
   flipIdx = new Set();
@@ -1693,6 +1731,7 @@ document.addEventListener("click",e=>{
   }
   if(t.dataset.w && t.closest("#pool")){ const w=t.dataset.w; banned.has(w)?banned.delete(w):banned.add(w); ls.set("banned",[...banned]); render(); return; }
   const a=t.dataset.act, v=t.dataset.v;
+  if(a==="gridonly"){ gridOnly=!gridOnly; ls.set("cn-grid",gridOnly); render(); window.scrollTo(0,0); return; }
   if(a==="tvmode"){ tvMode=!tvMode; ls.set("cn-tv",tvMode); if(tvMode){ tab="board"; ls.set("cn-tab",tab); wake(); } render(); window.scrollTo(0,0); return; }
   if(a==="fs"){ try{ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(()=>{}); }catch(e){} return; }
   if(a==="spymode"){ spyModePick=v; const c=$("#spycode"); const keep=c?c.value:""; render(); const n=$("#spycode"); if(n) n.value=keep; return; }
