@@ -104,6 +104,31 @@ h1{font:400 clamp(54px,7.6vw,146px)/.9 var(--display);margin:0;letter-spacing:-.
 @media (max-aspect-ratio:1/1){.wrap{grid-template-columns:minmax(0,1fr);min-height:0;gap:5vh}.wrap::before{background:repeating-conic-gradient(from 4deg at 50% 74%,rgba(255,255,255,.16) 0 9deg,rgba(255,255,255,0) 9deg 18deg)}.feat{justify-self:stretch}}
 @media (max-width:760px){.jump{grid-template-columns:none;grid-template-rows:auto auto;grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto;padding-right:70px}.jump a{padding:7px 14px;font-size:14px}.card{gap:0 16px}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){.lid,.lid img,.im{transition:none}}
+/* 🎄 Christmas look (Dec 24, 2026): red and green instead of blue, with snow and lights. Same switch as the home page (gn_holiday, on by itself Dec 1 – Jan 6). Snow stays behind the join card and the shelves. */
+body.hol{--blue:#bf1f2d;--deep:#0d5c33;--navy:#0b4a2a;--coral:#d3202f;--wall:url(/art/tvui/wall-xmas.svg?v=1)}
+body.hol .wrap{isolation:auto}
+body.hol .wrap::before{background:
+ radial-gradient(circle at 74% 44%,rgba(255,250,225,.95) 0,rgba(255,236,170,.5) 18%,rgba(255,230,150,0) 48%),
+ repeating-conic-gradient(from 4deg at 74% 44%,rgba(255,255,255,.17) 0 9deg,rgba(255,255,255,0) 9deg 18deg),
+ linear-gradient(0deg,var(--blue),rgba(191,31,45,0) 16%),
+ linear-gradient(100deg,rgba(205,30,46,.75) 0 34%,#e2574a 41%,#f3cf7c 48%,#4cb277 55%,#17904f 63%,#0f7f43 100%)}
+body.hol h1{text-shadow:0 .035em 0 #fff,0 .07em 0 #0f7a41,0 .13em .22em rgba(60,4,10,.55)}
+body.hol .lead{text-shadow:0 1px 8px rgba(80,6,14,.7)}
+body.hol .fcap .mt{text-shadow:0 1px 6px rgba(4,50,26,.9)}
+body.hol .fgo{box-shadow:0 .28em 0 #8d101c}
+body.hol .down{box-shadow:0 .25em 0 #f0b9bd}
+body.hol .card,body.hol .feat,body.hol .down,body.hol .case{position:relative;z-index:2}
+.gnsnow,.gnlights{display:none}
+body.hol .gnsnow{display:block;position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+body.hol .gnsnow b{position:absolute;top:-40px;color:#fff;opacity:.85;font-weight:400;line-height:1;animation:snow linear infinite;text-shadow:0 0 5px rgba(255,255,255,.6);will-change:transform}
+@keyframes snow{to{transform:translateY(112vh) translateX(50px) rotate(180deg)}}
+body.hol .gnlights{position:absolute;top:0;left:0;right:0;height:30px;z-index:3;pointer-events:none;display:flex;justify-content:space-around;border-top:4px solid #0b4a2a}
+.gnlights i{width:11px;height:16px;margin-top:3px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;background:currentColor;box-shadow:0 0 12px 2px currentColor;animation:twk 2.4s infinite;color:#ff5a5a}
+.gnlights i:nth-child(4n+1){color:#ffd23f}.gnlights i:nth-child(4n+2){color:#5dff9b;animation-delay:.6s}.gnlights i:nth-child(4n+3){color:#fff;animation-delay:1.2s}
+@keyframes twk{50%{opacity:.4}}
+@media (prefers-reduced-motion:reduce){body.hol .gnsnow{display:none}.gnlights i{animation:none}}
+#holSw{position:absolute;right:calc(var(--side) + 3.4vw);bottom:2.4vh;z-index:2;background:rgba(0,0,0,.28);color:#fff;border:0;border-radius:999px;padding:.6em 1em;font:800 clamp(14px,1.1vw,21px)/1.1 var(--body);cursor:pointer}
+#holSw:focus,#holSw:hover{outline:none;background:#fff;color:var(--ink);box-shadow:0 0 0 4px var(--sun)}
 </style>
 
 <script>
@@ -175,10 +200,10 @@ function buildPicker(onNew){
  document.getElementById("downBtn").addEventListener("click",e=>{e.preventDefault();const p=document.getElementById("pick");p.scrollIntoView({behavior:"smooth"});setTimeout(()=>{const t=document.querySelector("#jump a");if(t)t.focus({preventScroll:true})},350)});
  document.getElementById("jump").addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();const g=document.querySelector(a.getAttribute("href"));if(g){g.scrollIntoView({behavior:"smooth"});const t=g.querySelector(".tile");if(t)setTimeout(()=>t.focus({preventScroll:true}),300)}});
  /* arrow-key (TV remote) navigation between buttons and tiles */
- const focusables=()=>[...document.querySelectorAll("#gnGo,#downBtn,#feat,#jump a,.tile,.tfav,#netsw")].filter(el=>el.offsetParent!==null);
+ const focusables=()=>[...document.querySelectorAll("#gnGo,#downBtn,#feat,#holSw,#jump a,.tile,.tfav,#netsw")].filter(el=>el.offsetParent!==null);
  document.addEventListener("keydown",e=>{const k=e.key;const dir={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[k];if(!dir)return;
   const els=focusables();let cur=document.activeElement;if(!els.includes(cur)){e.preventDefault();(els[0]||document.body).focus();return}
-  const hop=cur.id==="downBtn"&&dir[0]>0?"feat":cur.id==="feat"&&dir[0]<0?"downBtn":"",ho=hop&&document.getElementById(hop);if(ho&&ho.style.visibility!=="hidden"){e.preventDefault();ho.focus({preventScroll:true});return}
+  const hop=cur.id==="downBtn"&&dir[0]>0?"feat":cur.id==="feat"&&dir[0]<0?"downBtn":cur.id==="feat"&&dir[1]>0?"holSw":cur.id==="holSw"&&dir[1]<0?"feat":cur.id==="holSw"&&dir[0]<0?"downBtn":"",ho=hop&&document.getElementById(hop);if(ho&&!ho.hidden&&ho.style.visibility!=="hidden"){e.preventDefault();ho.focus({preventScroll:true});return}
   const r=cur.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bs=1e12;
   for(const el of els){if(el===cur)continue;const q=el.getBoundingClientRect(),x=q.left+q.width/2,y=q.top+q.height/2,dx=x-cx,dy=y-cy;
    const along=dir[0]?dx*dir[0]:dy*dir[1];if(along<=4)continue;const across=dir[0]?Math.abs(dy):Math.abs(dx);const sc=along+across*(dir[0]?3:2);if(sc<bs){bs=sc;best=el}}
@@ -189,6 +214,7 @@ function buildPicker(onNew){
 </head>
 <body>
 <div class="wrap">
+  <button type="button" id="holSw" hidden></button>
   <div>
     <h1>Game Night</h1>
     <p class="lead">Scan with your phone's camera, type your name, then tap a game. It opens here on the TV.</p>
@@ -2580,6 +2606,13 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
 window.__tv={get code(){return code},get host(){return host},go};
 }
 </script>
+<script>/* 🎄 Christmas look switch: same saved setting as the home page (gn_holiday). Switches without reloading, so phones stay connected. */
+(function(){var d=document,n=new Date(),m=n.getMonth(),season=m===11||(m===0&&n.getDate()<=6),pref=null,b=d.getElementById("holSw");try{pref=localStorage.getItem("gn_holiday")}catch(e){}
+var on=pref==="1"||(pref!=="0"&&season);
+function deco(){if(d.querySelector(".gnsnow"))return;var l=d.createElement("div"),s=d.createElement("div"),h="",i;l.className="gnlights";l.setAttribute("aria-hidden","true");l.innerHTML=new Array(23).join("<i></i>");d.body.appendChild(l);
+ s.className="gnsnow";s.setAttribute("aria-hidden","true");for(i=0;i<30;i++)h+='<b style="left:'+(Math.random()*100).toFixed(1)+'vw;font-size:'+(1+Math.random()*1.7).toFixed(2)+'vw;animation-duration:'+(10+Math.random()*12).toFixed(1)+'s;animation-delay:-'+(Math.random()*20).toFixed(1)+'s">❄</b>';s.innerHTML=h;d.body.appendChild(s)}
+function show(){if(on)deco();d.body.classList.toggle("hol",on);var t=d.querySelector('meta[name="theme-color"]');if(t)t.content=on?"#bf1f2d":"#2f7bf2";b.textContent=on?"Turn off holiday look":"🎄 Turn on the holiday look";b.hidden=!season&&!on}
+b.onclick=function(){on=!on;try{localStorage.setItem("gn_holiday",on?"1":"0")}catch(e){}show()};show()})();</script>
 <script>/* tvdrift v1 (Dec 23, 2026): after 10 seconds with nobody touching anything, the page slowly scrolls down by itself. At the bottom it
    jumps straight back to the top and keeps going. Any mouse move, key, remote press, tap, wheel or phone stops it for another 10 seconds. */
 (function(){var WAIT=10000,on=false,idle=0,y=0,last=0,set=-1,mx=null,my=null,raf=0,H=document.documentElement;
