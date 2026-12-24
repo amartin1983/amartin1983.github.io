@@ -197,6 +197,17 @@ body.fast .pop,body.fast .pulse,body.fast .hot{animation:none}
 .pckeys{display:none}@media (min-width:1000px) and (hover:hover) and (pointer:fine){.pckeys{display:flex}}
 </style><style>/* gn-safe v1: keep content below the iPhone status bar when opened from the Home Screen */:root{--gnsat:env(safe-area-inset-top,0px)}html.gnsa body{padding-top:var(--gnsat)!important}html.gnsa .top{top:var(--gnsat)!important}html.gnsa .tip{top:calc(var(--gnsat) + 12px)!important}</style><script>try{if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone)document.documentElement.classList.add("gnsa")}catch(e){}</script>
 
+<style>
+#tvLob{position:fixed;inset:0;z-index:50;background:radial-gradient(ellipse at 30% 30%,#1c5a96,#06182b 75%);display:flex;align-items:center;justify-content:center;color:#eaf4ff;font-family:system-ui}
+#tvLob .tvlb{display:flex;align-items:center;gap:6vw;max-width:92vw}
+#tvLob .tvq{width:min(38vh,34vw);height:min(38vh,34vw);background:#fff;border-radius:18px;padding:12px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+#tvLob .tvq svg{width:100%;height:100%}
+#tvLob h1{margin:0;font:900 clamp(30px,6vh,64px) system-ui;letter-spacing:4px}
+#tvLob .big{font:800 clamp(18px,3.4vh,34px) system-ui;margin:8px 0}
+#tvLob .code{font:900 clamp(40px,10vh,110px) ui-monospace,monospace;letter-spacing:10px;color:#ffd75a;text-shadow:0 4px 0 #00000080}
+#tvLob p{font:600 clamp(14px,2.4vh,24px)/1.4 system-ui;margin:8px 0;max-width:46vw}
+#tvLob .small{opacity:.7}
+</style>
 </head><body>
 <section id="menu" class="wrapM">
  <a class="homepill" href="../">🏠 Game Night</a>
@@ -204,7 +215,7 @@ body.fast .pop,body.fast .pulse,body.fast .hot{animation:none}
  <button class="btn" id="mNew">🌍 New game</button>
  <button class="btn gold" id="mDaily">📅 Daily challenge</button>
  <button class="btn sec hidden" id="mResume">↩ Resume your game</button>
- <button class="btn sec" id="mJoin">📲 Open a shared game (code)</button>
+ <button class="btn sec" id="mJoin">📲 Open a shared game (code)</button>  <button class="btn sec" id="mTV">📺 Play on the TV (phones scan to join)</button>
  <button class="btn sec" id="mRec">🏆 Records &amp; achievements</button>
  <button class="btn sec" id="mRules">📜 How to play</button>
  <button class="btn sec" id="mSet">⚙️ Extras</button>
@@ -534,7 +545,7 @@ $("startGo").onclick=async()=>{if(SET.pick&&SET.roles.length!==SET.n){tip("Pick 
  g.players.forEach((p,i)=>{if(names[i])p.name=names[i]});if(roles)g.players.forEach((p,i)=>{if(!names[i])p.name=PAN.ROLES[p.role].name});
  startGame(g,$("syncOn").checked)};
 async function startGame(g,sync){G=g;UNDO=[];HB=null;UI={sel:null,reach:null,coachC:null};LASTFX=-1;NET.code=null;show("game");buildStatic();render(true);fitVB();
- setTimeout(()=>sheet(introHTML(g)),FAST?0:300);if(sync){try{await netCreate(g)}catch(e){tip("Couldn't reach the sync server — playing on this device only.")}}saveLocal()}
+ setTimeout(()=>sheet(introHTML(g)),FAST?0:300);if(NET.lobbyCode){const lc=NET.lobbyCode;NET.lobbyCode=null;try{await fb();NET.stop();NET.code=lc;NET.v=1;NET.first=false;await NET.ref("st").set({v:1,ts:Date.now(),s:JSON.stringify(g)});await NET.ref("lobby").remove();NET.listen();LS.set("pan_local",null);render();tip("📺 The game is on the TV. Tap “That's me” on your role.")}catch(e){tip("Couldn't reach the TV game — playing on this device only.")}}else if(sync){try{await netCreate(g)}catch(e){tip("Couldn't reach the sync server — playing on this device only.")}}saveLocal()}
 function introHTML(g){return `<h3>🌍 The team</h3>${g.players.map((p,i)=>`<div class="tm" style="--pc:${PAN.ROLES[p.role].color}"><div class="hd"><svg width="16" height="24" viewBox="-12 -24 24 30">${pawnSVG(PAN.ROLES[p.role].color)}</svg>${esc(p.name)}${p.name!==PAN.ROLES[p.role].name?` <span class="small muted">· ${PAN.ROLES[p.role].name}</span>`:""}${i===g.cur?" · goes first":""}</div><div class="small">${esc(PAN.ROLES[p.role].text)}</div></div>`).join("")}<p class="small muted">${PAN.LEVELS[g.epi]} · ${g.epi} epidemics. Nine cities are already infected. Find all four cures.</p>`}
 /* ---------- daily ---------- */
 function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -712,13 +723,14 @@ function fb(){if(!fbP)fbP=(async()=>{const mock=QS.get("fbmock");if(window.fireb
  const fz=window.firebase;if(!fz.apps.length)fz.initializeApp(CFG);const auth=fz.auth();await new Promise(r=>{try{const u=auth.onAuthStateChanged(()=>{u();r()})}catch(e){r()}});if(!auth.currentUser)await auth.signInAnonymously();NET.uid=auth.currentUser.uid;NET.db=fz.database();return NET.db})().catch(e=>{fbP=null;throw e});return fbP}
 const NET={code:null,uid:null,db:null,v:0,claims:{},here:{},offs:[],hb:null,pushing:false,
  ref(p){return NET.db.ref("online/pan/"+NET.code+(p?"/"+p:""))},
- canPlay(i){if(!NET.code)return true;const c=NET.claims[i];return !c||c===NET.uid},
+ canPlay(i){if(NET.tv)return false;if(!NET.code)return true;const c=NET.claims[i];return !c||c===NET.uid},
  whoHas(i){const c=NET.claims[i];return c&&c!==NET.uid?"playing on another device":""},
  claimBtn(i){const c=NET.claims[i];return c===NET.uid?`<button class="btn sm grn" data-claim="${i}" style="margin:0">That's me ✓</button>`:c?`<span class="small muted">📱 taken</span>`:`<button class="btn sm sec" data-claim="${i}" style="margin:0">That's me</button>`},
  async claim(i){if(!NET.code)return;const c=NET.claims[i];if(c&&c!==NET.uid)return;await NET.ref("claims/"+i).set(c===NET.uid?null:NET.uid);SFX.tap()},
  stop(){NET.offs.forEach(f=>f());NET.offs=[];clearInterval(NET.hb);if(NET.code&&NET.db&&NET.uid){try{NET.ref("here/"+NET.uid).remove()}catch(e){}}NET.code=null;NET.v=0;NET.claims={};NET.here={};LS.set("pan_last",null)},
  listen(){const st=NET.ref("st"),cl=NET.ref("claims"),hr=NET.ref("here");
   const onSt=s=>{const v=s.val();if(!v||!v.s)return;if(v.v<=NET.v&&!NET.first)return;NET.first=false;const prev=G;let g;try{g=JSON.parse(v.s)}catch(e){return}NET.v=v.v;
+   if(NET.tvWait){NET.tvWait=false;tvLobbyClose();G=g;UNDO=[];HB=null;LASTFX=g.moves;show("game");buildStatic();render(true);fitVB();return}
    if(!NET.pushing||!prev||g.moves!==prev.moves){G=g;UNDO=[];LASTFX=-1;if(!$("mStatic").innerHTML)buildStatic();render();NET.notify(prev,g)}};
   st.on("value",onSt);NET.offs.push(()=>st.off("value",onSt));
   const onCl=s=>{NET.claims=s.val()||{};if(G){$("team").__h=null;render()}};cl.on("value",onCl);NET.offs.push(()=>cl.off("value",onCl));
@@ -740,14 +752,27 @@ const NET={code:null,uid:null,db:null,v:0,claims:{},here:{},offs:[],hb:null,push
   $("cShare").onclick=()=>{const text="🌍 Join our Pandemic game (code "+NET.code+")";if(navigator.share)navigator.share({title:"Pandemic",text,url}).catch(()=>{});else{try{navigator.clipboard.writeText(text+" "+url);tip("Link copied")}catch(e){}}};drawQR($("qr"),url)}};
 let qrLib=null;async function drawQR(el,url){try{if(!window.qrcode){if(!qrLib)qrLib=loadS("/lib/qrcode.js");await qrLib}const q=qrcode(0,"M");q.addData(url);q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){el.innerHTML='<p class="small" style="color:#333">QR unavailable</p>'}}
 function codeNew(){const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<5;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
+
+/* ===== TV table (Dec 24, 2026): the TV shows the board, phones scan a code, the first phone sets up the game, everyone taps their role ===== */
+async function tvLobby(fresh){if(tvLobby.busy)return;tvLobby.busy=1;setTimeout(()=>tvLobby.busy=0,4000);try{await fb()}catch(e){tip("Couldn't reach the sync server");return}
+ const old=LS.get("pan_tv",null);if(!fresh&&old&&Date.now()-old.ts<8*3600e3){NET.stop();NET.code=old.code;const st=(await NET.ref("st").once("value")).val(),lb=(await NET.ref("lobby").once("value")).val();
+  if(st&&st.s){let g=null;try{g=JSON.parse(st.s)}catch(e){}if(g&&g.ph!=="over"){NET.tv=true;NET.tvWait=false;NET.v=0;NET.first=true;G=g;UNDO=[];HB=null;LASTFX=g.moves;tvLobbyClose();show("game");buildStatic();render(true);fitVB();NET.listen();tip("📺 Back on game "+NET.code);return}}
+  if(!lb)NET.code=null}
+ if(!NET.code||fresh){NET.stop();NET.code=codeNew();await NET.ref().set({lobby:{ts:Date.now()},meta:{created:Date.now(),last:Date.now()},claims:{}})}
+ NET.tv=true;NET.tvWait=true;NET.v=0;NET.first=false;LS.set("pan_tv",{code:NET.code,ts:Date.now()});NET.listen();
+ const url=location.origin+location.pathname+"?pg="+NET.code;let o=document.getElementById("tvLob");if(!o){o=document.createElement("div");o.id="tvLob";document.body.appendChild(o)}
+ o.innerHTML=`<div class="tvlb"><div class="tvq" id="tvQ"></div><div class="tvt"><h1>PANDEMIC</h1><p class="big">Scan with a phone to join</p><div class="code">${NET.code}</div><p>The first phone picks the roles and difficulty, then taps <b>Start</b>.<br>Everyone else scans too and taps <b>“That's me”</b> on their role.</p><p class="small">This screen shows the board. Phones take the actions.</p></div></div>`;
+ drawQR($("tvQ"),url)}
+function tvLobbyClose(){const o=document.getElementById("tvLob");if(o)o.remove()}
 async function netCreate(g){await fb();NET.stop();NET.code=codeNew();NET.v=1;NET.first=false;await NET.ref().set({st:{v:1,ts:Date.now(),s:JSON.stringify(g)},meta:{created:Date.now(),last:Date.now()},claims:{}});NET.listen();LS.set("pan_local",null);render();tip("🔗 Synced. Code "+NET.code+" — open it on your iPhone too.")}
 async function netJoin(code){try{await fb()}catch(e){tip("Couldn't reach the sync server");return}NET.stop();NET.code=code;const s=await NET.ref("st").once("value");const v=s.val();
- if(!v||!v.s){tip("No game found with code "+esc(code));NET.code=null;show("menu");return}NET.v=0;NET.first=true;G=JSON.parse(v.s);UNDO=[];HB=null;LASTFX=G.moves;show("game");buildStatic();render(true);fitVB();NET.listen();tip("🔗 Joined game "+code)}
+ if(!v||!v.s){const lb=(await NET.ref("lobby").once("value")).val();if(lb){NET.code=null;NET.lobbyCode=code;show("setup");drawSetup();tip("📺 Set up the game for the TV ("+esc(code)+"). Tap Start when ready.");return}tip("No game found with code "+esc(code));NET.code=null;show("menu");return}NET.v=0;NET.first=true;G=JSON.parse(v.s);UNDO=[];HB=null;LASTFX=G.moves;show("game");buildStatic();render(true);fitVB();NET.listen();tip("🔗 Joined game "+code)}
 
 /* hero */$("hero").innerHTML=`<defs><radialGradient id="hg" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#1c5a96"/><stop offset="1" stop-color="#06182b"/></radialGradient></defs><rect width="320" height="150" rx="16" fill="url(#hg)"/><circle cx="160" cy="80" r="58" fill="#2f6a9c" stroke="#a9d3f5" stroke-width="2"/><path d="M120 60q20-18 40-6t30-4q14 10 8 26t-24 18q-12 18-30 6t-26-20q-8-12 2-20z" fill="#4a8ac4"/>`+[[110,50,"b"],[200,62,"r"],[150,115,"y"],[185,100,"k"]].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="7" fill="${HEX[c]}" stroke="#fff" stroke-width="2"/>`).join("")+`<path d="M110 50L150 115L200 62L185 100" fill="none" stroke="#ff4a3a" stroke-width="2"/>`+cubeSVG(60,60,"r")+cubeSVG(72,66,"r")+cubeSVG(250,96,"b")+cubeSVG(262,90,"y")+`<g transform="translate(270,50)">${pawnSVG("#f08a24",1.3)}</g><g transform="translate(46,110)">${pawnSVG("#e8e8e8",1.3)}</g>`;
 window.__pan={get G(){return G},PAN};
 try{if("serviceWorker" in navigator&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register("sw.js")}catch(e){}
 if(QS.get("pg"))netJoin(QS.get("pg").toUpperCase());
+$("mTV").onclick=()=>tvLobby(true);if(QS.has("tvauto")||QS.get("tv")==="1")tvLobby();
 </script>
 <script>/* gn-fullscreen v1: ⤢ button in the game's top bar (or a small corner button) */(function(){if(window.__gnfs)return;window.__gnfs=1;
 var d=document,de=d.documentElement,can=!!(d.fullscreenEnabled||d.webkitFullscreenEnabled),ios=/iPhone|iPod/.test(navigator.userAgent),site=/github\.io$/.test(location.hostname);
