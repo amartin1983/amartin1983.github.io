@@ -3,73 +3,94 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0c3b2a">
+<meta name="theme-color" content="#1d3a36">
 <title>Game Night TV</title>
 <link rel="icon" type="image/png" href="../icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
 <style>
-:root{--cream:#fff6e4;--gold:#f4c24a;--muted:#cfe3d6;--display:"Lilita One","Arial Rounded MT Bold",sans-serif;--body:"Nunito",system-ui,sans-serif}
+@font-face{font-family:"Caprasimo";src:url(/lib/fonts/caprasimo.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Nunito";src:url(/lib/fonts/nunito-var.woff2) format("woff2");font-weight:200 1000;font-display:swap}
+/* The game shelf: a painted wall, walnut shelves, boxes standing on them, name tags on the shelf edge */
+:root{--wall:#2a5a52;--wall2:#1f463f;--walnut:#4a2b1a;--walnut2:#2f1a10;--oak:#c48d52;--lamp:#ffd88c;--cream:#fdf1da;--ink:#22150d;--meeple:#d94b33;--gold:#ffd88c;
+ --display:"Caprasimo",Georgia,serif;--body:"Nunito",system-ui,sans-serif;--side:5vw}
 *{box-sizing:border-box}
 html,body{margin:0}html{scroll-behavior:smooth}
-body{color:var(--cream);font:18px/1.4 var(--body);overflow-x:hidden;overflow-y:auto;min-height:100vh;background-attachment:fixed;
-  background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.1),transparent 55%),repeating-linear-gradient(45deg,rgba(255,255,255,.018) 0 2px,transparent 2px 5px),linear-gradient(180deg,#0f4a34,#0a3627)}
-body::before,body::after{content:"";position:fixed;left:0;right:0;height:12px;background:repeating-linear-gradient(90deg,#6b3f1f 0 38px,#8a5530 38px 44px,#6b3f1f 44px 90px);z-index:2}
-body::before{top:0}body::after{bottom:0}
-.wrap{min-height:92vh;display:grid;grid-template-columns:1.05fr 1fr;gap:4vw;align-items:center;padding:4vh 6vw}
-h1{font:400 clamp(48px,7.5vw,120px)/.92 var(--display);margin:0 0 2vh;text-shadow:0 5px 0 #6b3f1f,0 10px 22px rgba(0,0,0,.45)}
-h1 span{color:var(--gold)}
-.lead{font-size:clamp(18px,2vw,30px);color:var(--muted);margin:0 0 3vh;font-weight:800}
-.steps{list-style:none;padding:0;margin:0;display:grid;gap:1.6vh}
-.steps li{display:flex;align-items:center;gap:16px;font-size:clamp(16px,1.7vw,26px);font-weight:800}
-.steps b{display:grid;place-items:center;flex:none;width:1.8em;height:1.8em;border-radius:50%;background:var(--gold);color:#1d1a16;font-family:var(--display);font-weight:400}
-.card{background:#fff6e4;color:#1d1a16;border-radius:28px;padding:3vh 3vw;text-align:center;box-shadow:0 10px 0 #d8c7a2,0 22px 40px rgba(0,0,0,.4)}
-.code{font:400 clamp(60px,9vw,150px)/1 var(--display);letter-spacing:.16em;padding-left:.16em;color:#0f4a34;margin:1vh 0}
-.qr{width:min(30vh,22vw);height:min(30vh,22vw);margin:1vh auto}
-.qr svg{width:100%;height:100%}
-.url{font-weight:800;font-size:clamp(15px,1.5vw,24px);color:#5b5348}
-.status{margin-top:1.2vh;font-weight:800;font-size:clamp(14px,1.4vw,22px);color:#0f4a34;min-height:1.4em}
-.games{display:none}
-.games a{color:var(--cream);text-decoration:none;border:2px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);border-radius:999px;padding:10px 18px;font-weight:800;font-size:clamp(14px,1.3vw,20px)}
-.games a:focus,.games a:hover{outline:none;border-color:var(--gold);background:rgba(244,194,74,.2)}
-.going{position:fixed;inset:0;display:none;place-items:center;background:rgba(10,54,39,.92);z-index:5;font:400 clamp(40px,6vw,96px)/1.1 var(--display);text-align:center}
-.going.on{display:grid}
-@media (max-aspect-ratio:1/1){.wrap{grid-template-columns:1fr;min-height:0}}
-.down{display:block;margin:3vh 0 0;width:max-content;color:#1d1a16;background:var(--gold);border:0;border-radius:999px;padding:12px 26px;font:800 clamp(16px,1.6vw,26px) var(--body);text-decoration:none;box-shadow:0 5px 0 #a87b14;cursor:pointer}
-.down:focus,.down:hover{outline:4px solid #fff;outline-offset:3px}
-.pick{padding:2vh 5vw 8vh}
-.pick h2{font:400 clamp(34px,4.2vw,64px)/1 var(--display);margin:0 0 1.5vh;text-shadow:0 4px 0 #6b3f1f}
-.jump{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 2vh;position:sticky;top:12px;z-index:3;padding:10px 12px;margin-left:-12px;margin-right:-12px;background:#0c3c2b;border-radius:0 0 16px 16px;box-shadow:0 8px 16px rgba(0,0,0,.35)}
-.jump a{color:var(--cream);text-decoration:none;border:2px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);border-radius:999px;padding:8px 16px;font-weight:800;font-size:clamp(14px,1.25vw,20px);white-space:nowrap}
-.jump a:focus,.jump a:hover{outline:none;border-color:var(--gold);background:var(--gold);color:#1d1a16}
-.grp{scroll-margin-top:90px}
-.grp h3{font:400 clamp(24px,2.6vw,40px)/1 var(--display);color:var(--gold);margin:3vh 0 1.4vh}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(150px,15vw,250px),1fr));gap:clamp(10px,1.2vw,20px)}
-.tile{display:block;text-decoration:none;color:var(--cream);background:rgba(0,0,0,.3);border:3px solid rgba(255,255,255,.12);border-radius:16px;overflow:hidden;transition:transform .12s}
-.tile .im{aspect-ratio:3/2;min-height:clamp(90px,9vw,160px);background:#0a2a1e center/cover no-repeat;display:grid;place-items:center;font-size:clamp(30px,3vw,54px)}
-.tile b{display:block;padding:8px 10px 10px;font-weight:800;font-size:clamp(14px,1.3vw,21px);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tile:focus,.tile:hover{outline:none;border-color:var(--gold);transform:scale(1.06);box-shadow:0 0 0 4px rgba(244,194,74,.35),0 10px 24px rgba(0,0,0,.5);position:relative;z-index:1}
-.tile .im{overflow:hidden}.tile .im img{width:100%;height:100%;object-fit:cover;display:block}
-#netsw{display:block;margin:0 auto 40px;border:2px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:#fff;border-radius:12px;padding:10px 16px;font:800 14px Nunito,sans-serif;cursor:pointer}#netsw:focus{outline:3px solid var(--gold)}
+body{color:var(--cream);font:700 18px/1.4 var(--body);overflow-x:hidden;min-height:100vh;background:var(--wall2)}
+a{color:inherit}
 
-.tw{position:relative}
-.tfav{position:absolute;top:6px;right:6px;z-index:2;width:clamp(34px,2.6vw,46px);height:clamp(34px,2.6vw,46px);border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(0,0,0,.55);color:#fff;font-size:clamp(18px,1.5vw,26px);line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
-.tfav.on{color:#f4c24a;border-color:#f4c24a}
-.tfav:focus,.tfav:hover{outline:none;background:#f4c24a;color:#1d1a16;border-color:#fff;transform:scale(1.12)}
-.gempty{opacity:.75;font-weight:700;font-size:clamp(15px,1.4vw,22px);margin:0}
-/* tile info: BGG rating, players, time, difficulty (same numbers as the home page) */
-.tinfo{display:flex;align-items:center;gap:5px;letter-spacing:-.01em;padding:0 10px 7px;font-weight:800;font-size:clamp(11.5px,1vw,17px);line-height:1;white-space:nowrap;overflow:hidden;color:#e9dfc8}
-.tile b{padding-bottom:7px}
-.tbgg{flex:none;background:#ff5100;color:#fff;border-radius:6px;padding:3px 6px}.tbgg.none{background:rgba(255,255,255,.16);color:#d8cfba}
-.tdif{display:block;position:relative;height:clamp(17px,1.45vw,24px);margin:0 10px 10px;border-radius:99px;background:rgba(255,255,255,.13);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
-.tdif i{position:absolute;left:0;top:0;bottom:0;border-radius:99px}
-.tdif em{position:absolute;right:0;top:0;bottom:0;padding-right:9px;display:flex;align-items:center;font:800 clamp(10.5px,.92vw,15.5px)/1 var(--body);color:#fff;text-shadow:0 1px 3px #000,0 0 2px #000}
-.tnew{position:absolute;left:8px;top:8px;z-index:2;background:#e5484d;color:#fff;border-radius:7px;padding:3px 7px;font:900 clamp(10px,.85vw,15px)/1 var(--body);letter-spacing:.06em;pointer-events:none}
+/* first screen */
+.wrap{position:relative;min-height:90vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);gap:5vw;align-items:center;padding:5vh var(--side) 6vh;overflow:hidden;isolation:isolate}
+.amb{position:absolute;inset:-6%;z-index:-2;background-size:cover;background-position:center;opacity:0;transition:opacity 1.8s;filter:blur(26px) saturate(1.15)}
+.amb.on{opacity:.75}
+.wrap::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(24,54,48,.95) 0 32%,rgba(24,54,48,.3) 80%),linear-gradient(0deg,var(--wall2),transparent 38%)}
+h1{font:400 clamp(54px,7.4vw,142px)/.9 var(--display);margin:0;letter-spacing:-.015em;color:var(--lamp);text-shadow:0 .035em 0 #a8662b,0 .1em .3em rgba(0,0,0,.5)}
+.lead{font-size:clamp(18px,1.75vw,33px);line-height:1.3;margin:2.4vh 0 3.4vh;max-width:24em}
+.card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 2vw;align-items:center;background:var(--cream);color:var(--ink);border-radius:14px;padding:clamp(14px,1.4vw,26px);width:max-content;max-width:100%;box-shadow:0 .5vw 0 #cfae7c,0 1.6vw 3vw rgba(0,0,0,.45)}
+.qr{grid-row:1/span 3;align-self:center;min-width:150px;min-height:150px}
+.qr img,.qr table{display:block}
+.url{font-size:clamp(15px,1.25vw,24px);line-height:1.35;color:#5d4531;align-self:end}.url b{color:var(--ink);font-weight:900}
+.code{font:400 clamp(44px,5vw,96px)/1.1 var(--display);letter-spacing:.05em;white-space:nowrap;color:var(--meeple)}
+.status{font-size:clamp(14px,1.15vw,22px);line-height:1.3;color:#1f5a4e;font-weight:800;min-height:2.6em;align-self:start;max-width:19em}
+.down{display:inline-block;margin:4vh 0 0;color:var(--cream);background:none;border:0;border-bottom:4px solid var(--oak);padding:4px 2px;font:800 clamp(17px,1.5vw,28px) var(--body);text-decoration:none;cursor:pointer}
+.down:focus,.down:hover{outline:none;background:var(--lamp);color:var(--ink);border-color:var(--lamp);box-shadow:0 0 0 12px var(--lamp);border-radius:4px}
+.games{display:none}
+
+/* the featured box */
+.feat{position:relative;display:block;text-decoration:none;color:var(--cream);outline:none;justify-self:end;width:min(100%,82vh)}
+.lid{position:relative;aspect-ratio:3/2;border-radius:6px;background:#0d1d1a center/cover;transform:perspective(1800px) rotateY(-9deg) rotateX(2deg);
+ box-shadow:-.18vw .18vw 0 #e9cf9f,-.36vw .36vw 0 #caa468,-.54vw .54vw 0 #caa468,-.72vw .72vw 0 #a57c45,-.9vw .9vw 0 #a57c45,-2.6vw 3vw 4vw rgba(0,0,0,.6);transition:transform .35s}
+.lid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:6px;opacity:0;transition:opacity 1.2s}.lid img.on{opacity:1}
+.lid::after{content:"";position:absolute;inset:0;border-radius:6px;background:linear-gradient(115deg,rgba(255,255,255,.22),rgba(255,255,255,0) 32%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.16)}
+.fcap{display:flex;align-items:center;gap:1.4vw;margin:4.6vh 0 0}
+.fcap .nm{font:400 clamp(28px,3.1vw,60px)/1.02 var(--display);flex:1;min-width:0}
+.fcap .mt{display:block;font:800 clamp(15px,1.25vw,24px)/1.3 var(--body);color:#e6d5b4;margin-top:.5vh}
+.fgo{flex:none;background:var(--meeple);color:#fff;border-radius:8px;padding:.62em 1.15em;font:900 clamp(17px,1.5vw,28px)/1 var(--body);box-shadow:0 .28em 0 #8d2716}
+.feat:focus .lid,.feat:hover .lid{transform:perspective(1800px) rotateY(-3deg) translateY(-1vh)}
+.feat:focus .fgo,.feat:hover .fgo{background:var(--lamp);color:var(--ink);box-shadow:0 .28em 0 #b98639,0 0 0 5px var(--cream)}
+
 /* category bar: always two tight rows */
-.jump{display:grid;grid-template-columns:repeat(var(--jc,7),minmax(0,1fr));gap:6px;padding:7px 8px;margin-left:-8px;margin-right:-8px}
-.jump a{padding:6px 4px;font-size:clamp(12.5px,1.12vw,20px);line-height:1.15;text-align:center;overflow:hidden;text-overflow:ellipsis;border-width:1.5px}
-@media (max-width:760px){.jump{grid-template-columns:none;grid-template-rows:auto auto;grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto}.jump a{padding:7px 12px;font-size:14px}}
+.pick{padding:0 0 6vh}
+.pick h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.jump{position:sticky;top:0;z-index:4;display:grid;grid-template-columns:repeat(var(--jc,7),minmax(0,1fr));gap:4px;padding:10px var(--side);background:var(--walnut2);box-shadow:inset 0 3px 0 var(--walnut),0 10px 22px rgba(0,0,0,.45)}
+.jump a{color:#ecd9b6;text-decoration:none;border-radius:6px;padding:.5em .3em;font-weight:800;font-size:clamp(13px,1.1vw,21px);line-height:1.15;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jump a.here{background:var(--walnut);color:var(--lamp)}
+.jump a:focus,.jump a:hover{outline:none;background:var(--lamp);color:var(--ink)}
+
+/* shelves */
+.grp{scroll-margin-top:clamp(84px,6.4vw,122px);padding:5vh var(--side) 0;background:radial-gradient(ellipse 42% 17vh at 20% 17vh,rgba(255,216,140,.2),transparent)}
+.grp h3{display:flex;align-items:baseline;gap:.5em;font:400 clamp(28px,2.9vw,56px)/1.05 var(--display);color:var(--cream);margin:0 0 1.2vh}
+.grp h3 small{font:800 clamp(15px,1.15vw,22px)/1 var(--body);color:#a9c2b6}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(165px,15.2vw,310px),1fr));border-radius:4px;box-shadow:0 1.4vw 2vw rgba(0,0,0,.35)}
+.tw,.fil{position:relative;display:flex;flex-direction:column;min-width:0}
+/* back of the shelf, darker under the board above */
+.tile,.fil{flex:1;display:flex;flex-direction:column;text-decoration:none;color:var(--cream);outline:none;background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.2) 26%,rgba(0,0,0,.28)) top/100% 100% no-repeat #24504a}
+.fil::before{content:"";flex:1}.tag{flex:1}.fil::after{flex:none;height:var(--th)}
+.bx{padding:clamp(18px,1.9vw,36px) clamp(9px,.95vw,18px) 0}
+.im{position:relative;aspect-ratio:3/2;border-radius:3px 3px 1px 1px;background:#0d1d1a;display:grid;place-items:center;font-size:clamp(30px,3vw,54px);box-shadow:3px 0 0 #b98f56,6px 0 0 #8a6536,9px -1px 12px rgba(0,0,0,.45);transition:transform .16s,box-shadow .16s;transform-origin:50% 100%}
+.im img{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}
+/* the shelf board: light front edge on top, name tag on the walnut below */
+.tag,.fil::after{display:block;background:linear-gradient(var(--oak) 0 5px,#8c5a2e 5px 8px,var(--walnut) 8px,#3b2114);min-height:clamp(84px,7vw,136px);padding:calc(8px + .62vw) clamp(10px,1vw,20px) .8vw}
+.fil::after{content:"";min-height:0;padding:0}
+.tag b{display:block;font-weight:900;font-size:clamp(15px,1.26vw,25px);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tinfo{display:flex;align-items:center;gap:.7em;margin-top:.42em;font-weight:800;font-size:clamp(12.5px,.98vw,19px);line-height:1.1;white-space:nowrap;overflow:hidden;color:#e3caa0}
+.tbgg{color:var(--lamp)}.tbgg.none{color:#a98c66}
+.tdif{display:flex;align-items:center;gap:.28em;margin-top:.5em;font:800 clamp(12px,.94vw,18px)/1 var(--body);color:#e3caa0}
+.tdif i{width:.72em;height:.72em;border-radius:50%;background:rgba(0,0,0,.42)}.tdif em{font-style:normal;margin-left:.35em}
+.tile:focus,.tile:hover{z-index:1}
+.tile:focus .im,.tile:hover .im{transform:translateY(-6px) scale(1.075);box-shadow:3px 0 0 #b98f56,6px 0 0 #8a6536,0 0 0 4px var(--lamp),0 0 44px 8px rgba(255,216,140,.42)}
+.tile:focus .tag,.tile:hover .tag{background:linear-gradient(#fff 0 5px,#e0b56c 5px 8px,var(--lamp) 8px,#f0bf66);color:var(--ink)}
+.tile:focus .tag *,.tile:hover .tag *{color:var(--ink)}.tile:focus .tdif i,.tile:hover .tdif i{background:rgba(0,0,0,.2)}
+.tfav{position:absolute;top:calc(clamp(18px,1.9vw,36px) + 6px);right:calc(clamp(9px,.95vw,18px) + 6px);z-index:2;width:clamp(34px,2.4vw,46px);height:clamp(34px,2.4vw,46px);border-radius:50%;border:0;background:rgba(20,12,7,.62);color:#fff;font-size:clamp(18px,1.4vw,26px);line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
+.tfav.on{color:var(--lamp)}
+.tfav:focus,.tfav:hover{outline:3px solid #fff;background:var(--lamp);color:var(--ink)}
+.tnew{position:absolute;left:clamp(9px,.95vw,18px);top:calc(clamp(18px,1.9vw,36px) + 10px);z-index:2;background:var(--meeple);color:#fff;border-radius:0 5px 5px 0;padding:.34em .7em;font:900 clamp(12px,.92vw,17px)/1 var(--body);pointer-events:none}
+.gempty{margin:0 0 1vh;font-size:clamp(16px,1.35vw,25px);color:#a9c2b6}
+.going{position:fixed;inset:0;display:none;place-items:center;background:rgba(18,38,34,.95);color:var(--lamp);z-index:5;font:400 clamp(40px,6vw,110px)/1.1 var(--display);text-align:center;padding:5vw}
+.going.on{display:grid}
+.foot{text-align:center;opacity:.6;font-size:13px;margin:0 0 10px}
+#netsw{display:block;margin:0 auto 24px;border:2px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:#fff;border-radius:8px;padding:10px 16px;font:800 14px var(--body);cursor:pointer}#netsw:focus{outline:3px solid var(--lamp)}
+@media (max-aspect-ratio:1/1){.wrap{grid-template-columns:minmax(0,1fr);min-height:0;gap:5vh}.wrap::before{background:linear-gradient(rgba(16,33,30,.88),rgba(16,33,30,.6)),linear-gradient(0deg,var(--wall2),transparent 30%)}.feat{justify-self:stretch}}
+@media (max-width:760px){.jump{grid-template-columns:none;grid-template-rows:auto auto;grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto}.jump a{padding:7px 12px;font-size:14px}.card{gap:0 16px}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.amb,.lid,.lid img,.im{transition:none}}
 </style>
 
 <script>
@@ -82,12 +103,14 @@ function buildPicker(onNew){
  const LSg=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
  const favs=()=>LSg("gn_favs",[]).map(f=>String(f).replace(/\/$/,""));
  const isTool=x=>tools.includes(x);
- const tile=x=>{const on=!isTool(x)&&favs().includes(x.seg);return`<div class="tw"><a class="tile" href="${x.href}" data-tseg="${x.seg}"><div class="im" data-seg="${x.seg}"></div><b>${x.name.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</b>${info(x)}</a>${NEWS.has(x.seg)?`<span class="tnew">NEW</span>`:""}${isTool(x)?"":`<button class="tfav${on?" on":""}" data-fav="${x.seg}" aria-label="${on?"Remove from":"Add to"} favorites" title="${on?"Remove from":"Add to"} favorites">${on?"★":"☆"}</button>`}</div>`};
+ const tile=x=>{const on=!isTool(x)&&favs().includes(x.seg);return`<div class="tw"><a class="tile" href="${x.href}" data-tseg="${x.seg}"><div class="bx"><div class="im" data-seg="${x.seg}"></div></div><span class="tag"><b>${x.name.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</b>${info(x)}</span></a>${NEWS.has(x.seg)?`<span class="tnew">New</span>`:""}${isTool(x)?"":`<button class="tfav${on?" on":""}" data-fav="${x.seg}" aria-label="${on?"Remove from":"Add to"} favorites" title="${on?"Remove from":"Add to"} favorites">${on?"★":"☆"}</button>`}</div>`};
  const recent=()=>{const st=(window.gnStatsAll?gnStatsAll():LSg("gn_stats",{}))||{};const h=(st.hist||[]).map(x=>({s:x.s,t:x.t})).concat(LSg("gn_tv_recent",[]));h.sort((a,b)=>b.t-a.t);const out=[],seen=new Set();for(const x of h){if(!x||seen.has(x.s)||!bySeg[x.s])continue;seen.add(x.s);out.push(bySeg[x.s]);if(out.length>=5)break}return out};
  let LASTG=null,GND={};const META={},NEWS=new Set();
  const word=w=>w<1.3?"Very easy":w<1.7?"Easy":w<2.1?"Light strategy":w<2.6?"Medium":"Heavy",dcol=w=>w<1.3?"#3fbf6f":w<1.7?"#8bbf3f":w<2.1?"#e0ab2e":w<2.6?"#ee8436":"#e5544b";
  const info=x=>{const d=GND[x.seg+"/"];if(!d)return META[x.seg]?`<span class="tinfo">${META[x.seg]}</span>`:"";const p=d[2]===d[3]?d[2]:d[2]+"–"+(d[3]>30?d[2]+"+":d[3]);
-  return`<span class="tinfo"><span class="tbgg${d[0]?"":" none"}">★ ${d[0]?d[0].toFixed(1):"—"}</span>${META[x.seg]||`<span>👥 ${p}</span><span>⏱ ${d[4]}m</span>`}</span><span class="tdif"><i style="width:${Math.round(d[1]/5*100)}%;background:${dcol(d[1])}"></i><em>${word(d[1])}</em></span>`};
+  return`<span class="tinfo">${d[0]?`<span class="tbgg">★ ${d[0].toFixed(1)}</span>`:""}${META[x.seg]||`<span>👥 ${p}</span><span>⏱ ${d[4]}m</span>`}</span><span class="tdif">${[1,2,3,4,5].map(n=>`<i${n<=lv(d[1])?` style="background:${dcol(d[1])}"`:""}></i>`).join("")}<em>${word(d[1])}</em></span>`};
+ const lv=w=>w<1.3?1:w<1.7?2:w<2.1?3:w<2.6?4:5;
+ const plain=l=>l.replace(/^[^\p{L}\d]+/u,"");
  const short=l=>l.replace(/ly played$/,"").replace(/ (games|& bluffing|& clues)$/,"");
  /* pictures load only near the screen, a few at a time, small copy first (art/tv), and retry if the TV drops one */
  const Q=[];let busy=0;const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -98,12 +121,31 @@ function buildPicker(onNew){
  const IO="IntersectionObserver" in window?new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){IO.unobserve(e.target);Q.push(e.target)}});pump()},{rootMargin:"900px 0px"}):null;
  const draw=groups=>{const G=document.getElementById("groups"),J=document.getElementById("jump");
   LASTG=groups;const fv=favs().map(k=>bySeg[k]).filter(Boolean);
-  const all=[{id:"g-recent",label:"🕘 Recently played",items:recent(),empty:"Games you play will show up here."},{id:"g-favs",label:"⭐ Favorites",items:fv,empty:"Press the ☆ on any game to add it here."},{id:"g-tools",label:"✨ Specials",items:tools}].concat(groups);
+  const all=[{id:"g-recent",label:"🕘 Recently played",items:recent()},{id:"g-favs",label:"⭐ Favorites",items:fv,empty:"Press the ☆ on any box to keep it on this shelf."},{id:"g-tools",label:"✨ Specials",items:tools}].concat(groups);
   const ae=document.activeElement,keep=ae&&ae.closest&&ae.closest("#groups")?{a:ae.dataset.fav?"fav":"tseg",v:ae.dataset.fav||ae.dataset.tseg,grp:(ae.closest(".grp")||{}).id}:null;
   J.innerHTML=all.filter(g=>g.items.length||g.empty).map(g=>`<a href="#${g.id}">${short(g.label)}</a>`).join("");J.style.setProperty("--jc",Math.ceil(J.children.length/2));
-  G.innerHTML=all.filter(g=>g.items.length||g.empty).map(g=>`<div class="grp" id="${g.id}"><h3>${g.label}</h3>${g.items.length?`<div class="tiles">${g.items.map(tile).join("")}</div>`:`<p class="gempty">${g.empty}</p>`}</div>`).join("");
+  G.innerHTML=all.filter(g=>g.items.length||g.empty).map(g=>`<div class="grp" id="${g.id}"><h3>${plain(g.label)}${g.items.length>5?` <small>${g.items.length} games</small>`:""}</h3>${g.items.length?`<div class="tiles">${g.items.map(tile).join("")}</div>`:`<p class="gempty">${g.empty}</p>`}</div>`).join("");
   if(keep&&keep.v){const sel=`[data-${keep.a}="${keep.v}"]`;const el=(keep.grp&&document.querySelector("#"+keep.grp+" "+sel))||document.querySelector(sel);if(el)el.focus({preventScroll:true})}
-  G.querySelectorAll(".im").forEach(el=>{if(IO)IO.observe(el);else Q.push(el)});pump()};
+  G.querySelectorAll(".im").forEach(el=>{if(IO)IO.observe(el);else Q.push(el)});pump();fillShelves();feature()};
+
+ /* finish the last shelf in each category so the board runs all the way across */
+ const fillShelves=()=>document.querySelectorAll(".tiles").forEach(t=>{t.querySelectorAll(".fil").forEach(x=>x.remove());const c=getComputedStyle(t).gridTemplateColumns.split(" ").length,n=t.children.length;const tg=t.querySelectorAll(".tag");if(tg.length)t.style.setProperty("--th",tg[tg.length-1].getBoundingClientRect().height+"px");for(let k=(c-n%c)%c;k>0;k--){const f=document.createElement("i");f.className="fil";t.appendChild(f)}});
+ let rz=0;window.addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(fillShelves,200)});
+ /* light up the category you're looking at */
+ let sp=0;const spy=()=>{sp=0;let cur=null;document.querySelectorAll(".grp").forEach(g=>{if(g.getBoundingClientRect().top<innerHeight*.45)cur=g.id});document.querySelectorAll("#jump a").forEach(a=>{const h=a.getAttribute("href")==="#"+cur;if(a.classList.contains("here")!==h)a.classList.toggle("here",h)})};
+ window.addEventListener("scroll",()=>{if(!sp)sp=setTimeout(spy,180)},{passive:true});
+ /* the big box: a different game every 9 seconds, favorites first; it holds still while it's selected */
+ let FL=[],fi=-1,ft=0;
+ async function showF(){const el=document.getElementById("feat");if(!el||!FL.length)return;if(fi>=0&&(document.activeElement===el||el.matches(":hover")||scrollY>innerHeight*.8||document.hidden))return;
+  const x=FL[++fi%FL.length];let im;try{im=await one(el,"../art/cards/"+x.seg+".webp")}catch(e){return}
+  const lid=el.querySelector(".lid");im.alt=x.name;lid.appendChild(im);im.offsetWidth;im.className="on";setTimeout(()=>[...lid.querySelectorAll("img")].slice(0,-1).forEach(o=>o.remove()),1300);
+  const w=document.querySelector(".wrap"),a=document.createElement("div");a.className="amb";a.style.backgroundImage=`url(../art/tv/${x.seg}.webp)`;w.prepend(a);a.offsetWidth;a.classList.add("on");w.querySelectorAll(".amb").forEach(o=>{if(o!==a){o.classList.remove("on");setTimeout(()=>o.remove(),1900)}});
+  const d=GND[x.seg+"/"],p=d?(d[2]===d[3]?d[2]:d[3]>30?d[2]+" or more":d[2]+" to "+d[3]):"";
+  el.href=x.href;el.dataset.tseg=x.seg;el.querySelector(".nm").firstChild.textContent=x.name;el.querySelector(".mt").textContent=d?`${p} players, about ${d[4]} minutes`:"";el.style.visibility=""}
+ function feature(){if(FL.length||!Object.keys(GND).length)return;const f=favs().map(k=>bySeg[k]).filter(Boolean).concat(recent()),rest=games.filter(x=>!f.includes(x)&&GND[x.seg+"/"]);for(let i=rest.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[rest[i],rest[j]]=[rest[j],rest[i]]}
+  FL=[];const F=[...new Set(f)];while(F.length||rest.length){if(F.length)FL.push(F.shift());if(rest.length)FL.push(rest.shift());if(rest.length)FL.push(rest.shift())}showF();clearInterval(ft);ft=setInterval(showF,9000)}
+ document.getElementById("feat").addEventListener("click",e=>{const g=e.currentTarget.dataset.tseg;if(!g){e.preventDefault();return}let R=LSg("gn_tv_recent",[]).filter(x=>x.s!==g);R.unshift({s:g,t:Date.now()});try{localStorage.setItem("gn_tv_recent",JSON.stringify(R.slice(0,20)))}catch(_){}});
+
  const az=()=>[{id:"g-all",label:"🎲 All games A–Z",items:games}];
  document.getElementById("groups").addEventListener("click",e=>{const f=e.target.closest("[data-fav]");if(f){e.preventDefault();e.stopPropagation();const k=f.dataset.fav+"/";let L=LSg("gn_favs",[]);L=L.includes(k)?L.filter(x=>x!==k):L.concat(k);if(window.gnFavsSet)gnFavsSet(L);else{try{localStorage.setItem("gn_favs",JSON.stringify(L));localStorage.setItem("gn_favs_t",String(Date.now()))}catch(_){}}draw(LASTG||az());return}
   const t=e.target.closest("a.tile[data-tseg]");if(t&&t.dataset.tseg){let R=LSg("gn_tv_recent",[]).filter(x=>x.s!==t.dataset.tseg);R.unshift({s:t.dataset.tseg,t:Date.now()});try{localStorage.setItem("gn_tv_recent",JSON.stringify(R.slice(0,20)))}catch(_){}}});
@@ -119,9 +161,10 @@ function buildPicker(onNew){
  document.getElementById("downBtn").addEventListener("click",e=>{e.preventDefault();const p=document.getElementById("pick");p.scrollIntoView({behavior:"smooth"});setTimeout(()=>{const t=document.querySelector("#jump a");if(t)t.focus({preventScroll:true})},350)});
  document.getElementById("jump").addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();const g=document.querySelector(a.getAttribute("href"));if(g){g.scrollIntoView({behavior:"smooth"});const t=g.querySelector(".tile");if(t)setTimeout(()=>t.focus({preventScroll:true}),300)}});
  /* arrow-key (TV remote) navigation between buttons and tiles */
- const focusables=()=>[...document.querySelectorAll("#gnGo,#downBtn,#jump a,.tile,.tfav,#netsw")].filter(el=>el.offsetParent!==null);
+ const focusables=()=>[...document.querySelectorAll("#gnGo,#downBtn,#feat,#jump a,.tile,.tfav,#netsw")].filter(el=>el.offsetParent!==null);
  document.addEventListener("keydown",e=>{const k=e.key;const dir={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[k];if(!dir)return;
   const els=focusables();let cur=document.activeElement;if(!els.includes(cur)){e.preventDefault();(els[0]||document.body).focus();return}
+  const hop=cur.id==="downBtn"&&dir[0]>0?"feat":cur.id==="feat"&&dir[0]<0?"downBtn":"",ho=hop&&document.getElementById(hop);if(ho&&ho.style.visibility!=="hidden"){e.preventDefault();ho.focus({preventScroll:true});return}
   const r=cur.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bs=1e12;
   for(const el of els){if(el===cur)continue;const q=el.getBoundingClientRect(),x=q.left+q.width/2,y=q.top+q.height/2,dx=x-cx,dy=y-cy;
    const along=dir[0]?dx*dir[0]:dy*dir[1];if(along<=4)continue;const across=dir[0]?Math.abs(dy):Math.abs(dx);const sc=along+across*(dir[0]?3:2);if(sc<bs){bs=sc;best=el}}
@@ -133,27 +176,23 @@ function buildPicker(onNew){
 <body>
 <div class="wrap">
   <div>
-    <h1>Game<br><span>Night</span> TV</h1>
-    <p class="lead">Pick tonight's game from your phone. No typing on the TV.</p>
-    <ol class="steps">
-      <li><b>1</b>Scan the code with your phone's camera</li>
-      <li><b>2</b>Type your name and join</li>
-      <li><b>3</b>Tap a game. It opens here on the TV</li>
-    </ol>
-    <a class="down" href="#pick" id="downBtn">⬇ Or pick a game here on the TV</a>
+    <h1>Game Night</h1>
+    <p class="lead">Scan with your phone's camera, type your name, then tap a game. It opens here on the TV.</p>
+    <div class="card">
+      <div class="qr" id="qr"></div>
+      <div class="url">No camera? Open <b>amartin1983.github.io/remote</b> and type</div>
+      <div class="code" id="code">····</div>
+      <div class="status" id="status">Starting...</div>
+    </div>
+    <a class="down" href="#pick" id="downBtn">Browse all the games with the TV remote</a>
     <div class="games" id="games">
       <a href="../nimmt/?tvauto=1">6 nimmt!</a><a href="../7wonders/?tv=1">7 Wonders</a><a href="../sevenwonders/">7 Wonders Duel</a><a href="../airlandsea/">Air, Land &amp; Sea</a><a href="../avalon/">Avalon</a><a href="../azul/">Azul</a><a href="../backgammon/?tvauto=1">Backgammon</a><a href="../battleship/?tvauto=1">Battleship</a><a href="../blokus/?tvauto=1">Blokus</a><a href="../boggle/?tvauto=1">Boggle</a><a href="../bomb/?tvauto=1">Bomb Busters</a><a href="../boop/?tvauto=1">boop.</a><a href="../camelup/">Camel Up</a><a href="../cantstop/?tvauto=1">Can't Stop</a><a href="../carcassonne/">Carcassonne</a><a href="../cartographers/">Cartographers</a><a href="../cascadia/">Cascadia</a><a href="../burgundy/?tvauto=1">Castles of Burgundy</a><a href="../catan/?tvauto=1">Catan</a><a href="../spiceroad/?tvauto=1">Century: Spice Road</a><a href="../chameleon/">The Chameleon</a><a href="../checkers/?tvauto=1">Checkers</a><a href="../chess/?tvauto=1">Chess</a><a href="../citadels/?tv=1">Citadels 🌐</a><a href="../cockroachpoker/">Cockroach Poker</a><a href="../codenames/">Codenames</a><a href="../colt/?tvauto=1">Colt Express</a><a href="../concordia/?tvauto=1">Concordia</a><a href="../connect4/?tvauto=1">Connect 4</a><a href="../coup/">Coup</a><a href="../thecrew/">The Crew</a><a href="../deception/">Deception</a><a href="../decrypto/">Decrypto</a><a href="../diamant/?tvauto=1">Diamant</a><a href="../dito/?tvauto=1">Dito!</a><a href="../dominion/?tvauto=1">Dominion</a><a href="../dominoes/?tvauto=1">Dominoes</a><a href="../dorfromantik/">Dorfromantik</a><a href="../dreamtales/?tvauto=1">Dream Tales</a><a href="../everdell/?tvauto=1">Everdell</a><a href="../fakeartist/">A Fake Artist Goes to New York</a><a href="../finalgirl/">Final Girl</a><a href="../firsttoworst/?tvauto=1">First to Worst</a><a href="../fivetribes/?tvauto=1">Five Tribes</a><a href="../forsale/?tvauto=1">For Sale</a><a href="../forbiddenisland/">Forbidden Island</a><a href="../friday/">Friday</a><a href="../frontline44/?tvauto=1">Frontline '44</a><a href="../thegame/">The Game</a><a href="../gentlerain/">A Gentle Rain</a><a href="../hanabi/">Hanabi</a><a href="../hanamikoji/?tvauto=1">Hanamikoji</a><a href="../heat/?tvauto=1">Heat</a><a href="../herdmentality/?tvauto=1">Herd Mentality</a><a href="../hive/">Hive</a><a href="../hostage-negotiator/">Hostage Negotiator</a><a href="../huesandcues/">Hues and Cues</a><a href="../insider/?tvauto=1">Insider</a><a href="../istanbul/?tvauto=1">Istanbul</a><a href="../ito/?tvauto=1">Ito</a><a href="../jaipur/?tv=1">Jaipur 🌐</a><a href="../justone/">Just One</a><a href="../kingoftokyo/">King of Tokyo</a><a href="../kingdom/?tvauto=1">Kingdom Builder</a><a href="../kingdomino/">Kingdomino</a><a href="../lasvegas/?tvauto=1">Las Vegas</a><a href="../lcr/?tvauto=1">LCR</a><a href="../liarsdice/?tvauto=1">Liar's Dice</a><a href="../linkee/?tvauto=1">Linkee</a><a href="../waterdeep/?tvauto=1">Lords of Waterdeep</a><a href="../lostcities/">Lost Cities</a><a href="../loteria/?tvauto=1">Lotería</a><a href="../loveletter/">Love Letter</a><a href="../machikoro/?tvauto=1">Machi Koro</a><a href="../magicalathlete/?tvauto=1">Magical Athlete</a><a href="../mancala/?tvauto=1">Mancala</a><a href="../medium/?tvauto=1">Medium</a><a href="../themind/">The Mind</a><a href="../monikers/">Monikers</a><a href="../mooki/?tvauto=1">Mooki Island</a><a href="../nana/?tv=1">Nana 🌐</a><a href="../nothanks/?tvauto=1">No Thanks!</a><a href="../onirim/">Onirim</a><a href="../pandemic/">Pandemic</a><a href="../popcorn/">Pass the Popcorn</a><a href="../patchwork/">Patchwork</a><a href="../pointsalad/">Point Salad</a><a href="../puertorico/?tvauto=1">Puerto Rico</a><a href="../quacks/">Quacks of Quedlinburg</a><a href="../qwirkle/?tvauto=1">Qwirkle</a><a href="../qwixx/">Qwixx</a><a href="../railroadink/?tvauto=1">Railroad Ink</a><a href="../rebirth/?tvauto=1">Rebirth</a><a href="../roadtrip/">Road Trip Games</a><a href="../roborally/">RoboRally</a><a href="../sagrada/">Sagrada</a><a href="../santorini/?tvauto=1">Santorini</a><a href="../scattergories/?tvauto=1">Scattergories</a><a href="../schottentotten/?tvauto=1">Schotten Totten</a><a href="../scout/?tvauto=1">Scout</a><a href="../sheriff/?tvauto=1">Sheriff of Nottingham</a><a href="../shotinthedark/?tvauto=1">Shot in the Dark</a><a href="../skull/">Skull</a><a href="../skyteam/">Sky Team</a><a href="../skyjo/?tvauto=1">Skyjo</a><a href="../smart10/?tvauto=1">Smart 10</a><a href="../snakeoil/?tvauto=1">Snake Oil</a><a href="../soclover/">So Clover!</a><a href="../sorry/?tvauto=1">Sorry!</a><a href="../splendor/?tv=1">Splendor 🌐</a><a href="../spyfall/">Spyfall</a><a href="../surveysays/?tvauto=1">Survey Says</a><a href="../sushigo/?tv=1">Sushi Go Party!</a><a href="../takenoko/?tvauto=1">Takenoko</a><a href="../telestrations/">Telestrations</a><a href="../clever/?tv=1">That&#x27;s Pretty Clever!</a><a href="../tickettoride/">Ticket to Ride: California</a><a href="../timeline/?tvauto=1">Timeline</a><a href="../tokaido/?tvauto=1">Tokaido</a><a href="../triviamurder/?tvauto=1">Trivia Murder Party</a><a href="../trivianight/?tv=1">Trivia Night 🏆</a><a href="../testnight/">Test night 🔧</a><a href="../tworooms/">Two Rooms and a Boom</a><a href="../under-falling-skies/">Under Falling Skies</a><a href="../uno/?tvauto=1">Uno</a><a href="../wavelength/">Wavelength</a><a href="../welcometo/?tv=1">Welcome To…</a><a href="../werewolf/">Werewolf</a><a href="../werewords/">Werewords</a><a href="../wingspan/?tvauto=1">Wingspan</a><a href="../wise/">Wise &amp; Otherwise</a><a href="../yacht/?tvauto=1">Yacht</a><a href="../zooloretto/?tvauto=1">Zooloretto</a><a href="../cascadiajr/">Cascadia Junior</a><a href="../chickens/">Count Your Chickens!</a><a href="../dragomino/">Dragomino</a><a href="../firstorchard/">First Orchard</a><a href="../flip7/">Flip 7</a><a href="../gofish/">Go Fish</a><a href="../hootowl/">Hoot Owl Hoot!</a><a href="../memory/">Memory Match</a><a href="../oldmaid/">Old Maid</a><a href="../outfoxed/">Outfoxed!</a><a href="../poorlyexplained/">Poorly Explained</a><a href="../snailrace/">Snail's Pace Race</a><a href="../snakes/">Snakes & Ladders</a><a href="../spotmatch/">Find the Match</a><a href="../squirrel/">Sneaky Snacky Squirrel</a><a href="../stacking/">Animal Upon Animal</a><a href="../toppcake/">Topp die Torte!</a><a href="../witsandwagers/">Wits &amp; Wagers</a><a href="../woozle/">Feed the Woozle</a><a href="../">Game Night home</a>
     </div>
   </div>
-  <div class="card">
-    <div class="url">Or open <b>amartin1983.github.io/remote</b> and type</div>
-    <div class="code" id="code">····</div>
-    <div class="qr" id="qr"></div>
-    <div class="status" id="status">Starting...</div>
-  </div>
+  <a class="feat" id="feat" href="#" style="visibility:hidden"><div class="lid"></div><div class="fcap"><div class="nm"><span></span><span class="mt"></span></div><span class="fgo">Play this</span></div></a>
 </div>
-<section class="pick" id="pick"><h2>🎲 Pick a game</h2><nav class="jump" id="jump"></nav><div id="groups"></div></section>
-<div style="text-align:center;opacity:.6;font-size:13px;margin:0 0 10px">TV page version: Dec 23 · Slow scroll 1</div>
+<section class="pick" id="pick"><h2>Pick a game</h2><nav class="jump" id="jump"></nav><div id="groups"></div></section>
+<div class="foot">TV page version: Dec 23 · Shelf 1</div>
 <div class="going" id="going"></div>
 <script>/* QR maker built into the page (same as /lib/qrcode.js) so the TV never has to fetch it */
 //---------------------------------------------------------------------
