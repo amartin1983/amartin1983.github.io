@@ -177,7 +177,7 @@ if(d.body)boot();else d.addEventListener("DOMContentLoaded",boot);
    as played after 3 minutes of tapping around. Games can also call window.gnStatsRecord({won:true|false}). */
 (function(){try{
  var seg=location.pathname.split('/').filter(Boolean);var slug=seg[seg.length-1]||'';if(/\.html?$/.test(slug))slug=seg[seg.length-2]||'';
- if(!slug||/^(me|tv|remote|league|players|amartin1983\.github\.io)$/.test(slug)||!document.querySelector('script[src*="gnnight.js"]'))return;
+ if(!slug||/^(me|tv|remote|league|recap|trivianight|testnight|players|amartin1983\.github\.io)$/.test(slug)||!document.querySelector('script[src*="gnnight.js"]'))return;
  var KEY='gn_stats';function load(){try{return JSON.parse(localStorage.getItem(KEY))||{v:1,games:{},hist:[]}}catch(e){return{v:1,games:{},hist:[]}}}
  function save(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
  var done=false,finKeys={};
@@ -186,7 +186,7 @@ if(d.body)boot();else d.addEventListener("DOMContentLoaded",boot);
  function rec(o){var s=load();var g=s.games[slug]=s.games[slug]||{n:0,w:0,l:0,last:0,first:Date.now()};
   if(tRec&&o.how!=='played'){/* this page load was already counted as played: just add the result */for(var i=0;i<s.hist.length;i++)if(s.hist[i].t===tRec&&s.hist[i].s===slug){s.hist.splice(i,1);g.n--;break}tRec=0}
   g.n++;if(o.won===true)g.w++;else if(o.won===false)g.l++;g.last=Date.now();
-  if(o.how==='played')tRec=g.last;s.hist.unshift({s:slug,t:g.last,won:o.won==null?null:!!o.won,np:o.np||0,how:o.how||''});if(s.hist.length>200)s.hist.length=200;save(s);done=true;if(o.how!=='played')try{document.dispatchEvent(new CustomEvent('gn:over',{detail:{won:o.won==null?null:!!o.won}}))}catch(e){}}
+  if(o.how==='played')tRec=g.last;var hx={s:slug,t:g.last,won:o.won==null?null:!!o.won,np:o.np||0,how:o.how||''};if(o.N&&o.N.length){hx.N=o.N;hx.W=o.W||[]}s.hist.unshift(hx);if(s.hist.length>200)s.hist.length=200;save(s);done=true;if(o.how!=='played')try{document.dispatchEvent(new CustomEvent('gn:over',{detail:{won:o.won==null?null:!!o.won}}))}catch(e){}}
  window.gnStatsRecord=function(o){rec(o||{})};
  function seat(G){try{var hs=G.P.map(function(P,i){return P.bot?-1:i}).filter(function(i){return i>=0});
    var M=gM(),N=gN();if(M==='online'&&N&&N.me>=0)return N.me;if(M==='tv')return -1;return hs.length===1?hs[0]:-1}catch(e){return -1}}
@@ -194,7 +194,11 @@ if(d.body)boot();else d.addEventListener("DOMContentLoaded",boot);
    var k=(G.rs0||G.seed||'')+'|'+(G.log?G.log.length:0)+'|'+G.P.length;if(finKeys[k])return;finKeys[k]=1;
    var me=seat(G),W=G.final.winners||(G.final.winner!=null?[G.final.winner]:null),won=null;
    if(me>=0&&W)won=W.indexOf(me)>=0;else if(me>=0&&G.final.win!=null)won=!!G.final.win;
-   rec({won:won,np:G.P.length,how:gM()||''});leagueOffer(G,W)}catch(e){}},2500);
+   var who=names(G);rec({won:won,np:G.P.length,how:gM()||'',N:who.N,W:who.W});leagueOffer(G,W)}catch(e){}},2500);
+ /* who played and who won, by name, for the night recap (/recap/); computer players are left out */
+ function names(G){try{var F=G.final,W=F.winners||F.tied||(typeof F.winner==='number'?[F.winner]:F.order?[F.order[0]]:F.win||F.won?G.P.map(function(P,i){return i}):[]);
+   var my=((JSON.parse(localStorage.getItem('gn_me')||'{}')||{}).name)||'',nm=function(P){return String(P.name==='You'&&my?my:P.name||'').slice(0,20)},ok=function(P){return P&&P.name&&!P.bot};
+   return{N:G.P.filter(ok).slice(0,16).map(nm),W:F.draw?[]:W.map(function(i){return G.P[i]}).filter(ok).slice(0,16).map(nm)}}catch(e){return{N:[],W:[]}}}
  function leagueOffer(G,W){try{var db=JSON.parse(localStorage.getItem('gn_leagues')||'null');var lg=db&&db.active&&db.list[db.active];if(!lg||lg.done||!W)return;
    var myName=((JSON.parse(localStorage.getItem('gn_me')||'{}')||{}).name)||'';var nm=function(P){return P.name==='You'&&myName?myName:P.name};
    var win=W.map(function(i){return G.P[i]}).filter(function(P){return P&&!P.bot}).map(nm);var rest=G.P.filter(function(P,i){return !P.bot&&W.indexOf(i)<0}).map(nm);
@@ -304,7 +308,7 @@ document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&
  function isHome(a){try{var u=new URL(a.href);return u.origin===location.origin&&u.pathname.replace(/index\.html$/,'')===RP&&!a.hasAttribute('data-gngo')&&!/^#/.test(a.getAttribute('href'))}catch(e){return false}}
  W.addEventListener('click',function(e){if(HOME||SEG==='tv'||!from()||e.defaultPrevented)return;var a=e.target.closest&&e.target.closest('a[href]');
   if(a&&(a.hasAttribute('data-gntv')||isHome(a))){e.preventDefault();goTV()}});
- var L=[['','🏠','Home page'],['tv/','📺','TV mode'],['remote/','📱','Phone remote'],['trivianight/','🏆','Trivia Night'],['league/','🥇','Tournament'],['players/','👥','Players'],['me/','👤','My profile'],['testnight/','🔧','Test night']];
+ var L=[['','🏠','Home page'],['tv/','📺','TV mode'],['remote/','📱','Phone remote'],['trivianight/','🏆','Trivia Night'],['league/','🥇','Tournament'],['recap/','📸','Night recap'],['players/','👥','Players'],['me/','👤','My profile'],['testnight/','🔧','Test night']];
  function links(skip){var f=from();return L.filter(function(x){return skip.indexOf(x[0])<0&&x[0]!==REL}).map(function(x){var tv=x[0]==='tv/';
   return '<a href="'+(tv?tvURL():url(x[0]))+'" '+(tv&&f?'data-gntv':'data-gngo')+'><span>'+x[1]+'</span>'+(x[0]===''&&f?'Regular website':tv&&f?'TV menu':x[2])+'</a>'}).join('')}
  function css(){if(d.getElementById('gnGoCss'))return;var s=d.createElement('style');s.id='gnGoCss';s.textContent=

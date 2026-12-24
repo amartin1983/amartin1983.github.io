@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Night recap · Game Night</title>
+<meta name="theme-color" content="#2f7bf2">
+<link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+@font-face{font-family:"Caprasimo";src:url(../lib/fonts/caprasimo.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Nunito";src:url(../lib/fonts/nunito-var.woff2) format("woff2");font-weight:200 1000;font-display:swap}
+:root{--blue:#2f7bf2;--deep:#1a49b8;--ink:#17204a;--sun:#ffd23f;--coral:#ff4f5e;--line:#dfe5f6}
+*{box-sizing:border-box}html{background:var(--blue)}body{margin:0;min-height:100vh;background:linear-gradient(#2f7bf2,#1a49b8) fixed;color:var(--ink);font:600 17px/1.4 Nunito,system-ui,sans-serif}
+main{max-width:620px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 16px 60px}
+a.home{display:inline-block;color:#fff;font-weight:800;text-decoration:none;padding:8px 0}
+h1{font:400 clamp(40px,11vw,64px)/.98 Caprasimo,Georgia,serif;color:var(--sun);margin:4px 0 6px;text-shadow:0 3px 0 #d8562f;text-wrap:balance}
+.sub{color:#fff;margin:0 0 16px;font-weight:700}
+.card{background:#fff;border-radius:20px;padding:16px;margin:0 0 14px}
+h2{font:400 24px/1.1 Caprasimo,Georgia,serif;margin:0 0 10px}
+.champ{background:var(--sun);text-align:center;padding:20px 16px}.champ b{display:block;font:400 clamp(34px,9vw,54px)/1.05 Caprasimo,Georgia,serif;overflow-wrap:anywhere}.champ span{font-weight:800}
+.pl{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}.pl:last-child{border:0}.pl b{flex:1;min-width:0;overflow-wrap:anywhere}.pl .w{font-weight:900;font-variant-numeric:tabular-nums}.pl small{color:#55608c;font-weight:700}
+.g{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 0;font:inherit;color:inherit;cursor:pointer}.g:last-child{border:0}
+.g img{width:78px;height:52px;object-fit:cover;border-radius:10px;background:var(--line);flex:none}.g span{flex:1;min-width:0}.g b{display:block;font-weight:900}.g em{font-style:normal;color:#b3271e;font-weight:800}.g small{color:#55608c}
+.b{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border:0;border-radius:16px;padding:12px 16px;margin:0 0 10px;font:900 18px Nunito,system-ui,sans-serif;background:var(--sun);color:var(--ink);cursor:pointer;text-decoration:none}
+.b.s{background:rgba(255,255,255,.18);color:#fff}.card .b.s{background:#e9eefc;color:var(--ink)}.b.r{background:#fff;color:#b3271e;border:2px solid #f2c4bf}
+:focus-visible{outline:4px solid var(--coral);outline-offset:2px}
+select,input{width:100%;padding:12px;border-radius:12px;border:2px solid var(--line);font:700 17px Nunito,system-ui,sans-serif;color:var(--ink);background:#fff;margin:0 0 12px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.pick button{border:2px solid var(--line);background:#fff;border-radius:99px;padding:9px 15px;font:800 16px Nunito,system-ui,sans-serif;color:var(--ink);cursor:pointer}.pick .on{background:var(--sun);border-color:var(--ink)}
+.sheet{position:fixed;inset:0;background:rgba(16,28,84,.7);display:flex;align-items:flex-end;justify-content:center;z-index:50;padding:14px}.sheet .card{width:min(520px,100%);max-height:88vh;overflow:auto;margin:0}
+.qr{text-align:center}.qr img{width:min(100%,270px);image-rendering:pixelated}
+.nights{background:rgba(255,255,255,.95)}
+@media(min-width:900px){main{max-width:1120px}.cols{display:grid;grid-template-columns:1fr 1.25fr;gap:0 18px;align-items:start}.sheet{align-items:center}h1{font-size:52px}}
+</style></head><body><main id="app"></main>
+<script>
+(()=>{"use strict";
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const LSg=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},LSs=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const $=id=>document.getElementById(id),app=$("app");
+let GAMES={},NIGHT=null,SHARED=null;
+const ed=()=>Object.assign({hide:{},fix:{},add:[]},LSg("gn_recap",{}));
+/* a night runs until 6 in the morning */
+const keyOf=t=>{const d=new Date(t-6*36e5);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const dateOf=k=>{const[a,b,c]=k.split("-").map(Number);return new Date(a,b-1,c)};
+const titleOf=k=>({"12-24":"Christmas Eve","12-25":"Christmas night","12-31":"New Year's Eve","01-01":"New Year's Day"})[k.slice(5)]||dateOf(k).toLocaleDateString("en-US",{weekday:"long"})+" night";
+const longDate=k=>dateOf(k).toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+const gname=s=>GAMES[s]||s.charAt(0).toUpperCase()+s.slice(1);
+const list=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
+async function loadGames(){try{const doc=new DOMParser().parseFromString(await(await fetch("../index.html")).text(),"text/html");doc.querySelectorAll("a.game").forEach(a=>{const s=(a.getAttribute("href")||"").replace(/\/$/,""),h=a.querySelector("h2");if(s&&h&&!GAMES[s])GAMES[s]=h.textContent.trim()})}catch(e){}}
+/* every finished game this device knows about, oldest first; the same game seen by two of your devices counts once */
+function all(){if(SHARED)return SHARED;const e=ed(),st=(window.gnStatsAll?gnStatsAll():LSg("gn_stats",{hist:[]}))||{hist:[]},out=[];
+ const H=(st.hist||[]).filter(h=>h&&h.s&&!/^(trivianight|testnight|league|recap|roadtrip)$/.test(h.s)).map(h=>({s:h.s,t:h.t,W:h.W||[],N:h.N||[],how:h.how}));
+ /* results typed into a tournament or saved by Trivia Night carry names too */
+ const L=LSg("gn_leagues",{list:{}});Object.values(L.list||{}).forEach(l=>(l.results||[]).forEach(r=>{if(r.game&&r.places&&r.places.length)H.push({s:r.game,t:r.t,W:r.places[0],N:r.places.flat(),lg:1})}));
+ H.concat(e.add).sort((a,b)=>a.t-b.t).forEach(h=>{const d=out.find(o=>o.s===h.s&&Math.abs(o.t-h.t)<(h.lg||o.lg?12e5:3e5)&&(!o.W.length||!h.W.length||o.W.slice().sort().join()===h.W.slice().sort().join()));
+  if(d){if(!d.W.length&&h.W.length){d.W=h.W;d.N=h.N}return}out.push(h)});
+ return out.filter(h=>!e.hide[h.t]).map(h=>e.fix[h.t]?Object.assign({},h,e.fix[h.t]):h)}
+function night(k){const G=all().filter(h=>keyOf(h.t)===k),T={};
+ G.forEach(g=>{const team=g.N.length>1&&g.W.length===g.N.length;g.team=team;g.N.concat(g.W).filter((n,i,a)=>a.indexOf(n)===i).forEach(n=>{const x=T[n]=T[n]||{n,w:0,p:0};x.p++;if(g.W.includes(n)&&!team)x.w++})});
+ const P=Object.values(T).sort((a,b)=>b.w-a.w||a.p-b.p||a.n.localeCompare(b.n)),top=P.length?P[0].w:0;return{G,P,top,C:top?P.filter(p=>p.w===top):[]}}
+const plural=(n,w)=>n+" "+w+(n===1?"":"s");
+const won=g=>!g.W.length?(g.N.length?"No winner":"Played"):g.team?"Everyone won together":list(g.W)+" won";
+const clock=t=>new Date(t).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
+function draw(){const keys=[...new Set(all().map(h=>keyOf(h.t)))].sort().reverse();if(!NIGHT||!keys.includes(NIGHT))NIGHT=keys[0]||keyOf(Date.now());
+ const k=NIGHT,{G,P,top,C}=night(k);
+ if(!G.length){app.innerHTML=`<a class="home" href="../">‹ Game Night</a><h1>${esc(titleOf(k))}</h1><p class="sub">${esc(longDate(k))}</p><div class="card"><h2>No games yet</h2><p style="margin:0 0 12px">Finish a game and it shows up here with who won. Open this page on the TV, or on a phone that played.</p><button class="b s" id="add">Add a game yourself</button></div>`;$("add").onclick=()=>edit(null);return}
+ app.innerHTML=`<a class="home" href="../">‹ Game Night</a><h1>${esc(titleOf(k))}</h1><p class="sub">${esc(longDate(k))}: ${plural(G.length,"game")}${P.length?", "+plural(P.length,"player"):""}</p>
+ <div class="cols"><div>${C.length&&C.length<4?`<div class="card champ"><span>${C.length>1?"Tied for most wins":"Most wins"}</span><b>${C.map(c=>esc(c.n)).join(" & ")}</b><span>${plural(top,"win")}${C.length>1?" each":""}</span></div>`:""}
+ ${P.length?`<div class="card"><h2>Everyone's wins</h2>${P.map(p=>`<div class="pl"><b>${esc(p.n)}</b><small>played ${p.p}</small><span class="w">${plural(p.w,"win")}</span></div>`).join("")}</div>`:""}
+ <button class="b" id="pic">Share the picture</button><button class="b s" id="lnk">Share a link</button>${SHARED?"":`<button class="b s" id="qr">Put this on a phone</button>`}</div>
+ <div><div class="card"><h2>What we played</h2>${G.map((g,i)=>`<button class="g" data-i="${i}"><img src="../art/cards/${esc(g.s)}.webp" alt="" loading="lazy"><span><b>${esc(gname(g.s))}</b><em>${esc(won(g))}</em> <small>${clock(g.t)}</small></span></button>`).join("")}</div>
+ ${SHARED?"":`<p class="sub">Tap a game to fix who won.</p><button class="b s" id="add">Add a game</button>`}
+ ${keys.length>1?`<select class="nights" id="ns" aria-label="Pick a night">${keys.map(x=>`<option value="${x}" ${x===k?"selected":""}>${esc(titleOf(x))}, ${esc(dateOf(x).toLocaleDateString("en-US",{month:"short",day:"numeric"}))}</option>`).join("")}</select>`:""}</div></div>`;
+ app.querySelectorAll(".g img").forEach(i=>i.onerror=()=>{i.onerror=null;i.src="../icon-192.png"});
+ if(!SHARED){app.querySelectorAll(".g").forEach(b=>b.onclick=()=>edit(G[+b.dataset.i]));$("add").onclick=()=>edit(null);$("qr").onclick=showQR}
+ if($("ns"))$("ns").onchange=e=>{NIGHT=e.target.value;draw();scrollTo(0,0)};$("pic").onclick=share;$("lnk").onclick=shareLink}
+/* fix or add one game */
+function edit(g){const s=document.createElement("div");s.className="sheet";const names=[...new Set(all().flatMap(h=>h.N.concat(h.W)))],inN=new Set(g?g.N:[]),W=new Set(g?g.W:[]);let extra=[];
+ const paint=()=>{const old=s.querySelector("#gm"),sel=old?old.value:"";s.innerHTML=`<div class="card" role="dialog" aria-label="Edit game"><h2>${g?esc(gname(g.s)):"Add a game"}</h2>${g?"":`<select id="gm" aria-label="Game"><option value="">Pick the game</option>${Object.entries(GAMES).sort((a,b)=>a[1].localeCompare(b[1])).map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join("")}</select>`}
+  <p style="margin:0 0 8px">Who won? Tap one or more.</p><div class="pick">${[...new Set([...inN,...W,...names,...extra])].map(n=>`<button data-n="${esc(n)}" class="${W.has(n)?"on":""}" aria-pressed="${W.has(n)}">${esc(n)}</button>`).join("")}</div>
+  <input id="nn" maxlength="20" placeholder="Someone else's name" aria-label="Someone else's name"><button class="b" id="ok">Save</button>${g?`<button class="b r" id="rm">Remove this game</button>`:""}<button class="b s" id="no">Cancel</button></div>`;if(sel)s.querySelector("#gm").value=sel;
+  s.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{const n=b.dataset.n;W.has(n)?W.delete(n):W.add(n);paint()});
+  s.querySelector("#nn").onchange=e=>{const n=e.target.value.trim();if(n){extra.push(n);W.add(n);paint()}};
+  s.querySelector("#no").onclick=()=>s.remove();
+  if(g)s.querySelector("#rm").onclick=()=>{const e=ed();e.hide[g.t]=1;LSs("gn_recap",e);s.remove();draw()};
+  s.querySelector("#ok").onclick=()=>{const v=s.querySelector("#nn").value.trim();if(v)W.add(v);const e=ed(),ws=[...W],ns=[...new Set([...inN,...ws])];if(g)e.fix[g.t]={W:ws,N:ns};else{const k=s.querySelector("#gm").value;if(!k){s.querySelector("#gm").focus();return}const now=Date.now(),t=keyOf(now)===NIGHT?now:dateOf(NIGHT).getTime()+22*36e5+e.add.length*1e3;e.add.push({s:k,t,W:ws,N:ns,how:"added"})}LSs("gn_recap",e);s.remove();draw()}};
+ s.onclick=e=>{if(e.target===s)s.remove()};paint();document.body.appendChild(s)}
+/* the link carries the recap inside itself (names and winners only); nothing is stored online */
+function link(){const{G}=night(NIGHT),N=[...new Set(G.flatMap(g=>g.N.concat(g.W)))],t0=G[0].t,J=JSON.stringify([1,Math.round(t0/6e4),N,G.map(g=>[g.s,Math.round((g.t-t0)/6e4),g.W.map(n=>N.indexOf(n)),g.N.map(n=>N.indexOf(n))])]);
+ return location.origin+location.pathname+"#r="+btoa(String.fromCharCode(...new TextEncoder().encode(J))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function readLink(){const m=location.hash.match(/^#r=([\w-]+)/);if(!m)return null;try{const J=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0))));const N=J[2].map(n=>String(n).slice(0,24));
+ return J[3].slice(0,80).filter(g=>/^[a-z0-9-]+$/.test(g[0])).map((g,i)=>({s:g[0],t:(J[1]+ +g[1])*6e4+i,W:g[2].map(x=>N[x]).filter(Boolean),N:g[3].map(x=>N[x]).filter(Boolean)}))}catch(e){return null}}
+function text(){const{G,C,top}=night(NIGHT);return titleOf(NIGHT)+" game night: "+plural(G.length,"game")+(C.length&&C.length<4?". Most wins: "+list(C.map(c=>c.n))+" ("+top+")":"")}
+async function shareLink(){const u=link();try{if(navigator.share){await navigator.share({title:"Game night recap",text:text(),url:u});return}}catch(e){if(e&&e.name==="AbortError")return}try{await navigator.clipboard.writeText(text()+"\n"+u);$("lnk").textContent="Link copied"}catch(e){prompt("Copy this link",u)}}
+function showQR(){const s=document.createElement("div");s.className="sheet";s.innerHTML=`<div class="card qr"><h2>Scan to keep this recap</h2><div id="qb"></div><p style="margin:8px 0 12px">Point a phone camera here.</p><button class="b s">Close</button></div>`;document.body.appendChild(s);s.onclick=e=>{if(e.target===s||e.target.closest("button"))s.remove()};s.querySelector("button").focus();
+ const go=()=>{try{const q=qrcode(0,"L");q.addData(link());q.make();const im=new Image();im.alt="QR code for this recap";im.src=q.createDataURL(5,20);const w=Math.min(innerWidth-90,innerHeight-230,430);im.style.width=w+"px";$("qb").appendChild(im)}catch(e){$("qb").textContent="Too many games for one code. Use Share a link instead."}};
+ if(window.qrcode)go();else{const j=document.createElement("script");j.src="../lib/qrcode.js";j.onload=go;j.onerror=()=>{$("qb").textContent="Couldn't make the code. Use Share a link instead."};document.head.appendChild(j)}}
+/* the picture: 1080 wide, drawn here */
+async function picture(){const{G,P,C,top}=night(NIGHT);await Promise.all([document.fonts.load('60px Caprasimo'),document.fonts.load('800 30px Nunito')]).catch(()=>{});
+ const SH=G.slice(-14),two=SH.length>7,rows=two?Math.ceil(SH.length/2):SH.length,rh=132,PL=P.slice(0,8),ph=PL.length?70+Math.ceil(PL.length/2)*52+30:0,ch=C.length&&C.length<4?250:0,H=290+(ch?ch+30:0)+(ph?ph+30:0)+80+rows*rh+30+100;
+ const c=document.createElement("canvas");c.width=1080;c.height=H;const x=c.getContext("2d"),D='Caprasimo,Georgia,serif',B='Nunito,system-ui,sans-serif';
+ const bg=x.createLinearGradient(0,0,0,H);bg.addColorStop(0,"#2f7bf2");bg.addColorStop(1,"#1a49b8");x.fillStyle=bg;x.fillRect(0,0,1080,H);
+ const fit=(s,f,z,w)=>{do{x.font=f.replace("#",z);z-=2}while(x.measureText(s).width>w&&z>18)},cut=(s,w)=>{if(x.measureText(s).width<=w)return s;while(s.length>2&&x.measureText(s+"…").width>w)s=s.slice(0,-1);return s.trim()+"…"};
+ const box=(X,Y,W,h,f)=>{x.fillStyle=f;x.beginPath();x.roundRect(X,Y,W,h,28);x.fill()};
+ x.textAlign="left";x.fillStyle="#d8562f";fit(titleOf(NIGHT),"400 #px "+D,112,960);x.fillText(titleOf(NIGHT),60,166);x.fillStyle="#ffd23f";x.fillText(titleOf(NIGHT),60,160);
+ x.fillStyle="#fff";x.font="800 34px "+B;x.fillText(longDate(NIGHT)+": "+plural(G.length,"game")+(P.length?", "+plural(P.length,"player"):""),62,224);let y=270;
+ if(ch){box(60,y,960,ch,"#ffd23f");x.fillStyle="#17204a";x.textAlign="center";x.font="800 34px "+B;x.fillText(C.length>1?"Tied for most wins":"Most wins",540,y+58);const nm=C.map(q=>q.n).join(" & ");fit(nm,"400 #px "+D,92,880);x.fillText(nm,540,y+146);x.font="800 34px "+B;x.fillText(plural(top,"win")+(C.length>1?" each":""),540,y+206);x.textAlign="left";y+=ch+30}
+ if(ph){box(60,y,960,ph,"#fff");x.fillStyle="#17204a";x.font="400 38px "+D;x.fillText("Everyone's wins",92,y+58);PL.forEach((p,i)=>{const X=92+(i%2)*464,Y=y+112+Math.floor(i/2)*52;x.font="800 32px "+B;x.fillText(cut(p.n,300),X,Y);x.textAlign="right";x.font="900 32px "+B;x.fillText(String(p.w),X+400,Y);x.textAlign="left"});y+=ph+30}
+ const gh=80+rows*rh+10;box(60,y,960,gh,"#fff");x.fillStyle="#17204a";x.font="400 38px "+D;x.fillText("What we played",92,y+58);
+ const img=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src="../art/cards/"+s+".webp"});const I=await Promise.all(SH.map(g=>img(g.s)));
+ SH.forEach((g,i)=>{const col=two?Math.floor(i/rows):0,X=92+col*464,Y=y+84+(two?i%rows:i)*rh,iw=two?144:170,ih=two?96:113,tw=two?270:680;x.save();x.beginPath();x.roundRect(X,Y,iw,ih,14);x.clip();x.fillStyle="#dfe5f6";x.fillRect(X,Y,iw,ih);if(I[i]){const m=I[i],k=Math.max(iw/m.width,ih/m.height);x.drawImage(m,X+(iw-m.width*k)/2,Y+(ih-m.height*k)/2,m.width*k,m.height*k)}x.restore();
+  x.fillStyle="#17204a";x.font="900 "+(two?28:36)+"px "+B;x.fillText(cut(gname(g.s),tw),X+iw+20,Y+(two?42:50));x.fillStyle="#b3271e";x.font="800 "+(two?24:30)+"px "+B;x.fillText(cut(won(g),tw),X+iw+20,Y+(two?76:92))});
+ y+=gh;x.fillStyle="#fff";x.font="800 28px "+B;x.textAlign="center";x.fillText(G.length>14?"The last 14 of "+G.length+" games":"Game Night",540,y+52);return c}
+async function share(){const b=$("pic");b.textContent="Drawing…";let c;try{c=await picture()}catch(e){b.textContent="Couldn't draw it. Try again.";return}
+ const bl=await new Promise(r=>c.toBlob(r,"image/png")),f=new File([bl],"game-night-"+NIGHT+".png",{type:"image/png"});b.textContent="Share the picture";
+ const s=document.createElement("div");s.className="sheet";const u=URL.createObjectURL(bl);s.innerHTML=`<div class="card" role="dialog" aria-label="Picture"><img src="${u}" alt="Recap picture" style="width:100%;border-radius:12px;margin-bottom:12px"><button class="b" id="sh">Send it</button><a class="b s" download="game-night-${NIGHT}.png" href="${u}">Save the picture</a><button class="b s" id="cl">Close</button></div>`;document.body.appendChild(s);
+ const can=navigator.canShare&&navigator.canShare({files:[f]});if(!can)s.querySelector("#sh").remove();else s.querySelector("#sh").onclick=()=>navigator.share({files:[f],text:text()}).catch(()=>{});s.querySelector("#cl").onclick=()=>s.remove();s.onclick=e=>{if(e.target===s)s.remove()}}
+window.__recap={picture,link};
+(async()=>{SHARED=readLink();if(SHARED&&!SHARED.length)SHARED=null;await loadGames();draw();window.addEventListener("gnstats",()=>{if(!SHARED&&!document.querySelector(".sheet"))draw()});window.addEventListener("hashchange",()=>location.reload())})();
+})();
+</script>
+<script src="../gnnight.js?v=1224b" defer></script></body></html>
