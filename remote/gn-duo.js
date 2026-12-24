@@ -47,7 +47,7 @@
 #gnTVp{position:fixed;right:76px;top:14px;z-index:9400;border:0;border-radius:99px;padding:12px 20px;font:800 17px/1 system-ui,sans-serif;background:linear-gradient(#ffe08a,#f0a91f);color:#2a1800;box-shadow:0 6px 18px rgba(0,0,0,.45);cursor:pointer}
 #gnduo .gd-or{text-align:center;opacity:.5;font-size:13px;margin:14px 0 2px}`;document.head.appendChild(s)}
 
-  let stP=null;const stage=()=>stP||(stP=loadS("../lib/gnstage.js?v=2").catch(()=>{stP=null}));
+  let stP=null;const stage=()=>stP||(stP=loadS("../lib/gnstage.js?v=3").catch(()=>{stP=null}));
   function panel(){css();if(!D.panel){D.panel=document.createElement("div");D.panel.id="gnduo";document.body.appendChild(D.panel);
       D.panel.addEventListener("click",onClick)}return D.panel}
   function close(){if(D.panel){D.panel.remove();D.panel=null}}
