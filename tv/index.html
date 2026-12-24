@@ -153,7 +153,7 @@ function buildPicker(onNew){
   </div>
 </div>
 <section class="pick" id="pick"><h2>🎲 Pick a game</h2><nav class="jump" id="jump"></nav><div id="groups"></div></section>
-<div style="text-align:center;opacity:.6;font-size:13px;margin:0 0 10px">TV page version: Dec 22 · Tiles 3</div>
+<div style="text-align:center;opacity:.6;font-size:13px;margin:0 0 10px">TV page version: Dec 23 · Slow scroll 1</div>
 <div class="going" id="going"></div>
 <script>/* QR maker built into the page (same as /lib/qrcode.js) so the TV never has to fetch it */
 //---------------------------------------------------------------------
@@ -2499,9 +2499,9 @@ async function start(){
     if(e&&e.type==="peer-unavailable")return;status("Connection problem. Reload this page.")});
   peer.on("disconnected",()=>{try{peer.reconnect()}catch(e){}});
   peer.on("connection",c=>{
-    c.on("open",()=>{const n=String((c.metadata&&c.metadata.name)||"Phone").slice(0,20);c.gnName=n;conns.add(c);if(!host)host=n;
+    c.on("open",()=>{const n=String((c.metadata&&c.metadata.name)||"Phone").slice(0,20);c.gnName=n;conns.add(c);if(!host)host=n;if(window.__tvWake)__tvWake();
       status(`📱 ${conns.size} phone${conns.size>1?"s":""} connected. 👑 ${host} picks the game.`);sendAll();chime()});
-    c.on("data",d=>{if(!d)return;const isH=host&&c.gnName.toLowerCase()===host.toLowerCase();
+    c.on("data",d=>{if(!d)return;if(d.t&&window.__tvWake)__tvWake();const isH=host&&c.gnName.toLowerCase()===host.toLowerCase();
       if(d.t==="go"&&GAMES[d.g]&&(isH||!hostOn()))go(d.g,d.m);
       if(d.t==="claimhost"&&!hostOn()){host=c.gnName;sendAll()}
       if(d.t==="givehost"&&isH){const t=[...conns].find(z=>z.gnName.toLowerCase()===String(d.to).toLowerCase());if(t){host=t.gnName;sendAll()}}});
@@ -2524,6 +2524,27 @@ start();
 window.__tv={get code(){return code},get host(){return host},go};
 }
 </script>
+<script>/* tvdrift v1 (Dec 23, 2026): after 10 seconds with nobody touching anything, the page slowly scrolls down by itself. At the bottom it
+   jumps straight back to the top and keeps going. Any mouse move, key, remote press, tap, wheel or phone stops it for another 10 seconds. */
+(function(){var WAIT=10000,on=false,idle=0,y=0,last=0,set=-1,mx=null,my=null,raf=0,H=document.documentElement;
+var qp=new URLSearchParams(location.search).get("drift");if(qp==="0")return;
+function busy(){return document.hidden||document.querySelector("#gncS,#gnGoS,#gnnS,#gnnB,#going.on")}
+function room(){return Math.max(0,H.scrollHeight-innerHeight)}
+function jump(v){try{window.scrollTo({top:v,left:0,behavior:"instant"})}catch(e){window.scrollTo(0,v)}}
+function arm(){clearTimeout(idle);idle=setTimeout(begin,WAIT)}
+function begin(){if(busy()||room()<80){arm();return}on=true;y=window.pageYOffset;last=0;H.style.scrollBehavior="auto";raf=requestAnimationFrame(step)}
+function step(t){if(!on)return;if(busy()){stop();return}
+ var dt=last?Math.min(100,t-last):0;last=t;y+=dt/1000*innerHeight*.055; /* about 18 seconds for one full screen */
+ if(y>=room())y=0;var v=Math.round(y);if(v!==set){set=v;jump(v)}raf=requestAnimationFrame(step)}
+function stop(){var was=on;on=false;cancelAnimationFrame(raf);H.style.scrollBehavior="";arm();return was}
+window.__tvWake=stop;
+/* the page sliding under a resting pointer also sends mousemove, so only real movement counts */
+addEventListener("mousemove",function(e){if(mx!==null&&Math.abs(e.screenX-mx)+Math.abs(e.screenY-my)<3)return;var f=mx===null;mx=e.screenX;my=e.screenY;if(!(f&&on))stop()},{passive:true,capture:true});
+["wheel","touchstart","touchmove","mousedown","pointerdown","gamepadconnected"].forEach(function(n){addEventListener(n,stop,{passive:true,capture:true})});
+addEventListener("keydown",function(e){if(!stop())return;
+ /* first arrow or OK press while it is scrolling: stop here and highlight the nearest game instead of jumping back or opening one */
+ if(/^Arrow|^Enter$|^ $/.test(e.key)){e.preventDefault();e.stopPropagation();var b=null,bd=1e9;document.querySelectorAll(".tile,#downBtn").forEach(function(x){var q=x.getBoundingClientRect();if(!q.width||q.top<0||q.bottom>innerHeight)return;var d=Math.abs(q.top+q.height/2-innerHeight/2)+Math.abs(q.left+q.width/2-innerWidth/2)*.6;if(d<bd){bd=d;b=x}});if(b)b.focus({preventScroll:true})}},true);
+document.addEventListener("visibilitychange",stop);window.__tvDrift={get on(){return on}};arm()})();</script>
 <script>/* gn-fullscreen v1: ⤢ button in the game's top bar (or a small corner button) */(function(){if(window.__gnfs)return;window.__gnfs=1;
 var d=document,de=d.documentElement,can=!!(d.fullscreenEnabled||d.webkitFullscreenEnabled),ios=/iPhone|iPod/.test(navigator.userAgent),site=/github\.io$/.test(location.hostname);
 var standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;
