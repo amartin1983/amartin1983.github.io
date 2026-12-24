@@ -343,21 +343,31 @@ window.gnZr=function(e){var b=e.getBoundingClientRect(),z=gnZold()?parseFloat(e.
 /* TV fit (Dec 23, 2026): a TV browser's page is only about 540 px tall. In TV mode, shrink a table that would run off the bottom until it fits (never below 58%). */
 (function(){try{var d=document,W=window,fw=null;function on(){try{return MODE==="tv"&&innerWidth>=900&&innerHeight<700&&W.GNNOFIT!==true}catch(e){return false}}
 function set(t,z,w){var s=t.style;s.zoom=z===1?"":z;s.width=w?w+"px":"";s.maxWidth=z===1?"":(w?w+"px":"none");s.marginLeft=s.marginRight=w?"auto":""}
-function fit(){fw=null;var t=d.getElementById("table");if(!t||!t.getClientRects().length)return;if(!on()){if(t.__z){set(t,1);t.__z=0}return}
+/* games without a #table: fit the whole game page, minus an event log that sits under everything */
+function tgt(){return d.getElementById("table")||d.getElementById("game")}
+function logs(t,x){if(t.id!=="game")return;var l=d.getElementById("log");if(!l)return;var c=l;while(c.parentNode&&c.parentNode!==t&&c.parentNode.childElementCount<4&&c.parentNode.children[0]!==c&&!/gridtv|wrap/.test(c.className)&&c.parentNode.querySelector("#log")&&c.parentNode.textContent.length<c.textContent.length+60)c=c.parentNode;
+ if(!x){if(t.__lg){t.__lg.style.display="";t.__lg=null}return}if(!t.__lg&&gnZr(l).top>innerHeight*.6){t.__lg=c;c.style.display="none"}}
+/* the join QR under or beside the log is left out of the measuring, so it never makes the game smaller */
+function fit(){fw=null;var t=tgt();if(!t||!t.getClientRects().length)return;if(!on()){logs(t,0);if(t.__z){set(t,1);t.__z=0}return}
  var y=W.pageYOffset||0,r=gnZr(t),lim=innerHeight-6-y,sz=innerWidth+"x"+innerHeight;
- if(t.__z){if(r.bottom<=lim+3&&r.bottom>lim-70&&t.__sz===sz)return;set(t,1);t.__z=0;r=gnZr(t)}
- if(r.bottom<=lim+3||r.top>innerHeight*.45)return;
- var h=r.height,w=t.offsetWidth,avail=lim-r.top,zb=Math.max(.58,Math.floor(avail/h*100)/100),best=0,z;
- for(z=1;z>zb+.02;z=Math.round((z-.08)*100)/100){set(t,z===1?.999:z);if(gnZr(t).bottom<=lim+3){best=z===1?.999:z;break}}
- if(!best){set(t,zb);if(gnZr(t).bottom>lim+3)set(t,zb,Math.round(w))}
- t.__z=1;t.__sz=sz}
-if(/\/skyjo\//.test(location.pathname)){var st=d.createElement("style");st.textContent="@media(min-width:900px) and (max-height:700px){.gxseat{display:none!important}.gxtv{padding:16px 24px!important;min-height:0!important}}";d.head.appendChild(st)}
-function hook(){var o=W.render;if(typeof o!=="function"||!d.getElementById("rmStart")||!d.getElementById("table"))return;W.render=function(){var r=o.apply(this,arguments);try{fit()}catch(e){}return r};
+ if(t.__sz===sz&&Math.abs(r.bottom-t.__b)<4)return;
+ var qr=t.id==="game"?d.getElementById("tvQR"):null,qd=qr?qr.style.display:"";if(qr)qr.style.display="none";
+ if(t.__z){set(t,1);t.__z=0}r=gnZr(t);
+ if(r.bottom>lim+3&&r.top<=innerHeight*.45){if(t.id==="game"){logs(t,1);r=gnZr(t)}
+  if(r.bottom>lim+3){var h=r.height,w=t.offsetWidth,avail=lim-r.top,zb=Math.max(.58,Math.floor(avail/h*100)/100),best=0,z;
+   for(z=1;z>zb+.02;z=Math.round((z-.08)*100)/100){set(t,z===1?.999:z);if(gnZr(t).bottom<=lim+3&&d.documentElement.scrollWidth<=innerWidth+3){best=z===1?.999:z;break}}
+   if(!best){set(t,zb);if(t.id!=="game"&&gnZr(t).bottom>lim+3)set(t,zb,Math.round(w))}
+   t.__z=1}}
+ if(qr)qr.style.display=qd;t.__b=gnZr(t).bottom;t.__sz=sz}
+function css(x){var e=d.createElement("style");e.textContent="@media(min-width:900px) and (max-height:700px){"+x+"}";d.head.appendChild(e)}
+if(/\/skyjo\//.test(location.pathname))css(".gxseat{display:none!important}.gxtv{padding:16px 24px!important;min-height:0!important}");
+if(/\/nana\//.test(location.pathname))css("body.tv #opps{display:grid;grid-template-columns:1fr 1fr;gap:6px}body.tv #opps>*{margin:0;min-width:0}");
+function hook(){var o=W.render;if(typeof o!=="function"||!d.getElementById("rmStart")||!tgt())return;W.render=function(){var r=o.apply(this,arguments);try{fit()}catch(e){}return r};
  addEventListener("resize",function(){clearTimeout(fw);fw=setTimeout(function(){try{fit()}catch(e){}},200)})}
 if(d.readyState==="complete")hook();else addEventListener("load",hook)}catch(e){}})();
 
 /* same idea for three older party games: during play, shrink the whole page a little so every button is on a short, wide screen */
-(function(){try{if(!/\/(wavelength|flip7|poorlyexplained)\//.test(location.pathname))return;var d=document,tm=null,z=1,sz="";
+(function(){try{if(!/\/(wavelength|flip7|poorlyexplained|popcorn)\//.test(location.pathname))return;var d=document,tm=null,z=1,sz="";
 function go(){tm=null;var a=d.getElementById("app");if(!a)return;var ok=innerWidth>=900&&innerHeight<700&&!(/wavelength/.test(location.pathname)&&gnZold()),H=innerHeight,s=innerWidth+"x"+H;
  function h(){var b=gnZr(a);return b.bottom+(W.pageYOffset||0)}var W=window;
  if(z<1){a.style.zoom="";z=1}if(!ok)return;var n=h();if(n<=H+8||n>H*1.9)return;
