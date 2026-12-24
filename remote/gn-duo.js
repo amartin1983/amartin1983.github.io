@@ -39,8 +39,15 @@
 #gnduo .gd-seat{display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.06);margin:6px 0}
 #gnduo .gd-dot{width:9px;height:9px;border-radius:50%;background:#3fbf73}#gnduo .gd-wait{text-align:center;opacity:.8;margin:12px 0 0}
 #gnduo .gd-x{float:right;background:none;border:0;color:inherit;font-size:22px;opacity:.7;cursor:pointer}
+#gnduo:has(.gd-tv){padding:0;background:#120c0a;overflow:hidden}#gnduo .gd-tv{position:relative;width:100%;height:100vh;display:grid;grid-template-columns:1fr auto 1fr;gap:3.4vw;align-items:center;padding:3vh 3.4vw;box-sizing:border-box;color:#fff8e8;isolation:isolate}
+#gnduo .gd-tv::before{content:"";position:absolute;inset:-40px;z-index:-2;background:var(--a) center/cover;filter:blur(14px)}#gnduo .gd-tv::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(10,7,12,.62),rgba(10,7,12,.84))}
+#gnduo .gd-pic{aspect-ratio:3/2;background:var(--a) center/cover;border-radius:18px;box-shadow:0 18px 44px rgba(0,0,0,.6);max-height:56vh}#gnduo .gd-tvl h1{font:900 clamp(28px,4.2vw,60px)/1.05 Georgia,serif;margin:2.4vh 0 0;text-align:center;text-wrap:balance}
+#gnduo .gd-tvm{text-align:center}#gnduo .gd-tvm p{font:700 clamp(15px,1.8vw,24px) system-ui;margin:12px 0 4px}#gnduo .gd-tvm .gd-qr svg,#gnduo .gd-tvm .gd-qr img{width:min(46vh,30vw);height:min(46vh,30vw);border-radius:16px;padding:10px;box-sizing:border-box}
+#gnduo .gd-tvr h2{font-size:clamp(22px,2.7vw,38px)}#gnduo .gd-tvr h2 small{font-size:.6em;opacity:.75}#gnduo .gd-ss{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;max-height:50vh;overflow:auto}#gnduo .gd-tv .gd-seat{margin:0;padding:10px 12px;font-size:clamp(15px,1.7vw,24px);background:rgba(255,255,255,.12);min-width:0}#gnduo .gd-tv .gd-seat b{overflow:hidden;text-overflow:ellipsis}#gnduo .gd-em{grid-column:1/-1;opacity:.75}#gnduo .gd-tvr .gd-b{font-size:clamp(17px,2vw,28px)}#gnduo .gd-tvr .gd-b:disabled{opacity:.4}#gnduo .gd-tvr .gd-s{font-size:16px;width:auto;padding:9px 18px}#gnduo .gd-b:focus-visible{outline:4px solid #ffe08a;outline-offset:3px}
+#gnTVp{position:fixed;right:76px;top:14px;z-index:9400;border:0;border-radius:99px;padding:12px 20px;font:800 17px/1 system-ui,sans-serif;background:linear-gradient(#ffe08a,#f0a91f);color:#2a1800;box-shadow:0 6px 18px rgba(0,0,0,.45);cursor:pointer}
 #gnduo .gd-or{text-align:center;opacity:.5;font-size:13px;margin:14px 0 2px}`;document.head.appendChild(s)}
 
+  let stP=null;const stage=()=>stP||(stP=loadS("../lib/gnstage.js?v=2").catch(()=>{stP=null}));
   function panel(){css();if(!D.panel){D.panel=document.createElement("div");D.panel.id="gnduo";document.body.appendChild(D.panel);
       D.panel.addEventListener("click",onClick)}return D.panel}
   function close(){if(D.panel){D.panel.remove();D.panel=null}}
@@ -52,18 +59,26 @@
       <button class="gd-b" data-d="create">Create a game</button>
       <div class="gd-or">or join with a code</div>
       <div class="gd-row"><input id="gdCode" maxlength="5" placeholder="CODE" style="text-transform:uppercase;letter-spacing:3px"><button class="gd-b gd-s" data-d="code">Join</button></div>
-      ${D.A.tv?`<button class="gd-b gd-s" data-d="tvjoin">📺 Use this screen as the table (no seat)</button>`:""}</div>`;
+      ${canTV()?`<button class="gd-b gd-s" data-d="tvhost">📺 Make this screen the table (phones scan a code)</button>`:""}${D.A.tv?`<button class="gd-b gd-s" data-d="tvjoin">📺 Show the game with the code above</button>`:""}</div>`;
       if(window.GNLink)GNLink.mountTo(document.getElementById("gnduoLink"));
     }else if(D.view==="room"){
       const ss=seatList(),u=url(D.gid);
-      const multi=MAX()>2,host=D.cfg&&D.cfg.host===D.uid,enough=ss.length>=MIN();
-      p.innerHTML=`<div class="gd-card"><h2>${multi?`Players: ${ss.length}`:"Waiting for player 2"}</h2><p class="gd-sub">Phones on your Wi-Fi will see a Join button. Or scan, share, or type the code.</p>
+      const multi=MAX()>2,host=D.cfg&&(D.cfg.host===D.uid||D.cfg.tv),enough=ss.length>=MIN();
+      p.innerHTML=`<div class="gd-card"><h2>${multi?`Players: ${ss.length}`:"Waiting for player 2"}</h2><p class="gd-sub">${D.cfg&&D.cfg.tv?"📺 You're in! The game shows on the TV.":"Phones on your Wi-Fi will see a Join button. Or scan, share, or type the code."}</p>
       <div class="gd-code">${esc(D.gid)}</div><div class="gd-qr" id="gdQR"></div>
       <button class="gd-b gd-s" data-d="share">📲 Share / AirDrop the link</button>
       ${ss.map(s=>`<div class="gd-seat" data-gnuid="${s.uid}"><span class="gd-dot"></span><b style="flex:1">${esc(s.name)}</b>${s.uid===D.uid?"<small>(you)</small>":""}</div>`).join("")}
       ${multi?(host?`<button class="gd-b" data-d="start" ${enough?"":"disabled"}>▶ Start with ${ss.length} player${ss.length>1?"s":""}</button><p class="gd-wait">${enough?`Up to ${MAX()} players. Start when everyone's in.`:`Need at least ${MIN()} players.`}</p>`:`<p class="gd-wait">Waiting for ${esc((D.cfg&&D.cfg.hostName)||"the host")} to start…</p>`):`<p class="gd-wait">The game starts as soon as they join.</p>`}
       <button class="gd-b gd-s" data-d="leave">✕ Cancel</button></div>`;
       qr(document.getElementById("gdQR"),u);
+    }else if(D.view==="tvroom"){
+      const ss=seatList(),u=url(D.gid),enough=ss.length>=MIN(),two=MAX()===2,art="../art/cards/"+D.A.game+".webp";
+      p.innerHTML=`<div class="gd-tv" style="--a:url(${art})"><div class="gd-tvl"><div class="gd-pic"></div><h1>${esc(D.A.title)}</h1></div>
+      <div class="gd-tvm"><div class="gd-qr" id="gdQR"></div><p>Point your phone's camera here</p><div class="gd-code">${esc(D.gid)}</div></div>
+      <div class="gd-tvr"><h2>${two?"Two players":"Players"} <small>${ss.length} of ${MAX()}</small></h2><div class="gd-ss">${ss.map(s=>`<div class="gd-seat" data-gnuid="${s.uid}"><span class="gd-dot"></span><b>${esc(s.name)}</b></div>`).join("")||`<div class="gd-seat gd-em">Waiting for the first phone…</div>`}</div>
+      ${two?`<p class="gd-wait">The game starts as soon as both phones are in.</p>`:`<button class="gd-b" id="gdGo" data-d="start" ${enough?"":"disabled"}>▶ Start${ss.length?" with "+ss.length+" player"+(ss.length>1?"s":""):""}</button><p class="gd-wait">${enough?"Everyone in? Start here or on any phone.":`Needs at least ${MIN()} players.`}</p>`}
+      <button class="gd-b gd-s" data-d="leave">Back</button></div></div>`;
+      qr(document.getElementById("gdQR"),u);const go=document.getElementById("gdGo");if(go&&enough)try{go.focus()}catch(e){}
     }else if(D.view==="name"){
       p.innerHTML=`<div class="gd-card"><h2>Join ${esc((D.cfg&&D.cfg.hostName)||"the")} game</h2><label>Your name</label><input id="gdName" maxlength="16" value="${esc(lsName.get())}"><button class="gd-b" data-d="sit">Join</button><button class="gd-b gd-s" data-d="leave">✕ Cancel</button></div>`;
     }else if(D.view==="full"){
@@ -71,11 +86,16 @@
     }else if(D.view==="msg"){p.innerHTML=`<div class="gd-card"><h2>${esc(D.msg)}</h2><button class="gd-b gd-s" data-d="close">OK</button></div>`}
   }
   let qrLib=null;async function qr(el,u){if(!el)return;try{if(!window.qrcode){if(!qrLib)qrLib=loadS("/lib/qrcode.js");await qrLib}const q=qrcode(0,"M");q.addData(u);q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:2})}catch(e){el.innerHTML=""}}
+  /* a clear "Play on this TV" button on the game's start screen, only on big wide screens */
+  const canTV=()=>!!(D.A&&(D.A.tv||/^(coup|wavelength|flip7|huesandcues)$/.test(D.A.game)));
+  function tvPill(){const e=document.getElementById("gnTVp"),ok=D.A&&canTV()&&!D.gid&&!D.hostTV&&!D.panel&&innerWidth>=900&&innerWidth>innerHeight&&MAX()>1&&document.querySelector(".gnta")&&!document.querySelector("#app>.top .ib[data-act=quit]");
+    if(!ok){if(e)e.remove();return}if(e)return;css();const b=document.createElement("button");b.id="gnTVp";b.type="button";b.textContent="📺 Play here, phones scan a code";b.onclick=()=>GN.hostTV();document.body.appendChild(b)}
   const nameIn=()=>{const e=document.getElementById("gdName");const n=(e?e.value:lsName.get()).trim();if(n)lsName.set(n);return n};
 
   async function onClick(e){const b=e.target.closest("[data-d]");if(!b)return;const a=b.dataset.d;
     if(a==="close"){close();return}
     if(a==="create"){const n=nameIn();if(!n){document.getElementById("gdName").focus();return}await GN.create(n);return}
+    if(a==="tvhost"){GN.hostTV();return}
     if(a==="code"){const c=(document.getElementById("gdCode").value||"").trim().toUpperCase();if(c.length<4)return;nameIn();GN.join(c);return}
     if(a==="share"){const u=url(D.gid),text=`Play ${D.A.title} with me!`;if(navigator.share)navigator.share({title:D.A.title,text,url:u}).catch(()=>{});else{try{navigator.clipboard.writeText(u)}catch(_){}}return}
     if(a==="leave"){GN.leave();return}
@@ -93,15 +113,15 @@
     on("here",s=>{D.here=s.val()||{};if(D.A.presence)try{D.A.presence(GN.oppHere())}catch(e){}});
     on("st",s=>{const v=s.val();if(!v)return;if(v.v<D.v)return;const first=!D.st;D.v=v.v;try{D.st=JSON.parse(v.s)}catch(e){return}
       if(window.GNLink)GNLink.stop(gid);
-      const ps=(D.st&&D.st.players)||[];D.seat=ps.findIndex(p=>p.uid===D.uid);close();D.A.apply(D.st.state,D.seat,first)});
+      const ps=(D.st&&D.st.players)||[];D.seat=ps.findIndex(p=>p.uid===D.uid);close();D.A.apply(D.st.state,D.seat,first);if(window.GNStage)GNStage.on(D.seat);else stage().then(()=>{if(D.st&&window.GNStage)GNStage.on(D.seat)})});
     const hr=R("g/"+gid+"/here/"+D.uid);hr.set(Date.now());try{hr.onDisconnect().remove()}catch(e){}D.hb=setInterval(()=>hr.set(Date.now()),25000);
-    try{history.replaceState(null,"",location.pathname+"?g="+gid+(QS.get("fbmock")?"&fbmock="+encodeURIComponent(QS.get("fbmock")):"")+(QS.get("spot")?"&spot="+encodeURIComponent(QS.get("spot")):""))}catch(e){}
+    try{history.replaceState(null,"",location.pathname+"?g="+gid+(D.hostTV?"&table=1":"")+(QS.get("fbmock")?"&fbmock="+encodeURIComponent(QS.get("fbmock")):"")+(QS.get("spot")?"&spot="+encodeURIComponent(QS.get("spot")):""))}catch(e){}
   }
   function seatsChanged(){const ss=seatList();
     if(window.GNLink&&D.seats[D.uid])GNLink.remember(ss.filter(x=>x.uid!==D.uid));
-    if(!D.st&&D.view==="room")draw();
+    if(!D.st&&(D.view==="room"||D.view==="tvroom"))draw();
     /* host starts the match as soon as two are seated */
-    if(!D.st&&D.cfg&&D.cfg.host===D.uid&&MAX()===2&&ss.length>=2&&!D.starting)startNow()}
+    if(!D.st&&D.cfg&&(D.cfg.host===D.uid||(D.cfg.tv&&D.seats[D.uid]))&&MAX()===2&&ss.length>=2&&!D.starting)startNow()}
   function startNow(){const ss=seatList();if(D.st||D.starting||ss.length<MIN())return;{D.starting=true;if(window.GNLink)GNLink.stop(D.gid);
       const players=ss.slice(0,MAX()).map(s=>({uid:s.uid,name:s.name}));
       const st={players,state:D.A.fresh(players)};
@@ -125,9 +145,12 @@
       const isSite=/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);if(!isSite)return false;
       loadS("../remote/gn-link.js").then(fb).then(()=>{if(!window.GNLink)return;
         GNLink.init({game:a.game,title:a.title,db:D.db,uid:D.uid,mount:a.mount?document.getElementById(a.mount):null,join:gid=>GN.join(gid),quick:()=>GN.create(lsName.get()||"Player")})}).catch(()=>{});
-      if(QS.get("g"))GN.join(QS.get("g").toUpperCase());
+      if(QS.get("g")&&QS.has("table"))GN.hostTV(QS.get("g").toUpperCase());
+      else if(QS.has("tvauto")&&canTV())GN.hostTV();
+      else if(QS.get("g"))GN.join(QS.get("g").toUpperCase());
       else{const c=(QS.get("tvt")||QS.get("tvh")||QS.get("tvj")||"").toUpperCase();if(c)tvFlow(QS.get("tvt")?"t":QS.get("tvh")?"h":"j",c,QS.get("tvn")||"")}
       setTimeout(()=>{try{if(sessionStorage.getItem("gn_tv")){const s=document.createElement("script");s.src="../remote/gn-tvback.js";document.head.appendChild(s)}}catch(e){}},300);
+      setTimeout(tvPill,900);setInterval(tvPill,1500);stage();
       return true},
     available(){return /(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)},
     open(){D.view="home";draw();fb().catch(()=>{D.msg="Couldn't connect. Check your internet.";D.view="msg";draw()})},
@@ -135,6 +158,12 @@
       await R("g/"+gid+"/cfg").set({host:D.uid,hostName:name,created:Date.now()});
       await listen(gid);await R("g/"+gid+"/seats/"+D.uid).set({name,t:Date.now()});
       D.view="room";draw();if(window.GNLink)GNLink.created(gid,name,2);if(D.tvc){try{D.db.ref("online/tvlink/"+D.tvc).set({game:D.A.game,gid,n:D.tvn,host:name,t:Date.now()})}catch(e){}}},
+    /* the TV opens its own room (Dec 24): no seat, a full-screen waiting room with the code, any phone can start */
+    async hostTV(old){D.hostTV=true;D.watching=true;tvPill();const p=panel();p.innerHTML='<div class="gd-card"><h2>📺 Opening the table…</h2></div>';
+      try{await fb()}catch(e){D.hostTV=false;D.msg="Couldn't connect. Check your internet.";D.view="msg";draw();return}
+      let gid=old;if(!gid){gid=gidNew();await R("g/"+gid+"/cfg").set({host:D.uid,hostName:"the TV",tv:1,created:Date.now()})}
+      await listen(gid);if(!D.cfg){D.hostTV=false;if(old){GN.hostTV();return}D.msg="Couldn't open the table.";D.view="msg";draw();return}
+      if(D.st)return;D.view="tvroom";draw()},
     /* a table screen (TV/tablet): follows the game without taking a seat; apply() gets seat -1 */
     async watch(gid){try{await fb()}catch(e){D.msg="Couldn't connect.";D.view="msg";draw();return}D.watching=true;await listen(gid);
       if(!D.cfg){D.msg="No game with code "+gid+".";D.view="msg";draw();GN.leave(true);return}
@@ -151,10 +180,10 @@
       return ok},
     async rematch(){if(!D.st)return;const ps=D.st.players.slice(1).concat(D.st.players.slice(0,1));/* next player starts (same as swapping for 2) */const v=D.v;const s=JSON.stringify({players:ps,state:D.A.rematch?D.A.rematch(D.st.state,ps):D.A.fresh(ps)});
       await R("g/"+D.gid+"/st").transaction(cur=>{if(cur&&cur.v!==v)return;return{v:v+1,s}})},
-    leave(quiet){const gid=D.gid,host=D.cfg&&D.cfg.host===D.uid,started=!!D.st;stop();
+    leave(quiet){D.hostTV=false;const gid=D.gid,host=D.cfg&&D.cfg.host===D.uid,started=!!D.st;stop();
       if(gid&&!started){try{R("g/"+gid+"/seats/"+D.uid).remove();if(host){R("g/"+gid).remove()}}catch(e){}if(window.GNLink)GNLink.stop(gid)}
       D.gid=null;D.st=null;D.seat=-1;D.cfg=null;if(!quiet)close();try{history.replaceState(null,"",location.pathname+(QS.get("fbmock")?"?fbmock="+encodeURIComponent(QS.get("fbmock")):""))}catch(e){}
-      if(D.A&&D.A.left)D.A.left()},
+      if(window.GNStage)GNStage.off();if(D.A&&D.A.left)D.A.left();tvPill()},
     get on(){return !!(D.gid&&D.st)},get version(){return D.v},get seat(){return D.seat},get gid(){return D.gid},
     oppHere(){const ps=(D.st&&D.st.players)||[];const o=ps.find(p=>p.uid!==D.uid);return !!(o&&D.here[o.uid]&&Date.now()-D.here[o.uid]<70000)}
   };
