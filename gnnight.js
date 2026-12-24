@@ -427,7 +427,7 @@ cur=wrap(W.qrcode);
 if(!cur)Object.defineProperty(W,"qrcode",{configurable:true,enumerable:true,get:function(){return cur},set:function(v){cur=wrap(v)}});else W.qrcode=cur}catch(e){}})();
 
 /* TV layout for every online game (lib/tvlay.js), only where there is a waiting room */
-(function(){try{var d=document;function go(){if(!d.getElementById("rmStart")||!d.querySelector(".gridtv")||W0())return;var s=d.createElement("script");s.src="/lib/tvlay.js?v=2";d.head.appendChild(s)}function W0(){return d.querySelector('script[src*="tvlay.js"]')}
+(function(){try{var d=document;function go(){if(!d.getElementById("rmStart")||!d.querySelector(".gridtv")||W0())return;var s=d.createElement("script");s.src="/lib/tvlay.js?v=3";d.head.appendChild(s)}function W0(){return d.querySelector('script[src*="tvlay.js"]')}
 if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",go);else go()}catch(e){}})();
 
 /* start screens on a TV: painting left, settings right (lib/tvstart.js). Loaded only on wide, short screens. */
