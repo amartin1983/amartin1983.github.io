@@ -200,7 +200,7 @@ function buildPicker(onNew){
  document.getElementById("downBtn").addEventListener("click",e=>{e.preventDefault();const p=document.getElementById("pick");p.scrollIntoView({behavior:"smooth"});setTimeout(()=>{const t=document.querySelector("#jump a");if(t)t.focus({preventScroll:true})},350)});
  document.getElementById("jump").addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();const g=document.querySelector(a.getAttribute("href"));if(g){g.scrollIntoView({behavior:"smooth"});const t=g.querySelector(".tile");if(t)setTimeout(()=>t.focus({preventScroll:true}),300)}});
  /* arrow-key (TV remote) navigation between buttons and tiles */
- const focusables=()=>[...document.querySelectorAll("#gnGo,#downBtn,#feat,#holSw,#jump a,.tile,.tfav,#netsw")].filter(el=>el.offsetParent!==null);
+ const focusables=()=>[...document.querySelectorAll("#gnGo,#gnnTV,#downBtn,#feat,#holSw,#jump a,.tile,.tfav,#netsw")].filter(el=>el.offsetParent!==null);
  document.addEventListener("keydown",e=>{const k=e.key;const dir={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[k];if(!dir)return;
   const els=focusables();let cur=document.activeElement;if(!els.includes(cur)){e.preventDefault();(els[0]||document.body).focus();return}
   const hop=cur.id==="downBtn"&&dir[0]>0?"feat":cur.id==="feat"&&dir[0]<0?"downBtn":cur.id==="feat"&&dir[1]>0?"holSw":cur.id==="holSw"&&dir[1]<0?"feat":cur.id==="holSw"&&dir[0]<0?"downBtn":"",ho=hop&&document.getElementById(hop);if(ho&&!ho.hidden&&ho.style.visibility!=="hidden"){e.preventDefault();ho.focus({preventScroll:true});return}
@@ -2560,6 +2560,7 @@ function remember(){try{const keep=["net","peerhost","fbmock"].filter(k=>qs.get(
 addEventListener("pagehide",remember);
 function sendAll(){remember();for(const c of conns){try{c.send(info(c))}catch(e){}}}
 function status(t){$("status").textContent=t}
+window.__tvC={conns,sendAll,status,code:()=>code};
 /* a plain picture sized in pixels (works in old TV browsers); a table of squares if pictures are blocked; the reason if all fails */
 function drawQR(){const box=$("qr");try{const q=qrcode(0,"M");q.addData(joinURL());q.make();
   const px=Math.max(150,Math.round(Math.min(innerHeight*.32,innerWidth*.24)));box.style.width=box.style.height=px+"px";
@@ -2579,12 +2580,12 @@ async function start(){
   peer.on("disconnected",()=>{try{peer.reconnect()}catch(e){}});
   peer.on("connection",c=>{
     c.on("open",()=>{const n=String((c.metadata&&c.metadata.name)||"Phone").slice(0,20);c.gnName=n;conns.add(c);if(!host)host=n;if(window.__tvWake)__tvWake();
-      status(`📱 ${conns.size} phone${conns.size>1?"s":""} connected. 👑 ${host} picks the game.`);sendAll();chime()});
+      status(`📱 ${conns.size} phone${conns.size>1?"s":""} connected. 👑 ${host} picks the game.`);sendAll();chime();if(window.gnWho)gnWho()});
     c.on("data",d=>{if(!d)return;if(d.t&&window.__tvWake)__tvWake();const isH=host&&c.gnName.toLowerCase()===host.toLowerCase();
       if(d.t==="go"&&GAMES[d.g]&&(isH||!hostOn()))go(d.g,d.m);
       if(d.t==="claimhost"&&!hostOn()){host=c.gnName;sendAll()}
       if(d.t==="givehost"&&isH){const t=[...conns].find(z=>z.gnName.toLowerCase()===String(d.to).toLowerCase());if(t){host=t.gnName;sendAll()}}});
-    c.on("close",()=>{conns.delete(c);sendAll()});
+    c.on("close",()=>{conns.delete(c);sendAll();if(window.gnWho)gnWho()});
   });
 }
 function go(g,m){const G=GAMES[g];$("going").textContent="Opening "+G.name+"...";$("going").classList.add("on");

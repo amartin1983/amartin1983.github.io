@@ -65,12 +65,12 @@ async function startNight(){var f=await fb(),c,ok=false;for(var k=0;k<5&&!ok;k++
   await f.db.ref("nights/"+c).set({host:f.uid,hostName:me().name||"Host",created:now,last:now,members:mem});
   LS.s("gn_night",c);attach();return c}
 async function joinNight(c){c=String(c||"").toUpperCase().replace(/[^A-Z]/g,"");var f=await fb();var s=await f.db.ref("nights/"+c).once("value");var N=s.val();
-  if(!N||!N.host)return false;await f.db.ref("nights/"+c+"/members/"+f.uid).set(myMember());LS.s("gn_night",c);LS.s("gn_night_seen_"+c,String(Date.now()-1));attach();return N}
+  if(!N||!N.host)return false;await f.db.ref("nights/"+c+"/members/"+f.uid).set(myMember());LS.s("gn_night",c);LS.s("gn_night_in_"+c,String(Date.now()));if(LS.g("gn_out_night","")===c)LS.r("gn_out_night");LS.s("gn_night_seen_"+c,String(Date.now()-1));attach();return N}
 async function leaveNight(){var c=LS.g("gn_night","");if(!c)return;try{var f=await fb();if(NIGHT&&NIGHT.host===f.uid)await f.db.ref("nights/"+c).remove();else await f.db.ref("nights/"+c+"/members/"+f.uid).remove()}catch(e){}
   detach();LS.r("gn_night");NIGHT=null;drawAll()}
 function detach(){if(NREF&&NCB)NREF.off("value",NCB);NREF=NCB=null}
 async function attach(){var c=LS.g("gn_night","");if(!c)return;detach();var f;try{f=await fb()}catch(e){return}
-  NREF=f.db.ref("nights/"+c);NCB=function(s){var N=s.val();if(!N||!N.host){if(NIGHT)toast("The Game Night room "+c+" has closed.");NIGHT=null;LS.r("gn_night");detach();drawAll();return}
+  watchKick(f,c);NREF=f.db.ref("nights/"+c);NCB=function(s){var N=s.val();if(!N||!N.host){if(NIGHT)toast("The Game Night room "+c+" has closed.");NIGHT=null;LS.r("gn_night");detach();drawAll();return}
     N.code=c;N.mine=N.host===f.uid;NIGHT=N;
     if(!N.mine&&!(N.members||{})[f.uid])f.db.ref("nights/"+c+"/members/"+f.uid).set(myMember());
     drawAll();follow(N)};NREF.on("value",NCB)}
@@ -119,6 +119,7 @@ var CSS=".gnav{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:no
  "#gnnB{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:99993;width:min(440px,calc(100% - 20px));background:#1f1b17;color:#fff6e4;border:2px solid #f4c24a;border-radius:18px;padding:12px 14px;box-shadow:0 12px 30px rgba(0,0,0,.5);font:700 16px/1.3 system-ui,-apple-system,sans-serif;display:flex;align-items:center;gap:10px}"+
  "#gnnB .t{flex:1}#gnnB small{display:block;opacity:.7;font-weight:600}#gnnB button{border:0;border-radius:12px;padding:10px 14px;font:800 15px system-ui;cursor:pointer;background:#f4c24a;color:#2a1d0a}#gnnB button.s{background:#3a332c;color:#fff6e4}"+
  "#gnnT{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translateX(-50%);z-index:99994;background:#1f1b17;color:#fff6e4;padding:10px 16px;border-radius:14px;font:700 15px system-ui;box-shadow:0 8px 24px rgba(0,0,0,.4)}"+
+ "button#gnnTV{border:1px solid rgba(255,255,255,.35);cursor:pointer;line-height:1.1}#gnnTV:focus,#gnnTV:hover{outline:4px solid #ffd23f;outline-offset:2px}#gnnTV .ed{opacity:.8;font-size:.85em}#gnnW{position:fixed;inset:0;z-index:99994;background:rgba(6,8,16,.72);display:grid;place-items:center;padding:14px;font:600 17px/1.3 system-ui,sans-serif}#gnnW .p{width:min(540px,100%);max-height:calc(100vh - 28px);overflow:auto;background:#1f1b17;color:#fff6e4;border-radius:22px;padding:18px;box-sizing:border-box}#gnnW h2{margin:0 0 12px;font:800 24px system-ui;color:#ffe08a}#gnnW .w{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.07);border-radius:14px;padding:8px 12px;margin:0 0 7px}#gnnW .w b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}#gnnW small{display:block;font-weight:600;opacity:.7;font-size:13px}#gnnW p{margin:10px 2px;opacity:.8;font-size:15px}#gnnW .r{display:flex;gap:10px;justify-content:flex-end}#gnnW button{font:800 16px system-ui;border:0;border-radius:12px;padding:12px 16px;background:#3a332c;color:#fff6e4;cursor:pointer}#gnnW .k{background:#8a2c25}#gnnW button:focus{outline:4px solid #fff}"+
  "#gnnTV{position:fixed;left:16px;bottom:16px;z-index:99980;display:flex;align-items:center;gap:10px;background:rgba(20,16,12,.78);color:#fff6e4;padding:10px 16px;border-radius:40px;font:800 22px system-ui;backdrop-filter:blur(6px)}#gnnTV .gnav{width:52px;height:52px;font-size:22px;margin-left:-14px}#gnnTV .gnav:first-of-type{margin-left:0}#gnnTV b{font-family:ui-monospace,monospace;letter-spacing:.15em;color:#ffe08a}@media(max-height:700px){#gnnTV{left:auto;right:66px;bottom:auto;top:8px;gap:7px;padding:4px 12px 4px 5px;font-size:14px}#gnnTV .gnav{width:28px;height:28px;font-size:13px;margin-left:-9px}}"+
  "#gncS .gnnI .gnav{width:26px;height:26px;font-size:13px}";
 function css(){if(d.getElementById("gnnCss"))return;var s=d.createElement("style");s.id="gnnCss";s.textContent=CSS;d.head.appendChild(s)}
@@ -164,9 +165,26 @@ function menuItems(){var S=d.getElementById("gncS");if(!S||S.classList.contains(
   var r=P.querySelector('[data-gnn="room"]');r.addEventListener("click",function(e){e.stopPropagation();S.remove();openSheet()})}
 /* TV: who's here, big */
 function drawTV(){var tv=PAGE==="tv"||d.body.classList.contains("tv")||QS.get("tv")==="1";var o=d.getElementById("gnnTV");
-  if(!tv||!NIGHT){if(o)o.remove();return}css();if(!o){o=d.createElement("div");o.id="gnnTV";d.body.appendChild(o)}var M=NIGHT.members||{};
+  var ph=tvPhones();if(!tv||(!NIGHT&&!ph.length)){if(o)o.remove();return}css();if(!o){o=d.createElement("button");o.type="button";o.id="gnnTV";o.onclick=function(e){e.stopPropagation();whoSheet()};d.body.appendChild(o)}var M=NIGHT&&NIGHT.members||{};
   /* the TV itself is in the room too, but it isn't a player */if(!drawTV.u&&fbP)fbP.then(function(f){if(!drawTV.u){drawTV.u=f.uid;drawTV()}}).catch(function(){});
-  o.innerHTML=Object.keys(M).filter(function(u){return u!==drawTV.u}).slice(0,10).map(function(u){return avHTML(M[u])}).join("")+'<span>Room <b>'+esc(NIGHT.code)+'</b></span>'}
+  o.innerHTML=Object.keys(M).filter(function(u){return u!==drawTV.u}).slice(0,10).map(function(u){return avHTML(M[u])}).join("")+(NIGHT?'<span>Room <b>'+esc(NIGHT.code)+'</b></span>':'<span>📱 '+ph.length+(ph.length===1?" phone":" phones")+'</span>')+'<span class="ed" aria-hidden="true">✎</span>';o.setAttribute("aria-label","Who's connected. Remove someone.");if(d.getElementById("gnnW"))whoSheet(1)}
+/* who's connected, with a way to remove people (Dec 24, 2026). Room members, plus phones paired as a remote on the TV page.
+   A kick is written to online/gnkick/<ROOM>/<uid>; that phone leaves the room and shows why. Scanning again lets them back in. */
+function tvPhones(){try{return PAGE==="tv"&&W.__tvC?Array.from(W.__tvC.conns).filter(function(c){return c.open!==false}):[]}catch(e){return[]}}
+async function kickUid(u){if(!NIGHT)return;var f=await fb(),c=NIGHT.code;await f.db.ref("online/gnkick/"+c+"/"+u).set(Date.now());try{await f.db.ref("nights/"+c+"/members/"+u).remove()}catch(e){/* that phone takes itself off the list */}}
+function kickPhone(c){try{c.send({going:"kicked"})}catch(e){}setTimeout(function(){try{c.close()}catch(e){}try{var T=W.__tvC,n;T.conns.delete(c);T.sendAll();n=T.conns.size;T.status(n?"📱 "+n+(n===1?" phone":" phones")+" connected.":"Waiting for a phone…")}catch(e){}drawTV()},350)}
+W.gnWho=function(){drawTV()};
+function whoSheet(again){var o=d.getElementById("gnnW");if(again&&!o)return;css();var M=NIGHT&&NIGHT.members||{},L=Object.keys(M).filter(function(u){return u!==drawTV.u&&u!==(NIGHT&&NIGHT.host)}).sort(function(a,b){return(M[a].t||0)-(M[b].t||0)}).map(function(u){return{k:"u"+u,p:M[u],s:"in the room",f:function(){kickUid(u).catch(function(){toast("Can't connect right now.")})}}});
+  tvPhones().forEach(function(c,i){L.push({k:"c"+(c.peer||i),p:{name:c.gnName},s:"phone remote",f:function(){kickPhone(c)}})});
+  var sig=L.map(function(x){return x.k+x.p.name}).join("|");if(again&&o.__s===sig)return;if(o)o.remove();o=d.createElement("div");o.id="gnnW";o.__s=sig;
+  o.innerHTML='<div class="p"><h2>📱 Who\'s connected</h2>'+(L.length?L.map(function(x,i){return'<div class="w">'+avHTML(x.p)+'<b>'+esc(x.p.name||"Phone")+'<small>'+x.s+'</small></b><button type="button" class="k" data-i="'+i+'">✕ Remove</button></div>'}).join(""):'<p>Nobody right now.</p>')+'<p>They can come back by scanning the code again.</p><div class="r">'+(L.length>1?'<button type="button" class="k" data-i="all">Remove everyone</button>':"")+'<button type="button" class="x">Close</button></div></div>';
+  o.onclick=function(e){e.stopPropagation();var b=e.target.closest("button");if(e.target===o||b&&b.className==="x"){o.remove();var t=d.getElementById("gnnTV");if(t)t.focus();return}if(!b)return;
+   if(!b.dataset.s){b.dataset.s=1;var h=b.textContent;b.textContent="Sure? Tap again";setTimeout(function(){if(b.isConnected){delete b.dataset.s;b.textContent=h}},4500);return}
+   b.disabled=true;(b.dataset.i==="all"?L:[L[+b.dataset.i]]).forEach(function(x){x.f()})};
+  d.body.appendChild(o);var a=o.querySelector("button");if(a)a.focus()}
+addEventListener("keydown",function(e){var o=d.getElementById("gnnW");if(!o)return;if(e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();o.remove();return}var k={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(!k){if(e.key==="Enter"||e.key===" ")e.stopImmediatePropagation();return}e.preventDefault();e.stopImmediatePropagation();var A=[].slice.call(o.querySelectorAll("button")),i=A.indexOf(d.activeElement);A[Math.max(0,Math.min(A.length-1,i+k))].focus()},true);
+/* on the phone that was removed */
+var kRef=null;function watchKick(f,c){if(kRef)kRef.off();kRef=f.db.ref("online/gnkick/"+c+"/"+f.uid);kRef.on("value",function(s){var t=+s.val()||0;if(!t||t<=+LS.g("gn_night_in_"+c,"0")||NIGHT&&NIGHT.host===f.uid)return;kRef.off();kRef=null;LS.s("gn_out_night",c);leaveNight();toast("You were taken out of the Game Night room. Scan the TV's code to come back.")})}
 function drawAll(){drawSheet();drawTV();HOOKS.forEach(function(f){try{f(NIGHT)}catch(e){}})}
 
 /* ---------- start ---------- */
