@@ -1011,8 +1011,14 @@ const SOON = [];
 let edition = ls.get("cn-ed","classic"); if(!EDS[edition]) edition="classic";
 const ED = () => EDS[edition]||EDS.classic;
 const ROLE_ICO = new Proxy({}, {get:(_,k)=>ED().icons[k]});
-const ROLE_NAME = new Proxy({}, {get:(_,k)=>ED().roles[k]});
-const TEAM = new Proxy({}, {get:(_,k)=>ED().teams[k]});
+const ROLE_NAME = new Proxy({}, {get:(_,k)=>quickT&&(k==="red"||k==="blue")?quickT[k==="red"?0:1]+" agent":ED().roles[k]});
+/* team colors picked on the TV (⚡ Quick play): names and colors only, the rules don't change */
+const QCOL={red:"#e5383b",blue:"#2f7bff",green:"#22a552",yellow:"#e0b000",orange:"#ff8a1f",purple:"#8e4dff",pink:"#ff5fa8",teal:"#14b8b0"};
+let quickT=null;
+function cnTeams(t){ quickT=Array.isArray(t)&&t.length>1&&QCOL[String(t[0]).toLowerCase()]&&QCOL[String(t[1]).toLowerCase()]?t.slice(0,2).map(x=>String(x)[0].toUpperCase()+String(x).slice(1).toLowerCase()):null; const st=document.documentElement.style;
+  ["red","blue"].forEach((k,i)=>quickT?st.setProperty("--"+k,QCOL[quickT[i].toLowerCase()]):st.removeProperty("--"+k)); }
+window.cnTeams=cnTeams;
+const TEAM = new Proxy({}, {get:(_,k)=>quickT&&(k==="red"||k==="blue")?quickT[k==="red"?0:1]:ED().teams[k]});
 const other = t => t==="red"?"blue":"red";
 const strip = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase();
 
@@ -1105,7 +1111,7 @@ let tab = ls.get("cn-tab","board"); if(!["board","key","words","rules"].includes
 let look = ls.get("cn-look","hq");
 let artOn = ls.get("cn-art",true);
 const ART_N={red:3,blue:3,green:3,tan:2,black:1};
-const artCov=c=>!!c&&artOn&&edition==="classic"&&G.mode==="classic";
+const artCov=c=>!!c&&!(quickT&&(c==="red"||c==="blue"))&&artOn&&edition==="classic"&&G.mode==="classic";
 const artFor=(c,i)=>{const k=c==="green"?"blue":c;return `art/${k}${k==="black"?"":(i%ART_N[c])+1}.webp`};
 let soundOn = ls.get("cn-sound",true), volume = ls.get("cn-vol",60), syncOn = ls.get("cn-sync",true);
 let side = "A", reveal=false, keepShow=false, tint=false;
@@ -2034,7 +2040,11 @@ document.addEventListener("keydown",e=>{ if(e.key==="Escape" && (sheetFor!=null|
 window.addEventListener("resize",fit);
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fit);
 
-let G = loadGame() || deal("classic", newCode());
+/* a captain's phone that scanned the TV's code (?key=classic-ABCD&c=green,red): open the secret key of that board, nothing to log in to; live sync keeps it on the TV's board */
+const keyQ=(location.search.match(/[?&]key=(classic|duet)-([A-Z]{4})/i)||[]);
+if(keyQ[2]){ const ed=(location.search.match(/[?&]ed=(\w+)/)||[])[1]; edition=ed&&EDS[ed]?ed:"classic"; const f=codeCfg(keyQ[2].toUpperCase()); wOrig=f.o; if(f.o<10) wLvl=f.lv; cnTeams(((location.search.match(/[?&]c=([\w,]+)/)||[])[1]||"").split(",")); tab="key"; }
+else try{ const q=JSON.parse(localStorage.getItem("cn-qk")||"null"); if(q&&Date.now()-(q.d||0)<8*36e5) cnTeams(q.t); }catch(e){}
+let G = keyQ[2] ? Object.assign(deal(keyQ[1].toLowerCase(), keyQ[2].toUpperCase()),{rev:0,at:Date.now()}) : loadGame() || deal("classic", newCode());
 if(G.over) dismissed=true;
 render();
 
