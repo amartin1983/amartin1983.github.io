@@ -349,7 +349,7 @@ function logs(t,x){if(t.id!=="game")return;var l=d.getElementById("log");if(!l)r
  if(!x){if(t.__lg){t.__lg.style.display="";t.__lg=null}return}if(!t.__lg&&gnZr(l).top>innerHeight*.6){t.__lg=c;c.style.display="none"}}
 /* the join QR under or beside the log is left out of the measuring, so it never makes the game smaller */
 function fit(){fw=null;var t=tgt();if(!t||!t.getClientRects().length)return;if(!on()){logs(t,0);if(t.__z){set(t,1);t.__z=0}return}
- var y=W.pageYOffset||0,r=gnZr(t),lim=innerHeight-6-y,sz=innerWidth+"x"+innerHeight;
+ var y=W.pageYOffset||0,r=gnZr(t),lim=innerHeight-6-y,sz=innerWidth+"x"+innerHeight,sb=t.id==="table"&&d.getElementById("status");if(sb&&(t.compareDocumentPosition(sb)&4))lim-=Math.min(26,sb.offsetHeight);
  if(t.__sz===sz&&Math.abs(r.bottom-t.__b)<4)return;
  var qr=t.id==="game"?d.getElementById("tvQR"):null,qd=qr?qr.style.display:"";if(qr)qr.style.display="none";
  if(t.__z){set(t,1);t.__z=0}r=gnZr(t);
@@ -362,7 +362,7 @@ function fit(){fw=null;var t=tgt();if(!t||!t.getClientRects().length)return;if(!
 function css(x){var e=d.createElement("style");e.textContent="@media(min-width:900px) and (max-height:700px){"+x+"}";d.head.appendChild(e)}
 if(/\/skyjo\//.test(location.pathname))css(".gxseat{display:none!important}.gxtv{padding:16px 24px!important;min-height:0!important}");
 if(/\/nana\//.test(location.pathname))css("body.tv #opps{display:grid;grid-template-columns:1fr 1fr;gap:6px}body.tv #opps>*{margin:0;min-width:0}");
-function hook(){var o=W.render;if(typeof o!=="function"||!d.getElementById("rmStart")||!tgt())return;W.render=function(){var r=o.apply(this,arguments);try{fit()}catch(e){}return r};
+function hook(){var o=W.render;if(typeof o!=="function"||!d.getElementById("rmStart")||!tgt())return;W.__gnfitMain=1;W.render=function(){var r=o.apply(this,arguments);try{fit()}catch(e){}return r};
  addEventListener("resize",function(){clearTimeout(fw);fw=setTimeout(function(){try{fit()}catch(e){}},200)})}
 if(d.readyState==="complete")hook();else addEventListener("load",hook)}catch(e){}})();
 

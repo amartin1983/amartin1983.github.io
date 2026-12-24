@@ -99,7 +99,7 @@ function buildPicker(onNew){
  const src=[...document.querySelectorAll("#games a")].map(a=>({href:a.getAttribute("href"),name:a.textContent.trim(),seg:(a.getAttribute("href").replace(/^\.\.\//,"").split(/[/?]/)[0])}));
  const tools=src.filter(x=>!x.seg||x.seg==="trivianight"||x.seg==="testnight");const games=src.filter(x=>!tools.includes(x));
  const bySeg={};games.forEach(x=>bySeg[x.seg]=x);
- const SPECIAL={trivianight:"../art/cards/trivianight.webp",testnight:"../art/how/tv.webp","":"../art/how/pick.webp"};
+ const SPECIAL={trivianight:"../art/cards/trivianight.webp?v=3",testnight:"../art/how/tv.webp?v=3","":"../art/how/pick.webp?v=3"};
  const LSg=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
  const favs=()=>LSg("gn_favs",[]).map(f=>String(f).replace(/\/$/,""));
  const isTool=x=>tools.includes(x);
@@ -115,7 +115,7 @@ function buildPicker(onNew){
  /* pictures load only near the screen, a few at a time, small copy first (art/tv), and retry if the TV drops one */
  const Q=[];let busy=0;const wait=ms=>new Promise(r=>setTimeout(r,ms));
  const one=(el,src)=>new Promise((ok,no)=>{const im=new Image();let done=0;const end=f=>()=>{if(!done){done=1;f(im)}};im.alt="";im.onload=end(ok);im.onerror=end(no);setTimeout(end(no),20000);im.src=src});
- async function fill(el){const g=el.dataset.seg,S=g in SPECIAL?[SPECIAL[g]]:["../art/tv/"+g+".webp","../art/cards/"+g+".webp"];
+ async function fill(el){const g=el.dataset.seg,S=g in SPECIAL?[SPECIAL[g]]:["../art/tv/"+g+".webp?v=3","../art/cards/"+g+".webp?v=3"];
   for(let t=0;t<4;t++){for(const u of S){try{const im=await one(el,u+(t?"?r="+t:""));el.textContent="";el.appendChild(im);return}catch(e){}}el.textContent="🎲";await wait(1500*(t+1))}}
  const pump=()=>{while(busy<4&&Q.length){const el=Q.shift();if(!el.isConnected)continue;busy++;fill(el).finally(()=>{busy--;pump()})}};
  const IO="IntersectionObserver" in window?new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){IO.unobserve(e.target);Q.push(e.target)}});pump()},{rootMargin:"900px 0px"}):null;
@@ -137,9 +137,9 @@ function buildPicker(onNew){
  /* the big box: a different game every 9 seconds, favorites first; it holds still while it's selected */
  let FL=[],fi=-1,ft=0;
  async function showF(){const el=document.getElementById("feat");if(!el||!FL.length)return;if(fi>=0&&(document.activeElement===el||el.matches(":hover")||scrollY>innerHeight*.8||document.hidden))return;
-  const x=FL[++fi%FL.length];let im;try{im=await one(el,"../art/cards/"+x.seg+".webp")}catch(e){return}
+  const x=FL[++fi%FL.length];let im;try{im=await one(el,"../art/cards/"+x.seg+".webp?v=3")}catch(e){return}
   const lid=el.querySelector(".lid");im.alt=x.name;lid.appendChild(im);im.offsetWidth;im.className="on";setTimeout(()=>[...lid.querySelectorAll("img")].slice(0,-1).forEach(o=>o.remove()),1300);
-  const w=document.querySelector(".wrap"),a=document.createElement("div");a.className="amb";a.style.backgroundImage=`url(../art/tv/${x.seg}.webp)`;w.prepend(a);a.offsetWidth;a.classList.add("on");w.querySelectorAll(".amb").forEach(o=>{if(o!==a){o.classList.remove("on");setTimeout(()=>o.remove(),1900)}});
+  const w=document.querySelector(".wrap"),a=document.createElement("div");a.className="amb";a.style.backgroundImage=`url(../art/tv/${x.seg}.webp?v=3)`;w.prepend(a);a.offsetWidth;a.classList.add("on");w.querySelectorAll(".amb").forEach(o=>{if(o!==a){o.classList.remove("on");setTimeout(()=>o.remove(),1900)}});
   const d=GND[x.seg+"/"],p=d?(d[2]===d[3]?d[2]:d[3]>30?d[2]+" or more":d[2]+" to "+d[3]):"";
   el.href=x.href;el.dataset.tseg=x.seg;el.querySelector(".nm").firstChild.textContent=x.name;el.querySelector(".mt").textContent=d?`${p} players, about ${d[4]} minutes`:"";el.style.visibility=""}
  function feature(){if(FL.length||!Object.keys(GND).length)return;const f=favs().map(k=>bySeg[k]).filter(Boolean).concat(recent()),rest=games.filter(x=>!f.includes(x)&&GND[x.seg+"/"]);for(let i=rest.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[rest[i],rest[j]]=[rest[j],rest[i]]}
