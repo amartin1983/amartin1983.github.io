@@ -713,7 +713,7 @@ function overHTML(g){const r=g.result,rec=recordGame(g),coach=g.coach||g.coachOf
  return `<div class="card" style="text-align:center;border-color:${r.win?"#8ff59a":"#ff9a8a"}"><div style="font:900 28px var(--disp);color:${r.win?"#8ff59a":"#ff9a8a"}">${r.win?"🏆 THE WORLD IS SAVED":"☠ GAME OVER"}</div><p>${esc(r.why)}</p>
  <table class="st"><tr><td>Cures</td><td>${PAN.curedCount(g)}/4</td></tr><tr><td>Outbreaks</td><td>${g.outbreaks}</td></tr><tr><td>Turns</td><td>${g.turn}</td></tr><tr><td>Cards left</td><td>${g.pdeck.length}</td></tr><tr><td>Cubes treated</td><td>${g.stats.treated}</td></tr><tr><td>Level</td><td>${PAN.LEVELS[g.epi]}</td></tr></table>${coach?'<p class="small">🎓 Played with Coach</p>':""}
  ${(rec.newAch||[]).length?`<p><b>New:</b> ${rec.newAch.map(k=>"🏅 "+ACH.find(a=>a[0]===k)[1]).join(", ")}</p>`:""}<button class="btn" id="again">🌍 New game</button><button class="btn sec" id="toMenu">Main menu</button></div>`}
-function wireOver(){$("again").onclick=()=>{NET.stop();G=null;resumeBtn();drawSetup();show("setup")};$("toMenu").onclick=()=>{NET.stop();G=null;resumeBtn();show("menu")};if(!wireOver.s){wireOver.s=1;G.result.win?SFX.win():SFX.bad();setTimeout(()=>$("overBox").scrollIntoView({behavior:FAST?"auto":"smooth"}),FAST?0:500)}}
+function wireOver(){$("again").onclick=async()=>{const t=NET.tv,c=await tvAgain();if(t&&c){tvLobby();return}NET.stop();G=null;wireOver.s=0;resumeBtn();drawSetup();show("setup");if(c){NET.lobbyCode=c;tip("📺 Set up the next game for the TV. Tap Start when ready.")}};$("toMenu").onclick=()=>{NET.stop();G=null;resumeBtn();show("menu")};if(!wireOver.s){wireOver.s=1;G.result.win?SFX.win():SFX.bad();setTimeout(()=>$("overBox").scrollIntoView({behavior:FAST?"auto":"smooth"}),FAST?0:500)}}
 /* ---------- sync (Firebase) ---------- */
 const FBV="10.12.2",FBJS=["app","auth","database"].map(x=>`https://www.gstatic.com/firebasejs/${FBV}/firebase-${x}-compat.js`);
 const CFG={apiKey:"AIzaSyDnpQSau4WYf-v8MO2MwZxY0MtEkaqe0-s",authDomain:"nb-game-night.firebaseapp.com",databaseURL:"https://nb-game-night-default-rtdb.firebaseio.com",projectId:"nb-game-night",storageBucket:"nb-game-night.firebasestorage.app",messagingSenderId:"945812072823",appId:"1:945812072823:web:cbd8adb267291cbc9a9972"};
@@ -729,8 +729,9 @@ const NET={code:null,uid:null,db:null,v:0,claims:{},here:{},offs:[],hb:null,push
  async claim(i){if(!NET.code)return;const c=NET.claims[i];if(c&&c!==NET.uid)return;await NET.ref("claims/"+i).set(c===NET.uid?null:NET.uid);SFX.tap()},
  stop(){NET.offs.forEach(f=>f());NET.offs=[];clearInterval(NET.hb);if(NET.code&&NET.db&&NET.uid){try{NET.ref("here/"+NET.uid).remove()}catch(e){}}NET.code=null;NET.v=0;NET.claims={};NET.here={};LS.set("pan_last",null)},
  listen(){const st=NET.ref("st"),cl=NET.ref("claims"),hr=NET.ref("here");
-  const onSt=s=>{const v=s.val();if(!v||!v.s)return;if(v.v<=NET.v&&!NET.first)return;NET.first=false;const prev=G;let g;try{g=JSON.parse(v.s)}catch(e){return}NET.v=v.v;
+  const onSt=s=>{const v=s.val();if(!v||!v.s){if(G&&G.ph==="over"){NET.v=0;NET.first=true;wireOver.s=0;if(NET.tv)setTimeout(()=>tvLobby(),300)}return}if(v.v<=NET.v&&!NET.first)return;NET.first=false;const prev=G;let g;try{g=JSON.parse(v.s)}catch(e){return}NET.v=v.v;
    if(NET.tvWait){NET.tvWait=false;tvLobbyClose();G=g;UNDO=[];HB=null;LASTFX=g.moves;show("game");buildStatic();render(true);fitVB();return}
+   if(prev&&prev.ph==="over"&&g.ph!=="over"){G=g;UNDO=[];HB=null;LASTFX=g.moves;show("game");buildStatic();render(true);fitVB();return}
    if(!NET.pushing||!prev||g.moves!==prev.moves){G=g;UNDO=[];LASTFX=-1;if(!$("mStatic").innerHTML)buildStatic();render();NET.notify(prev,g)}};
   st.on("value",onSt);NET.offs.push(()=>st.off("value",onSt));
   const onCl=s=>{NET.claims=s.val()||{};if(G){$("team").__h=null;render()}};cl.on("value",onCl);NET.offs.push(()=>cl.off("value",onCl));
@@ -754,11 +755,13 @@ let qrLib=null;async function drawQR(el,url){try{if(!window.qrcode){if(!qrLib)qr
 function codeNew(){const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<5;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
 
 /* ===== TV table (Dec 24, 2026): the TV shows the board, phones scan a code, the first phone sets up the game, everyone taps their role ===== */
+/* a TV room stays the TV's room: another game goes back to the same code, so the TV and the other phones follow (Dec 24, 2026) */
+async function tvAgain(){const c=NET.code;if(!c||!NET.db)return null;let tv=null;try{tv=(await NET.ref("meta/tv").once("value")).val();if(tv){await NET.ref("claims").remove();await NET.ref("lobby").set({ts:Date.now()});await NET.ref("st").remove()}}catch(e){return null}return tv?c:null}
 async function tvLobby(fresh){if(tvLobby.busy)return;tvLobby.busy=1;setTimeout(()=>tvLobby.busy=0,4000);try{await fb()}catch(e){tip("Couldn't reach the sync server");return}
  const old=LS.get("pan_tv",null);if(!fresh&&old&&Date.now()-old.ts<8*3600e3){NET.stop();NET.code=old.code;const st=(await NET.ref("st").once("value")).val(),lb=(await NET.ref("lobby").once("value")).val();
   if(st&&st.s){let g=null;try{g=JSON.parse(st.s)}catch(e){}if(g&&g.ph!=="over"){NET.tv=true;NET.tvWait=false;NET.v=0;NET.first=true;G=g;UNDO=[];HB=null;LASTFX=g.moves;tvLobbyClose();show("game");buildStatic();render(true);fitVB();NET.listen();tip("📺 Back on game "+NET.code);return}}
   if(!lb)NET.code=null}
- if(!NET.code||fresh){NET.stop();NET.code=codeNew();await NET.ref().set({lobby:{ts:Date.now()},meta:{created:Date.now(),last:Date.now()},claims:{}})}
+ if(!NET.code||fresh){NET.stop();NET.code=codeNew();await NET.ref().set({lobby:{ts:Date.now()},meta:{created:Date.now(),last:Date.now(),tv:1},claims:{}})}
  NET.tv=true;NET.tvWait=true;NET.v=0;NET.first=false;LS.set("pan_tv",{code:NET.code,ts:Date.now()});NET.listen();
  const url=location.origin+location.pathname+"?pg="+NET.code;let o=document.getElementById("tvLob");if(!o){o=document.createElement("div");o.id="tvLob";document.body.appendChild(o)}
  o.innerHTML=`<div class="tvlb"><div class="tvq" id="tvQ"></div><div class="tvt"><h1>PANDEMIC</h1><p class="big">Scan with a phone to join</p><div class="code">${NET.code}</div><p>The first phone picks the roles and difficulty, then taps <b>Start</b>.<br>Everyone else scans too and taps <b>“That's me”</b> on their role.</p><p class="small">This screen shows the board. Phones take the actions.</p></div></div>`;

@@ -908,7 +908,7 @@ function wirePanel(){const P=$("panel");
  if($("cSug"))$("cSug").onclick=()=>{const r=G.robots[UI.me];pushUndo();for(let k=0;k<5;k++)RR.unplace(G,UI.me,k);const p=RR.plan(G,UI.me,3);if(p)p.forEach((c,k)=>{const j=r.hand.indexOf(c);if(j>=0)RR.place(G,UI.me,j,k)});afterEdit();tip("💡 Here's a strong program. Change anything you like.")};
  if($("cOff"))$("cOff").onclick=()=>{if(!confirm("Turn the Coach off for the rest of this race? It can't be turned back on."))return;G.coach=false;UI.ghost=null;render()};
  if($("aPause"))$("aPause").onclick=()=>{UI.pause=!UI.pause;renderPanel()};if($("aSpd"))$("aSpd").onclick=()=>{S.speed=S.speed>=4?1:S.speed*2;saveS();renderPanel()};
- if($("pAgain"))$("pAgain").onclick=()=>{$("overBox").innerHTML="";show("setup");drawSetup()}}
+ if($("pAgain"))$("pAgain").onclick=raceAgain}
 function pushUndo(){if(!S.undo||NET.code&&!NET.host)return;UNDO.push(JSON.stringify(G.robots[UI.me]));if(UNDO.length>40)UNDO.shift()}
 $("hUndo").onclick=()=>{if(G.ph==='program'&&UNDO.length&&UI.me!=null){G.robots[UI.me]=JSON.parse(UNDO.pop());afterEdit();return}
  if(ROUNDSNAP&&G.mode!=='online'&&!UI.playing&&G.ph!=='over'){if(!confirm("Undo the whole last round and program it again?"))return;G=JSON.parse(ROUNDSNAP);ROUNDSNAP=null;PROGSNAP_ROUND=G.round;PROGSNAP=JSON.stringify(G);UNDO=[];UI=freshUI();boardReady();render();advance()}};
@@ -964,7 +964,7 @@ let LASTSEEN=null;
 async function onRemote(g){const prev=G;const prevKey=prev?prev.round*10+prev.reg:-1;
  // keep my unfinished programming while the host's copy hasn't changed my robot
  const mineP=prev&&prev.ph==='program'&&g.ph==='program'&&prev.round===g.round?prev.robots.filter(r=>NET.mine(r.i)&&!r.done&&!g.robots[r.i].done):[];
- if(!prev||prev.course!==g.course){G=g;UI=freshUI();show("game");boardReady();render();return}
+ if(!prev||prev.course!==g.course||(prev.ph==='over'&&g.ph!=='over')){G=g;$("overBox").innerHTML="";$("overBox").__h="";UI=freshUI();show("game");boardReady();render();return}
  const animate=g.fx&&g.fx.length&&g.moves!==prev.moves&&(g.ph==='activate'||prev.ph==='activate'||g.ph==='over'||(g.ph!=='activate'&&prev.ph==='activate'));
  if(animate&&S.anim&&!FAST){const keepDS=JSON.parse(JSON.stringify(DS));G=g;DS=keepDS;await playFx(g.fx,true)}
  mineP.forEach(r=>{const h=g.robots[r.i];if(JSON.stringify(h.hand.concat(h.regs.filter(Boolean)).sort())===JSON.stringify(r.hand.concat(r.regs.filter(Boolean)).sort())){h.hand=r.hand;h.regs=r.regs;h.opt=r.opt;h.keep=r.keep}});
@@ -1026,7 +1026,7 @@ function renderOver(){const g=G;if(g.ph!=='over'){setH($("overBox"),"");return}c
  const rows=g.robots.slice().sort((a,b)=>b.cp-a.cp).map(r=>`<tr><td>${robotDot(r.i,18)} ${esc(r.name)}</td><td>🏁${r.cp}</td><td>🔁${r.stats.reboots}</td><td>🎯${r.stats.hits}</td><td>⚡${r.stats.energy}</td></tr>`).join('');
  if(setH($("overBox"),`<div class="over"><div class="card">${robotDot(w.i,80)}<h2 style="margin:6px 0">${w.name==='You'?'You win!':esc(w.name)+' wins!'}</h2><p class="muted">${RR.C(g).name} · ${g.round} round${g.round>1?'s':''}${g.coach?' · 🎓':''}${g.daily?' · daily '+g.daily:''}</p><table class="rt">${rows}</table>
   <div class="small muted" style="margin-top:6px">🏁 checkpoints · 🔁 reboots · 🎯 laser hits · ⚡ energy gained</div><button class="btn" id="oAgain">Race again</button><button class="btn sec" id="oBoard">See the board</button><button class="btn sec" id="oMenu">Menu</button></div></div>`)){
-  $("oAgain").onclick=()=>{$("overBox").innerHTML="";$("overBox").__h="";if(g.daily){$("mDaily").onclick()}else{SET.course=g.course;show("setup");drawSetup()}};$("oBoard").onclick=()=>{$("overBox").innerHTML=""};$("oMenu").onclick=()=>{$("overBox").innerHTML="";$("overBox").__h="";show("menu");resumeBtn()}}}
+  $("oAgain").onclick=()=>{$("overBox").innerHTML="";$("overBox").__h="";if(g.daily){$("mDaily").onclick()}else{SET.course=g.course;raceAgain()}};$("oBoard").onclick=()=>{$("overBox").innerHTML=""};$("oMenu").onclick=()=>{$("overBox").innerHTML="";$("overBox").__h="";show("menu");resumeBtn()}}}
 </script>
 <script>const FBV="10.12.2",FBJS=["app","auth","database"].map(x=>`https://www.gstatic.com/firebasejs/${FBV}/firebase-${x}-compat.js`);
 const CFG={apiKey:"AIzaSyDnpQSau4WYf-v8MO2MwZxY0MtEkaqe0-s",authDomain:"nb-game-night.firebaseapp.com",databaseURL:"https://nb-game-night-default-rtdb.firebaseio.com",projectId:"nb-game-night",storageBucket:"nb-game-night.firebasestorage.app",messagingSenderId:"945812072823",appId:"1:945812072823:web:cbd8adb267291cbc9a9972"};
@@ -1043,7 +1043,7 @@ const NET={code:null,uid:null,db:null,host:false,v:0,claims:{},here:{},offs:[],h
  async claim(i){if(!NET.code)return;const c=NET.claims[i];if(c&&c!==NET.uid)return;await NET.ref("claims/"+i).set(c===NET.uid?null:NET.uid);SFX.tap()},
  stop(){NET.offs.forEach(f=>f());NET.offs=[];clearInterval(NET.hb);if(NET.code&&NET.db&&NET.uid){try{NET.ref("here/"+NET.uid).remove()}catch(e){}}NET.code=null;NET.host=false;NET.v=0;NET.claims={};NET.here={};LS.set("rr_last",null)},
  listen(){const st=NET.ref("st"),cl=NET.ref("claims"),hr=NET.ref("here");
-  const onSt=s=>{const v=s.val();if(!v||!v.s)return;if(v.v<=NET.v)return;NET.v=v.v;if(NET.host)return;let g;try{g=JSON.parse(v.s)}catch(e){return}if(NET.tvWait){NET.tvWait=false;tvLobbyClose();show("game");G=null}onRemote(g)};
+  const onSt=s=>{const v=s.val();if(!v||!v.s){if(G&&G.ph==="over"&&!NET.host){NET.v=0;if(NET.tv)setTimeout(()=>tvLobby(),300)}return}if(v.v<=NET.v)return;NET.v=v.v;if(NET.host)return;let g;try{g=JSON.parse(v.s)}catch(e){return}if(NET.tvWait){NET.tvWait=false;tvLobbyClose();show("game");G=null}onRemote(g)};
   st.on("value",onSt);NET.offs.push(()=>st.off("value",onSt));
   const onCl=s=>{NET.claims=s.val()||{};render()};cl.on("value",onCl);NET.offs.push(()=>cl.off("value",onCl));
   const onHr=s=>{NET.here=s.val()||{};drawNetBar()};hr.on("value",onHr);NET.offs.push(()=>hr.off("value",onHr));
@@ -1061,12 +1061,15 @@ let qrLib=null;async function drawQR(el,url){try{if(!window.qrcode){if(!qrLib)qr
 function codeNew(){const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<5;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
 
 /* ===== TV table (Dec 24, 2026): the TV shows the factory floor, phones scan a code, the first phone sets up the race and runs it ===== */
+/* a TV room stays the TV's room: another race goes back to the same code, so the TV and the other phones follow (Dec 24, 2026) */
+async function tvAgain(){const c=NET.code;if(!c||!NET.db)return null;let tv=null;try{tv=(await NET.ref("meta/tv").once("value")).val();if(tv){await NET.ref("claims").remove();await NET.ref("lobby").set({ts:Date.now()});await NET.ref("st").remove()}}catch(e){return null}return tv?c:null}
+async function raceAgain(){const t=NET.tv,c=await tvAgain();$("overBox").innerHTML="";$("overBox").__h="";if(t&&c){tvLobby();return}if(c){NET.stop();NET.lobbyCode=c;SET.mode="online"}show("setup");drawSetup();if(c)tip("📺 Set up the next race for the TV, then tap Start the race.")}
 async function tvLobby(fresh){if(tvLobby.busy)return;tvLobby.busy=1;setTimeout(()=>tvLobby.busy=0,4000);try{await fb()}catch(e){tip("Couldn't reach the game server");return}
  const old=LS.get("rr_tv",null);NET.stop();
  if(!fresh&&old&&Date.now()-old.ts<8*3600e3){NET.code=old.code;const st=(await NET.ref("st").once("value")).val(),lb=(await NET.ref("lobby").once("value")).val();
   if(st&&st.s){let g=null;try{g=JSON.parse(st.s)}catch(e){}if(g&&g.ph!=="over"){NET.tv=true;NET.tvWait=false;NET.host=false;NET.v=0;tvLobbyClose();show("game");G=null;onRemote(g);NET.v=st.v;NET.listen();tip("📺 Back on race "+NET.code);return}}
   if(!lb)NET.code=null}
- if(!NET.code||fresh){NET.code=codeNew();await NET.ref().set({lobby:{ts:Date.now()},meta:{created:Date.now(),last:Date.now()},claims:{}})}
+ if(!NET.code||fresh){NET.code=codeNew();await NET.ref().set({lobby:{ts:Date.now()},meta:{created:Date.now(),last:Date.now(),tv:1},claims:{}})}
  NET.tv=true;NET.tvWait=true;NET.host=false;NET.v=0;LS.set("rr_tv",{code:NET.code,ts:Date.now()});NET.listen();
  const url=NET.url();let o=document.getElementById("tvLob");if(!o){o=document.createElement("div");o.id="tvLob";document.body.appendChild(o)}
  o.innerHTML=`<div class="tvlb"><div class="tvq" id="tvQ"></div><div class="tvt"><h1>ROBORALLY</h1><p class="big">Scan with a phone to join</p><div class="code">${NET.code}</div><p>The first phone picks the course and robots, then taps <b>Start the race</b>. That phone runs the race, so keep it open.<br>Everyone else scans too and taps <b>“That's my robot”</b>.</p><p class="small">This screen shows the factory floor. Programs stay secret on the phones.</p></div></div>`;
