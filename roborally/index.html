@@ -203,6 +203,17 @@ table.rt{width:100%;border-collapse:collapse;font-size:13px}table.rt td{padding:
 }
 </style><style>/* gn-safe v1: keep content below the iPhone status bar when opened from the Home Screen */:root{--gnsat:env(safe-area-inset-top,0px)}html.gnsa body{padding-top:var(--gnsat)!important}html.gnsa .top{top:var(--gnsat)!important}html.gnsa .tip{top:calc(var(--gnsat) + 12px)!important}</style><script>try{if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone)document.documentElement.classList.add("gnsa")}catch(e){}</script>
 
+<style>
+#tvLob{position:fixed;inset:0;z-index:50;background:radial-gradient(ellipse at 30% 30%,#3a3f48,#121418 75%);display:flex;align-items:center;justify-content:center;color:#f2f4f8;font-family:system-ui}
+#tvLob .tvlb{display:flex;align-items:center;gap:6vw;max-width:92vw}
+#tvLob .tvq{width:min(38vh,34vw);height:min(38vh,34vw);background:#fff;border-radius:18px;padding:12px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+#tvLob .tvq svg{width:100%;height:100%}
+#tvLob h1{margin:0;font:900 clamp(30px,6vh,64px) "Arial Black",Impact,system-ui;letter-spacing:3px;color:#ffcf2e;text-shadow:0 4px 0 #000}
+#tvLob .big{font:800 clamp(18px,3.4vh,34px) system-ui;margin:8px 0}
+#tvLob .code{font:900 clamp(40px,10vh,110px) ui-monospace,monospace;letter-spacing:10px;color:#ffcf2e;text-shadow:0 4px 0 #00000080}
+#tvLob p{font:600 clamp(14px,2.4vh,24px)/1.4 system-ui;margin:8px 0;max-width:46vw}
+#tvLob .small{opacity:.7}
+</style>
 </head><body>
 <div id="menu"><div class="wrapM">
  <svg class="logo" viewBox="0 0 420 120" aria-label="RoboRally"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset=".55" stop-color="#f4c430"/><stop offset="1" stop-color="#c58a08"/></linearGradient><pattern id="hz" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="16" fill="#f4c430"/><rect x="8" width="8" height="16" fill="#111"/></pattern></defs>
@@ -213,7 +224,7 @@ table.rt{width:100%;border-collapse:collapse;font-size:13px}table.rt td{padding:
  <button class="btn hidden" id="mResume">↩ Resume your race</button>
  <button class="btn" id="mNew">▶ New race</button>
  <button class="btn sec" id="mDaily">📅 Daily course</button>
- <button class="btn sec" id="mJoin">📡 Join online race</button>
+ <button class="btn sec" id="mJoin">📡 Join online race</button>  <button class="btn sec" id="mTV">📺 Race on the TV (phones scan to join)</button>
  <div class="row"><button class="btn sec grow" id="mRec">🏆 Records</button><button class="btn sec grow" id="mRules">📜 Rules</button><button class="btn sec grow" id="mSet">⚙️ Extras</button></div>
  <p class="small muted" style="text-align:center">Rules of the 2016 Avalon Hill edition. Courses from its course book; robots, boards and cards are our own drawings.</p>
 </div></div>
@@ -776,6 +787,7 @@ $("mDaily").onclick=()=>{const ds=today(),c=dailyCourse(ds),rec=REC(),done=(rec.
 $("mResume").onclick=()=>{const g=LS.get("rr_local",null),l=LS.get("rr_last",null);if(g&&g.ph!=="over"){G=g;UNDO=[];UI=freshUI();show("game");boardReady();render();advance()}else if(l)netJoin(l.code)};
 $("mJoin").onclick=()=>{sheet(`<h3>📡 Join online race</h3><p class="small muted">Type the 5-letter code shown on the host device (iPad).</p><input type="text" id="jCode" maxlength="6" style="text-transform:uppercase;font-size:22px;letter-spacing:.3em;text-align:center"><button class="btn" id="jGo">Join</button>`);$("jGo").onclick=()=>{const c=($("jCode").value||"").trim().toUpperCase();if(c.length<4)return;closeSheet();show("game");netJoin(c)}};
 if(QS.get("rr")){setTimeout(()=>{show("game");netJoin(QS.get("rr").toUpperCase())},50)}
+$("mTV").onclick=()=>tvLobby(true);if(QS.has("tvauto")||QS.get("tv")==="1")setTimeout(()=>tvLobby(),60);
 function freshUI(){return{ang:{},sel:null,me:null,ghost:null,playing:false,pause:false,lastReg:-1,coachOff:false,shown:{},keepSel:false}}
 
 /* ---------------- records ---------------- */
@@ -1031,7 +1043,7 @@ const NET={code:null,uid:null,db:null,host:false,v:0,claims:{},here:{},offs:[],h
  async claim(i){if(!NET.code)return;const c=NET.claims[i];if(c&&c!==NET.uid)return;await NET.ref("claims/"+i).set(c===NET.uid?null:NET.uid);SFX.tap()},
  stop(){NET.offs.forEach(f=>f());NET.offs=[];clearInterval(NET.hb);if(NET.code&&NET.db&&NET.uid){try{NET.ref("here/"+NET.uid).remove()}catch(e){}}NET.code=null;NET.host=false;NET.v=0;NET.claims={};NET.here={};LS.set("rr_last",null)},
  listen(){const st=NET.ref("st"),cl=NET.ref("claims"),hr=NET.ref("here");
-  const onSt=s=>{const v=s.val();if(!v||!v.s)return;if(v.v<=NET.v)return;NET.v=v.v;if(NET.host)return;let g;try{g=JSON.parse(v.s)}catch(e){return}onRemote(g)};
+  const onSt=s=>{const v=s.val();if(!v||!v.s)return;if(v.v<=NET.v)return;NET.v=v.v;if(NET.host)return;let g;try{g=JSON.parse(v.s)}catch(e){return}if(NET.tvWait){NET.tvWait=false;tvLobbyClose();show("game");G=null}onRemote(g)};
   st.on("value",onSt);NET.offs.push(()=>st.off("value",onSt));
   const onCl=s=>{NET.claims=s.val()||{};render()};cl.on("value",onCl);NET.offs.push(()=>cl.off("value",onCl));
   const onHr=s=>{NET.here=s.val()||{};drawNetBar()};hr.on("value",onHr);NET.offs.push(()=>hr.off("value",onHr));
@@ -1047,9 +1059,22 @@ const NET={code:null,uid:null,db:null,host:false,v:0,claims:{},here:{},offs:[],h
   $("cShare").onclick=()=>{const text="🤖 Join our RoboRally race (code "+NET.code+")";if(navigator.share)navigator.share({title:"RoboRally",text,url}).catch(()=>{});else{try{navigator.clipboard.writeText(text+" "+url);tip("Link copied")}catch(e){}}};drawQR($("qr"),url)}};
 let qrLib=null;async function drawQR(el,url){try{if(!window.qrcode){if(!qrLib)qrLib=loadS("/lib/qrcode.js");await qrLib}const q=qrcode(0,"M");q.addData(url);q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){el.innerHTML='<p class="small" style="color:#333">QR unavailable</p>'}}
 function codeNew(){const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<5;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
-async function netCreate(){await fb();NET.stop();NET.code=codeNew();NET.host=true;NET.v=1;await NET.ref().set({st:{v:1,ts:Date.now(),s:JSON.stringify(G)},meta:{created:Date.now(),last:Date.now()},claims:{}});NET.listen();render();NET.codeSheet()}
+
+/* ===== TV table (Dec 24, 2026): the TV shows the factory floor, phones scan a code, the first phone sets up the race and runs it ===== */
+async function tvLobby(fresh){if(tvLobby.busy)return;tvLobby.busy=1;setTimeout(()=>tvLobby.busy=0,4000);try{await fb()}catch(e){tip("Couldn't reach the game server");return}
+ const old=LS.get("rr_tv",null);NET.stop();
+ if(!fresh&&old&&Date.now()-old.ts<8*3600e3){NET.code=old.code;const st=(await NET.ref("st").once("value")).val(),lb=(await NET.ref("lobby").once("value")).val();
+  if(st&&st.s){let g=null;try{g=JSON.parse(st.s)}catch(e){}if(g&&g.ph!=="over"){NET.tv=true;NET.tvWait=false;NET.host=false;NET.v=0;tvLobbyClose();show("game");G=null;onRemote(g);NET.v=st.v;NET.listen();tip("📺 Back on race "+NET.code);return}}
+  if(!lb)NET.code=null}
+ if(!NET.code||fresh){NET.code=codeNew();await NET.ref().set({lobby:{ts:Date.now()},meta:{created:Date.now(),last:Date.now()},claims:{}})}
+ NET.tv=true;NET.tvWait=true;NET.host=false;NET.v=0;LS.set("rr_tv",{code:NET.code,ts:Date.now()});NET.listen();
+ const url=NET.url();let o=document.getElementById("tvLob");if(!o){o=document.createElement("div");o.id="tvLob";document.body.appendChild(o)}
+ o.innerHTML=`<div class="tvlb"><div class="tvq" id="tvQ"></div><div class="tvt"><h1>ROBORALLY</h1><p class="big">Scan with a phone to join</p><div class="code">${NET.code}</div><p>The first phone picks the course and robots, then taps <b>Start the race</b>. That phone runs the race, so keep it open.<br>Everyone else scans too and taps <b>“That's my robot”</b>.</p><p class="small">This screen shows the factory floor. Programs stay secret on the phones.</p></div></div>`;
+ drawQR($("tvQ"),url)}
+function tvLobbyClose(){const o=document.getElementById("tvLob");if(o)o.remove()}
+async function netCreate(){await fb();const lc=NET.lobbyCode;NET.lobbyCode=null;NET.stop();NET.code=lc||codeNew();NET.host=true;NET.v=1;if(lc){await NET.ref("st").set({v:1,ts:Date.now(),s:JSON.stringify(G)});await NET.ref("lobby").remove();await NET.ref("meta/last").set(Date.now())}else await NET.ref().set({st:{v:1,ts:Date.now(),s:JSON.stringify(G)},meta:{created:Date.now(),last:Date.now()},claims:{}});NET.listen();render();if(lc)tip("📺 The race is on the TV. Keep this phone open: it runs the race.");else NET.codeSheet()}
 async function netJoin(code){try{await fb()}catch(e){tip("Couldn't reach the game server");return}NET.stop();NET.code=code;NET.host=false;const s=await NET.ref("st").once("value");const v=s.val();
- if(!v||!v.s){tip("No game found with code "+esc(code));NET.code=null;show("menu");return}NET.v=0;G=null;onRemote(JSON.parse(v.s));NET.v=v.v;NET.listen();tip("📡 Joined race "+code+". Tap “That's my robot”.")}
+ if(!v||!v.s){const lb=(await NET.ref("lobby").once("value")).val();if(lb){NET.code=null;NET.lobbyCode=code;SET.mode="online";SET.players=defPlayers("online");drawSetup();show("setup");tip("📺 Set up the race for the TV ("+esc(code)+"), then tap Start the race.");return}tip("No game found with code "+esc(code));NET.code=null;show("menu");return}NET.v=0;G=null;onRemote(JSON.parse(v.s));NET.v=v.v;NET.listen();tip("📡 Joined race "+code+". Tap “That's my robot”.")}
 </script>
 <script>try{if("serviceWorker" in navigator&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register("sw.js")}catch(e){}</script>
 <script>/* gn-fullscreen v1: ⤢ button in the game's top bar (or a small corner button) */(function(){if(window.__gnfs)return;window.__gnfs=1;
