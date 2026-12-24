@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>/* gnctl v1.1: one ☰ in the same corner of every game — home, how to play, sound, vibration, art, layout, full screen (Dec 15) */
+(function(){if(window.__gnctl)return;window.__gnctl=1;window.__gnfs=1;/* the old ⤢ buttons are folded into ☰ */
+var d=document,LS={g:function(k,v){try{var x=localStorage.getItem(k);return x===null?v:x}catch(e){return v}},s:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+var on=function(k){return LS.g(k,"1")!=="0"};
+/* ---- one sound switch for every game: everything that plays goes through here ---- */
+var muted=!on("gn_sound"),masters=[],medias=new Set();
+var AC=window.AudioContext||window.webkitAudioContext;
+if(AC&&window.AudioNode){var oc=AudioNode.prototype.connect,mk=new WeakMap();
+ var master=function(ctx){var m=mk.get(ctx);if(!m){m=ctx.createGain();oc.call(m,ctx.destination);m.gain.value=muted?0:1;mk.set(ctx,m);masters.push(m)}return m};
+ AudioNode.prototype.connect=function(dst){if(dst&&dst.context&&dst===dst.context.destination&&this!==mk.get(dst.context)){var a=[].slice.call(arguments);a[0]=master(dst.context);oc.apply(this,a);return dst}return oc.apply(this,arguments)}}
+if(window.HTMLMediaElement){var op=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){medias.add(this);if(muted)this.muted=true;return op.apply(this,arguments)}}
+if(window.speechSynthesis){var sp=speechSynthesis.speak.bind(speechSynthesis);try{speechSynthesis.speak=function(u){if(muted)return;return sp(u)}}catch(e){}}
+if(navigator.vibrate){var vb=navigator.vibrate.bind(navigator);try{navigator.vibrate=function(p){if(!on("gn_vib"))return false;return vb(p)}}catch(e){}}
+function setSound(v){muted=!v;LS.s("gn_sound",v?"1":"0");masters.forEach(function(m){try{m.gain.value=muted?0:1}catch(e){}});medias.forEach(function(a){a.muted=muted});d.querySelectorAll("audio,video").forEach(function(a){a.muted=muted});if(muted&&window.speechSynthesis)try{speechSynthesis.cancel()}catch(e){}}
+/* ---- find the game's own controls (they stay in the page, hidden, and ☰ presses them) ---- */
+var ICON=/^(📜|📖|📘|🔊|🔇|🔈|🔉|☰|⤢|⛶|≡)$/;
+function txt(e){return (e.textContent||"").replace(/\s+/g," ").trim()}
+function own(re,vis){return [].slice.call(d.querySelectorAll("button,a,[role=button],.ib")).filter(function(e){if(e.closest("#gnc,#gncS"))return false;var t=txt(e)+" "+(e.getAttribute("aria-label")||"")+" "+(e.title||"");if(!re.test(t))return false;return vis?e.getClientRects().length>0||e.classList.contains("gncH"):true})}
+function sweep(){if(!d.body)return;
+ [].forEach.call(d.querySelectorAll("button,.ib,[role=button]"),function(e){if(e.closest("#gnc,#gncS")||e.classList.contains("gncH"))return;var t=txt(e);
+  if(ICON.test(t)||/^sound$/i.test(t)){/* its own sound off? turn it on inside the game; ☰ is the real switch now */if(/^(🔇|🔈)$/.test(t)&&!e.dataset.gncOn){e.dataset.gncOn=1;try{e.click()}catch(x){}}e.classList.add("gncH");if(/^(📜|📖|📘)$/.test(t))e.dataset.gncR=1;if(/^(☰|≡)$/.test(t))e.dataset.gncM=1}});
+ /* "🔊 Sound" switch rows on setup screens */
+ [].forEach.call(d.querySelectorAll("label,.row,.opt,.tog,.sw,div"),function(r){if(r.dataset.gncS||r.children.length>6)return;var t=txt(r);if(!/^(🔊\s*)?Sound( on| effects)?$/i.test(t))return;var c=r.querySelector("input[type=checkbox]");var tg=r.querySelector(".kbtog,.switch,.tgl,[role=switch]");if(!c&&!tg)return;r.dataset.gncS=1;if(c&&!c.checked){c.checked=true;c.dispatchEvent(new Event("change",{bubbles:true}));c.dispatchEvent(new Event("input",{bubbles:true}))}r.classList.add("gncH")});}
+/* ---- the ☰ button + sheet ---- */
+var site=/(^|\.)github\.io$|^localhost$|^127\./.test(location.hostname);
+var FS=!!(d.fullscreenEnabled||d.webkitFullscreenEnabled),isFs=function(){return !!(d.fullscreenElement||d.webkitFullscreenElement)};
+function toggleFs(){try{if(isFs())(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{var r=(d.documentElement.requestFullscreen||d.documentElement.webkitRequestFullscreen).call(d.documentElement);if(r&&r.catch)r.catch(function(){})}}catch(e){}}
+function css(){var st=d.createElement("style");st.id="gncCss";st.textContent=
+ ".gncH{display:none!important}html.gnLayHide #gnLay,#gnLay,#gnLayM,.gnfs-float,[data-gnfs]{display:none!important}"+
+ "#gnc{position:fixed;top:calc(env(safe-area-inset-top) + 8px);right:calc(env(safe-area-inset-right) + 8px);z-index:99990;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(20,16,12,.62);color:#fff;font:22px/1 system-ui;display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 4px 12px rgba(0,0,0,.3);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}"+
+ "#gnc.in{position:static;flex:none;width:38px;height:38px;font-size:20px;margin-left:auto;align-self:center;box-shadow:none}#gnc.in~*{order:0}"+"#gnc:active{transform:scale(.92)}body.tv #gnc{display:none}"+
+ "#gncS{position:fixed;inset:0;z-index:99991;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:flex-end;padding:calc(env(safe-area-inset-top) + 56px) 10px 10px}"+
+ "#gncS .p{width:min(320px,100%);max-height:calc(100vh - 80px);overflow:auto;background:#1f1b17;color:#fff6e4;border-radius:20px;padding:8px;box-shadow:0 16px 40px rgba(0,0,0,.5);font:700 16px/1.2 system-ui,-apple-system,sans-serif}"+
+ "#gncS .i{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:0;background:none;color:inherit;font:inherit;text-align:left;border-radius:12px;cursor:pointer;text-decoration:none;box-sizing:border-box}"+
+ "#gncS .i:hover{background:rgba(255,255,255,.08)}#gncS .i .e{width:26px;text-align:center;font-size:20px}#gncS .i .v{margin-left:auto;font-size:13px;opacity:.75}"+
+ "#gncS .sep{height:1px;background:rgba(255,255,255,.12);margin:6px 8px}"+
+ "#gncS .sw{margin-left:auto;width:44px;height:26px;border-radius:13px;background:#5a524b;position:relative;flex:none;transition:background .15s}#gncS .sw::after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}#gncS .sw.on{background:#43a047}#gncS .sw.on::after{left:21px}"+
+ "#gncS .seg{display:flex;gap:4px;margin-left:auto}#gncS .seg b{padding:6px 8px;border-radius:9px;background:rgba(255,255,255,.08);font-size:13px}#gncS .seg b.on{background:#f4c24a;color:#2a1d0a}"+
+ "#gncS.r{justify-content:center;align-items:flex-start}#gncS .p.r{width:min(560px,100%);padding:6px 18px 18px;font:500 16px/1.45 system-ui,-apple-system,sans-serif;position:relative}#gncS .p.r h2,#gncS .p.r h3{font-weight:800;color:#f4c24a;margin:16px 0 6px}#gncS .p.r h2{font-size:22px}#gncS .p.r h3{font-size:18px}#gncS .p.r p,#gncS .p.r li{margin:0 0 8px}#gncS .p.r ul,#gncS .p.r ol{padding-left:22px;margin:0 0 8px}#gncS .p.r .x{position:sticky;top:0;float:right;margin:6px -8px 0 0;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font:20px/1 system-ui;cursor:pointer}";
+ d.head.appendChild(st)}
+function sheet(){var old=d.getElementById("gncS");if(old){old.remove();return}sweep();
+ var R=own(/📜|📖|📘|How to play|HOW TO PLAY|^ *Rules|Rules$/,true).filter(function(e){return e.dataset.gncR||e.getClientRects().length})[0];
+ var RF=!R&&typeof window.GN_RULES==="function"?window.GN_RULES:null;
+ var M=d.querySelector("[data-gnc-m]")||[].slice.call(d.querySelectorAll(".gncH")).filter(function(e){return e.dataset.gncM})[0];
+ var Q=[].slice.call(d.querySelectorAll('[data-act="quit"],#kHome,.top .ib,header .ib,#bar button,.topbar button')).filter(function(e){return !e.classList.contains("gncH")&&e.getClientRects().length&&/^(✕|×|←|‹)/.test(txt(e))})[0];
+ var lay=LS.g("gnLayout","auto"),hasLay=!!window.gnLayoutApply;
+ var h='<div class="p" role="menu">'+
+  (site?'<a class="i" href="../"><span class="e">🏠</span>Game Night home</a>':'')+
+  (Q?'<button class="i" data-k="quit"><span class="e">↩️</span>Leave this game</button>':'')+
+  (R||RF?'<button class="i" data-k="rules"><span class="e">📜</span>How to play</button>':'')+
+  (M?'<button class="i" data-k="menu"><span class="e">🎮</span>Game options</button>':'')+
+  '<div class="sep"></div>'+
+  '<button class="i" data-k="snd"><span class="e">'+(muted?'🔇':'🔊')+'</span>Sound<span class="sw'+(muted?'':' on')+'"></span></button>'+
+  (navigator.vibrate?'<button class="i" data-k="vib"><span class="e">📳</span>Vibration<span class="sw'+(on("gn_vib")?' on':'')+'"></span></button>':'')+
+  '<button class="i" data-k="art"><span class="e">🎨</span>Painted art<span class="sw'+(LS.g("gn_art","1")!=="0"?' on':'')+'"></span></button>'+
+  (hasLay?'<div class="i"><span class="e">🖥️</span>Layout<span class="seg">'+[["auto","Auto"],["pc","Computer"],["phone","Phone"]].map(function(x){return '<b data-l="'+x[0]+'" class="'+(lay===x[0]?'on':'')+'">'+x[1]+'</b>'}).join("")+'</span></div>':'')+
+  '<button class="i" data-k="rf"><span class="e">↻</span>Refresh<span class="v">get updates</span></button>'+(FS?'<button class="i" data-k="fs"><span class="e">⤢</span>'+(isFs()?'Exit full screen':'Full screen')+'</button>':(/iPhone|iPod/.test(navigator.userAgent)&&site?'<button class="i" data-k="ios"><span class="e">⤢</span>Full screen<span class="v">how?</span></button>':''))+
+  '</div>';
+ var s=d.createElement("div");s.id="gncS";s.innerHTML=h;d.body.appendChild(s);
+ s.addEventListener("click",function(e){if(e.target===s){s.remove();return}var l=e.target.closest("[data-l]");if(l){LS.s("gnLayout",l.dataset.l);try{window.gnLayoutApply()}catch(x){}s.remove();return}
+  var b=e.target.closest("[data-k]");if(!b)return;var k=b.dataset.k;
+  if(k==="snd"){setSound(muted);b.querySelector(".sw").classList.toggle("on",!muted);b.querySelector(".e").textContent=muted?"🔇":"🔊";return}
+  if(k==="vib"){var v=!on("gn_vib");LS.s("gn_vib",v?"1":"0");b.querySelector(".sw").classList.toggle("on",v);if(v)try{navigator.vibrate(30)}catch(x){}return}
+  if(k==="art"){var a=LS.g("gn_art","1")!=="0";LS.s("gn_art",a?"0":"1");b.querySelector(".sw").classList.toggle("on",!a);var w=d.querySelector(".gnta");if(w){w.style.backgroundImage=a?"none":"";w.classList.toggle("on",!a&&!!w.style.backgroundImage)}if(!a)location.reload();return}
+  s.remove();
+  if(k==="rules"){if(R){R.classList.remove("gncH");R.click();if(R.dataset.gncR)R.classList.add("gncH")}else{var out;try{out=RF()}catch(x){}if(typeof out==="string")rulesSheet(out)}}
+  else if(k==="menu"){M.classList.remove("gncH");M.click();M.classList.add("gncH")}
+  else if(k==="quit")Q.click();
+  else if(k==="rf")gnRefresh();
+  else if(k==="fs")toggleFs();
+  else if(k==="ios")alert("iPhone doesn't allow full screen in Safari. Tap Share → Add to Home Screen, then open Game Night from your home screen.")})}
+function gnRefresh(){var go=function(){location.reload()};setTimeout(go,2500);try{var p=[];if(window.caches)p.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}));if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)p.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}));Promise.all(p).then(go,go)}catch(e){go()}}
+function rulesSheet(html){var s=d.createElement("div");s.id="gncS";s.className="r";s.innerHTML='<div class="p r" role="dialog" aria-label="How to play"><button class="x" aria-label="Close">✕</button>'+html+'</div>';d.body.appendChild(s);s.addEventListener("click",function(e){if(e.target===s||e.target.closest(".x"))s.remove()})}
+/* sit inside the game's own top bar when it has one, else in the corner */
+var BTN=null;function place(){var b=BTN;if(!b)return;if(!b.isConnected){d.body.appendChild(b);if(!d.getElementById("gncCss"))css()}var bars=[].slice.call(d.querySelectorAll(".top-in,.top,#kBar,.topbar,.mtop,.rrtop")).filter(function(e){if(e.closest("#gncS")||!e.getClientRects().length)return false;var r=e.getBoundingClientRect();return r.top<90&&r.bottom>0&&r.width>220&&r.height<120&&getComputedStyle(e).display.indexOf("flex")>=0});
+ var t=bars.filter(function(e){return !e.querySelector(".top-in")})[0];
+ if(t){if(b.parentNode!==t||t.lastElementChild!==b)t.appendChild(b);b.classList.add("in")}else{if(b.parentNode!==d.body)d.body.appendChild(b);b.classList.remove("in")}}
+function ui(){if(d.getElementById("gnc"))return;css();var b=BTN=d.createElement("button");b.id="gnc";b.type="button";b.setAttribute("aria-label","Menu: home, how to play, sound, settings");b.textContent="☰";b.onclick=function(e){e.stopPropagation();sheet()};d.body.appendChild(b);
+ sweep();new MutationObserver(function(){clearTimeout(ui.t);ui.t=setTimeout(sweep,60)}).observe(d.body,{childList:true,subtree:true});place();setInterval(place,500)}
+if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",ui);else ui();
+})();</script>
+<script>/* gnrules: How to play for the ☰ menu */window.GN_RULES=function(){return '<h2>How to play Pass the Popcorn</h2>'+
+'<h3>The goal</h3><p>Turn every one of your clue tiles face down. Win a round holding the most tiles (4, or 5 in a long game) and you win the game.</p>'+
+'<h3>Each movie</h3><ol><li>The <b>reader</b> holds the phone and secretly sees the movie. Everyone else guesses.</li>'+
+'<li>Every movie starts with its <b>genre and year</b>.</li>'+
+'<li>Going around, the next player picks the next clue to read: <b>Cast</b>, <b>Characters</b>, <b>Story</b> or <b>Quote</b>. Instead of picking, they can <b>swap</b> one of their tiles with another player\'s.</li>'+
+'<li>After a clue, anyone may call out a guess. The reader taps who guessed and whether it was right.</li></ol>'+
+'<h3>Guessing</h3><ul><li>You may only guess if you hold a face-up tile that matches the clue just read.</li>'+
+'<li><b>Right:</b> turn that tile face down. The movie ends.</li>'+
+'<li><b>Wrong:</b> you\'re out of guesses for this movie.</li>'+
+'<li><b>Rule #5:</b> guess without a matching tile and you must flip one of your face-down tiles back up.</li></ul>'+
+'<h3>Rounds</h3><p>Turn all your tiles down to win the round. Next round you hold one more tile. The reader passes to the left after each movie.</p>'+
+'<h3>Solo · Box Office Run</h3><p>Guess the movie from as few clues as you can: 5 points on the first clue, down to 1 when all 5 are showing. A wrong guess reveals the next clue.</p>'};</script>
+
+
+<script>/* Game Night layout switch: Auto / Computer / Phone (saved for the whole site) */
+(function(){var K="gnLayout",H="gnLayoutHide",d=document;
+ function g(k,v){try{return localStorage.getItem(k)||v}catch(e){return v}}function s(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+ var mode=function(){return g(K,"auto")};window.gnLayoutMode=mode;
+ window.gnPC=function(w){var m=mode();if(m==="pc")return true;if(m==="phone")return false;return innerWidth>=w&&matchMedia("(hover:hover) and (pointer:fine)").matches};
+ var orig=new WeakMap();
+ function css(){var m=mode();for(var i=0;i<d.styleSheets.length;i++){var r;try{r=d.styleSheets[i].cssRules}catch(e){continue}
+  for(var j=0;j<r.length;j++){var q=r[j];if(!q.media||!q.cssRules)continue;var o=orig.get(q);if(o===undefined){o=q.media.mediaText;if(!/pointer:\s*fine/.test(o)){orig.set(q,null);continue}orig.set(q,o)}if(o===null)continue;
+   q.media.mediaText=m==="pc"?"all":m==="phone"?"not all":o}}}
+ window.gnLayoutApply=function(){css();dispatchEvent(new Event("resize"))};
+ var L={auto:["✨","Auto"],pc:["🖥️","Computer"],phone:["📱","Phone"]};
+ function ui(){if(d.getElementById("gnLay"))return;var st=d.createElement("style");st.textContent="#gnLay{position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9997;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:#fff;font:16px/1 system-ui;display:grid;place-items:center;opacity:.6;cursor:pointer;padding:0}#gnLay:hover{opacity:1}@media (pointer:coarse){#gnLay{width:28px;height:28px;font-size:13px;opacity:.45;left:6px}}body.tv #gnLay,body:has(#app.wide) #gnLay,body.tv #gnLayM,body:has(#app.wide) #gnLayM{display:none}html.gnLayHide #gnLay{display:none}#gnLayM{position:fixed;left:10px;bottom:calc(52px + env(safe-area-inset-bottom));z-index:9998;background:#1d1d1f;color:#fff;border-radius:14px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.45);font:600 14px system-ui;min-width:200px}#gnLayM b{display:block;padding:4px 8px 6px;font-size:12px;opacity:.7}#gnLayM button{display:flex;gap:8px;align-items:center;width:100%;border:0;background:none;color:#fff;font:inherit;padding:8px;border-radius:9px;text-align:left;cursor:pointer}#gnLayM button:hover,#gnLayM button.on{background:rgba(255,255,255,.14)}#gnLayM .x{font-size:12px;opacity:.7;border-top:1px solid rgba(255,255,255,.15);margin-top:4px;border-radius:0}";d.head.appendChild(st);
+  var b=d.createElement("button");b.id="gnLay";b.type="button";b.setAttribute("aria-label","Layout");b.title="Layout: computer or phone";d.body.appendChild(b);
+  function paint(){b.textContent=L[mode()][0]}paint();var lift=function(){var t=d.getElementById("gnTipB"),y=10;if(t){var r=t.getBoundingClientRect();if(r.width&&r.left<60&&r.bottom>innerHeight-60)y=innerHeight-r.top+8}var v="calc("+y+"px + env(safe-area-inset-bottom))";b.dataset.y=y;if(b.style.bottom!==v){b.style.bottom=v;var m=d.getElementById("gnLayM");if(m)m.style.bottom="calc("+(y+42)+"px + env(safe-area-inset-bottom))"}};lift();setInterval(lift,800);addEventListener("resize",lift);
+  b.onclick=function(e){e.stopPropagation();var m=d.getElementById("gnLayM");if(m){m.remove();return}m=d.createElement("div");m.id="gnLayM";m.style.bottom="calc("+(+b.dataset.y||10)+"px + 42px + env(safe-area-inset-bottom))";m.innerHTML="<b>Layout</b>"+["auto","pc","phone"].map(function(k){return'<button data-k="'+k+'" class="'+(mode()===k?"on":"")+'">'+L[k][0]+" "+L[k][1]+(k==="auto"?" <small style=\"opacity:.6\">(picks for you)</small>":"")+"</button>"}).join("")+'<button class="x" data-k="hide">'+(home?(g(H,"")==="1"?"Show this button in games":"Hide this button in games"):"Hide this button")+'</button>';d.body.appendChild(m);
+   m.onclick=function(ev){var t=ev.target.closest("button");if(!t)return;var k=t.dataset.k;if(k==="hide"){if(home){s(H,g(H,"")==="1"?"":"1")}else{s(H,"1");d.documentElement.classList.add("gnLayHide")}}else{s(K,k);paint();window.gnLayoutApply()}m.remove()}};
+  d.addEventListener("click",function(e){var m=d.getElementById("gnLayM");if(m&&!m.contains(e.target)&&e.target!==b)m.remove()})}
+ var home=/(^|\.)github\.io$|^localhost$/.test(location.hostname)&&/^\/(index\.html)?$/.test(location.pathname);if(!home&&g(H,"")==="1")d.documentElement.classList.add("gnLayHide");
+ function ready(){css();ui();if(mode()!=="auto")dispatchEvent(new Event("resize"))}
+ if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",ready);else ready();
+})();</script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pass the Popcorn</title>
+<meta name="theme-color" content="#E9FBF8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Popcorn">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="../manifest.json">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--mint:#E9FBF8;--mint2:#D3F5EF;--teal:#00B3A4;--teal-d:#00857A;--pink:#FF4F9A;--pink-d:#E0307C;--mango:#FFB443;--navy:#1B2A4A;--navy2:#4A5A7A;--line:#C5ECE5;--white:#fff;--r:20px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--mint);color:var(--navy);font-family:'Bricolage Grotesque',system-ui,sans-serif;min-height:100%}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font-family:inherit;cursor:pointer;border:0;color:inherit;transition:transform .12s ease,background .2s,box-shadow .2s}
+button:active{transform:scale(.97)}
+#app{max-width:1100px;margin:0 auto;padding:18px 18px 40px;min-height:100vh}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:18px 20px;border-radius:16px;font-size:19px;font-weight:600}
+.btn-pink{background:var(--pink);color:#fff;box-shadow:0 6px 0 var(--pink-d)}
+.btn-pink:active{box-shadow:0 2px 0 var(--pink-d);transform:translateY(4px)}
+.btn-teal{background:var(--teal);color:#fff;box-shadow:0 6px 0 var(--teal-d)}
+.btn-teal:active{box-shadow:0 2px 0 var(--teal-d);transform:translateY(4px)}
+.btn-ghost{background:#fff;border:2px solid var(--line);color:var(--navy)}
+.btn-sm{padding:11px 16px;font-size:15px;border-radius:12px;width:auto}
+.link{background:none;color:var(--navy2);font-size:14px;text-decoration:underline;padding:6px}
+h1,h2,h3{margin:0;letter-spacing:-.02em}
+.brand{font-weight:800;color:var(--pink);letter-spacing:-.03em}
+.muted{color:var(--navy2)}
+.card{background:#fff;border-radius:var(--r);border:1.5px solid var(--line)}
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:calc(100vh - 60px);gap:18px}
+.stack{display:flex;flex-direction:column;gap:12px;width:100%;max-width:440px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
+.t-cast{background:var(--pink);color:#fff}.t-characters{background:var(--mango);color:#3A2400}.t-story{background:var(--teal);color:#fff}.t-quote{background:var(--navy);color:#fff}.t-genre{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+.tile{display:inline-flex;align-items:center;justify-content:center;min-width:92px;padding:8px 12px;border-radius:12px;font-size:14px;font-weight:600;transition:transform .5s;transform-style:preserve-3d}
+.tile.down{background:#EEF3F6 !important;color:#9AA7BC !important;border:1.5px dashed #C9D3E0}
+.tile.flip{animation:tflip .6s ease}
+@keyframes tflip{0%{transform:rotateY(0)}50%{transform:rotateY(90deg)}100%{transform:rotateY(0)}}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.top .brand{font-size:22px}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.answer{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#FFF3DE;border:1.5px solid #FFD89A;border-radius:14px;padding:10px 14px;margin-bottom:12px;font-size:15px}
+.answer b{font-size:18px}
+.clue{background:var(--teal);color:#fff;border-radius:24px;padding:24px 24px 26px;min-height:210px;display:flex;flex-direction:column;gap:14px;animation:cin .45s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes cin{from{transform:rotateX(-70deg) translateY(-10px);opacity:0}to{transform:none;opacity:1}}
+.clue .txt{font-size:clamp(24px,3.4vw,36px);line-height:1.25;font-weight:600;letter-spacing:-.01em}
+.clue .pill{align-self:flex-start;background:#fff;color:var(--teal-d)}
+.trail{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.trail .row{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.4;padding:10px 12px;background:#fff;border-radius:12px;border:1px solid var(--line)}
+.panel{margin-top:14px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.panel .q{font-size:18px;font-weight:500}
+.panel .q b{color:var(--pink);font-weight:800}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{padding:16px 10px;border-radius:14px;font-size:17px;font-weight:600}
+.players{padding:8px 16px}
+.pl{display:flex;flex-direction:column;gap:8px;padding:13px 0;border-bottom:1px solid var(--line)}
+.pl:last-child{border-bottom:0}
+.pl .nm{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:600}
+.pl .tiles{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:11px;font-weight:600;padding:3px 8px;border-radius:99px;text-transform:uppercase;letter-spacing:.04em}
+.tag-r{background:var(--navy);color:#fff}.tag-c{background:var(--pink);color:#fff}
+.gbtn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:14px 8px;border-radius:14px;font-size:17px;font-weight:600}
+.gbtn small{font-size:12px;font-weight:500;opacity:.85}
+.g-ok{background:var(--pink);color:#fff;box-shadow:0 4px 0 var(--pink-d)}
+.g-no{background:#EEF3F6;color:#7D8AA2}
+.confirm{background:#FFF3DE;border:1.5px solid #FFD89A;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.warn{font-size:14px;color:#9A4A00}
+.row2{display:flex;gap:10px}
+.row2>*{flex:1}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--navy);color:#fff;padding:13px 20px;border-radius:14px;font-size:15px;max-width:90vw;transition:transform .3s;z-index:9;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.inp{width:100%;padding:15px 16px;border-radius:14px;border:2px solid var(--line);font-family:inherit;font-size:18px;color:var(--navy);background:#fff;outline:none}
+.inp:focus{border-color:var(--teal)}
+.seg{display:flex;background:#fff;border:2px solid var(--line);border-radius:14px;padding:4px}
+.seg button{flex:1;padding:11px;border-radius:10px;background:none;font-size:15px;font-weight:600;color:var(--navy2)}
+.seg button.on{background:var(--teal);color:#fff}
+.err{color:#C2185B;font-size:14px;min-height:18px}
+.big{font-size:clamp(44px,9vw,84px);font-weight:800;color:var(--pink);letter-spacing:-.04em;line-height:1}
+.soon{opacity:.55}
+.burst span{position:absolute;width:14px;height:14px;border-radius:50%;animation:pop 1.4s ease-out forwards}
+@keyframes pop{from{transform:translate(0,0) scale(.4);opacity:1}to{transform:translate(var(--x),var(--y)) scale(1);opacity:0}}
+.result-title{font-size:clamp(34px,6vw,56px);font-weight:800;letter-spacing:-.03em;line-height:1.05}
+.movie{font-size:clamp(26px,4.5vw,40px);font-weight:800;color:var(--teal-d)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* v7: recap + big-screen layout */
+.recap{width:100%;max-width:520px;padding:14px 18px;text-align:left}
+.rc-h{font-weight:800;font-size:18px;margin-bottom:6px}
+.aw{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);animation:cin .45s cubic-bezier(.2,.9,.3,1.2) both}
+.aw-i{font-size:30px;line-height:1}
+.aw b{color:var(--pink);font-size:17px}
+.rc-row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-weight:600}
+.rc-row .muted{text-align:right;font-weight:500}
+@media (min-width:1200px) and (orientation:landscape){
+ #app{max-width:1560px}
+ .clue{min-height:320px;padding:34px 38px}
+ .clue .txt{font-size:clamp(38px,3.1vw,62px)}
+ .grid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px}
+ .tile{font-size:17px}
+ .result-title{font-size:clamp(56px,5vw,88px)}
+ .movie{font-size:clamp(40px,3.4vw,60px)}
+}
+
+/* ===== PC scale-up (wide screen + mouse) ===== */
+html.pcz #app:not(.wide){zoom:var(--pcz,1.25)}
+html.pcz #gnTipB{top:auto;bottom:16px}
+html.pcz #app:not(.wide) button:not(:disabled){transition:transform .12s}html.pcz #app:not(.wide) button:not(:disabled):hover{transform:translateY(-2px)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+<script src="../deck.js"></script>
+<script>
+const TYPES=['cast','characters','story','quote'];
+const LABEL={genre:'Genre & year',cast:'Cast',characters:'Characters',story:'Story',quote:'Quote'};
+const KEY={genre:'g',cast:'c',characters:'ch',story:'s',quote:'q'};
+const LOGO=`<svg width="SZ" height="SZ" viewBox="0 0 64 64" aria-hidden="true"><circle cx="20" cy="20" r="9" fill="#FFB443"/><circle cx="32" cy="14" r="10" fill="#fff" stroke="#FFD89A" stroke-width="2"/><circle cx="44" cy="20" r="9" fill="#FFB443"/><circle cx="26" cy="24" r="8" fill="#fff" stroke="#FFD89A" stroke-width="2"/><circle cx="39" cy="25" r="8" fill="#fff" stroke="#FFD89A" stroke-width="2"/><path d="M12 28h40l-5 32H17z" fill="#fff"/><path d="M12 28h8l2.5 32H17zM28 28h8l-.6 32h-6.8zM44 28h8l-5 32h-5.5z" fill="#FF4F9A"/></svg>`;
+const logo=s=>LOGO.replace(/SZ/g,s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+
+const RORD={G:0,PG:1,'PG-13':2,R:3};
+const yearOf=d=>+((d.g.match(/(\d{4})/)||[0,2000])[1]);
+const decOf=d=>{const y=yearOf(d);return y<2010?'2000s':y<2020?'2010s':'2020s'};
+const DECADES=['2000s','2010s','2020s'];
+const GENRES=[['comedy','Comedy',/comed/i],['action','Action',/action|superhero|spy|heist|martial|\bwar\b|disaster|western/i],['animated','Animated',/animat/i],['drama','Drama & romance',/drama|romance|musical|biopic|sports/i],['scary','Horror & thriller',/horror|thriller|mystery|crime/i],['scifi','Sci-fi & fantasy',/sci-fi|fantasy|adventure|epic/i]];
+const RATES=[['all','All ratings'],['pg13','PG-13 & under'],['pg','PG & under']];
+let F=ls.get('ptp_filters',null)||{dec:DECADES.slice(),gen:GENRES.map(g=>g[0]),rate:'all'};
+let RET=ls.get('ptp_retired',[]),FLAGS=ls.get('ptp_flags',[]),STATS=ls.get('ptp_stats',null)||{players:{},solo:{runs:0,total:0}};
+let UNDO=[];
+function allowed(i){const d=DECK[i];if(RET.includes(d.a))return false;if(!F.dec.includes(decOf(d)))return false;if(!GENRES.some(g=>F.gen.includes(g[0])&&g[2].test(d.g)))return false;const r=RORD[RATING[d.a]||'R'];if(F.rate==='pg13'&&r>2)return false;if(F.rate==='pg'&&r>1)return false;return true}
+const mixPool=()=>DECK.map((d,i)=>i).filter(allowed);
+function drawFrom(used){const P0=mixPool(),base=P0.length?P0:DECK.map((d,i)=>i);let p=base.filter(i=>!seen.includes(DECK[i].a)&&!used.includes(i));if(!p.length){base.forEach(i=>{const k=seen.indexOf(DECK[i].a);if(k>-1)seen.splice(k,1)});p=base.filter(i=>!used.includes(i));if(!p.length){used.length=0;p=base.slice()}toast('You\'ve played every movie in your mix. Reshuffling.')}const i=p[Math.floor(Math.random()*p.length)];used.push(i);return i}
+function snap(){if(!S)return;UNDO.push(JSON.stringify({S,screen:UI.screen}));if(UNDO.length>30)UNDO.shift()}
+function saveMeta(){ls.set('ptp_filters',F);ls.set('ptp_retired',RET);ls.set('ptp_flags',FLAGS);ls.set('ptp_stats',STATS)}
+function tal(p){S.tally=S.tally||{};return S.tally[p.name]=S.tally[p.name]||{right:0,blocks:0,rounds:0}}
+function commitStats(){if(!S||!S.over||S.committed)return;S.players.forEach((p,i)=>{const t=tal(p),s=STATS.players[p.name]=STATS.players[p.name]||{games:0,wins:0,rounds:0,right:0,blocks:0};s.games++;s.rounds+=t.rounds;s.right+=t.right;s.blocks+=t.blocks;if(i===S.winner)s.wins++});S.committed=true;saveMeta()}
+function flagCard(a,why){if(!FLAGS.some(f=>f.a===a&&f.why===why))FLAGS.push({a,why});saveMeta();UI.cardMenu=false;sfx('tap');toast(`Flagged "${a}" (${why.toLowerCase()}). It'll get fixed next update.`);render()}
+function flagsText(){return 'Pass the Popcorn flagged cards:\n'+FLAGS.map(f=>`- ${f.a}: ${f.why}`).join('\n')}
+function cardMenuHTML(a,scope){if(!UI.cardMenu)return'';const f=scope==='solo'?'sAct':'act';return `<div class="confirm" style="margin-bottom:12px"><div class="q">What's up with this card?</div><div class="opts">${['Wrong info','Too easy','Too hard'].map(w=>`<button class="btn btn-ghost btn-sm" onclick="${f}('flag','${w}')">${w}</button>`).join('')}<button class="btn btn-ghost btn-sm" style="color:#C2185B" onclick="${f}('retire')">Retire this movie</button></div><p class="muted" style="font-size:13px;margin:0">A retired movie never comes up again. You can bring it back under Your deck.</p><button class="link" onclick="UI.cardMenu=false;render()">Cancel</button></div>`}
+function isGH(){return /github\.io$/.test(location.hostname)}
+function isStandalone(){try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}}
+let MUTED=ls.get('ptp_muted',false),AC=null;
+// v7: play through the iPhone silent switch, keep the screen awake, confetti
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+let UNMUTE=null;
+function silentWav(){const n=4000,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);for(let i=0;i<n;i++)v.setUint8(44+i,128);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+function unmute(){if(MUTED){if(UNMUTE)UNMUTE.pause();return}try{if(!UNMUTE){UNMUTE=document.createElement('audio');UNMUTE.src=silentWav();UNMUTE.loop=true;UNMUTE.setAttribute('playsinline','')}if(UNMUTE.paused){const p=UNMUTE.play();if(p&&p.catch)p.catch(()=>{})}}catch(e){}}
+let WAKE=null;async function wake(){try{if('wakeLock' in navigator&&!WAKE){WAKE=await navigator.wakeLock.request('screen');WAKE.addEventListener('release',()=>{WAKE=null})}}catch(e){}}
+document.addEventListener('pointerdown',()=>{unmute();if(!WAKE)wake()},{passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake();else if(UNMUTE)UNMUTE.pause()});
+function confetti(n,delay){if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;setTimeout(()=>{const c=document.createElement('canvas');c.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:99';document.body.appendChild(c);const d=Math.min(2,window.devicePixelRatio||1),W=innerWidth,H=innerHeight;c.width=W*d;c.height=H*d;const x=c.getContext('2d');x.scale(d,d);const cols=['#FF4F9A','#FFB443','#00B3A4','#ffffff','#FFE27A'];const P=Array.from({length:n},()=>({x:W/2+(Math.random()-.5)*W*.35,y:H*.38,vx:(Math.random()-.5)*15,vy:-Math.random()*15-5,s:Math.random()*8+5,c:cols[Math.random()*cols.length|0],a:Math.random()*6,va:(Math.random()-.5)*.4,k:Math.random()<.3}));const t0=performance.now();(function f(now){const t=now-t0;x.clearRect(0,0,W,H);x.globalAlpha=Math.max(0,1-t/2800);for(const p of P){p.vy+=.38;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;if(p.k){x.beginPath();x.arc(0,0,p.s*.55,0,6.3);x.fill()}else x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}if(t<2800)requestAnimationFrame(f);else c.remove()})(t0)},delay||0)}
+function ac(){unmute();if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function tone(f,d,type,v,when,slide){const a=ac();if(!a)return;const t=a.currentTime+(when||0);const o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v||.12,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.03)}
+function pop(when){const a=ac();if(!a)return;const t=a.currentTime+(when||0),len=.06,b=a.createBuffer(1,Math.floor(a.sampleRate*len),a.sampleRate),dt=b.getChannelData(0);for(let i=0;i<dt.length;i++)dt[i]=(Math.random()*2-1)*Math.pow(1-i/dt.length,3);const s=a.createBufferSource();s.buffer=b;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=900+Math.random()*1400;f.Q.value=1.5;const g=a.createGain();g.gain.value=.55;s.connect(f).connect(g).connect(a.destination);s.start(t)}
+function sfx(n){if(MUTED)return;try{switch(n){
+case 'tap':tone(520,.07,'sine',.06);break;
+case 'flip':tone(300,.18,'triangle',.08,0,900);break;
+case 'right':confetti(110);for(let i=0;i<7;i++)pop(i*.07+Math.random()*.03);[523,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',.12,.1+i*.08));break;
+case 'wrong':tone(180,.3,'sawtooth',.06,0,110);break;
+case 'penalty':tone(240,.15,'square',.05);tone(160,.32,'square',.05,.15);break;
+case 'round':confetti(180);[523,659,784,659,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.13,i*.12));for(let i=0;i<10;i++)pop(.2+i*.06);break;
+case 'win':for(let i=0;i<22;i++)pop(i*.05,.5);tone(82,.45,'sine',.3,1.12);[392,523,659,784,1047,1319].forEach((f,i)=>tone(f,.38,'triangle',.14,1.2+i*.13));for(let i=0;i<18;i++)pop(1.5+i*.05);confetti(260,1150);setTimeout(()=>confetti(160),2300);break;
+case 'none':tone(400,.22,'sine',.08,0,250);break;
+}}catch(e){}}
+function toggleMute(){MUTED=!MUTED;ls.set('ptp_muted',MUTED);if(!MUTED)sfx('tap');render()}
+const muteBtn=()=>`<button class="btn btn-ghost btn-sm" aria-label="${MUTED?'Turn sound on':'Mute sound'}" onclick="toggleMute()">${MUTED?'Sound off':'Sound on'}</button>`;
+let seen=ls.get('ptp_seen',[]);
+let S=ls.get('ptp_game',null);
+let UI={screen:'home',names:['','',''],mode:'std',err:'',confirm:null,hideAns:true,flipKey:null};
+function save(){if(S&&!S.committed)ls.set('ptp_game',S);else ls.del('ptp_game');ls.set('ptp_seen',seen)}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600)}
+function unseenCount(){return mixPool().filter(i=>!seen.includes(DECK[i].a)).length}
+function drawCard(){return drawFrom(S.used)}
+const n=()=>S.players.length;
+function nextNR(i){let j=i;do{j=(j+1)%n()}while(j===S.reader);return j}
+function dealRound(){const need=S.players.reduce((a,p)=>a+p.count,0),per=Math.max(8,Math.ceil(need/4));const pool=shuffle(TYPES.flatMap(t=>Array(per).fill(t)));S.players.forEach(p=>{p.tiles=pool.splice(0,p.count).map(t=>({type:t,down:false}))})}
+function newMovie(){S.card=drawCard();S.read=['genre'];S.current='genre';S.guessed=[];S.chooser=nextNR(S.reader);S.phase='choose';S.movieNo++;UI.confirm=null;UI.hideAns=true}
+function act(a,x,y){
+ const P=S&&S.players;
+ if(S&&['pick','swap2','guess','nextClue','nobody','tie','next','retire'].includes(a))snap();
+ switch(a){
+ case 'home':if(S&&S.over){commitStats();S=null;UNDO=[]}UI.screen='home';UI.cardMenu=false;break;
+ case 'undo':if(UNDO.length){const o=JSON.parse(UNDO.pop());S=o.S;UI.screen=S.screen=o.screen;UI.confirm=null;UI.cardMenu=false;sfx('tap');toast('Undone')}break;
+ case 'cardMenu':UI.cardMenu=!UI.cardMenu;break;
+ case 'flag':flagCard(DECK[S.card].a,x);return;
+ case 'retire':{const a=DECK[S.card].a;if(!RET.includes(a))RET.push(a);saveMeta();newMovie();S.movieNo--;UI.cardMenu=false;sfx('flip');toast(`Retired "${a}". New movie, same reader.`);break}
+ case 'go':UI.back=UI.screen;UI.screen=x;UI.q='';UI.tab=x==='deck'?(UI.tab||'all'):UI.tab;UI.confirmReset=false;break;
+ case 'back':UI.screen=UI.back&&UI.back!==UI.screen&&!['mix','deck','stats'].includes(UI.back)?UI.back:'home';break;
+ case 'fdec':F.dec=F.dec.includes(x)?F.dec.filter(v=>v!==x):F.dec.concat(x);saveMeta();break;
+ case 'fgen':F.gen=F.gen.includes(x)?F.gen.filter(v=>v!==x):F.gen.concat(x);saveMeta();break;
+ case 'frate':F.rate=x;saveMeta();break;
+ case 'fall':F={dec:DECADES.slice(),gen:GENRES.map(g=>g[0]),rate:'all'};saveMeta();break;
+ case 'tab':UI.tab=x;break;
+ case 'ret':{const a=DECK[x].a;RET=RET.includes(a)?RET.filter(v=>v!==a):RET.concat(a);saveMeta();sfx('tap');renderDeckList();return}
+ case 'unflag':FLAGS.splice(x,1);saveMeta();break;
+ case 'copyFlags':{const t=flagsText();try{navigator.clipboard.writeText(t).then(()=>toast('Copied. Paste it to Claude.'),()=>toast('Copy was blocked. Select the text below instead.'))}catch(e){toast('Copy was blocked. Select the text below instead.')}return}
+ case 'resetStats':if(!UI.confirmReset){UI.confirmReset=true}else{STATS={players:{},solo:{runs:0,total:0}};best=0;ls.set('ptp_best',0);saveMeta();UI.confirmReset=false;toast('Stats reset.')}break;
+ case 'resume':UI.screen=S.screen||'pass';break;
+ case 'setup':UI.screen='setup';UI.err='';if(S&&S.players)UI.names=S.players.map(p=>p.name);else{const L=ls.get('ptp_last',null);if(L&&UI.names.every(v=>!v.trim())){UI.names=L.names.slice();UI.mode=L.mode||'std'}}break;
+ case 'addName':if(UI.names.length<8)UI.names.push('');render();setTimeout(()=>{const ins=document.querySelectorAll('.inp');ins[ins.length-1].focus()},30);return;
+ case 'delName':UI.names.splice(x,1);break;
+ case 'mode':UI.mode=x;break;
+ case 'start':{readNames();const names=UI.names.map(s=>s.trim()).filter(Boolean);if(names.length<2){UI.err='Add at least 2 players.';break}if(new Set(names.map(s=>s.toLowerCase())).size!==names.length){UI.err='Each player needs a different name.';break}const sc=UI.mode==='long'?3:2;ls.set('ptp_last',{names,mode:UI.mode});if(mixPool().length<12){UI.err='Your movie mix is under 12 movies. Widen it under Movie mix.';break}UNDO=[];S={players:names.map(nm=>({name:nm,count:sc,tiles:[]})),target:UI.mode==='long'?5:4,round:1,reader:0,used:[],movieNo:0,over:false,tally:{}};dealRound();newMovie();S.screen='pass';UI.screen='pass';break}
+ case 'showCard':S.screen=UI.screen='reader';UI.cardMenu=false;sfx('flip');break;
+ case 'pick':sfx('flip');S.read.push(x);S.current=x;S.lastPicker=S.chooser;S.phase='guess';UI.confirm=null;break;
+ case 'swap':S.phase='swap1';break;
+ case 'swapCancel':S.phase='choose';S.swapFrom=null;break;
+ case 'swap1':S.swapFrom=x;S.phase='swap2';break;
+ case 'swap2':{sfx('flip');const me=P[S.chooser],them=P[x],a1=me.tiles[S.swapFrom],a2=them.tiles[y];[me.tiles[S.swapFrom],them.tiles[y]]=[a2,a1];toast(`${me.name} swapped ${LABEL[a1.type]} for ${them.name}'s ${LABEL[a2.type]}`);UI.flipKey=[S.chooser+'-'+S.swapFrom,x+'-'+y];S.chooser=nextNR(S.chooser);S.phase='choose';S.swapFrom=null;break}
+ case 'guessTap':sfx('tap');UI.confirm=x;break;
+ case 'guessCancel':UI.confirm=null;break;
+ case 'guess':guess(UI.confirm,x);return;
+ case 'nextClue':S.chooser=nextNR(S.lastPicker);S.phase='choose';UI.confirm=null;break;
+ case 'nobody':sfx('none');endMovie({kind:'none'});return;
+ case 'tie':S.used=S.used;newMovie();S.movieNo--;toast('Tie! New movie, same reader.');break;
+ case 'next':UI.cardMenu=false;S.reader=(S.reader+1)%n();if(S.roundWon){S.roundWon=false;S.round++;dealRound()}newMovie();S.screen=UI.screen='pass';break;
+ case 'hideAns':UI.hideAns=!UI.hideAns;break;
+ case 'quit':UI.screen='quit';break;
+ case 'endGame':if(S&&S.over)commitStats();S=null;UNDO=[];ls.del('ptp_game');UI.screen='home';break;
+ case 'again':{commitStats();const names=S.players.map(p=>p.name);UI.names=names;UI.mode=S.target===5?'long':'std';S=null;act('start');return}
+ case 'resetSeen':seen=[];toast(`Played list cleared. All ${DECK.length} movies are fresh.`);break;
+ }
+ save();render();
+}
+function guess(pi,right){
+ const p=S.players[pi],t=S.current;
+ const idx=p.tiles.findIndex(x=>x.type===t&&!x.down);
+ const legal=idx>-1&&!S.guessed.includes(pi);
+ UI.confirm=null;
+ if(!legal){
+  const d=p.tiles.findIndex(x=>x.down);
+  if(d>-1){p.tiles[d].down=false;UI.flipKey=[pi+'-'+d]}
+  S.guessed.push(pi);
+  if(right){endMovie({kind:'blocked',p:pi,back:d>-1});return}
+  sfx('penalty');toast(`Rule #5! ${p.name} ${d>-1?'flips a tile back up':'had no tile to flip back'}.`);
+ }else if(right){p.tiles[idx].down=true;endMovie({kind:'got',p:pi,type:t,ti:idx});return}
+ else{sfx('wrong');S.guessed.push(pi);toast(`Nope! ${p.name} is out of guesses for this movie.`)}
+ save();render();
+}
+function endMovie(r){
+ const m=DECK[S.card];if(!seen.includes(m.a))seen.push(m.a);
+ S.result=r;S.roundWon=false;
+ if(!S.hist)S.hist=[];S.hist.push({a:m.a,kind:r.kind,p:r.p,type:r.type,clues:(S.read||[]).length||1,round:S.round});
+ if(r.kind==='got'){const p=S.players[r.p];tal(p).right++;if(p.tiles.every(t=>t.down)){tal(p).rounds++;if(p.count>=S.target){S.over=true;S.winner=r.p}else{p.count++;S.roundWon=true}}}
+ if(r.kind==='blocked')tal(S.players[r.p]).blocks++;
+ if(r.kind==='got')sfx(S.over?'win':S.roundWon?'round':'right');else if(r.kind==='blocked')sfx('penalty');
+ S.screen=UI.screen='result';save();render();
+}
+function readNames(){document.querySelectorAll('.inp').forEach((el,i)=>UI.names[i]=el.value)}
+function tileHTML(t,key){const fk=UI.flipKey&&UI.flipKey.includes(key)?' flip':'';return `<span class="tile t-${t.type}${t.down?' down':''}${fk}">${t.down?'✓ ':''}${LABEL[t.type]}</span>`}
+function playersHTML(){return `<div class="card players">${S.players.map((p,i)=>`<div class="pl"><div class="nm">${esc(p.name)}${i===S.reader?'<span class="tag tag-r">Reader</span>':''}${S.phase!=='guess'&&i===S.chooser&&UI.screen==='reader'?'<span class="tag tag-c">Picking</span>':''}<span class="muted" style="margin-left:auto;font-size:13px;font-weight:500">${p.tiles.filter(t=>t.down).length}/${p.count}</span></div><div class="tiles">${p.tiles.map((t,j)=>tileHTML(t,i+'-'+j)).join('')}</div></div>`).join('')}</div>`}
+function screenHome(){
+ const resume=S&&!S.over?`<button class="btn btn-teal" onclick="act('resume')">Resume game · Round ${S.round}</button>`:'';
+ return `${/github\.io$/.test(location.hostname)?`<a href="../" style="position:absolute;top:calc(12px + env(safe-area-inset-top));left:14px;z-index:5;display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;background:#fff;border:2px solid var(--line);color:inherit;font:800 14px/1 system-ui,sans-serif;text-decoration:none">🏠 Game Night</a>`:''}<div class="center"><div style="animation:cin .6s">${logo(110)}</div><div><h1 class="brand" style="font-size:clamp(44px,8vw,72px)">Pass the Popcorn</h1><p class="muted" style="font-size:18px;margin:8px 0 0">The movie guessing game · 2000 to now</p></div>
+ <div class="stack" style="margin-top:10px">${resume}<button class="btn btn-pink" onclick="act('setup')">New group game</button><button class="btn btn-ghost" onclick="sAct('intro')">Solo · Box Office Run${best?` <span class="pill t-characters" style="font-size:12px">Best ${best}</span>`:''}</button></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">${chip(false,`Movie mix · ${mixPool().length}`,"act('go','mix')")}${chip(false,`Your deck${FLAGS.length?` · ${FLAGS.length} flagged`:''}`,"act('go','deck')")}${chip(false,'Stats',"act('go','stats')")}</div>
+ <p class="muted" style="font-size:14px;margin:6px 0 0">${mixPool().length} movies in your mix · ${unseenCount()} not played yet</p>${isGH()&&!isStandalone()?`<p class="muted" style="font-size:13px;margin:0;max-width:420px">Install it: tap Share, then Add to Home Screen. It works offline after that.</p>`:''}<div style="display:flex;gap:10px;align-items:center">${muteBtn()}${seen.length?`<button class="link" onclick="act('resetSeen')">Reset played movies</button>`:''}</div></div>`}
+function screenSetup(){
+ return `<div class="top"><button class="btn btn-ghost btn-sm" onclick="act('home')">← Back</button><span class="brand">Pass the Popcorn</span><span style="width:70px"></span></div>
+ <div class="stack" style="margin:0 auto"><h2 style="font-size:30px">Who's playing?</h2><p class="muted" style="margin:0 0 4px">Add names in seating order, going left around the table.</p>
+ ${UI.names.map((nm,i)=>`<div style="display:flex;gap:8px"><input class="inp" maxlength="14" placeholder="Player ${i+1}" value="${esc(nm)}" oninput="UI.names[${i}]=this.value;UI.err=''">${UI.names.length>2?`<button class="btn btn-ghost btn-sm" aria-label="Remove player" onclick="readNames();act('delName',${i})">✕</button>`:''}</div>`).join('')}
+ ${UI.names.length<8?`<button class="btn btn-ghost btn-sm" style="align-self:flex-start" onclick="readNames();act('addName')">+ Add player</button>`:''}
+ <p style="margin:14px 0 2px;font-weight:600">Game length</p><div class="seg"><button class="${UI.mode==='std'?'on':''}" onclick="readNames();act('mode','std')">Standard · win at 4</button><button class="${UI.mode==='long'?'on':''}" onclick="readNames();act('mode','long')">Long · win at 5</button></div>
+ <p style="margin:14px 0 2px;font-weight:600">Movie mix</p><div style="display:flex;align-items:center;justify-content:space-between" class="card"><span style="padding:12px 16px">${mixPool().length} movies</span><button class="link" style="margin-right:10px" onclick="readNames();act('go','mix')">Change</button></div>
+ <div class="err">${esc(UI.err)}</div><button class="btn btn-pink" onclick="act('start')">Deal the tiles</button></div>`}
+function screenPass(){const r=S.players[S.reader];
+ return `<div class="center"><span class="pill t-genre">Round ${S.round} · Movie ${S.movieNo}</span><p class="muted" style="font-size:20px;margin:0">Pass the tablet to</p><div class="big">${esc(r.name)}</div><p class="muted" style="margin:0;font-size:16px">Only ${esc(r.name)} looks at the next screen. The answer is on it.</p><div class="stack" style="margin-top:12px"><button class="btn btn-teal" onclick="act('showCard')">I'm ${esc(r.name)}, show the card</button></div><div style="display:flex;gap:14px">${UNDO.length?`<button class="link" onclick="act('undo')">↶ Undo last move</button>`:''}<button class="link" onclick="act('quit')">Menu</button></div></div>`}
+function actionHTML(){
+ const P=S.players,ch=P[S.chooser];
+ if(UI.confirm!==null){const p=P[UI.confirm],t=S.current,legal=p.tiles.some(x=>x.type===t&&!x.down)&&!S.guessed.includes(UI.confirm);
+  return `<div class="confirm"><div class="q">Was <b>${esc(p.name)}</b> right?</div>${legal?'':`<div class="warn">Heads up: ${esc(p.name)} ${S.guessed.includes(UI.confirm)?'already guessed this movie':'has no face-up '+LABEL[t]+' tile'}. That breaks rule #5, so they flip a tile back up and can't flip one down.</div>`}<div class="row2"><button class="btn btn-pink btn-sm" onclick="act('guess',true)">Right!</button><button class="btn btn-ghost btn-sm" onclick="act('guess',false)">Wrong</button></div><button class="link" onclick="act('guessCancel')">Cancel</button></div>`}
+ if(S.phase==='choose'){const left=TYPES.filter(t=>!S.read.includes(t));const canSwap=ch.tiles.some(t=>!t.down);
+  return `<div class="q"><b>${esc(ch.name)}</b>, pick the next clue or swap a tile.</div><div class="opts">${left.map(t=>{const mine=ch.tiles.some(x=>x.type===t&&!x.down);return mine?`<button class="opt t-${t}" style="box-shadow:0 0 0 3px #fff,0 0 0 5px var(--navy)" onclick="act('pick','${t}')">${LABEL[t]}<br><small style="font-size:12px;font-weight:500">★ ${esc(ch.name)} has this</small></button>`:`<button class="opt" style="background:#fff;border:2px dashed var(--line);color:var(--navy2)" onclick="act('pick','${t}')">${LABEL[t]}<br><small style="font-size:12px;font-weight:500">Opens it to others</small></button>`}).join('')}</div>${canSwap?`<button class="btn btn-ghost btn-sm" onclick="act('swap')">⇄ ${esc(ch.name)} swaps a tile instead</button>`:''}`}
+ if(S.phase==='swap1')return `<div class="q"><b>${esc(ch.name)}</b>, which of your tiles do you give away?</div><div class="opts">${ch.tiles.map((t,j)=>t.down?'':`<button class="opt t-${t.type}" onclick="act('swap1',${j})">${LABEL[t.type]}</button>`).join('')}</div><button class="link" onclick="act('swapCancel')">Cancel</button>`;
+ if(S.phase==='swap2'){const give=ch.tiles[S.swapFrom].type;
+  return `<div class="q">Take which tile for your <b>${LABEL[give]}</b>?</div>${P.map((p,i)=>i===S.chooser||!p.tiles.some(t=>!t.down)?'':`<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="min-width:80px;font-weight:600">${esc(p.name)}</span>${p.tiles.map((t,j)=>t.down?'':`<button class="tile t-${t.type}" onclick="act('swap2',${i},${j})">${LABEL[t.type]}</button>`).join('')}</div>`).join('')}<button class="link" onclick="act('swapCancel')">Cancel</button>`}
+ const t=S.current,left=TYPES.filter(x=>!S.read.includes(x));
+ return `<div class="q">Who guessed it? <span class="muted" style="font-size:15px">Only players with a ${LABEL[t]} tile can guess.</span></div><div class="opts">${P.map((p,i)=>{if(i===S.reader)return'';const has=p.tiles.some(x=>x.type===t&&!x.down),g=S.guessed.includes(i),ok=has&&!g;return `<button class="gbtn ${ok?'g-ok':'g-no'}" onclick="act('guessTap',${i})">${esc(p.name)}<small>${g?'Already guessed':has?'Can guess':'No '+LABEL[t]+' tile'}</small></button>`}).join('')}</div>
+ <div class="row2">${left.length?`<button class="btn btn-teal btn-sm" onclick="act('nextClue')">No one yet · next clue</button>`:`<button class="btn btn-teal btn-sm" onclick="act('nobody')">No one got it</button>`}<button class="btn btn-ghost btn-sm" style="flex:0 0 auto" onclick="act('tie')">Tie</button></div>`}
+function screenReader(){const m=DECK[S.card],cur=S.current;
+ const trail=S.read.filter(x=>x!==cur).map(x=>`<div class="row"><span class="pill t-${x}">${LABEL[x]}</span><span>${esc(m[KEY[x]])}</span></div>`).join('');
+ return `<div class="top"><div style="display:flex;align-items:center;gap:8px">${logo(34)}<span class="brand">Pass the Popcorn</span></div><div style="display:flex;align-items:center;gap:10px"><span class="muted" style="font-size:14px">Round ${S.round} · ${esc(S.players[S.reader].name)} reads</span>${UNDO.length?`<button class="btn btn-ghost btn-sm" onclick="act('undo')">↶ Undo</button>`:''}${muteBtn()}${document.fullscreenEnabled?`<button class="btn btn-ghost btn-sm" aria-label="Fullscreen" onclick="try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}">⛶</button>`:''}<button class="btn btn-ghost btn-sm" onclick="act('quit')">Menu</button></div></div>
+ <div class="grid"><div><div class="answer"><span>Answer · ${UI.hideAns?`<b style="cursor:pointer" onclick="act('hideAns')">••••••••</b>`:`<b>${esc(m.a)}</b> <span class="muted" style="font-size:12px">${RATING[m.a]||''}</span>`}</span><span><button class="link" onclick="act('cardMenu')">Flag / retire</button><button class="link" onclick="act('hideAns')">${UI.hideAns?'👁 Show':'Hide'}</button></span></div>${cardMenuHTML(m.a,'group')}
+ <div class="clue" key="${cur}"><span class="pill">${LABEL[cur]}${cur==='genre'?'':' clue'}</span><div class="txt">${esc(m[KEY[cur]])}</div></div>
+ ${trail?`<div class="trail">${trail}</div>`:''}
+ <div class="card panel">${actionHTML()}</div></div>
+ <div>${playersHTML()}<p class="muted" style="font-size:13px;margin:10px 4px">First to flip all their tiles wins the round. Win a round holding ${S.target} tiles to win the game.</p></div></div>`}
+function screenResult(){const m=DECK[S.card],r=S.result,P=S.players;let head,sub='';
+ if(r.kind==='got'){const p=P[r.p];head=`${esc(p.name)} got it!`;sub=`${esc(p.name)} flips a ${LABEL[r.type]} tile.`}
+ else if(r.kind==='blocked'){head=`${esc(P[r.p].name)} blocked it!`;sub=`Right answer, but rule #5 was broken. ${r.back?'A tile flips back up.':'No tile to flip back.'}`}
+ else{head='Nobody got it';sub='Popcorn for no one this time.'}
+ let extra='',btn=`<button class="btn btn-pink" onclick="act('next')">Next movie · pass to ${esc(P[(S.reader+1)%n()].name)}</button>`;
+ if(S.over){const w=P[S.winner];head=`${esc(w.name)} wins the game!`;sub=`Won a round holding ${w.count} tiles. All hail the popcorn champion.`;btn=`<button class="btn btn-pink" onclick="act('again')">Play again, same players</button><button class="btn btn-ghost" onclick="act('endGame')">Back to home</button>`}
+ else if(S.roundWon){const w=P[r.p];extra=`<div class="card" style="padding:16px 20px;width:100%;max-width:440px"><div style="font-size:22px;font-weight:800;color:var(--pink)">${esc(w.name)} wins round ${S.round}!</div><div class="muted">Next round ${esc(w.name)} plays with ${w.count} tiles. Everyone else stays the same.</div></div>`;btn=`<button class="btn btn-pink" onclick="act('next')">Deal round ${S.round+1}</button>`}
+ const burst=r.kind==='got'?`<div class="burst" style="position:relative;width:0;height:0">${Array.from({length:18},(_,i)=>{const a=i/18*6.283,d=120+Math.random()*80;return `<span style="background:${['#FF4F9A','#FFB443','#00B3A4','#fff'][i%4]};--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px"></span>`}).join('')}</div>`:'';
+ return `<div class="center">${burst}${logo(80)}<div class="result-title" style="color:${r.kind==='none'?'var(--navy)':'var(--pink)'}">${head}</div><p class="muted" style="margin:0;font-size:18px">${sub}</p><div class="card" style="padding:18px 22px;width:100%;max-width:440px"><div class="muted" style="font-size:14px">The movie was</div><div class="movie">${esc(m.a)}</div><div class="muted" style="font-size:14px">${esc(m.g)}</div></div>${extra}${S.over?recapHTML():''}<div class="stack">${btn}</div>${UNDO.length?`<button class="link" onclick="act('undo')">↶ Undo, that was a mis-tap</button>`:''}</div>`}
+function recapHTML(){const H=S.hist||[],P=S.players;if(!H.length)return'';
+ const by=k=>P.map((p,i)=>({p,i,v:H.filter(h=>h.p===i&&h.kind===k).length}));
+ const top=arr=>{const m=Math.max(...arr.map(x=>x.v));return m>0?{names:arr.filter(x=>x.v===m).map(x=>esc(x.p.name)).join(' & '),v:m}:null};
+ const buff=top(by('got')),brk=top(by('blocked')),gots=H.filter(h=>h.kind==='got'),quick=gots.length?gots.reduce((a,b)=>b.clues<a.clues?b:a):null,stump=H.filter(h=>h.kind==='none').length;
+ const aw=[buff&&['🍿','Movie Buff',`${buff.names}`,`${buff.v} movie${buff.v>1?'s':''} guessed`],quick&&['⚡','Quick Draw',esc(P[quick.p].name),`got ${esc(quick.a)} after ${quick.clues} clue${quick.clues>1?'s':''}`],brk&&['🚫','Rule Breaker',brk.names,`${brk.v} blocked guess${brk.v>1?'es':''}`],stump?['🤷','Stumpers',`${stump} movie${stump>1?'s':''}`,'nobody guessed']:null].filter(Boolean);
+ return `<div class="card recap"><div class="rc-h">🏆 Awards</div>${aw.map((a,i)=>`<div class="aw" style="animation-delay:${.2+i*.15}s"><span class="aw-i">${a[0]}</span><div><b>${a[1]}</b><div>${a[2]} <span class="muted">· ${a[3]}</span></div></div></div>`).join('')}
+ <div class="rc-h" style="margin-top:12px">🎬 Highlight reel</div>${H.map(h=>`<div class="rc-row"><span>${esc(h.a)}</span><span class="muted">${h.kind==='got'?`${esc(P[h.p].name)} · ${h.clues} clue${h.clues>1?'s':''}`:h.kind==='blocked'?`${esc(P[h.p].name)} blocked`:'nobody'}</span></div>`).join('')}</div>`}
+function screenQuit(){return `<div class="center"><h2 style="font-size:30px">Game menu</h2><div class="stack"><button class="btn btn-teal" onclick="act('resume')">Back to the game</button><button class="btn btn-ghost" onclick="act('endGame')">End this game</button></div></div>`}
+
+/* solo */
+let SO=ls.get('ptp_solo',null);let best=ls.get('ptp_best',0);
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/&/g,' and ').replace(/[-:]/g,' ').replace(/[^a-z0-9 ]/g,'').replace(/^the /,'').replace(/\s+/g,' ').trim();
+function lev(a,b){const m=a.length,n2=b.length;if(!m)return n2;if(!n2)return m;let prev=Array.from({length:n2+1},(_,j)=>j);for(let i=1;i<=m;i++){const cur=[i];for(let j=1;j<=n2;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=cur}return prev[n2]}
+// A title's short form (before the colon) only counts when no other movie shares it, so "Dune" isn't accepted for Dune: Part Two.
+function shortOK(title){if(!title.includes(':'))return false;const s=norm(title.split(':')[0]);return !DECK.some(x=>x.a!==title&&(norm(x.a)===s||(x.a.includes(':')&&norm(x.a.split(':')[0])===s)))}
+function matchDist(g,title){const opts=[title,...(shortOK(title)?[title.split(':')[0]]:[]),...(ALIAS[title]||[])].map(norm);let best=Infinity;for(const o of opts){const d=g===o?0:lev(g,o),lim=o.length<=4?0:Math.max(1,Math.floor(o.length/4));if(d<=lim&&d<best)best=d}return best}
+// Accept a close guess, forgive a typo in a leading "The", and reject it when it's closer to a different movie in the deck.
+function matches(guess,title){const g=norm(guess);if(g.length<2)return false;const cands=[g];const g2=g.replace(/^(th|teh|tha|hte|tje|tthe) /,'');if(g2!==g)cands.push(g2);let best=Infinity;for(const c of cands)best=Math.min(best,matchDist(c,title));if(best===Infinity)return false;for(const x of DECK){if(x.a===title)continue;for(const c of cands)if(matchDist(c,x.a)<best)return false}return true}
+const PTS=r=>6-r.length;
+function soloDraw(){return drawFrom(SO.used)}
+function soloNew(){SO.card=soloDraw();SO.rev=['genre'];SO.done=null;SO.wrong=0;UI.guess=''}
+function soloSave(){if(SO&&!SO.over)ls.set('ptp_solo',SO);else ls.del('ptp_solo');ls.set('ptp_seen',seen);ls.set('ptp_best',best)}
+function sAct(a,x){
+ switch(a){
+ case 'intro':UI.screen='soloIntro';break;
+ case 'start':if(mixPool().length<12){toast('Your movie mix is under 12 movies. Widen it under Movie mix.');return}UI.cardMenu=false;SO={n:1,score:0,skips:3,used:[],log:[],over:false};soloNew();UI.screen='solo';break;
+ case 'resume':UI.screen='solo';break;
+ case 'reveal':if(!SO.done&&!SO.rev.includes(x)){SO.rev.push(x);sfx('flip')}break;
+ case 'guess':{const el=document.getElementById('sg');const g=(el?el.value:'').trim();UI.guess=g;if(!g){toast('Type a movie title first.');return}
+  const m=DECK[SO.card];
+  if(matches(g,m.a)){const p=PTS(SO.rev);SO.score+=p;SO.done={ok:true,pts:p};SO.log.push({a:m.a,pts:p});sfx('right')}
+  else{sfx('wrong');SO.wrong++;const left=TYPES.filter(t=>!SO.rev.includes(t));
+   if(left.length){const t=left[0];SO.rev.push(t);toast(`Not it! ${LABEL[t]} clue revealed. Now worth ${PTS(SO.rev)}.`);UI.guess=''}
+   else{SO.done={ok:false,pts:0};SO.log.push({a:m.a,pts:0})}}
+  break}
+ case 'cardMenu':UI.cardMenu=!UI.cardMenu;break;
+ case 'flag':flagCard(DECK[SO.card].a,x);return;
+ case 'retire':if(!SO.done){const a=DECK[SO.card].a;if(!RET.includes(a))RET.push(a);saveMeta();soloNew();UI.cardMenu=false;sfx('flip');toast(`Retired "${a}". Here's a new movie (no skip used).`)}break;
+ case 'giveup':{sfx('none');const m=DECK[SO.card];SO.done={ok:false,pts:0};SO.log.push({a:m.a,pts:0});break}
+ case 'skip':if(SO.skips>0&&!SO.done){const m=DECK[SO.card];SO.skips--;if(!seen.includes(m.a))seen.push(m.a);sfx('flip');soloNew();toast(`Popcorn passed! ${SO.skips} skip${SO.skips===1?'':'s'} left.`)}break;
+ case 'next':{const m=DECK[SO.card];if(!seen.includes(m.a))seen.push(m.a);if(SO.n>=10){SO.over=true;SO.newBest=SO.score>best;if(SO.newBest)best=SO.score;STATS.solo.runs++;STATS.solo.total+=SO.score;saveMeta();UI.screen='soloEnd';sfx(SO.newBest?'win':'round')}else{SO.n++;soloNew()}break}
+ case 'quit':SO=null;ls.del('ptp_solo');UI.screen='home';break;
+ }
+ soloSave();render();
+ if(UI.screen==='solo'&&SO&&!SO.done){const el=document.getElementById('sg');if(el&&a!=='intro'){el.value=UI.guess||'';}}
+}
+function rankFor(s){return s>=40?['Oscar winner','Flawless. Hollywood wants your number.']:s>=30?['Blockbuster','Huge opening weekend.']:s>=20?['Box office hit','Solid run. The sequel is greenlit.']:s>=10?['Cult classic','Not everyone gets it, but you do.']:['Straight to streaming','The popcorn was still good.']}
+function soloIntro(){
+ const resume=SO&&!SO.over?`<button class="btn btn-teal" onclick="sAct('resume')">Resume run · Movie ${SO.n} of 10</button>`:'';
+ return `<div class="top"><button class="btn btn-ghost btn-sm" onclick="act('home')">← Back</button><span class="brand">Pass the Popcorn</span><span style="width:70px"></span></div>
+ <div class="center" style="min-height:auto;margin-top:10px"><span class="pill t-characters">Solo mode</span><h1 class="brand" style="font-size:clamp(40px,7vw,64px)">Box Office Run</h1>
+ <div class="card" style="padding:18px 22px;max-width:480px;text-align:left;display:flex;flex-direction:column;gap:12px;font-size:17px">
+ <div><b>10 movies.</b> Each starts with its genre and year.</div>
+ <div><b>Guess early, earn more.</b> 5 points on the first clue, down to 1 point when all 5 are showing.</div>
+ <div><b>Wrong guess?</b> The next clue reveals for you, so it costs a point.</div>
+ <div><b>3 skips</b> per run. Pass the popcorn on a movie you don't like.</div></div>
+ <p class="muted" style="margin:0">Best score: <b style="color:var(--pink)">${best||'none yet'}</b>${best?' / 50':''}</p>
+ <div class="stack">${resume}<button class="btn btn-pink" onclick="sAct('start')">${resume?'Start a new run':'Start the run'}</button></div></div>`}
+function soloScreen(){const m=DECK[SO.card],cur=SO.rev[SO.rev.length-1],left=TYPES.filter(t=>!SO.rev.includes(t)),pts=PTS(SO.rev);
+ const dots=[0,1,2].map(i=>`<span style="width:12px;height:12px;border-radius:50%;display:inline-block;background:${i<SO.skips?'var(--mango)':'#D9E4E8'}"></span>`).join('');
+ const meter=[5,4,3,2,1].map(v=>`<span style="flex:1;height:10px;border-radius:99px;background:${v<=pts?'var(--pink)':'#D9E4E8'};transition:background .3s"></span>`).join('');
+ const trail=SO.rev.slice(0,-1).reverse().map(x=>`<div class="row"><span class="pill t-${x}">${LABEL[x]}</span><span>${esc(m[KEY[x]])}</span></div>`).join('');
+ let panel;
+ if(SO.done){const ok=SO.done.ok;
+  panel=`<div style="text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center">${ok?`<div class="burst" style="position:relative;width:0;height:0">${Array.from({length:16},(_,i)=>{const a=i/16*6.283,d=90+Math.random()*60;return `<span style="background:${['#FF4F9A','#FFB443','#00B3A4','#1B2A4A'][i%4]};--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px"></span>`}).join('')}</div>`:''}
+  <div class="result-title" style="font-size:36px;color:${ok?'var(--pink)':'var(--navy)'}">${ok?'Got it! +'+SO.done.pts:'Out of clues'}</div>
+  <div class="muted">${ok?'The movie was':'It was'}</div><div class="movie">${esc(m.a)}</div>
+  <button class="btn btn-pink" style="margin-top:8px" onclick="sAct('next')">${SO.n>=10?'See my final score':'Next movie'}</button></div>`}
+ else{panel=`<div class="q">Guess now for <b>${pts} point${pts===1?'':'s'}</b></div><div style="display:flex;gap:8px">${meter}</div>
+  <form onsubmit="event.preventDefault();sAct('guess')" style="display:flex;gap:8px"><input id="sg" class="inp" autocomplete="off" autocapitalize="words" placeholder="Type the movie title" value="${esc(UI.guess||'')}"><button class="btn btn-pink btn-sm" style="flex:0 0 auto;padding:0 22px">Guess</button></form>
+  ${left.length?`<div style="font-weight:600;margin-top:4px">Or reveal a clue <span class="muted" style="font-weight:500">(−1 point)</span></div><div class="opts">${left.map(t=>`<button class="opt t-${t}" onclick="sAct('reveal','${t}')">${LABEL[t]}</button>`).join('')}</div>`:''}
+  <div class="row2">${SO.skips?`<button class="btn btn-ghost btn-sm" onclick="sAct('skip')">🍿 Skip movie</button>`:''}<button class="btn btn-ghost btn-sm" onclick="sAct('giveup')">Give up</button></div><button class="link" style="align-self:flex-start" onclick="sAct('cardMenu')">Flag / retire this movie</button>`}
+ return `<div class="top" style="flex-wrap:wrap;row-gap:8px"><div style="display:flex;align-items:center;gap:8px">${logo(34)}<span class="brand">Box Office Run</span></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end"><span style="display:flex;gap:4px" title="Skips left">${dots}</span><span class="pill t-genre">Movie ${SO.n}/10</span><span class="pill t-cast">${SO.score} pts</span>${muteBtn()}<button class="btn btn-ghost btn-sm" onclick="act('home')">Menu</button></div></div>
+ <div style="max-width:720px;margin:0 auto"><div class="clue" key="${cur}"><span class="pill">${LABEL[cur]}${cur==='genre'?'':' clue'}</span><div class="txt">${esc(m[KEY[cur]])}</div></div>
+ ${trail?`<div class="trail">${trail}</div>`:''}<div class="card panel">${SO.done?'':cardMenuHTML(m.a,'solo')}${panel}</div></div>`}
+function soloEnd(){const[r,t]=rankFor(SO.score);
+ return `<div class="center"><div class="burst" style="position:relative;width:0;height:0">${Array.from({length:22},(_,i)=>{const a=i/22*6.283,d=140+Math.random()*90;return `<span style="background:${['#FF4F9A','#FFB443','#00B3A4','#1B2A4A'][i%4]};--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px"></span>`}).join('')}</div>${logo(80)}
+ <span class="pill t-characters">${SO.newBest?'New best score!':'Run complete'}</span><div class="big">${SO.score}<span style="font-size:.4em;color:var(--navy2)"> / 50</span></div><div class="result-title" style="font-size:32px">${r}</div><p class="muted" style="margin:0;font-size:17px">${t}</p>
+ <div class="card" style="width:100%;max-width:440px;padding:6px 18px;text-align:left">${SO.log.map(l=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)"><span>${esc(l.a)}</span><b style="color:${l.pts?'var(--pink)':'var(--navy2)'}">${l.pts?'+'+l.pts:'0'}</b></div>`).join('')}</div>
+ <p class="muted" style="margin:0">Best: ${best} / 50</p><div class="stack"><button class="btn btn-pink" onclick="sAct('start')">Play another run</button><button class="btn btn-ghost" onclick="SO=null;ls.del('ptp_solo');act('home')">Home</button></div></div>`}
+
+function topBack(title){return `<div class="top"><button class="btn btn-ghost btn-sm" onclick="act('back')">← Back</button><span class="brand">${title}</span><span style="width:70px"></span></div>`}
+function chip(on,label,onclick){return `<button class="pill" style="cursor:pointer;padding:9px 14px;font-size:14px;${on?'background:var(--teal);color:#fff;border:1.5px solid var(--teal)':'background:#fff;color:var(--navy2);border:1.5px solid var(--line)'}" onclick="${onclick}">${on?'✓ ':''}${label}</button>`}
+function screenMix(){const n=mixPool().length;
+ return `${topBack('Movie mix')}<div class="stack" style="margin:0 auto;max-width:560px">
+ <div class="card" style="padding:16px 18px;display:flex;align-items:center;justify-content:space-between"><div><div style="font-size:30px;font-weight:800;color:${n<12?'#C2185B':'var(--pink)'}">${n}</div><div class="muted" style="font-size:14px">movies in your mix</div></div><button class="link" onclick="act('fall')">Reset to everything</button></div>
+ ${n<12?`<div class="err">Pick a wider mix. Games need at least 12 movies.</div>`:''}
+ <p style="margin:10px 0 0;font-weight:600">Decades</p><div style="display:flex;gap:8px;flex-wrap:wrap">${DECADES.map(d=>chip(F.dec.includes(d),d,`act('fdec','${d}')`)).join('')}</div>
+ <p style="margin:10px 0 0;font-weight:600">Genres</p><div style="display:flex;gap:8px;flex-wrap:wrap">${GENRES.map(g=>chip(F.gen.includes(g[0]),g[1],`act('fgen','${g[0]}')`)).join('')}</div>
+ <p style="margin:10px 0 0;font-weight:600">Ratings</p><div class="seg">${RATES.map(r=>`<button class="${F.rate===r[0]?'on':''}" onclick="act('frate','${r[0]}')">${r[1]}</button>`).join('')}</div>
+ <p class="muted" style="font-size:13px;margin:4px 0 0">The mix applies to group games and Box Office Run. Retired movies are always left out.</p>
+ <button class="btn btn-pink" style="margin-top:10px" onclick="act('back')">Done</button></div>`}
+function deckRows(){const q=norm(UI.q||'');const tab=UI.tab||'all';
+ return DECK.map((d,i)=>({d,i})).filter(({d})=>{if(tab==='retired'&&!RET.includes(d.a))return false;if(q&&!norm(d.a).includes(q))return false;return true}).sort((x,y)=>x.d.a.localeCompare(y.d.a)).map(({d,i})=>{const r=RET.includes(d.a),fl=FLAGS.filter(f=>f.a===d.a).map(f=>f.why).join(', ');return `<div style="display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)${r?';opacity:.55':''}"><div style="flex:1;min-width:0"><div style="font-weight:600;${r?'text-decoration:line-through':''}">${esc(d.a)}</div><div class="muted" style="font-size:13px">${yearOf(d)} · ${RATING[d.a]||'?'}${fl?` · <span style="color:#C2185B">Flagged: ${esc(fl)}</span>`:''}</div></div><button class="btn btn-ghost btn-sm" onclick="act('ret',${i})">${r?'Restore':'Retire'}</button></div>`}).join('')||'<p class="muted">No movies match.</p>'}
+function renderDeckList(){const el=document.getElementById('decklist');if(el)el.innerHTML=deckRows();const c=document.getElementById('retcount');if(c)c.textContent=RET.length;}
+function screenDeck(){const tab=UI.tab||'all';
+ const flags=tab==='flagged'?`<div class="card" style="padding:14px 18px">${FLAGS.length?FLAGS.map((f,k)=>`<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)"><div style="flex:1"><b>${esc(f.a)}</b> <span class="muted">· ${esc(f.why)}</span></div><button class="link" onclick="act('unflag',${k})">Clear</button></div>`).join('')+`<button class="btn btn-teal btn-sm" style="margin-top:12px" onclick="act('copyFlags')">Copy list to send to Claude</button><textarea readonly class="inp" style="margin-top:10px;height:110px;font-size:14px">${esc(flagsText())}</textarea>`:'<p class="muted" style="margin:6px 0">Nothing flagged. While playing, tap "Flag / retire" on any card that has wrong info or is too easy or too hard.</p>'}</div>`:'';
+ return `${topBack('Your deck')}<div class="stack" style="margin:0 auto;max-width:640px">
+ <div class="seg"><button class="${tab==='all'?'on':''}" onclick="act('tab','all')">All ${DECK.length}</button><button class="${tab==='retired'?'on':''}" onclick="act('tab','retired')">Retired <span id="retcount">${RET.length}</span></button><button class="${tab==='flagged'?'on':''}" onclick="act('tab','flagged')">Flagged ${FLAGS.length}</button></div>
+ ${tab==='flagged'?flags:`<input class="inp" placeholder="Search movies" value="${esc(UI.q||'')}" oninput="UI.q=this.value;renderDeckList()"><div class="card" style="padding:4px 18px" id="decklist">${deckRows()}</div><p class="muted" style="font-size:13px">A retired movie never comes up in either mode. Tap Restore to bring it back.</p>`}</div>`}
+function screenStats(){const rows=Object.entries(STATS.players).sort((a,b)=>b[1].wins-a[1].wins||b[1].rounds-a[1].rounds);const so=STATS.solo;
+ const th='style="text-align:right;padding:8px 6px;font-size:13px;color:var(--navy2);font-weight:600"',td='style="text-align:right;padding:10px 6px"';
+ return `${topBack('Stats')}<div class="stack" style="margin:0 auto;max-width:640px">
+ <h3 style="font-size:20px">Group games</h3>
+ <div class="card" style="padding:6px 14px;overflow-x:auto">${rows.length?`<table style="width:100%;border-collapse:collapse;font-size:16px"><tr><th style="text-align:left;padding:8px 6px;font-size:13px;color:var(--navy2);font-weight:600">Player</th><th ${th}>Games</th><th ${th}>Wins</th><th ${th}>Rounds</th><th ${th}>Correct</th><th ${th}>Blocks</th></tr>${rows.map(([nm,s],k)=>`<tr style="border-top:1px solid var(--line)"><td style="padding:10px 6px;font-weight:600">${k===0&&s.wins?'🏆 ':''}${esc(nm)}</td><td ${td}>${s.games}</td><td ${td}><b style="color:var(--pink)">${s.wins}</b></td><td ${td}>${s.rounds}</td><td ${td}>${s.right}</td><td ${td}>${s.blocks}</td></tr>`).join('')}</table>`:'<p class="muted">Finish a group game and the scoreboard starts here.</p>'}</div>
+ <h3 style="font-size:20px;margin-top:8px">Box Office Run</h3>
+ <div class="opts"><div class="card" style="padding:14px 18px"><div class="muted" style="font-size:13px">Best score</div><div style="font-size:28px;font-weight:800;color:var(--pink)">${best||0}<span class="muted" style="font-size:14px"> / 50</span></div></div><div class="card" style="padding:14px 18px"><div class="muted" style="font-size:13px">Runs · average</div><div style="font-size:28px;font-weight:800">${so.runs}<span class="muted" style="font-size:14px"> · ${so.runs?Math.round(so.total/so.runs):0} avg</span></div></div></div>
+ <p class="muted" style="font-size:13px">Stats are kept on this device. Players are matched by name.</p>
+ <button class="btn btn-ghost btn-sm" style="align-self:flex-start;${UI.confirmReset?'color:#C2185B;border-color:#C2185B':''}" onclick="act('resetStats')">${UI.confirmReset?'Tap again to erase all stats':'Reset stats'}</button></div>`}
+function render(){
+ const s=UI.screen;const map={mix:screenMix,deck:screenDeck,stats:screenStats,soloIntro:soloIntro,solo:soloScreen,soloEnd:soloEnd,home:screenHome,setup:screenSetup,pass:screenPass,reader:screenReader,result:screenResult,quit:screenQuit};
+ if(['pass','reader','result','quit'].includes(s)&&!S){UI.screen='home'}if(['solo','soloEnd'].includes(s)&&!SO){UI.screen='home'}
+ document.getElementById('app').innerHTML=(map[UI.screen]||screenHome)();
+ UI.flipKey=null;
+}
+(function(){const go=new URLSearchParams(location.search).get('go');if(go==='deck'){UI.screen='deck'}else if(go==='solo'){UI.screen='soloIntro'}else if(go==='setup'){if(S&&!S.over)UI.screen=S.screen||'pass';else UI.screen='setup'}})();
+render();
+try{if('serviceWorker' in navigator&&isGH())navigator.serviceWorker.register('../sw.js')}catch(e){}
+</script>
+<script>(function(){if(/github\.io$/.test(location.hostname)||/[?&]peerhost=/.test(location.search)){var s=document.createElement("script");s.src="../../remote/gn-remote.js?v=1223e";document.head.appendChild(s)}})()</script>
+<script>/* 🎓 tips for first-timers (party games): best-move coaching doesn't fit these, so they get tips */
+(function(){var K="gn_tips_hide_popcorn",T=["The genre and year show first: think of the big movies from that year.", "Guess early when you have a good hunch. Early guesses earn more points.", "If two movies fit, wait for one more clue rather than guessing wrong.", "Quote clues are usually the giveaway. Say the line out loud in your head."],hide=false;try{hide=localStorage.getItem(K)==="1"}catch(e){}
+var st=document.createElement("style");st.textContent="#gnTipB{position:fixed;left:0;top:46%;z-index:9998;border:0;border-radius:0 14px 14px 0;background:#ffd75a;color:#3a2a00;font:900 15px system-ui,sans-serif;padding:9px 10px 9px 8px;box-shadow:2px 3px 12px rgba(0,0,0,.35);opacity:.92;cursor:pointer}#gnTipB.min{padding:6px 3px;font-size:11px;opacity:.45}@media(max-width:600px){#gnTipB:not(.min){padding:7px 5px 7px 4px;font-size:14px;opacity:.85}#gnTipB .tw{display:none}}#gnTipS{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}#gnTipS>div{background:#2a2418;color:#fbf3dc;border:2px solid #ffd75a;border-radius:18px 18px 0 0;max-width:560px;width:100%;padding:18px 18px calc(18px + env(safe-area-inset-bottom));font:500 16px/1.45 system-ui,sans-serif;max-height:80vh;overflow:auto}#gnTipS h3{margin:0 0 8px;color:#ffd75a;font:900 18px system-ui,sans-serif}#gnTipS ol{margin:0 0 12px 20px;padding:0}#gnTipS li{margin:6px 0}#gnTipS .r{display:flex;gap:8px}#gnTipS button{flex:1;border:0;border-radius:12px;padding:12px;font:800 15px system-ui,sans-serif;background:#ffd75a;color:#3a2a00;cursor:pointer}#gnTipS button.s{background:rgba(255,255,255,.12);color:#fbf3dc}";document.head.appendChild(st);
+var b=document.createElement("button");b.id="gnTipB";b.setAttribute("aria-label","Tips for first-timers");
+function draw(){b.className=hide?"min":"";b.innerHTML=hide?"🎓":"🎓<span class=\"tw\"> Tips</span>"}draw();
+b.onclick=function(){if(hide){hide=false;try{localStorage.removeItem(K)}catch(e){}draw();return}var s=document.createElement("div");s.id="gnTipS";
+ s.innerHTML='<div><h3>🎓 Tips for first-timers</h3><ol>'+T.map(function(t){return"<li>"+t.replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})+"</li>"}).join("")+'</ol><div class="r"><button class="s" data-h="1">Shrink the 🎓 button</button><button>Got it</button></div></div>';
+ s.onclick=function(e){if(e.target===s||e.target.tagName==="BUTTON"){if(e.target.dataset&&e.target.dataset.h){hide=true;try{localStorage.setItem(K,"1")}catch(x){}draw()}s.remove()}};document.body.appendChild(s)};
+function add(){if(document.body)document.body.appendChild(b);else setTimeout(add,50)}add()})();</script>
+<script>/* gn-fullscreen v1: ⤢ button in the game's top bar (or a small corner button) */(function(){if(window.__gnfs)return;window.__gnfs=1;
+var d=document,de=d.documentElement,can=!!(d.fullscreenEnabled||d.webkitFullscreenEnabled),ios=/iPhone|iPod/.test(navigator.userAgent),site=/github\.io$/.test(location.hostname);
+var standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;
+if(standalone||(!can&&!(ios&&site)))return;
+var IN='<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" style="vertical-align:-.12em"><path d="M14 3h7v7M10 21H3v-7M21 3l-7 7M3 21l7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var OUT='<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" style="vertical-align:-.12em"><path d="M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function isFs(){return !!(d.fullscreenElement||d.webkitFullscreenElement)}
+function tipIOS(){var t=d.getElementById("gnfsTip");if(t){t.remove();return}t=d.createElement("div");t.id="gnfsTip";t.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999;max-width:330px;background:#1d1d1f;color:#fff;padding:12px 14px;border-radius:14px;font:600 14px/1.35 system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.4)";
+ t.innerHTML="iPhone doesn't allow full screen in the browser. For no bars: in Safari tap <b>Share</b> → <b>Add to Home Screen</b>, then open Game Night from your home screen.<div style='text-align:right;margin-top:6px;opacity:.7'>tap to close</div>";t.onclick=function(){t.remove()};d.body.appendChild(t)}
+function toggle(){if(!can){tipIOS();return}try{if(isFs()){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{var r=(de.requestFullscreen||de.webkitRequestFullscreen).call(de);if(r&&r.catch)r.catch(function(){})}}catch(e){}}
+function paint(b){var f=isFs();b.innerHTML=f?OUT:IN;b.title=f?"Exit full screen":"Full screen";b.setAttribute("aria-label",b.title)}
+function mk(cls){var b=d.createElement("button");b.type="button";b.className=cls;b.setAttribute("data-gnfs","1");b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();toggle()});paint(b);return b}
+var fl=null;function floatBtn(){if(fl)return fl;fl=mk("gnfs-float");fl.style.cssText="position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:9998;width:40px;height:40px;border-radius:12px;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:19px;display:none;align-items:center;justify-content:center;cursor:pointer;opacity:.75;backdrop-filter:blur(4px)";d.body.appendChild(fl);return fl}
+function vis(e){if(!e||!e.getClientRects().length)return false;var r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.top<140&&r.bottom>0}
+function place(){if(!d.body)return;var c=[].slice.call(d.querySelectorAll('#tMenu,.top .ib,header .ib,.ib[data-act="menu"],.ib[data-act="snd"],.ib[data-act="sound"],.ib[data-act="rules"],.ib[data-act="rules2"],.ib')).filter(function(e){return !e.hasAttribute("data-gnfs")&&vis(e)});
+ var a=c[0],f=floatBtn();
+ if(a){var p=a.parentNode,mine=p.querySelector('[data-gnfs]');if(!mine){var menu=p.querySelector('#tMenu,[data-act="menu"]')||null;var cls=(a.className||"").replace(/\b(on|active|sel)\b/g,"").trim();mine=mk(cls);if(menu&&menu.parentNode===p)p.insertBefore(mine,menu);else p.appendChild(mine)}f.style.display="none"}
+ else f.style.display="flex"}
+function repaint(){[].forEach.call(d.querySelectorAll('[data-gnfs]'),paint)}
+d.addEventListener("fullscreenchange",repaint);d.addEventListener("webkitfullscreenchange",repaint);
+setInterval(place,700);if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",place);else place()})();</script>
+<script>
+/* PC scale-up: size, "click" wording, Esc closes pop-ups (wide screen + mouse only) */
+(function(){const isPC=()=>gnPC(1000);
+ const set=()=>{const on=isPC();document.documentElement.classList.toggle("pcz",on);document.documentElement.style.setProperty("--pcz",Math.max(1.05,Math.min(1.05,innerHeight/99999)).toFixed(2))};set();addEventListener("resize",set);
+ const g=document.getElementById("app");new MutationObserver(()=>{if(!isPC())return;const w=document.createTreeWalker(g,NodeFilter.SHOW_TEXT);let x;while(x=w.nextNode()){if(/\b[Tt]ap\b/.test(x.nodeValue))x.nodeValue=x.nodeValue.replace(/\bTap\b/g,"Click").replace(/\btap\b/g,"click")}}).observe(g,{childList:true,subtree:true});
+ document.addEventListener("keydown",e=>{if(e.key!=="Escape"||!isPC())return;const s=document.getElementById("sheet");if(s&&!s.classList.contains("hidden"))s.classList.add("hidden")})})();
+</script>
+<script>/* Tips tab: shrink to a thin 🎓 at the edge after the first tap on the game, so it never covers buttons (Dec 15 audit) */(function(){document.addEventListener("pointerdown",function(e){var b=document.getElementById("gnTipB");if(b&&!b.contains(e.target)&&!b.classList.contains("min")){b.classList.add("min");b.textContent="🎓"}},true)})();</script>
+
+<script>/* gntitleart v1: the game's painting behind its title on the start screen (Dec 15) */(function(){var G="popcorn";
+function src(){return /github\.io$|^localhost$|^127\./.test(location.hostname)?"../../art/cards/"+G+".webp":"title-art.webp"}
+function lighten(w){[].slice.call(w.querySelectorAll("*")).concat([w.firstElementChild]).forEach(function(n){if(!n||!n.childNodes)return;var t=[].some.call(n.childNodes,function(c){return c.nodeType===3&&c.textContent.trim()});if(!t)return;var cs=getComputedStyle(n);for(var q=n;q&&q!==w;q=q.parentElement){var bg=getComputedStyle(q).backgroundColor;if(bg&&bg!=="transparent"&&!/,\s*0\)$/.test(bg))return}if((cs.webkitBackgroundClip||cs.backgroundClip)==="text")return;var m=cs.color.match(/[\d.]+/g);if(!m)return;var L=(0.299*m[0]+0.587*m[1]+0.114*m[2])/255,a=m[3]==null?1:+m[3];if(L<0.55)n.style.setProperty("color","#fff6e4","important");else if(a<0.95)n.style.setProperty("color","rgb("+m[0]+","+m[1]+","+m[2]+")","important")})}
+var SIG=null,T=0;function watch(){new MutationObserver(function(){clearTimeout(T);T=setTimeout(function(){if(!document.querySelector(".gnta"))go()},80)}).observe(document.body,{childList:true,subtree:true})}
+function go(){try{if(localStorage.getItem("gn_art")==="0")return}catch(e){}
+ var els=[].slice.call(document.querySelectorAll("h1.brand"));var el=null;
+ for(var i=0;i<els.length;i++){var e=els[i];if(!e.offsetParent)continue;var r=e.getBoundingClientRect();if(r.top<420&&r.height>20&&r.width>120){el=e.closest(".title")||e;break}}
+ if(!el||el.closest(".gnta"))return;var sig=el.tagName+"|"+el.className+"|"+el.textContent.trim();if(SIG&&sig!==SIG)return;SIG=sig;
+ var w=document.createElement("div");w.className="gnta";el.parentNode.insertBefore(w,el);w.appendChild(el);
+ var img=new Image();img.onload=function(){w.style.backgroundImage="linear-gradient(180deg,rgba(0,0,0,.08) 20%,rgba(0,0,0,.8)),url("+img.src+")";w.classList.add("on");lighten(w)};img.onerror=function(){var p=w.parentNode;p.insertBefore(el,w);p.removeChild(w)};img.src=src()}
+var st=document.createElement("style");st.textContent=".gnta{position:relative;border-radius:18px;overflow:hidden;margin:0 0 12px;background:center 38%/cover no-repeat}.gnta.on{padding:118px 12px 12px;box-shadow:0 10px 24px rgba(0,0,0,.4)}.center>div:has(+div .gnta.on){display:none}.gnta.on>*{margin-top:0!important;filter:drop-shadow(0 2px 2px rgba(0,0,0,.95)) drop-shadow(0 0 12px rgba(0,0,0,.7))}@media (min-width:760px) and (hover:hover){.gnta.on{padding-top:170px}}";document.head.appendChild(st);
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(function(){go();watch()},60)});else setTimeout(function(){go();watch()},60)})();</script>
+<script src="../../gnnight.js?v=1224b" defer></script>
+</body>
+</html>
