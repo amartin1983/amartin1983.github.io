@@ -210,7 +210,7 @@ if(d.body)boot();else d.addEventListener("DOMContentLoaded",boot);
  var vis=function(id){var e=document.getElementById(id);return e&&e.offsetParent!==null?e:null};
  var t=setInterval(function(){tries++;var b=vis('mTV');if(b){clearInterval(t);b.click();var k=0,last=0;var t2=setInterval(function(){k++;
    if(vis('room')||vis('game')||k>120){clearInterval(t2);return}
-   var c=vis('gCreate');if(c&&(last===0||k-last>=16)){last=k;if(q.get('tnight')){var gb=document.getElementById('gBots');if(gb)gb.checked=false;var gm=document.getElementById('gMax');if(gm&&gm.options.length)gm.value=gm.options[gm.options.length-1].value;var gn=document.getElementById('gName');if(gn&&!gn.value)gn.value=(document.title||'').replace(/\s*[·|–-].*$/,'')}c.click()}},250)}if(tries>40)clearInterval(t)},250)}catch(e){}})();
+   var c=vis('gCreate');if(c&&(last===0||k-last>=16)){last=k;{/* every TV room (not only Trivia Night): as many seats as the game allows, empty seats are not filled with computers */var gb=document.getElementById('gBots');if(gb)gb.checked=false;var gm=document.getElementById('gMax');if(gm&&gm.options.length)gm.value=gm.options[gm.options.length-1].value;var gn=document.getElementById('gName');if(gn&&!gn.value)gn.value=(document.title||'').replace(/\s*[·|–-].*$/,'')}c.click()}},250)}if(tries>40)clearInterval(t)},250)}catch(e){}})();
 
 /* gnstats sync (Dec 22, 2026): when signed in (Google / email link on /me/), each device keeps its own copy at
    people/<uid>/priv/stats/dev/<deviceId> and reads the others, so stats follow you between phone, PC and TV.
@@ -406,3 +406,14 @@ if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",boot);else boo
 e.addEventListener("input",function(ev){if(ev.isTrusted)t=true});
 Object.defineProperty(e,"value",{configurable:true,get:function(){return P.get.call(e)},set:function(v){if(t||v===P.get.call(e))return;P.set.call(e,v)}})}
 if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",go);else go()}catch(x){}})();
+
+/* TV join codes (Dec 23): waiting room code is large with a proper white edge; during a game the code is either wholly on screen or replaced by a "Join code" button, never cut off. */
+(function(){try{var d=document,W=window,s=d.createElement("style");
+s.textContent="@media(min-width:900px){body.gnTvQ #rmQR{width:min(44vh,34vw)!important;height:min(44vh,34vw)!important;padding:14px!important;box-sizing:border-box;border-radius:8px}}#gnJC{position:fixed;right:12px;bottom:10px;z-index:60;font:700 16px system-ui,sans-serif;padding:9px 16px;border-radius:99px;border:2px solid #fff;background:#12306b;color:#fff;cursor:pointer}#gnJO{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;font:700 20px system-ui,sans-serif;text-align:center}#gnJO .q{background:#fff;padding:18px;border-radius:10px;width:min(66vh,80vw);height:min(66vh,80vw);box-sizing:border-box}#gnJO svg{width:100%;height:100%;display:block}";d.head.appendChild(s);
+function big(){var v=d.querySelector("#tvq svg");if(!v||d.getElementById("gnJO"))return;var o=d.createElement("div");o.id="gnJO";o.innerHTML='<div class="q"></div><div>Scan to take your seat back, or to watch</div><button style="font:700 18px system-ui;padding:10px 26px;border-radius:99px;border:0;background:#ffd23f;color:#12306b">Close</button>';o.firstChild.appendChild(v.cloneNode(true));o.onclick=function(){o.remove()};d.body.appendChild(o);o.querySelector("button").focus()}
+function tick(){var tv=false;try{tv=MODE==="tv"||!!NET.tv}catch(e){return}d.body.classList.toggle("gnTvQ",tv);
+ var b=d.getElementById("gnJC"),t=d.getElementById("tvQR"),q=d.getElementById("tvq"),g=d.getElementById("game");
+ if(!tv||!t||!q||!q.firstElementChild||!g||!g.getClientRects().length){if(b)b.remove();return}
+ var k=t.style.display;if(k==="none")t.style.display="";var bot=q.getBoundingClientRect().bottom+(W.pageYOffset||0),ok=bot<=innerHeight-4&&bot>0;t.style.display=ok?"":"none";
+ if(ok){if(b)b.remove()}else if(!b){b=d.createElement("button");b.id="gnJC";b.textContent="📱 Join code";b.onclick=big;d.body.appendChild(b)}}
+setInterval(tick,700)}catch(e){}})();
