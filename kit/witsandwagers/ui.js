@@ -1,0 +1,28 @@
+const infoT=g=>`Question ${g.rn} of ${g.total}`,simPh=g=>g.ph==="guess"||g.ph==="bet",secretH=()=>"",rowX=()=>"";
+const ptsT=(g,p)=>g.o.mode==="party"?g.P[p].sc:"🪙 "+g.P[p].sc,nextT=g=>g.rn>=g.total?"🏁 See who won":g.rn===g.total-1&&g.o.allin&&g.o.mode==="bet"?"🔥 Final question":"➡️ Next question";
+const doing=(g,d)=>g.ph==="bet"?"is betting":"is guessing";
+const statusT=(g,d,v)=>g.ph==="over"?"Game over":g.ph==="rev"?"The answer":g.ph==="bet"?(d.who===v?"Your bets":"Bets are going down"):d.who===v?"Your guess":"Everyone's guessing";
+function sttFor(g,p){const P=g.P[p];if(simPh(g))return owing(g,p)?st("🤔"):ok("✔");if(g.ph==="rev"&&g.res){const x=g.res.gain[p];return x>0?ok("+"+x):x<0?no(x):st("0")}return""}
+const chip=(g,p,c)=>`<span class="tok" style="--c:${COL[p%10]}" title="${esc(g.P[p].name)}">${esc(g.P[p].name.trim()[0].toUpperCase())}${c?`<i>+${c}</i>`:""}</span>`;
+function matH(g){const q=WB.Q(g),rev=g.ph==="rev",R=g.res;return`<div class="mat n${g.slots.length+1}">${[-1].concat(g.slots.map((s,k)=>k)).map(k=>{const s=k>=0?g.slots[k]:null;const tk=[];if(rev||g.ph==="bet")g.P.forEach((P,p)=>(P.b||[]).forEach(b=>{if(b.s===k)tk.push(chip(g,p,b.c))}));
+ return`<div class="sl${k<0?" hi":""}${rev?(R.w===k?" win":" lose"):""}"><span class="od">${k<0?6:s.odds}<small>to 1</small></span><b class="${s&&WB.num(s.v,q[4]).length>7?"lg":""}">${s?esc(WB.num(s.v,q[4])):"All too high"}</b><span class="ow">${s?s.own.map(i=>`<i style="--c:${COL[i%10]}">${esc(g.P[i].name)}</i>`).join(""):""}</span><span class="tks">${tk.join("")}</span></div>`}).join("")}</div>`}
+function renderBoard(g,d,v){const q=WB.Q(g),c=WB.CATS[q[0]];let h=`<div class="felt scr">`;
+ if(g.ph==="over")h+=`<div class="big1"><div class="e">🏆</div><h2>${g.final.winners.length>3?g.final.winners.length+"-way tie!":nmL(g,g.final.winners)}</h2><p>${g.P[g.final.winner].sc} ${g.o.mode==="party"?"points":"chips"}</p></div>`;
+ else{h+=`<div class="shead"><span class="wo">${c.emo} ${esc(c.name)}</span><span class="grow"></span>${g.fin?`<span class="wo hot">🔥 Pays double</span>`:""}</div><div class="qt${q[2].length>85?" lg":""}">${esc(q[2])}</div>`;
+  if(g.ph==="rev")h+=`<div class="ansr"><small>The answer</small><b>${esc(WB.fmt(q[3],q[4]))}</b></div>`;
+  if(g.ph==="guess")h+=`<div class="gcards">${g.P.map((P,i)=>`<span class="gc${P.a!=null?" in":""}" style="--c:${COL[i%10]}"><b>${P.a!=null?(i===v?esc(WB.num(P.a,q[4])):"✔"):"?"}</b>${esc(P.name)}</span>`).join("")}</div>`;
+  else if(g.o.mode==="bet")h+=matH(g);
+  else h+=`<div class="gcards">${g.P.map((P,i)=>i).sort((a,b)=>g.P[a].a-g.P[b].a).map(i=>`<span class="gc in${g.res.W.includes(i)?" won":""}" style="--c:${COL[i%10]}"><b>${esc(WB.num(g.P[i].a,q[4]))}</b>${esc(g.P[i].name)}</span>`).join("")}</div>`;
+  if(g.ph==="rev"&&q[5])h+=`<div class="ff">💡 ${esc(q[5])}</div>`}
+ setH($("table"),h+`</div>`)}
+let BT={k:"",t:[]};const bets=g=>{const k=g.rn+"|"+(g.deck||[])[0];if(BT.k!==k)BT={k,t:[]};return BT.t};
+const idleH=(g,d,v)=>g.ph==="guess"?`<div class="pm">🔒 You said ${esc(WB.fmt(g.P[v].a,WB.Q(g)[4]))}</div>`:`<div class="pm">🎲 Your bets are down.</div>`;
+function panelH(g,d,v){const q=WB.Q(g),P=g.P[v];if(d.kind==="guess")return`<h3>Your secret guess</h3><input id="gIn" type="text" inputmode="decimal" autocomplete="off" placeholder="${WB.isYr(q[4])?"Year":"Number"+(q[4]?" ("+esc(q[4])+")":"")}" aria-label="Your guess"><button class="btn" id="gGo">🔒 Lock it in</button><div class="small muted" id="gErr">${g.o.mode==="party"?"Closest guess wins.":"Closest without going over wins."}</div>`;
+ const T=bets(g),used=T.reduce((s,b)=>s+b.c,0),free=P.sc-used;
+ return`<h3>Place your two chips</h3><div class="bl">${[-1].concat(g.slots.map((s,k)=>k)).map(k=>{const s=g.slots[k];return`<button class="bs" data-s="${k}"><span class="od">${k<0?6:s.odds}<small>to 1</small></span><b>${k<0?"All too high":esc(WB.num(s.v,q[4]))}</b><em>${k<0?"":s.own.map(i=>esc(g.P[i].name)).join(", ")}</em><span class="tks">${T.map(b=>b.s===k?chip(g,v,b.c):"").join("")}</span></button>`}).join("")}</div>
+ ${P.sc>0&&T.length?`<div class="stk"><div class="small muted">Stack chips you've won: ${free} left. Stacked chips can be lost.</div>${T.map((b,i)=>`<div class="sr"><span>${b.s<0?"All too high":esc(WB.num(g.slots[b.s].v,q[4]))}</span><button data-k="${i}" data-n="-1">−</button><b>${b.c}</b><button data-k="${i}" data-n="1">+</button><button data-k="${i}" data-n="5">+5</button><button data-k="${i}" data-n="all">All</button></div>`).join("")}</div>`:""}
+ <button class="btn" id="bGo" ${T.length<2?"disabled":""}>${T.length<2?"Tap "+(2-T.length)+" more spot"+(T.length===1?"":"s"):"🎲 Place my bets"}</button>`}
+function wireP(g,d,v){if($("gGo")){const go=()=>{const r=$("gIn").value.replace(/[,\s$]/g,"");if(!/^-?\d{1,12}(\.\d{1,4})?$/.test(r)){$("gErr").textContent="Type a number, like 42 or 3.5";SFX.bad();return}SFX.tap();choose("g:"+(+r))};$("gGo").onclick=go;$("gIn").onkeydown=e=>{if(e.key==="Enter")go()};if(!matchMedia("(pointer:coarse)").matches)setTimeout(()=>{try{$("gIn").focus()}catch(e){}},50)}
+ if($("bGo")){const T=bets(g),P=g.P[v];$("panel").querySelectorAll(".bs").forEach(b=>b.onclick=()=>{const k=+b.dataset.s,n=T.filter(x=>x.s===k).length;SFX.coin(1);if(T.length<2)T.push({s:k,c:0});else if(n)T.splice(T.findIndex(x=>x.s===k),1);else{T.shift();T.push({s:k,c:0})}render()});
+  $("panel").querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{const x=T[+b.dataset.k],o=T.reduce((s,y)=>s+y.c,0)-x.c;x.c=Math.max(0,Math.min(P.sc-o,b.dataset.n==="all"?1e9:x.c+ +b.dataset.n));SFX.coin(1);render()});
+  $("bGo").onclick=()=>{SFX.buy();choose("b:"+T[0].s+","+T[0].c+","+T[1].s+","+T[1].c)}}}

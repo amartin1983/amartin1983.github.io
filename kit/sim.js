@@ -1,0 +1,7 @@
+global.window=global;const fs=require('fs');const [,,slug,ns,data,min,max]=process.argv;let src='var root={};';for(const f of data.split(','))if(f)src+=fs.readFileSync('/home/claude/site/'+slug+'/'+f,'utf8').replace(/^const /gm,'var ').replace(/if\(typeof module[^\n]*/g,'')+'\n';
+src+=fs.readFileSync('/home/claude/kit/'+slug+'/_engine.js','utf8').replace(/if\(typeof module[^\n]*/,'root.A=API})(root);');src+=';module.exports=root.A;';
+const m={exports:{}};new Function('module',src)(m);const E=m.exports;let bad=0,st={};const V=JSON.parse(process.argv[8]||'[{}]');
+for(let s=0;s<500;s++){const n=+min+s%(+max-+min+1),o=V[s%V.length];const g=E.newGame({players:Array.from({length:n},(_,i)=>({name:'P'+i,id:'u'+i,bot:(s%3==0&&i<2)?0:1+(i%2)*2})),opts:o,seed:s+1,live:s%2});let k=0;
+ while(g.ph!=='over'&&k++<9000){const d=E.dec(g);if(!(d.who>=0&&d.who<n)){bad++;console.log('who',s,g.ph,d.who);break}const id=E.bot(E.clone(g),d.who%2);if(!E.act(g,id)){bad++;console.log('refused',s,g.ph,id);break}if(/NaN|undefined/.test(JSON.stringify(g))){bad++;console.log('NaN',s,g.ph);break}}
+ if(g.ph!=='over'){bad++;console.log('unfinished',s,g.ph)}const K=JSON.stringify(o);st[K]=st[K]||[0,0,0,0];st[K][0]++;st[K][1]+=k;st[K][2]+=Math.max(...g.P.map(p=>p.sc));st[K][3]=Math.max(st[K][3],JSON.stringify(g).length);if(bad>5)break}
+console.log(slug,'bad',bad);for(const k in st)console.log(' ',k,'steps',(st[k][1]/st[k][0]).toFixed(0),'top score',(st[k][2]/st[k][0]).toFixed(1),'bytes',st[k][3]);

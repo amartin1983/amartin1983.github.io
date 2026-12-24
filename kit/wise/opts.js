@@ -1,0 +1,4 @@
+const optsOK=()=>true;
+function optsHTML(){return`<div class="og">${selH("tgt","Play to",[[12,"12 points, quick"],[20,"20 points"],[30,"30 points, long"]],GO.tgt)}</div>`}
+function optSummary(o){return"to "+(o.tgt||20)+" points"}
+const RULES=`<h3>🦉 How to play Wise & Otherwise</h3><p>Every round uses the first half of a real old saying from somewhere in the world.</p><ol><li>The <b>Reader</b> picks one of three sayings.</li><li>Everyone else <b>writes an ending</b> on their phone. Make it sound real.</li><li>All the endings show up together with the real one. <b>Vote</b> for the one you think is real.</li></ol><p><b>Points:</b> 2 for finding the real ending, 2 for each person your fake fools, and 3 for the Reader if nobody finds it. Land on exactly 10 and you get 3 more.</p><p>When someone reaches the target, there's one last round.</p>`;
