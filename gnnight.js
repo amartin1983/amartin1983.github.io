@@ -124,16 +124,17 @@ function share(url,text){if(navigator.share)navigator.share({title:"Game Night",
 function copy(t){try{navigator.clipboard.writeText(t);toast("Link copied")}catch(e){prompt("Copy this link:",t)}}
 function openSheet(){css();var o=d.getElementById("gnnS");if(o)o.remove();var s=d.createElement("div");s.id="gnnS";d.body.appendChild(s);drawSheet();
   s.addEventListener("click",async function(e){if(e.target===s||e.target.closest(".x")){s.remove();return}var b=e.target.closest("[data-a]");if(!b)return;var a=b.dataset.a,err=s.querySelector(".err");
-    try{if(a==="start"){b.disabled=true;b.textContent="Starting…";await startNight();drawSheet()}
+    try{if(a==="nm"){var nv=s.querySelector("#gnnNm");keepName(nv.value);if(me().name){nv.blur();drawSheet()}else nv.focus()}
+    else if(a==="start"){b.disabled=true;b.textContent="Starting…";await startNight();drawSheet()}
     else if(a==="join"){var v=s.querySelector("input").value;b.disabled=true;var m=await joinCode(v);b.disabled=false;if(m&&err)err.textContent=m;else drawSheet()}
     else if(a==="share")share(nightURL(NIGHT.code),"Join my Game Night! Room code "+NIGHT.code);
     else if(a==="copy")copy(nightURL(NIGHT.code));
     else if(a==="leave"){if(!NIGHT||!NIGHT.mine||confirm("End the Game Night room for everyone?")){await leaveNight();drawSheet()}}
     else if(a==="go"){s.remove();location.href=NIGHT.url}}catch(x){if(err)err.textContent="Can't connect right now — check your internet.";b.disabled=false}});
-  s.addEventListener("keydown",function(e){if(e.key==="Enter"){var b=s.querySelector('[data-a="join"]');if(b)b.click()}})}
-function drawSheet(){var s=d.getElementById("gnnS");if(!s)return;var N=NIGHT,h='<div class="p"><button class="x" aria-label="Close">✕</button>';
+  s.addEventListener("keydown",function(e){if(e.key==="Enter"){var b=s.querySelector('[data-a="nm"]')||s.querySelector('[data-a="join"]');if(b)b.click()}})}
+function drawSheet(){var s=d.getElementById("gnnS");if(!s)return;var o0=s.querySelector("#gnnNm"),v0=o0?o0.value:"",f0=o0&&d.activeElement===o0;var N=NIGHT,h='<div class="p"><button class="x" aria-label="Close">✕</button>';
   if(N){var M=N.members||{},ids=Object.keys(M).sort(function(a,b){return a===N.host?-1:b===N.host?1:(M[a].t||0)-(M[b].t||0)});
-    h+='<h2>🎉 Game Night room</h2><p class="sub">'+(N.mine?"Friends tap your link (or type the code on the Game Night home page). When you open an online game, everyone here follows you.":"You'll follow "+esc(N.hostName)+" into each game.")+'</p><div class="code">'+esc(N.code)+'</div>'+
+    h+='<h2>🎉 Game Night room</h2><p class="sub">'+(N.mine?"Friends tap your link (or type the code on the Game Night home page). When you open an online game, everyone here follows you.":"You'll follow "+esc(N.hostName)+" into each game.")+'</p>'+(!N.mine&&!me().name?'<div style="background:#2c2620;border:2px solid #f4c24a;border-radius:14px;padding:12px;margin:0 0 10px"><b>What\'s your name?</b><input id="gnnNm" maxlength="16" placeholder="Your name" autocomplete="given-name" style="text-transform:none;letter-spacing:0;margin-top:8px"><button class="b" data-a="nm">That\'s me</button><p class="sub" style="margin:8px 0 0">Every game tonight will use it.</p></div>':'')+'<div class="code">'+esc(N.code)+'</div>'+
       '<div class="row"><button class="b" data-a="share">📤 Share link</button><button class="b s" data-a="copy">🔗 Copy link</button></div>'+
       (N.url&&!N.mine?'<button class="b" data-a="go">▶ Go to '+esc(N.title||N.game)+'</button>':N.url?'<p class="sub" style="margin-top:10px">Now playing: <b>'+esc(N.title||N.game)+'</b></p>':'<p class="sub" style="margin-top:10px">'+(N.mine?"Open any game and start an online game — the room follows you.":"Waiting for "+esc(N.hostName)+" to pick a game…")+'</p>')+
       '<div style="margin-top:12px">'+ids.map(function(u){return'<div class="m">'+avHTML(M[u])+'<span>'+esc(M[u].name)+'</span><span class="h">'+(u===N.host?"host":"")+'</span></div>'}).join("")+'</div>'+
@@ -141,7 +142,10 @@ function drawSheet(){var s=d.getElementById("gnnS");if(!s)return;var N=NIGHT,h='
   else h+='<h2>🎉 Game Night room</h2><p class="sub">Start a room and share one link. Your friends join once, then follow you from game to game all night.</p><button class="b" data-a="start">Start a Game Night room</button>'+
       '<p class="sub" style="margin:18px 0 6px">Have a code? (room, game or TV code)</p><input maxlength="8" placeholder="CODE" autocomplete="off" autocapitalize="characters"><button class="b s" data-a="join">Join</button><div class="err"></div>'+
       (me().name?'':'<p class="sub" style="margin-top:14px">Tip: <a style="color:#f4c24a" href="'+withMock(ROOT+"me/")+'">set up your profile</a> so friends see your name and photo.</p>');
-  s.innerHTML=h+'</div>'}
+  s.innerHTML=h+'</div>';var n1=s.querySelector("#gnnNm");if(n1){n1.value=v0;if(f0)n1.focus()}}
+/* a guest's first typed name becomes this phone's profile name, so later games already know it (Dec 24, 2026) */
+function keepName(v){v=String(v||"").trim().slice(0,16);if(v&&!me().name)setMe({name:v})}
+d.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("#rmJoinBtn");if(!b)return;var i=d.getElementById("rmMyName");if(i)keepName(i.value)});
 /* ☰ menu items */
 function menuItems(){var S=d.getElementById("gncS");if(!S||S.classList.contains("r")||S.querySelector(".gnnI"))return;var P=S.querySelector(".p");if(!P)return;css();
   var m=me(),N=NIGHT,h='<a class="i gnnI" href="'+withMock(ROOT+"me/")+'"><span class="e">'+(m.name?avHTML(m):"👤")+'</span>'+(m.name?esc(m.name):"My profile")+'<span class="v">'+(m.name?"profile":"set up")+'</span></a>'+
@@ -161,7 +165,7 @@ function boot(){css();
   var dq=0;new MutationObserver(function(){if(dq)return;dq=1;requestAnimationFrame(function(){dq=0;decorate()})}).observe(d.body,{childList:true,subtree:true});
   var nq=QS.get("night");
   if(nq){var c=nq.toUpperCase().replace(/[^A-Z]/g,"");history.replaceState(null,"",location.pathname+(MOCK?"?fbmock="+encodeURIComponent(MOCK):""));
-    joinNight(c).then(function(N){if(!N){toast("That Game Night room has ended.");return}if(N.url){LS.s("gn_night_seen_"+c,String(N.ts||Date.now()));location.href=N.url}else{openSheet();if(!me().name)toast("Welcome! Set up your name and photo from ☰ or the home page.")}}).catch(function(){toast("Can't connect right now.")})}
+    joinNight(c).then(function(N){if(!N){toast("That Game Night room has ended.");return}if(N.url){LS.s("gn_night_seen_"+c,String(N.ts||Date.now()));try{sessionStorage.setItem("gnauto","1")}catch(e){}location.href=N.url}else{openSheet()}}).catch(function(){toast("Can't connect right now.")})}
   else if(LS.g("gn_night",""))attach();
   pushName(me().name);setInterval(tick,1500);tick()}
 if(d.body)boot();else d.addEventListener("DOMContentLoaded",boot);
@@ -258,6 +262,9 @@ if(d.body)boot();else d.addEventListener("DOMContentLoaded",boot);
   var o=document.getElementById('gnTnBack');if(o)o.remove();document.body.appendChild(b)},1500)}catch(e){}})();
 
 
+/* pressing Go / Enter after typing your name joins the room (Dec 24, 2026) */
+document.addEventListener('keydown',function(e){if(e.key!=='Enter'||!e.target||e.target.id!=='rmMyName')return;var b=document.getElementById('rmJoinBtn');if(b){e.preventDefault();e.target.blur();b.click()}});
+
 /* gnauto (Dec 22, 2026): arriving from a Game Night room banner (?gnauto=1) takes your seat in the game's online room by itself,
    using the name saved in your profile, so a TV game night needs no extra taps on each phone. */
 (function(){try{var q=new URLSearchParams(location.search),ss=null;try{ss=sessionStorage.getItem('gnauto');sessionStorage.removeItem('gnauto')}catch(e){}var nv='';try{nv=(performance.getEntriesByType('navigation')[0]||{}).name||''}catch(e){} /* the game may already have tidied the address before this script runs, so look at the address the page was opened with */
@@ -266,7 +273,7 @@ if(d.body)boot();else d.addEventListener("DOMContentLoaded",boot);
  var gone=0;
  var t=setInterval(function(){k++;var b=document.getElementById('rmJoinBtn'),n=document.getElementById('rmMyName');
   if(b&&n&&b.offsetParent!==null&&!b.disabled&&__gnRoomReady()){if(!n.value){var nm='';try{nm=(JSON.parse(localStorage.getItem('gn_me')||'{}')||{}).name||''}catch(e){}if(nm){n.value=nm;n.dispatchEvent(new Event('input',{bubbles:true}))}}
-   if(n.value&&k-last>=6){last=k;hits++;b.click()}}
+   if(n.value&&document.activeElement!==n&&k-last>=6){last=k;hits++;b.click()}}
   var gm=document.getElementById('game');if(hits>12||k>120||(hits&&b&&(gone=b.offsetParent===null?gone+1:0)>25)||(gm&&gm.offsetParent!==null))clearInterval(t)},400)}catch(e){}})();
 /* A Join tap before the room has loaded is held and sent as soon as it's ready. */
 function __gnRoomReady(){var c=document.getElementById('rmCount');return !c||/\d/.test(c.textContent)}

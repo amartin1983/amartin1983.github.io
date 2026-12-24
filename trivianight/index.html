@@ -43,7 +43,7 @@ tr.lead td{color:var(--gold);font-weight:900}
 body.tv .nextc img{max-width:300px}body.tv main{max-width:1000px;font-size:20px}body.tv h1{font-size:52px}body.tv td,body.tv th{font-size:22px;padding:12px}
 html,body{background:#05040c url(../art/bg-trivianight.webp) center/cover fixed no-repeat!important}
 .card{background:rgba(10,10,22,.74)!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-@media (min-width:1000px) and (orientation:landscape){
+@media (min-width:900px) and (orientation:landscape){
  main{max-width:min(1320px,94vw)!important}
  #app.setupv{display:grid;grid-template-columns:1fr 1.15fr;column-gap:18px;align-items:start}
  #app.setupv>*{grid-column:1}
@@ -57,6 +57,17 @@ html,body{background:#05040c url(../art/bg-trivianight.webp) center/cover fixed 
  #app.nightv .nextc img{max-height:30vh;width:auto;max-width:100%}#app.nightv .card{padding:12px 16px;margin-bottom:10px}
  #app.finalv{display:grid;grid-template-columns:1fr 1.2fr;column-gap:18px;align-items:start}
  #app.finalv>*{grid-column:1}#app.finalv>.card:nth-child(2){grid-column:2;grid-row:1/span 4}
+}
+/* a real TV is only 960x540 to the page: everything on one screen */
+@media (min-width:900px) and (max-height:640px) and (orientation:landscape){
+ body.tv main{padding-top:6px!important;padding-bottom:6px!important;font-size:16px;max-width:96vw!important}body.tv #sub{display:none}body.tv h1#h1{font-size:28px!important;margin:0 0 6px}
+ body.tv:has(#app.nightv) .tabs,body.tv:has(#app.finalv) .tabs{display:none}body.tv .tabs button{padding-top:6px;padding-bottom:6px}
+ body.tv .card{padding:10px 14px!important;margin-bottom:8px!important}body.tv .note{font-size:13.5px;margin:4px 0}
+ body.tv #app.nightv .nextc img{max-height:25vh}body.tv #app.nightv .nextc h2{margin:4px 0}
+ body.tv #tnQR{width:150px!important;height:150px!important;flex:none}body.tv td,body.tv th{font-size:15px;padding:4px 6px}
+ body.tv #app.nightv .phC>div{flex-wrap:nowrap!important}body.tv #app.nightv .phC>div>div:last-child{text-align:left}
+ body.tv #app.mid .phC>h2,body.tv #app.mid .phC>.note{display:none}body.tv #app.mid #tnQR{width:96px!important;height:96px!important}
+ body.tv #app.setupv .card h2{margin:0 0 6px;font-size:18px}
 }
 </style><!--tnlook2--><style>
 .card{border:1px solid rgba(246,196,69,.3)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 40px rgba(246,196,69,.05),0 12px 30px rgba(0,0,0,.45);position:relative}
@@ -103,8 +114,8 @@ function totals(){const T={};P.roster.forEach(r=>T[r.name]=0);P.results.forEach(
 function rankOf(R,name){let pl=0;for(const grp of R.places){if(grp.includes(name))return pl;pl+=grp.length}return -1}
 function phonesCard(){if(!SITE)return"";const G2=window.GNN;const N=G2&&G2.night&&G2.night();
  if(!N)return`<div class="card"><h2>📱 Phones</h2><p class="note">${G2?"Starting a Game Night room…":"Loading…"}</p></div>`;
- const url=G2.nightURL(N.code);const mem=Object.values(N.members||{}).map(m=>m.name).filter(Boolean);
- return`<div class="card" style="text-align:center"><h2>📱 Players: join on your phone</h2><div style="display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap"><div id="tnQR" style="width:150px;height:150px;background:#fff;border-radius:12px;padding:6px"></div><div><div class="note" style="margin:0">Game Night room</div><div style="font:900 44px ui-monospace,monospace;letter-spacing:.15em;color:var(--gold)">${esc(N.code)}</div><div class="note" style="margin:0">Scan, or type the code in the Join box on amartin1983.github.io</div></div></div>
+ const url=G2.nightURL(N.code);const mem=Object.keys(N.members||{}).filter(u=>u!==N.host).map(u=>N.members[u].name).filter(Boolean);
+ return`<div class="card phC" style="text-align:center"><h2>📱 Players: join on your phone</h2><div style="display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap"><div id="tnQR" style="width:150px;height:150px;background:#fff;border-radius:12px;padding:6px"></div><div><div class="note" style="margin:0">Game Night room</div><div style="font:900 44px ui-monospace,monospace;letter-spacing:.15em;color:var(--gold)">${esc(N.code)}</div><div class="note" style="margin:0">Scan, or type the code in the Join box on amartin1983.github.io</div></div></div>
  <p class="note">Join <b>once</b>. Each next game opens on your phone by itself and takes your seat.</p>${mem.length?`<p class="note">In the room: ${mem.map(esc).join(", ")}</p>`:""}</div>`}
 let qrL=null;async function drawQR(){const el=document.getElementById("tnQR");if(!el)return;const N=window.GNN&&GNN.night();if(!N)return;const url=GNN.nightURL(N.code);if(el.dataset.u===url)return;el.dataset.u=url;try{if(!window.qrcode){if(!qrL)qrL=new Promise((r,j)=>{const sc=document.createElement("script");sc.src="/lib/qrcode.js";sc.onload=r;sc.onerror=j;document.head.appendChild(sc)});await qrL}const q=qrcode(0,"M");q.addData(url);q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:1,scalable:true})}catch(e){el.innerHTML='<p style="color:#333;font-size:12px">QR unavailable</p>'}}
 let roomBusy=false;async function ensureRoom(){if(roomBusy)return;roomBusy=true;try{
@@ -116,11 +127,11 @@ let roomBusy=false;async function ensureRoom(){if(roomBusy)return;roomBusy=true;
 function drawNight(){const a=$("app");a.className="";
  if(!playing())return drawSetup(a);
  const list=active();if(P.idx>=list.length)return drawFinal(a);
- a.className="nightv";const T=totals(),names=Object.keys(T).sort((x,y)=>T[y]-T[x]);const top=names.length?T[names[0]]:0;const g=GBY[list[P.idx]];
+ a.className="nightv"+(P.results.length?" mid":"");const T=totals(),names=Object.keys(T).sort((x,y)=>T[y]-T[x]);const top=names.length?T[names[0]]:0;const g=GBY[list[P.idx]];
  a.innerHTML=`<div class="card nextc"><div class="dk">Game ${P.idx+1} of ${list.length}</div><div class="prog">${list.map((s,i)=>`<i class="${i<P.idx?"d":i===P.idx?"c":""}"></i>`).join("")}</div>
   <img src="../art/cards/${g.s}.webp" alt=""><h2 style="font-size:28px">${esc(g.n)}</h2><p class="note" style="margin:0 0 6px">${esc(g.d)}</p>
   <button class="b big w" id="go">▶ Play ${esc(g.n)}</button>
-  <p class="note">${P.mode==="tv"?"The TV opens the game's room. Everyone joins on their phone by scanning the code. When the game ends, tap <b>Back to Trivia Night</b>.":"Everyone plays on this device. When the game ends, tap <b>Back to Trivia Night</b>."}</p></div>
+  <p class="note">${P.mode==="tv"?"Every phone in the room goes to the game by itself. When it ends, choose <b>Back to Trivia Night</b>.":"Everyone plays on this device. When the game ends, tap <b>Back to Trivia Night</b>."}</p></div>
   ${P.mode==="tv"?phonesCard():""}<div class="card"><h2>📊 Scoreboard</h2>${names.length?board(names,T,top):`<p class="note">Players show up here after the first game.</p>`}<p class="note">Each game: 1st = 5 points, 2nd = 3, 3rd = 2, everyone else = 1.</p></div>
   <div class="row"><button class="b s sm grow" id="skip">⏭ Skip this game</button><button class="b r sm grow" id="end">⏹ End the night</button></div>`;
  $("go").onclick=()=>launch(g);if(P.mode==="tv"){drawQR();if(window.GNN&&!GNN.night())ensureRoom()}$("skip").onclick=()=>{P.results.push({game:g.s,places:[],skipped:1});P.idx++;save();draw()};
