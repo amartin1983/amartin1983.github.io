@@ -330,5 +330,5 @@ document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&
 (function(){try{var c=document.querySelector('script[src*="gnnight.js"]');if(!c)return;var root=c.src.replace(/gnnight\.js.*$/,'');var rel=location.pathname.slice(new URL(root).pathname.length).split('/')[0];
  if(!rel||/^(tv|remote|me|players|league|testnight|trivianight|index\.html)$/.test(rel))return;var s=document.createElement('script');s.src=root+'gnfx.js?v=3';s.defer=true;document.head.appendChild(s)}catch(e){}})();
 /* gnsim (Dec 23, 2026): trivia rooms where everyone answers at once, see lib/gnsim.js */
-(function(){try{if(!/\/(smart10|linkee|timeline|triviamurder|herdmentality|shotinthedark|surveysays)\//.test(location.pathname))return;var a=document.querySelector('script[src*="gnnight.js"]');if(!a)return;
- var s=document.createElement('script');s.src=a.src.replace(/gnnight\.js.*$/,'')+'lib/gnsim.js?v=1';document.head.appendChild(s)}catch(e){}})();
+(function(){try{if(!/\/(smart10|linkee|timeline|triviamurder|herdmentality|shotinthedark|surveysays|firsttoworst|medium|snakeoil|dreamtales|scattergories|insider|ito|boggle)\//.test(location.pathname))return;var a=document.querySelector('script[src*="gnnight.js"]');if(!a)return;
+ var s=document.createElement('script');s.src=a.src.replace(/gnnight\.js.*$/,'')+'lib/gnsim.js?v=2';document.head.appendChild(s)}catch(e){}})();

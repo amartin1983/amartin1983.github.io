@@ -299,8 +299,8 @@ function newGame(cfg){cfg=Object.assign({},cfg,{players:cfg.players.slice()});co
 function others(g){const r=[];for(let k=1;k<g.n;k++)r.push((g.teller+k)%g.n);return r}
 function dec(g){if(g.ph==="over")return{who:-1,kind:"over",opts:[]};const t=g.teller,P=g.P[t];
  if(g.ph==="tell")return{who:t,kind:"tell",opts:P.hand.map(c=>({id:"tell:"+c,c}))};
- if(g.ph==="play"){const p=others(g).find(q=>g.played[q]==null);return{who:p,kind:"play",clue:g.clue,opts:g.P[p].hand.map(c=>({id:"c:"+c,c}))}}
- if(g.ph==="vote"){const p=others(g).find(q=>g.votes[q]==null);return{who:p,kind:"vote",clue:g.clue,opts:g.table.filter(x=>x.p!==p).map(x=>({id:"v:"+x.c,c:x.c}))}}
+ if(g.ph==="play"){const p=others(g).includes(g.__as)&&g.played[g.__as]==null?g.__as:others(g).find(q=>g.played[q]==null);return{who:p,kind:"play",clue:g.clue,opts:g.P[p].hand.map(c=>({id:"c:"+c,c}))}}
+ if(g.ph==="vote"){const p=others(g).includes(g.__as)&&g.votes[g.__as]==null?g.__as:others(g).find(q=>g.votes[q]==null);return{who:p,kind:"vote",clue:g.clue,opts:g.table.filter(x=>x.p!==p).map(x=>({id:"v:"+x.c,c:x.c}))}}
  if(g.ph==="res")return{who:t,kind:"res",opts:[{id:"next"}]};
  return{who:-1,kind:"?",opts:[]}}
 function act(g,id){const d=dec(g);const [a,b,...rest]=id.split(":");const base=a+":"+b;
@@ -628,7 +628,7 @@ let netTimer=null;
 function netSchedule(g,d){clearTimeout(netTimer);if(d.who<0)return;const P=g.P[d.who];const v=NET.v;
  const vis=document.visibilityState!=="hidden";const quick=(NET.isHost?500:1300)+Math.random()*500;
  if(P.bot){const delay=FAST?20:(vis?quick:9000+Math.random()*4000);netTimer=setTimeout(()=>{if(NET.v!==v||!G)return;netMove(botMove(G),d.who)},delay);return}
- if(NET.cfg.timer>0){const ms=deadline()-Date.now();
+ if(NET.cfg&&NET.cfg.timer>0){const ms=deadline()-Date.now();
   if(ms<=0){netTimer=setTimeout(()=>{if(NET.v!==v||!G)return;netMove(botMove(G),d.who)},d.who===NET.me?0:(vis?quick+800:10000));return}
   netTimer=setTimeout(()=>render(),Math.min(ms,1000))}}
 /* ---------- boot ---------- */
