@@ -14,7 +14,8 @@
   const CFG={apiKey:"AIzaSyDnpQSau4WYf-v8MO2MwZxY0MtEkaqe0-s",authDomain:"nb-game-night.firebaseapp.com",databaseURL:"https://nb-game-night-default-rtdb.firebaseio.com",projectId:"nb-game-night",storageBucket:"nb-game-night.firebasestorage.app",messagingSenderId:"945812072823",appId:"1:945812072823:web:cbd8adb267291cbc9a9972"};
   const FBV="10.12.2",QS=new URLSearchParams(location.search);
   const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const loadS=src=>new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error("load "+src));document.head.appendChild(s)});
+  const ROOT=((document.querySelector('script[src*="gn-duo.js"]')||{}).src||"").replace(/remote\/gn-duo\.js.*$/,"");
+  const loadS=src=>new Promise((res,rej)=>{if(ROOT&&src.slice(0,3)==="../")src=ROOT+src.slice(3);const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error("load "+src));document.head.appendChild(s)});
   const lsName={get(){try{return localStorage.getItem("gn_name")||JSON.parse(localStorage.getItem("cit_name")||'""')||""}catch(e){return localStorage.getItem("gn_name")||""}},set(v){try{localStorage.setItem("gn_name",v)}catch(e){}}};
   const D={A:null,db:null,uid:null,gid:null,cfg:null,seats:{},here:{},v:0,st:null,seat:-1,offs:[],hb:0,panel:null,view:"home",starting:false};
   let fbP=null;const MAX=()=>(D.A&&D.A.max)||2,MIN=()=>(D.A&&D.A.min)||2;
@@ -47,7 +48,7 @@
 #gnTVp{position:fixed;right:76px;top:14px;z-index:9400;border:0;border-radius:99px;padding:12px 20px;font:800 17px/1 system-ui,sans-serif;background:linear-gradient(#ffe08a,#f0a91f);color:#2a1800;box-shadow:0 6px 18px rgba(0,0,0,.45);cursor:pointer}
 #gnduo .gd-or{text-align:center;opacity:.5;font-size:13px;margin:14px 0 2px}`;document.head.appendChild(s)}
 
-  let stP=null;const stage=()=>stP||(stP=loadS("../lib/gnstage.js?v=3").catch(()=>{stP=null}));
+  let stP=null;const stage=()=>stP||(stP=loadS("../lib/gnstage.js?v=4").catch(()=>{stP=null}));
   function panel(){css();if(!D.panel){D.panel=document.createElement("div");D.panel.id="gnduo";document.body.appendChild(D.panel);
       D.panel.addEventListener("click",onClick)}return D.panel}
   function close(){if(D.panel){D.panel.remove();D.panel=null}}
