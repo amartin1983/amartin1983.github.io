@@ -81,7 +81,17 @@ function sameGame(a,b){try{var A=new URL(a),B=new URL(b);return A.pathname===B.p
 /* host: tell the room whenever this page has a game to join; everyone: list the code for the Join box */
 async function tick(){prefill();decorate();var j=curJoin();
   if(j&&j.url!==lastIdx&&j.code){lastIdx=j.url;try{var f=await fb();var r=f.db.ref("join/"+String(j.code).toUpperCase());var s=await r.once("value");var v=s.val();if(!v||v.uid===f.uid||Date.now()-(v.t||0)>2*864e5)await r.set({url:j.url,t:Date.now(),uid:f.uid,game:PAGE,title:title()})}catch(e){}}
+  if(j&&j.code)lateJoin(j);
   if(NIGHT&&NIGHT.mine&&j&&j.url!==lastPub){lastPub=j.url;try{var f2=await fb();await f2.db.ref("nights/"+NIGHT.code).update({url:j.url,game:PAGE,title:title(),ts:Date.now(),last:Date.now()})}catch(e){}}}
+/* Trivia Night latecomers (Dec 24, 2026): the code on the TV during a game is that game's own code, so someone who scanned it
+   was left behind when the next game started. The TV notes which night a game belongs to; a phone that opens the game joins that night. */
+var ljP="",ljR="";
+async function lateJoin(j){var c=String(j.code).toUpperCase(),tv=/[?&]tv(auto)?=1/.test(location.search),pl=null;if(!/^[A-Z0-9]+$/.test(c))return;
+  try{pl=JSON.parse(LS.g("gn_tnight","null"))}catch(e){}
+  if(NIGHT&&NIGHT.mine){if(ljP===c||!tv||!pl||pl.done||pl.mode!=="tv")return;ljP=c;try{var f=await fb();await f.db.ref("online/gnnights/"+c).set({n:NIGHT.code,t:Date.now()})}catch(e){ljP=""}return}
+  if(tv||ljR===c)return;ljR=c;
+  try{var f2=await fb(),v=(await f2.db.ref("online/gnnights/"+c).once("value")).val();if(!v||!/^[A-Z]{5}$/.test(v.n||"")||Date.now()-(v.t||0)>432e5||LS.g("gn_night","")===v.n)return;
+    var N=(await f2.db.ref("nights/"+v.n).once("value")).val();if(N&&N.host&&N.host!==f2.uid)await joinNight(v.n)}catch(e){}}
 function kick(){if(fbP)fbP.then(pubSync).catch(function(){});if(NIGHT&&fbP)fbP.then(function(f){if(NIGHT)f.db.ref("nights/"+NIGHT.code+"/members/"+f.uid).set(myMember())}).catch(function(){});drawAll()}
 
 /* ---------- join by code (home page box, room sheet) ---------- */
@@ -437,7 +447,7 @@ if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",go);else go()}
 /* TV join codes (Dec 23): waiting room code is large with a proper white edge; during a game the code is either wholly on screen or replaced by a "Join code" button, never cut off. */
 (function(){try{var d=document,W=window,s=d.createElement("style");
 s.textContent="@media(min-width:900px){body.gnTvQ #rmQR{width:min(44vh,34vw)!important;height:min(44vh,34vw)!important;padding:14px!important;box-sizing:border-box;border-radius:8px}}#gnJC{position:fixed;right:12px;bottom:10px;z-index:60;font:700 16px system-ui,sans-serif;padding:9px 16px;border-radius:99px;border:2px solid #fff;background:#12306b;color:#fff;cursor:pointer}#gnJO{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;font:700 20px system-ui,sans-serif;text-align:center}#gnJO .q{background:#fff;padding:18px;border-radius:10px;width:min(66vh,80vw);height:min(66vh,80vw);box-sizing:border-box}#gnJO svg,#gnJO img{width:100%;height:100%;display:block}";d.head.appendChild(s);
-function big(){var v=d.querySelector("#tvq svg,#tvq img");if(!v||d.getElementById("gnJO"))return;var o=d.createElement("div");o.id="gnJO";o.innerHTML='<div class="q"></div><div>Scan to take your seat back, or to watch</div><button style="font:700 18px system-ui;padding:10px 26px;border-radius:99px;border:0;background:#ffd23f;color:#12306b">Close</button>';o.firstChild.appendChild(v.cloneNode(true));o.onclick=function(){o.remove()};d.body.appendChild(o);o.querySelector("button").focus()}
+function big(){var v=d.querySelector("#tvq svg,#tvq img");if(!v||d.getElementById("gnJO"))return;var o=d.createElement("div");o.id="gnJO";o.innerHTML='<div class="q"></div><div>'+(function(){try{var p=JSON.parse(localStorage.getItem("gn_tnight")||"null");return p&&!p.done&&p.mode==="tv"&&p.idx>=0&&location.pathname.indexOf("/"+p.cur+"/")>=0}catch(e){return false}}()?"Just arrived? Scan now to play from the next game":"Scan to take your seat back, or to watch")+'</div><button style="font:700 18px system-ui;padding:10px 26px;border-radius:99px;border:0;background:#ffd23f;color:#12306b">Close</button>';o.firstChild.appendChild(v.cloneNode(true));o.onclick=function(){o.remove()};d.body.appendChild(o);o.querySelector("button").focus()}
 W.__gnJoin=big;
 function tick(){var tv=false;try{tv=MODE==="tv"||!!NET.tv}catch(e){return}d.body.classList.toggle("gnTvQ",tv);
  var b=d.getElementById("gnJC"),t=d.getElementById("tvQR"),q=d.getElementById("tvq"),g=d.getElementById("game");
