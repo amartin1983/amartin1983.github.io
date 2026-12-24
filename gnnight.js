@@ -109,7 +109,7 @@ var CSS=".gnav{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:no
  "#gnnB{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:99993;width:min(440px,calc(100% - 20px));background:#1f1b17;color:#fff6e4;border:2px solid #f4c24a;border-radius:18px;padding:12px 14px;box-shadow:0 12px 30px rgba(0,0,0,.5);font:700 16px/1.3 system-ui,-apple-system,sans-serif;display:flex;align-items:center;gap:10px}"+
  "#gnnB .t{flex:1}#gnnB small{display:block;opacity:.7;font-weight:600}#gnnB button{border:0;border-radius:12px;padding:10px 14px;font:800 15px system-ui;cursor:pointer;background:#f4c24a;color:#2a1d0a}#gnnB button.s{background:#3a332c;color:#fff6e4}"+
  "#gnnT{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translateX(-50%);z-index:99994;background:#1f1b17;color:#fff6e4;padding:10px 16px;border-radius:14px;font:700 15px system-ui;box-shadow:0 8px 24px rgba(0,0,0,.4)}"+
- "#gnnTV{position:fixed;left:16px;bottom:16px;z-index:99980;display:flex;align-items:center;gap:10px;background:rgba(20,16,12,.78);color:#fff6e4;padding:10px 16px;border-radius:40px;font:800 22px system-ui;backdrop-filter:blur(6px)}#gnnTV .gnav{width:52px;height:52px;font-size:22px;margin-left:-14px}#gnnTV .gnav:first-of-type{margin-left:0}#gnnTV b{font-family:ui-monospace,monospace;letter-spacing:.15em;color:#ffe08a}"+
+ "#gnnTV{position:fixed;left:16px;bottom:16px;z-index:99980;display:flex;align-items:center;gap:10px;background:rgba(20,16,12,.78);color:#fff6e4;padding:10px 16px;border-radius:40px;font:800 22px system-ui;backdrop-filter:blur(6px)}#gnnTV .gnav{width:52px;height:52px;font-size:22px;margin-left:-14px}#gnnTV .gnav:first-of-type{margin-left:0}#gnnTV b{font-family:ui-monospace,monospace;letter-spacing:.15em;color:#ffe08a}@media(max-height:700px){#gnnTV{left:auto;right:66px;bottom:auto;top:8px;gap:7px;padding:4px 12px 4px 5px;font-size:14px}#gnnTV .gnav{width:28px;height:28px;font-size:13px;margin-left:-9px}}"+
  "#gncS .gnnI .gnav{width:26px;height:26px;font-size:13px}";
 function css(){if(d.getElementById("gnnCss"))return;var s=d.createElement("style");s.id="gnnCss";s.textContent=CSS;d.head.appendChild(s)}
 function toast(t){css();var o=d.getElementById("gnnT");if(o)o.remove();var e=d.createElement("div");e.id="gnnT";e.textContent=t;d.body.appendChild(e);setTimeout(function(){e.remove()},3500)}
@@ -151,7 +151,8 @@ function menuItems(){var S=d.getElementById("gncS");if(!S||S.classList.contains(
 /* TV: who's here, big */
 function drawTV(){var tv=PAGE==="tv"||d.body.classList.contains("tv")||QS.get("tv")==="1";var o=d.getElementById("gnnTV");
   if(!tv||!NIGHT){if(o)o.remove();return}css();if(!o){o=d.createElement("div");o.id="gnnTV";d.body.appendChild(o)}var M=NIGHT.members||{};
-  o.innerHTML=Object.keys(M).slice(0,10).map(function(u){return avHTML(M[u])}).join("")+'<span>Room <b>'+esc(NIGHT.code)+'</b></span>'}
+  /* the TV itself is in the room too, but it isn't a player */if(!drawTV.u&&fbP)fbP.then(function(f){if(!drawTV.u){drawTV.u=f.uid;drawTV()}}).catch(function(){});
+  o.innerHTML=Object.keys(M).filter(function(u){return u!==drawTV.u}).slice(0,10).map(function(u){return avHTML(M[u])}).join("")+'<span>Room <b>'+esc(NIGHT.code)+'</b></span>'}
 function drawAll(){drawSheet();drawTV();HOOKS.forEach(function(f){try{f(NIGHT)}catch(e){}})}
 
 /* ---------- start ---------- */
@@ -253,17 +254,20 @@ if(d.body)boot();else d.addEventListener("DOMContentLoaded",boot);
   try{localStorage.setItem('gn_tnight_res',JSON.stringify({game:slug,places:places,t:Date.now()}))}catch(e){}
   var b=document.createElement('div');b.id='gnTnBack';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 64px);z-index:2147483001;background:#1a1030;color:#f4f0ff;border:2px solid #ffcc33;border-radius:16px;padding:10px 12px;display:flex;gap:10px;align-items:center;font:700 15px system-ui;box-shadow:0 8px 30px rgba(0,0,0,.5);width:min(94vw,440px);box-sizing:border-box';
   b.innerHTML='<span style="flex:1">🎯 Result saved for Trivia Night</span><a href="'+back+'" style="background:#ffcc33;color:#1a1030;border-radius:11px;padding:9px 12px;text-decoration:none;font-weight:900;white-space:nowrap">Back to Trivia Night ›</a>';
+  if(innerHeight<700&&innerWidth>=900){b.style.top='auto';b.style.bottom='8px';b.style.left='auto';b.style.right='12px';b.style.transform='none';b.style.padding='6px 8px';b.style.width='400px';b.style.fontSize='14px'}
   var o=document.getElementById('gnTnBack');if(o)o.remove();document.body.appendChild(b)},1500)}catch(e){}})();
 
 
 /* gnauto (Dec 22, 2026): arriving from a Game Night room banner (?gnauto=1) takes your seat in the game's online room by itself,
    using the name saved in your profile, so a TV game night needs no extra taps on each phone. */
-(function(){try{var q=new URLSearchParams(location.search),ss=null;try{ss=sessionStorage.getItem('gnauto');sessionStorage.removeItem('gnauto')}catch(e){}if(!q.get('gnauto')&&!ss)return;var k=0,hits=0,last=-9;
+(function(){try{var q=new URLSearchParams(location.search),ss=null;try{ss=sessionStorage.getItem('gnauto');sessionStorage.removeItem('gnauto')}catch(e){}var nv='';try{nv=(performance.getEntriesByType('navigation')[0]||{}).name||''}catch(e){} /* the game may already have tidied the address before this script runs, so look at the address the page was opened with */
+ if(!q.get('gnauto')&&!ss&&!/[?&]gnauto=1/.test(nv))return;var k=0,hits=0,last=-9;
  /* Dec 23: wait until the room has really loaded, and keep trying until the seat is taken (a tap that lands too early is lost) */
+ var gone=0;
  var t=setInterval(function(){k++;var b=document.getElementById('rmJoinBtn'),n=document.getElementById('rmMyName');
   if(b&&n&&b.offsetParent!==null&&!b.disabled&&__gnRoomReady()){if(!n.value){var nm='';try{nm=(JSON.parse(localStorage.getItem('gn_me')||'{}')||{}).name||''}catch(e){}if(nm){n.value=nm;n.dispatchEvent(new Event('input',{bubbles:true}))}}
    if(n.value&&k-last>=6){last=k;hits++;b.click()}}
-  var gm=document.getElementById('game');if(hits>6||k>120||(hits&&b&&b.offsetParent===null)||(gm&&gm.offsetParent!==null))clearInterval(t)},400)}catch(e){}})();
+  var gm=document.getElementById('game');if(hits>12||k>120||(hits&&b&&(gone=b.offsetParent===null?gone+1:0)>25)||(gm&&gm.offsetParent!==null))clearInterval(t)},400)}catch(e){}})();
 /* A Join tap before the room has loaded is held and sent as soon as it's ready. */
 function __gnRoomReady(){var c=document.getElementById('rmCount');return !c||/\d/.test(c.textContent)}
 document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('#rmJoinBtn');if(!b||__gnRoomReady())return;e.preventDefault();e.stopImmediatePropagation();if(b.__held)return;b.__held=1;var k=0,o=b.textContent;b.textContent='Joining…';
@@ -378,12 +382,17 @@ function side(){var o=d.getElementById("opps");if(!o||!/^(wingspan|zooloretto|ra
  if(gnZr(o).bottom>L+3||wide(o))for(var q=.92;q>=.44;q=Math.round((q-.06)*100)/100){o.style.zoom=q;if(gnZr(o).bottom<=L+3&&!wide(o))break}
  o.__s=1;o.__k=k;o.__b=gnZr(o).bottom}
 if(/\/nana\//.test(location.pathname))css("body.tv #opps{display:grid;grid-template-columns:1fr 1fr;gap:6px}body.tv #opps>*{margin:0;min-width:0}");
-function hook(){var o=W.render;if(typeof o!=="function"||!d.getElementById("rmStart")||!tgt())return;W.__gnfitMain=1;W.render=function(){var r=o.apply(this,arguments);try{fit();side()}catch(e){}return r};
+/* game over on a small TV page: slide down so the winner is on screen; back to the top when the next game starts */
+var won=0;function winner(){var g=null;try{g=G}catch(e){}if(!on()||!g)return;var ov=g.ph==="over"||g.phase==="over";
+ if(!ov){if(won){won=0;W.scrollTo(0,0)}return}if(won)return;won=1;
+ setTimeout(function(){var p=d.getElementById("panel"),b;if(!won||!p||!p.getClientRects().length)return;b=p.getBoundingClientRect();if(b.bottom>innerHeight+4)W.scrollTo({top:Math.max(0,(W.pageYOffset||0)+b.top-64),behavior:"smooth"})},2200)}
+function hook(){var o=W.render;if(typeof o!=="function"||!d.getElementById("rmStart")||!tgt())return;W.__gnfitMain=1;W.render=function(){var r=o.apply(this,arguments);try{fit();side();winner()}catch(e){}return r};
  addEventListener("resize",function(){clearTimeout(fw);fw=setTimeout(function(){try{fit();side()}catch(e){}},200)})}
 if(d.readyState==="complete")hook();else addEventListener("load",hook)}catch(e){}})();
 
 /* same idea for three older party games: during play, shrink the whole page a little so every button is on a short, wide screen */
-(function(){try{if(!/\/(wavelength|flip7|poorlyexplained|popcorn)\//.test(location.pathname))return;var d=document,tm=null,z=1,sz="";
+(function(){try{if(!/\/(wavelength|flip7|poorlyexplained|popcorn|witsandwagers)\//.test(location.pathname))return;var d=document,tm=null,z=1,sz="";
+if(/witsandwagers/.test(location.pathname)){var st=d.createElement("style");st.textContent="@media(min-width:900px) and (max-height:700px) and (orientation:landscape){#app{max-width:1500px!important}.board{grid-auto-columns:minmax(0,1fr)!important}.slot{min-width:0!important;min-height:150px!important;padding:8px 5px!important}.slot .od{width:50px!important;height:50px!important;font-size:18px!important}.slot .vl{font-size:clamp(17px,2.4vw,24px)!important;word-break:normal!important;overflow-wrap:normal}.qcard{font-size:28px!important;padding:14px 20px!important}}";d.head.appendChild(st)}
 function go(){tm=null;var a=d.getElementById("app");if(!a)return;var ok=innerWidth>=900&&innerHeight<700&&!(/wavelength/.test(location.pathname)&&gnZold()),H=innerHeight,s=innerWidth+"x"+H;
  function h(){var b=gnZr(a);return b.bottom+(W.pageYOffset||0)}var W=window;
  if(z<1){a.style.zoom="";z=1}if(!ok)return;var n=h();if(n<=H+8||n>H*1.9)return;
@@ -391,3 +400,9 @@ function go(){tm=null;var a=d.getElementById("app");if(!a)return;var ok=innerWid
 function kick(){if(!tm)tm=setTimeout(go,30)}
 function boot(){var a=d.getElementById("app");if(!a)return;new MutationObserver(function(ms){for(var i=0;i<ms.length;i++)if(ms[i].type==="childList"){kick();return}}).observe(a,{childList:true,subtree:true});addEventListener("resize",kick);kick()}
 if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",boot);else boot()}catch(e){}})();
+
+/* Waiting room: every room update (someone joins, a phone checks in) used to reset the name box, erasing what a guest was typing. Once a person has typed, only they can change it. */
+(function(){try{var d=document;function go(){var e=d.getElementById("rmMyName");if(!e||e.__keep)return;e.__keep=1;var P=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value"),t=false;
+e.addEventListener("input",function(ev){if(ev.isTrusted)t=true});
+Object.defineProperty(e,"value",{configurable:true,get:function(){return P.get.call(e)},set:function(v){if(t||v===P.get.call(e))return;P.set.call(e,v)}})}
+if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",go);else go()}catch(x){}})();
