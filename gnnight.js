@@ -478,5 +478,5 @@ if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",go);else go();
  if(d.body)go();else d.addEventListener('DOMContentLoaded',go)}catch(e){}})();
 
 /* 👥 Players panel (Dec 24, 2026): swap, remove or add people in a running game; team picks in team games. See lib/gnseats.js. */
-(function(){try{var a=document.querySelector('script[src*="gnnight.js"]');if(!a)return;var go=function(){if(typeof window.netRematch!=='function')return;var s=document.createElement('script');s.src=a.src.replace(/gnnight\.js.*$/,'')+'lib/gnseats.js?v=1';document.head.appendChild(s)};
+(function(){try{var a=document.querySelector('script[src*="gnnight.js"]');if(!a)return;var go=function(){if(typeof window.netRematch!=='function')return;var s=document.createElement('script');s.src=a.src.replace(/gnnight\.js.*$/,'')+'lib/gnseats.js?v=2';document.head.appendChild(s)};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()}catch(e){}})();
