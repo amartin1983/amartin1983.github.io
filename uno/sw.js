@@ -1,6 +1,6 @@
 // Game Night offline support for uno (installs as an app; works offline after one visit).
 // Pages: network first, so updates show right away; the saved copy is used only when offline.
-// Shared code (.js/.css): saved copy at once, refreshed in the background.
+// Shared code (.js/.css): network first, saved copy as a fallback.
 // Art: saved after first use. Audio: network first. Online play (Firebase, IP lookups): never touched.
 const NAME='gn-uno',VERSION=NAME+'-v3',SHELL=["./", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 const CDN=['fonts.googleapis.com','fonts.gstatic.com','www.gstatic.com','unpkg.com','cdnjs.cloudflare.com','cdn.jsdelivr.net'];
@@ -16,7 +16,8 @@ self.addEventListener('fetch',e=>{
     e.respondWith(fetch(req).then(r=>save(key,r)).catch(()=>caches.match(key).then(r=>r||caches.match('./')).then(r=>r||Response.error())));return}
   if(same&&/\/audio\//.test(u.pathname)){e.respondWith(fetch(req).then(r=>save(req,r)).catch(()=>caches.match(req).then(r=>r||Response.error())));return}
   if(same&&/\.(js|css|json|webmanifest)$/.test(u.pathname)){
-    e.respondWith(caches.match(req).then(hit=>{const net=fetch(req).then(r=>save(req,r)).catch(()=>hit);return hit||net}));return}
+    // Dec 23, 2026: newest copy first, so a fix shows the first time a game is opened; the saved copy only when offline or after 4 seconds.
+    e.respondWith(caches.match(req).then(hit=>{const net=fetch(req,{cache:'no-cache'}).then(r=>save(req,r));if(!hit)return net;return Promise.race([net.then(r=>r.ok?r:hit),new Promise(z=>setTimeout(()=>z(hit),4000))]).catch(()=>hit)}));return}
   if(same&&/\/art\//.test(u.pathname)){
     e.respondWith(caches.open(VERSION).then(c=>c.match(req)).then(hit=>{const net=fetch(req,hit?{cache:'no-cache'}:undefined).then(r=>save(req,r));if(hit){net.catch(()=>{});return hit}return net}));return}
   e.respondWith(caches.match(req).then(hit=>hit||fetch(req).then(r=>save(req,r))));
