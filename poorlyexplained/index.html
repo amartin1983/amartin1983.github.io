@@ -260,17 +260,17 @@ html.pcz #app:not(.wide) button:not(:disabled){transition:transform .12s}html.pc
 </head>
 <body>
 <div id="app"></div>
-<script src="cards.js"></script>
+<script src="cards.js?v=1224"></script>
 <script>
 "use strict";
 {
 /* ================= CARDS / SETTINGS ================= */
 const CATS=PE_CATS,CK=Object.keys(CATS);
-const CARDS=PE_CARDS.map((r,i)=>({id:i,c:r[0],d:r[1],q:r[2],a:r[3],h:r[4]}));
+const CARDS=PE_CARDS.map((r,i)=>({id:i,c:r[0],d:r[1],q:r[2],a:r[3],h:r[4],p:r[5]||null}));
 const COLORS=["#ff6b5e","#3fb6c9","#ffd23f","#b79cff","#5fd68a","#ff8fd1","#ff9f43","#8fd3ff","#c7f464","#e8e8e8","#d69cff","#ffcc80"];
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const defCats={custom:true};for(const k of CK)defCats[k]=true;
-const DEF={names:"",rounds:2,timer:45,cats:defCats,diff:{1:true,2:true,3:true},kids:false,voice:true,sound:true,onlyMine:false};
+const DEF={names:"",rounds:2,timer:45,cats:defCats,diff:{1:true,2:true,3:true},kids:false,voice:true,sound:true,onlyMine:false,creative:true};
 let S=Object.assign({},DEF,store.get("pe_settings",{}));S.cats=Object.assign({},defCats,S.cats||{});if(!S.diff){S.diff=S.easy?{1:true,2:false,3:false}:{1:true,2:true,3:true}}delete S.easy;
 const DIFF=[[1,"🟢","Easy"],[2,"🟡","Normal"],[3,"🔴","Hard"]];const okD=c=>S.diff[c.d];
 let CUSTOM=store.get("pe_custom",[]);if(!Array.isArray(CUSTOM))CUSTOM=[];
@@ -326,7 +326,7 @@ function letters(a){return String(a).split(/(\s+)/).map(w=>{const f=w.search(/[A
 /* ================= GAME ================= */
 let seenK="",screen="menu",G=null,err="",homeArmed=0,customOpen=false,timerIv=null,holding=false;
 const saveGame=()=>{if(G&&G.phase!=="over")store.set("pe_game",G);else store.del("pe_game")};
-function pool(){let p=[];if(!S.onlyMine)p=CARDS.filter(c=>S.cats[c.c]&&okD(c));
+function pool(){let p=[];if(!S.onlyMine)p=CARDS.filter(c=>S.cats[c.c]&&okD(c)).map(c=>S.creative===false&&c.p?Object.assign({},c,{q:c.p}):c);
   if((S.cats.custom||S.onlyMine)&&CUSTOM.length)p=p.concat(CUSTOM.map((c,i)=>({id:"c"+i,c:"custom",e:1,q:c.q,a:c.a,h:c.h||"Our family"})));return p}
 function buildDeck(n){const by={};for(const q of shuffle(pool()))(by[q.c]=by[q.c]||[]).push(q);const keys=shuffle(Object.keys(by)),out=[];let k=0;
   while(out.length<n&&keys.some(c=>by[c].length)){const c=keys[k++%keys.length];if(by[c].length)out.push(by[c].shift())}return out}
@@ -390,6 +390,7 @@ function vMenu(){const resume=store.get("pe_game",null),p=pool().length;
   <div class="panel"><h3>Game length</h3><div class="seg">${[1,2,3].map(n=>opt("rounds",n,`${n} each`,n===1?"Quick":n===2?"Classic":"Long",S.rounds)).join("")}</div><p class="small" style="margin:8px 0 0">How many cards each player reads.</p>
     <h3 style="margin-top:14px">Time per card</h3><div class="seg">${[0,30,45,60].map(n=>opt("timer",n,n?n+"s":"Off","",S.timer)).join("")}</div></div>
   <div class="panel"><h3>Options</h3>
+    ${sw("creative","🎨 Creative explanations","Clues come at the answer sideways, like the real game. Off = the plainer, easier clues.")}
     ${sw("kids","🔤 Multiple choice","Shows 4 possible answers under every clue.")}
     ${sw("voice","📣 Read clues out loud","The device reads each clue in a voice.")}
     ${sw("sound","🔊 Sound effects","Plays even on silent/vibrate. Turn your volume up.")}</div>
@@ -488,7 +489,7 @@ window.__pe={get G(){return G},get S(){return S},get screen(){return screen},ACT
 render();
 }
 </script>
-<script>(function(){if(/github\.io$/.test(location.hostname)||/[?&]peerhost=/.test(location.search)){var s=document.createElement("script");s.src="../remote/gn-remote.js?v=1223e";document.head.appendChild(s)}})()</script>
+<script>(function(){if(/github\.io$/.test(location.hostname)||/[?&]peerhost=/.test(location.search)){var s=document.createElement("script");s.src="../remote/gn-remote.js?v=1223h";document.head.appendChild(s)}})()</script>
 <script>/* 🎓 tips for first-timers (party games): best-move coaching doesn't fit these, so they get tips */
 (function(){var K="gn_tips_hide_poorlyexplained",T=["Reader: read it slowly and with feeling. You score when someone gets it.", "Translate the boring words: \"a farm boy joins a war in space\" is Star Wars.", "Buzz only when you can say a real title. A wrong guess sits you out for that card.", "Listen to other people's wrong guesses: they can point you to the right one.", "Hints cost points, but a 1-point answer beats no answer."],hide=false;try{hide=localStorage.getItem(K)==="1"}catch(e){}
 var st=document.createElement("style");st.textContent="#gnTipB{position:fixed;left:0;top:46%;z-index:9998;border:0;border-radius:0 14px 14px 0;background:#ffd75a;color:#3a2a00;font:900 15px system-ui,sans-serif;padding:9px 10px 9px 8px;box-shadow:2px 3px 12px rgba(0,0,0,.35);opacity:.92;cursor:pointer}#gnTipB.min{padding:6px 3px;font-size:11px;opacity:.45}@media(max-width:600px){#gnTipB:not(.min){padding:7px 5px 7px 4px;font-size:14px;opacity:.85}#gnTipB .tw{display:none}}#gnTipS{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}#gnTipS>div{background:#2a2418;color:#fbf3dc;border:2px solid #ffd75a;border-radius:18px 18px 0 0;max-width:560px;width:100%;padding:18px 18px calc(18px + env(safe-area-inset-bottom));font:500 16px/1.45 system-ui,sans-serif;max-height:80vh;overflow:auto}#gnTipS h3{margin:0 0 8px;color:#ffd75a;font:900 18px system-ui,sans-serif}#gnTipS ol{margin:0 0 12px 20px;padding:0}#gnTipS li{margin:6px 0}#gnTipS .r{display:flex;gap:8px}#gnTipS button{flex:1;border:0;border-radius:12px;padding:12px;font:800 15px system-ui,sans-serif;background:#ffd75a;color:#3a2a00;cursor:pointer}#gnTipS button.s{background:rgba(255,255,255,.12);color:#fbf3dc}";document.head.appendChild(st);
@@ -540,6 +541,6 @@ function go(){try{if(localStorage.getItem("gn_art")==="0")return}catch(e){}
  var img=new Image();img.onload=function(){w.style.backgroundImage="linear-gradient(180deg,rgba(0,0,0,.08) 20%,rgba(0,0,0,.8)),url("+img.src+")";w.classList.add("on");lighten(w)};img.onerror=function(){var p=w.parentNode;p.insertBefore(el,w);p.removeChild(w)};img.src=src()}
 var st=document.createElement("style");st.textContent=".gnta{position:relative;border-radius:18px;overflow:hidden;margin:0 0 12px;background:center 38%/cover no-repeat}.gnta.on{padding:118px 12px 12px;box-shadow:0 10px 24px rgba(0,0,0,.4)}.gnta.on>*{margin-top:0!important;filter:drop-shadow(0 2px 2px rgba(0,0,0,.95)) drop-shadow(0 0 12px rgba(0,0,0,.7))}@media (min-width:760px) and (hover:hover){.gnta.on{padding-top:170px}}";document.head.appendChild(st);
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(function(){go();watch()},60)});else setTimeout(function(){go();watch()},60)})();</script>
-<script src="../gnnight.js?v=1223h" defer></script>
+<script src="../gnnight.js?v=1224a" defer></script>
 </body>
 </html>
