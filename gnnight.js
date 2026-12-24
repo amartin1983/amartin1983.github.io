@@ -431,5 +431,5 @@ if(!cur)Object.defineProperty(W,"qrcode",{configurable:true,enumerable:true,get:
 if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",go);else go()}catch(e){}})();
 
 /* start screens on a TV: painting left, settings right (lib/tvstart.js). Loaded only on wide, short screens. */
-(function(){try{var d=document,on=0;function go(){if(on||!(innerWidth>=900&&innerHeight>=480&&innerHeight<=720))return;on=1;var s=d.createElement("script");s.src="/lib/tvstart.js?v=1";d.head.appendChild(s)}
+(function(){try{var d=document,on=0;function go(){if(on||!(innerWidth>=900&&innerHeight>=480&&innerHeight<=720))return;on=1;var s=d.createElement("script");s.src="/lib/tvstart.js?v=3";d.head.appendChild(s)}
 if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",go);else go();addEventListener("resize",go)}catch(e){}})();
