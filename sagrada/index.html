@@ -241,6 +241,22 @@ footer{text-align:center;margin:24px 0 0}footer a{color:#d6dcef}
 @keyframes tvCall{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}12%{transform:translate(-50%,-50%) scale(1.08);opacity:1}22%{transform:translate(-50%,-50%) scale(1)}82%{opacity:1}100%{transform:translate(-50%,-62%) scale(.96);opacity:0}}
 @media (prefers-reduced-motion:reduce){.tvcall{animation:none;opacity:1}}
 </style>
+<style>
+/* TV teaching (Dec 24): how-to-play slides on the TV until the first move, then a tip line for about 90 seconds */
+.tvteach{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;background:rgba(6,8,20,.55);backdrop-filter:blur(3px);pointer-events:none}
+.tvteach .tt{width:min(78%,1000px);background:linear-gradient(165deg,#fffaf0,#f1e4c8);color:#2a1e10;border-radius:28px;border:6px solid #ffd060;box-shadow:0 24px 60px rgba(0,0,0,.6);padding:clamp(14px,3.2vh,34px) clamp(18px,3vw,44px);text-align:center;font-family:system-ui}
+.tvteach h2{margin:0 0 .3em;font:900 clamp(16px,3.2vh,32px) system-ui;letter-spacing:1px;color:#8a5a10;text-transform:uppercase}
+.tvteach .em{font-size:clamp(40px,11vh,110px);line-height:1.05}
+.tvteach .hd{font:900 clamp(22px,5.4vh,54px)/1.12 system-ui;margin:.15em 0 .25em}
+.tvteach .bd{font:600 clamp(15px,3.2vh,32px)/1.3 system-ui;color:#4a3a20}
+.tvteach .dots{display:flex;gap:10px;justify-content:center;margin-top:.8em}
+.tvteach .dots i{width:14px;height:14px;border-radius:50%;background:#d8c8a0}.tvteach .dots i.on{background:#e08a10;transform:scale(1.3)}
+.tvteach .ft{font:700 clamp(12px,2.2vh,22px) system-ui;color:#7a6a4a;margin-top:.7em}
+.tvteach .sl{animation:ttIn .5s ease-out}
+@keyframes ttIn{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+.tvtip{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:7;max-width:92%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:800 clamp(13px,2.6vh,26px) system-ui;color:#2a1e10;background:rgba(255,246,220,.95);border:3px solid #ffd060;border-radius:999px;padding:.3em 1em;box-shadow:0 8px 20px rgba(0,0,0,.5);pointer-events:none}
+.tvtip b{color:#a05a00}
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -334,7 +350,7 @@ const sDie=(d,cls)=>`<span class="sdie s${d.c} ${cls||""}">${pipH(d.v)}</span>`;
 let sPrev=null;
 function sWin(P,i,cp){const L=G.last;return`<div class="swc ${i===cp&&!G.over?"on":""}"><div class="swh"><b>${nm(i)}</b><span>${esc(P.win.name)}</span><em>${G.over?"":"● ".repeat(P.fav).trim()||"0 ●"}</em></div><div class="sarch"><div class="sgrid">${P.win.cells.map((cell,k)=>{const d=P.grid[k];const nw=d&&L&&L.p===i&&L.i===k&&sPrev!==JSON.stringify(L);
  return`<div class="scell ${cell&&cell.c?"g"+cell.c:cell&&cell.n?"gN":""}">${d?sDie(d,nw?"nw":""):cell&&cell.n?`<span class="pp">${pipH(cell.n)}</span>`:""}</div>`}).join("")}</div></div>${G.over?`<div class="ssc">${G.over.sc[i]} points · secret ${CN[P.priv]}</div>`:""}</div>`}
-function tvV(){const cp=G.over?-1:curP(G),CP=cp>=0?G.players[cp]:null,n=G.players.length;
+function tvV(){if(G.phase==="pattern")return`<div class="sturn" style="height:420px;flex-direction:column;font-size:44px">🪟 Everyone is choosing a window…<small style="font-size:26px;margin-top:10px">${G.players.filter(p=>p.win).length} of ${G.players.length} ready · harder windows give more favor tokens</small></div>`;const cp=G.over?-1:curP(G),CP=cp>=0?G.players[cp]:null,n=G.players.length;
  let h=`<div class="stop"><div class="srnd">${Array.from({length:10},(_,r)=>`<i class="${r<G.round?"dn":""} ${r===G.round&&!G.over?"on":""}">${r+1}</i>`).join("")}</div><div class="sturn">${G.over?`🏆 Game over`:`${nm(cp)}'s turn <small>pick ${G.t+1} of ${G.order.length}${CP.bot?" · thinking…":""}</small>`}</div></div>`;
  if(G.over)h+=`<div class="sover">🏆 ${G.over.w.map(nm).join(" & ")} win${G.over.w.length>1?"":"s"}!</div>`;
  else h+=`<div class="spool">${G.pool.length?G.pool.map(d=>sDie(d)).join(""):`<span style="font:800 22px system-ui;color:#cdb98f;align-self:center">The bag is being rolled…</span>`}</div>`;
@@ -350,9 +366,26 @@ function tvNext(){const L=document.getElementById("stvL");const x=tvQ.shift();if
 function tvMoments(){if(!G)return;const now=tvSnapOf(G);if(tvSnap&&now.key===tvSnap.key){try{tvMom(tvSnap,now)}catch(e){}}tvSnap=now}
 function tvSnapOf(g){return{key:g.players.map(p=>p.name).join(),round:g.round,phase:g.phase,over:!!g.over}}
 function tvMom(a,b){if(b.over||b.phase!=="draft")return;if(b.round!==a.round||a.phase!=="draft")tvCall(`Round ${b.round+1} of 10${b.round===9?"<small>Last round!</small>":""}`,"","place")}
+
+/* TV teaching: slides while the game is fresh (nobody has moved yet), then a tip line for 90 s. Never after a reload mid-game. */
+let ttStart=0,ttDone=false,ttTipUntil=0,ttKey="";
+function teachSlides(){return [["🪟","Build the best window","10 rounds of drafting dice into your stained-glass window."],
+ ["🎲","Take turns picking dice","2 dice each per round, picked from the pool in the middle."],
+ ["📍","Where dice can go","The first die goes on an edge. After that every die must touch another one, corners count."],
+ ["🚫","No twins side by side","Neighbors can't share a color or a number. Colored spaces need that color; shaded spaces need that number."],
+ ["⭐","How you score","The 3 goal cards, your secret color (add up those dice), 1 per favor token left, −1 per empty space."],
+ ["🧰","Tools","Pay favor tokens to bend the rules: 1 the first time, 2 after that."]]}
+function teachFresh(g){return g.phase==="pattern"||(g.round===0&&g.t===0)}
+function tvTeach(L){if(!G||G.over)return;const sl=teachSlides().filter(Boolean);const key=G.players.map(p=>p.name).join();if(key!==ttKey){ttKey=key;ttDone=!teachFresh(G);ttStart=Date.now();ttTipUntil=0}
+ let o=L.querySelector(".tvteach"),t=L.querySelector(".tvtip");
+ if(!ttDone&&teachFresh(G)){const k=Math.floor((Date.now()-ttStart)/7500)%sl.length,S0=sl[k];const h=`<div class="tt"><h2>How to play Sagrada</h2><div class="sl" data-k="${k}"><div class="em">${S0[0]}</div><div class="hd">${S0[1]}</div><div class="bd">${S0[2]}</div></div><div class="dots">${sl.map((_,i)=>`<i class="${i===k?"on":""}"></i>`).join("")}</div><div class="ft">This goes away after the first move. Tips stay at the bottom for a bit.</div></div>`;
+  if(!o){o=document.createElement("div");o.className="tvteach";L.appendChild(o)}if(o.dataset.k!==String(k)){o.innerHTML=h;o.dataset.k=k}if(t)t.remove();return}
+ if(!ttDone){ttDone=true;ttTipUntil=Date.now()+90000}if(o)o.remove();
+ if(Date.now()<ttTipUntil){const k=Math.floor(Date.now()/8000)%sl.length,S0=sl[k];if(!t){t=document.createElement("div");t.className="tvtip";L.appendChild(t)}const h=`💡 <b>${S0[1]}</b> ${S0[2]}`;if(t.dataset.k!==String(k)){t.innerHTML=h;t.dataset.k=k}}else if(t)t.remove()}
+setInterval(()=>{const L=document.querySelector("#stvL");if(L&&L.style.display!=="none")tvTeach(L)},1000);
 function tvLayer(on){let L=document.getElementById("stvL");if(!on){if(L)L.remove();return}if(!L){L=document.createElement("div");L.id="stvL";L.innerHTML='<div class="sst"></div>';document.body.appendChild(L)}tvMoments();L.firstElementChild.innerHTML=tvV();tvPlace()}
 setInterval(tvPlace,400);addEventListener("resize",()=>setTimeout(tvPlace,60));
-function gameV(){if(!G)return menuV();const me=ON?SEAT:tvMode?-1:null;if(tvMode&&tvWide()&&G.phase!=="pattern")return head()+'<div id="stvSlot"></div>';
+function gameV(){if(!G)return menuV();const me=ON?SEAT:tvMode?-1:null;if(tvMode&&tvWide())return head()+'<div id="stvSlot"></div>';
  if(G.phase==="pattern"){if(tvMode)return head()+`<div class="banner">Everyone is choosing a window…<small>${G.players.filter(p=>p.win).length} of ${G.players.length} ready</small></div>`;
   if(ON){if(G.players[SEAT].win)return head()+`<div class="banner">Waiting for others to choose…</div>`+winH(G.players[SEAT].win,G.players[SEAT].grid);return patternV(SEAT)}
   const p=G.players.findIndex(x=>!x.win);if(patCover!==p)return`<div class="cover"><div class="small">Pass the phone</div><div class="nm">${nm(p)}</div><button class="btn" data-act="pcv" data-v="${p}">I'm ${nm(p)}</button></div>`;return patternV(p)}
@@ -392,7 +425,7 @@ function rulesV(){return`<div class="top"><button class="ib" data-act="back">‹
  <p><b>Score:</b> the 3 shared goals + the total of your secret color's dice + leftover favor − 1 per empty space.</p>
  <p class="small">Solo: play alone and try to beat your best. Windows, tools and goals are our own.</p></div>`}
 let PC=false;const pcCheck=()=>gnPC(1000);
-function render(){PC=pcCheck()&&!tvMode&&screen==="game"&&G&&G.phase!=="pattern";const a=$("#app");a.className=tvMode&&screen==="game"?"wide":PC?"pc":"";a.innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();tvLayer(!!(G&&tvMode&&tvWide()&&screen==="game"&&G.phase!=="pattern"));if(window.GNLink)GNLink.redraw()}
+function render(){PC=pcCheck()&&!tvMode&&screen==="game"&&G&&G.phase!=="pattern";const a=$("#app");a.className=tvMode&&screen==="game"?"wide":PC?"pc":"";a.innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();tvLayer(!!(G&&tvMode&&tvWide()&&screen==="game"));if(window.GNLink)GNLink.redraw()}
 
 /* ============ ACTIONS ============ */
 function save(){if(!ON)ls.set("sg-game",G)}
