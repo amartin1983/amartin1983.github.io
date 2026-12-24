@@ -197,6 +197,15 @@ footer{text-align:center;margin:24px 0 0}footer a{color:#e3ead2}
 .pc .cur{width:120px;height:120px}.pc .spot:hover{fill:#ffc83d55}.pc #pendTile{cursor:pointer}.pc .mo:hover circle{fill:#fff}
 .keys{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:#e3ead2;margin:8px 4px}.keys kbd{background:#fff;color:#000;border-radius:5px;padding:1px 6px;font:700 12px system-ui;box-shadow:0 2px 0 #999}
 </style>
+<style>
+/* TV big moments (Dec 24): a big callout over the table for the moments that make people cheer */
+.tvcall{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:9;pointer-events:none;white-space:nowrap;font:900 clamp(26px,6.4vh,64px) system-ui;color:#fff;padding:.25em .8em;border-radius:22px;background:rgba(20,12,30,.86);border:4px solid #ffd060;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 40px rgba(255,208,96,.45);text-shadow:0 3px 0 rgba(0,0,0,.45);animation:tvCall 2.4s cubic-bezier(.2,.9,.3,1.2) forwards}
+.tvcall small{display:block;text-align:center;font:800 .42em system-ui;color:#ffe9b0;margin-top:.1em}
+.tvcall.bad{border-color:#ff6a4a;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 40px rgba(255,90,60,.5)}
+.tvcall.good{border-color:#7dff9a;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 40px rgba(125,255,154,.45)}
+@keyframes tvCall{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}12%{transform:translate(-50%,-50%) scale(1.08);opacity:1}22%{transform:translate(-50%,-50%) scale(1)}82%{opacity:1}100%{transform:translate(-50%,-62%) scale(.96);opacity:0}}
+@media (prefers-reduced-motion:reduce){.tvcall{animation:none;opacity:1}}
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -216,35 +225,52 @@ const T={
 const DX=[0,1,0,-1],DY=[-1,0,1,0];
 const key=(x,y)=>x+","+y;
 const edgeAt=(t,r,side)=>T[t].e[(side-r+4)%4];
-const feats=(t,r)=>T[t].f.map(f=>({k:f.k,sh:f.sh||0,e:(f.e||[]).map(e=>(e+r)%4)}));
+/* Farmers (real base-game rule, switch "🌾 Farmers"): fields are worked out from each tile's edges. Half-edges are numbered 0..7 clockwise from the top-left;
+   cities, roads and road junctions cut fields apart. A farm scores 3 per finished city it touches, at the end. */
+const FARMS={};(function(){for(const t in T){const E=T[t].e,F=T[t].f,halves=[];for(let s=0;s<4;s++)if(E[s]!=="C")halves.push(2*s,2*s+1);
+ const hubs=[],singles=[],hasM=F.some(x=>x.k==="m");F.forEach((x,fi)=>{if(x.k==="c")hubs.push({pts:x.e.map(s=>2*s+1),city:fi})});
+ F.forEach(x=>{if(x.k==="r"){if(x.e.length===2)hubs.push({pts:x.e.map(s=>2*s+1)});else singles.push(2*x.e[0]+1)}});
+ if(singles.length>=3)hubs.push({pts:singles});else if(singles.length===1&&!hasM){const ch=hubs.find(h=>h.city!=null);if(ch)ch.pts.push(singles[0])}
+ const par={};halves.forEach(h=>par[h]=h);const fd=x=>par[x]===x?x:(par[x]=fd(par[x]));
+ const btw=(p,a,b)=>{const A=a+.5,B=b+.5;return B>A?(p>A&&p<B):(p>A||p<B)};
+ for(let i=0;i<halves.length;i++)for(let j=i+1;j<halves.length;j++){const a=halves[i],b=halves[j];if(!hubs.some(h=>h.pts.some(p=>btw(p,a,b))&&h.pts.some(p=>btw(p,b,a))))par[fd(a)]=fd(b)}
+ const gr={};halves.forEach(h=>{(gr[fd(h)]=gr[fd(h)]||[]).push(h)});
+ FARMS[t]=Object.values(gr).map(hs=>{const cs=new Set();hs.forEach(p=>[(p+7)%8,(p+1)%8].forEach(q=>{const s=q>>1;if(E[s]==="C"){const ci=F.findIndex(x=>x.k==="c"&&x.e.includes(s));if(ci>=0)cs.add(ci)}}));return{h:hs,c:[...cs]}})}})();
+const feats=(t,r)=>T[t].f.map(f=>({k:f.k,sh:f.sh||0,e:(f.e||[]).map(e=>(e+r)%4)})).concat(FARMS[t].map(fm=>({k:"f",sh:0,e:[],h:fm.h.map(p=>(p+2*r)%8),c:fm.c})));
+const HALFPT=[[25,0],[75,0],[100,25],[100,75],[75,100],[25,100],[0,75],[0,25]];
+function farmRegion(b,x,y,fi){const seen={},nodes=[],cities=new Set(),st=[[x,y,fi]];
+ while(st.length){const[cx,cy,cf]=st.pop(),K=key(cx,cy)+"#"+cf;if(seen[K])continue;seen[K]=1;nodes.push([cx,cy,cf]);const tl=b[key(cx,cy)],F=feats(tl.t,tl.r)[cf];
+  F.h.forEach(p=>{const sd=p>>1,hh=p&1,nx=cx+DX[sd],ny=cy+DY[sd],o=b[key(nx,ny)];if(!o)return;const q=2*((sd+2)%4)+(1-hh);const of=feats(o.t,o.r).findIndex(g=>g.k==="f"&&g.h.includes(q));if(of>=0)st.push([nx,ny,of])})}
+ const men=[];nodes.forEach(([nx,ny,nf])=>b[key(nx,ny)].m.forEach(m=>{if(m.f===nf)men.push(m)}));
+ let cc=null;return{k:"f",nodes,tiles:new Set(nodes.map(n=>n[0]+","+n[1])).size,get cities(){if(cc==null){const seenC={};nodes.forEach(([cx,cy,cf])=>{const tl=b[key(cx,cy)];feats(tl.t,tl.r)[cf].c.forEach(ci=>{const K=key(cx,cy)+"#"+ci;if(seenC[K])return;const R=region(b,cx,cy,ci);R.nodes.forEach(n=>seenC[n[0]+","+n[1]+"#"+n[2]]=1);if(R.done)cities.add(R.id)})});cc=cities.size}return cc},done:false,men,id:"f"+nodes.map(n=>n.join(":")).sort()[0]}}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 /* ============ RULES ============ */
 function canPlace(b,x,y,t,r){if(b[key(x,y)])return false;let n=0;for(let s=0;s<4;s++){const o=b[key(x+DX[s],y+DY[s])];if(!o)continue;n++;if(edgeAt(o.t,o.r,(s+2)%4)!==edgeAt(t,r,s))return false}return n>0}
 function spots(b,t){const out=[],seen={};for(const k in b){const[x,y]=k.split(",").map(Number);for(let s=0;s<4;s++){const X=x+DX[s],Y=y+DY[s],K=key(X,Y);if(b[K]||seen[K])continue;seen[K]=1;const rs=[0,1,2,3].filter(r=>canPlace(b,X,Y,t,r));if(rs.length)out.push({x:X,y:Y,rs})}}return out}
-function region(b,x,y,fi){const tile=b[key(x,y)],F0=feats(tile.t,tile.r)[fi];if(F0.k==="m"){let n=0;for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)if((dx||dy)&&b[key(x+dx,y+dy)])n++;
+function region(b,x,y,fi){const tile=b[key(x,y)],F0=feats(tile.t,tile.r)[fi];if(F0.k==="f")return farmRegion(b,x,y,fi);if(F0.k==="m"){let n=0;for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)if((dx||dy)&&b[key(x+dx,y+dy)])n++;
   return{k:"m",nodes:[[x,y,fi]],tiles:1,n,done:n===8,men:tile.m.filter(m=>m.f===fi),id:"m"+key(x,y)}}
  const seen={},nodes=[],tiles=new Set();let open=0,sh=0;const st=[[x,y,fi]];
  while(st.length){const[cx,cy,cf]=st.pop(),K=key(cx,cy)+"#"+cf;if(seen[K])continue;seen[K]=1;nodes.push([cx,cy,cf]);tiles.add(key(cx,cy));const tl=b[key(cx,cy)],F=feats(tl.t,tl.r)[cf];sh+=F.sh;
   F.e.forEach(e=>{const nx=cx+DX[e],ny=cy+DY[e],o=b[key(nx,ny)];if(!o){open++;return}const of=feats(o.t,o.r).findIndex(g=>g.k===F.k&&g.e.includes((e+2)%4));if(of>=0)st.push([nx,ny,of])})}
  const men=[];nodes.forEach(([nx,ny,nf])=>b[key(nx,ny)].m.forEach(m=>{if(m.f===nf)men.push(m)}));
  return{k:F0.k,nodes,tiles:tiles.size,sh,done:open===0,men,id:nodes.map(n=>n.join(":")).sort()[0]}}
-function points(R,final){if(R.k==="m")return final?1+R.n:9;if(R.k==="r")return R.tiles;return(R.tiles+R.sh)*(R.done&&!final?2:1)}
+function points(R,final){if(R.k==="f")return final?3*R.cities:0;if(R.k==="m")return final?1+R.n:9;if(R.k==="r")return R.tiles;return(R.tiles+R.sh)*(R.done&&!final?2:1)}
 function award(g,R,final,why){if(!R.men.length)return;const c={};R.men.forEach(m=>c[m.p]=(c[m.p]||0)+1);const mx=Math.max(...Object.values(c)),win=Object.keys(c).filter(p=>c[p]===mx).map(Number),pts=points(R,final);
- win.forEach(p=>g.players[p].score+=pts);if(pts)say(g,`${["🏰","🛣️","⛪"][["c","r","m"].indexOf(R.k)]} ${win.map(p=>nmP(g,p)).join(" & ")} +${pts}${why||""}`);
+ win.forEach(p=>g.players[p].score+=pts);if(pts)say(g,`${["🏰","🛣️","⛪","🌾"][["c","r","m","f"].indexOf(R.k)]} ${win.map(p=>nmP(g,p)).join(" & ")} +${pts}${why||""}`);
  R.nodes.forEach(([x,y,f])=>{const tl=g.board[key(x,y)];tl.m=tl.m.filter(m=>{if(m.f===f){g.players[m.p].meeples++;return false}return true})})}
 function newGame(players){const deck=[];for(const t in T)for(let i=0;i<T[t].n;i++)deck.push(t);shuffle(deck);
- const g={v:1,players:players.map(p=>({name:p.name,uid:p.uid||null,bot:!!p.bot,score:0,meeples:7})),board:{"0,0":{t:"D",r:0,m:[]}},deck,cur:0,tile:null,phase:"place",last:{x:0,y:0},turn:0,log:[],over:null,burned:0};
+ const g={v:1,farm:typeof S==="undefined"||S.farm!==false,players:players.map(p=>({name:p.name,uid:p.uid||null,bot:!!p.bot,score:0,meeples:7})),board:{"0,0":{t:"D",r:0,m:[]}},deck,cur:0,tile:null,phase:"place",last:{x:0,y:0},turn:0,log:[],over:null,burned:0};
  drawTile(g);return g}
 function drawTile(g){g.tile=null;while(g.deck.length){const t=g.deck.pop();if(spots(g.board,t).length){g.tile=t;break}g.burned++;say(g,"🗑️ A tile that fit nowhere was removed")}if(!g.tile)finish(g)}
 function say(g,t){g.log.push(t);if(g.log.length>6)g.log.shift()}
 const PCOL=["#e53935","#1e88e5","#fdd835","#43a047","#212121"],PE=["🔴","🔵","🟡","🟢","⚫"];
 const nmP=(g,p)=>PE[p]+" "+g.players[p].name;
 function doPlace(g,p,x,y,r){if(g.phase!=="place")return"Not now";if(p!==g.cur)return"Not your turn";if(!canPlace(g.board,x,y,g.tile,r))return"Doesn't fit there";g.board[key(x,y)]={t:g.tile,r,m:[]};g.last={x,y};g.phase="meeple";g.turn++;return""}
-function meepleOpts(g,p){const{x,y}=g.last,tl=g.board[key(x,y)];if(!tl||g.players[p].meeples<1)return[];return feats(tl.t,tl.r).map((F,fi)=>fi).filter(fi=>!region(g.board,x,y,fi).men.length)}
+function meepleOpts(g,p){const{x,y}=g.last,tl=g.board[key(x,y)];if(!tl||g.players[p].meeples<1)return[];const FF=feats(tl.t,tl.r);return FF.map((F,fi)=>fi).filter(fi=>(FF[fi].k!=="f"||g.farm)&&!region(g.board,x,y,fi).men.length)}
 function doMeeple(g,p,fi){if(g.phase!=="meeple")return"Not now";if(p!==g.cur)return"Not your turn";const{x,y}=g.last,tl=g.board[key(x,y)];
  if(fi>=0){if(!meepleOpts(g,p).includes(fi))return"You can't put a meeple there";tl.m.push({f:fi,p});g.players[p].meeples--}
  // score finished roads/cities touching this tile, then nearby monasteries
- const done=new Set();feats(tl.t,tl.r).forEach((F,i)=>{if(F.k==="m")return;const R=region(g.board,x,y,i);if(R.done&&!done.has(R.id)){done.add(R.id);award(g,R,false)}});
+ const done=new Set();feats(tl.t,tl.r).forEach((F,i)=>{if(F.k==="m"||F.k==="f")return;const R=region(g.board,x,y,i);if(R.done&&!done.has(R.id)){done.add(R.id);award(g,R,false)}});
  for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){const o=g.board[key(x+dx,y+dy)];if(!o)continue;feats(o.t,o.r).forEach((F,i)=>{if(F.k!=="m")return;const R=region(g.board,x+dx,y+dy,i);if(R.done)award(g,R,false)})}
  g.turn++;g.phase="place";if(!g.deck.length){finish(g);return""}g.cur=(g.cur+1)%g.players.length;drawTile(g);return""}
 function finish(g){const done=new Set();for(const k in g.board){const[x,y]=k.split(",").map(Number),tl=g.board[k];tl.m.slice().forEach(m=>{const R=region(g.board,x,y,m.f);if(done.has(R.id))return;done.add(R.id);award(g,R,true," (unfinished)")})}
@@ -254,9 +280,9 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 function botPlan(g){const p=g.cur,me=g.players[p];let best=null,bv=-1e9;const left=g.deck.length;
  spots(g.board,g.tile).forEach(s=>s.rs.forEach(r=>{const g2=clone(g);g2.log=[];doPlace(g2,p,s.x,s.y,r);const opts=[-1].concat(meepleOpts(g2,p));
   opts.forEach(fi=>{const g3=clone(g2);const before=g3.players.map(P=>P.score);doMeeple(g3,p,fi);if(!g3.over&&g3.cur!==p){}let v=(g3.players[p].score-before[p])*1.2;g3.players.forEach((P,i)=>{if(i!==p)v-=(P.score-before[i])*.8});
-   const tl=g3.board[key(s.x,s.y)];if(fi>=0&&tl&&tl.m.some(m=>m.f===fi&&m.p===p)){const R=region(g3.board,s.x,s.y,fi);v+=(R.k==="c"?(R.tiles+R.sh)*1.4:R.k==="r"?R.tiles*.8:(1+R.n)*.9)*(left>10?1:.6)-(me.meeples<=2?3:1)}
+   const tl=g3.board[key(s.x,s.y)];if(fi>=0&&tl&&tl.m.some(m=>m.f===fi&&m.p===p)){const R=region(g3.board,s.x,s.y,fi);v+=(R.k==="c"?(R.tiles+R.sh)*1.4:R.k==="r"?R.tiles*.8:R.k==="f"?(R.cities*3*(left<30?.9:.35)-2):(1+R.n)*.9)*(left>10?1:.6)-(me.meeples<=2?3:1)}
    // growing a feature I already own
-   feats(tl.t,tl.r).forEach((F,i)=>{if(F.k==="m")return;const R=region(g3.board,s.x,s.y,i);if(R.done)return;const mine=R.men.filter(m=>m.p===p).length,oth=R.men.length-mine;if(mine>oth)v+=.6;else if(oth>mine)v-=.4});
+   feats(tl.t,tl.r).forEach((F,i)=>{if(F.k==="m"||F.k==="f")return;const R=region(g3.board,s.x,s.y,i);if(R.done)return;const mine=R.men.filter(m=>m.p===p).length,oth=R.men.length-mine;if(mine>oth)v+=.6;else if(oth>mine)v-=.4});
    v+=Math.random()*.5;if(v>bv){bv=v;best={x:s.x,y:s.y,r,fi}}})}));return best}
 
 /* ============ APP ============ */
@@ -283,15 +309,15 @@ function tileArt(t,r){r=r||0;let up="";const D=T[t];let s=`<rect width="100" hei
  if(roadEnds>=3)s+=`<rect x="40" y="40" width="20" height="20" rx="3" fill="#8d6e63" stroke="#4e342e" stroke-width="2"/>`;
  if(D.f.some(f=>f.k==="m"))up+=`<g><rect x="34" y="40" width="32" height="26" fill="#d7ccc8" stroke="#4e342e" stroke-width="2.5"/><path d="M30,42 L50,24 L70,42Z" fill="#c62828" stroke="#4e342e" stroke-width="2.5"/><path d="M50,8 v14 M44,13 h12" stroke="#4e342e" stroke-width="3"/><rect x="46" y="52" width="8" height="14" fill="#4e342e"/></g>`;
  return`<g transform="rotate(${r*90} 50 50)">${s}</g>${up}<rect width="100" height="100" fill="none" stroke="#33691e" stroke-width="1.5"/>`}
-function featPos(t,fi){const F=T[t].f[fi];if(F.k==="m")return[50,46];if(F.k==="c"){if(F.e.length===1){const m=MID[F.e[0]];return[m[0]+(50-m[0])*.32,m[1]+(50-m[1])*.32]}if(F.e.length===4)return[50,50];const ax=F.e.reduce((a,e)=>a+MID[e][0],0)/F.e.length,ay=F.e.reduce((a,e)=>a+MID[e][1],0)/F.e.length;return[ax+(50-ax)*.15,ay+(50-ay)*.15]}
+function featPos(t,fi){const nf=T[t].f.length;if(fi>=nf){const fm=FARMS[t][fi-nf];if(!fm)return[50,50];let ax=0,ay=0;fm.h.forEach(p=>{ax+=HALFPT[p][0];ay+=HALFPT[p][1]});ax/=fm.h.length;ay/=fm.h.length;if(Math.hypot(ax-50,ay-50)<14){const q=HALFPT[fm.h[0]];ax=q[0];ay=q[1]}return[ax+(50-ax)*.3,ay+(50-ay)*.3]}const F=T[t].f[fi];if(F.k==="m")return[50,46];if(F.k==="c"){if(F.e.length===1){const m=MID[F.e[0]];return[m[0]+(50-m[0])*.32,m[1]+(50-m[1])*.32]}if(F.e.length===4)return[50,50];const ax=F.e.reduce((a,e)=>a+MID[e][0],0)/F.e.length,ay=F.e.reduce((a,e)=>a+MID[e][1],0)/F.e.length;return[ax+(50-ax)*.15,ay+(50-ay)*.15]}
  if(F.e.length===2){const[a,b]=F.e;const mx=(MID[a][0]+MID[b][0])/2,my=(MID[a][1]+MID[b][1])/2;return[(mx+50)/2+ (MID[a][0]-50)*.25,(my+50)/2+(MID[a][1]-50)*.25]}const m=MID[F.e[0]];return[m[0]+(50-m[0])*.42,m[1]+(50-m[1])*.42]}
 function rotPt([x,y],r){for(let i=0;i<r;i++)[x,y]=[100-y,x];return[x,y]}
-function meepleSvg(x,y,p,num){return`<g transform="translate(${x},${y})"><path d="M0,-15 a6,6 0 1 1 0.1,0 M-13,13 L-9,-2 L-15,-4 L-12,-9 L12,-9 L15,-4 L9,-2 L13,13 L4,13 L0,5 L-4,13Z" fill="${PCOL[p]}" stroke="#fff" stroke-width="2.5"/></g>`}
+function meepleSvg(x,y,p,num,lie){return`<g transform="translate(${x},${y})${lie?" rotate(90) scale(.85)":""}"><path d="M0,-15 a6,6 0 1 1 0.1,0 M-13,13 L-9,-2 L-15,-4 L-12,-9 L12,-9 L15,-4 L9,-2 L13,13 L4,13 L0,5 L-4,13Z" fill="${PCOL[p]}" stroke="#fff" stroke-width="2.5"/></g>`}
 function boardH(my){const b=G.board,ks=Object.keys(b).map(k=>k.split(",").map(Number));let x0=Math.min(...ks.map(k=>k[0]))-1,x1=Math.max(...ks.map(k=>k[0]))+1,y0=Math.min(...ks.map(k=>k[1]))-1,y1=Math.max(...ks.map(k=>k[1]))+1;
  const Z=PC?S.zoomPC:tvMode?Math.max(30,Math.min(90,Math.floor(Math.min((innerWidth*.68)/(x1-x0+1),(innerHeight-110)/(y1-y0+1))))):S.zoom,W=(x1-x0+1)*Z,H=(y1-y0+1)*Z;
  let s=`<svg class="board" width="${W}" height="${H}" viewBox="${x0*100} ${y0*100} ${(x1-x0+1)*100} ${(y1-y0+1)*100}">`;
  for(const k in b){const[x,y]=k.split(",").map(Number),tl=b[k];s+=`<g transform="translate(${x*100},${y*100})">${tileArt(tl.t,tl.r)}`;
-  tl.m.forEach(m=>{const[px,py]=rotPt(featPos(tl.t,m.f),tl.r);s+=meepleSvg(px,py,m.p)});if(G.last&&G.last.x===x&&G.last.y===y)s+=`<rect width="100" height="100" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="10 6"/>`;s+=`</g>`}
+  tl.m.forEach(m=>{const[px,py]=rotPt(featPos(tl.t,m.f),tl.r);s+=meepleSvg(px,py,m.p,0,m.f>=T[tl.t].f.length)});if(G.last&&G.last.x===x&&G.last.y===y)s+=`<rect width="100" height="100" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="10 6"/>`;s+=`</g>`}
  if(my&&G.phase==="place"&&G.tile){spots(b,G.tile).forEach(sp=>{const ok=sp.rs.includes(rot);s+=`<rect class="spot ${ok?"ok":""}" data-act="spot" data-x="${sp.x}" data-y="${sp.y}" x="${sp.x*100+4}" y="${sp.y*100+4}" width="92" height="92" rx="8"/>`});
   if(pend)s+=`<g transform="translate(${pend.x*100},${pend.y*100})" opacity=".92" id="pendTile" ${PC?`data-act="place"`:""}>${tileArt(G.tile,pend.r)}<rect width="100" height="100" fill="none" stroke="#ffc83d" stroke-width="7"/></g>`}
  if(my&&G.phase==="meeple"){const{x,y}=G.last,tl=b[key(x,y)];meepleOpts(G,G.cur).forEach(fi=>{const[px,py]=rotPt(featPos(tl.t,fi),tl.r);s+=`<g class="mo" data-act="meeple" data-v="${fi}" transform="translate(${x*100+px},${y*100+py})"><circle r="15" fill="#ffc83d" stroke="#000" stroke-width="2"/><text y="6" text-anchor="middle" font-size="17" font-weight="900">${fi+1}</text></g>`})}
@@ -299,7 +325,7 @@ function boardH(my){const b=G.board,ks=Object.keys(b).map(k=>k.split(",").map(Nu
 function trayH(my){if(!G.tile)return"";return`<div class="tray"><svg viewBox="0 0 100 100" class="cur">${tileArt(G.tile,pend?pend.r:rot)}</svg>
  <div class="tb">${my?`<button class="btn s" data-act="rot">↻ Rotate</button>${pend?`<button class="btn ok" data-act="place">✓ Place here</button>`:`<p class="small">Tap a glowing space on the map${spots(G.board,G.tile).some(s=>s.rs.includes(rot))?"":" (or rotate)"}.</p>`}`:`<p class="small">${nm(G.cur)} is placing this tile</p>`}<p class="small">🂠 ${G.deck.length} tiles left</p></div></div>`}
 function meepleH(){const{x,y}=G.last,tl=G.board[key(x,y)],opts=meepleOpts(G,G.cur);const F=feats(tl.t,tl.r);
- return`<div class="panel"><h3>Place a meeple? (${G.players[G.cur].meeples} left)</h3>${opts.map(fi=>{const R=region(G.board,x,y,fi),k=F[fi].k;return`<button class="btn s" data-act="meeple" data-v="${fi}">${fi+1}. ${k==="c"?"🏰 City":k==="r"?"🛣️ Road":"⛪ Monastery"} <small>(${k==="m"?R.n+1+" now":R.tiles+" tile"+(R.tiles>1?"s":"")}${R.done?", finished!":""})</small></button>`}).join("")}${opts.length?"":`<p class="hint">${G.players[G.cur].meeples?"Every feature on this tile is already taken.":"You have no meeples left. Finish a feature to get them back!"}</p>`}<button class="btn" data-act="meeple" data-v="-1">No meeple</button></div>`}
+ return`<div class="panel"><h3>Place a meeple? (${G.players[G.cur].meeples} left)</h3>${opts.map(fi=>{const R=region(G.board,x,y,fi),k=F[fi].k;return`<button class="btn s" data-act="meeple" data-v="${fi}">${fi+1}. ${k==="c"?"🏰 City":k==="r"?"🛣️ Road":k==="f"?"🌾 Farm (lies down, scores at the end)":"⛪ Monastery"} <small>(${k==="m"?R.n+1+" now":k==="f"?R.cities+" finished cit"+(R.cities===1?"y":"ies")+" so far":R.tiles+" tile"+(R.tiles>1?"s":"")}${R.done?", finished!":""})</small></button>`}).join("")}${opts.length?"":`<p class="hint">${G.players[G.cur].meeples?"Every feature on this tile is already taken.":"You have no meeples left. Finish a feature to get them back!"}</p>`}<button class="btn" data-act="meeple" data-v="-1">No meeple</button></div>`}
 function plH(){return`<div class="pls">${G.players.map((P,i)=>`<div class="pl ${i===G.cur&&!G.over?"on":""}" style="--pc:${PCOL[i]}"><b>${nm(i)}</b><span>⭐${P.score} · ${"♟".repeat(P.meeples)||"no meeples"}</span></div>`).join("")}</div>`}
 
 /* ===== TV table v2 ===== */
@@ -314,7 +340,15 @@ function tvV(){const cp=G.cur,mx=Math.max(1,...G.players.map(P=>P.score));
  r+=`<div class="clog">${G.log.slice(-4).map(esc).join("<br>")||"&nbsp;"}</div></div>`;
  return`<div class="cgrid"><div class="cmap">${boardH(false)}</div>${r}</div>`}
 function tvPlace(){const L=document.getElementById("ctvL"),sl=document.getElementById("ctvSlot");if(!L)return;if(!sl){L.style.display="none";return}const r0=sl.getBoundingClientRect(),lf=12,r={left:lf,top:r0.top,width:innerWidth-2*lf};const st=L.firstElementChild;if(!st||!r.width)return;const H=innerHeight-r.top-6;L.style.display="block";L.style.left=r.left+"px";L.style.top=r.top+"px";L.style.width=r.width+"px";L.style.height=H+"px";const k=Math.min(r.width/1400,H/st.offsetHeight);st.style.transform="scale("+k+")";st.style.left=Math.max(0,(r.width-1400*k)/2)+"px"}
-function tvLayer(on){let L=document.getElementById("ctvL");if(!on){if(L)L.remove();return}if(!L){L=document.createElement("div");L.id="ctvL";L.innerHTML='<div class="cst"></div>';document.body.appendChild(L)}L.firstElementChild.innerHTML=tvV();const sv=L.querySelector(".cmap svg.board");if(sv){const vb=sv.getAttribute("viewBox").split(" ").map(Number),c=vb[2]/100,r=vb[3]/100,t=Math.min(130,878/c,788/r);sv.style.setProperty("width",Math.round(c*t)+"px","important");sv.style.setProperty("height",Math.round(r*t)+"px","important")}tvPlace()}
+
+/* TV big moments: tvMom(prev,now) finds them, tvCall shows them (only on the TV, only while the game is live, never on first load) */
+let tvSnap=null,tvQ=[],tvBusy=0;
+function tvCall(t,cls,snd){tvQ.push([t,cls,snd]);if(!tvBusy)tvNext()}
+function tvNext(){const L=document.getElementById("ctvL");const x=tvQ.shift();if(!x||!L){tvBusy=0;return}tvBusy=1;const d=document.createElement("div");d.className="tvcall "+(x[1]||"");d.innerHTML=x[0];L.appendChild(d);try{if(x[2]&&SFX[x[2]])SFX[x[2]]()}catch(e){}setTimeout(()=>{d.remove();tvNext()},tvQ.length?1500:2400)}
+function tvMoments(){if(!G)return;const now=tvSnapOf(G);if(tvSnap&&now.key===tvSnap.key){try{tvMom(tvSnap,now)}catch(e){}}tvSnap=now}
+function tvSnapOf(g){return{key:g.players.map(p=>p.name).join(),sc:g.players.map(p=>p.score),over:!!g.over}}
+function tvMom(a,b){if(b.over)return;b.sc.forEach((s,i)=>{const d=s-a.sc[i];if(d>=4)tvCall(`🏰 ${esc(G.players[i].name)} +${d}`,"good","score")})}
+function tvLayer(on){let L=document.getElementById("ctvL");if(!on){if(L)L.remove();return}if(!L){L=document.createElement("div");L.id="ctvL";L.innerHTML='<div class="cst"></div>';document.body.appendChild(L)}tvMoments();L.firstElementChild.innerHTML=tvV();const sv=L.querySelector(".cmap svg.board");if(sv){const vb=sv.getAttribute("viewBox").split(" ").map(Number),c=vb[2]/100,r=vb[3]/100,t=Math.min(130,878/c,788/r);sv.style.setProperty("width",Math.round(c*t)+"px","important");sv.style.setProperty("height",Math.round(r*t)+"px","important")}tvPlace()}
 setInterval(tvPlace,400);addEventListener("resize",()=>setTimeout(tvPlace,60));
 function gameV(){if(!G)return menuV();let h=`<div class="top"><button class="ib" data-act="quit">✕</button><span class="t">Carcassonne</span>${tvMode?"":`<button class="ib" data-act="zoom">🔍</button>`}<button class="ib" data-act="rules">📜</button><button class="ib" data-act="sound">${S.sound?"🔊":"🔇"}</button></div>`;if(tvMode&&tvWide())return h+'<div id="ctvSlot"></div>';
  if(G.over){const o=G.over;return h+`<div class="banner gold">🏆 ${o.w.map(nm).join(" & ")} win${o.w.length>1?"":"s"}!<small>${G.players.map((P,i)=>`${nm(i)}: ${P.score}`).join(" · ")}</small></div>`+`<div class="bwrap">${boardH(false)}</div><div class="log">${G.log.map(esc).join("<br>")}</div>`+((ON&&SEAT!==0)||tvMode?"":`<button class="btn" data-act="again">🔁 Play again</button>`)+(tvMode?"":`<button class="btn s" data-act="home">🏠 Menu</button>`)}
@@ -334,7 +368,7 @@ function menuV(){return`${/github\.io$/.test(location.hostname)?`<a href="../" s
   ${DUO?`<button class="opt ${S.mode==="phones"?"on":""}" data-act="mode" data-v="phones">📱 Everyone's phone<small>Online, each on their own</small></button><button class="opt ${S.mode==="tv"?"on":""}" data-act="mode" data-v="tv">📺 TV + phones<small>The whole map on TV</small></button>`:""}</div>
   <p class="hint">${S.mode==="tv"?"Create the game on a phone, then on the TV open Carcassonne → TV + phones, type the code and tap “Use this screen as the table.”":S.mode==="phones"?"Everyone plays on their own phone.":"Everything is public, so just pass the phone. Tap 🤖 to make a seat a computer player."}</p></div>
  ${S.mode==="pass"||!DUO?`<div class="panel"><h3>👥 Players (2–5)</h3>${S.names.map((x,i)=>`<div class="row" style="margin:6px 0"><span style="flex:none">${PE[i]}</span><input type="text" data-name="${i}" maxlength="14" value="${esc(x)}" placeholder="${S.bots[i]?"Computer "+(i+1):"Player "+(i+1)}"><button class="ib bt ${S.bots[i]?"on":""}" style="flex:none" data-act="bot" data-v="${i}">🤖</button>${S.names.length>2?`<button class="ib" style="flex:none;background:#e8e2d4;color:#333" data-act="delname" data-v="${i}">✕</button>`:""}</div>`).join("")}${S.names.length<5?`<button class="btn s" data-act="addname">➕ Add player</button>`:""}</div>`:""}
- <div class="panel"><div class="tog"><span>🔊 Sound</span><button class="sw ${S.sound?"on":""}" data-act="sound"></button></div></div>
+ <div class="panel"><div class="tog"><span>🔊 Sound</span><button class="sw ${S.sound?"on":""}" data-act="sound"></button></div><div class="tog"><span>🌾 Farmers<small style="display:block;font-weight:600;opacity:.75">Real rule: a meeple lying in a field scores 3 for every finished city it touches, at the end.</small></span><button class="sw ${S.farm!==false?"on":""}" data-act="farm"></button></div></div>
  ${err?`<p class="err">${esc(err)}</p>`:""}
  <button class="btn" data-act="start">${S.mode==="pass"||!DUO?"🏰 Start":S.mode==="tv"?"📺 Open the game panel":"📱 Play on everyone's phone"}</button>
  <button class="btn s" data-act="rules">📜 How to play</button><footer><a href="../">‹ Back to Game Night</a></footer>`}
@@ -344,7 +378,7 @@ function rulesV(){return`<div class="top"><button class="ib" data-act="back">‹
  <p><b>Finished features score right away</b> and the meeples come back: 🛣️ road 1 per tile, 🏰 city 2 per tile + 2 per shield, ⛪ monastery 9 when surrounded.</p>
  <p><b>Most meeples on a feature</b> takes the points (ties share).</p>
  <p><b>Game end:</b> unfinished features score 1 per tile/shield; monasteries 1 + each neighbor.</p>
- <p class="small">72 base-game tiles (no farmers). Tile art is our own.</p></div>`}
+ <p class="small">72 base-game tiles. 🌾 Farmers (switch on the start screen): a meeple lying in a field scores 3 per finished city that field touches, at the end of the game. Tile art is our own.</p></div>`}
 let PC=false;const pcCheck=()=>gnPC(1000);
 function render(){PC=pcCheck()&&!tvMode&&screen==="game";const a=$("#app");a.className=tvMode&&screen==="game"?"wide":PC?"pc":"";a.innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();tvLayer(!!(G&&tvMode&&tvWide()&&screen==="game"));if(window.GNLink)GNLink.redraw();
  const bw=$("#bw");if(bw&&G){const want=pend?"p"+pend.x+","+pend.y:"l"+G.last.x+","+G.last.y+G.turn;if(want!==scrolled){scrolled=want;const b=G.board,ks=Object.keys(b).map(k=>k.split(",").map(Number)),x0=Math.min(...ks.map(k=>k[0]))-1,y0=Math.min(...ks.map(k=>k[1]))-1,fx=(pend||G.last).x,fy=(pend||G.last).y;
@@ -360,7 +394,7 @@ const me=()=>ON?SEAT:G.cur;
 let botT=0;function botTick(){clearTimeout(botT);if(ON||tvMode||!G||G.over||!G.players[G.cur].bot)return;botT=setTimeout(()=>{if(!G||G.over||!G.players[G.cur].bot)return;const p=G.cur;
  if(G.phase==="place"){const m=botPlan(G);G.__plan=m;act(g=>doPlace(g,p,m.x,m.y,m.r),"place")}else{const m=G.__plan;delete G.__plan;act(g=>doMeeple(g,p,m&&meepleOpts(g,p).includes(m.fi)?m.fi:-1))}},window.__ccFast?3:650)}
 const ACT={
- mode(b){S.mode=b.dataset.v;saveSet();render()},sound(){S.sound=!S.sound;saveSet();render()},zoom(){if(PC)S.zoomPC=S.zoomPC>=110?64:S.zoomPC+24;else S.zoom=S.zoom===56?80:S.zoom===80?40:56;saveSet();scrolled="";render()},
+ mode(b){S.mode=b.dataset.v;saveSet();render()},sound(){S.sound=!S.sound;saveSet();render()},farm(){S.farm=S.farm===false;saveSet();render()},zoom(){if(PC)S.zoomPC=S.zoomPC>=110?64:S.zoomPC+24;else S.zoom=S.zoom===56?80:S.zoom===80?40:56;saveSet();scrolled="";render()},
  bot(b){const i=+b.dataset.v;S.bots[i]=!S.bots[i];saveSet();render()},addname(){S.names.push("");S.bots.push(true);saveSet();render()},delname(b){const i=+b.dataset.v;S.names.splice(i,1);S.bots.splice(i,1);saveSet();render()},
  rules(){screen0=screen;screen="rules";render()},back(){screen=screen0||"menu";render()},
  start(){err="";if(DUO&&S.mode!=="pass"){GNDuo.open();return}const ps=S.names.map((x,i)=>({name:x.trim()||(S.bots[i]?"Computer "+(i+1):""),bot:!!S.bots[i]}));

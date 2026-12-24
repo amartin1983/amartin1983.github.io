@@ -217,11 +217,29 @@ footer{text-align:center;margin:24px 0 0}footer a{color:#d6dcef}
 .scard.go i{color:#2a4a9a}.scard.to i{color:#8a2aa8}
 .sover{text-align:center;font:900 42px system-ui;color:#ffe08a;text-shadow:0 4px 0 #3a1a00;margin:2px 0 10px}
 .ssc{font:800 18px system-ui;color:#ffe9b0;margin-top:6px;text-align:center}
+
+/* phone dice with pips (Dec 24) */
+.die{display:inline-grid!important;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:13%;box-sizing:border-box;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25),inset 0 2px 0 rgba(255,255,255,.35),0 2px 4px rgba(0,0,0,.35)}
+.die .pp{width:62%;height:62%;aspect-ratio:1;border-radius:50%;background:#fff;place-self:center;box-shadow:inset 0 -1px 0 rgba(0,0,0,.25)}
+.die.cY .pp{background:#3a2400}
+.rn{display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);width:74%;height:74%}
+.rn .pp{width:52%;height:52%;aspect-ratio:1;border-radius:50%;background:#8a8170;place-self:center}
+.win.sm .die{padding:10%}.win.sm .die .pp{width:70%;height:70%}
+.die.big{aspect-ratio:1;height:auto!important;flex:none;padding:12%!important}.pool .die.big{width:58px!important;padding:8px!important}.pool .die .pp{width:74%;height:74%}
 /* ===== PC layout (wide screen + mouse) ===== */
 #app.pc{max-width:1640px;padding:14px 22px 30px}body:has(#app.pc) #gnTipB{top:auto;bottom:16px}
 .pcg{display:grid;grid-template-columns:minmax(330px,.9fr) minmax(440px,1.2fr) minmax(300px,.9fr);gap:22px;align-items:start}
 .pc .pcg .win{max-width:min(100%,calc((100vh - 230px)*1.25))}.pc .die.big{width:54px;height:54px;font-size:26px}.pc .die.big:hover{transform:translateY(-4px)}.pc .tools{grid-template-columns:1fr}.pc .others{grid-template-columns:1fr 1fr}
 .keys{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:#d6dcef;margin:10px 4px}.keys kbd{background:#fff;color:#000;border-radius:5px;padding:1px 6px;font:700 12px system-ui;box-shadow:0 2px 0 #999}
+</style>
+<style>
+/* TV big moments (Dec 24): a big callout over the table for the moments that make people cheer */
+.tvcall{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:9;pointer-events:none;white-space:nowrap;font:900 clamp(26px,6.4vh,64px) system-ui;color:#fff;padding:.25em .8em;border-radius:22px;background:rgba(20,12,30,.86);border:4px solid #ffd060;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 40px rgba(255,208,96,.45);text-shadow:0 3px 0 rgba(0,0,0,.45);animation:tvCall 2.4s cubic-bezier(.2,.9,.3,1.2) forwards}
+.tvcall small{display:block;text-align:center;font:800 .42em system-ui;color:#ffe9b0;margin-top:.1em}
+.tvcall.bad{border-color:#ff6a4a;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 40px rgba(255,90,60,.5)}
+.tvcall.good{border-color:#7dff9a;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 40px rgba(125,255,154,.45)}
+@keyframes tvCall{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}12%{transform:translate(-50%,-50%) scale(1.08);opacity:1}22%{transform:translate(-50%,-50%) scale(1)}82%{opacity:1}100%{transform:translate(-50%,-62%) scale(.96);opacity:0}}
+@media (prefers-reduced-motion:reduce){.tvcall{animation:none;opacity:1}}
 </style>
 </head>
 <body>
@@ -297,9 +315,10 @@ try{window.SFX=SFX;window.__gnq=()=>!!(!S.sound)}catch(e){} /* lets gnfx.js give
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 const nm=i=>esc(G.players[i].name)+(G.players[i].bot?" 🤖":"");
 function head(){return`<div class="top"><button class="ib" data-act="quit">✕</button><span class="t">Sagrada</span><button class="ib" data-act="rules">📜</button><button class="ib" data-act="sound">${S.sound?"🔊":"🔇"}</button></div>`}
-const dieH=(d,cls,attrs)=>`<span class="die c${d.c} ${cls||""}" ${attrs||""}>${d.v}</span>`;
+const PIPD={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};const pipsH=v=>(PIPD[v]||[]).map(k=>`<b class="pp" style="grid-area:${1+Math.floor(k/3)}/${1+k%3}"></b>`).join("");
+const dieH=(d,cls,attrs)=>`<span class="die c${d.c} ${cls||""}" ${attrs||""} aria-label="${d.v}">${pipsH(d.v)}</span>`;
 function winH(w,grid,opt){opt=opt||{};return`<div class="win ${opt.sm?"sm":""}">${w.cells.map((cell,i)=>{const d=grid&&grid[i];const ok=opt.legal&&opt.legal.includes(i);
- return`<${ok?"button":"div"} class="cell ${cell&&cell.c?"r"+cell.c:""} ${ok?"ok":""}" ${ok?`data-act="place" data-v="${i}"`:""}>${d?dieH(d):cell&&cell.n?`<span class="rn">${cell.n}</span>`:""}</${ok?"button":"div"}>`}).join("")}</div>`}
+ return`<${ok?"button":"div"} class="cell ${cell&&cell.c?"r"+cell.c:""} ${ok?"ok":""}" ${ok?`data-act="place" data-v="${i}"`:""}>${d?dieH(d):cell&&cell.n?`<span class="rn" aria-label="${cell.n}">${pipsH(cell.n)}</span>`:""}</${ok?"button":"div"}>`}).join("")}</div>`}
 const favH=n=>"●".repeat(n)||"0";
 function goalsH(){return`<div class="goals">${G.goals.map(gi=>`<div class="goal"><b>${GOALS[gi].n}</b><span>${GOALS[gi].d}</span><i>${GOALS[gi].p} pts</i></div>`).join("")}</div>`}
 function privH(p){const c=G.players[p].priv;return peek?`<button class="priv c${c}" data-act="peek">🔒 Secret goal: sum of all <b>${CN[c]}</b> dice (${PC?"click":"tap"} to hide)</button>`:`<button class="priv" data-act="peek">🔒 ${PC?"Click":"Tap"} to see your secret color</button>`}
@@ -323,7 +342,15 @@ function tvV(){const cp=G.over?-1:curP(G),CP=cp>=0?G.players[cp]:null,n=G.player
  h+=`<div class="scards">${G.goals.map(gi=>`<div class="scard go"><i>${GOALS[gi].p} ★</i><b>🎯 ${GOALS[gi].n}</b><span>${GOALS[gi].d}</span></div>`).join("")}${G.tools.map((T,ti)=>{const t=TOOLS[T.k];return`<div class="scard to"><i>${"●".repeat(toolCost(G,ti))}</i><b>🧰 ${t.n}</b><span>${t.d}</span></div>`}).join("")}</div>`;
  sPrev=JSON.stringify(G.last||null);return h}
 function tvPlace(){const L=document.getElementById("stvL"),sl=document.getElementById("stvSlot");if(!L)return;if(!sl){L.style.display="none";return}const r0=sl.getBoundingClientRect(),lf=Math.max(8,r0.left),r={left:lf,top:r0.top,width:Math.min(r0.width,innerWidth-2*lf)};const st=L.firstElementChild;if(!st||!r.width)return;const H=innerHeight-r.top-6;L.style.display="block";L.style.left=r.left+"px";L.style.top=r.top+"px";L.style.width=r.width+"px";L.style.height=H+"px";const k=Math.min(r.width/1340,H/st.offsetHeight);st.style.transform="scale("+k+")";st.style.left=Math.max(0,(r.width-1340*k)/2)+"px"}
-function tvLayer(on){let L=document.getElementById("stvL");if(!on){if(L)L.remove();return}if(!L){L=document.createElement("div");L.id="stvL";L.innerHTML='<div class="sst"></div>';document.body.appendChild(L)}L.firstElementChild.innerHTML=tvV();tvPlace()}
+
+/* TV big moments: tvMom(prev,now) finds them, tvCall shows them (only on the TV, only while the game is live, never on first load) */
+let tvSnap=null,tvQ=[],tvBusy=0;
+function tvCall(t,cls,snd){tvQ.push([t,cls,snd]);if(!tvBusy)tvNext()}
+function tvNext(){const L=document.getElementById("stvL");const x=tvQ.shift();if(!x||!L){tvBusy=0;return}tvBusy=1;const d=document.createElement("div");d.className="tvcall "+(x[1]||"");d.innerHTML=x[0];L.appendChild(d);try{if(x[2]&&SFX[x[2]])SFX[x[2]]()}catch(e){}setTimeout(()=>{d.remove();tvNext()},tvQ.length?1500:2400)}
+function tvMoments(){if(!G)return;const now=tvSnapOf(G);if(tvSnap&&now.key===tvSnap.key){try{tvMom(tvSnap,now)}catch(e){}}tvSnap=now}
+function tvSnapOf(g){return{key:g.players.map(p=>p.name).join(),round:g.round,phase:g.phase,over:!!g.over}}
+function tvMom(a,b){if(b.over||b.phase!=="draft")return;if(b.round!==a.round||a.phase!=="draft")tvCall(`Round ${b.round+1} of 10${b.round===9?"<small>Last round!</small>":""}`,"","place")}
+function tvLayer(on){let L=document.getElementById("stvL");if(!on){if(L)L.remove();return}if(!L){L=document.createElement("div");L.id="stvL";L.innerHTML='<div class="sst"></div>';document.body.appendChild(L)}tvMoments();L.firstElementChild.innerHTML=tvV();tvPlace()}
 setInterval(tvPlace,400);addEventListener("resize",()=>setTimeout(tvPlace,60));
 function gameV(){if(!G)return menuV();const me=ON?SEAT:tvMode?-1:null;if(tvMode&&tvWide()&&G.phase!=="pattern")return head()+'<div id="stvSlot"></div>';
  if(G.phase==="pattern"){if(tvMode)return head()+`<div class="banner">Everyone is choosing a window…<small>${G.players.filter(p=>p.win).length} of ${G.players.length} ready</small></div>`;
