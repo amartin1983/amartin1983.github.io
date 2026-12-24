@@ -641,7 +641,7 @@ function tableHTML(g,d){const L=g.last,fresh=L&&L.turn===g.turn;let h=`<div clas
  const mv=money(g.pot,g.o.coinv);
  h+=`<div class="chest">${g.pot?`<div class="rays" style="opacity:${Math.min(1,.35+g.pot/12)}"></div>`:""}${chestSVG(Math.round(Math.min(innerWidth,2400)*(MODE==="tv"?.1:.07)),g.pot)}<div><div class="cn">${g.pot}</div><div class="cl">in the chest</div>${mv?`<span class="cv">💵 ${mv}</span>`:""}</div></div>`;
  g.P.forEach((P,i)=>{const [x,y]=clX(seatPos(g,i));const win=(g.ph==="over"&&g.final.winners.includes(i))||(g.ph==="between"&&g.rw===i);
-  h+=`<div class="lseat ${d.who===i&&g.ph!=="over"&&g.ph!=="between"?"turn":""} ${P.c?"":"broke"} ${win?"win":""}" style="left:${x}%;top:${y}%" data-seat="${i}"><div class="av" style="background:${SEATC[i%12]}">${esc((P.name||"?").slice(0,1).toUpperCase())}</div><div class="tx"><div class="nm">${esc(P.name)}${P.bot?" 🤖":""}${RT(g)&&P.wins?`<span class="wb">🏆${P.wins}</span>`:""}</div><div class="ct">${P.c?stackSVG(P.c,MODE==="tv"?Math.round(Math.min(innerWidth,2400)*.03):30,8)+" "+P.c:"<span class='si'>0 · still in!</span>"}</div></div></div>`});
+  h+=`<div class="lseat ${d.who===i&&g.ph!=="over"&&g.ph!=="between"?"turn":""} ${P.c?"":"broke"} ${win?"win":""}" style="left:${x}%;top:${y}%" data-seat="${i}"><div class="av" style="background:${SEATC[i%12]}">${esc((P.name||"?").slice(0,1).toUpperCase())}</div><div class="tx"><div class="nm">${esc(P.name)}${P.bot?" 🤖":""}${RT(g)&&P.wins?`<span class="wb">🏆${P.wins}</span>`:""}</div><div class="ct">${P.c?stackSVG(P.c,MODE==="tv"?Math.round(Math.min(innerWidth,2400)*.03):30,8)+" "+P.c:(g.ph==="over"?"<span class='si'>0</span>":"<span class='si'>0 · still in!</span>")}</div></div></div>`});
  if(g.ph==="over"||g.ph==="between")h+=`<div class="tray"><span class="wcoin">${coinSVG(Math.round(Math.min(innerWidth,2400)*(MODE==="tv"?.09:.07)))}</span></div>`;
  else if(L)h+=`<div class="tray">${L.faces.map(f=>dieHTML(f,fresh?(L.tense?"tense":"roll"):"")).join("")}</div>`;
  if(g.ph==="between"){const ord=g.P.map((P,i)=>i).sort((a,b)=>g.P[b].wins-g.P[a].wins||g.P[b].bank-g.P[a].bank),best=g.P[ord[0]].wins;
@@ -726,7 +726,7 @@ const GX={secret:()=>false,
   const k=Math.min(3,g.P[v].c);return`<h3>🎲 Your turn!</h3><button class="btn rollbtn" data-act="roll">🎲 Roll ${k} ${k===1?"die":"dice"}</button>${shakeBtn()}<div class="small muted" style="margin-top:6px;text-align:center">L ⬅ left · C 💰 chest · R ➡ right · •${g.o.wild?" keep · ☠ steal":" keep"}</div>`},
  wirePanel(){wireShake()},
  waitTxt:(g,d)=>esc(g.P[d.who].name)+(d.kind==="steal"?" is picking who to rob…":d.kind==="next"?" is starting the next round…":" is rolling…"),
- stat:(g,p)=>`<span class="stt">${RT(g)&&g.P[p].wins?"🏆"+g.P[p].wins+" ":""}${g.P[p].c?"":"still in"}</span>`,
+ stat:(g,p)=>`<span class="stt">${RT(g)&&g.P[p].wins?"🏆"+g.P[p].wins+" ":""}${g.P[p].c||g.ph==="over"?"":"still in"}</span>`,
  pts:(g,p)=>`🪙 ${g.P[p].c}`,
  rank:(g,p)=>(g.final&&g.final.winners.includes(p)?1e6:0)+g.P[p].wins*1000+g.P[p].bank*10+g.P[p].c,
  get overCols(){return G&&RT(G)?["Rounds won","Passed","Got"]:["Coins","Passed","Got"]},
