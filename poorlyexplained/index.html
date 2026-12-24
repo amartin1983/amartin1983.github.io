@@ -266,11 +266,11 @@ html.pcz #app:not(.wide) button:not(:disabled){transition:transform .12s}html.pc
 {
 /* ================= CARDS / SETTINGS ================= */
 const CATS=PE_CATS,CK=Object.keys(CATS);
-const CARDS=PE_CARDS.map((r,i)=>({id:i,c:r[0],d:r[1],q:r[2],a:r[3],h:r[4]}));
+const CARDS=PE_CARDS.map((r,i)=>({id:i,c:r[0],d:r[1],q:r[2],a:r[3],h:r[4],p:r[5]||null}));
 const COLORS=["#ff6b5e","#3fb6c9","#ffd23f","#b79cff","#5fd68a","#ff8fd1","#ff9f43","#8fd3ff","#c7f464","#e8e8e8","#d69cff","#ffcc80"];
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const defCats={custom:true};for(const k of CK)defCats[k]=true;
-const DEF={names:"",rounds:2,timer:45,cats:defCats,diff:{1:true,2:true,3:true},kids:false,voice:true,sound:true,onlyMine:false};
+const DEF={names:"",rounds:2,timer:45,cats:defCats,diff:{1:true,2:true,3:true},kids:false,voice:true,sound:true,onlyMine:false,creative:true};
 let S=Object.assign({},DEF,store.get("pe_settings",{}));S.cats=Object.assign({},defCats,S.cats||{});if(!S.diff){S.diff=S.easy?{1:true,2:false,3:false}:{1:true,2:true,3:true}}delete S.easy;
 const DIFF=[[1,"🟢","Easy"],[2,"🟡","Normal"],[3,"🔴","Hard"]];const okD=c=>S.diff[c.d];
 let CUSTOM=store.get("pe_custom",[]);if(!Array.isArray(CUSTOM))CUSTOM=[];
@@ -326,7 +326,7 @@ function letters(a){return String(a).split(/(\s+)/).map(w=>{const f=w.search(/[A
 /* ================= GAME ================= */
 let seenK="",screen="menu",G=null,err="",homeArmed=0,customOpen=false,timerIv=null,holding=false;
 const saveGame=()=>{if(G&&G.phase!=="over")store.set("pe_game",G);else store.del("pe_game")};
-function pool(){let p=[];if(!S.onlyMine)p=CARDS.filter(c=>S.cats[c.c]&&okD(c));
+function pool(){let p=[];if(!S.onlyMine)p=CARDS.filter(c=>S.cats[c.c]&&okD(c)).map(c=>S.creative===false&&c.p?Object.assign({},c,{q:c.p}):c);
   if((S.cats.custom||S.onlyMine)&&CUSTOM.length)p=p.concat(CUSTOM.map((c,i)=>({id:"c"+i,c:"custom",e:1,q:c.q,a:c.a,h:c.h||"Our family"})));return p}
 function buildDeck(n){const by={};for(const q of shuffle(pool()))(by[q.c]=by[q.c]||[]).push(q);const keys=shuffle(Object.keys(by)),out=[];let k=0;
   while(out.length<n&&keys.some(c=>by[c].length)){const c=keys[k++%keys.length];if(by[c].length)out.push(by[c].shift())}return out}
@@ -390,6 +390,7 @@ function vMenu(){const resume=store.get("pe_game",null),p=pool().length;
   <div class="panel"><h3>Game length</h3><div class="seg">${[1,2,3].map(n=>opt("rounds",n,`${n} each`,n===1?"Quick":n===2?"Classic":"Long",S.rounds)).join("")}</div><p class="small" style="margin:8px 0 0">How many cards each player reads.</p>
     <h3 style="margin-top:14px">Time per card</h3><div class="seg">${[0,30,45,60].map(n=>opt("timer",n,n?n+"s":"Off","",S.timer)).join("")}</div></div>
   <div class="panel"><h3>Options</h3>
+    ${sw("creative","🎨 Creative explanations","Movie and Disney clues come at the movie sideways, like the real game. Off = the plainer, easier clues.")}
     ${sw("kids","🔤 Multiple choice","Shows 4 possible answers under every clue.")}
     ${sw("voice","📣 Read clues out loud","The device reads each clue in a voice.")}
     ${sw("sound","🔊 Sound effects","Plays even on silent/vibrate. Turn your volume up.")}</div>
