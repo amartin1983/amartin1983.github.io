@@ -423,7 +423,8 @@ function handle(x,d){if(!d||typeof d!=="object")return;x.seen=Date.now();{const 
    ui()}
   if(mode==="caps"){const p=lobby.get(x.key);
    if(d.t==="cap"&&p){capsSet(p,!!d.on);ui();setTimeout(()=>broadcast(true),30);return}
-   if(d.t==="myteam"&&p&&!p.cap){const T=A.teams();p.team=T.includes(d.team)?d.team:null;setTimeout(()=>broadcast(true),30);return}
+   if(d.t==="myteam"&&p&&p.cap){const T=A.teams(),t=T.includes(d.team)?d.team:null;if(!t||p.team===t)return;const o=capList().find(z=>z!==p);if(o&&(o.team===t||!o.team))o.team=T.find(z=>z!==t)||null;p.team=t;ui();setTimeout(()=>broadcast(true),30);return}
+    if(d.t==="myteam"&&p&&!p.cap){const T=A.teams();p.team=T.includes(d.team)?d.team:null;setTimeout(()=>broadcast(true),30);return}
    if(d.t==="pickcaps"&&isHost){doPick();return}
    if(d.t==="addcap"&&isHost){addOffCap(d.name);ui();setTimeout(()=>broadcast(true),30);return}
    if(d.t==="delcap"&&isHost){delOffCap(d.name);ui();setTimeout(()=>broadcast(true),30);return}}

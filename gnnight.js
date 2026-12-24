@@ -90,7 +90,7 @@ async function lateJoin(j){var c=String(j.code).toUpperCase(),tv=/[?&]tv(auto)?=
   try{pl=JSON.parse(LS.g("gn_tnight","null"))}catch(e){}
   if(NIGHT&&NIGHT.mine){if(ljP===c||!tv||!pl||pl.done||pl.mode!=="tv")return;ljP=c;try{var f=await fb();await f.db.ref("online/gnnights/"+c).set({n:NIGHT.code,t:Date.now()})}catch(e){ljP=""}return}
   if(tv||ljR===c)return;ljR=c;
-  try{var f2=await fb(),v=(await f2.db.ref("online/gnnights/"+c).once("value")).val();if(!v||!/^[A-Z]{5}$/.test(v.n||"")||Date.now()-(v.t||0)>432e5||LS.g("gn_night","")===v.n)return;
+  try{var f2=await fb(),v=(await f2.db.ref("online/gnnights/"+c).once("value")).val();if(!v||!/^[A-Z]{5}$/.test(v.n||"")||Date.now()-(v.t||0)>432e5||LS.g("gn_night","")===v.n||LS.g("gn_out_night","")===v.n)return;
     var N=(await f2.db.ref("nights/"+v.n).once("value")).val();if(N&&N.host&&N.host!==f2.uid)await joinNight(v.n)}catch(e){}}
 function kick(){if(fbP)fbP.then(pubSync).catch(function(){});if(NIGHT&&fbP)fbP.then(function(f){if(NIGHT)f.db.ref("nights/"+NIGHT.code+"/members/"+f.uid).set(myMember())}).catch(function(){});drawAll()}
 
@@ -372,7 +372,7 @@ document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&
  if(!rel||/^(tv|remote|me|players|league|testnight|trivianight|index\.html)$/.test(rel))return;var s=document.createElement('script');s.src=root+'gnfx.js?v=3';s.defer=true;document.head.appendChild(s)}catch(e){}})();
 /* gnsim (Dec 23, 2026): trivia rooms where everyone answers at once, see lib/gnsim.js */
 (function(){try{if(!/\/(smart10|linkee|timeline|triviamurder|lightningtrivia|disneytrivia|popcorn|witsandwagers|wise|poorlyexplained|avalon|deception|chameleon|decrypto|huesandcues|spyfall|werewords|fakeartist|telestrations|monikers|cockroachpoker|soclover|tworooms|herdmentality|shotinthedark|surveysays|firsttoworst|medium|snakeoil|dreamtales|scattergories|insider|ito|boggle)\//.test(location.pathname))return;var a=document.querySelector('script[src*="gnnight.js"]');if(!a)return;
- var s=document.createElement('script');s.src=a.src.replace(/gnnight\.js.*$/,'')+'lib/gnsim.js?v=9';document.head.appendChild(s)}catch(e){}})();
+ var s=document.createElement('script');s.src=a.src.replace(/gnnight\.js.*$/,'')+'lib/gnsim.js?v=10';document.head.appendChild(s)}catch(e){}})();
 /* waiting room on a TV browser (page size about 960x540): QR on the left, Start and seats on the right, so Start is never below the fold */
 (function(){try{var d=document;function go(){var r=d.getElementById("room"),q=d.getElementById("rmQR"),b=d.getElementById("rmStart");if(!r||!q||!b||b.parentNode!==r)return;var c=q;while(c&&c.parentNode!==r)c=c.parentNode;if(!c)return;c.classList.add("gnRq");
 var s=d.createElement("style");s.textContent="@media(min-width:900px) and (max-height:700px){#room:not(.hidden){display:grid;grid-template-columns:minmax(300px,2fr) 3fr;gap:8px 14px;align-items:start;align-content:start}#room>*{grid-column:2;margin-top:0;margin-bottom:0;min-width:0}#room>.title,#room>.homepill{grid-column:1/-1}#room>.title{grid-row:1}#room>.homepill{grid-row:1;justify-self:start;z-index:2}#room>.gnRq{grid-column:1;grid-row:2/span 12}#room>#rmStart{grid-row:2}#room #rmSeats{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}}";d.head.appendChild(s)}
@@ -476,3 +476,7 @@ if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",go);else go();
   function put(){var c=d.getElementById('gnLrn'),g=d.getElementById('game'),t=g&&g.querySelector('.top');if(!c||!t||t.parentNode!==g||c.parentNode===g||!g.getClientRects().length)return;c.classList.add('gnIn');g.insertBefore(c,t.nextSibling)}
   new MutationObserver(put).observe(d.body,{childList:true});put()}
  if(d.body)go();else d.addEventListener('DOMContentLoaded',go)}catch(e){}})();
+
+/* 👥 Players panel (Dec 24, 2026): swap, remove or add people in a running game; team picks in team games. See lib/gnseats.js. */
+(function(){try{var a=document.querySelector('script[src*="gnnight.js"]');if(!a)return;var go=function(){if(typeof window.netRematch!=='function')return;var s=document.createElement('script');s.src=a.src.replace(/gnnight\.js.*$/,'')+'lib/gnseats.js?v=1';document.head.appendChild(s)};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()}catch(e){}})();
