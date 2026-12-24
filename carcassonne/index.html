@@ -163,6 +163,33 @@ footer{text-align:center;margin:24px 0 0}footer a{color:#e3ead2}
 .bt{background:#e8e2d4!important;color:#333;opacity:.45}.bt.on{opacity:1;background:#ffc83d!important}
 .wide .bwrap{max-height:none}.tvg{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start}.tvb{max-height:none;background:transparent}.tvg .pls{flex-direction:column}.tvg .pl b{font-size:22px}.tvg .pl span{font-size:18px}.tvg .cur{width:140px;height:140px}.tvg .banner{font-size:22px}.tvg .log{font-size:17px}
 
+
+/* ===== TV table v2 (Dec 24, 2026): the map fills a wooden table frame; current tile big; players with meeples and a score race ===== */
+#ctvSlot{height:860px}
+#ctvL{position:fixed;z-index:4;pointer-events:none;overflow:hidden}
+#ctvL .cst{position:absolute;top:0;width:1400px;transform-origin:0 0;color:#fff8e8;font-family:system-ui}
+.cgrid{display:grid;grid-template-columns:930px minmax(0,1fr);gap:16px;align-items:start}
+.cmap{height:840px;border-radius:22px;border:10px solid #6b4a2a;background:radial-gradient(ellipse at 50% 40%,#5f8a3a,#34521e);box-shadow:inset 0 0 40px rgba(0,0,0,.5),0 12px 28px rgba(0,0,0,.55);padding:16px;box-sizing:border-box;display:flex;align-items:center;justify-content:center}
+.cmap svg.board{width:100%!important;height:100%!important;max-width:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}
+.crt{display:flex;flex-direction:column;gap:12px}
+.cban{background:rgba(30,20,8,.85);border:2px solid rgba(255,214,150,.4);border-radius:16px;padding:12px 16px;font:900 30px system-ui;display:flex;align-items:center;gap:12px}
+.cban small{display:block;font:700 18px system-ui;color:#f0d9b0}
+.cban svg{width:40px;height:40px;flex:none}
+.ctile{display:flex;align-items:center;gap:16px;background:rgba(30,20,8,.78);border-radius:16px;padding:12px 16px}
+.ctile svg{width:150px;height:150px;border-radius:8px;box-shadow:0 0 0 4px #fff,0 8px 16px rgba(0,0,0,.5);flex:none}
+.ctile b{display:block;font:900 22px system-ui}.ctile span{font:800 40px system-ui;color:#ffe08a}.ctile small{display:block;font:700 17px system-ui;color:#f0d9b0}
+.cpls{display:flex;flex-direction:column;gap:8px}
+.cpl{position:relative;background:linear-gradient(160deg,rgba(60,40,18,.92),rgba(22,14,6,.95));border:2px solid rgba(255,255,255,.14);border-left:10px solid var(--pc);border-radius:16px;padding:8px 14px}
+.cpl.on{border-color:#ffd060;border-left-color:var(--pc);box-shadow:0 0 0 3px #ffd06055}
+.cpl b{font:900 25px system-ui}
+.cpl em{position:absolute;right:14px;top:6px;font-style:normal;font:900 34px system-ui;color:#ffe08a}
+.cpl .mp{display:flex;gap:2px;margin:4px 0}
+.cpl .mp svg{width:22px;height:22px}
+.cpl .mp svg.u{opacity:.18}
+.cpl .race{height:10px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden}
+.cpl .race i{display:block;height:100%;background:var(--pc)}
+.clog{background:rgba(20,12,6,.75);border-radius:14px;padding:10px 14px;font:600 18px/1.4 system-ui;color:#f0e2cc}
+.cover{text-align:center;font:900 38px system-ui;color:#ffe08a;text-shadow:0 4px 0 #3a1a00}
 /* ===== PC layout (wide screen + mouse) ===== */
 #app.pc{max-width:none;padding:12px 20px 16px}body:has(#app.pc) #gnTipB{top:auto;bottom:16px}
 .pcg{display:grid;grid-template-columns:340px 1fr;gap:18px;align-items:start}
@@ -274,7 +301,22 @@ function trayH(my){if(!G.tile)return"";return`<div class="tray"><svg viewBox="0 
 function meepleH(){const{x,y}=G.last,tl=G.board[key(x,y)],opts=meepleOpts(G,G.cur);const F=feats(tl.t,tl.r);
  return`<div class="panel"><h3>Place a meeple? (${G.players[G.cur].meeples} left)</h3>${opts.map(fi=>{const R=region(G.board,x,y,fi),k=F[fi].k;return`<button class="btn s" data-act="meeple" data-v="${fi}">${fi+1}. ${k==="c"?"🏰 City":k==="r"?"🛣️ Road":"⛪ Monastery"} <small>(${k==="m"?R.n+1+" now":R.tiles+" tile"+(R.tiles>1?"s":"")}${R.done?", finished!":""})</small></button>`}).join("")}${opts.length?"":`<p class="hint">${G.players[G.cur].meeples?"Every feature on this tile is already taken.":"You have no meeples left. Finish a feature to get them back!"}</p>`}<button class="btn" data-act="meeple" data-v="-1">No meeple</button></div>`}
 function plH(){return`<div class="pls">${G.players.map((P,i)=>`<div class="pl ${i===G.cur&&!G.over?"on":""}" style="--pc:${PCOL[i]}"><b>${nm(i)}</b><span>⭐${P.score} · ${"♟".repeat(P.meeples)||"no meeples"}</span></div>`).join("")}</div>`}
-function gameV(){if(!G)return menuV();let h=`<div class="top"><button class="ib" data-act="quit">✕</button><span class="t">Carcassonne</span>${tvMode?"":`<button class="ib" data-act="zoom">🔍</button>`}<button class="ib" data-act="rules">📜</button><button class="ib" data-act="sound">${S.sound?"🔊":"🔇"}</button></div>`;
+
+/* ===== TV table v2 ===== */
+function tvWide(){return innerWidth>=900&&innerWidth>innerHeight*1.2}
+const cMeep=(p,u)=>`<svg viewBox="-17 -23 34 38" class="${u?"u":""}">${meepleSvg(0,0,p)}</svg>`;
+function tvV(){const cp=G.cur,mx=Math.max(1,...G.players.map(P=>P.score));
+ let r=`<div class="crt">`;
+ if(G.over)r+=`<div class="cover">🏆 ${G.over.w.map(nm).join(" & ")} win${G.over.w.length>1?"":"s"}!</div>`;
+ else r+=`<div class="cban">${cMeep(cp)}<div>${nm(cp)}'s turn<small>${G.phase==="place"?"placing the tile":"deciding on a meeple"}${G.players[cp].bot?" · thinking…":""}</small></div></div>`;
+ if(!G.over&&G.tile)r+=`<div class="ctile"><svg viewBox="0 0 100 100">${tileArt(G.tile,0)}</svg><div><b>Tile to place</b><span>${G.deck.length}</span><small>tiles left in the bag</small></div></div>`;
+ r+=`<div class="cpls">${G.players.map((P,i)=>`<div class="cpl ${i===cp&&!G.over?"on":""}" style="--pc:${PCOL[i]}"><em>${P.score}</em><b>${nm(i)}</b><div class="mp">${Array.from({length:7},(_,k)=>cMeep(i,k>=P.meeples)).join("")}</div><div class="race"><i style="width:${Math.round(P.score/mx*100)}%"></i></div></div>`).join("")}</div>`;
+ r+=`<div class="clog">${G.log.slice(-4).map(esc).join("<br>")||"&nbsp;"}</div></div>`;
+ return`<div class="cgrid"><div class="cmap">${boardH(false)}</div>${r}</div>`}
+function tvPlace(){const L=document.getElementById("ctvL"),sl=document.getElementById("ctvSlot");if(!L)return;if(!sl){L.style.display="none";return}const r0=sl.getBoundingClientRect(),lf=12,r={left:lf,top:r0.top,width:innerWidth-2*lf};const st=L.firstElementChild;if(!st||!r.width)return;const H=innerHeight-r.top-6;L.style.display="block";L.style.left=r.left+"px";L.style.top=r.top+"px";L.style.width=r.width+"px";L.style.height=H+"px";const k=Math.min(r.width/1400,H/st.offsetHeight);st.style.transform="scale("+k+")";st.style.left=Math.max(0,(r.width-1400*k)/2)+"px"}
+function tvLayer(on){let L=document.getElementById("ctvL");if(!on){if(L)L.remove();return}if(!L){L=document.createElement("div");L.id="ctvL";L.innerHTML='<div class="cst"></div>';document.body.appendChild(L)}L.firstElementChild.innerHTML=tvV();const sv=L.querySelector(".cmap svg.board");if(sv){const vb=sv.getAttribute("viewBox").split(" ").map(Number),c=vb[2]/100,r=vb[3]/100,t=Math.min(130,878/c,788/r);sv.style.setProperty("width",Math.round(c*t)+"px","important");sv.style.setProperty("height",Math.round(r*t)+"px","important")}tvPlace()}
+setInterval(tvPlace,400);addEventListener("resize",()=>setTimeout(tvPlace,60));
+function gameV(){if(!G)return menuV();let h=`<div class="top"><button class="ib" data-act="quit">✕</button><span class="t">Carcassonne</span>${tvMode?"":`<button class="ib" data-act="zoom">🔍</button>`}<button class="ib" data-act="rules">📜</button><button class="ib" data-act="sound">${S.sound?"🔊":"🔇"}</button></div>`;if(tvMode&&tvWide())return h+'<div id="ctvSlot"></div>';
  if(G.over){const o=G.over;return h+`<div class="banner gold">🏆 ${o.w.map(nm).join(" & ")} win${o.w.length>1?"":"s"}!<small>${G.players.map((P,i)=>`${nm(i)}: ${P.score}`).join(" · ")}</small></div>`+`<div class="bwrap">${boardH(false)}</div><div class="log">${G.log.map(esc).join("<br>")}</div>`+((ON&&SEAT!==0)||tvMode?"":`<button class="btn" data-act="again">🔁 Play again</button>`)+(tvMode?"":`<button class="btn s" data-act="home">🏠 Menu</button>`)}
  const cp=G.cur,CP=G.players[cp],viewer=ON?SEAT:tvMode?-1:cp,my=viewer===cp&&!CP.bot;
  if(tvMode)return h+`<div class="tvg"><div class="bwrap tvb">${boardH(false)}</div><div>${plH()}<div class="banner">${nm(cp)}'s turn</div>${trayH(false)}<div class="log">${G.log.map(esc).join("<br>")}</div></div></div>`;
@@ -304,7 +346,7 @@ function rulesV(){return`<div class="top"><button class="ib" data-act="back">‹
  <p><b>Game end:</b> unfinished features score 1 per tile/shield; monasteries 1 + each neighbor.</p>
  <p class="small">72 base-game tiles (no farmers). Tile art is our own.</p></div>`}
 let PC=false;const pcCheck=()=>gnPC(1000);
-function render(){PC=pcCheck()&&!tvMode&&screen==="game";const a=$("#app");a.className=tvMode&&screen==="game"?"wide":PC?"pc":"";a.innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();if(window.GNLink)GNLink.redraw();
+function render(){PC=pcCheck()&&!tvMode&&screen==="game";const a=$("#app");a.className=tvMode&&screen==="game"?"wide":PC?"pc":"";a.innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();tvLayer(!!(G&&tvMode&&tvWide()&&screen==="game"));if(window.GNLink)GNLink.redraw();
  const bw=$("#bw");if(bw&&G){const want=pend?"p"+pend.x+","+pend.y:"l"+G.last.x+","+G.last.y+G.turn;if(want!==scrolled){scrolled=want;const b=G.board,ks=Object.keys(b).map(k=>k.split(",").map(Number)),x0=Math.min(...ks.map(k=>k[0]))-1,y0=Math.min(...ks.map(k=>k[1]))-1,fx=(pend||G.last).x,fy=(pend||G.last).y;
   const zz=PC?S.zoomPC:S.zoom;bw.scrollLeft=(fx-x0+.5)*zz-bw.clientWidth/2;bw.scrollTop=(fy-y0+.5)*zz-bw.clientHeight/2}else if(window.__bwPos){bw.scrollLeft=__bwPos[0];bw.scrollTop=__bwPos[1]}}}
 document.addEventListener("scroll",e=>{if(e.target&&e.target.id==="bw")window.__bwPos=[e.target.scrollLeft,e.target.scrollTop]},true);
