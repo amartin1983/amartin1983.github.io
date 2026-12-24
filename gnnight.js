@@ -306,12 +306,13 @@ document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&
   '#gnGoS{position:fixed;inset:0;z-index:99995;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:14px}#gnGoS .p{width:min(440px,100%);max-height:calc(100vh - 28px);overflow:auto;background:#1f1b17;border-radius:22px;padding:12px;box-shadow:0 16px 40px rgba(0,0,0,.5);position:relative}#gnGoS .gnGoH{font-size:20px;padding:6px 10px 12px}#gnGoS .gnGoL{gap:8px}#gnGoS .gnGoL a{padding:15px 12px;font-size:17px}#gnGoS .gnGoL a span{font-size:24px}#gnGoS button{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font:18px system-ui;cursor:pointer}#gnGoS button:focus{outline:3px solid #f4c24a}';d.head.appendChild(s)}
  /* own sheet; arrow keys work for TV remotes */
  function close(){var s=d.getElementById('gnGoS');if(s){s.remove();var b=d.getElementById('gnGo');if(b)b.focus({preventScroll:true})}}
- function open(){css();if(d.getElementById('gnGoS')){close();return}var s=d.createElement('div');s.id='gnGoS';s.innerHTML='<div class="p"><div class="gnGoH">Go to…</div><button aria-label="Close">✕</button><div class="gnGoL">'+links([])+'</div></div>';
+ function open(extra){css();if(d.getElementById('gnGoS')){close();return}var s=d.createElement('div');s.id='gnGoS';s.innerHTML='<div class="p"><div class="gnGoH">Go to…</div><button aria-label="Close">✕</button><div class="gnGoL">'+links([])+'</div></div>';if(extra&&extra.forEach){var GL=s.querySelector('.gnGoL');extra.slice().reverse().forEach(function(x){var a=d.createElement('a');a.href='#';a.innerHTML='<span>'+x.t+'</span>'+x.x;a.onclick=function(e){e.preventDefault();e.stopPropagation();close();x.f()};GL.insertBefore(a,GL.firstChild)})}
   s.onclick=function(e){if(e.target===s||e.target.closest('button'))close()};d.body.appendChild(s);var a=s.querySelector('[data-gntv]')||s.querySelector('a');if(a)a.focus()}
  W.addEventListener('keydown',function(e){var s=d.getElementById('gnGoS');if(!s)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();close();return}
   var k={ArrowRight:1,ArrowLeft:-1,ArrowDown:2,ArrowUp:-2}[e.key];if(!k)return;e.preventDefault();e.stopImmediatePropagation();
   var A=[].slice.call(s.querySelectorAll('a')),B=s.querySelector('button'),i=A.indexOf(d.activeElement);if(i<0){A[0].focus();return}var j=i+k;if(j<0)B.focus();else A[Math.min(j,A.length-1)].focus()},true);
  /* the game's ☰ sheet: relabel Home, add the links */
+ W.__gnGoOpen=open;
  function sheet(){var P=d.querySelector('#gncS .p');if(!P||P.classList.contains('r')||P.querySelector('.gnGoL'))return;var h=[].filter.call(P.querySelectorAll('a.i'),isHome)[0];if(!h)return;css();
   if(from())h.innerHTML='<span class="e">📺</span>Back to the TV menu';
   h.insertAdjacentHTML('afterend','<div class="gnGoL">'+links((from()?['tv/']:['']).concat(['league/','me/']))+'</div>')}
@@ -364,7 +365,7 @@ function fit(){fw=null;var t=tgt();if(!t||!t.getClientRects().length)return;if(!
    t.__z=1}}
  if(qr)qr.style.display=qd;t.__b=gnZr(t).bottom;t.__sz=sz}
 function css(x){var e=d.createElement("style");e.textContent="@media(min-width:900px) and (max-height:700px){"+x+"}";d.head.appendChild(e)}
-if(/\/skyjo\//.test(location.pathname))css(".gxseat{display:none!important}.gxtv{padding:16px 24px!important;min-height:0!important}");
+if(/\/skyjo\//.test(location.pathname)&&!newTV())css(".gxseat{display:none!important}.gxtv{padding:16px 24px!important;min-height:0!important}");
 /* boards whose player side ran past the bottom, or whose parts overlapped */
 var CS={
  wingspan:"body.tv .gridtv{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:12px}body.tv #opps{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:start}body.tv #opps>*{margin:0;min-width:0}",
@@ -374,19 +375,19 @@ var CS={
  bomb:"body.tv .felt{max-height:none!important;overflow:visible}",
  yacht:"body.tv .gridtv{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)!important}body.tv .gridtv>div:first-child{display:contents}body.tv #table{grid-column:1;grid-row:1}body.tv #status{grid-column:1;grid-row:2}body.tv #panel{grid-column:1;grid-row:3}body.tv .gridtv>div:last-child{grid-column:1;grid-row:4}body.tv #meBox{grid-column:2;grid-row:1/span 5;zoom:.9}body.tv #meBox small,body.tv #meBox .small{display:none}body.tv #meBox td,body.tv #meBox th{padding-top:4px!important;padding-bottom:4px!important}body.tv .gridtv{gap:4px 16px!important;grid-template-rows:auto auto auto 1fr;align-items:start}",
  qwirkle:"body.tv .gridtv>*{min-width:0}"};
-var SG0=location.pathname.split("/").filter(Boolean).slice(-1)[0];if(CS[SG0])css(CS[SG0]);
+var SG0=location.pathname.split("/").filter(Boolean).slice(-1)[0];function newTV(){try{return localStorage.getItem('gn_tvlay')!=='old'&&d.getElementById('rmStart')&&d.querySelector('.gridtv')}catch(e){return false}}if(CS[SG0]&&!newTV())css(CS[SG0]);
 function wide(o){for(var i=0;i<o.children.length;i++)if(o.children[i].scrollWidth>o.children[i].clientWidth+3)return true;return d.documentElement.scrollWidth>innerWidth+3}
 /* the players' boards down the side: shrink them together until the last one is on screen */
 function side(){var o=d.getElementById("opps");if(!o||!/^(wingspan|zooloretto|railroadink)$/.test(SG0))return;if(!on()){if(o.__s){o.style.zoom="";o.__s=0}return}
  var L=innerHeight-6-(W.pageYOffset||0),k=innerWidth+"x"+innerHeight,b=gnZr(o).bottom;if(o.__s&&o.__k===k&&Math.abs(b-o.__b)<4)return;o.style.zoom="";
  if(gnZr(o).bottom>L+3||wide(o))for(var q=.92;q>=.44;q=Math.round((q-.06)*100)/100){o.style.zoom=q;if(gnZr(o).bottom<=L+3&&!wide(o))break}
  o.__s=1;o.__k=k;o.__b=gnZr(o).bottom}
-if(/\/nana\//.test(location.pathname))css("body.tv #opps{display:grid;grid-template-columns:1fr 1fr;gap:6px}body.tv #opps>*{margin:0;min-width:0}");
+if(/\/nana\//.test(location.pathname)&&!newTV())css("body.tv #opps{display:grid;grid-template-columns:1fr 1fr;gap:6px}body.tv #opps>*{margin:0;min-width:0}");
 /* game over on a small TV page: slide down so the winner is on screen; back to the top when the next game starts */
 var won=0;function winner(){var g=null;try{g=G}catch(e){}if(!on()||!g)return;var ov=g.ph==="over"||g.phase==="over";
  if(!ov){if(won){won=0;W.scrollTo(0,0)}return}if(won)return;won=1;
  setTimeout(function(){var p=d.getElementById("panel"),b;if(!won||!p||!p.getClientRects().length)return;b=p.getBoundingClientRect();if(b.bottom>innerHeight+4)W.scrollTo({top:Math.max(0,(W.pageYOffset||0)+b.top-64),behavior:"smooth"})},2200)}
-function hook(){var o=W.render;if(typeof o!=="function"||!d.getElementById("rmStart")||!tgt())return;W.__gnfitMain=1;W.render=function(){var r=o.apply(this,arguments);try{fit();side();winner()}catch(e){}return r};
+function hook(){if(W.__gnTL){W.__gnfitMain=1;return}var o=W.render;if(typeof o!=="function"||!d.getElementById("rmStart")||!tgt())return;W.__gnfitMain=1;W.render=function(){var r=o.apply(this,arguments);try{fit();side();winner()}catch(e){}return r};
  addEventListener("resize",function(){clearTimeout(fw);fw=setTimeout(function(){try{fit();side()}catch(e){}},200)})}
 if(d.readyState==="complete")hook();else addEventListener("load",hook)}catch(e){}})();
 
@@ -411,6 +412,7 @@ if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",go);else go()}
 (function(){try{var d=document,W=window,s=d.createElement("style");
 s.textContent="@media(min-width:900px){body.gnTvQ #rmQR{width:min(44vh,34vw)!important;height:min(44vh,34vw)!important;padding:14px!important;box-sizing:border-box;border-radius:8px}}#gnJC{position:fixed;right:12px;bottom:10px;z-index:60;font:700 16px system-ui,sans-serif;padding:9px 16px;border-radius:99px;border:2px solid #fff;background:#12306b;color:#fff;cursor:pointer}#gnJO{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;font:700 20px system-ui,sans-serif;text-align:center}#gnJO .q{background:#fff;padding:18px;border-radius:10px;width:min(66vh,80vw);height:min(66vh,80vw);box-sizing:border-box}#gnJO svg,#gnJO img{width:100%;height:100%;display:block}";d.head.appendChild(s);
 function big(){var v=d.querySelector("#tvq svg,#tvq img");if(!v||d.getElementById("gnJO"))return;var o=d.createElement("div");o.id="gnJO";o.innerHTML='<div class="q"></div><div>Scan to take your seat back, or to watch</div><button style="font:700 18px system-ui;padding:10px 26px;border-radius:99px;border:0;background:#ffd23f;color:#12306b">Close</button>';o.firstChild.appendChild(v.cloneNode(true));o.onclick=function(){o.remove()};d.body.appendChild(o);o.querySelector("button").focus()}
+W.__gnJoin=big;
 function tick(){var tv=false;try{tv=MODE==="tv"||!!NET.tv}catch(e){return}d.body.classList.toggle("gnTvQ",tv);
  var b=d.getElementById("gnJC"),t=d.getElementById("tvQR"),q=d.getElementById("tvq"),g=d.getElementById("game");
  if(!tv||!t||!q||!q.firstElementChild||!g||!g.getClientRects().length){if(b)b.remove();return}
@@ -423,3 +425,7 @@ setInterval(tick,700)}catch(e){}})();
 q.createSvgTag=function(o){var fit=o&&typeof o==="object"&&o.scalable;return '<img class="gnqr" alt="QR code to join" src="'+q.createDataURL(8,16)+'" style="display:block;image-rendering:pixelated;'+(fit?"width:100%;height:100%":"")+'">'};return q}})}
 cur=wrap(W.qrcode);
 if(!cur)Object.defineProperty(W,"qrcode",{configurable:true,enumerable:true,get:function(){return cur},set:function(v){cur=wrap(v)}});else W.qrcode=cur}catch(e){}})();
+
+/* TV layout for every online game (lib/tvlay.js), only where there is a waiting room */
+(function(){try{var d=document;function go(){if(!d.getElementById("rmStart")||!d.querySelector(".gridtv")||W0())return;var s=d.createElement("script");s.src="/lib/tvlay.js?v=2";d.head.appendChild(s)}function W0(){return d.querySelector('script[src*="tvlay.js"]')}
+if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",go);else go()}catch(e){}})();
