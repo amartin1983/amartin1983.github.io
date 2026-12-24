@@ -206,6 +206,22 @@ footer{text-align:center;margin:24px 0 0}footer a{color:#e3ead2}
 @keyframes tvCall{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}12%{transform:translate(-50%,-50%) scale(1.08);opacity:1}22%{transform:translate(-50%,-50%) scale(1)}82%{opacity:1}100%{transform:translate(-50%,-62%) scale(.96);opacity:0}}
 @media (prefers-reduced-motion:reduce){.tvcall{animation:none;opacity:1}}
 </style>
+<style>
+/* TV teaching (Dec 24): how-to-play slides on the TV until the first move, then a tip line for about 90 seconds */
+.tvteach{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;background:rgba(6,8,20,.55);backdrop-filter:blur(3px);pointer-events:none}
+.tvteach .tt{width:min(78%,1000px);background:linear-gradient(165deg,#fffaf0,#f1e4c8);color:#2a1e10;border-radius:28px;border:6px solid #ffd060;box-shadow:0 24px 60px rgba(0,0,0,.6);padding:clamp(14px,3.2vh,34px) clamp(18px,3vw,44px);text-align:center;font-family:system-ui}
+.tvteach h2{margin:0 0 .3em;font:900 clamp(16px,3.2vh,32px) system-ui;letter-spacing:1px;color:#8a5a10;text-transform:uppercase}
+.tvteach .em{font-size:clamp(40px,11vh,110px);line-height:1.05}
+.tvteach .hd{font:900 clamp(22px,5.4vh,54px)/1.12 system-ui;margin:.15em 0 .25em}
+.tvteach .bd{font:600 clamp(15px,3.2vh,32px)/1.3 system-ui;color:#4a3a20}
+.tvteach .dots{display:flex;gap:10px;justify-content:center;margin-top:.8em}
+.tvteach .dots i{width:14px;height:14px;border-radius:50%;background:#d8c8a0}.tvteach .dots i.on{background:#e08a10;transform:scale(1.3)}
+.tvteach .ft{font:700 clamp(12px,2.2vh,22px) system-ui;color:#7a6a4a;margin-top:.7em}
+.tvteach .sl{animation:ttIn .5s ease-out}
+@keyframes ttIn{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+.tvtip{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:7;max-width:92%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:800 clamp(13px,2.6vh,26px) system-ui;color:#2a1e10;background:rgba(255,246,220,.95);border:3px solid #ffd060;border-radius:999px;padding:.3em 1em;box-shadow:0 8px 20px rgba(0,0,0,.5);pointer-events:none}
+.tvtip b{color:#a05a00}
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -348,6 +364,23 @@ function tvNext(){const L=document.getElementById("ctvL");const x=tvQ.shift();if
 function tvMoments(){if(!G)return;const now=tvSnapOf(G);if(tvSnap&&now.key===tvSnap.key){try{tvMom(tvSnap,now)}catch(e){}}tvSnap=now}
 function tvSnapOf(g){return{key:g.players.map(p=>p.name).join(),sc:g.players.map(p=>p.score),over:!!g.over}}
 function tvMom(a,b){if(b.over)return;b.sc.forEach((s,i)=>{const d=s-a.sc[i];if(d>=4)tvCall(`🏰 ${esc(G.players[i].name)} +${d}`,"good","score")})}
+
+/* TV teaching: slides while the game is fresh (nobody has moved yet), then a tip line for 90 s. Never after a reload mid-game. */
+let ttStart=0,ttDone=false,ttTipUntil=0,ttKey="";
+function teachSlides(){return [["🎯","Most points wins","Everyone builds the same countryside, one tile at a time."],
+ ["🧩","Place your tile","Every edge has to match: road to road, city to city, field to field."],
+ ["♟️","Then claim something","Put a meeple on a city, road or monastery on that tile, if nobody has it yet."],
+ ["✅","Finished = points now","Road 1 per tile, city 2 per tile (+2 per shield), monastery 9. The meeple comes back."],
+ G&&G.farm?["🌾","Farmers","A meeple lying in a field stays till the end: 3 for each finished city the field touches."]:null,
+ ["👑","Most meeples wins a feature","If two features join, whoever has more meeples there scores (ties share)."]]}
+function teachFresh(g){return Object.keys(g.board).length===1&&g.phase==="place"}
+function tvTeach(L){if(!G||G.over)return;const sl=teachSlides().filter(Boolean);const key=G.players.map(p=>p.name).join();if(key!==ttKey){ttKey=key;ttDone=!teachFresh(G);ttStart=Date.now();ttTipUntil=0}
+ let o=L.querySelector(".tvteach"),t=L.querySelector(".tvtip");
+ if(!ttDone&&teachFresh(G)){const k=Math.floor((Date.now()-ttStart)/7500)%sl.length,S0=sl[k];const h=`<div class="tt"><h2>How to play Carcassonne</h2><div class="sl" data-k="${k}"><div class="em">${S0[0]}</div><div class="hd">${S0[1]}</div><div class="bd">${S0[2]}</div></div><div class="dots">${sl.map((_,i)=>`<i class="${i===k?"on":""}"></i>`).join("")}</div><div class="ft">This goes away after the first move. Tips stay at the bottom for a bit.</div></div>`;
+  if(!o){o=document.createElement("div");o.className="tvteach";L.appendChild(o)}if(o.dataset.k!==String(k)){o.innerHTML=h;o.dataset.k=k}if(t)t.remove();return}
+ if(!ttDone){ttDone=true;ttTipUntil=Date.now()+90000}if(o)o.remove();
+ if(Date.now()<ttTipUntil){const k=Math.floor(Date.now()/8000)%sl.length,S0=sl[k];if(!t){t=document.createElement("div");t.className="tvtip";L.appendChild(t)}const h=`💡 <b>${S0[1]}</b> ${S0[2]}`;if(t.dataset.k!==String(k)){t.innerHTML=h;t.dataset.k=k}}else if(t)t.remove()}
+setInterval(()=>{const L=document.querySelector("#ctvL");if(L&&L.style.display!=="none")tvTeach(L)},1000);
 function tvLayer(on){let L=document.getElementById("ctvL");if(!on){if(L)L.remove();return}if(!L){L=document.createElement("div");L.id="ctvL";L.innerHTML='<div class="cst"></div>';document.body.appendChild(L)}tvMoments();L.firstElementChild.innerHTML=tvV();const sv=L.querySelector(".cmap svg.board");if(sv){const vb=sv.getAttribute("viewBox").split(" ").map(Number),c=vb[2]/100,r=vb[3]/100,t=Math.min(130,878/c,788/r);sv.style.setProperty("width",Math.round(c*t)+"px","important");sv.style.setProperty("height",Math.round(r*t)+"px","important")}tvPlace()}
 setInterval(tvPlace,400);addEventListener("resize",()=>setTimeout(tvPlace,60));
 function gameV(){if(!G)return menuV();let h=`<div class="top"><button class="ib" data-act="quit">✕</button><span class="t">Carcassonne</span>${tvMode?"":`<button class="ib" data-act="zoom">🔍</button>`}<button class="ib" data-act="rules">📜</button><button class="ib" data-act="sound">${S.sound?"🔊":"🔇"}</button></div>`;if(tvMode&&tvWide())return h+'<div id="ctvSlot"></div>';
