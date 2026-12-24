@@ -72,7 +72,7 @@ function detach(){if(NREF&&NCB)NREF.off("value",NCB);NREF=NCB=null}
 async function attach(){var c=LS.g("gn_night","");if(!c)return;detach();var f;try{f=await fb()}catch(e){return}
   watchKick(f,c);NREF=f.db.ref("nights/"+c);NCB=function(s){var N=s.val();if(!N||!N.host){if(NIGHT)toast("The Game Night room "+c+" has closed.");NIGHT=null;LS.r("gn_night");detach();drawAll();return}
     N.code=c;N.mine=N.host===f.uid;NIGHT=N;
-    if(!N.mine&&!(N.members||{})[f.uid])f.db.ref("nights/"+c+"/members/"+f.uid).set(myMember());
+    /* back on the list after a hiccup, unless this phone was just removed */if(!N.mine&&!(N.members||{})[f.uid])setTimeout(function(){if(LS.g("gn_night","")===c&&NIGHT&&NIGHT.code===c)f.db.ref("nights/"+c+"/members/"+f.uid).set(myMember())},2500);
     drawAll();follow(N)};NREF.on("value",NCB)}
 function follow(N){if(N.mine||!N.url||!N.ts)return;var seen=+LS.g("gn_night_seen_"+N.code,"0");if(N.ts<=seen)return;
   var j=curJoin();if(j&&sameGame(j.url,N.url)){LS.s("gn_night_seen_"+N.code,String(N.ts));return}
@@ -500,4 +500,4 @@ if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",go);else go();
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()}catch(e){}})();
 
 /* ⚡ Quick play on the TV: color teams, no phones (Dec 24, 2026). See lib/gnquick.js. */
-(function(){try{var a=document.querySelector('script[src*="gnnight.js"]');if(!a||!/\/(codenames|trivianight|smart10|timeline|linkee|triviamurder|lightningtrivia|disneytrivia|popcorn|poorlyexplained|shotinthedark|surveysays|herdmentality|firsttoworst|witsandwagers)\/(index\.html)?$/.test(location.pathname)||innerWidth<900)return;var s=document.createElement('script');s.src=a.src.replace(/gnnight\.js.*$/,'')+'lib/gnquick.js?v=1';document.head.appendChild(s)}catch(e){}})();
+(function(){try{var a=document.querySelector('script[src*="gnnight.js"]');if(!a||!/\/(codenames|trivianight|smart10|timeline|linkee|triviamurder|lightningtrivia|disneytrivia|popcorn|poorlyexplained|shotinthedark|surveysays|herdmentality|firsttoworst|witsandwagers)\/(index\.html)?$/.test(location.pathname)||innerWidth<900)return;var s=document.createElement('script');s.src=a.src.replace(/gnnight\.js.*$/,'')+'lib/gnquick.js?v=2';document.head.appendChild(s)}catch(e){}})();
