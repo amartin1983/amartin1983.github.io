@@ -207,6 +207,11 @@ body.fast .pop,body.fast .pulse,body.fast .hot{animation:none}
 #tvLob .code{font:900 clamp(40px,10vh,110px) ui-monospace,monospace;letter-spacing:10px;color:#ffd75a;text-shadow:0 4px 0 #00000080}
 #tvLob p{font:600 clamp(14px,2.4vh,24px)/1.4 system-ui;margin:8px 0;max-width:46vw}
 #tvLob .small{opacity:.7}
+#tvLob .tvhow{position:absolute;left:50%;bottom:4vh;transform:translateX(-50%);width:min(84vw,1100px);display:flex;align-items:center;gap:2vw;background:rgba(255,250,236,.95);color:#2a1e10;border-radius:22px;border:4px solid #ffd060;padding:1.6vh 2.4vw;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+#tvLob .tvhow .em{font-size:clamp(34px,8vh,80px)}#tvLob .tvhow b{display:block;font:900 clamp(18px,4vh,40px) system-ui}#tvLob .tvhow span{font:600 clamp(14px,2.8vh,28px)/1.3 system-ui;color:#4a3a20}
+#tvLob .tvhow small{display:block;font:800 clamp(11px,1.8vh,18px) system-ui;color:#8a5a10;letter-spacing:1px;text-transform:uppercase;margin-bottom:.2em}
+#tvLob .tvlb{margin-bottom:22vh}
+
 </style>
 </head><body>
 <section id="menu" class="wrapM">
@@ -739,7 +744,8 @@ const NET={code:null,uid:null,db:null,v:0,claims:{},here:{},offs:[],hb:null,push
   const beat=()=>{try{NET.ref("here/"+NET.uid).set(Date.now())}catch(e){}};beat();NET.hb=setInterval(beat,25000);
   LS.set("pan_last",{code:NET.code});LS.set("pan_codes",[NET.code].concat((LS.get("pan_codes",[])||[]).filter(c=>c!==NET.code)).slice(0,8))},
  notify(prev,g){if(!prev||!g||g.ph==="over")return;if(prev.cur!==g.cur||prev.turn!==g.turn){if(NET.claims[g.cur]===NET.uid){SFX.turn();try{navigator.vibrate&&navigator.vibrate([120,80,120])}catch(e){}banner("Your turn, "+esc(g.players[g.cur].name)+"!","turn",PAN.ROLES[g.players[g.cur].role].color);focusCity(g.players[g.cur].loc)}else turnBanner()}
-  const ob=g.outbreaks-prev.outbreaks;if(ob>0){SFX.ob()}if(g.stats.epidemics>prev.stats.epidemics){SFX.epi();banner("☣ EPIDEMIC!","epi")}},
+  const ob=g.outbreaks-prev.outbreaks;if(ob>0){SFX.ob();if(NET.tv)banner(`💥 OUTBREAK${ob>1?" ×"+ob:""}!<br><small>${g.outbreaks} of 8</small>`,"ob")}if(g.stats.epidemics>prev.stats.epidemics){SFX.epi();banner("☣ EPIDEMIC!","epi")}
+  if(NET.tv&&prev.cures&&g.cures)Object.keys(g.cures).forEach(c=>{if(g.cures[c]&&!prev.cures[c]){try{SFX.cure&&SFX.cure()}catch(e){}banner(`💊 Cure found: ${esc(CN[c]||c)}!`,"cure")}})},
  async push(g,before,force){if(!NET.code||!NET.db)return;const expect=NET.v;NET.pushing=true;
   const r=await NET.ref("st").transaction(cur=>{if(cur&&cur.v!==expect&&!force)return;return{v:(cur?cur.v:expect)+1,ts:Date.now(),s:JSON.stringify(g)}}).catch(()=>null);
   NET.pushing=false;const ok=r&&r.committed;if(ok){NET.v=Math.max(NET.v,expect+1);try{NET.ref("meta/last").set(Date.now())}catch(e){}}
@@ -765,7 +771,15 @@ async function tvLobby(fresh){if(tvLobby.busy)return;tvLobby.busy=1;setTimeout((
  NET.tv=true;NET.tvWait=true;NET.v=0;NET.first=false;LS.set("pan_tv",{code:NET.code,ts:Date.now()});NET.listen();
  const url=location.origin+location.pathname+"?pg="+NET.code;let o=document.getElementById("tvLob");if(!o){o=document.createElement("div");o.id="tvLob";document.body.appendChild(o)}
  o.innerHTML=`<div class="tvlb"><div class="tvq" id="tvQ"></div><div class="tvt"><h1>PANDEMIC</h1><p class="big">Scan with a phone to join</p><div class="code">${NET.code}</div><p>The first phone picks the roles and difficulty, then taps <b>Start</b>.<br>Everyone else scans too and taps <b>“That's me”</b> on their role.</p><p class="small">This screen shows the board. Phones take the actions.</p></div></div>`;
- drawQR($("tvQ"),url)}
+ drawQR($("tvQ"),url);tvHowTick()}
+const TVHOW=[["🌍","Everyone on the same team","Find all 4 cures before the diseases spread too far."],
+ ["👣","4 actions on your turn","Move, treat (take a cube off), build a research station, share a card, or discover a cure."],
+ ["💊","Discovering a cure","Bring 5 cards of one color to a research station (the Scientist needs only 4)."],
+ ["🃏","Then draw 2 cards","Watch out for ☣ Epidemics! After that, new cities get infected."],
+ ["💥","Outbreaks","A 4th cube in a city spills into every neighbor. 8 outbreaks and the team loses."],
+ ["🧑‍⚕️","Use your role","Every role has a special power. Your phone shows yours."]];let tvHowK=0;
+function tvHowTick(){const o=document.getElementById("tvLob");if(!o)return;let h=o.querySelector(".tvhow");if(!h){h=document.createElement("div");h.className="tvhow";o.appendChild(h)}const S0=TVHOW[tvHowK%TVHOW.length];h.innerHTML=`<div class="em">${S0[0]}</div><div><small>How to play · ${tvHowK%TVHOW.length+1} of ${TVHOW.length}</small><b>${S0[1]}</b><span>${S0[2]}</span></div>`;tvHowK++}
+setInterval(tvHowTick,7000);setTimeout(tvHowTick,400);
 function tvLobbyClose(){const o=document.getElementById("tvLob");if(o)o.remove()}
 async function netCreate(g){await fb();NET.stop();NET.code=codeNew();NET.v=1;NET.first=false;await NET.ref().set({st:{v:1,ts:Date.now(),s:JSON.stringify(g)},meta:{created:Date.now(),last:Date.now()},claims:{}});NET.listen();LS.set("pan_local",null);render();tip("🔗 Synced. Code "+NET.code+" — open it on your iPhone too.")}
 async function netJoin(code){try{await fb()}catch(e){tip("Couldn't reach the sync server");return}NET.stop();NET.code=code;const s=await NET.ref("st").once("value");const v=s.val();

@@ -213,6 +213,11 @@ table.rt{width:100%;border-collapse:collapse;font-size:13px}table.rt td{padding:
 #tvLob .code{font:900 clamp(40px,10vh,110px) ui-monospace,monospace;letter-spacing:10px;color:#ffcf2e;text-shadow:0 4px 0 #00000080}
 #tvLob p{font:600 clamp(14px,2.4vh,24px)/1.4 system-ui;margin:8px 0;max-width:46vw}
 #tvLob .small{opacity:.7}
+#tvLob .tvhow{position:absolute;left:50%;bottom:4vh;transform:translateX(-50%);width:min(84vw,1100px);display:flex;align-items:center;gap:2vw;background:rgba(255,250,236,.95);color:#2a1e10;border-radius:22px;border:4px solid #ffd060;padding:1.6vh 2.4vw;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+#tvLob .tvhow .em{font-size:clamp(34px,8vh,80px)}#tvLob .tvhow b{display:block;font:900 clamp(18px,4vh,40px) system-ui}#tvLob .tvhow span{font:600 clamp(14px,2.8vh,28px)/1.3 system-ui;color:#4a3a20}
+#tvLob .tvhow small{display:block;font:800 clamp(11px,1.8vh,18px) system-ui;color:#8a5a10;letter-spacing:1px;text-transform:uppercase;margin-bottom:.2em}
+#tvLob .tvlb{margin-bottom:22vh}
+
 </style>
 </head><body>
 <div id="menu"><div class="wrapM">
@@ -1073,7 +1078,14 @@ async function tvLobby(fresh){if(tvLobby.busy)return;tvLobby.busy=1;setTimeout((
  NET.tv=true;NET.tvWait=true;NET.host=false;NET.v=0;LS.set("rr_tv",{code:NET.code,ts:Date.now()});NET.listen();
  const url=NET.url();let o=document.getElementById("tvLob");if(!o){o=document.createElement("div");o.id="tvLob";document.body.appendChild(o)}
  o.innerHTML=`<div class="tvlb"><div class="tvq" id="tvQ"></div><div class="tvt"><h1>ROBORALLY</h1><p class="big">Scan with a phone to join</p><div class="code">${NET.code}</div><p>The first phone picks the course and robots, then taps <b>Start the race</b>. That phone runs the race, so keep it open.<br>Everyone else scans too and taps <b>“That's my robot”</b>.</p><p class="small">This screen shows the factory floor. Programs stay secret on the phones.</p></div></div>`;
- drawQR($("tvQ"),url)}
+ drawQR($("tvQ"),url);tvHowTick()}
+const TVHOW=[["🏁","Race through the checkpoints","Touch them in order. First robot to reach the last one wins."],
+ ["🃏","Program in secret","Everyone picks 5 move cards on their own phone at the same time."],
+ ["▶️","Then everybody moves","Robots go card by card, all together, pushing each other around."],
+ ["⚙️","The factory fights back","Belts carry you, gears turn you, lasers zap you. Fall in a pit and you reboot."],
+ ["⚡","Energy and upgrades","Grab energy and spend it on upgrades between rounds."]];let tvHowK=0;
+function tvHowTick(){const o=document.getElementById("tvLob");if(!o)return;let h=o.querySelector(".tvhow");if(!h){h=document.createElement("div");h.className="tvhow";o.appendChild(h)}const S0=TVHOW[tvHowK%TVHOW.length];h.innerHTML=`<div class="em">${S0[0]}</div><div><small>How to play · ${tvHowK%TVHOW.length+1} of ${TVHOW.length}</small><b>${S0[1]}</b><span>${S0[2]}</span></div>`;tvHowK++}
+setInterval(tvHowTick,7000);setTimeout(tvHowTick,400);
 function tvLobbyClose(){const o=document.getElementById("tvLob");if(o)o.remove()}
 async function netCreate(){await fb();const lc=NET.lobbyCode;NET.lobbyCode=null;NET.stop();NET.code=lc||codeNew();NET.host=true;NET.v=1;if(lc){await NET.ref("st").set({v:1,ts:Date.now(),s:JSON.stringify(G)});await NET.ref("lobby").remove();await NET.ref("meta/last").set(Date.now())}else await NET.ref().set({st:{v:1,ts:Date.now(),s:JSON.stringify(G)},meta:{created:Date.now(),last:Date.now()},claims:{}});NET.listen();render();if(lc)tip("📺 The race is on the TV. Keep this phone open: it runs the race.");else NET.codeSheet()}
 async function netJoin(code){try{await fb()}catch(e){tip("Couldn't reach the game server");return}NET.stop();NET.code=code;NET.host=false;const s=await NET.ref("st").once("value");const v=s.val();
