@@ -36,6 +36,8 @@ var FBV="10.12.2";
 function loadS(src){return new Promise(function(res,rej){var s=d.createElement("script");s.src=src;s.onload=res;s.onerror=function(){rej(new Error("load"))};d.head.appendChild(s)})}
 var fbP=null;
 function fb(){if(fbP)return fbP;fbP=(async function(){
+  /* the game may already be loading the same files: wait for it instead of loading them twice */
+  for(var w=0;w<80&&!(W.firebase&&W.firebase.auth&&W.firebase.database)&&d.querySelector('script[src*="firebasejs"],script[src*="__fb"]');w++)await new Promise(function(r){setTimeout(r,100)});
   if(!(W.firebase&&W.firebase.auth&&W.firebase.database)){if(MOCK)await loadS(MOCK);else{var u=function(x){return"https://www.gstatic.com/firebasejs/"+FBV+"/firebase-"+x+"-compat.js"};
     if(!W.firebase)await loadS(u("app"));if(!W.firebase.auth)await loadS(u("auth"));if(!W.firebase.database)await loadS(u("database"))}}
   var fz=W.firebase;if(!fz.apps.length)fz.initializeApp(CFG);var a=fz.auth();
@@ -256,10 +258,16 @@ if(d.body)boot();else d.addEventListener("DOMContentLoaded",boot);
 
 /* gnauto (Dec 22, 2026): arriving from a Game Night room banner (?gnauto=1) takes your seat in the game's online room by itself,
    using the name saved in your profile, so a TV game night needs no extra taps on each phone. */
-(function(){try{var q=new URLSearchParams(location.search),ss=null;try{ss=sessionStorage.getItem('gnauto');sessionStorage.removeItem('gnauto')}catch(e){}if(!q.get('gnauto')&&!ss)return;var k=0;
+(function(){try{var q=new URLSearchParams(location.search),ss=null;try{ss=sessionStorage.getItem('gnauto');sessionStorage.removeItem('gnauto')}catch(e){}if(!q.get('gnauto')&&!ss)return;var k=0,hits=0,last=-9;
+ /* Dec 23: wait until the room has really loaded, and keep trying until the seat is taken (a tap that lands too early is lost) */
  var t=setInterval(function(){k++;var b=document.getElementById('rmJoinBtn'),n=document.getElementById('rmMyName');
-  if(b&&n&&b.offsetParent!==null&&!b.disabled){if(!n.value){var nm='';try{nm=(JSON.parse(localStorage.getItem('gn_me')||'{}')||{}).name||''}catch(e){}if(nm){n.value=nm;n.dispatchEvent(new Event('input',{bubbles:true}))}}
-   if(n.value){clearInterval(t);b.click()}}if(k>60)clearInterval(t)},500)}catch(e){}})();
+  if(b&&n&&b.offsetParent!==null&&!b.disabled&&__gnRoomReady()){if(!n.value){var nm='';try{nm=(JSON.parse(localStorage.getItem('gn_me')||'{}')||{}).name||''}catch(e){}if(nm){n.value=nm;n.dispatchEvent(new Event('input',{bubbles:true}))}}
+   if(n.value&&k-last>=6){last=k;hits++;b.click()}}
+  var gm=document.getElementById('game');if(hits>6||k>120||(hits&&b&&b.offsetParent===null)||(gm&&gm.offsetParent!==null))clearInterval(t)},400)}catch(e){}})();
+/* A Join tap before the room has loaded is held and sent as soon as it's ready. */
+function __gnRoomReady(){var c=document.getElementById('rmCount');return !c||/\d/.test(c.textContent)}
+document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('#rmJoinBtn');if(!b||__gnRoomReady())return;e.preventDefault();e.stopImmediatePropagation();if(b.__held)return;b.__held=1;var k=0,o=b.textContent;b.textContent='Joining…';
+ var t=setInterval(function(){k++;if(__gnRoomReady()||k>100){clearInterval(t);b.__held=0;b.textContent=o;if(__gnRoomReady())b.click()}},150)},true);
 
 /* gngo v1 (Dec 22, 2026): "Go to" links between the site's pages, and Home that remembers the TV.
    - /tv saves sessionStorage gn_from_tv = {c:code, h:host, q:extra params, t}. While it is set, every Home link in this tab
@@ -321,3 +329,6 @@ if(d.body)boot();else d.addEventListener("DOMContentLoaded",boot);
 /* gnfx loader (Dec 23, 2026): shared motion for the game pages (see gnfx.js) */
 (function(){try{var c=document.querySelector('script[src*="gnnight.js"]');if(!c)return;var root=c.src.replace(/gnnight\.js.*$/,'');var rel=location.pathname.slice(new URL(root).pathname.length).split('/')[0];
  if(!rel||/^(tv|remote|me|players|league|testnight|trivianight|index\.html)$/.test(rel))return;var s=document.createElement('script');s.src=root+'gnfx.js?v=3';s.defer=true;document.head.appendChild(s)}catch(e){}})();
+/* gnsim (Dec 23, 2026): trivia rooms where everyone answers at once, see lib/gnsim.js */
+(function(){try{if(!/\/(smart10|linkee|timeline|triviamurder|herdmentality|shotinthedark|surveysays)\//.test(location.pathname))return;var a=document.querySelector('script[src*="gnnight.js"]');if(!a)return;
+ var s=document.createElement('script');s.src=a.src.replace(/gnnight\.js.*$/,'')+'lib/gnsim.js?v=1';document.head.appendChild(s)}catch(e){}})();
