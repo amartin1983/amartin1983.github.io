@@ -500,7 +500,7 @@ const css=`#gnr-btn{position:fixed;right:14px;bottom:calc(${GAME==="codenames"?"
 #gnr-pan h3{margin:0 0 6px;font:800 22px/1.2 system-ui,sans-serif}
 #gnr-pan .code{font:900 54px/1 system-ui,sans-serif;letter-spacing:.2em;text-align:center;color:#f4c24a;margin:10px 0 4px;padding-left:.2em}
 #gnr-pan .qr{background:#fff;border-radius:14px;width:170px;height:170px;margin:8px auto;padding:6px}
-#gnr-pan .qr svg{width:100%;height:100%}
+#gnr-pan .qr svg,#gnr-pan .qr img{width:100%;height:100%}
 #gnr-pan .who{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 #gnr-pan .who span{background:rgba(88,224,138,.18);border:1px solid #58e08a;border-radius:999px;padding:4px 10px;font-size:13px}
 #gnr-pan .row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
@@ -524,7 +524,7 @@ const css=`#gnr-btn{position:fixed;right:14px;bottom:calc(${GAME==="codenames"?"
 #gnr-pan .cq{display:flex;align-items:center;justify-content:center;gap:22px}#gnr-pan .cq .code{margin:0}
 #gnr-pan .s{color:#c9c3ee;font-size:13px}#gnr-pan .err{color:#ffb3ab;font-weight:800}
 @media (max-height:820px){#gnr-pan .qr{width:112px;height:112px;margin:4px 0}#gnr-pan .code{font-size:40px;margin:0}#gnr-pan .c{padding:12px 18px 10px}#gnr-pan .lp{padding:4px 4px}#gnr-pan .row{margin-top:8px}#gnr-pan button{padding:9px}#gnr-pan .seg button{padding:7px 10px}#gnr-pan .seg small{display:none}#gnr-pan h3{font-size:19px}}
-@media (max-height:620px){#gnr-pan .qr{width:92px;height:92px}#gnr-pan .c{max-height:98vh}}`;
+@media (max-height:620px){#gnr-pan .qr{width:92px;height:92px}@media (min-width:900px){#gnr-pan .qr{width:190px;height:190px;padding:8px}#gnr-pan .cq{gap:26px}}#gnr-pan .c{max-height:98vh}}`;
 function capsPanel(){const L=capList(),M=[...lobby.values()].filter(p=>p.peer&&!p.cap);
  const slot=i=>{const p=L[i];return p?`<div class="lp"><span>👑</span><span class="nm">${esc(capName(p))}${norm(p.name)===hostKey?" <span class=\"s\">(host)</span>":""}${p.nophone?" <span class=\"s\">(no phone)</span>":""}</span>${p.team?`<span class="tag">${esc(p.team)}</span>`:""}<button class="x" data-capoff="${esc(norm(p.name))}" aria-label="Remove captain">✕</button></div>`:`<div class="lp"><span>💺</span><span class="nm s">Open captain seat</span>${i===L.length?`<input id="gnr-capadd" maxlength="20" placeholder="Captain without a phone" style="flex:0 1 210px;padding:6px 8px;font-size:13px"><button type="button" class="tag" data-capadd>➕ Add</button>`:""}</div>`};
  return`<div class="s">The first phone is the 👑 host. Next, two phones can join as captains (they see the key). Everyone after that plays along as a teammate.</div>
