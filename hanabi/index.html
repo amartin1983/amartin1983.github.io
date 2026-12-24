@@ -384,7 +384,7 @@ function teachSlides(){return [["🎆","Everyone on the same team","Build 5 fire
  ["💥","Wrong play = a fuse","Three fuses and the show is over."],
  ["🃏","The end","When the deck runs out, everyone gets one more turn. The score is the top card of each firework."]]}
 function teachFresh(g){return g.turn===0}
-function tvTeach(L){if(!G||G.over)return;const sl=teachSlides().filter(Boolean);const key=G.players.map(p=>p.name).join();if(key!==ttKey){ttKey=key;ttDone=!teachFresh(G);ttStart=Date.now();ttTipUntil=0}
+function tvTeach(L){if(!G||G.over||G.result){L.querySelectorAll(".tvteach,.tvtip").forEach(e=>e.remove());return}const sl=teachSlides().filter(Boolean);const key=G.players.map(p=>p.name).join();if(key!==ttKey){ttKey=key;ttDone=!teachFresh(G);ttStart=Date.now();ttTipUntil=0}
  let o=L.querySelector(".tvteach"),t=L.querySelector(".tvtip");
  if(!ttDone&&teachFresh(G)){const k=Math.floor((Date.now()-ttStart)/7500)%sl.length,S0=sl[k];const h=`<div class="tt"><h2>How to play Hanabi</h2><div class="sl" data-k="${k}"><div class="em">${S0[0]}</div><div class="hd">${S0[1]}</div><div class="bd">${S0[2]}</div></div><div class="dots">${sl.map((_,i)=>`<i class="${i===k?"on":""}"></i>`).join("")}</div><div class="ft">This goes away after the first move. Tips stay at the bottom for a bit.</div></div>`;
   if(!o){o=document.createElement("div");o.className="tvteach";L.appendChild(o)}if(o.dataset.k!==String(k)){o.innerHTML=h;o.dataset.k=k}if(t)t.remove();return}
@@ -462,7 +462,8 @@ const ACT={
  quit(){if(ON||tvMode){if(G&&!G.over&&!confirm("Leave this game? You can rejoin from the same link."))return;GNDuo.leave();return}if(G&&!G.over&&!confirm("End this game?"))return;G=null;screen="menu";localStorage.removeItem("hb-game");render()},
  resume(){G=ls.get("hb-game",null);if(G){screen="game";cover=true}render()}
 };let screen0="menu";
-document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const k=b.dataset.act;if(k!=="target")SFX.tap();if(ACT[k])ACT[k](b)});
+/* double-tap guard: a second tap within 350 ms of a move is ignored (a re-drawn button under the finger could be another move) */let tgLast=0;const TGM=new Set(['clue', 'disc', 'play', 'again']);function tapGuard(k){const n=Date.now();if(n-tgLast<350)return true;if(TGM.has(k))tgLast=n;return false}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(b&&!b.disabled&&tapGuard(b.dataset.act))return;if(!b)return;const k=b.dataset.act;if(k!=="target")SFX.tap();if(ACT[k])ACT[k](b)});
 document.addEventListener("input",e=>{const t=e.target;if(t.dataset.name!=null){S.names[+t.dataset.name]=t.value;saveSet()}});
 
 /* ============ EVERYONE'S PHONE / TV (website only; remote/gn-duo.js) ============ */
