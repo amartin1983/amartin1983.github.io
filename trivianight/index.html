@@ -133,9 +133,13 @@ function drawNight(){const a=$("app");a.className="";
   <button class="b big w" id="go">▶ Play ${esc(g.n)}</button>
   <p class="note">${P.mode==="tv"?"Every phone in the room goes to the game by itself. When it ends, choose <b>Back to Trivia Night</b>.":"Everyone plays on this device. When the game ends, tap <b>Back to Trivia Night</b>."}</p></div>
   ${P.mode==="tv"?phonesCard():""}<div class="card"><h2>📊 Scoreboard</h2>${names.length?board(names,T,top):`<p class="note">Players show up here after the first game.</p>`}<p class="note">Each game: 1st = 5 points, 2nd = 3, 3rd = 2, everyone else = 1.</p></div>
-  <div class="row"><button class="b s sm grow" id="skip">⏭ Skip this game</button><button class="b r sm grow" id="end">⏹ End the night</button></div>`;
+  <div class="row"><button class="b s sm grow" id="tnBk">${P.results.length?"‹ Previous game":"‹ Back to setup"}</button><button class="b s sm grow" id="skip">⏭ Skip this game</button><button class="b r sm grow" id="end">⏹ End the night</button></div>`;
  $("go").onclick=()=>launch(g);if(P.mode==="tv"){drawQR();if(window.GNN&&!GNN.night())ensureRoom()}$("skip").onclick=()=>{P.results.push({game:g.s,places:[],skipped:1});P.idx++;save();draw()};
- $("end").onclick=()=>finish()}
+ $("end").onclick=()=>finish();
+ /* one step back: undo the last skip, replay the last game (asks once, its points go away), or return to the setup screen */
+ $("tnBk").onclick=()=>{const b=$("tnBk"),R=P.results[P.results.length-1];if(!R){restore();P.idx=-1;save();draw();scrollTo(0,0);return}
+  if(!R.skipped&&!b.dataset.sure){b.dataset.sure=1;b.textContent="Tap again to replay "+GBY[R.game].n;setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent="‹ Previous game"}},5000);return}
+  P.results.pop();P.idx=Math.max(0,P.idx-1);P.crowned=0;save();draw();scrollTo(0,0)}}
 function board(names,T,top){const played=P.results.filter(R=>!R.skipped);
  return`<table><tr><th>Player</th>${played.map(R=>`<th title="${esc(GBY[R.game].n)}">${esc(GBY[R.game].n.split(" ")[0])}</th>`).join("")}<th>Total</th></tr>${names.map(n=>`<tr class="${T[n]===top&&top>0?"lead":""}"><td>${esc(n)}</td>${played.map(R=>{const r=rankOf(R,n);return`<td>${r<0?"–":ptsFor(r)}</td>`}).join("")}<td><b>${T[n]}</b></td></tr>`).join("")}</table>`}
 function launch(g){const o=P.len==="short"?g.short:g.norm;P.saved=P.saved||{};
@@ -146,14 +150,14 @@ function launch(g){const o=P.len==="short"?g.short:g.norm;P.saved=P.saved||{};
 function restore(){if(P.saved)Object.keys(P.saved).forEach(k=>{try{const v=P.saved[k];if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}});P.saved={}}
 function finish(){P.done=true;restore();save();draw()}
 function drawSetup(a){a.className="setupv";const last=P.done&&P.results.length;
- a.innerHTML=`${last?`<div class="card"><h2>Last Trivia Night</h2>${board(Object.keys(totals()).sort((x,y)=>totals()[y]-totals()[x]),totals(),-1)}</div>`:""}
+ a.innerHTML=`${last?`<div class="card"><h2>Last Trivia Night</h2>${board(Object.keys(totals()).sort((x,y)=>totals()[y]-totals()[x]),totals(),-1)}${P.idx>=0&&P.idx<active().length?`<button class="b w" id="keepOn">‹ Keep playing that night</button>`:""}</div>`:""}
  <div class="card"><h2>Where are you playing?</h2><div class="seg" id="mode"><button data-m="local" class="${P.mode==="local"?"on":""}"><b>📱 This device</b>Pass it around, with or without computer players</button><button data-m="tv" class="${P.mode==="tv"?"on":""}"><b>📺 TV + phones</b>The TV shows the game, everyone plays on their phone</button></div></div>
  <div class="card" id="rosC" style="${P.mode==="tv"?"display:none":""}"><h2>Players</h2><div id="ros"></div><div class="row"><button class="b s sm grow" id="addP">+ Person</button><button class="b s sm grow" id="addB">+ Computer</button></div></div>
  <div class="card" id="gamesC"><h2>Games</h2><div id="gl"></div><label class="l">Length</label><div class="seg" id="len"><button data-l="short" class="${P.len==="short"?"on":""}"><b>⚡ Quick</b>About 10 minutes a game</button><button data-l="norm" class="${P.len==="norm"?"on":""}"><b>🕰 Full</b>Each game's normal length</button></div></div>
  <button class="b big w" id="start">🎯 Start Trivia Night</button>${P.mode==="tv"?`<p class="note" style="text-align:center">📺 Tip: run a <a href="../testnight/" style="color:var(--gold)">quick test night</a> first to check the TV and phones.</p>`:""}<p class="note" style="text-align:center">Scores: 1st = 5, 2nd = 3, 3rd = 2, everyone else = 1 per game. Most points at the end wins.</p>`;
  $("mode").querySelectorAll("button").forEach(b=>b.onclick=()=>{P.mode=b.dataset.m;save();draw()});
  $("len").querySelectorAll("button").forEach(b=>b.onclick=()=>{P.len=b.dataset.l;save();draw()});
- drawRos();drawGl();
+ drawRos();drawGl();if($("keepOn"))$("keepOn").onclick=()=>{P.done=false;save();draw();scrollTo(0,0);if(P.mode==="tv")ensureRoom()};
  $("addP").onclick=()=>{if(P.roster.length>=8)return;P.roster.push({name:"Player "+(P.roster.length+1),bot:0});save();drawRos()};
  $("addB").onclick=()=>{if(P.roster.length>=8)return;const bn=["Ada","Bix","Cora","Dex","Eli","Fay","Gus","Hal"].find(n=>!P.roster.some(r=>r.name===n))||"Bot";P.roster.push({name:bn,bot:1});save();drawRos()};
  $("start").onclick=()=>{const list=active();if(!list.length)return alert("Pick at least one game.");if(P.mode==="local"){const nm=P.roster.map(r=>r.name.trim());if(P.roster.length<2)return alert("Add at least 2 players.");if(new Set(nm.map(n=>n.toLowerCase())).size!==nm.length)return alert("Give everyone a different name.");P.roster.forEach(r=>r.name=r.name.trim().slice(0,20))}else P.roster=[];

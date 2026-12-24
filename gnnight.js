@@ -312,20 +312,35 @@ document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&
  function links(skip){var f=from();return L.filter(function(x){return skip.indexOf(x[0])<0&&x[0]!==REL}).map(function(x){var tv=x[0]==='tv/';
   return '<a href="'+(tv?tvURL():url(x[0]))+'" '+(tv&&f?'data-gntv':'data-gngo')+'><span>'+x[1]+'</span>'+(x[0]===''&&f?'Regular website':tv&&f?'TV menu':x[2])+'</a>'}).join('')}
  function css(){if(d.getElementById('gnGoCss'))return;var s=d.createElement('style');s.id='gnGoCss';s.textContent=
+  '#gnBk{flex:none;margin:0 10px 0 0;border:1px solid rgba(255,255,255,.45);border-radius:99px;background:rgba(20,16,12,.7);color:#fff;font:800 14px/1 system-ui,sans-serif;padding:9px 14px;cursor:pointer;white-space:nowrap}#gnBk:hover,#gnBk:focus{outline:3px solid #f4c24a}#gncS .gnBkR,#gnGoS .p .gnBkR{position:static;display:block;width:calc(100% - 12px);height:auto;margin:0 6px 8px;padding:14px;border:0;border-radius:12px;background:#f4c24a;color:#2a1d0a;font:900 17px/1.15 system-ui,sans-serif;cursor:pointer;opacity:1;text-align:center}.gnBkR:focus{outline:3px solid #fff}'+
   '.gnGoL{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:2px 6px 8px}.gnGoL a{display:flex;align-items:center;gap:8px;padding:11px 10px;border-radius:12px;background:rgba(255,255,255,.09);color:#fff6e4;text-decoration:none;font:700 14px/1.15 system-ui,-apple-system,sans-serif}.gnGoL a span{font-size:19px;flex:none}.gnGoL a:hover,.gnGoL a:focus{background:#f4c24a;color:#2a1d0a;outline:none}.gnGoH{padding:8px 12px 6px;font:800 13px system-ui,sans-serif;color:#f4c24a}'+
   '#gnGo{position:fixed;z-index:99989;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(20,16,12,.62);color:#fff;font:22px/1 system-ui;display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 4px 12px rgba(0,0,0,.3)}#gnGo.t{opacity:.6}#gnGo:hover,#gnGo:focus{opacity:1;outline:3px solid #f4c24a}'+
   '#gnGoS{position:fixed;inset:0;z-index:99995;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:14px}#gnGoS .p{width:min(440px,100%);max-height:calc(100vh - 28px);overflow:auto;background:#1f1b17;border-radius:22px;padding:12px;box-shadow:0 16px 40px rgba(0,0,0,.5);position:relative}#gnGoS .gnGoH{font-size:20px;padding:6px 10px 12px}#gnGoS .gnGoL{gap:8px}#gnGoS .gnGoL a{padding:15px 12px;font-size:17px}#gnGoS .gnGoL a span{font-size:24px}#gnGoS button{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font:18px system-ui;cursor:pointer}#gnGoS button:focus{outline:3px solid #f4c24a}';d.head.appendChild(s)}
+ /* one step back (Dec 24, 2026): a game opened from Trivia Night goes back to Trivia Night, a game opened from the TV menu goes back there */
+ function tn(){try{var p=JSON.parse(localStorage.getItem('gn_tnight')||'null');return p&&!p.done&&p.idx>=0&&p.cur===SEG&&(p.mode==='tv'?wide():true)?p:null}catch(e){return null}}
+ function wide(){return innerWidth>=900&&innerWidth>innerHeight*1.3}
+ function bk(){if(HOME||/^(tv|remote|trivianight|me|players|league|recap|testnight)$/.test(SEG))return null;if(tn())return{x:'Back to Trivia Night',f:function(){location.href=ROOT+'trivianight/'+(wide()?'?tv=1':'')+(mock?(wide()?'&':'?')+'fbmock='+encodeURIComponent(mock):'')}};if(from()&&wide())return{x:'Back to the TV menu',f:goTV};return null}
+ function live(){try{return !!G&&G.ph!=='over'&&!(d.getElementById('room')&&d.getElementById('room').getClientRects().length)}catch(e){return false}}
+ /* leaving a game that is still going asks once more */
+ function sure(b,t,f){if(live()&&!b.getAttribute('data-sure')){b.setAttribute('data-sure','1');var o=b.innerHTML;b.textContent='Leave this game? Tap again';setTimeout(function(){if(b.isConnected){b.removeAttribute('data-sure');b.innerHTML=o}},4500);return}f()}
+ function bkRow(){var t=bk();if(!t)return null;var b=d.createElement('button');b.type='button';b.className='gnBkR';b.textContent='‹ '+t.x;b.addEventListener('click',function(e){e.stopPropagation();sure(b,t.x,t.f)});return b}
+ function bkBar(){var t=bk(),o=d.getElementById('gnBk'),bar=null;
+  if(t&&wide()&&SEG!=='codenames')bar=[].filter.call(d.querySelectorAll('.top'),function(e){return e.getClientRects().length&&!e.closest('#app')&&e.getBoundingClientRect().top<90})[0]||null;
+  if(!bar){if(o)o.remove()}else if(!o||o.parentNode!==bar){if(o)o.remove();css();o=d.createElement('button');o.id='gnBk';o.type='button';o.textContent='‹ Back';o.title=t.x;o.addEventListener('click',function(e){e.stopPropagation();var z=bk();if(z)sure(o,z.x,z.f)});bar.insertBefore(o,bar.firstChild)}
+  /* the waiting room: say where Leave goes, and go straight there from Trivia Night */
+  var l=d.getElementById('rmLeave');if(l&&t&&wide()&&!l.__bk){l.__bk=1;var T=tn();l.textContent=T?'‹ Back to Trivia Night':'‹ Back to game options';if(T)l.addEventListener('click',function(e){if(!tn())return;e.stopImmediatePropagation();e.preventDefault();var z=bk();z&&z.f()},true);
+   else{var q=d.createElement('button');q.type='button';q.className=l.className;q.textContent='‹ '+t.x;q.id='gnBkL';q.onclick=function(){var z=bk();z&&z.f()};l.parentNode.insertBefore(q,l.nextSibling)}}}
  /* own sheet; arrow keys work for TV remotes */
  function close(){var s=d.getElementById('gnGoS');if(s){s.remove();var b=d.getElementById('gnGo');if(b)b.focus({preventScroll:true})}}
  function open(extra){css();if(d.getElementById('gnGoS')){close();return}var s=d.createElement('div');s.id='gnGoS';s.innerHTML='<div class="p"><div class="gnGoH">Go to…</div><button aria-label="Close">✕</button><div class="gnGoL">'+links([])+'</div></div>';if(!(extra&&extra.forEach)&&W.__gnTLold)extra=[{t:'🖥️',x:'TV layout: old',f:function(){try{localStorage.removeItem('gn_tvlay')}catch(e){}location.reload()}}];if(extra&&extra.forEach){var GL=s.querySelector('.gnGoL');extra.slice().reverse().forEach(function(x){var a=d.createElement('a');a.href='#';a.innerHTML='<span>'+x.t+'</span>'+x.x;a.onclick=function(e){e.preventDefault();e.stopPropagation();close();x.f()};GL.insertBefore(a,GL.firstChild)})}
-  s.onclick=function(e){if(e.target===s||e.target.closest('button'))close()};d.body.appendChild(s);var a=s.querySelector('[data-gntv]')||s.querySelector('a');if(a)a.focus()}
+  s.onclick=function(e){if(e.target.closest('.gnBkR'))return;if(e.target===s||e.target.closest('button'))close()};d.body.appendChild(s);var br=bkRow();if(br){br.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();br.click()}});s.querySelector('.p').insertBefore(br,s.querySelector('.gnGoL'))}var a=br||s.querySelector('[data-gntv]')||s.querySelector('a');if(a)a.focus()}
  W.addEventListener('keydown',function(e){var s=d.getElementById('gnGoS');if(!s)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();close();return}
   var k={ArrowRight:1,ArrowLeft:-1,ArrowDown:2,ArrowUp:-2}[e.key];if(!k)return;e.preventDefault();e.stopImmediatePropagation();
-  var A=[].slice.call(s.querySelectorAll('a')),B=s.querySelector('button'),i=A.indexOf(d.activeElement);if(i<0){A[0].focus();return}var j=i+k;if(j<0)B.focus();else A[Math.min(j,A.length-1)].focus()},true);
+  var A=[].slice.call(s.querySelectorAll('.gnBkR,a')),B=s.querySelector('button:not(.gnBkR)'),i=A.indexOf(d.activeElement);if(i<0){A[0].focus();return}var j=i+k;if(j<0)B.focus();else A[Math.min(j,A.length-1)].focus()},true);
  /* the game's ☰ sheet: relabel Home, add the links */
  W.__gnGoOpen=open;
  function sheet(){var P=d.querySelector('#gncS .p');if(!P||P.classList.contains('r')||P.querySelector('.gnGoL'))return;var h=[].filter.call(P.querySelectorAll('a.i'),isHome)[0];if(!h)return;css();
-  if(from())h.innerHTML='<span class="e">📺</span>Back to the TV menu';
+  var br=bkRow();if(br)h.parentNode.insertBefore(br,h);if(from())h.innerHTML='<span class="e">📺</span>Back to the TV menu';
   h.insertAdjacentHTML('afterend','<div class="gnGoL">'+links((from()?['tv/']:['']).concat(['league/','me/']))+'</div>')}
  /* keep our button out of the way of the game's own buttons and text */
  function busy(x,y){return [[0,0],[-16,-16],[16,-16],[-16,16],[16,16]].some(function(o){return d.elementsFromPoint(x+o[0],y+o[1]).some(function(e){if(e.closest('#gnGo,#gnGoS'))return false;
@@ -338,7 +353,7 @@ document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&
   b.classList.toggle('t',tv);var S=spots();if(spot<0||(tv&&SEG!=='remote'&&busy(S[spot][0],S[spot][1]))){/* the remote page scrolls: pick a spot once, don't hop */var n=-1;for(var i=0;i<S.length;i++)if(!busy(S[i][0],S[i][1])){n=i;break}spot=n<0?(spot<0?0:spot):n}
   b.style.left=(S[spot][0]-21)+'px';b.style.top=(S[spot][1]-21)+'px'}
  function label(){if(HOME||SEG==='tv'||!from())return;d.querySelectorAll('a[href="../"],a[href="../../"]').forEach(function(a){if(!a.children.length&&!a.hasAttribute('data-gngo')&&/^(🏠|‹|←)\s*(Back to )?Game Night( home)?$/.test(a.textContent.trim()))a.textContent='📺 Game Night TV'})}
- function boot(){new MutationObserver(sheet).observe(d.body,{childList:true});var t=function(){try{button();label()}catch(e){}};setTimeout(t,300);setInterval(t,1500);W.addEventListener('resize',t)}
+ function boot(){new MutationObserver(sheet).observe(d.body,{childList:true});var t=function(){try{button();label();bkBar()}catch(e){}};setTimeout(t,300);setInterval(t,1500);W.addEventListener('resize',t)}
  if(d.body)boot();else d.addEventListener('DOMContentLoaded',boot);
 }catch(e){}})();
 
