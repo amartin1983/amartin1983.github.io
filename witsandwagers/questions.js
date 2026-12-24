@@ -132,7 +132,7 @@ const WW_Q=[
 ["sp",0,"How many players does one hockey team have on the ice, including the goalie?",6,"players","Hockey pucks are frozen before games so they bounce less."],
 ["sp",1,"How many points is a field goal worth in football?",3,"points","A field goal used to be worth more than a touchdown in early football."],
 ["sp",1,"What jersey number did Wayne Gretzky wear?",99,"","The NHL retired #99 for every team."],
-["sp",0,"How many points did Kobe Bryant score in one game in 2006?",81,"points","It's the second-most ever in an NBA game."],
+["sp",0,"How many points did Kobe Bryant score in one game in 2006?",81,"points","It was the second-most ever until Bam Adebayo scored 83 in 2026."],
 ["sp",0,"How many points did Wilt Chamberlain score in his record NBA game?",100,"points","He did it in 1962. There's no video of the game."],
 ["sp",0,"Before 2026, how many times had Mexico hosted the men's World Cup?",2,"times","Mexico hosted in 1970 and 1986. In 2026 it became the first country to host three."],
 ["sp",0,"In what year was the first FIFA World Cup?",1930,"yr","Uruguay hosted and won it."],
@@ -310,7 +310,7 @@ const WW_Q=[
 ["ge",0,"How many floors does the Empire State Building have?",102,"floors","It was built in just 410 days."],
 ["ge",1,"How many countries border the United States?",2,"countries","Canada and Mexico."],
 ["ge",0,"How many time zones does Russia have?",11,"time zones","When it's dinner in the west, it's breakfast in the east."],
-["ge",0,"How many feet tall is Mount Shasta?",14179,"feet","It's a volcano that last erupted about 250 years ago."],
+["ge",0,"How many feet tall is Mount Shasta?",14179,"feet","It's a volcano in Northern California, covered in snow most of the year."],
 /* ---------- Pop Culture & Tech ---------- */
 ["pc",0,"In what year did the first iPhone come out?",2007,"yr","Steve Jobs called it \"an iPod, a phone and an internet communicator.\""],
 ["pc",0,"In what year was Google founded?",1998,"yr","It started in a garage in Menlo Park, California."],
