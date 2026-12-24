@@ -336,3 +336,19 @@ document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&
 (function(){try{var d=document;function go(){var r=d.getElementById("room"),q=d.getElementById("rmQR"),b=d.getElementById("rmStart");if(!r||!q||!b||b.parentNode!==r)return;var c=q;while(c&&c.parentNode!==r)c=c.parentNode;if(!c)return;c.classList.add("gnRq");
 var s=d.createElement("style");s.textContent="@media(min-width:900px) and (max-height:700px){#room:not(.hidden){display:grid;grid-template-columns:minmax(300px,2fr) 3fr;gap:8px 14px;align-items:start;align-content:start}#room>*{grid-column:2;margin-top:0;margin-bottom:0;min-width:0}#room>.title,#room>.homepill{grid-column:1/-1}#room>.title{grid-row:1}#room>.homepill{grid-row:1;justify-self:start;z-index:2}#room>.gnRq{grid-column:1;grid-row:2/span 12}#room>#rmStart{grid-row:2}#room #rmSeats{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}}";d.head.appendChild(s)}
 if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",go);else go()}catch(e){}})();
+
+/* TV fit (Dec 23, 2026): a TV browser's page is only about 540 px tall. In TV mode, shrink a table that would run off the bottom until it fits (never below 58%). */
+(function(){try{var d=document,W=window,fw=null;function on(){try{return MODE==="tv"&&innerWidth>=900&&innerHeight<700&&W.GNNOFIT!==true}catch(e){return false}}
+function set(t,z,w){var s=t.style;s.zoom=z===1?"":z;s.width=w?w+"px":"";s.maxWidth=z===1?"":(w?w+"px":"none");s.marginLeft=s.marginRight=w?"auto":""}
+function fit(){fw=null;var t=d.getElementById("table");if(!t||!t.getClientRects().length)return;if(!on()){if(t.__z){set(t,1);t.__z=0}return}
+ var y=W.pageYOffset||0,r=t.getBoundingClientRect(),lim=innerHeight-6-y,sz=innerWidth+"x"+innerHeight;
+ if(t.__z){if(r.bottom<=lim+3&&r.bottom>lim-70&&t.__sz===sz)return;set(t,1);t.__z=0;r=t.getBoundingClientRect()}
+ if(r.bottom<=lim+3||r.top>innerHeight*.45)return;
+ var h=r.height,w=t.offsetWidth,avail=lim-r.top,zb=Math.max(.58,Math.floor(avail/h*100)/100),best=0,z;
+ for(z=1;z>zb+.02;z=Math.round((z-.08)*100)/100){set(t,z===1?.999:z);if(t.getBoundingClientRect().bottom<=lim+3){best=z===1?.999:z;break}}
+ if(!best){set(t,zb);if(t.getBoundingClientRect().bottom>lim+3)set(t,zb,Math.round(w))}
+ t.__z=1;t.__sz=sz}
+if(/\/skyjo\//.test(location.pathname)){var st=d.createElement("style");st.textContent="@media(min-width:900px) and (max-height:700px){.gxseat{display:none!important}.gxtv{padding:16px 24px!important;min-height:0!important}}";d.head.appendChild(st)}
+function hook(){var o=W.render;if(typeof o!=="function"||!d.getElementById("rmStart")||!d.getElementById("table"))return;W.render=function(){var r=o.apply(this,arguments);try{fit()}catch(e){}return r};
+ addEventListener("resize",function(){clearTimeout(fw);fw=setTimeout(function(){try{fit()}catch(e){}},200)})}
+if(d.readyState==="complete")hook();else addEventListener("load",hook)}catch(e){}})();
