@@ -208,6 +208,15 @@ button:disabled.pile,button:disabled.veg{cursor:default}
 .pcm .pile:not(:disabled):hover .pc,.pcm .veg:not(:disabled):hover{transform:translateY(-4px);box-shadow:0 8px 16px rgba(0,0,0,.35)}.pcm .pile .pc,.pcm .veg{transition:transform .12s}
 .keys{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:#d4ead4;margin:10px 4px}.keys kbd{background:#fff;color:#000;border-radius:5px;padding:1px 6px;font:700 12px system-ui;box-shadow:0 2px 0 #999}
 </style>
+<style>
+/* TV big moments (Dec 24): a big callout over the table for the moments that make people cheer */
+.tvcall{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:9;pointer-events:none;white-space:nowrap;font:900 clamp(26px,6.4vh,64px) system-ui;color:#fff;padding:.25em .8em;border-radius:22px;background:rgba(20,12,30,.86);border:4px solid #ffd060;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 40px rgba(255,208,96,.45);text-shadow:0 3px 0 rgba(0,0,0,.45);animation:tvCall 2.4s cubic-bezier(.2,.9,.3,1.2) forwards}
+.tvcall small{display:block;text-align:center;font:800 .42em system-ui;color:#ffe9b0;margin-top:.1em}
+.tvcall.bad{border-color:#ff6a4a;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 40px rgba(255,90,60,.5)}
+.tvcall.good{border-color:#7dff9a;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 40px rgba(125,255,154,.45)}
+@keyframes tvCall{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}12%{transform:translate(-50%,-50%) scale(1.08);opacity:1}22%{transform:translate(-50%,-50%) scale(1)}82%{opacity:1}100%{transform:translate(-50%,-62%) scale(.96);opacity:0}}
+@media (prefers-reduced-motion:reduce){.tvcall{animation:none;opacity:1}}
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -300,7 +309,15 @@ function tvV(){const n=G.players.length,L=G.last,key=JSON.stringify(L||null)+G.m
  const right=`<div class="ppls" style="grid-template-columns:repeat(${n>3?2:1},minmax(0,1fr))">${G.players.map((P,i)=>{const sc=G.over?G.over.sc[i]:score(G,i);return`<div class="ppl ${i===G.cur&&!G.over?"on":""}"><div class="hd"><b>${nm(i)}</b><em>${sc}</em></div><div class="vs">${G.vc[i].map((k,v)=>`<span class="${k?"":"z"}">${VE[v]}${k}</span>`).join("")}</div><div class="pc2">${G.pts[i].map(id=>{const val=crit(CARDS[id].c,G.vc[i],others(G,i));return`<i style="--vc:${PVC[CARDS[id].v]}">${ctext(CARDS[id].c)}<b class="${val<0?"ng":""}">${val>=0?"+":""}${val}</b></i>`}).join("")||`<span style="opacity:.6;font:700 15px system-ui">no point cards yet</span>`}</div></div>`}).join("")}</div>`;
  pPrev=key;return`<div class="pgrid"><div>${left}</div>${right}</div>`}
 function tvPlace(){const L=document.getElementById("ptvL"),sl=document.getElementById("ptvSlot");if(!L)return;if(!sl){L.style.display="none";return}const r0=sl.getBoundingClientRect(),lf=12,r={left:lf,top:r0.top,width:innerWidth-2*lf};const st=L.firstElementChild;if(!st||!r.width)return;const H=innerHeight-r.top-6;L.style.display="block";L.style.left=r.left+"px";L.style.top=r.top+"px";L.style.width=r.width+"px";L.style.height=H+"px";const k=Math.min(r.width/1340,H/st.offsetHeight);st.style.transform="scale("+k+")";st.style.left=Math.max(0,(r.width-1340*k)/2)+"px"}
-function tvLayer(on){let L=document.getElementById("ptvL");if(!on){if(L)L.remove();return}if(!L){L=document.createElement("div");L.id="ptvL";L.innerHTML='<div class="pst"></div>';document.body.appendChild(L)}L.firstElementChild.innerHTML=tvV();tvPlace()}
+
+/* TV big moments: tvMom(prev,now) finds them, tvCall shows them (only on the TV, only while the game is live, never on first load) */
+let tvSnap=null,tvQ=[],tvBusy=0;
+function tvCall(t,cls,snd){tvQ.push([t,cls,snd]);if(!tvBusy)tvNext()}
+function tvNext(){const L=document.getElementById("ptvL");const x=tvQ.shift();if(!x||!L){tvBusy=0;return}tvBusy=1;const d=document.createElement("div");d.className="tvcall "+(x[1]||"");d.innerHTML=x[0];L.appendChild(d);try{if(x[2]&&SFX[x[2]])SFX[x[2]]()}catch(e){}setTimeout(()=>{d.remove();tvNext()},tvQ.length?1500:2400)}
+function tvMoments(){if(!G)return;const now=tvSnapOf(G);if(tvSnap&&now.key===tvSnap.key){try{tvMom(tvSnap,now)}catch(e){}}tvSnap=now}
+function tvSnapOf(g){return{key:g.players.map(p=>p.name).join(),piles:g.piles.map(x=>x.length).reduce((s,x)=>s+x,0),over:!!g.over}}
+function tvMom(a,b){if(b.over)return;if(a.piles>0&&b.piles===0)tvCall(`🥗 Last cards!<small>Only the market is left</small>`,"","flip")}
+function tvLayer(on){let L=document.getElementById("ptvL");if(!on){if(L)L.remove();return}if(!L){L=document.createElement("div");L.id="ptvL";L.innerHTML='<div class="pst"></div>';document.body.appendChild(L)}tvMoments();L.firstElementChild.innerHTML=tvV();tvPlace()}
 setInterval(tvPlace,400);addEventListener("resize",()=>setTimeout(tvPlace,60));
 function gameV(){if(!G)return menuV();const me=ON?SEAT:tvMode?-1:G.cur;let h=head();if(tvMode&&tvWide())return h+'<div id="ptvSlot"></div>';
  if(G.over){const o=G.over;return h+`<div class="banner gold">🏆 ${o.w.map(nm).join(" & ")} win${o.w.length>1?"":"s"}!<small>${G.players.map((p,i)=>`${nm(i)}: ${o.sc[i]}`).join(" · ")}</small></div>`+scoresH()+handH(view!=null?view:(me>=0?me:o.w[0]),false)+((ON&&SEAT!==0)||tvMode?"":`<button class="btn" data-act="again">🔁 Play again</button>`)+(tvMode?"":`<button class="btn s" data-act="home">🏠 Menu</button>`)}

@@ -169,6 +169,7 @@ footer{text-align:center;margin:24px 0 0}footer a{color:#ddd2f0}
 #ktvSlot{height:860px}
 #ktvL{position:fixed;z-index:4;pointer-events:none;overflow:hidden}
 #ktvL .kst{position:absolute;top:0;width:1340px;transform-origin:0 0}
+.kspot.cty{left:31%;width:min(230px,40%)}.kspot.bay{left:71%;width:min(230px,40%);background:radial-gradient(circle at 50% 40%,#bfe8ff,#3a8ad0 60%,#1a3a7a)}.kspot.empty.bay{background:rgba(40,80,160,.35)}
 /* ===== TV table v2 (Dec 24, 2026): looks like the real game on the table — Tokyo board, monster boards with heart and star dials, dice tray, card market ===== */
 .ktv{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:stretch;color:#fff}
 .ktv .lft{display:flex;flex-direction:column;gap:12px;min-width:0}.ktv .rgt{display:flex;flex-direction:column;gap:10px;min-width:0}
@@ -216,6 +217,15 @@ footer{text-align:center;margin:24px 0 0}footer a{color:#ddd2f0}
 .pc .die:not(:disabled):hover{transform:translateY(-4px)}.pc .die.kp:hover{transform:translateY(-8px)}.pc .kc{min-height:150px}.pc .kd{font-size:13px}.pc .kn{font-size:16px}
 .keys{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:#ddd2f0;margin:10px 4px}.keys kbd{background:#fff;color:#000;border-radius:5px;padding:1px 6px;font:700 12px system-ui;box-shadow:0 2px 0 #999}
 </style>
+<style>
+/* TV big moments (Dec 24): a big callout over the table for the moments that make people cheer */
+.tvcall{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:9;pointer-events:none;white-space:nowrap;font:900 clamp(26px,6.4vh,64px) system-ui;color:#fff;padding:.25em .8em;border-radius:22px;background:rgba(20,12,30,.86);border:4px solid #ffd060;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 40px rgba(255,208,96,.45);text-shadow:0 3px 0 rgba(0,0,0,.45);animation:tvCall 2.4s cubic-bezier(.2,.9,.3,1.2) forwards}
+.tvcall small{display:block;text-align:center;font:800 .42em system-ui;color:#ffe9b0;margin-top:.1em}
+.tvcall.bad{border-color:#ff6a4a;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 40px rgba(255,90,60,.5)}
+.tvcall.good{border-color:#7dff9a;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 40px rgba(125,255,154,.45)}
+@keyframes tvCall{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}12%{transform:translate(-50%,-50%) scale(1.08);opacity:1}22%{transform:translate(-50%,-50%) scale(1)}82%{opacity:1}100%{transform:translate(-50%,-62%) scale(.96);opacity:0}}
+@media (prefers-reduced-motion:reduce){.tvcall{animation:none;opacity:1}}
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -238,19 +248,26 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random
 const R6=()=>Math.floor(Math.random()*6);
 /* ============ RULES ============ */
 function newGame(players){const mons=shuffle([0,1,2,3,4,5]);const g={v:1,players:players.map((p,i)=>({name:p.name,uid:p.uid||null,bot:!!p.bot,mon:mons[i],hp:10,vp:0,en:0,cards:[],out:false})),
- cur:0,tokyo:-1,deck:shuffle(DECK.slice()),shop:[],phase:"roll",dice:[],keep:[],rolls:0,yieldBy:-1,log:[],over:null,turn:0};g.shop=[g.deck.pop(),g.deck.pop(),g.deck.pop()];return g}
+ cur:0,tokyo:-1,deck:shuffle(DECK.slice()),shop:[],phase:"roll",dice:[],keep:[],rolls:0,yieldBy:-1,log:[],over:null,turn:0};g.shop=[g.deck.pop(),g.deck.pop(),g.deck.pop()];g.bay=-1;g.useBay=g.players.length>=5&&(typeof S==="undefined"||S.bay!==false);return g}
 const maxHp=P=>has(P,"Giant Size")?12:10,nDice=P=>has(P,"Extra Head")?7:6,maxRolls=P=>has(P,"Lucky Charm")?4:3,cost=(P,id)=>Math.max(0,CARDS[id].c-(has(P,"Coupon Book")?1:0));
 const alive=g=>g.players.map((p,i)=>p.out?-1:i).filter(i=>i>=0);
 const mn=(g,i)=>MON[g.players[i].mon][0]+" "+g.players[i].name;
 function say(g,t){g.log.push(t);if(g.log.length>6)g.log.shift()}
+/* Tokyo Bay (real rule for 5–6 players): a second spot in Tokyo; both spots count as "in Tokyo" */
+function inTk(g,i){return inT(g,i)}
+function inT(g,i){return i>=0&&(g.tokyo===i||g.bay===i)}
+function bayOn(g){return !!g.useBay&&alive(g).length>=5}
+function closeBay(g){if(g.bay>=0&&!bayOn(g)){const b=g.bay;g.bay=-1;if(g.tokyo<0&&!g.players[b].out){g.tokyo=b;say(g,`🌊 Tokyo Bay closes: ${mn(g,b)} moves to Tokyo City`)}else say(g,`🌊 Tokyo Bay closes: ${mn(g,b)} leaves Tokyo`)}}
+function enterT(g,p){if(inT(g,p)||g.players[p].out)return;if(g.tokyo<0){g.tokyo=p;g.players[p].vp++;say(g,`🏙️ ${mn(g,p)} takes Tokyo: +1 ⭐`)}else if(bayOn(g)&&g.bay<0){g.bay=p;g.players[p].vp++;say(g,`🌊 ${mn(g,p)} takes Tokyo Bay: +1 ⭐`)}}
+function nextYield(g){while(g.yieldQ&&g.yieldQ.length){const y=g.yieldQ.shift();if(inT(g,y)&&!g.players[y].out){g.phase="yield";g.yieldBy=y;return true}}g.yieldBy=-1;return false}
 function hurt(g,t,n,by){const P=g.players[t];if(P.out||n<=0)return 0;if(by!=null&&n===1&&has(P,"Thick Hide"))return 0;P.hp-=n;
  if(by!=null&&has(P,"Spiked Shell")&&!g.players[by].out){g.players[by].hp-=1;if(g.players[by].hp<=0)ko(g,by)}
  if(P.hp<=0)ko(g,t);return n}
-function ko(g,t){const P=g.players[t];if(P.out)return;P.hp=0;P.out=true;if(g.tokyo===t)g.tokyo=-1;say(g,`💀 ${mn(g,t)} is knocked out!`)}
+function ko(g,t){const P=g.players[t];if(P.out)return;P.hp=0;P.out=true;if(g.tokyo===t)g.tokyo=-1;if(g.bay===t)g.bay=-1;say(g,`💀 ${mn(g,t)} is knocked out!`);closeBay(g)}
 function checkWin(g){if(g.over)return true;const a=alive(g),w20=a.filter(i=>g.players[i].vp>=20);
  if(w20.length){g.over={w:w20,why:"reached 20 ⭐"};g.phase="over";return true}if(a.length<=1){g.over={w:a,why:a.length?"is the last monster standing":""};g.phase="over";return true}return false}
 function startTurn(g){const P=g.players[g.cur];g.phase="roll";g.dice=[];g.keep=[];g.rolls=0;g.yieldBy=-1;
- if(g.tokyo===g.cur){const s=2+(has(P,"Landlord")?1:0);P.vp+=s;say(g,`🏙️ ${mn(g,g.cur)} starts in Tokyo: +${s} ⭐`)}
+ if(inT(g,g.cur)){const s=2+(has(P,"Landlord")?1:0);P.vp+=s;say(g,`🏙️ ${mn(g,g.cur)} starts in Tokyo: +${s} ⭐`)}
  if(has(P,"Regrowth"))P.hp=Math.min(maxHp(P),P.hp+1);checkWin(g)}
 function nextTurn(g){const P=g.players[g.cur];if(!P.out&&has(P,"Battery Belly"))P.en++;if(checkWin(g))return;let n=g.cur;do{n=(n+1)%g.players.length}while(g.players[n].out);g.cur=n;startTurn(g)}
 function doRoll(g,p,keep){if(g.phase!=="roll")return"Not now";if(p!==g.cur)return"Not your turn";const P=g.players[p];if(g.rolls>=maxRolls(P))return"No rolls left";
@@ -258,17 +275,17 @@ function doRoll(g,p,keep){if(g.phase!=="roll")return"Not now";if(p!==g.cur)retur
 function doResolve(g,p){if(g.phase!=="roll")return"Not now";if(p!==g.cur)return"Not your turn";if(!g.rolls)return"Roll first";const P=g.players[p],cnt=[0,0,0,0,0,0];g.dice.forEach(d=>cnt[d]++);const bits=[];
  let st=0;for(let n=0;n<3;n++)if(cnt[n]>=3)st+=n+1+cnt[n]-3;if(st&&has(P,"Star Collector"))st++;if(st){P.vp+=st;bits.push(`+${st}⭐`)}
  if(cnt[3]){const e=cnt[3]+(has(P,"Charge Up")?1:0);P.en+=e;bits.push(`+${e}⚡`)}
- if(cnt[5]){if(g.tokyo!==p||has(P,"Tokyo Picnic")){const h=Math.min(maxHp(P),P.hp+cnt[5])-P.hp;P.hp+=h;if(h)bits.push(`+${h}❤️`)}else bits.push("(no healing in Tokyo)")}
- let k=cnt[4];let attacked=-1;if(k){k+=has(P,"Extra Arm")?1:0;let dealt=0;
-  if(g.tokyo===p){alive(g).forEach(i=>{if(i!==p)dealt+=hurt(g,i,k,p)});bits.push(`🥊${k} to everyone outside Tokyo`)}
-  else if(g.tokyo>=0){attacked=g.tokyo;dealt+=hurt(g,attacked,k,p);bits.push(`🥊${k} to ${mn(g,attacked)}`)}
+ if(cnt[5]){if(!inT(g,p)||has(P,"Tokyo Picnic")){const h=Math.min(maxHp(P),P.hp+cnt[5])-P.hp;P.hp+=h;if(h)bits.push(`+${h}❤️`)}else bits.push("(no healing in Tokyo)")}
+ let k=cnt[4];let attacked=[];if(k){k+=has(P,"Extra Arm")?1:0;let dealt=0;
+  if(inT(g,p)){alive(g).forEach(i=>{if(i!==p&&!inT(g,i))dealt+=hurt(g,i,k,p)});bits.push(`🥊${k} to everyone outside Tokyo`)}
+  else{attacked=[g.tokyo,g.bay].filter(i=>i>=0);attacked.forEach(i=>{dealt+=hurt(g,i,k,p)});if(attacked.length)bits.push(`🥊${k} to ${attacked.map(i=>mn(g,i)).join(" & ")}`)}
   if(dealt&&has(P,"Bully")){P.vp++;bits.push("+1⭐ bully")}}
  say(g,`${mn(g,p)} rolled: ${bits.join(", ")||"nothing useful"}`);g.turn++;
  if(P.out){nextTurn(g);return""}if(checkWin(g))return"";
- if(g.tokyo<0){g.tokyo=p;P.vp++;say(g,`🏙️ ${mn(g,p)} takes Tokyo: +1 ⭐`);g.phase="buy";checkWin(g);return""}
- if(attacked>=0&&g.tokyo===attacked&&!g.players[attacked].out){g.phase="yield";g.yieldBy=attacked;return""}
- g.phase="buy";return""}
-function doYield(g,p,leave){if(g.phase!=="yield")return"Not now";if(p!==g.yieldBy)return"Not your choice";if(leave){g.tokyo=g.cur;g.players[g.cur].vp++;say(g,`🏃 ${mn(g,p)} leaves Tokyo. ${mn(g,g.cur)} moves in: +1 ⭐`)}else say(g,`💪 ${mn(g,p)} stays in Tokyo`);g.phase="buy";g.yieldBy=-1;g.turn++;checkWin(g);return""}
+ g.yieldQ=attacked.filter(i=>inT(g,i)&&!g.players[i].out);if(nextYield(g))return"";
+ enterT(g,p);g.phase="buy";checkWin(g);return""}
+function doYield(g,p,leave){if(g.phase!=="yield")return"Not now";if(p!==g.yieldBy)return"Not your choice";if(leave){const wasBay=g.bay===p;if(g.tokyo===p)g.tokyo=-1;if(g.bay===p)g.bay=-1;say(g,`🏃 ${mn(g,p)} leaves ${wasBay?"Tokyo Bay":"Tokyo"}`)}else say(g,`💪 ${mn(g,p)} stays in ${g.bay===p?"Tokyo Bay":"Tokyo"}`);g.turn++;
+ if(nextYield(g))return"";enterT(g,g.cur);g.phase="buy";checkWin(g);return""}
 function draw(g,s){g.shop[s]=g.deck.length?g.deck.pop():null}
 function doBuy(g,p,s){if(g.phase!=="buy")return"Not now";if(p!==g.cur)return"Not your turn";const id=g.shop[s],P=g.players[p];if(id==null)return"Empty";if(P.en<cost(P,id))return"Not enough ⚡";
  P.en-=cost(P,id);const C=CARDS[id];draw(g,s);say(g,`🃏 ${mn(g,p)} bought ${C.n}`);
@@ -281,7 +298,7 @@ function doBuy(g,p,s){if(g.phase!=="buy")return"Not now";if(p!==g.cur)return"Not
 function doSweep(g,p){if(g.phase!=="buy")return"Not now";if(p!==g.cur)return"Not your turn";const P=g.players[p];if(P.en<2)return"Costs 2 ⚡";if(!g.deck.length)return"No more cards";P.en-=2;[0,1,2].forEach(s=>draw(g,s));g.turn++;return""}
 function doEnd(g,p){if(g.phase!=="buy")return"Not now";if(p!==g.cur)return"Not your turn";g.turn++;nextTurn(g);return""}
 /* ============ BOT ============ */
-function botKeep(g){const P=g.players[g.cur],cnt=[0,0,0,0,0,0];g.dice.forEach(d=>cnt[d]++);const inT=g.tokyo===g.cur;
+function botKeep(g){const P=g.players[g.cur],cnt=[0,0,0,0,0,0];g.dice.forEach(d=>cnt[d]++);const inT=inTk(g,g.cur);
  return g.dice.map(d=>{if(d<3)return cnt[d]>=3||(cnt[d]===2&&d>0);if(d===3)return true;if(d===4)return P.hp>4||inT;if(d===5)return!inT&&P.hp<maxHp(P)-1;return false})}
 function botStep(g){const p=g.cur,P=g.players[p];
  if(g.phase==="yield"){const Y=g.players[g.yieldBy];return{a:"yield",leave:Y.hp<=5}}
@@ -303,7 +320,7 @@ try{window.SFX=SFX;window.__gnq=()=>!!(!S.sound)}catch(e){} /* lets gnfx.js give
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 const nm=i=>MON[G.players[i].mon][0]+" "+esc(G.players[i].name)+(G.players[i].bot?" 🤖":"");
 function head(){return`<div class="top"><button class="ib" data-act="quit">✕</button><span class="t">King of Tokyo</span><button class="ib" data-act="rules">📜</button><button class="ib" data-act="sound">${S.sound?"🔊":"🔇"}</button></div>`}
-function plH(){return`<div class="pls">${G.players.map((P,i)=>`<button class="pl ${i===G.cur&&!G.over?"on":""} ${P.out?"out":""} ${G.tokyo===i?"tk":""}" data-act="cards" data-v="${i}"><span class="av">${MON[P.mon][0]}</span><b>${esc(P.name)}${P.bot?" 🤖":""}</b><span class="st">❤️${P.hp} ⭐${P.vp} ⚡${P.en}</span>${G.tokyo===i?`<span class="tb">🏙️ TOKYO</span>`:""}${P.cards.length?`<small>🃏${P.cards.length}</small>`:""}</button>`).join("")}</div>`}
+function plH(){return`<div class="pls">${G.players.map((P,i)=>`<button class="pl ${i===G.cur&&!G.over?"on":""} ${P.out?"out":""} ${inT(G,i)?"tk":""}" data-act="cards" data-v="${i}"><span class="av">${MON[P.mon][0]}</span><b>${esc(P.name)}${P.bot?" 🤖":""}</b><span class="st">❤️${P.hp} ⭐${P.vp} ⚡${P.en}</span>${G.tokyo===i?`<span class="tb">🏙️ TOKYO</span>`:G.bay===i?`<span class="tb">🌊 BAY</span>`:""}${P.cards.length?`<small>🃏${P.cards.length}</small>`:""}</button>`).join("")}</div>`}
 function diceH(my){const P=G.players[G.cur],can=my&&G.phase==="roll"&&G.rolls>0&&G.rolls<maxRolls(P);if(!G.dice.length)return`<div class="dice">${Array(nDice(P)).fill(0).map(()=>`<div class="die blank">?</div>`).join("")}</div>`;
  return`<div class="dice">${G.dice.map((d,i)=>`<button class="die f${d} ${(can?keep[i]:G.keep[i])?"kp":""}" data-act="keep" data-v="${i}" ${can?"":"disabled"}>${FACE[d]}</button>`).join("")}</div>`}
 function shopH(my){const P=G.players[G.cur];return`<div class="shop">${G.shop.map((id,s)=>id==null?`<div class="kc empty">—</div>`:`<div class="kc ${CARDS[id].k}"><div class="kn">${esc(CARDS[id].n)}</div><div class="kd">${esc(CARDS[id].d)}</div><div class="kk">${CARDS[id].k==="k"?"Keep":"Use now"}</div>${my?`<button class="buy" data-act="buy" data-v="${s}" ${P.en>=cost(P,id)?"":"disabled"}>⚡${cost(P,id)}</button>`:`<span class="buy">⚡${CARDS[id].c}</span>`}</div>`).join("")}</div>`}
@@ -321,7 +338,8 @@ function tvV(){const g=G,n=g.players.length,P=g.players[g.cur],prev=tvPrev;tvPre
  const tk=g.tokyo,TP=tk>=0?g.players[tk]:null;
  let city=`<div class="kcity">${skySVG()}<div class="lbl">TOKYO CITY<small>+1 ⭐ to move in · +2 ⭐ to start your turn here</small></div>`;
  if(g.over){const w=g.over.w;city+=`<div class="kwin">👑 ${w.length?w.map(i=>esc(g.players[i].name)).join(" & ")+(w.length>1?" win!":" wins!"):"Nobody survived!"}</div>`}
- city+=TP?`<div class="kspot${tk>=0&&hit(tk)?" hit":""}"><span class="mm">${MON[TP.mon][0]}</span><b>${esc(TP.name)}</b><small>❤️ ${TP.hp} · ⭐ ${TP.vp}</small></div>`:`<div class="kspot empty"><span class="mm" style="font-size:54px;opacity:.6">🏙️</span><b>Empty</b><small>The next monster moves in</small></div>`;
+ const spot=(i,cls,lab)=>{const Q=i>=0?g.players[i]:null;return Q?`<div class="kspot ${cls}${hit(i)?" hit":""}"><span class="mm">${MON[Q.mon][0]}</span><b>${esc(Q.name)}</b><small>${lab?lab+" · ":""}❤️ ${Q.hp} · ⭐ ${Q.vp}</small></div>`:`<div class="kspot empty ${cls}"><span class="mm" style="font-size:54px;opacity:.6">${cls==="bay"?"🌊":"🏙️"}</span><b>${lab||"Empty"}${lab?" · empty":""}</b><small>${cls==="bay"&&!bayOn(g)?"Closed with 4 or fewer monsters":"The next monster moves in"}</small></div>`};
+ city+=g.useBay?spot(tk,"cty","City")+spot(g.bay,"bay","Bay"):spot(tk,"","");
  city+=`</div>`;
  let turn="";
  if(g.over)turn=`<div class="kturn"><span class="mm">🏆</span><div><b>Game over</b><small>${esc(g.over.why||"")}</small></div></div>`;
@@ -329,14 +347,14 @@ function tvV(){const g=G,n=g.players.length,P=g.players[g.cur],prev=tvPrev;tvPre
  else turn=`<div class="kturn"><span class="mm">${MON[P.mon][0]}</span><div><b>${esc(P.name)}'s turn${P.bot?" 🤖":""}</b><small>${g.phase==="roll"?(g.rolls?`Roll ${g.rolls} of ${maxRolls(P)} · raised dice are kept`:"Roll the dice!"):"Buying power cards with ⚡"}</small></div></div>`;
  const nd=g.dice.length||nDice(P);
  const tray=`<div class="ktray">${g.dice.length?g.dice.map((d,i)=>`<span class="kd2 f${d}${g.keep[i]&&g.phase==="roll"?" kp":""}${rolled&&!g.keep[i]?" rl":""}">${FACE[d]}</span>`).join(""):Array(nd).fill(0).map(()=>`<span class="kd2 blank">?</span>`).join("")}</div>`;
- const boards=`<div class="kboards${n<=2?" n2":""}">${g.players.map((Q,i)=>`<div class="kb${i===g.cur&&!g.over?" on":""}${Q.out?" out":""}${hit(i)?" hit":""}${gain(i)?" gain":""}" style="--mc:${MCOL[Q.mon]}">${tk===i?`<span class="tkb">TOKYO</span>`:""}<span class="mm">${MON[Q.mon][0]}</span><span class="nm">${esc(Q.name)}${Q.bot?" 🤖":""}</span><span class="dials">${dial(Q.hp,maxHp(Q),"#ff4d6d","hp","❤️")}${dial(Q.vp,20,"#ffd23f","vp","⭐")}<span class="kcube"><i></i>${Q.en}</span></span>${Q.cards.length?`<span class="cds">🃏 ${Q.cards.length}</span>`:""}</div>`).join("")}</div>`;
+ const boards=`<div class="kboards${n<=2?" n2":""}">${g.players.map((Q,i)=>`<div class="kb${i===g.cur&&!g.over?" on":""}${Q.out?" out":""}${hit(i)?" hit":""}${gain(i)?" gain":""}" style="--mc:${MCOL[Q.mon]}">${tk===i?`<span class="tkb">TOKYO</span>`:g.bay===i?`<span class="tkb" style="background:#1d6fd0">BAY</span>`:""}<span class="mm">${MON[Q.mon][0]}</span><span class="nm">${esc(Q.name)}${Q.bot?" 🤖":""}</span><span class="dials">${dial(Q.hp,maxHp(Q),"#ff4d6d","hp","❤️")}${dial(Q.vp,20,"#ffd23f","vp","⭐")}<span class="kcube"><i></i>${Q.en}</span></span>${Q.cards.length?`<span class="cds">🃏 ${Q.cards.length}</span>`:""}</div>`).join("")}</div>`;
  const market=`<div class="kmk"><h4>POWER CARDS</h4><div class="row3">${g.shop.map(id=>id==null?`<div class="kcd" style="opacity:.4"><b>—</b></div>`:`<div class="kcd ${CARDS[id].k}"><span class="co"><i></i>${CARDS[id].c}</span><span class="ty">${CARDS[id].k==="k"?"Keep":"Discard"}</span><b>${esc(CARDS[id].n)}</b><span>${esc(CARDS[id].d)}</span></div>`).join("")}</div></div>`;
  const log=`<div class="klog">${g.log.slice(-3).map(esc).join("<br>")}</div>`;
  return`<div class="ktv"><div class="lft">${city}${turn}${tray}</div><div class="rgt">${boards}${market}${log}</div></div>`}
 function gameV(){if(!G)return menuV();if(tvMode&&tvWide())return head()+'<div id="ktvSlot"></div>';const me=ON?SEAT:tvMode?-1:G.cur;let h=head();
  if(G.over){const o=G.over;return h+`<div class="banner gold">👑 ${o.w.length?o.w.map(nm).join(" & ")+" "+(o.w.length>1?"win! (both "+o.why+")":"wins! ("+o.why+")"):"Nobody survived!"}</div>`+plH()+`<div class="log">${G.log.map(esc).join("<br>")}</div>`+((ON&&SEAT!==0)||tvMode?"":`<button class="btn" data-act="again">🔁 Play again</button>`)+(tvMode?"":`<button class="btn s" data-act="home">🏠 Menu</button>`)}
  const P=G.players[G.cur],my=me===G.cur&&!P.bot,yMine=G.phase==="yield"&&(ON?SEAT===G.yieldBy:!tvMode)&&!G.players[G.yieldBy].bot;
- let T=`<div class="tokyo"><span>🏙️ Tokyo</span><b>${G.tokyo>=0?nm(G.tokyo):"empty"}</b></div>`,A="";
+ let T=`<div class="tokyo"><span>🏙️ Tokyo</span><b>${G.tokyo>=0?nm(G.tokyo):"empty"}</b>${G.useBay?`<span>🌊 Bay</span><b>${G.bay>=0?nm(G.bay):bayOn(G)?"empty":"closed"}</b>`:""}</div>`,A="";
  if(G.phase==="yield"){A+=`<div class="banner gold">🥊 ${nm(G.cur)} smashed Tokyo!<small>${nm(G.yieldBy)} has ❤️${G.players[G.yieldBy].hp}. Stay or leave Tokyo?</small></div>`;
   if(yMine)A+=`<div class="row"><button class="btn ok" data-act="yield" data-v="0">💪 Stay</button><button class="btn" data-act="yield" data-v="1">🏃 Leave</button></div>`}
  else A+=`<div class="banner ${my?"gold":""}">${my?(ON?"Your turn!":nm(G.cur)+"'s turn"):nm(G.cur)+(P.bot?" is thinking…":"'s turn")}<small>${G.phase==="roll"?(G.rolls?`Roll ${G.rolls} of ${maxRolls(P)}${my&&G.rolls<maxRolls(P)?` · ${PC?"click":"tap"} dice to keep them`:""}`:"Roll the dice!"):"Buy power cards with ⚡, then end your turn"}</small></div>`;
@@ -356,7 +374,7 @@ function menuV(){return`${/github\.io$/.test(location.hostname)?`<a href="../" s
   ${DUO?`<button class="opt ${S.mode==="phones"?"on":""}" data-act="mode" data-v="phones">📱 Everyone's phone<small>Online, each on their own</small></button><button class="opt ${S.mode==="tv"?"on":""}" data-act="mode" data-v="tv">📺 TV + phones<small>Dice + monsters on TV</small></button>`:""}</div>
   <p class="hint">${S.mode==="tv"?"Create the game on a phone, then on the TV open King of Tokyo → TV + phones, type the code and tap “Use this screen as the table.”":S.mode==="phones"?"Everyone plays on their own phone.":"Everything is public, so just pass the phone. Tap 🤖 to make a seat a computer monster."}</p></div>
  ${S.mode==="pass"||!DUO?`<div class="panel"><h3>👥 Monsters (2–6)</h3>${S.names.map((x,i)=>`<div class="row" style="margin:6px 0"><input type="text" data-name="${i}" maxlength="14" value="${esc(x)}" placeholder="${S.bots[i]?"Computer "+(i+1):"Player "+(i+1)}"><button class="ib bt ${S.bots[i]?"on":""}" style="flex:none" data-act="bot" data-v="${i}">🤖</button>${S.names.length>2?`<button class="ib" style="flex:none;background:#e8e2d4;color:#333" data-act="delname" data-v="${i}">✕</button>`:""}</div>`).join("")}${S.names.length<6?`<button class="btn s" data-act="addname">➕ Add monster</button>`:""}</div>`:""}
- <div class="panel"><div class="tog"><span>🔊 Sound</span><button class="sw ${S.sound?"on":""}" data-act="sound"></button></div></div>
+ <div class="panel"><div class="tog"><span>🔊 Sound</span><button class="sw ${S.sound?"on":""}" data-act="sound"></button></div><div class="tog"><span>🌊 Tokyo Bay with 5–6 monsters<small style="display:block;font-weight:600;opacity:.75">Real rule: a second spot in Tokyo. Closes when 4 or fewer are left.</small></span><button class="sw ${S.bay!==false?"on":""}" data-act="bay"></button></div></div>
  ${err?`<p class="err">${esc(err)}</p>`:""}
  <button class="btn" data-act="start">${S.mode==="pass"||!DUO?"🦖 Start":S.mode==="tv"?"📺 Open the game panel":"📱 Play on everyone's phone"}</button>
  <button class="btn s" data-act="rules">📜 How to play</button><footer><a href="../">‹ Back to Game Night</a></footer>`}
@@ -371,7 +389,19 @@ function rulesV(){return`<div class="top"><button class="ib" data-act="back">‹
 let PC=false;const pcCheck=()=>gnPC(1000);
 /* TV: the table is drawn in its own layer laid over a fixed slot in #app, and scaled to fit the slot */
 function tvPlace(){const L=document.getElementById("ktvL"),sl=document.getElementById("ktvSlot");if(!L)return;if(!sl){L.style.display="none";return}const r0=sl.getBoundingClientRect(),r={left:Math.max(8,r0.left),top:r0.top,width:Math.min(r0.width,innerWidth-2*Math.max(8,r0.left)),height:r0.height};const st=L.firstElementChild;if(!st||!r.width)return;L.style.display="block";L.style.left=r.left+"px";L.style.top=r.top+"px";L.style.width=r.width+"px";L.style.height=Math.min(r.height,innerHeight-r.top)+"px";const k=Math.min(r.width/1340,(Math.min(r.height,innerHeight-r.top))/st.offsetHeight);st.style.transform="scale("+k+")";st.style.left=Math.max(0,(r.width-1340*k)/2)+"px"}
-function tvLayer(on){let L=document.getElementById("ktvL");if(!on){if(L)L.remove();return}if(!L){L=document.createElement("div");L.id="ktvL";L.innerHTML='<div class="kst"></div>';document.body.appendChild(L)}L.firstElementChild.innerHTML=tvV();tvPlace()}
+
+/* TV big moments: tvMom(prev,now) finds them, tvCall shows them (only on the TV, only while the game is live, never on first load) */
+let tvSnap=null,tvQ=[],tvBusy=0;
+function tvCall(t,cls,snd){tvQ.push([t,cls,snd]);if(!tvBusy)tvNext()}
+function tvNext(){const L=document.getElementById("ktvL");const x=tvQ.shift();if(!x||!L){tvBusy=0;return}tvBusy=1;const d=document.createElement("div");d.className="tvcall "+(x[1]||"");d.innerHTML=x[0];L.appendChild(d);try{if(x[2]&&SFX[x[2]])SFX[x[2]]()}catch(e){}setTimeout(()=>{d.remove();tvNext()},tvQ.length?1500:2400)}
+function tvMoments(){if(!G)return;const now=tvSnapOf(G);if(tvSnap&&now.key===tvSnap.key){try{tvMom(tvSnap,now)}catch(e){}}tvSnap=now}
+function tvSnapOf(g){return{key:g.players.map(p=>p.name).join(),tokyo:g.tokyo,bay:g.bay,out:g.players.map(p=>p.out),phase:g.phase,over:!!g.over}}
+function tvMom(a,b){if(b.over)return;const N=i=>`${MON[G.players[i].mon][0]} ${esc(G.players[i].name)}`;
+ b.out.forEach((o,i)=>{if(o&&!a.out[i])tvCall(`💀 ${N(i)} is knocked out!`,"bad","smash")});
+ if(b.phase==="yield"&&a.phase!=="yield")tvCall(`🥊 SMASH!<small>${N(G.yieldBy)}: stay or leave?</small>`,"bad","smash");
+ if(b.tokyo>=0&&b.tokyo!==a.tokyo)tvCall(`🏙️ ${N(b.tokyo)} takes Tokyo!`,"","win");
+ if(b.bay>=0&&b.bay!==a.bay)tvCall(`🌊 ${N(b.bay)} takes Tokyo Bay!`,"","win")}
+function tvLayer(on){let L=document.getElementById("ktvL");if(!on){if(L)L.remove();return}if(!L){L=document.createElement("div");L.id="ktvL";L.innerHTML='<div class="kst"></div>';document.body.appendChild(L)}tvMoments();L.firstElementChild.innerHTML=tvV();tvPlace()}
 setInterval(tvPlace,400);addEventListener("resize",()=>setTimeout(tvPlace,60));
 function render(){PC=pcCheck()&&!tvMode&&screen==="game";const a=$("#app");a.className=tvMode&&screen==="game"?"wide":PC?"pc":"";a.innerHTML=screen==="rules"?rulesV():screen==="game"?gameV():menuV();tvLayer(!!(G&&tvMode&&tvWide()&&screen==="game"));if(window.GNLink)GNLink.redraw()}
 
@@ -386,7 +416,7 @@ let botT=0;function botTick(){clearTimeout(botT);if(ON||tvMode||!G||G.over)retur
  botT=setTimeout(()=>{if(!G||G.over)return;const b=botStep(G);if(!b)return;const k=b.keep;
   act(g=>b.a==="roll"?doRoll(g,g.cur,k):b.a==="resolve"?doResolve(g,g.cur):b.a==="yield"?doYield(g,g.yieldBy,b.leave):b.a==="buy"?doBuy(g,g.cur,b.s):doEnd(g,g.cur),b.a==="roll"?"roll":b.a==="buy"?"buy":null)},window.__ktFast?5:800)}
 const ACT={
- mode(b){S.mode=b.dataset.v;saveSet();render()},sound(){S.sound=!S.sound;saveSet();render()},
+ mode(b){S.mode=b.dataset.v;saveSet();render()},sound(){S.sound=!S.sound;saveSet();render()},bay(){S.bay=S.bay===false;saveSet();render()},
  bot(b){const i=+b.dataset.v;S.bots[i]=!S.bots[i];saveSet();render()},addname(){S.names.push("");S.bots.push(true);saveSet();render()},delname(b){const i=+b.dataset.v;S.names.splice(i,1);S.bots.splice(i,1);saveSet();render()},
  rules(){screen0=screen;screen="rules";render()},back(){screen=screen0||"menu";render()},
  start(){err="";if(DUO&&S.mode!=="pass"){GNDuo.open();return}const ps=S.names.map((x,i)=>({name:x.trim()||(S.bots[i]?"Computer "+(i+1):""),bot:!!S.bots[i]}));

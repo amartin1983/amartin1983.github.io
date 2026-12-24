@@ -217,6 +217,15 @@ html.pcz #app:not(.wide) button:not(:disabled){transition:transform .12s}html.pc
 .rres{text-align:center;font:900 40px system-ui;margin-bottom:6px}
 .rres.good{color:#7dff9a}.rres.bad{color:#ff8a7a}
 </style>
+<style>
+/* TV big moments (Dec 24): a big callout over the table for the moments that make people cheer */
+.tvcall{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:9;pointer-events:none;white-space:nowrap;font:900 clamp(26px,6.4vh,64px) system-ui;color:#fff;padding:.25em .8em;border-radius:22px;background:rgba(20,12,30,.86);border:4px solid #ffd060;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 40px rgba(255,208,96,.45);text-shadow:0 3px 0 rgba(0,0,0,.45);animation:tvCall 2.4s cubic-bezier(.2,.9,.3,1.2) forwards}
+.tvcall small{display:block;text-align:center;font:800 .42em system-ui;color:#ffe9b0;margin-top:.1em}
+.tvcall.bad{border-color:#ff6a4a;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 40px rgba(255,90,60,.5)}
+.tvcall.good{border-color:#7dff9a;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 40px rgba(125,255,154,.45)}
+@keyframes tvCall{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}12%{transform:translate(-50%,-50%) scale(1.08);opacity:1}22%{transform:translate(-50%,-50%) scale(1)}82%{opacity:1}100%{transform:translate(-50%,-62%) scale(.96);opacity:0}}
+@media (prefers-reduced-motion:reduce){.tvcall{animation:none;opacity:1}}
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -336,7 +345,16 @@ function tvV(){const n=G.players.length,M=G.M;
   tab+=`<div class="rseat ${G.cur===p&&!G.result?"on":""}" style="left:${Math.max(175,Math.min(1165,x))}px;top:${Math.max(70,Math.min(670,y))}px"><div class="nm">${p===G.cmdr?`<span class="cm">🧑‍🚀</span>`:""}${esc(P.name)}<small>🂠 ${G.hands[p].length} · 🏆 ${G.won[p]}</small></div><div class="bits">${ts.length?ts.map(rTask).join(""):`<span class="rnone">no tasks</span>`}<span class="rsig">${s?`📡 ${rTask(s)} ${M.dead?"?":POSL[s.pos]}`:G.sigUsed[p]?"📡 used":M.silent?"":"📡 ready"}</span></div></div>`});
  rPrev=G.trick.length;return h+tab+`</div>`}
 function tvPlace(){const L=document.getElementById("rtvL"),sl=document.getElementById("rtvSlot");if(!L)return;if(!sl){L.style.display="none";return}const r0=sl.getBoundingClientRect(),lf=12,r={left:lf,top:r0.top,width:innerWidth-2*lf};const st=L.firstElementChild;if(!st||!r.width)return;const H=innerHeight-r.top-6;L.style.display="block";L.style.left=r.left+"px";L.style.top=r.top+"px";L.style.width=r.width+"px";L.style.height=H+"px";const k=Math.min(r.width/1340,H/st.offsetHeight);st.style.transform="scale("+k+")";st.style.left=Math.max(0,(r.width-1340*k)/2)+"px"}
-function tvLayer(on){let L=document.getElementById("rtvL");if(!on){if(L)L.remove();return}if(!L){L=document.createElement("div");L.id="rtvL";L.innerHTML='<div class="rst"></div>';document.body.appendChild(L)}L.firstElementChild.innerHTML=tvV();tvPlace()}
+
+/* TV big moments: tvMom(prev,now) finds them, tvCall shows them (only on the TV, only while the game is live, never on first load) */
+let tvSnap=null,tvQ=[],tvBusy=0;
+function tvCall(t,cls,snd){tvQ.push([t,cls,snd]);if(!tvBusy)tvNext()}
+function tvNext(){const L=document.getElementById("rtvL");const x=tvQ.shift();if(!x||!L){tvBusy=0;return}tvBusy=1;const d=document.createElement("div");d.className="tvcall "+(x[1]||"");d.innerHTML=x[0];L.appendChild(d);try{if(x[2]&&SFX[x[2]])SFX[x[2]]()}catch(e){}setTimeout(()=>{d.remove();tvNext()},tvQ.length?1500:2400)}
+function tvMoments(){if(!G)return;const now=tvSnapOf(G);if(tvSnap&&now.key===tvSnap.key){try{tvMom(tvSnap,now)}catch(e){}}tvSnap=now}
+function tvSnapOf(g){return{key:g.players.map(p=>p.name).join()+"|"+g.mission+"|"+g.attempt,done:g.tasks.filter(t=>t.done).length,res:g.result?(g.result.win?"w":"l"):""}}
+function tvMom(a,b){if(b.res&&!a.res){if(b.res==="w")tvCall(`🎉 Mission ${G.mission} complete!`,"good","win");else tvCall(`💥 Mission failed<small>${esc((G.result.why||[])[0]||"")}</small>`,"bad","fail");return}
+ if(b.done>a.done)tvCall(`✅ Task done!<small>${b.done} of ${G.tasks.length}</small>`,"good","task")}
+function tvLayer(on){let L=document.getElementById("rtvL");if(!on){if(L)L.remove();return}if(!L){L=document.createElement("div");L.id="rtvL";L.innerHTML='<div class="rst"></div>';document.body.appendChild(L)}tvMoments();L.firstElementChild.innerHTML=tvV();tvPlace()}
 setInterval(tvPlace,400);addEventListener("resize",()=>setTimeout(tvPlace,60));
 function gameV(){if(!G)return menuV();const me=ON?SEAT:tvMode?-1:passSig>=0?passSig:G.cur;
  if(!ON&&!tvMode&&cover&&!G.result)return`<div class="cover"><div class="small">${passSig>=0?"Signal: pass the phone to":"Pass the phone to"}</div><div class="who">${esc(G.players[me].name)}</div><p class="hint">Keep your cards secret. No talking about your hand!</p>${G.log.length?`<p class="small">Last: ${esc(G.log[G.log.length-1])}</p>`:""}<button class="btn" style="max-width:320px" data-act="uncover">I'm ${esc(G.players[me].name)}</button>${passSig<0&&G.phase==="play"&&!G.trick.length&&!G.M.silent&&G.players.some((p,i)=>i!==G.cur&&canSignal(fix(G),i))?`<button class="btn s" style="max-width:320px" data-act="sigwho">📡 Someone else wants to signal first</button>`:""}${passSig>=0?`<button class="btn s" style="max-width:320px" data-act="sigcancel">Never mind</button>`:""}</div>`;
