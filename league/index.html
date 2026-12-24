@@ -37,6 +37,10 @@ tr.lead td{background:rgba(244,194,74,.12)}.medal{font-size:20px;width:30px}
 .conf{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 .tv .big table{font-size:34px}
+@media(min-width:900px) and (orientation:landscape){main{max-width:min(1200px,94vw);padding-top:12px;padding-bottom:16px}h1{font-size:30px}.sub{margin:0 0 8px;font-size:15px}.top{margin-bottom:2px}
+ .c2,.mg{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-items:start}.mg{grid-template-columns:1.15fr 1fr}.card{padding:12px 16px;margin-bottom:10px}.card h2{margin-bottom:4px}label{margin-top:8px}th,td{padding:6px}
+ .rank{display:grid;grid-template-columns:repeat(3,1fr)}.big table{margin-top:10px}}
+@media(max-height:640px) and (min-width:900px){.big .tro{font-size:70px}.big .cl{right:auto;left:14px}.big h1{font-size:46px}.big .sc{font-size:20px}.big table,.tv .big table{font-size:19px;margin-top:8px}.big td.pts{font-size:22px}.big th,.big td{padding:4px 8px}}
 </style>
 </head><body>
 <main id="app"></main>
@@ -66,14 +70,14 @@ function draw(){const a=$("#app");const lg=L();
 function top(){const others=Object.values(DB.list).filter(x=>x.id!==DB.active);return`<div class="top"><a href="../">‹ Game Night</a><span class="sp"></span>${others.length?`<select id="swL" style="width:auto;padding:7px 10px;font-size:14px"><option value="">Switch tournament…</option>${others.sort((a,b)=>b.created-a.created).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select>`:""}</div>`}
 function newHTML(){const me=(LSg("gn_me",{})||{}).name||"";const d=DRAFT=DRAFT||{name:defName(),players:me?[me]:[],scheme:"classic",games:[]};
  return`${top()}<h1>🏆 Tournament</h1><p class="sub">Run a game night league: play several games, everyone earns points for how they place, and the top scorer is crowned champion.</p>
- <div class="card"><h2>New tournament</h2><label>Name</label><input type="text" id="nm" value="${esc(d.name)}" maxlength="40">
+ <div class="card nw"><h2>New tournament</h2><div class="c2"><div><label>Name</label><input type="text" id="nm" value="${esc(d.name)}" maxlength="40">
  <label>Players</label><form class="row" id="addP"><input type="text" id="pn" class="grow" placeholder="Name (or several, with commas)" autocomplete="off"><button class="b" type="submit">Add</button></form>
- <div class="chips" id="pl">${d.players.map((p,i)=>`<span class="chip" data-rm="${i}">${esc(p)} <span class="x">✕</span></span>`).join("")||'<span class="note">Add at least 2 players.</span>'}</div>
- <label>Scoring</label><select id="sc">${Object.entries(SCHEMES).map(([k,v])=>`<option value="${k}" ${d.scheme===k?"selected":""}>${v.name}</option>`).join("")}</select>
+ <div class="chips" id="pl">${d.players.map((p,i)=>`<span class="chip" data-rm="${i}">${esc(p)} <span class="x">✕</span></span>`).join("")||'<span class="note">Add at least 2 players.</span>'}</div></div>
+ <div><label>Scoring</label><select id="sc">${Object.entries(SCHEMES).map(([k,v])=>`<option value="${k}" ${d.scheme===k?"selected":""}>${v.name}</option>`).join("")}</select>
  <label>Planned games <span style="font-weight:600;opacity:.7">(optional)</span></label><select id="gp"><option value="">Add a game…</option>${GAMES.map(g=>`<option value="${g.s}">${esc(g.n)}</option>`).join("")}</select>
  <div class="chips" id="gl">${d.games.map((s,i)=>`<span class="chip" data-rg="${i}">${esc(gameName(s))} <span class="x">✕</span></span>`).join("")}</div>
  <button class="b w" id="go" ${d.players.length<2?"disabled":""}>🏁 Start the tournament</button>
- ${L()?`<button class="b s w" id="cancel">Back to ${esc(L().name)}</button>`:""}</div>
+ ${L()?`<button class="b s w" id="cancel">Back to ${esc(L().name)}</button>`:""}</div></div></div>
  <p class="note">Saved on this device. After any game on the site, a banner offers to add the result here.</p>`}
 function defName(){const d=new Date();const m=d.getMonth();return(m===11?"Holiday Cup ":m===0?"New Year Cup ":"Game Night Cup ")+d.getFullYear()}
 function wireNew(){const d=DRAFT;$("#nm").oninput=e=>d.name=e.target.value;$("#sc").onchange=e=>d.scheme=e.target.value;
@@ -86,16 +90,16 @@ function wireNew(){const d=DRAFT;$("#nm").oninput=e=>d.name=e.target.value;$("#s
 function wireTop(){const s=$("#swL");if(s)s.onchange=()=>{if(s.value){DB.active=s.value;save();VIEW="main";draw()}}}
 function tableHTML(lg,big){const st=standings(lg);return`<table><tr><th></th><th>Player</th><th style="text-align:right">Wins</th><th style="text-align:right">Games</th><th style="text-align:right">Points</th></tr>${st.map((t,i)=>`<tr class="${i===0&&t.pts>0?"lead":""}"><td class="medal">${t.pts>0?medal(i):""}</td><td><b>${esc(t.name)}</b></td><td class="n">${t.wins}</td><td class="n">${t.games}</td><td class="pts">${t.pts}</td></tr>`).join("")}</table>`}
 function mainHTML(lg){const played=new Set(lg.results.map(r=>r.game));
- return`${top()}<h1>🏆 ${esc(lg.name)}</h1><p class="sub">${lg.players.length} players · ${lg.results.length} game${lg.results.length!==1?"s":""} played · scoring ${esc((SCHEMES[lg.scheme]||SCHEMES.classic).name.split(" (")[0])}${lg.done?" · 👑 finished":""}</p>
- <div class="card"><h2>Standings</h2>${tableHTML(lg)}
+ return`<div class="hd">${top()}<h1>🏆 ${esc(lg.name)}</h1><p class="sub">${lg.players.length} players · ${lg.results.length} game${lg.results.length!==1?"s":""} played · scoring ${esc((SCHEMES[lg.scheme]||SCHEMES.classic).name.split(" (")[0])}${lg.done?" · 👑 finished":""}</p></div>
+ <div class="mg"><div class="card stC"><h2>Standings</h2>${tableHTML(lg)}
  <button class="b w" id="add">➕ Add a game result</button>
  <div class="row" style="margin-top:8px"><button class="b s grow" id="tvB">📺 Show big</button><button class="b s grow" id="share">📤 Share</button></div>
- <button class="b w" id="crown" style="background:linear-gradient(#ffd86a,#e0a21b)" ${lg.results.length?"":"disabled"}>👑 Crown the champion</button></div>
+ <button class="b w" id="crown" style="background:linear-gradient(#ffd86a,#e0a21b)" ${lg.results.length?"":"disabled"}>👑 Crown the champion</button></div><div>
  ${lg.games.length?`<div class="card"><h2>Tonight's games</h2><div class="chips">${lg.games.map(s=>`<a class="chip ${played.has(s)?"on":""}" href="../${s}/">${played.has(s)?"✓ ":""}${esc(gameName(s))}</a>`).join("")}</div><p class="note">Tap a game to play it. Results come back here.</p></div>`:""}
  <div class="card"><h2>Results</h2><div class="hist">${lg.results.length?lg.results.slice().reverse().map((r,ri)=>{const i=lg.results.length-1-ri;let pos=0;const txt=r.places.map(g=>{const s=(pos===0?"🏆 ":(pos+1)+". ")+g.map(esc).join(" = ");pos+=g.length;return s}).join(" · ");return`<div class="hi"><div><span class="g">${esc(gameName(r.game))}</span><small>${txt}</small><small>${ago(r.t)}</small></div><button class="del" data-del="${i}" title="Remove">✕</button></div>`}).join(""):'<span class="note">No games yet. Play one and add the result.</span>'}</div></div>
  <div class="card"><h2>Players</h2><div class="chips">${lg.players.map(p=>`<span class="chip">${esc(p)}</span>`).join("")}</div>
  <form class="row" id="addP2" style="margin-top:10px"><input type="text" id="pn2" class="grow" placeholder="Add a late arrival" autocomplete="off"><button class="b s" type="submit">Add</button></form>
- <div class="row" style="margin-top:12px"><button class="b s grow" id="newL">🆕 New tournament</button><button class="b r grow" id="delL">🗑 Delete</button></div></div>`}
+ <div class="row" style="margin-top:12px"><button class="b s grow" id="newL">🆕 New tournament</button><button class="b r grow" id="delL">🗑 Delete</button></div></div></div></div>`}
 function wireMain(lg){wireTop();$("#add").onclick=()=>{VIEW="add";DRAFT={game:lg.games.find(s=>!lg.results.some(r=>r.game===s))||"",order:[],tie:{}};draw()};
  $("#tvB").onclick=()=>showBig(lg,false);$("#crown").onclick=()=>{lg.done=true;save();showBig(lg,true)};
  $("#share").onclick=async()=>{const st=standings(lg);const t="🏆 "+lg.name+"\n"+st.map((x,i)=>(medal(i)||(i+1)+".")+" "+x.name+" — "+x.pts+" pts").join("\n")+"\n"+lg.results.length+" games · amartin1983.github.io";

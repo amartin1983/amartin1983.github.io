@@ -440,3 +440,10 @@ if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",go);else go()}
 /* start screens on a TV: painting left, settings right (lib/tvstart.js). Loaded only on wide, short screens. */
 (function(){try{var d=document,on=0;function go(){if(on||!(innerWidth>=900&&innerHeight>=480&&innerHeight<=720))return;on=1;var s=d.createElement("script");s.src="/lib/tvstart.js?v=5";d.head.appendChild(s)}
 if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",go);else go();addEventListener("resize",go)}catch(e){}})();
+
+/* the lesson card (gnLrn) sits in the page on phones instead of covering the question (Dec 24, 2026) */
+(function(){try{if(innerWidth>=900||!document.body&&!document.documentElement)return;var d=document;
+ function go(){var st=d.createElement('style');st.textContent='#gnLrn.gnIn{position:relative!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;transform:none!important;width:auto!important;max-width:none!important;margin:8px 10px 6px!important;padding:9px 11px!important;border-width:1px!important;animation:none!important;box-shadow:none!important;font-size:14px!important;line-height:1.35!important;z-index:1!important}#gnLrn.gnIn .k{display:none}#gnLrn.gnIn h4{font-size:15px!important;margin:0 30px 2px 0!important}#gnLrn.gnIn p{margin:0 0 7px!important}#gnLrn.gnIn .r button{padding:7px 12px!important;font-size:13px!important}';d.head.appendChild(st);
+  function put(){var c=d.getElementById('gnLrn'),g=d.getElementById('game'),t=g&&g.querySelector('.top');if(!c||!t||t.parentNode!==g||c.parentNode===g||!g.getClientRects().length)return;c.classList.add('gnIn');g.insertBefore(c,t.nextSibling)}
+  new MutationObserver(put).observe(d.body,{childList:true});put()}
+ if(d.body)go();else d.addEventListener('DOMContentLoaded',go)}catch(e){}})();
