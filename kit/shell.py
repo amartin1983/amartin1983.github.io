@@ -28,7 +28,7 @@ def build(c):
     if mn>2:
         s=s.replace('if(seats.length>2)','if(seats.length>%d)'%mn).replace('Math.max(total,c.max):total)<2','Math.max(total,c.max):total)<%d'%mn).replace('ss.length+bots<2){tip("Need at least 2','ss.length+bots<%d){tip("Need at least %d'%(mn,mn))
         s=s.replace('{name:"You",bot:0},{name:"Ada",bot:1},{name:"Bix",bot:1},{name:"Cora",bot:1}]','{name:"You",bot:0},'+','.join('{name:"%s",bot:1}'%x for x in ["Ada","Bix","Cora","Dex","Eli"][:max(3,mn-1)])+']')
-    s=s.replace('"Gus", "Hal"]','"Gus", "Hal", "Ivy", "Jax"]').replace('2–8 seats','%d–%d seats'%(mn,mx))
+    s=s.replace('"Gus", "Hal"]','"Gus", "Hal", "Ivy", "Jax", "Kit", "Lou", "Max", "Nia", "Oz", "Pip", "Quin", "Ray", "Sky", "Tess", "Uma", "Van", "Wes", "Xan", "Yara", "Zed", "Bea", "Cy", "Dot", "Fitz"]').replace('2–8 seats','%d–%d seats'%(mn,mx))
     cut('<div class="title"><div class="crest" id="crest"></div>','<section id="setup"','''<div class="title"><div class="crest" id="crest"></div><h1>%s</h1><div class="sub">%s</div></div>
   <button class="btn" id="mTV">📺 Show on a TV</button>
   <button class="btn" id="mOnline">🌐 Play on everyone's phone</button>
@@ -46,6 +46,10 @@ def build(c):
     s=s[:i]+'<script>window.GNLEARN=Object.assign({slug:"%s",ns:"%s"},%s);'%(g,c['ns'],json.dumps(dict(start=dict(t=c['learn'][0],x=c['learn'][1]),k={k:dict(t=v[0],x=v[1]) for k,v in c['learn'][2].items()},ex=[]),ensure_ascii=False))+s[j:]
     rep('<div class="card"><h3>Seats <span id="rmCount"','<div class="card hidden" id="rmOpts"><div id="rmOptIn"></div></div>\n  <div class="card"><h3>Seats <span id="rmCount"')
     rep('drawQR($("rmQR"),url);','drawQR($("rmQR"),url);roomOpts();')
+    if c.get('notimer'):
+        s,k=re.subn(r'timer:\+\$\("gTimer"\)\.value','timer:0',s);assert k,'timer'
+        s=s.replace('if(S.timer){','if(0){')
+    if c.get('nolocal'):s=s.replace('<button class="btn sec" id="mLocal">','<button class="btn sec" id="mLocal" style="display:none">')
     T=c['title'];s=s.replace('Disney & Pixar Trivia',T).replace('Disney &amp; Pixar Trivia',T.replace('&','&amp;')).replace('content="Disney Trivia"','content="%s"'%c['short']).replace('disneytrivia',g).replace('"dt_','"%s_'%c['key']).replace('window.__dt=','window.__%s='%c['key']).replace('#2a1a5e">',c['theme']+'">')
     s=re.sub(r'\bDT\b',c['ns'],s)
     bg='body{background:linear-gradient(rgba(6,4,8,%s),rgba(6,4,8,%s)),url(../art/bg-%s.webp) center/cover fixed no-repeat #0c0808!important}\n'%(c.get('veil',('.5','.72'))+(g,))

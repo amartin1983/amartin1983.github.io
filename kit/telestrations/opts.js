@@ -1,0 +1,4 @@
+const optsOK=()=>true;
+function optsHTML(){return`<div class="og">${selH("len","Pages in each book",[[4,"4 pages, quick"],[6,"Up to 6 pages"],[8,"Up to 8 pages"],[12,"Up to 12 pages"]],GO.len)}</div>`}
+function optSummary(o){return"up to "+(o.len||8)+" pages a book"}
+const RULES=`<h3>📒 How to play Telestrations</h3><p>The telephone game, with drawings.</p><ol><li>Every player has a book with a secret word. <b>Draw</b> the word you're shown. No letters or numbers!</li><li>The books pass on. Now you see someone's drawing: <b>write</b> what you think it is.</li><li>Keep going, drawing then guessing, until the books are full.</li><li><b>Open the books</b> on the TV, one page at a time, and watch it all go wrong.</li></ol><p>At the end, everyone votes for the funniest book. Most votes wins.</p><p class="small muted">Use the timer in the room settings if someone takes forever. It sends in whatever they've drawn so far.</p>`;
