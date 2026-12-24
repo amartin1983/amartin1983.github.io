@@ -337,18 +337,31 @@ document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&
 var s=d.createElement("style");s.textContent="@media(min-width:900px) and (max-height:700px){#room:not(.hidden){display:grid;grid-template-columns:minmax(300px,2fr) 3fr;gap:8px 14px;align-items:start;align-content:start}#room>*{grid-column:2;margin-top:0;margin-bottom:0;min-width:0}#room>.title,#room>.homepill{grid-column:1/-1}#room>.title{grid-row:1}#room>.homepill{grid-row:1;justify-self:start;z-index:2}#room>.gnRq{grid-column:1;grid-row:2/span 12}#room>#rmStart{grid-row:2}#room #rmSeats{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}}";d.head.appendChild(s)}
 if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",go);else go()}catch(e){}})();
 
+/* browsers before Chrome 128 report sizes inside a zoomed element in its own units: gnZr gives real screen units either way */
+(function(){var L=null;window.gnZold=function(){if(L===null){var e=document.createElement("div");e.style.cssText="position:absolute;left:0;top:0;width:100px;height:10px;visibility:hidden;zoom:.5";document.body.appendChild(e);L=e.getBoundingClientRect().width>75;e.remove()}return L};
+window.gnZr=function(e){var b=e.getBoundingClientRect(),z=gnZold()?parseFloat(e.style.zoom)||1:1;return{top:b.top*z,bottom:b.bottom*z,height:b.height*z}}})();
 /* TV fit (Dec 23, 2026): a TV browser's page is only about 540 px tall. In TV mode, shrink a table that would run off the bottom until it fits (never below 58%). */
 (function(){try{var d=document,W=window,fw=null;function on(){try{return MODE==="tv"&&innerWidth>=900&&innerHeight<700&&W.GNNOFIT!==true}catch(e){return false}}
 function set(t,z,w){var s=t.style;s.zoom=z===1?"":z;s.width=w?w+"px":"";s.maxWidth=z===1?"":(w?w+"px":"none");s.marginLeft=s.marginRight=w?"auto":""}
 function fit(){fw=null;var t=d.getElementById("table");if(!t||!t.getClientRects().length)return;if(!on()){if(t.__z){set(t,1);t.__z=0}return}
- var y=W.pageYOffset||0,r=t.getBoundingClientRect(),lim=innerHeight-6-y,sz=innerWidth+"x"+innerHeight;
- if(t.__z){if(r.bottom<=lim+3&&r.bottom>lim-70&&t.__sz===sz)return;set(t,1);t.__z=0;r=t.getBoundingClientRect()}
+ var y=W.pageYOffset||0,r=gnZr(t),lim=innerHeight-6-y,sz=innerWidth+"x"+innerHeight;
+ if(t.__z){if(r.bottom<=lim+3&&r.bottom>lim-70&&t.__sz===sz)return;set(t,1);t.__z=0;r=gnZr(t)}
  if(r.bottom<=lim+3||r.top>innerHeight*.45)return;
  var h=r.height,w=t.offsetWidth,avail=lim-r.top,zb=Math.max(.58,Math.floor(avail/h*100)/100),best=0,z;
- for(z=1;z>zb+.02;z=Math.round((z-.08)*100)/100){set(t,z===1?.999:z);if(t.getBoundingClientRect().bottom<=lim+3){best=z===1?.999:z;break}}
- if(!best){set(t,zb);if(t.getBoundingClientRect().bottom>lim+3)set(t,zb,Math.round(w))}
+ for(z=1;z>zb+.02;z=Math.round((z-.08)*100)/100){set(t,z===1?.999:z);if(gnZr(t).bottom<=lim+3){best=z===1?.999:z;break}}
+ if(!best){set(t,zb);if(gnZr(t).bottom>lim+3)set(t,zb,Math.round(w))}
  t.__z=1;t.__sz=sz}
 if(/\/skyjo\//.test(location.pathname)){var st=d.createElement("style");st.textContent="@media(min-width:900px) and (max-height:700px){.gxseat{display:none!important}.gxtv{padding:16px 24px!important;min-height:0!important}}";d.head.appendChild(st)}
 function hook(){var o=W.render;if(typeof o!=="function"||!d.getElementById("rmStart")||!d.getElementById("table"))return;W.render=function(){var r=o.apply(this,arguments);try{fit()}catch(e){}return r};
  addEventListener("resize",function(){clearTimeout(fw);fw=setTimeout(function(){try{fit()}catch(e){}},200)})}
 if(d.readyState==="complete")hook();else addEventListener("load",hook)}catch(e){}})();
+
+/* same idea for three older party games: during play, shrink the whole page a little so every button is on a short, wide screen */
+(function(){try{if(!/\/(wavelength|flip7|poorlyexplained)\//.test(location.pathname))return;var d=document,tm=null,z=1,sz="";
+function go(){tm=null;var a=d.getElementById("app");if(!a)return;var ok=innerWidth>=900&&innerHeight<700&&!(/wavelength/.test(location.pathname)&&gnZold()),H=innerHeight,s=innerWidth+"x"+H;
+ function h(){var b=gnZr(a);return b.bottom+(W.pageYOffset||0)}var W=window;
+ if(z<1){a.style.zoom="";z=1}if(!ok)return;var n=h();if(n<=H+8||n>H*1.9)return;
+ for(var q=.92;q>=.64;q=Math.round((q-.07)*100)/100){a.style.zoom=q;z=q;if(h()<=H+4)break}}
+function kick(){if(!tm)tm=setTimeout(go,30)}
+function boot(){var a=d.getElementById("app");if(!a)return;new MutationObserver(function(ms){for(var i=0;i<ms.length;i++)if(ms[i].type==="childList"){kick();return}}).observe(a,{childList:true,subtree:true});addEventListener("resize",kick);kick()}
+if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",boot);else boot()}catch(e){}})();
