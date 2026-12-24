@@ -442,8 +442,8 @@ function renderPanel(g,d,v){netBanner(g);let h="";
  if(setH($("panel"),h)){$("panel").querySelectorAll("[data-act]").forEach(b=>{const a=b.dataset.act;if(a==="coff")b.onclick=coachOff;else if(a==="cshow")b.onclick=()=>{if(CB)choose(CB.best.id)};else b.onclick=()=>{SFX.tap();choose(a)}})}
  updTimer(g,d)}
 /* ---------- timer ---------- */
-function timerOn(){return MODE==="online"||MODE==="tv"?(NET.cfg&&NET.cfg.timer>0):S.timer}
-function timerLen(){return MODE==="online"||MODE==="tv"?NET.cfg.timer:S.timerSec}
+function timerOn(){return MODE==="online"||MODE==="tv"?(NET.cfg&&(NET.cfg||{}).timer>0):S.timer}
+function timerLen(){return MODE==="online"||MODE==="tv"?(NET.cfg||{}).timer:S.timerSec}
 function deadline(){return (MODE==="online"||MODE==="tv"?NET.ts:decStart||Date.now())+timerLen()*1000}
 function updTimer(g,d){const e=$("tmr");if(!e)return;if(!timerOn()||d.who<0||G.P[d.who].bot||g.ph==="over"){e.innerHTML="";return}const left=deadline()-Date.now();const pct=Math.max(0,Math.min(100,left/(timerLen()*1000)*100));
  e.innerHTML=`<div class="timer"><i style="width:${pct}%"></i></div><div class="small muted">⏱ ${fmtT(Math.max(0,left))} left</div>`}
@@ -604,7 +604,7 @@ function go(){try{if(localStorage.getItem("gn_art")==="0")return}catch(e){}
  var img=new Image();img.onload=function(){w.style.backgroundImage="linear-gradient(180deg,rgba(0,0,0,.08) 20%,rgba(0,0,0,.8)),url("+img.src+")";w.classList.add("on");lighten(w)};img.onerror=function(){var p=w.parentNode;p.insertBefore(el,w);p.removeChild(w)};img.src=src()}
 var st=document.createElement("style");st.textContent=".gnta{position:relative;border-radius:18px;overflow:hidden;margin:0 0 12px;background:center 38%/cover no-repeat}.gnta.on{padding:118px 12px 12px;box-shadow:0 10px 24px rgba(0,0,0,.4)}.gnta.on>*{margin-top:0!important;filter:drop-shadow(0 2px 2px rgba(0,0,0,.95)) drop-shadow(0 0 12px rgba(0,0,0,.7))}@media (min-width:760px) and (hover:hover){.gnta.on{padding-top:170px}}";document.head.appendChild(st);
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(function(){go();watch()},60)});else setTimeout(function(){go();watch()},60)})();</script>
-<script src="../gnnight.js?v=1224a" defer></script>
+<script src="../gnnight.js?v=1224b" defer></script>
 <script>/* PC wording: "Tap" -> "Click" with a mouse */(function(){const pc=()=>window.gnPC?gnPC(1000):(innerWidth>=1000&&matchMedia("(hover:hover) and (pointer:fine)").matches);
  const fix=()=>{if(!pc())return;const g=document.getElementById("game");if(!g)return;const w=document.createTreeWalker(g,NodeFilter.SHOW_TEXT);let x;while(x=w.nextNode()){if(/\b[Tt]ap/.test(x.nodeValue))x.nodeValue=x.nodeValue.replace(/\bTap\b/g,"Click").replace(/\btap\b/g,"click").replace(/\bTapping\b/g,"Clicking").replace(/\btapping\b/g,"clicking")}};
  const start=()=>{const g=document.getElementById("game");if(!g)return;new MutationObserver(()=>{clearTimeout(fix.t);fix.t=setTimeout(fix,30)}).observe(g,{childList:true,subtree:true,characterData:true});fix()};
