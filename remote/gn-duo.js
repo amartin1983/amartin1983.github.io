@@ -148,7 +148,7 @@
     setup(a){D.A=a;
       const isSite=/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);if(!isSite)return false;
       loadS("../remote/gn-link.js").then(fb).then(()=>{if(!window.GNLink)return;
-        GNLink.init({game:a.game,title:a.title,db:D.db,uid:D.uid,mount:a.mount?document.getElementById(a.mount):null,join:gid=>GN.join(gid),quick:()=>GN.create(lsName.get()||"Player")})}).catch(()=>{});
+        GNLink.init({game:a.game,title:a.title,db:D.db,uid:D.uid,mount:a.mount?document.getElementById(a.mount):null,join:gid=>GN.join(gid),quick:()=>GN.create(lsName.get()||(window.GNPN?GNPN.any():"Player"))})}).catch(()=>{});
       if(QS.get("g")&&QS.has("table"))GN.hostTV(QS.get("g").toUpperCase());
       else if(QS.has("tvauto")&&canTV())GN.hostTV();
       else if(QS.get("g"))GN.join(QS.get("g").toUpperCase());
@@ -158,7 +158,7 @@
       return true},
     available(){return /(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)},
     open(){D.view="home";draw();fb().catch(()=>{D.msg="Couldn't connect. Check your internet.";D.view="msg";draw()})},
-    async create(name){await fb();const gid=gidNew();name=name||lsName.get()||"Player";lsName.set(name);
+    async create(name){await fb();const gid=gidNew();name=name||lsName.get()||(window.GNPN?GNPN.any():"Player");lsName.set(name);
       await R("g/"+gid+"/cfg").set({host:D.uid,hostName:name,created:Date.now()});
       await listen(gid);await R("g/"+gid+"/seats/"+D.uid).set({name,t:Date.now()});
       D.view="room";draw();if(window.GNLink)GNLink.created(gid,name,2);if(D.tvc){try{D.db.ref("online/tvlink/"+D.tvc).set({game:D.A.game,gid,n:D.tvn,host:name,t:Date.now()})}catch(e){}}},

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head>
-<meta charset="utf-8"><script src="/lib/gncurtain.js?v=1"></script><script>/* gnctl v1.1: one ☰ in the same corner of every game — home, how to play, sound, vibration, art, layout, full screen (Dec 15) */
+<meta charset="utf-8"><script src="../lib/gnnames.js?v=1"></script><script>window.GNPN||(GNPN=function(i){return"Player "+(i+1)},GNPN.fix=GNPN,GNPN.any=function(){return"Player"},GNPN.fresh=function(a){return a},GNTN=function(i){return"Team "+(i+1)},GNDEF=function(n){return/^(Player|Team) ?\d+$/.test(n)})</script><script src="/lib/gncurtain.js?v=1"></script><script>/* gnctl v1.1: one ☰ in the same corner of every game — home, how to play, sound, vibration, art, layout, full screen (Dec 15) */
 (function(){if(window.__gnctl)return;window.__gnctl=1;window.__gnfs=1;/* the old ⤢ buttons are folded into ☰ */
 var d=document,LS={g:function(k,v){try{var x=localStorage.getItem(k);return x===null?v:x}catch(e){return v}},s:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 var on=function(k){return LS.g(k,"1")!=="0"};
@@ -669,10 +669,10 @@ function drawSeats(){$("pList").innerHTML=seats.map((s,i)=>`<div class="prow"><s
  $("coachNote").innerHTML=seats.some(s=>s.coach&&!s.bot)?`<p class="cwarn">⚠️ 🎓 Coach mode suggests the best move and why. Everyone will be told: a 🎓 badge shows next to that name for the whole game. If it's turned off mid-game, it stays off.</p>`:`<p class="small muted">🎓 First time playing? Tap 🎓 next to a person for Coach mode: the best move and why, each turn. Only before the game starts.</p>`;
  $("pList").querySelectorAll("[data-del]").forEach(e=>e.onclick=()=>{if(seats.length>2){seats.splice(+e.dataset.del,1);drawSeats()}});
  $("addH").disabled=$("addB").disabled=seats.length>=8;$("optBox").innerHTML=optsHTML("l_");wireOpts($("optBox"))}
-$("addH").onclick=()=>{seats.push({name:"Player "+(seats.length+1),bot:0});drawSeats()};
+$("addH").onclick=()=>{seats.push({name:GNPN(seats.length,seats),bot:0});drawSeats()};
 $("addB").onclick=()=>{seats.push({name:BOTN.find(n=>!seats.some(s=>s.name===n))||"Bot",bot:1});drawSeats()};
 $("mLocal").onclick=()=>{seats.forEach(s=>s.coach=false);drawSeats();show("setup")};$("backMenu1").onclick=()=>show("menu");
-$("startLocal").onclick=()=>{seats.forEach((s,i)=>{if(!s.name.trim())s.name=(s.bot?"Bot ":"Player ")+(i+1)});LS.set("sid_seats",seats);
+$("startLocal").onclick=()=>{seats.forEach((s,i)=>{if(!s.name.trim())s.name=s.bot?"Bot "+(i+1):GNPN(i,seats)});LS.set("sid_seats",seats);
  G=SD.newGame({players:seats.map(s=>({name:s.name.trim(),bot:s.bot,coach:!!s.coach})),opts:GO,seed:(Math.random()*2**31)|0});MODE="local";lastHuman=-1;PREV=null;const cw=G.P.filter(P=>P.coach).map(P=>P.name);if(cw.length)tip("🎓 Coach is on for "+esc(cw.join(" and ")));saveLocal();show("game");render()};
 function saveLocal(){if(MODE==="local")LS.set("sid_local",G)}
 if(LS.get("sid_local",null)&&LS.get("sid_local",{}).ph!=="over")$("mResume").classList.remove("hidden");

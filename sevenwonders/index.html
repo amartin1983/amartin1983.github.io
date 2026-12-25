@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><script src="../lib/gnnames.js?v=1"></script><script>window.GNPN||(GNPN=function(i){return"Player "+(i+1)},GNPN.fix=GNPN,GNPN.any=function(){return"Player"},GNPN.fresh=function(a){return a},GNTN=function(i){return"Team "+(i+1)},GNDEF=function(n){return/^(Player|Team) ?\d+$/.test(n)})</script>
 <script>/* gnctl v1.1: one ☰ in the same corner of every game — home, how to play, sound, vibration, art, layout, full screen (Dec 15) */
 (function(){if(window.__gnctl)return;window.__gnctl=1;window.__gnfs=1;/* the old ⤢ buttons are folded into ☰ */
 var d=document,LS={g:function(k,v){try{var x=localStorage.getItem(k);return x===null?v:x}catch(e){return v}},s:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -218,7 +218,7 @@ footer{text-align:center;margin-top:20px}footer a{color:var(--muted);font-weight
 </head>
 <body>
 <div id="app"></div>
-<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js?v=1224f"><\/script>')</script>
+<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js?v=1225a"><\/script>')</script>
 <div id="privRoot"></div>
 <script>
 "use strict";
@@ -490,7 +490,7 @@ let screen="menu",G=null,err="",homeArmed=0,sel=null,P=null,seenK="",aiT=null;
 let ON=false,SEAT=-1,DUO=false,pushT=0;
 const saveGame=()=>{if(ON){clearTimeout(pushT);const g=G,bv=GNDuo.version;pushT=setTimeout(()=>{if(ON&&g)GNDuo.push(g,null,bv)},0);return}if(G&&G.phase!=="over")store.set("swd_game",G);else store.del("swd_game")};
 const dec=()=>G&&D.decision(G);
-function names(){const a=(S.n1||"").trim().slice(0,14)||"Player 1",b=S.mode==="ai"?(S.level==="easy"?"Apprentice AI":"Pharaoh AI"):((S.n2||"").trim().slice(0,14)||"Player 2");return[a,b]}
+function names(){const a=(S.n1||"").trim().slice(0,14)||GNPN(0),b=S.mode==="ai"?(S.level==="easy"?"Apprentice AI":"Pharaoh AI"):((S.n2||"").trim().slice(0,14)||GNPN(1));return[a,b]}
 function newMatch(nm,mode){mode=mode||S.mode;const n=nm||names();if(norm(n[0])===norm(n[1]))n[1]+=" 2";
  G={mode,level:S.level,names:n,coach:[mode!=="tv"&&!!CS.c1,mode==="pp"&&!!CS.c2],first:Math.random()<.5?0:1,log:[],t0:Date.now()};D.setup(G,S.beginner);{const cw=n.filter((x,k)=>G.coach[k]);if(cw.length){D.log(G,`🎓 Coach is on for ${cw.join(" and ")}`);toast(`🎓 Coach is on for ${cw.join(" and ")}`)}}screen="game";sel=null;P=null;saveGame();SFX.wonder();render();schedule();return true}
 function doAct(who,key){if(!G)return false;const before=G.phase;if(!D.act(G,who,key))return false;sel=null;fx();if(G.phase==="over")onOver();saveGame();render();schedule();return true}
@@ -555,7 +555,7 @@ function vMenu(){if(S.mode==="duo"&&!DUO)S.mode="ai";const saved=store.get("swd_
   ${S.mode==="ai"?`<div class="seg" style="margin-top:8px"><button class="opt ${S.level==="easy"?"on":""}" data-act="set" data-k="level" data-v="easy">🏺 Apprentice<small>Easy</small></button><button class="opt ${S.level==="sharp"?"on":""}" data-act="set" data-k="level" data-v="sharp">👑 Pharaoh<small>Sharp</small></button></div>`
   :`<input type="text" data-set="n2" placeholder="Second player" value="${esc(S.n2)}" maxlength="14" style="margin-top:8px">${S.mode==="tv"?`<p class="small" style="margin:6px 0 0">Or tap 📱 Remote → 👥 Lobby and let the two phones join.</p>`:""}`}</div>`}
  ${S.mode!=="tv"&&S.mode!=="duo"?`<div class="panel"><h3>🎓 First time playing?</h3><p class="small" style="margin-top:0">Coach mode suggests the best move and a runner-up on each turn, and explains why. It can only be turned on here, before the game.</p>
-  <div class="ctog"><button class="opt ${CS.c1?"on":""}" data-act="c1">${CS.c1?"🎓 Coach on":"Coach off"}: ${S.mode==="ai"?"you":esc(S.n1||"Player 1")}</button>${S.mode==="pp"?`<button class="opt ${CS.c2?"on":""}" data-act="c2">${CS.c2?"🎓 Coach on":"Coach off"}: ${esc(S.n2||"Player 2")}</button>`:""}</div>
+  <div class="ctog"><button class="opt ${CS.c1?"on":""}" data-act="c1">${CS.c1?"🎓 Coach on":"Coach off"}: ${S.mode==="ai"?"you":esc(S.n1||GNPN(0))}</button>${S.mode==="pp"?`<button class="opt ${CS.c2?"on":""}" data-act="c2">${CS.c2?"🎓 Coach on":"Coach off"}: ${esc(S.n2||GNPN(1))}</button>`:""}</div>
   ${CS.c1||(S.mode==="pp"&&CS.c2)?`<p class="cwarn">⚠️ Heads up: ${S.mode==="ai"?"a 🎓 badge marks your name":"your opponent will be told. A 🎓 badge shows next to your name"} for the whole game. If you turn Coach off mid-game, it stays off.</p>`:""}</div>`:""}
  <div class="panel"><h3>Options</h3>
   <div class="swtch"><span>🎓 First game<small>Skip the Wonder draft: 4 Wonders are dealt to each player (rulebook suggestion)</small></span>${sw("beginner",S.beginner)}</div>
@@ -646,7 +646,7 @@ window.__swd={get ON(){return ON},get SEAT(){return SEAT},get G(){return G},get 
 render();
 }
 </script>
-<script>(function(){if(/github\.io$/.test(location.hostname)||/[?&]peerhost=/.test(location.search)){var s=document.createElement("script");s.src="../remote/gn-remote.js?v=1223e";document.head.appendChild(s)}})()</script>
+<script>(function(){if(/github\.io$/.test(location.hostname)||/[?&]peerhost=/.test(location.search)){var s=document.createElement("script");s.src="../remote/gn-remote.js?v=1225a";document.head.appendChild(s)}})()</script>
 <script>/* gn-fullscreen v1: ⤢ button in the game's top bar (or a small corner button) */(function(){if(window.__gnfs)return;window.__gnfs=1;
 var d=document,de=d.documentElement,can=!!(d.fullscreenEnabled||d.webkitFullscreenEnabled),ios=/iPhone|iPod/.test(navigator.userAgent),site=/github\.io$/.test(location.hostname);
 var standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;

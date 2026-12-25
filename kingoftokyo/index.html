@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><script src="/lib/gncurtain.js?v=1"></script>
+<meta charset="utf-8"><script src="../lib/gnnames.js?v=1"></script><script>window.GNPN||(GNPN=function(i){return"Player "+(i+1)},GNPN.fix=GNPN,GNPN.any=function(){return"Player"},GNPN.fresh=function(a){return a},GNTN=function(i){return"Team "+(i+1)},GNDEF=function(n){return/^(Player|Team) ?\d+$/.test(n)})</script><script src="/lib/gncurtain.js?v=1"></script>
 <script>/* gnctl v1.1: one ☰ in the same corner of every game — home, how to play, sound, vibration, art, layout, full screen (Dec 15) */
 (function(){if(window.__gnctl)return;window.__gnctl=1;window.__gnfs=1;/* the old ⤢ buttons are folded into ☰ */
 var d=document,LS={g:function(k,v){try{var x=localStorage.getItem(k);return x===null?v:x}catch(e){return v}},s:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -245,7 +245,7 @@ footer{text-align:center;margin:24px 0 0}footer a{color:#ddd2f0}
 </head>
 <body>
 <div id="app"></div>
-<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js?v=1224f"><\/script>')</script>
+<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js?v=1225a"><\/script>')</script>
 <script>
 {
 "use strict";
@@ -389,7 +389,7 @@ function menuV(){return`${/github\.io$/.test(location.hostname)?`<a class="homep
   <button class="opt ${S.mode==="pass"?"on":""}" data-act="mode" data-v="pass">🤝 One phone<small>Pass it, or play the computer</small></button>
   ${DUO?`<button class="opt ${S.mode==="phones"?"on":""}" data-act="mode" data-v="phones">📱 Everyone's phone<small>Online, each on their own</small></button><button class="opt ${S.mode==="tv"?"on":""}" data-act="mode" data-v="tv">📺 TV + phones<small>Dice + monsters on TV</small></button>`:""}</div>
   <p class="hint">${S.mode==="tv"?"Create the game on a phone, then on the TV open King of Tokyo → TV + phones, type the code and tap “Use this screen as the table.”":S.mode==="phones"?"Everyone plays on their own phone.":"Everything is public, so just pass the phone. Tap 🤖 to make a seat a computer monster."}</p></div>
- ${S.mode==="pass"||!DUO?`<div class="panel"><h3>👥 Monsters (2–6)</h3>${S.names.map((x,i)=>`<div class="row" style="margin:6px 0"><input type="text" data-name="${i}" maxlength="14" value="${esc(x)}" placeholder="${S.bots[i]?"Computer "+(i+1):"Player "+(i+1)}"><button class="ib bt ${S.bots[i]?"on":""}" style="flex:none" data-act="bot" data-v="${i}">🤖</button>${S.names.length>2?`<button class="ib" style="flex:none;background:#e8e2d4;color:#333" data-act="delname" data-v="${i}">✕</button>`:""}</div>`).join("")}${S.names.length<6?`<button class="btn s" data-act="addname">➕ Add monster</button>`:""}</div>`:""}
+ ${S.mode==="pass"||!DUO?`<div class="panel"><h3>👥 Monsters (2–6)</h3>${S.names.map((x,i)=>`<div class="row" style="margin:6px 0"><input type="text" data-name="${i}" maxlength="14" value="${esc(x)}" placeholder="${S.bots[i]?"Computer "+(i+1):GNPN(i,S.names)}"><button class="ib bt ${S.bots[i]?"on":""}" style="flex:none" data-act="bot" data-v="${i}">🤖</button>${S.names.length>2?`<button class="ib" style="flex:none;background:#e8e2d4;color:#333" data-act="delname" data-v="${i}">✕</button>`:""}</div>`).join("")}${S.names.length<6?`<button class="btn s" data-act="addname">➕ Add monster</button>`:""}</div>`:""}
  <div class="panel"><div class="tog"><span>🔊 Sound</span><button class="sw ${S.sound?"on":""}" data-act="sound"></button></div><div class="tog"><span>🌊 Tokyo Bay with 5–6 monsters<small style="display:block;font-weight:600;opacity:.75">Real rule: a second spot in Tokyo. Closes when 4 or fewer are left.</small></span><button class="sw ${S.bay!==false?"on":""}" data-act="bay"></button></div></div>
  ${err?`<p class="err">${esc(err)}</p>`:""}
  <button class="btn" data-act="start">${S.mode==="pass"||!DUO?"🦖 Start":S.mode==="tv"?"📺 Open the game panel":"📱 Play on everyone's phone"}</button>
@@ -453,7 +453,7 @@ const ACT={
  mode(b){S.mode=b.dataset.v;saveSet();render()},sound(){S.sound=!S.sound;saveSet();render()},bay(){S.bay=S.bay===false;saveSet();render()},
  bot(b){const i=+b.dataset.v;S.bots[i]=!S.bots[i];saveSet();render()},addname(){S.names.push("");S.bots.push(true);saveSet();render()},delname(b){const i=+b.dataset.v;S.names.splice(i,1);S.bots.splice(i,1);saveSet();render()},
  rules(){screen0=screen;screen="rules";render()},back(){screen=screen0||"menu";render()},
- start(){err="";if(DUO&&S.mode!=="pass"){GNDuo.open();return}const ps=S.names.map((x,i)=>({name:x.trim()||(S.bots[i]?"Computer "+(i+1):""),bot:!!S.bots[i]}));
+ start(){err="";if(DUO&&S.mode!=="pass"){GNDuo.open();return}const ps=S.names.map((x,i)=>({name:x.trim()||(S.bots[i]?"Computer "+(i+1):GNPN(i,S.names)),bot:!!S.bots[i]}));
   if(ps.some(p=>!p.name)){err="Type a name for every monster (or make them 🤖).";render();return}if(!ps.some(p=>!p.bot)){err="At least one person has to play!";render();return}
   if(new Set(ps.map(p=>p.name.toLowerCase())).size!==ps.length){err="Two players have the same name.";render();return}
   G=newGame(ps);screen="game";keep=[];cardsOf=null;lastOver=false;save();render();botTick()},

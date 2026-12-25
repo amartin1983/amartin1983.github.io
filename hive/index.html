@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><script src="../lib/gnnames.js?v=1"></script><script>window.GNPN||(GNPN=function(i){return"Player "+(i+1)},GNPN.fix=GNPN,GNPN.any=function(){return"Player"},GNPN.fresh=function(a){return a},GNTN=function(i){return"Team "+(i+1)},GNDEF=function(n){return/^(Player|Team) ?\d+$/.test(n)})</script>
 <script>/* gnctl v1.1: one ☰ in the same corner of every game — home, how to play, sound, vibration, art, layout, full screen (Dec 15) */
 (function(){if(window.__gnctl)return;window.__gnctl=1;window.__gnfs=1;/* the old ⤢ buttons are folded into ☰ */
 var d=document,LS={g:function(k,v){try{var x=localStorage.getItem(k);return x===null?v:x}catch(e){return v}},s:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -233,7 +233,7 @@ input[type=text]{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--lin
 </head>
 <body>
 <div id="app"></div>
-<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js?v=1224f"><\/script>')</script>
+<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js?v=1225a"><\/script>')</script>
 <script>
 {
 "use strict";
@@ -328,10 +328,10 @@ function newGame(opts){const hand=()=>{const h={};for(const t of ORDER)h[t]=T[t]
 
 /* ===================== APP ===================== */
 const KEY="hive_v1";
-let S={mode:"pp",n1:"Player 1",n2:"Player 2",me:"Player",color:"w",level:"sharp",x:{M:false,L:false,P:false},tq:false,score:{},snd:true};
+let S={mode:"pp",n1:GNPN(0),n2:GNPN(1),me:GNPN(0),color:"w",level:"sharp",x:{M:false,L:false,P:false},tq:false,score:{},snd:true};
 let ON=false,SEAT=-1,DUO=false,lastOver=null;
 let G=null,P=[],hist=[],screen="setup",sel=null,ov=null,thinking=false,FAST=false,view={z:1,x:0,y:0},toastT=0,fitBox=null,lastNames=null;
-try{const sv=JSON.parse(localStorage.getItem(KEY)||"null");if(sv){Object.assign(S,sv.S||{});if(sv.G&&!sv.G.over){G=sv.G;P=sv.P;hist=sv.hist||[]}}}catch(e){}
+try{const sv=JSON.parse(localStorage.getItem(KEY)||"null");if(sv){Object.assign(S,sv.S||{});["n1","n2","me"].forEach((k,i)=>{if(GNDEF(S[k])||S[k]==="Player")S[k]=GNPN(i%2)});if(sv.G&&!sv.G.over){G=sv.G;P=sv.P;hist=sv.hist||[]}}}catch(e){}
 function save(){if(ON)return;try{localStorage.setItem(KEY,JSON.stringify({S,G:G&&!G.over?G:null,P,hist:hist.slice(-40)}))}catch(e){}}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -390,7 +390,7 @@ function undo(){if(!hist.length||thinking)return;let h;do{h=JSON.parse(hist.pop(
  sel=null;ov=null;refreshMoves();save();render();queueAI();snd("tap")}
 function newMatch(swap){const o={x:Object.assign({},S.x),tq:!!S.tq};
  if(S.mode==="ai"){const meW=S.color==="w"||(S.color==="r"&&Math.random()<.5);const me={name:S.me||"You"},bot={name:"Computer",ai:true,level:S.level};P=meW?[me,bot]:[bot,me]}
- else{P=[{name:S.n1||"Player 1"},{name:S.n2||"Player 2"}]}
+ else{P=[{name:S.n1||GNPN(0)},{name:S.n2||GNPN(1)}]}
  if(S.mode==="ai")P.forEach(p=>{if(!p.ai)p.coach=!!CS.c1});else{P[0].coach=!!CS.c1;P[1].coach=!!CS.c2}
  if(swap&&lastNames)P=[lastNames[1],lastNames[0]];
  lastNames=P.slice();G=newGame(o);hist=[];sel=null;ov=null;view={z:1,x:0,y:0};screen="game";const cw=P.filter(p=>p.coach).map(p=>p.name);if(cw.length){G.log.push(`🎓 Coach is on for ${cw.join(" and ")}`);toast(`🎓 Coach is on for ${cw.join(" and ")}`)}refreshMoves();save();render();queueAI()}
@@ -573,7 +573,7 @@ app.addEventListener("click",e=>{const t=e.target.closest("button,[data-ov]");if
  else if(a==="draw"){if(confirmDraw()){G.over={w:-1};S.score.Draws=(S.score.Draws||0)+1;G.log.push("Players agreed to a draw");ov="over";save();render()}}});
 let drawAsk=0;function confirmDraw(){if(Date.now()-drawAsk<4000){drawAsk=0;return true}drawAsk=Date.now();toast("Tap 🤝 Draw again to agree to a draw.");return false}
 app.addEventListener("change",e=>{const t=e.target;if(t.dataset.x){S.x[t.dataset.x]=t.checked;save()}else if(t.hasAttribute("data-tq")){S.tq=t.checked;save()}});
-function readNames(){const g=id=>{const e=$(id);return e?e.value.trim():null};const a=g("n1"),b=g("n2"),m=g("me");if(a!==null)S.n1=a||"Player 1";if(b!==null)S.n2=b||"Player 2";if(m!==null)S.me=m||"Player"}
+function readNames(){const g=id=>{const e=$(id);return e?e.value.trim():null};const a=g("n1"),b=g("n2"),m=g("me");if(a!==null)S.n1=a||GNPN(0);if(b!==null)S.n2=b||GNPN(1);if(m!==null)S.me=m||GNPN(0)}
 window.addEventListener("resize",()=>{if(screen==="game"){fitBox=null;render()}});
 
 /* ===================== TV + PHONES ===================== */
@@ -610,7 +610,7 @@ if(window.GNDuo)DUO=GNDuo.setup({game:"hive",title:"Hive",
 refreshMoves();render();
 }
 </script>
-<script>(function(){if(/github\.io$/.test(location.hostname)||/[?&]peerhost=/.test(location.search)){var s=document.createElement("script");s.src="../remote/gn-remote.js?v=1223e";document.head.appendChild(s)}})()</script>
+<script>(function(){if(/github\.io$/.test(location.hostname)||/[?&]peerhost=/.test(location.search)){var s=document.createElement("script");s.src="../remote/gn-remote.js?v=1225a";document.head.appendChild(s)}})()</script>
 <script>/* gn-fullscreen v1: ⤢ button in the game's top bar (or a small corner button) */(function(){if(window.__gnfs)return;window.__gnfs=1;
 var d=document,de=d.documentElement,can=!!(d.fullscreenEnabled||d.webkitFullscreenEnabled),ios=/iPhone|iPod/.test(navigator.userAgent),site=/github\.io$/.test(location.hostname);
 var standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;

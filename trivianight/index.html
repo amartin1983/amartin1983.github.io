@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8"><script src="../lib/gnnames.js?v=1"></script><script>window.GNPN||(GNPN=function(i){return"Player "+(i+1)},GNPN.fix=GNPN,GNPN.any=function(){return"Player"},GNPN.fresh=function(a){return a},GNTN=function(i){return"Team "+(i+1)},GNDEF=function(n){return/^(Player|Team) ?\d+$/.test(n)})</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Trivia Night — Game Night</title>
 <meta name="theme-color" content="#14102a">
@@ -104,8 +104,8 @@ if(new URLSearchParams(location.search).get("tv")==="1")document.body.classList.
 function tabs(){document.querySelectorAll(".tab").forEach(b=>{b.classList.toggle("on",b.dataset.t===TAB);b.onclick=()=>{TAB=b.dataset.t;draw()}});if(!SITE){$("tabs").style.display="none";$("home").style.display="none";$("sub").textContent="A fresh 10-question quiz every day. Same questions for everyone.";document.querySelector("h1").textContent="📅 Daily 10";document.title="Daily 10"}}
 function draw(){tabs();if(TAB==="daily")return drawDaily();drawNight()}
 /* ================= TRIVIA NIGHT ================= */
-function defPlan(){const me=(LSg("gn_me",{})||{}).name||"";return{v:1,roster:[{name:me||"Player 1",bot:0},{name:"Player 2",bot:0}],games:GAMES.map(g=>g.s),off:[],mode:"local",len:"short",idx:-1,results:[],done:false}}
-let P=LSg("gn_tnight",null);if(!P||P.v!==1)P=defPlan();
+function defPlan(){const me=(LSg("gn_me",{})||{}).name||"";return{v:1,roster:[{name:me||GNPN(0),bot:0},{name:GNPN(1),bot:0}],games:GAMES.map(g=>g.s),off:[],mode:"local",len:"short",idx:-1,results:[],done:false}}
+let P=LSg("gn_tnight",null);if(!P||P.v!==1)P=defPlan();else if(P.idx<0&&P.roster)GNPN.fresh(P.roster);
 const save=()=>LSs("gn_tnight",P);
 if(new URLSearchParams(location.search).get("tv")==="1"&&!(P.idx>=0&&!P.done))P.mode="tv";
 function playing(){return P.idx>=0&&!P.done}
@@ -158,7 +158,7 @@ function drawSetup(a){a.className="setupv";const last=P.done&&P.results.length;
  $("mode").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(b.dataset.m==="teams"){if(!window.__gnquick)return alert("Color teams need a wide screen, like the TV.");window.__gnquick.choose(t=>{P.mode="local";P.teams=1;P.roster=t.map(x=>({name:x+" team",bot:0}));save();draw();const s=$("start");if(s)s.focus()});return}if(P.teams){P.teams=0;P.roster=defPlan().roster}P.mode=b.dataset.m;save();draw()});
  $("len").querySelectorAll("button").forEach(b=>b.onclick=()=>{P.len=b.dataset.l;save();draw()});
  drawRos();drawGl();if($("keepOn"))$("keepOn").onclick=()=>{P.done=false;save();draw();scrollTo(0,0);if(P.mode==="tv")ensureRoom()};
- $("addP").onclick=()=>{if(P.roster.length>=8)return;P.roster.push({name:"Player "+(P.roster.length+1),bot:0});save();drawRos()};
+ $("addP").onclick=()=>{if(P.roster.length>=8)return;P.roster.push({name:GNPN(P.roster.length,P.roster),bot:0});save();drawRos()};
  $("addB").onclick=()=>{if(P.roster.length>=8)return;const bn=["Ada","Bix","Cora","Dex","Eli","Fay","Gus","Hal"].find(n=>!P.roster.some(r=>r.name===n))||"Bot";P.roster.push({name:bn,bot:1});save();drawRos()};
  $("start").onclick=()=>{const list=active();if(!list.length)return alert("Pick at least one game.");if(P.mode==="local"){const nm=P.roster.map(r=>r.name.trim());if(P.roster.length<2)return alert("Add at least 2 players.");if(new Set(nm.map(n=>n.toLowerCase())).size!==nm.length)return alert("Give everyone a different name.");P.roster.forEach(r=>r.name=r.name.trim().slice(0,20))}else P.roster=[];
   P.idx=0;P.results=[];P.done=false;P.saved={};save();draw();scrollTo(0,0);if(P.mode==="tv")ensureRoom()}}

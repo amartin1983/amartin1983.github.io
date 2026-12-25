@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><script src="/lib/gncurtain.js?v=1"></script>
+<meta charset="utf-8"><script src="../lib/gnnames.js?v=1"></script><script>window.GNPN||(GNPN=function(i){return"Player "+(i+1)},GNPN.fix=GNPN,GNPN.any=function(){return"Player"},GNPN.fresh=function(a){return a},GNTN=function(i){return"Team "+(i+1)},GNDEF=function(n){return/^(Player|Team) ?\d+$/.test(n)})</script><script src="/lib/gncurtain.js?v=1"></script>
 <script>/* gnctl v1.1: one ☰ in the same corner of every game — home, how to play, sound, vibration, art, layout, full screen (Dec 15) */
 (function(){if(window.__gnctl)return;window.__gnctl=1;window.__gnfs=1;/* the old ⤢ buttons are folded into ☰ */
 var d=document,LS={g:function(k,v){try{var x=localStorage.getItem(k);return x===null?v:x}catch(e){return v}},s:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -175,7 +175,7 @@ html.pcz #app:not(.wide) button:not(:disabled){transition:transform .12s}html.pc
 </head>
 <body>
 <div id="app"></div>
-<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js?v=1224f"><\/script>')</script>
+<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js?v=1225a"><\/script>')</script>
 <script>
 {
 "use strict";
@@ -268,7 +268,7 @@ function menuV(){return`${/github\.io$/.test(location.hostname)?`<a class="homep
   <button class="opt ${S.mode==="pass"?"on":""}" data-act="mode" data-v="pass">🤝 One phone<small>vs computer or pass</small></button>
   ${DUO?`<button class="opt ${S.mode==="tv"?"on":""}" data-act="mode" data-v="tv">📺 TV + phones<small>Dice + cards on TV</small></button>`:""}</div>
   <p class="hint">${S.mode==="phones"?"Everyone crosses on their own phone at the same time. The host creates the game; others tap Join or scan the QR.":S.mode==="tv"?"Create the game on a phone, then on the TV open Qwixx → TV + phones, type the code and tap “Use this screen as the table.”":"Tap 🤖 on a seat for a computer player. With several humans, the phone passes after each roll."}</p></div>
- ${S.mode==="pass"||!DUO?`<div class="panel"><h3>👥 Players (2–5)</h3>${S.names.map((x,i)=>`<div class="row" style="margin:6px 0"><input type="text" data-name="${i}" maxlength="14" value="${esc(x)}" placeholder="${S.bots[i]?"Computer":"Player "+(i+1)}"><button class="ib" style="flex:none;background:${S.bots[i]?"#2aa556":"#fff"};color:${S.bots[i]?"#fff":"#333"}" data-act="bot" data-v="${i}">🤖</button>${S.names.length>2?`<button class="ib" style="flex:none" data-act="delname" data-v="${i}">✕</button>`:""}</div>`).join("")}${S.names.length<5?`<button class="btn s" data-act="addname">➕ Add player</button>`:""}</div>`:""}
+ ${S.mode==="pass"||!DUO?`<div class="panel"><h3>👥 Players (2–5)</h3>${S.names.map((x,i)=>`<div class="row" style="margin:6px 0"><input type="text" data-name="${i}" maxlength="14" value="${esc(x)}" placeholder="${S.bots[i]?"Computer":GNPN(i,S.names)}"><button class="ib" style="flex:none;background:${S.bots[i]?"#2aa556":"#fff"};color:${S.bots[i]?"#fff":"#333"}" data-act="bot" data-v="${i}">🤖</button>${S.names.length>2?`<button class="ib" style="flex:none" data-act="delname" data-v="${i}">✕</button>`:""}</div>`).join("")}${S.names.length<5?`<button class="btn s" data-act="addname">➕ Add player</button>`:""}</div>`:""}
  <div class="panel"><div class="tog"><span>🔊 Sound</span><button class="sw ${S.sound?"on":""}" data-act="sound"></button></div></div>
  ${err?`<p class="err">${esc(err)}</p>`:""}
  <button class="btn" data-act="start">${S.mode==="pass"||!DUO?"🎲 Start":S.mode==="tv"?"📺 Open the game panel":"📱 Play on everyone's phone"}</button>
@@ -296,7 +296,7 @@ const ACT={
  addname(){S.names.push("");S.bots.push(false);saveSet();render()},delname(b){const i=+b.dataset.v;S.names.splice(i,1);S.bots.splice(i,1);saveSet();render()},
  bot(b){const i=+b.dataset.v;S.bots[i]=!S.bots[i];saveSet();render()},
  rules(){screen0=screen;screen="rules";render()},back(){screen=screen0||"menu";render()},
- start(){err="";if(DUO&&S.mode!=="pass"){GNDuo.open();return}const ps=S.names.map((x,i)=>({name:x.trim()||(S.bots[i]?"Computer "+(i+1):""),bot:!!S.bots[i]})).filter(p=>p.name);
+ start(){err="";if(DUO&&S.mode!=="pass"){GNDuo.open();return}const ps=S.names.map((x,i)=>({name:x.trim()||(S.bots[i]?"Computer "+(i+1):GNPN(i,S.names)),bot:!!S.bots[i]})).filter(p=>p.name);
   if(ps.length<2||ps.length>5){err="Qwixx is for 2–5 players.";render();return}if(ps.every(p=>p.bot)){err="At least one human, please!";render();return}if(new Set(ps.map(p=>p.name.toLowerCase())).size!==ps.length){err="Two players have the same name.";render();return}
   G=newGame(ps);lastT=G.turn;lastLocks=0;screen="game";save();render();botTick()},
  popen(){passOpen=true;render()},

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head>
-<meta charset="utf-8"><script src="/lib/gncurtain.js?v=1"></script>
+<meta charset="utf-8"><script src="../lib/gnnames.js?v=1"></script><script>window.GNPN||(GNPN=function(i){return"Player "+(i+1)},GNPN.fix=GNPN,GNPN.any=function(){return"Player"},GNPN.fresh=function(a){return a},GNTN=function(i){return"Team "+(i+1)},GNDEF=function(n){return/^(Player|Team) ?\d+$/.test(n)})</script><script src="/lib/gncurtain.js?v=1"></script>
 <script>/* gnctl v1.1: one ☰ in the same corner of every game — home, how to play, sound, vibration, art, layout, full screen (Dec 15) */
 (function(){if(window.__gnctl)return;window.__gnctl=1;window.__gnfs=1;/* the old ⤢ buttons are folded into ☰ */
 var d=document,LS={g:function(k,v){try{var x=localStorage.getItem(k);return x===null?v:x}catch(e){return v}},s:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -655,7 +655,7 @@ let OPT=Object.assign({sides:"A"},LS.get("w7_opts",{}));
 const BOTN=["Cleo","Darius","Hypatia","Ramses","Zenobia","Pericles","Nefertiti"];
 function drawSeats(){$("pList").innerHTML=seats.map((s,i)=>`<div class="prow"><span>${s.bot?"🤖":"🙂"}</span><input type="text" maxlength="14" value="${esc(s.name)}" data-i="${i}"><button data-tog="${i}">${s.bot?"Computer · "+lvlName(s.bot):"Person"}</button>${s.bot?"":`<button data-coach="${i}" style="${s.coach?"background:#e3b93a;color:#3a2a00":""}">🎓${s.coach?" On":""}</button>`}</div>`).join("");
  $("pList").querySelectorAll("input").forEach(e=>e.oninput=()=>{seats[e.dataset.i].name=e.value});
- $("pList").querySelectorAll("[data-tog]").forEach(e=>e.onclick=()=>{const s=seats[e.dataset.tog];s.bot=s.bot===0?1:s.bot===1?4:s.bot===4?3:0;if(s.bot){s.coach=false;if(!BOTN.includes(s.name))s.name=BOTN.find(n=>!seats.some(x=>x.name===n))||"Cleo"}if(!s.bot&&BOTN.includes(s.name))s.name="Player "+(+e.dataset.tog+1);drawSeats()});
+ $("pList").querySelectorAll("[data-tog]").forEach(e=>e.onclick=()=>{const s=seats[e.dataset.tog];s.bot=s.bot===0?1:s.bot===1?4:s.bot===4?3:0;if(s.bot){s.coach=false;if(!BOTN.includes(s.name))s.name=BOTN.find(n=>!seats.some(x=>x.name===n))||"Cleo"}if(!s.bot&&BOTN.includes(s.name))s.name=GNPN(+e.dataset.tog,seats);drawSeats()});
  $("pList").querySelectorAll("[data-coach]").forEach(e=>e.onclick=()=>{const s=seats[e.dataset.coach];s.coach=!s.coach;drawSeats()});
  $("addP").disabled=seats.length>=7;$("delP").disabled=seats.length<=2;
  $("coachNote").innerHTML=seats.some(s=>s.coach&&!s.bot)?`<p class="cwarn">⚠️ 🎓 Coach suggests a pick each turn and says why. Everyone will be told: a 🎓 badge shows next to that name for the whole game. If it's turned off mid-game, it stays off.</p>`:`<p class="small muted">🎓 New to 7 Wonders? Tap 🎓 next to a person for the Coach: the best pick and why, each turn. Only before the game starts.</p>`;
@@ -666,7 +666,7 @@ $("sideSeg").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;OPT.s
 $("addP").onclick=()=>{if(seats.length>=7)return;seats.push({name:BOTN.find(n=>!seats.some(x=>x.name===n))||"Cleo",bot:1});drawSeats()};
 $("delP").onclick=()=>{if(seats.length<=2)return;seats.pop();drawSeats()};
 $("mLocal").onclick=()=>{seats.forEach(s=>s.coach=false);drawSeats();show("setup")};$("backMenu1").onclick=()=>show("menu");
-$("startLocal").onclick=()=>{seats.forEach((s,i)=>{if(!s.name.trim())s.name=(s.bot?BOTN[i]:"Player "+(i+1))});const nm=seats.map(s=>s.name.trim().toLowerCase());if(new Set(nm).size<nm.length){tip("Pick different names for everyone");return}
+$("startLocal").onclick=()=>{seats.forEach((s,i)=>{if(!s.name.trim())s.name=(s.bot?BOTN[i]:GNPN(i,seats))});const nm=seats.map(s=>s.name.trim().toLowerCase());if(new Set(nm).size<nm.length){tip("Pick different names for everyone");return}
  LS.set("w7_seats",seats.map(s=>({name:s.name,bot:s.bot})));LS.set("w7_opts",OPT);
  G=SW.newGame({players:seats.map(s=>({name:s.name.trim(),bot:s.bot,coach:!!s.coach})),opts:{sides:OPT.sides},seed:(Math.random()*2**31)|0});MODE="local";lastHuman=-1;PREV=null;SEL=-1;
  const cw=G.P.filter(P=>P.coach).map(P=>P.name);if(cw.length)tip("🎓 Coach is on for "+esc(cw.join(" and ")));saveLocal();show("game");render()};

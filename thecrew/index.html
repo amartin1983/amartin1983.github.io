@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><script src="/lib/gncurtain.js?v=1"></script>
+<meta charset="utf-8"><script src="../lib/gnnames.js?v=1"></script><script>window.GNPN||(GNPN=function(i){return"Player "+(i+1)},GNPN.fix=GNPN,GNPN.any=function(){return"Player"},GNPN.fresh=function(a){return a},GNTN=function(i){return"Team "+(i+1)},GNDEF=function(n){return/^(Player|Team) ?\d+$/.test(n)})</script><script src="/lib/gncurtain.js?v=1"></script>
 <script>/* gnctl v1.1: one ☰ in the same corner of every game — home, how to play, sound, vibration, art, layout, full screen (Dec 15) */
 (function(){if(window.__gnctl)return;window.__gnctl=1;window.__gnfs=1;/* the old ⤢ buttons are folded into ☰ */
 var d=document,LS={g:function(k,v){try{var x=localStorage.getItem(k);return x===null?v:x}catch(e){return v}},s:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -245,7 +245,7 @@ html.pcz #app:not(.wide) button:not(:disabled){transition:transform .12s}html.pc
 </head>
 <body>
 <div id="app"></div>
-<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js?v=1224f"><\/script>')</script>
+<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js?v=1225a"><\/script>')</script>
 <script>
 {
 "use strict";
@@ -411,7 +411,7 @@ function menuV(){const done=Object.keys(CAMP).length;
   <button class="opt ${S.mode==="pass"?"on":""}" data-act="mode" data-v="pass">🤝 One phone<small>Pass it around</small></button>
   ${DUO?`<button class="opt ${S.mode==="tv"?"on":""}" data-act="mode" data-v="tv">📺 TV + phones<small>Trick on the TV</small></button>`:""}</div>
   <p class="hint">${S.mode==="phones"?"The host creates the game and picks the mission; others tap Join (same Wi-Fi), scan the QR, or use the link.":S.mode==="tv"?"Create the game on a phone. On the TV open The Crew, tap TV + phones → Open, type the game code and tap “Use this screen as the table.” The TV shows the trick, tasks and signals (never hands).":"Pass the phone each turn. A cover screen hides hands between players."}</p></div>
- ${S.mode==="pass"||!DUO?`<div class="panel"><h3>👥 Crew (3–5)</h3>${S.names.map((x,i)=>`<div class="row" style="margin:6px 0"><input type="text" data-name="${i}" maxlength="14" value="${esc(x)}" placeholder="Astronaut ${i+1}">${S.names.length>3?`<button class="ib" style="flex:none" data-act="delname" data-v="${i}">✕</button>`:""}</div>`).join("")}${S.names.length<5?`<button class="btn s" data-act="addname">➕ Add player</button>`:""}</div>`:""}
+ ${S.mode==="pass"||!DUO?`<div class="panel"><h3>👥 Crew (3–5)</h3>${S.names.map((x,i)=>`<div class="row" style="margin:6px 0"><input type="text" data-name="${i}" maxlength="14" value="${esc(x)}" placeholder="${GNPN(i,S.names)}">${S.names.length>3?`<button class="ib" style="flex:none" data-act="delname" data-v="${i}">✕</button>`:""}</div>`).join("")}${S.names.length<5?`<button class="btn s" data-act="addname">➕ Add player</button>`:""}</div>`:""}
  <div class="panel"><h3>🛰️ Campaign: mission ${S.mission} <small class="small">(${done}/50 done)</small></h3><div class="mgrid">${Array.from({length:50},(_,i)=>`<button class="${CAMP[i+1]?"done":""} ${S.mission===i+1?"on":""}" data-act="msel" data-v="${i+1}">${i+1}</button>`).join("")}</div>
   <p class="hint">${(()=>{const M=mission(S.mission);return`“${esc(M.title)}”: ${M.n} task${M.n>1?"s":""}${M.toks.length?", order tokens "+M.toks.map(t=>TOKL[t]).join(" "):""}${M.silent?", no signals":""}${M.dead?", dead zone":""}${M.lateSig?", signals only after the first trick":""}.`})()}</p></div>
  <div class="panel"><div class="tog"><span>🔊 Sound</span><button class="sw ${S.sound?"on":""}" data-act="sound"></button></div></div>
@@ -439,7 +439,7 @@ const ACT={
  addname(){S.names.push("");saveSet();render()},delname(b){S.names.splice(+b.dataset.v,1);saveSet();render()},
  msel(b){S.mission=+b.dataset.v;saveSet();render()},
  rules(){screen0=screen;screen="rules";render()},back(){screen=screen0||"menu";render()},
- start(){err="";if(DUO&&S.mode!=="pass"){GNDuo.open();return}const ps=S.names.map(x=>x.trim()).filter(Boolean).map(name=>({name}));
+ start(){err="";if(DUO&&S.mode!=="pass"){GNDuo.open();return}const ps=S.names.map((x,i)=>({name:x.trim()||GNPN(i,S.names)}));
   if(ps.length<3){err="The Crew needs 3–5 players.";render();return}if(new Set(ps.map(p=>p.name.toLowerCase())).size!==ps.length){err="Two players have the same name.";render();return}
   G=newGame(ps,{mission:S.mission,attempt:1});screen="game";cover=true;save();render()},
  uncover(){cover=false;SFX.turn();render()},

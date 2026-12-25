@@ -215,7 +215,7 @@ const AD={
    if(d.t==="wg")W.guess(e,d.v);
    if(d.t==="wb")W.bet(e,+d.m,"s" in d?(d.s===null?null:+d.s):undefined,d.c==null?undefined:+d.c);
    if(d.t==="wd")W.doneBet(e)},
-  teams(){const W=window.__ww;if(!W||W.S.mode!=="teams")return null;const t=String(W.S.teams||"").split("\n").map(l=>(l.split(":")[0]||"").trim()).filter(Boolean);return t.length>=2?t:["Team 1","Team 2"]},
+  teams(){const W=window.__ww;if(!W||W.S.mode!=="teams")return null;const t=String(W.S.teams||"").split("\n").map(l=>(l.split(":")[0]||"").trim()).filter(Boolean);return t.length>=2?t:["Blue team","Red team"]},
   start(list){const W=window.__ww,S=W.S;
    if(S.mode==="teams"){const t=this.teams(),lines=t.map(n=>({n,m:list.filter(p=>p.team===n).map(p=>p.name)})).filter(x=>x.m.length);
     if(lines.length<2)return"Put players on at least two teams.";S.teams=lines.map(x=>`${x.n}: ${x.m.join(", ")}`).join("\n")}
@@ -240,7 +240,7 @@ const AD={
    if(S.mode==="teams"){const t=this.teams(),a=list.filter(p=>p.team===t[0]).map(p=>p.name),b=list.filter(p=>p.team===t[1]).map(p=>p.name);
     if(!a.length||!b.length)return"Each team needs at least one player.";S.playersA=a.join(", ");S.playersB=b.join(", ")}
    else if(S.mode==="coop")S.coopPlayers=names.join(", ");
-   else{S.p1=names[0]||"Player 1";S.p2=names[1]||"Player 2"}
+   else{S.p1=names[0]||(window.GNPN?GNPN(0):"Player 1");S.p2=names[1]||(window.GNPN?GNPN(1):"Player 2")}
    S.device="tv";W.ACT.start();return null},
   roles(all){const W=window.__wl,G=W&&W.G;if(!G)return null;const S=W.S,ph=G.phase,psy=W.psychicName();
    const A=W.names(S.playersA),B=W.names(S.playersB),teams=S.mode==="teams";
@@ -264,7 +264,7 @@ const AD={
    if(d.t==="cell"&&G.phase==="place")H.choose(+d.r,+d.c);
    if(d.t==="pick"){if(G.phase==="pick")H.ACT.tvpick({dataset:{i:String(d.i)}});else H.ACT.pick({dataset:{i:String(d.i)}})}
    if(d.t==="clue"&&(G.phase==="clue1"||G.phase==="clue2")){const i=document.querySelector(`input[data-g=${G.phase}]`);if(i){i.value=String(d.v).slice(0,30);i.dispatchEvent(new Event("input",{bubbles:true}))}}},
-  teams(){const H=window.__hc;if(!H||!H.S||H.S.mode!=="teams")return null;const t=H.parseTeams(H.S.teams).map(x=>x.name);return t.length>=2?t:["Team 1","Team 2"]},
+  teams(){const H=window.__hc;if(!H||!H.S||H.S.mode!=="teams")return null;const t=H.parseTeams(H.S.teams).map(x=>x.name);return t.length>=2?t:["Blue team","Red team"]},
   start(list){const H=window.__hc,S=H.S;
    if(S.mode==="teams"){const t=this.teams(),lines=t.map(n=>({n,m:list.filter(p=>p.team===n).map(p=>p.name)})).filter(x=>x.m.length);
     if(lines.length<2)return"Put players on at least two teams.";S.teams=lines.map(x=>`${x.n}: ${x.m.join(", ")}`).join("\n")}

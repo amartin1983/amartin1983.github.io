@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><script src="/lib/gncurtain.js?v=1"></script>
+<meta charset="utf-8"><script src="../lib/gnnames.js?v=1"></script><script>window.GNPN||(GNPN=function(i){return"Player "+(i+1)},GNPN.fix=GNPN,GNPN.any=function(){return"Player"},GNPN.fresh=function(a){return a},GNTN=function(i){return"Team "+(i+1)},GNDEF=function(n){return/^(Player|Team) ?\d+$/.test(n)})</script><script src="/lib/gncurtain.js?v=1"></script>
 <script>/* gnctl v1.1: one ☰ in the same corner of every game — home, how to play, sound, vibration, art, layout, full screen (Dec 15) */
 (function(){if(window.__gnctl)return;window.__gnctl=1;window.__gnfs=1;/* the old ⤢ buttons are folded into ☰ */
 var d=document,LS={g:function(k,v){try{var x=localStorage.getItem(k);return x===null?v:x}catch(e){return v}},s:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -168,7 +168,7 @@ html.pcz #app:not(.wide) button:not(:disabled){transition:transform .12s}html.pc
 </head>
 <body>
 <div id="app"></div>
-<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js?v=1224f"><\/script>')</script>
+<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js?v=1225a"><\/script>')</script>
 <script>
 {
 "use strict";
@@ -262,7 +262,7 @@ function menuV(){return`${/github\.io$/.test(location.hostname)?`<a class="homep
   <button class="opt ${S.mode==="pass"?"on":""}" data-act="mode" data-v="pass">🤝 One phone<small>Pass it around</small></button>
   ${DUO?`<button class="opt ${S.mode==="tv"?"on":""}" data-act="mode" data-v="tv">📺 TV + phones<small>Clues on the big screen</small></button>`:""}</div>
   <p class="hint">${S.mode==="phones"?"The host creates the game; others tap Join (same Wi-Fi), scan the QR, or use the link. The guesser's phone never shows the word.":S.mode==="tv"?"Create the game on a phone, then on the TV open Just One → TV + phones, type the code and tap “Use this screen as the table.” The surviving clues show up big on the TV for the guesser; the word only shows after the guess.":"Pass the phone: each clue-giver writes a clue in secret, the team checks for duplicates, then the guesser sees what's left."}</p></div>
- ${S.mode==="pass"||!DUO?`<div class="panel"><h3>👥 Players (3–7)</h3>${S.names.map((x,i)=>`<div class="row" style="margin:6px 0"><input type="text" data-name="${i}" maxlength="14" value="${esc(x)}" placeholder="Player ${i+1}">${S.names.length>3?`<button class="ib" style="flex:none;background:#e9e2d2;color:#333" data-act="delname" data-v="${i}">✕</button>`:""}</div>`).join("")}${S.names.length<7?`<button class="btn s" data-act="addname">➕ Add player</button>`:""}</div>`:""}
+ ${S.mode==="pass"||!DUO?`<div class="panel"><h3>👥 Players (3–7)</h3>${S.names.map((x,i)=>`<div class="row" style="margin:6px 0"><input type="text" data-name="${i}" maxlength="14" value="${esc(x)}" placeholder="${GNPN(i,S.names)}">${S.names.length>3?`<button class="ib" style="flex:none;background:#e9e2d2;color:#333" data-act="delname" data-v="${i}">✕</button>`:""}</div>`).join("")}${S.names.length<7?`<button class="btn s" data-act="addname">➕ Add player</button>`:""}</div>`:""}
  <div class="panel"><div class="tog"><span>🎄 Holiday words<br><small style="font-weight:600;opacity:.7">Mystery words from the holidays: Santa, latkes, fireworks…</small></span><button class="opt ${(()=>{try{return localStorage.getItem("jo-holiday")==="1"}catch(e){return false}})()?"on":""}" style="flex:none;width:auto;padding:8px 14px" onclick="try{localStorage.setItem('jo-holiday',localStorage.getItem('jo-holiday')==='1'?'0':'1')}catch(e){};this.classList.toggle('on');this.textContent=this.classList.contains('on')?'On':'Off'">${(()=>{try{return localStorage.getItem("jo-holiday")==="1"}catch(e){return false}})()?"On":"Off"}</button></div></div>
  <div class="panel"><div class="tog"><span>🔊 Sound</span><button class="sw ${S.sound?"on":""}" data-act="sound"></button></div></div>
  ${err?`<p class="err" style="color:#ffd0d0">${esc(err)}</p>`:""}
@@ -289,7 +289,7 @@ const ACT={
  mode(b){S.mode=b.dataset.v;saveSet();render()},sound(){S.sound=!S.sound;saveSet();render()},
  addname(){S.names.push("");saveSet();render()},delname(b){S.names.splice(+b.dataset.v,1);saveSet();render()},
  rules(){screen0=screen;screen="rules";render()},back(){screen=screen0||"menu";render()},
- start(){err="";if(DUO&&S.mode!=="pass"){GNDuo.open();return}const ps=S.names.map(x=>x.trim()).filter(Boolean).map(name=>({name}));
+ start(){err="";if(DUO&&S.mode!=="pass"){GNDuo.open();return}const ps=S.names.map((x,i)=>({name:x.trim()||GNPN(i,S.names)}));
   if(ps.length<3){err="Just One needs 3–7 players.";render();return}if(new Set(ps.map(p=>p.name.toLowerCase())).size!==ps.length){err="Two players have the same name.";render();return}
   G=newGame(ps,{});screen="game";P={step:"",i:-1};save();render()},
  num(b){const p=curP(),k=+b.dataset.v;act(g=>doPickNum(g,p,k),"in")},

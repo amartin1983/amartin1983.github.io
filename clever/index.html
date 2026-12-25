@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head>
-<meta charset="utf-8">
+<meta charset="utf-8"><script src="../lib/gnnames.js?v=1"></script><script>window.GNPN||(GNPN=function(i){return"Player "+(i+1)},GNPN.fix=GNPN,GNPN.any=function(){return"Player"},GNPN.fresh=function(a){return a},GNTN=function(i){return"Team "+(i+1)},GNDEF=function(n){return/^(Player|Team) ?\d+$/.test(n)})</script>
 <script>/* gnctl v1.1: one ☰ in the same corner of every game — home, how to play, sound, vibration, art, layout, full screen (Dec 15) */
 (function(){if(window.__gnctl)return;window.__gnctl=1;window.__gnfs=1;/* the old ⤢ buttons are folded into ☰ */
 var d=document,LS={g:function(k,v){try{var x=localStorage.getItem(k);return x===null?v:x}catch(e){return v}},s:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -567,7 +567,7 @@ const BOTN=["Foxy","Dicey","Clevra","Pip"];
 let SETMODE="local";
 function drawSeats(){$("pList").innerHTML=seats.map((s,i)=>`<div class="prow"><span>${s.bot?"🤖":"🙂"}</span><input type="text" maxlength="14" value="${esc(s.name)}" data-i="${i}">${SETMODE==="solo"?"":`<button data-tog="${i}">${s.bot?"Computer · "+lvlName(s.bot):"Person"}</button>`}${s.bot?"":`<button data-coach="${i}" style="${s.coach?"background:#e3b93a;color:#000":""}">🎓${s.coach?" On":""}</button>`}</div>`).join("");
  $("pList").querySelectorAll("input").forEach(e=>e.oninput=()=>{seats[e.dataset.i].name=e.value});
- $("pList").querySelectorAll("[data-tog]").forEach(e=>e.onclick=()=>{const s=seats[e.dataset.tog];s.bot=s.bot===0?1:s.bot===1?4:s.bot===4?3:0;if(s.bot){s.coach=false;if(!BOTN.includes(s.name))s.name=BOTN.find(n=>!seats.some(x=>x.name===n))||"Foxy"}else if(BOTN.includes(s.name))s.name="Player "+(+e.dataset.tog+1);drawSeats()});
+ $("pList").querySelectorAll("[data-tog]").forEach(e=>e.onclick=()=>{const s=seats[e.dataset.tog];s.bot=s.bot===0?1:s.bot===1?4:s.bot===4?3:0;if(s.bot){s.coach=false;if(!BOTN.includes(s.name))s.name=BOTN.find(n=>!seats.some(x=>x.name===n))||"Foxy"}else if(BOTN.includes(s.name))s.name=GNPN(+e.dataset.tog,seats);drawSeats()});
  $("pList").querySelectorAll("[data-coach]").forEach(e=>e.onclick=()=>{const s=seats[e.dataset.coach];s.coach=!s.coach;drawSeats()});
  $("addP").classList.toggle("hidden",SETMODE==="solo");$("delP").classList.toggle("hidden",SETMODE==="solo");
  $("addP").disabled=seats.length>=4;$("delP").disabled=seats.length<=2;
@@ -578,7 +578,7 @@ let SOLOSEAT={name:LS.get("tpc_me","You"),bot:0,coach:false},LOCALSEATS=null;
 $("mSolo").onclick=()=>{SETMODE="solo";SOLOSEAT.coach=false;seats=[SOLOSEAT];$("setTitle").textContent="🎲 Solo game";$("setSub").textContent="6 rounds · beat your best score";$("setHelp").textContent="You play every turn: as the active player, then for the Silver Platter.";drawSeats();show("setup")};
 $("mLocal").onclick=()=>{SETMODE="local";seats=LS.get("tpc_seats",[{name:"You",bot:0},{name:"Foxy",bot:1}]);if(seats.length<2)seats.push({name:"Foxy",bot:1});seats.forEach(s=>s.coach=false);$("setTitle").textContent="New game";$("setSub").textContent="2–4 players · computers and/or people";$("setHelp").textContent="Tap the button next to a name to switch between a person and the computer (Normal, Sharp or Easy). Two or more people = pass & play with a hand-over screen.";drawSeats();show("setup")};
 $("backMenu1").onclick=()=>show("menu");
-$("startLocal").onclick=()=>{seats.forEach((s,i)=>{if(!s.name.trim())s.name=(s.bot?BOTN[i]:"Player "+(i+1))});const nm=seats.map(s=>s.name.trim().toLowerCase());if(new Set(nm).size<nm.length){tip("Pick different names for everyone");return}
+$("startLocal").onclick=()=>{seats.forEach((s,i)=>{if(!s.name.trim())s.name=(s.bot?BOTN[i]:GNPN(i,seats))});const nm=seats.map(s=>s.name.trim().toLowerCase());if(new Set(nm).size<nm.length){tip("Pick different names for everyone");return}
  if(SETMODE==="solo")LS.set("tpc_me",seats[0].name.trim());else LS.set("tpc_seats",seats.map(s=>({name:s.name,bot:s.bot})));
  startGame(seats.map(s=>({name:s.name.trim(),bot:s.bot,coach:!!s.coach})),null)};
 function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
