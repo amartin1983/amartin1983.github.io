@@ -2553,9 +2553,9 @@ function netUI(){let b=$("netsw");if(!b){b=document.createElement("button");b.id
   b.textContent=window.GNT&&GNT.mode==="fb"?"🔥 Connection: Firebase (beta) · tap for Classic":"🔌 Connection: Classic · tap to try Firebase"}
 const load=src=>new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
 const joinURL=()=>location.origin+"/remote/?c="+code+(PH?"&peerhost="+encodeURIComponent(PH):"")+(window.GNT?GNT.qs()+(qs.get("fbmock")?"&fbmock="+encodeURIComponent(qs.get("fbmock")):""):"");
-let peer=null,tries=0,host=qs.get("rh")||null;const conns=new Set();
+let peer=null,tries=0,host=qs.get("rh")||null,gave=false;/* Angel is the host unless he hands it to someone */const conns=new Set();
 const hostOn=()=>[...conns].some(c=>c.gnName&&host&&c.gnName.toLowerCase()===host.toLowerCase());
-const info=c=>({tvhome:true,code,host,you:c.gnName,games:Object.entries(GAMES).map(([k,v])=>({k,name:v.name,noRemote:!!v.noRemote,cast:!!v.cast})).sort((a,b)=>a.name.replace(/^(The|A) /,"").localeCompare(b.name.replace(/^(The|A) /,"")))});
+const info=c=>({tvhome:true,code,host,you:c.gnName,names:[...conns].map(x=>x.gnName),games:Object.entries(GAMES).map(([k,v])=>({k,name:v.name,noRemote:!!v.noRemote,cast:!!v.cast})).sort((a,b)=>a.name.replace(/^(The|A) /,"").localeCompare(b.name.replace(/^(The|A) /,"")))});
 /* games opened from here remember the way back (gngo in gnnight.js) */
 function remember(){try{const keep=["net","peerhost","fbmock"].filter(k=>qs.get(k)).map(k=>"&"+k+"="+encodeURIComponent(qs.get(k))).join("");sessionStorage.setItem("gn_from_tv",JSON.stringify({c:code,h:host||"",q:keep,t:Date.now()}))}catch(e){}}
 addEventListener("pagehide",remember);
@@ -2580,12 +2580,12 @@ async function start(){
     if(e&&e.type==="peer-unavailable")return;status("Connection problem. Reload this page.")});
   peer.on("disconnected",()=>{try{peer.reconnect()}catch(e){}});
   peer.on("connection",c=>{
-    c.on("open",()=>{const n=String((c.metadata&&c.metadata.name)||"Phone").slice(0,20);c.gnName=n;conns.add(c);if(!host)host=n;if(window.__tvWake)__tvWake();
+    c.on("open",()=>{const n=String((c.metadata&&c.metadata.name)||"Phone").slice(0,20);c.gnName=n;conns.add(c);if(!host||/^angel\b/i.test(n)&&!gave)host=n;if(window.__tvWake)__tvWake();
       status(`📱 ${conns.size} phone${conns.size>1?"s":""} connected. 👑 ${host} picks the game.`);sendAll();chime();if(window.gnWho)gnWho()});
     c.on("data",d=>{if(!d)return;if(d.t&&window.__tvWake)__tvWake();const isH=host&&c.gnName.toLowerCase()===host.toLowerCase();
       if(d.t==="go"&&GAMES[d.g]&&(isH||!hostOn()))go(d.g,d.m);
-      if(d.t==="claimhost"&&!hostOn()){host=c.gnName;sendAll()}
-      if(d.t==="givehost"&&isH){const t=[...conns].find(z=>z.gnName.toLowerCase()===String(d.to).toLowerCase());if(t){host=t.gnName;sendAll()}}});
+      if(d.t==="claimhost"&&(!hostOn()||/^angel\b/i.test(c.gnName))){host=c.gnName;sendAll()}
+      if(d.t==="givehost"&&isH){const t=[...conns].find(z=>z.gnName.toLowerCase()===String(d.to).toLowerCase());if(t){host=t.gnName;gave=true;sendAll()}}});
     c.on("close",()=>{conns.delete(c);sendAll();if(window.gnWho)gnWho()});
   });
 }
@@ -2676,7 +2676,7 @@ function place(){if(!d.body)return;var c=[].slice.call(d.querySelectorAll('#tMen
 function repaint(){[].forEach.call(d.querySelectorAll('[data-gnfs]'),paint)}
 d.addEventListener("fullscreenchange",repaint);d.addEventListener("webkitfullscreenchange",repaint);
 setInterval(place,700);if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",place);else place()})();</script>
-<script src="../gnnight.js?v=1224c" defer></script>
+<script src="../gnnight.js?v=1224d" defer></script>
 <!--tvfit1--><style>
 /* Dec 24: names never cut off, smaller stars so the paintings show, readable game counts */
 .tag b.f1{font-size:var(--nf)!important}.tag b.f2{white-space:normal!important;font-size:12.5px!important;line-height:1.08!important}
