@@ -75,8 +75,14 @@ textarea{width:100%;min-height:110px;border-radius:12px;border:2px solid rgba(42
 .lnk{background:none;border:0;color:var(--gold);font:800 15px system-ui;cursor:pointer;padding:6px}
 body.wide .hostgrid{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
 body.wide .qr img{width:min(30vh,300px)}
-body.wide h1{font-size:clamp(26px,5vh,44px);margin:2px 0}body.wide .card{margin:8px 0;padding:12px 16px}body.wide .code{font-size:clamp(34px,9vh,70px)}
+body.wide h1{font-size:clamp(26px,5vh,44px);margin:2px 0}body.wide .card{margin:8px 0;padding:12px 16px}body.wide .code{font-size:clamp(34px,9vh,70px)}body.wide .pair .em{font-size:clamp(38px,8vh,64px)}body.wide .pair b{font-size:clamp(18px,4vh,30px)}body.wide .pair span{font-size:clamp(14px,2.8vh,20px)}
 .pulse{animation:pl 1s ease-in-out infinite}
+.pair.hid{visibility:hidden}
+.pair.new{animation:pop .55s cubic-bezier(.2,1.6,.4,1);border-color:var(--gold);box-shadow:0 0 0 4px rgba(255,211,107,.6),0 10px 30px rgba(0,0,0,.35)}
+@keyframes pop{0%{transform:scale(.2) rotate(-8deg);opacity:0}100%{transform:none;opacity:1}}
+.drum{font:900 clamp(22px,4vw,40px) system-ui;text-align:center;color:var(--gold);min-height:1.4em;margin:4px 0 10px}
+.drum.on{animation:sh .12s linear infinite}
+@keyframes sh{50%{transform:translateX(3px)}}
 @keyframes pl{50%{transform:scale(1.06)}}
 </style>
 </head>
@@ -179,9 +185,12 @@ function lightsV(){const sec=Math.floor((Date.now()-t0)/1000),pre=sec<0;
 function revealV(){const src=H?{c:H.c,n:H.n,d:H.d,t:H.t}:null;let hat,names;
  if(pass){hat=pass.hat;names=pass.names}else{hat=deal(seedOf(src.c,H.r||1),src.n,src.d,src.t);names=hat.map((_,i)=>"#"+(i+1))}
  const groups=new Map();let judge=null;hat.forEach((a,i)=>{if(!a){judge=names[i];return}const k=a[0];if(!groups.has(k))groups.set(k,{a,who:[]});groups.get(k).who.push(names[i])});
+ const gs=[...groups.values()];RV.total=gs.length;const k=Math.min(RV.k,gs.length),done=k>=gs.length;
  return`<div class="top"><button class="lnk" data-a="back">‹ Back</button><span class="sp"></span><button class="lnk" data-a="again">🔀 Play again</button></div>
  <h1>🎉 The pairs<small>Did you find the right partner?</small></h1>
- <div class="pairs">${[...groups.values()].map(g=>`<div class="pair"><div class="em">${g.a[1]}</div><div><b>${esc(g.a[0])}</b><span>${g.who.map(esc).join(" + ")}</span></div></div>`).join("")}</div>
+ <div class="drum ${RV.rolling?"on":""}" id="drum">${RV.rolling?"🥁 Drumroll…":done?"🎉 That's everyone!":k?`Pair ${k} of ${gs.length}`:"Get ready…"}</div>
+ <div class="pairs">${gs.map((g,i)=>`<div class="pair ${i>=k?"hid":""} ${i===k-1&&RV.fresh?"new":""}"><div class="em">${g.a[1]}</div><div><b>${esc(g.a[0])}</b><span>${g.who.map(esc).join(" + ")}</span></div></div>`).join("")}</div>
+ ${done?"":`<div class="row"><button class="btn" data-a="rvnext" style="flex:1">🥁 Next pair</button><button class="btn ghost" data-a="rvall" style="flex:1;color:#fff;border-color:rgba(255,255,255,.4)">⏭ Show all</button></div><div class="sw" style="color:#fff;border-color:rgba(255,255,255,.2)"><div>Reveal by itself<small style="opacity:.8">A new pair every few seconds</small></div><button class="tg ${S.auto!==false?"on":""}" data-a="auto"></button></div>`}
  ${judge?`<div class="card center">⚖️ Judge: <b>${esc(judge)}</b></div>`:""}
  <button class="btn red" data-a="again">🔀 New animals, same group</button><button class="btn ghost" data-a="menu" style="color:#fff;border-color:rgba(255,255,255,.4)">🏠 Menu</button>`}
 function listV(){return`<div class="top"><button class="lnk" data-a="menu">‹ Back</button></div><h1>📜 All 60 animals</h1><div class="card tiers">${["easy","medium","hard"].map(d=>`<div class="tier"><h3>${TIER[d]}</h3><div class="chips">${ANIMALS[d].map(a=>`<span>${a[1]} ${esc(a[0])}</span>`).join("")}</div></div>`).join("")}</div>`}
@@ -194,6 +203,14 @@ function drawQR(){const box=$("#qr");if(!box||typeof qrcode==="undefined")return
 function wirePeek(){const b=document.querySelector("[data-hold]"),p=$("#peek");if(!b||!p)return;
  const on=e=>{e.preventDefault();peekOpen=true;p.classList.add("open");if(pass)pass.seen=true},off=()=>{peekOpen=false;p.classList.remove("open");if(pass&&view==="pass"){const n=document.querySelector('[data-a="nextp"]');if(n&&pass.seen){n.disabled=false;n.textContent="Done: hide it and pass it on"}}};
  b.addEventListener("pointerdown",on);["pointerup","pointercancel","pointerleave"].forEach(k=>b.addEventListener(k,off));b.addEventListener("contextmenu",e=>e.preventDefault())}
+const RV={k:0,total:0,rolling:false,fresh:false,t:null};
+function drumroll(ms){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const n=AC.sampleRate*ms/1000|0,buf=AC.createBuffer(1,n,AC.sampleRate),d=buf.getChannelData(0);
+ for(let i=0;i<n;i++){const t=i/AC.sampleRate,rate=14+20*t/(ms/1000),env=.35+.65*(t/(ms/1000));d[i]=(Math.random()*2-1)*env*(.55+.45*Math.sin(2*Math.PI*rate*t))}
+ const src=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();f.type="bandpass";f.frequency.value=900;f.Q.value=.7;g.gain.value=.35;src.buffer=buf;src.connect(f);f.connect(g);g.connect(AC.destination);src.start()}catch(e){}}
+function cymbal(){beep(1320,.5);setTimeout(()=>beep(1760,.4),40)}
+function rvStep(){if(view!=="reveal"||RV.k>=RV.total||RV.rolling)return;RV.rolling=true;RV.fresh=false;render();drumroll(1200);clearTimeout(RV.t);
+ RV.t=setTimeout(()=>{RV.rolling=false;RV.k++;RV.fresh=true;cymbal();render();if(S.auto!==false&&RV.k<RV.total)RV.t=setTimeout(rvStep,1800)},1200)}
+function rvStart(){clearTimeout(RV.t);RV.k=0;RV.rolling=false;RV.fresh=false;setTimeout(rvStep,500)}
 let AC=null;function beep(f,d){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.setValueAtTime(.2,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 function startHost(){H={c:newCode(),n:S.n,d:S.d,t:S.trio,h:S.hints,r:1};ls.s("by_host",H);pass=null;view="host";render()}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.disabled)return;const a=b.dataset.a,v=b.dataset.v;
@@ -206,7 +223,10 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  else if(a==="ready"){pass.ready=true;pass.seen=false;render()}
  else if(a==="nextp"){pass.i++;pass.ready=false;pass.seen=false;peekOpen=false;render()}
  else if(a==="lights"){prevView=view;t0=Date.now()+3500;beep(520,.2);view="lights";render()}
- else if(a==="reveal"){if(view!=="reveal")prevView=view==="lights"?prevView:view;view="reveal";beep(660,.15);setTimeout(()=>beep(990,.3),160);render()}
+ else if(a==="reveal"){if(view!=="reveal")prevView=view==="lights"?prevView:view;view="reveal";RV.k=0;render();rvStart()}
+ else if(a==="rvnext"){clearTimeout(RV.t);RV.rolling=false;rvStep()}
+ else if(a==="rvall"){clearTimeout(RV.t);RV.rolling=false;RV.k=RV.total;RV.fresh=false;cymbal();render()}
+ else if(a==="auto"){S.auto=S.auto===false;save();render();if(S.auto!==false)rvStep()}
  else if(a==="back"){view=prevView||"menu";render()}
  else if(a==="again"){if(pass){pass={names:pass.names,hat:deal(newCode(),pass.names.length,S.d,S.trio),i:0,ready:false,seen:false};view="pass"}else if(H){H.r=(H.r||1)+1;ls.s("by_host",H);view="host"}else view="menu";render()}
  else if(a==="list"){view="list";render()}
