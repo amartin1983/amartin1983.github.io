@@ -78,7 +78,7 @@
       <div class="gd-tvm"><div class="gd-qr" id="gdQR"></div><p>Point your phone's camera here</p><div class="gd-code">${esc(D.gid)}</div></div>
       <div class="gd-tvr"><h2>${two?"Two players":"Players"} <small>${ss.length} of ${MAX()}</small></h2><div class="gd-ss">${ss.map(s=>`<div class="gd-seat" data-gnuid="${s.uid}"><span class="gd-dot"></span><b>${esc(s.name)}</b></div>`).join("")||`<div class="gd-seat gd-em">Waiting for the first phone…</div>`}</div>
       ${two?`<p class="gd-wait">The game starts as soon as both phones are in.</p>`:`<button class="gd-b" id="gdGo" data-d="start" ${enough?"":"disabled"}>▶ Start${ss.length?" with "+ss.length+" player"+(ss.length>1?"s":""):""}</button><p class="gd-wait">${enough?"Everyone in? Start here or on any phone.":`Needs at least ${MIN()} players.`}</p>`}
-      <button class="gd-b gd-s" data-d="leave">Back</button></div></div>`;
+      ${soloOK()?`<button class="gd-b" data-d="solo" style="margin-top:10px">🎮 Just the TV remote<small style="display:block;font-size:.7em;font-weight:600;opacity:.85">vs. the computer, no phones</small></button>`:""}<button class="gd-b gd-s" data-d="leave">Back</button></div></div>`;
       qr(document.getElementById("gdQR"),u);const go=document.getElementById("gdGo");if(go&&enough)try{go.focus()}catch(e){}
     }else if(D.view==="name"){
       p.innerHTML=`<div class="gd-card"><h2>Join ${esc((D.cfg&&D.cfg.hostName)||"the")} game</h2><label>Your name</label><input id="gdName" maxlength="16" value="${esc(lsName.get())}"><button class="gd-b" data-d="sit">Join</button><button class="gd-b gd-s" data-d="leave">✕ Cancel</button></div>`;
@@ -93,12 +93,15 @@
     if(!ok){if(e)e.remove();return}if(e)return;css();const b=document.createElement("button");b.id="gnTVp";b.type="button";b.textContent="📺 Play here, phones scan a code";b.onclick=()=>GN.hostTV();document.body.appendChild(b)}
   const nameIn=()=>{const e=document.getElementById("gdName");const n=(e?e.value:lsName.get()).trim();if(n)lsName.set(n);return n};
 
+  const soloOK=()=>[...document.querySelectorAll('[data-act="mode"][data-v="pass"]')].some(m=>/computer|alone|solo/i.test(m.textContent));
   async function onClick(e){const b=e.target.closest("[data-d]");if(!b)return;const a=b.dataset.d;
     if(a==="close"){close();return}
     if(a==="create"){const n=nameIn();if(!n){document.getElementById("gdName").focus();return}await GN.create(n);return}
     if(a==="tvhost"){GN.hostTV();return}
     if(a==="code"){const c=(document.getElementById("gdCode").value||"").trim().toUpperCase();if(c.length<4)return;nameIn();GN.join(c);return}
     if(a==="share"){const u=url(D.gid),text=`Play ${D.A.title} with me!`;if(navigator.share)navigator.share({title:D.A.title,text,url:u}).catch(()=>{});else{try{navigator.clipboard.writeText(u)}catch(_){}}return}
+    /* no phones: the game's own one-screen setup, where the computer can fill the other seats */
+    if(a==="solo"){GN.leave();let k=0;const w=setInterval(()=>{const m=document.querySelector('[data-act="mode"][data-v="pass"]');if(m&&m.getClientRects().length){clearInterval(w);m.click();setTimeout(()=>{try{scrollTo(0,0);[...document.querySelectorAll("button")].find(b=>/^\W*(start|shuffle|deal|play)/i.test(b.textContent.trim())&&b.getClientRects().length).focus({preventScroll:true})}catch(_){}},150)}else if(++k>30)clearInterval(w)},80);return}
     if(a==="leave"){GN.leave();return}
     if(a==="start"){startNow();return}
     if(a==="tvjoin"){const c=(document.getElementById("gdCode").value||"").trim().toUpperCase();if(c.length<4){document.getElementById("gdCode").focus();return}GN.watch(c);return}

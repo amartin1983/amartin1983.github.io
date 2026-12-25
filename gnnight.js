@@ -485,7 +485,7 @@ cur=wrap(W.qrcode);
 if(!cur)Object.defineProperty(W,"qrcode",{configurable:true,enumerable:true,get:function(){return cur},set:function(v){cur=wrap(v)}});else W.qrcode=cur}catch(e){}})();
 
 /* TV layout for every online game (lib/tvlay.js), only where there is a waiting room */
-(function(){try{var d=document;function go(){if(!d.getElementById("rmStart")||!d.querySelector(".gridtv")||W0())return;var s=d.createElement("script");s.src="/lib/tvlay.js?v=7";d.head.appendChild(s)}function W0(){return d.querySelector('script[src*="tvlay.js"]')}
+(function(){try{var d=document;function go(){if(!d.getElementById("rmStart")||!d.querySelector(".gridtv")||W0())return;var s=d.createElement("script");s.src="/lib/tvlay.js?v=8";d.head.appendChild(s)}function W0(){return d.querySelector('script[src*="tvlay.js"]')}
 if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",go);else go()}catch(e){}})();
 
 /* start screens on a TV: painting left, settings right (lib/tvstart.js). Loaded only on wide, short screens. */
@@ -504,4 +504,4 @@ if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",go);else go();
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()}catch(e){}})();
 
 /* ⚡ Quick play on the TV: color teams, no phones (Dec 24, 2026). See lib/gnquick.js. */
-(function(){try{var a=document.querySelector('script[src*="gnnight.js"]');if(!a||!/\/(codenames|trivianight|smart10|timeline|linkee|triviamurder|lightningtrivia|disneytrivia|popcorn|poorlyexplained|shotinthedark|surveysays|herdmentality|firsttoworst|witsandwagers|connect4|mancala|boop|backgammon|sorry|blokus|cantstop)\/(index\.html)?$/.test(location.pathname)||innerWidth<900)return;var s=document.createElement('script');s.src=a.src.replace(/gnnight\.js.*$/,'')+'lib/gnquick.js?v=5';document.head.appendChild(s)}catch(e){}})();
+(function(){try{var a=document.querySelector('script[src*="gnnight.js"]');if(a&&!window.__gnQL&&innerWidth>=900&&!/\/(codenames|trivianight)\//.test(location.pathname)){var go=function(){if(document.getElementById('startLocal')&&document.getElementById('rmStart')&&!document.querySelector('script[src*="gnquick.js"]')){var z=document.createElement('script');z.src=a.src.replace(/gnnight\.js.*$/,'')+'lib/gnquick.js?v=6';document.head.appendChild(z)}};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();return}if(!a||!/\/(codenames|trivianight|smart10|timeline|linkee|triviamurder|lightningtrivia|disneytrivia|popcorn|poorlyexplained|shotinthedark|surveysays|herdmentality|firsttoworst|witsandwagers|connect4|mancala|boop|backgammon|sorry|blokus|cantstop)\/(index\.html)?$/.test(location.pathname)||innerWidth<900)return;var s=document.createElement('script');s.src=a.src.replace(/gnnight\.js.*$/,'')+'lib/gnquick.js?v=6';document.head.appendChild(s)}catch(e){}})();
