@@ -139,8 +139,8 @@ label.tg{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1p
 .felt{background:linear-gradient(180deg,#f4ead2,#e4d4b0);border:3px solid #fff;border-radius:16px;padding:8px;box-shadow:0 4px 0 #6a5a3a;margin:6px auto;max-width:980px}
 .road{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 @media(min-width:700px){.road{grid-template-columns:repeat(11,1fr)}}
-.sp{position:relative;aspect-ratio:1;border-radius:10px;background:#fffaf0;border:2px solid #d8c8a0;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-size:20px;line-height:1}
-.sp .lb{font:700 8px system-ui;color:#6a5a3a;margin-top:2px;white-space:nowrap;overflow:hidden;max-width:100%}
+.sp{position:relative;aspect-ratio:1;border-radius:10px;background:#fffaf0;border:2px solid #d8c8a0;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-size:26px;line-height:1}.sp:first-child,.sp:last-child{font-size:20px;flex-direction:column-reverse}
+.sp .lb{font:800 10.5px system-ui;color:#6a5a3a;margin-top:2px;white-space:nowrap;overflow:hidden;max-width:100%}
 .sp.I{background:linear-gradient(180deg,#e8b0a0,#d88a70);border-color:#b8604a}.sp.I .lb{color:#fff}
 .sp.dbl::before{content:"";position:absolute;inset:3px;border:1.5px dashed #b8a070;border-radius:7px}
 .sp.can{box-shadow:0 0 0 3px #4ab84a,0 2px 8px rgba(0,0,0,.3);background:#efffe8}.sp.cg{box-shadow:0 0 0 3px #7fe0a0,0 0 14px #7fe0a0}.sp.off{opacity:.45}
@@ -166,7 +166,7 @@ label.tg{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1p
 .cpanel{background:rgba(40,80,50,.35);border:1px solid #7fe0a0;border-radius:14px;padding:8px 10px;margin:8px 0}.cpanel .ch{font-weight:800;color:#a9f0c4}.cpanel .mv{font-weight:800;margin:3px 0}.cpanel ul{margin:4px 0 6px 18px;padding:0;font-size:13.5px}.cpanel .r2{display:flex;gap:6px}
 .cbadge{font-size:11px;background:#2e6b45;border-radius:8px;padding:1px 6px;margin-left:4px}
 table.st{width:100%;border-collapse:collapse;font-size:13px}table.st td,table.st th{padding:5px 3px;border-bottom:1px solid var(--line);text-align:right}table.st td:first-child,table.st th:first-child{text-align:left}table.st tr.win td{color:var(--gold);font-weight:800}
-.legend{display:flex;flex-wrap:wrap;gap:6px;font-size:11px;color:#6a5a3a;margin-top:6px;justify-content:center}
+.legend{display:flex;flex-wrap:wrap;gap:4px 11px;font-size:13.5px;font-weight:700;color:#6a5a3a;margin-top:6px;justify-content:center}
 .gnta.on .crest{display:none}
 #game .top>b{font-size:clamp(13px,4.2vw,22px);letter-spacing:.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#game .top{flex-wrap:nowrap}#game .top .ib{flex:none}#tInfo{white-space:nowrap}
 .log{font-size:12.5px;color:var(--muted);max-height:150px;overflow:auto}.log div{padding:2px 0;border-bottom:1px dotted rgba(255,255,255,.06)}.log .me2{color:#f1d99a}
@@ -512,7 +512,7 @@ const mine=(d,v)=>v>=0&&d.who===v&&G.ph!=="over";
 function cgId(){return CB&&CB.best?CB.best.id:null}
 function renderBoard(g,d,v){const my=mine(d,v)&&d.kind==="move";const os=new Set(my?d.opts.map(o=>o.s):[]);const cg=cgId();const hp=S.helper!==false;
  const h=`<div class="road">${TK.R.map((s,i)=>{const who=g.pos.map((x,p)=>x.s===i?p:-1).filter(p=>p>=0).sort((a,b)=>g.pos[a].a-g.pos[b].a);let cls="sp "+s.t;if(s.dbl&&g.n>=4)cls+=" dbl";if(os.has(i)&&hp)cls+=" can";if(cg==="s:"+i)cls+=" cg";if(g.last&&g.last.s===i)cls+=" lm";
-  return`<div class="${cls}" data-s="${i}"><span class="num">${i}</span>${SIC[s.t]}<span class="lb">${i===0?"Kyoto":i===TK.R.length-1?"Edo":SSH[s.t]}</span>${who.length?`<span class="tk">${who.map(p=>`<i style="background:${PCOL[p]}"></i>`).join("")}</span>`:""}</div>`}).join("")}</div>
+  return`<div class="${cls}" data-s="${i}">${SIC[s.t]}${i===0||i===TK.R.length-1?`<span class="lb">${i?"Edo":"Kyoto"}</span>`:""}${who.length?`<span class="tk">${who.map(p=>`<i style="background:${PCOL[p]}"></i>`).join("")}</span>`:""}</div>`}).join("")}</div>
  <div class="legend">${Object.keys(SIC).map(k=>`<span>${SIC[k]} ${SSH[k]}</span>`).join("")}</div>`;
  if(setH($("table"),h))$("table").querySelectorAll("[data-s]").forEach(e=>e.onclick=()=>{const dd=TK.dec(G);const id="s:"+e.dataset.s;if(mine(dd,VIEW)&&dd.opts.some(o=>o.id===id)){SFX.tap();choose(id)}else if(mine(dd,VIEW)&&dd.kind==="move")tip("You can't stop there");})}
 function renderStatus(g,d,v){let t;if(g.ph==="over")t="Arrived in Edo";else if(g.ph==="pick")t="Choosing travellers";else{const P=g.P[d.who];t=`${d.who===v?"Your":esc(P.name)+"'s"} ${d.kind==="move"?"move — farthest back goes next":"turn"}`}setH($("status"),`<div class="small muted" style="text-align:center;margin:2px 0 4px">${t}</div>`)}
