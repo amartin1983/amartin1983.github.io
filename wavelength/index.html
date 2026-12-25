@@ -494,8 +494,9 @@ function vHome(){if(S.device==="phones"&&!DUO)S.device="one";
   <div class="panel"><h3>Mode</h3><div class="seg">
     ${opt("mode","teams","Teams","First to 10",S.mode)}${opt("mode","coop","Co-op","All vs. the deck",S.mode)}${opt("mode","duo","2-Player","Take turns",S.mode)}</div></div>
   <div class="panel"><h3>Play on</h3><div class="seg" ${DUO?'style="grid-auto-flow:row;grid-template-columns:1fr 1fr"':""}>
-    ${opt("device","one","📱 One phone","Pass it around",S.device)}${opt("device","tv","📺 TV + phone","Psychic uses a code",S.device)}${DUO?opt("device","phones","📲 Everyone's phone","Each on their own",S.device):""}</div>
+    ${opt("device","one","📱 One phone","Pass it around",S.device)}${DUO?opt("device","cap","🤫 TV + one phone","Pass it to each captain",S.device):opt("device","tv","📺 TV + phone","Psychic uses a code",S.device)}${DUO?opt("device","phones","📲 Everyone's phone","Each on their own",S.device):""}</div>
     ${S.device==="phones"?`<p class="small" style="margin:10px 0 0">The host creates a game; everyone else taps <b>Join</b> (same Wi-Fi), scans the QR code, or gets the link. The psychic sees the target only on their own phone, and the guessers turn the dial on theirs.${S.mode==="teams"?" Teams are split by join order: 1st, 3rd, 5th… on Team 1.":""}</p>`:""}
+    ${S.device==="cap"?`<p class="small" style="margin:10px 0 0">Open this on the TV. One phone scans the code once and gets passed to each captain. The phone shows the secret spot; the TV shows everything else.</p>`:""}
     ${S.device==="tv"?`<p class="small" style="margin:10px 0 0">Run the game on the TV or laptop (turn the screen sideways for the big layout). Each round shows a 5-letter code. The psychic opens this page on their phone, taps <b>I'm the psychic</b>, and types the code to see the card and target.</p>`:""}</div>
   <div class="panel"><h3>${S.mode==="teams"?"Teams":"Players"}</h3>${people}</div>
   <div class="panel"><h3>Card decks <span class="small">· ${on} cards on</span></h3><div class="toggles">${toggles}</div>
@@ -519,7 +520,8 @@ function vRules(){
   <li>The team talks it over and drags the red needle.</li><li>Reveal! Points: <b>4</b> in the center band, <b>3</b> next to it, <b>2</b> on the edges.</li></ol>
   <h3>Teams</h3><p>After a team locks in, the other team calls whether the target is <b>left or right</b> of the needle, for 1 point. A bullseye (4) blocks that point. If a team hits a bullseye and is still behind, they go again. First to 10 wins.</p>
   <h3>Co-op & 2-Player</h3><p>Everyone's on the same side. Play through the deck and score as much as you can. A bullseye earns a bonus card.</p>
-  <h3>TV + phone</h3><p>The game runs on the big screen. Each round it shows a code. The psychic opens this page on their phone, taps <b>I'm the psychic</b> and types the code to see the card and hold-to-peek at the target.</p>
+  <h3>TV + one phone</h3><p>Scan the TV once with any phone, then pass that phone to each new captain (the psychic). It secretly shows the target. The TV shows the card, the needle and the scores for everyone.</p>
+  <h3>TV + phone with codes</h3><p>The game runs on the big screen. Each round it shows a code. The psychic opens this page on their phone, taps <b>I'm the psychic</b> and types the code to see the card and hold-to-peek at the target.</p>
   </div><button class="btn" data-act="home">Got it</button>`;
 }
 function vPsychic(){
@@ -689,8 +691,65 @@ function duoApply(st,seat,first){const old=ON&&G?G:null;
  if(screen!=="game"){wake();screen="game"}clearT();render()}
 function duoLeft(){ON=false;SEAT=-1;G=null;go("home")}
 if(window.GNDuo)DUO=GNDuo.setup({game:"wavelength",title:"Wavelength",min:2,max:12,fresh:duoFresh,rematch:(st,players)=>duoFresh(players),apply:duoApply,left:duoLeft});
+/* ================= 🤫 ONE CAPTAIN PHONE (Dec 25, 2026) =================
+   One phone scans the TV once and gets passed from captain to captain. That phone runs the game exactly like "One phone"; the TV is a big public
+   copy: card, needle, scores, reveal. Shared at online/wavecap/<CODE>: pub = what everyone may see (no target until the reveal), save = the whole
+   game, only read by the phone (so a reload, or a second phone, can carry on), who = the phone in charge. */
+let CAPT="",CAPP="",capRef=null,capMe=Math.random().toString(36).slice(2,9),capV=0,capUp=false,capT=0,capLost=false,capPub=null;
+const qp=new URLSearchParams(location.search),capMock=(location.search.match(/[?&]fbmock=[^&]+/)||[""])[0].replace("?","&"),CS=["mode","teamA","teamB","playersA","playersB","coopPlayers","p1","p2","coopCards","decks"];
+const capFb=async()=>{for(let i=0;i<80&&!(window.GNN&&GNN.fb);i++)await new Promise(r=>setTimeout(r,100));return(await GNN.fb()).db};
+const capSet=()=>{const o={};CS.forEach(k=>o[k]=S[k]);return o},capURL=()=>location.origin+location.pathname+"?cap="+CAPT+capMock;
+const capWord=s=>String(s).replace(/psychic/g,"captain").replace(/Psychic/g,"Captain");
+async function capHost(code){CAPT=code||Array.from({length:4},()=>"ABCDEFGHJKLMNPQRSTUVWXYZ"[Math.random()*24|0]).join("");G=null;capUp=false;
+  try{const u=new URL(location.href);u.search="?captv="+CAPT+capMock;history.replaceState(null,"",u)}catch(e){}document.body.classList.add("captv");go("capwait");
+  try{const db=await capFb();capRef=db.ref("online/wavecap/"+CAPT);if(!code)await capRef.set({set:JSON.stringify(capSet()),t:Date.now()});else{const t0=(await capRef.child("t").once("value")).val();if(!t0)await capRef.set({set:JSON.stringify(capSet()),t:Date.now()})}
+    capRef.child("who").on("value",s=>{capUp=!!s.val();if(screen==="capwait")render()});
+    capRef.child("pub").on("value",s=>{const v=s.val();if(!v||!CAPT)return;let o;try{o=JSON.parse(v)}catch(e){return}capShow(o)})}
+  catch(e){err="Can't connect right now. Check the TV's internet, then try again.";render()}}
+function capShow(o){Object.assign(S,o.S||{});if(!o.G){G=null;if(screen!=="capwait"||capPub!=="set"){capPub="set";go("capwait")}return}
+  const old=G&&screen==="game"?G:null,g=o.G;capPub="game";
+  if(old&&old.phase==="guess"&&g.phase==="guess"&&old.seq===g.seq&&old.clue===g.clue){setNeedle(g.needle);return}
+  if(old&&old.phase===g.phase&&old.seq===g.seq&&old.round===g.round&&old.clue===g.clue&&old.moved===g.moved)return;
+  const d0=old&&old.disp;G=g;syncDisp();if(g.phase==="reveal"&&d0)G.disp=d0;if(g.moved&&!(old&&old.moved&&old.seq===g.seq))cheatAlert();screen="game";wake();clearT();render()}
+function vCapWait(){let q="";try{const c=qrcode(0,"M");c.addData(capURL());c.make();q=c.createSvgTag({cellSize:6,margin:1,scalable:true})}catch(e){if(!vCapWait.l){vCapWait.l=1;const s=document.createElement("script");s.src="/lib/qrcode.js";s.onload=()=>screen==="capwait"&&render();document.head.appendChild(s)}}
+  return`<div id="capw"><i></i><div class="cwl"><h2>${capUp?"Phone connected!":"One phone for the captain"}</h2>${capUp?`<p>Pick teams or co-op on the phone, then tap <b>Start game</b>.</p>`:`<ol><li>Scan this once with any phone.</li><li>That phone shows the secret spot. Only the captain looks!</li><li>Pass it to the next captain each round.</li></ol><p>Everyone else just watches the TV.</p>`}<p class="err">${esc(err)}</p><button data-act="capquit">‹ Back</button></div><div class="cwq${capUp?" ok":""}">${q}<b>${capUp?"✅ Connected":"Scan me"}</b></div></div>`}
+function vCapTV(){const p=G.phase,o=G.turn==="A"?"B":"A",card=specHTML(G.card,G.seq),tm=MD()==="teams",clue=G.clue?`<div class="clue"><small>THE CLUE</small>${esc(G.clue)}</div>`:"";let hd="",dl="",note="";
+  if(p==="card"||p==="clue"){hd=`<div class="who">🤫 ${capWord(whoLine())}</div><p class="hint">${p==="card"?"The phone shows the captain where the target is. Everyone else, eyes up here!":"The captain is about to give a clue. Listen up!"}</p>${card}`;dl=dial({});note=p==="card"?"Think of one clue that lands on that spot.":"Get ready to guess…"}
+  else if(p==="guess"){hd=`<div class="who">${tm?esc(tName(G.turn)):"The team"} guesses</div>${clue}<p class="hint">Talk it over, then slide the needle on the phone.</p>${card}`;dl=dial({needle:G.needle,needleOn:true});note="Lock it in on the phone when you all agree."}
+  else if(p==="bet"){hd=`<div class="who">${esc(tName(o))}'s call</div><p class="hint">Is the target <b>left</b> or <b>right</b> of the needle? Right call = 1 point.</p>${card}`;dl=dial({needle:G.needle,needleOn:true});note=`${esc(tName(o))}, pick on the phone.`}
+  else return null;
+  return topBar()+`<div class="stage"><div class="hd">${hd}</div><div class="dl">${dl}</div><div class="bt"><p class="capn">${note}</p></div></div>`}
+/* the phone */
+async function capJoin(code){CAPP=code;S=Object.assign({},DEF,{device:"one",sound:S.sound});document.body.classList.add("capph");go("capload");
+  try{const db=await capFb();capRef=db.ref("online/wavecap/"+code);const v=(await capRef.once("value")).val();if(!v){err="That TV isn't waiting anymore. Scan the code on the TV again.";render();return}
+    try{Object.assign(S,JSON.parse(v.set||"{}"))}catch(e){}S.device="one";let g=null;try{g=v.save?JSON.parse(v.save):null}catch(e){}
+    capRef.child("who").on("value",s=>{const w=s.val();if(w&&w!==capMe&&capLost!==null){capLost=true;go("caplost")}});capLost=null;await capRef.child("who").set(capMe);capLost=false;
+    if(g&&g.G){Object.assign(S,g.S);S.device="one";G=g.G;syncDisp();wake();go("game")}else go("home")}
+  catch(e){err="Can't connect right now. Check the phone's internet and scan again.";render()}}
+function capPush(full){if(!CAPP||!capRef||capLost)return;clearTimeout(capT);const f=()=>{const g=screen==="game"&&G?Object.assign({},G):null;let pub=null;if(g){delete g.deck;delete g.quit;if(g.phase!=="reveal"&&g.phase!=="over"){delete g.target;delete g.slot;delete g.code}pub=g}
+    const u={pub:JSON.stringify({G:pub,S:capSet(),v:++capV}),t:Date.now()};if(full)u.save=JSON.stringify({G:g?G:null,S:capSet()});capRef.update(u).catch(()=>{})};if(full)f();else capT=setTimeout(f,70)}
+if(qp.get("cap")||qp.get("captv")||1){const r0=render,n0=setNeedle,h0=vHome,w0=whoLine;
+  render=function(){r0();if(CAPP&&(screen==="game"||screen==="home"))capPush(true)};
+  setNeedle=function(v,q){n0(v,q);if(CAPP&&screen==="game")capPush(false)};
+  whoLine=function(){return CAPP||CAPT?capWord(w0()):w0()};
+  VIEWS.capwait=vCapWait;VIEWS.capload=()=>`<h1 class="logo">Wave<span>length</span></h1><p class="sub">${err?esc(err):"Connecting to the TV…"}</p>`;
+  VIEWS.caplost=()=>`<h1 class="logo">Wave<span>length</span></h1><p class="sub">Another phone is the captain's phone now.</p><button class="btn" data-act="captake">Use this phone instead</button>`;
+  VIEWS.home=function(){const h=h0();if(!CAPP)return h;/* the TV is already chosen, so leave out "Play on" and the code entry */
+    const b=document.createElement("div");b.innerHTML=h;[...b.querySelectorAll(".panel")].forEach(p=>{if(/^Play on/.test((p.querySelector("h3")||{}).textContent||""))p.remove()});const x=b.querySelector('[data-act="psychic"]');if(x)x.remove();const f=b.querySelector("footer");if(f)f.remove();const s=b.querySelector(".sub");if(s)s.innerHTML="📺 Connected to the TV! Set it up, then tap <b>Start game</b>.";return b.innerHTML};
+  const g0=vGame;VIEWS.game=function(){if(CAPT){const v=vCapTV();if(v)return v;return g0().replace(/<button class="btn hidden" id="nextb"[\s\S]*?<\/button>/,'<p class="capn hidden" id="nextb">'+(G.res&&G.res.over?"Tap the phone for the final score 🏁":"📱 Pass the phone to the next captain")+"</p>").replace(/<button class="btn" data-act="again">[\s\S]*?<\/button>/,'<p class="capn">Play again from the phone</p>').replace(/<button class="btn ghost" data-act="home">[\s\S]*?<\/button>/,"")}
+    let h=g0();if(!CAPP)return h;h=h.replace("Hand over the phone. <b>Everyone else, look away!</b>","<b>Captain only!</b> Everyone else, eyes on the TV.").replace(/Drag the red needle to where you think the target is\./,"Slide the needle. It moves on the TV too.").replace(/Say it out loud, or type it so the team can see it\./,"Say it out loud, or type it to show it on the TV.");
+    return capWord(h).replace(/(id="nextb" data-act="next">)Next round →/,"$1"+(MD()==="teams"?"Pass the phone to "+esc(tName(G.turn))+" →":"Next captain →"))};
+  ACT.capquit=()=>{const c=capRef;CAPT="";if(c){try{c.child("pub").off();c.child("who").off();c.remove()}catch(e){}}location.href=location.pathname+"?tvauto=1"+capMock};
+  ACT.capstart=()=>{err="";try{if(window.GNDuo&&GNDuo.leave)GNDuo.leave()}catch(e){}setTimeout(()=>capHost(),60)};
+  ACT.captake=async()=>{capLost=null;await capRef.child("who").set(capMe);const c=CAPP;capRef.child("who").off();capJoin(c)};
+  const st0=ACT.start;ACT.start=b=>{if(S.device==="cap"&&!CAPP){capHost();return}st0(b)};
+  const q0=ACT.quit;ACT.quit=()=>{if(CAPT){if(G&&G.quit){ACT.capquit();return}}q0()};
+  /* on the phone the TV makes the noise; the phone only ticks */
+  if(qp.get("cap"))["drum","whoosh","chime","buzz","win","flip"].forEach(k=>SFX[k]=()=>{});
+  window.GNLOBX=[["cap","One phone","Pass it to each captain",{click(){ACT.capstart()}}]];
+  const cs=document.createElement("style");cs.textContent="@font-face{font-family:'Caprasimo';src:url(/lib/fonts/caprasimo.woff2) format('woff2')}#capw{position:fixed;left:0;top:0;right:0;bottom:0;z-index:300;background:#1c1040;color:#fff6e4;display:flex;align-items:center;justify-content:flex-end;gap:4vw;padding:0 5vw;overflow:hidden;box-sizing:border-box}#capw>i{position:absolute;left:0;top:0;bottom:0;width:72%;background:url(/art/cards/wavelength.webp) 20% 45%/cover;opacity:.5;-webkit-mask-image:linear-gradient(90deg,#000 30%,transparent);mask-image:linear-gradient(90deg,#000 30%,transparent)}.cwl{position:relative;flex:1;max-width:470px;text-align:left}.cwl h2{font:400 42px/1.05 Caprasimo,Georgia,serif;margin:0 0 14px;text-align:left;color:#ffd23f;text-shadow:0 3px 0 rgba(0,0,0,.4)}.cwl ol{margin:0 0 12px;padding-left:1.3em;font:700 22px/1.4 Nunito,system-ui,sans-serif;text-shadow:0 2px 6px #000}.cwl p{font:700 19px/1.35 Nunito,system-ui,sans-serif;margin:0 0 12px;text-shadow:0 2px 6px #000}.cwl button{border:0;border-radius:99px;background:rgba(0,0,0,.55);color:#fff6e4;font:800 16px Nunito,system-ui,sans-serif;padding:11px 20px;cursor:pointer}.cwl button:focus{outline:3px solid #ffd23f}.cwq{position:relative;flex:none;background:#fff;color:#1c1450;border-radius:24px;padding:16px 16px 10px;text-align:center;border:7px solid #f4c24a}.cwq.ok{border-color:#45c46f}.cwq img,.cwq svg{display:block;width:300px!important;height:300px!important;image-rendering:pixelated}.cwq b{display:block;font:400 26px Caprasimo,Georgia,serif;margin-top:6px}body.captv #gnTVp{display:none!important}@media(max-width:700px){#capw{flex-direction:column;justify-content:center}}.capn{font-size:20px;font-weight:800;text-align:center;opacity:.95;margin:8px 0}.capn.hidden{display:none}body.captv #gnTipB,body.captv .remotebtn{display:none!important}@media(max-width:700px){.cwt{flex-direction:column}}";document.head.appendChild(cs)}
 window.__wl={get ON(){return ON},get SEAT(){return SEAT},psySeat,guessers,betters,get G(){return G},get S(){return S},ACT,encode,decode,MASTER,setPhase,go,setNeedle,render,psychicName,names,tName};
-render();
+if(qp.get("cap"))capJoin(qp.get("cap").toUpperCase().replace(/[^A-Z]/g,"").slice(0,4));else if(qp.get("captv"))capHost(qp.get("captv").toUpperCase().replace(/[^A-Z]/g,"").slice(0,4));else render();
 }
 </script>
 <script>(function(){if(/github\.io$/.test(location.hostname)||/[?&]peerhost=/.test(location.search)){var s=document.createElement("script");s.src="../remote/gn-remote.js?v=1223e";document.head.appendChild(s)}})()</script>
