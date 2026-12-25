@@ -286,7 +286,7 @@ function init(cfg){C=cfg;S=load();document.documentElement.style.setProperty('--
  bar();renderStart()}
 return {init,spinner,spin,pass,players,turn,end,roll,sfx,confetti,sleep,rnd,shuffle,pick,tapWait,fly,float,center,menu,AV,gen:0,botMs:900,get board(){return $('#kBoard')},$:$,$$:$$,get muted(){return muted}};
 })();
-</script>
+</script><link rel="stylesheet" href="../lib/gnkids.css?v=1"><script src="../lib/gnkids.js?v=1"></script>
 <style>
 .sr{display:flex;flex-direction:column;gap:10px;align-items:center}
 .srtrack{width:100%;max-width:640px;background:linear-gradient(90deg,#a1887f,#bcaaa4);border-radius:18px;padding:6px;display:flex;flex-direction:column;gap:4px;position:relative}
@@ -307,14 +307,14 @@ return {init,spinner,spin,pass,players,turn,end,roll,sfx,confetti,sleep,rnd,shuf
 </style>
 <script>
 const SNC=[{k:'r',c:'#e53935'},{k:'b',c:'#1e88e5'},{k:'g',c:'#43a047'},{k:'y',c:'#fdd835'},{k:'o',c:'#fb8c00'},{k:'p',c:'#8e24aa'}];
-const snail=c=>`<svg viewBox="0 0 60 50"><path d="M4 42h42c6 0 10-4 10-8l-6 2c-2 4-6 6-10 6z" fill="#ffe0b2"/><path d="M44 40c4-4 6-12 4-18" stroke="#ffe0b2" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M47 22l-3-10M50 22l3-10" stroke="#8d6e63" stroke-width="2"/><circle cx="44" cy="11" r="2.5" fill="#333"/><circle cx="53" cy="11" r="2.5" fill="#333"/><circle cx="26" cy="26" r="17" fill="${c}"/><path d="M26 26m-11 0a11 11 0 1 0 11-11a7 7 0 1 1 -7 7a3 3 0 1 0 3-3" stroke="#0004" stroke-width="3" fill="none"/><ellipse cx="20" cy="18" rx="4" ry="2.5" fill="#fff6"/></svg>`;
+const snail=c=>KP('snail'+SNC.findIndex(s=>s.c===c));
 const dieFace=c=>`<svg viewBox="0 0 40 40" width="60"><circle cx="20" cy="20" r="15" fill="${c}"/></svg>`;
 async function play(P,O){
  const g=K.gen,B=K.board,LEN=+O.len;const pos=SNC.map(()=>0);let t=0;
  B.innerHTML=`<div class="sr"><div class="srtrack" style="--n:${LEN}">${SNC.map((s,i)=>`<div class="srlane" data-l="${i}">${'<i></i>'.repeat(LEN)}<div class="fin">🥬</div><div class="srsnail" data-s="${i}">${snail(s.c)}</div></div>`).join('')}</div>
  <div class="srmsg" id="srM"></div><div id="srC"></div></div>`;
  const place=i=>{const lane=K.$(`.srlane[data-l="${i}"]`),cells=lane.children;const tgt=pos[i]>=LEN?cells[LEN]:cells[Math.max(0,pos[i]-1)];const s=K.$(`.srsnail[data-s="${i}"]`);
-  if(pos[i]===0){s.style.left='14px';return}const lr=lane.getBoundingClientRect(),cr=tgt.getBoundingClientRect();s.style.left=(cr.left-lr.left+cr.width/2)+'px'};
+  if(pos[i]===0){s.style.left='14px';return}s.style.left=((tgt.offsetLeft+tgt.offsetWidth/2)/lane.offsetWidth*100)+'%'};
  SNC.forEach((_,i)=>place(i));
  /* everyone picks a snail to cheer for */
  const bets=[];
@@ -332,7 +332,7 @@ async function play(P,O){
   if(done.length){const w=done.length===1?done[0]:done[K.rnd(done.length)];await K.sleep(500);
    const who=P.filter((q,j)=>bets[j]===w);K.$(`.srsnail[data-s="${w}"]`).animate([{transform:'scale(1)'},{transform:'scale(1.5)'},{transform:'scale(1)'}],{duration:700,iterations:2});
    await K.sleep(800);
-   return K.end({win:who.length?who.some(q=>!q.bot)||P.every(q=>q.bot):P.length===1,winner:who[0]||null,big:`<span style="display:inline-block;width:110px">${snail(SNC[w].c)}</span>🥬`})}
+   return K.end({win:who.length?who.some(q=>!q.bot)||P.every(q=>q.bot):P.length===1,winner:who[0]||null,big:`<span style="display:inline-block;width:130px;height:110px">${snail(SNC[w].c)}</span>🥬`})}
   t++;await K.sleep(350)}}
 K.init({id:'snailrace',title:"Snail's Pace Race",tag:'Cheer for your snail. Who gets to the lettuce first?',min:1,max:6,coop:false,defSeats:2,defBot:true,
  theme:{bg:'#f9fbe7',ac:'#689f38',ac2:'#ffe082'},
@@ -376,4 +376,4 @@ function go(){try{if(localStorage.getItem("gn_art")==="0")return}catch(e){}
 var st=document.createElement("style");st.textContent=".gnta{position:relative;border-radius:18px;overflow:hidden;margin:0 0 12px;background:center 38%/cover no-repeat}.gnta.on{padding:118px 12px 12px;box-shadow:0 10px 24px rgba(0,0,0,.4)}.gnta.on>*{margin-top:0!important;filter:drop-shadow(0 2px 2px rgba(0,0,0,.95)) drop-shadow(0 0 12px rgba(0,0,0,.7))}@media (min-width:760px) and (hover:hover){.gnta.on{padding-top:170px}}";document.head.appendChild(st);
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(function(){go();watch()},60)});else setTimeout(function(){go();watch()},60)})();</script>
 <script src="../gnnight.js?v=1224b" defer></script>
-<!--gnfx-kids--><script src="../lib/fx/kids.js?v=2"></script><script src="../lib/fx/kidtv.js?v=2" defer></script><!--/gnfx-kids--></body></html>
+<!--gnfx-kids--><script src="../lib/fx/kids.js?v=2"></script><script src="../lib/fx/kidtv.js?v=3" defer></script><!--/gnfx-kids--></body></html>

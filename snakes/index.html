@@ -286,7 +286,7 @@ function init(cfg){C=cfg;S=load();document.documentElement.style.setProperty('--
  bar();renderStart()}
 return {init,spinner,spin,pass,players,turn,end,roll,sfx,confetti,sleep,rnd,shuffle,pick,tapWait,fly,float,center,menu,AV,gen:0,botMs:900,get board(){return $('#kBoard')},$:$,$$:$$,get muted(){return muted}};
 })();
-</script>
+</script><link rel="stylesheet" href="../lib/gnkids.css?v=1"><script src="../lib/gnkids.js?v=1"></script>
 <style>
 .sl{display:flex;flex-direction:column;gap:10px;align-items:center}
 .slwrap{position:relative;width:100%;max-width:620px}
@@ -312,11 +312,12 @@ async function play(P,O){
  let svg='';const H=100/rows*rows;
  Object.entries(BD.L).forEach(([a,b])=>{const p=xy(+a),q=xy(+b);const dx=q.x-p.x,len=Math.hypot(q.x-p.x,q.y-p.y),nx=-(q.y-p.y)/len*1.8,ny=(q.x-p.x)/len*1.8;
   let rungs='';const k=Math.max(2,Math.round(len/6));for(let i=1;i<k;i++){const f=i/k;rungs+=`<line x1="${p.x+dx*f-nx}" y1="${p.y+(q.y-p.y)*f-ny}" x2="${p.x+dx*f+nx}" y2="${p.y+(q.y-p.y)*f+ny}"/>`}
-  svg+=`<g stroke="#8d6e63" stroke-width="1.2" stroke-linecap="round"><line x1="${p.x-nx}" y1="${p.y-ny}" x2="${q.x-nx}" y2="${q.y-ny}"/><line x1="${p.x+nx}" y1="${p.y+ny}" x2="${q.x+nx}" y2="${q.y+ny}"/>${rungs}</g>`});
+  const rl=(o,c,w)=>`<g stroke="${c}" stroke-width="${w}" stroke-linecap="round"><line x1="${p.x-nx+o}" y1="${p.y-ny}" x2="${q.x-nx+o}" y2="${q.y-ny}"/><line x1="${p.x+nx+o}" y1="${p.y+ny}" x2="${q.x+nx+o}" y2="${q.y+ny}"/>${rungs}</g>`;
+  svg+=rl(0,'#7a4a22',1.75)+rl(0,'#d9984e',1.2)+rl(-.22,'#f6cf94',.32)});
  Object.entries(BD.S).forEach(([a,b],i)=>{const p=xy(+a),q=xy(+b);const mx=(p.x+q.x)/2+(i%2?8:-8),my=(p.y+q.y)/2;const col=['#43a047','#7cb342','#26a69a','#8e24aa','#f4511e'][i%5];
-  svg+=`<path d="M${p.x} ${p.y} Q${mx} ${my} ${q.x} ${q.y}" stroke="${col}" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".9"/><path d="M${p.x} ${p.y} Q${mx} ${my} ${q.x} ${q.y}" stroke="#fff8" stroke-width=".6" stroke-dasharray="1 2" fill="none"/>
-  <circle cx="${p.x}" cy="${p.y}" r="2.6" fill="${col}"/><circle cx="${p.x-.9}" cy="${p.y-.8}" r=".6" fill="#fff"/><circle cx="${p.x+.9}" cy="${p.y-.8}" r=".6" fill="#fff"/><path d="M${p.x-1} ${p.y+1}q1 .8 2 0" stroke="#fff" stroke-width=".4" fill="none"/>`});
- B.innerHTML=`<div class="sl"><div class="slwrap"><div class="slgrid">${sqs.map(n=>`<div class="slsq${n===N?' last':''}" data-n="${n}">${n===N?'🏆':n}</div>`).join('')}</div>
+  const bd=`M${p.x} ${p.y} C${mx} ${p.y+(q.y-p.y)*.25} ${2*(p.x+q.x)/2-mx} ${p.y+(q.y-p.y)*.7} ${q.x} ${q.y}`;
+  svg+=`<g style="filter:hue-rotate(${[0,62,150,205,265][i%5]}deg)" fill="none" stroke-linecap="round"><path d="${bd}" stroke="#2f7a2a" stroke-width="4"/><path d="${bd}" stroke="#58b84c" stroke-width="3.2"/><path d="${bd}" stroke="#c9f08a" stroke-width="1.5" stroke-dasharray=".01 3.1"/><path d="${bd}" stroke="#ffffff" stroke-opacity=".45" stroke-width=".5" transform="translate(-.9 -.3)"/><image href="../art/kids/snakehead.webp" x="${p.x-5}" y="${p.y-5.2}" width="10" height="10"/></g>`});
+ B.innerHTML=`<div class="sl"><div class="slwrap r${rows}"><div class="slgrid">${sqs.map(n=>`<div class="slsq${n===N?' last':''}" data-n="${n}">${n===N?'🏆':n}</div>`).join('')}</div>
  <svg class="slsvg" viewBox="0 0 100 ${rows*10}" preserveAspectRatio="none">${svg}</svg>${P.map((p,i)=>`<div class="sltok" data-p="${i}" style="--c:${p.c}">${p.e}</div>`).join('')}</div>
  <div class="slctl"><div class="slmsg" id="slM"></div><button class="kdie" id="slD">${pip(1)}</button><div class="slmsg"></div></div></div>`;
  const place=i=>{const e=K.$(`.sltok[data-p="${i}"]`);if(pos[i]===0){e.style.left=(6+i*8)+'%';e.style.top='104%';return}const p=xy(pos[i]);const same=pos.map((v,j)=>v===pos[i]?j:-1).filter(j=>j>=0);const k=same.indexOf(i);e.style.left=(p.x+(k-(same.length-1)/2)*3)+'%';e.style.top=(p.y/rows*10)+'%'};
@@ -373,4 +374,4 @@ function go(){try{if(localStorage.getItem("gn_art")==="0")return}catch(e){}
 var st=document.createElement("style");st.textContent=".gnta{position:relative;border-radius:18px;overflow:hidden;margin:0 0 12px;background:center 38%/cover no-repeat}.gnta.on{padding:118px 12px 12px;box-shadow:0 10px 24px rgba(0,0,0,.4)}.gnta.on>*{margin-top:0!important;filter:drop-shadow(0 2px 2px rgba(0,0,0,.95)) drop-shadow(0 0 12px rgba(0,0,0,.7))}@media (min-width:760px) and (hover:hover){.gnta.on{padding-top:170px}}";document.head.appendChild(st);
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(function(){go();watch()},60)});else setTimeout(function(){go();watch()},60)})();</script>
 <script src="../gnnight.js?v=1224b" defer></script>
-<!--gnfx-kids--><script src="../lib/fx/kids.js?v=2"></script><script src="../lib/fx/kidtv.js?v=2" defer></script><!--/gnfx-kids--></body></html>
+<!--gnfx-kids--><script src="../lib/fx/kids.js?v=2"></script><script src="../lib/fx/kidtv.js?v=3" defer></script><!--/gnfx-kids--></body></html>

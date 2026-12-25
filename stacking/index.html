@@ -286,7 +286,7 @@ function init(cfg){C=cfg;S=load();document.documentElement.style.setProperty('--
  bar();renderStart()}
 return {init,spinner,spin,pass,players,turn,end,roll,sfx,confetti,sleep,rnd,shuffle,pick,tapWait,fly,float,center,menu,AV,gen:0,botMs:900,get board(){return $('#kBoard')},$:$,$$:$$,get muted(){return muted}};
 })();
-</script>
+</script><link rel="stylesheet" href="../lib/gnkids.css?v=1"><script src="../lib/gnkids.js?v=1"></script>
 <script src="matter.min.js"></script>
 <style>
 .st{display:flex;flex-direction:column;gap:8px;align-items:center}
@@ -321,10 +321,10 @@ async function play(P,O){
  const base=make('croc',W/2,GY-28-17);M.Composite.add(eng.world,base);base.k='croc';
  const supply=P.map(()=>K.shuffle(SET).slice(0,NP));let held=null,heldAng=0,heldX=W/2,dropping=false;
  let running=true;const tick=()=>{if(!running||g!==K.gen)return;M.Engine.update(eng,1000/60);draw();requestAnimationFrame(tick)};
- function drawBody(b,alpha=1){const a=AN[b.k];ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle=a.c;ctx.strokeStyle='#0003';ctx.lineWidth=2;ctx.beginPath();const v=b.vertices;ctx.moveTo(v[0].x,v[0].y);v.forEach(p=>ctx.lineTo(p.x,p.y));ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.translate(b.position.x,b.position.y);ctx.rotate(b.angle);const fs=a.s==='ci'?a.r*1.3:Math.min(a.w,a.h)*.85;ctx.font=`${fs}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(a.e,0,2);ctx.restore()}
- function draw(){ctx.clearRect(0,0,W,H);ctx.fillStyle='#bcaaa4';ctx.fillRect(0,GY,W,H-GY);
-  ctx.fillStyle='#8d6e63';const r=rock.vertices;ctx.beginPath();ctx.moveTo(r[0].x,r[0].y);r.forEach(p=>ctx.lineTo(p.x,p.y));ctx.fill();
+ const PIX={};[...Object.keys(AN),'rock'].forEach(k=>{const im=new Image();im.src='../art/kids/st_'+k+'.webp';PIX[k]=im});
+ function pic(im,w,h){if(im.complete&&im.naturalWidth)ctx.drawImage(im,-w/2,-h/2,w,h)}
+ function drawBody(b,alpha=1){const a=AN[b.k],w=(a.r?a.r*2:a.w)*1.1,h=(a.r?a.r*2:a.h)*1.1;ctx.save();ctx.globalAlpha=alpha;ctx.translate(b.position.x,b.position.y);ctx.rotate(b.angle);ctx.shadowColor='#2a180a55';ctx.shadowBlur=8;ctx.shadowOffsetY=5;pic(PIX[b.k],w,h);ctx.restore()}
+ function draw(){ctx.clearRect(0,0,W,H);const gr=ctx.createLinearGradient(0,GY,0,H);gr.addColorStop(0,'#a6dc63');gr.addColorStop(.25,'#86c94a');gr.addColorStop(1,'#5f9f31');ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(18,GY);ctx.lineTo(W-18,GY);ctx.quadraticCurveTo(W,GY,W,GY+15);ctx.quadraticCurveTo(W,H,W-18,H);ctx.lineTo(18,H);ctx.quadraticCurveTo(0,H,0,GY+15);ctx.quadraticCurveTo(0,GY,18,GY);ctx.fill();ctx.save();ctx.translate(rock.position.x,rock.position.y);pic(PIX.rock,206,38);ctx.restore();
   M.Composite.allBodies(eng.world).forEach(b=>{if(b.k)drawBody(b)});
   if(held){const b=make(held,heldX,60);M.Body.setAngle(b,heldAng);drawBody(b,.85);ctx.strokeStyle='#0002';ctx.setLineDash([4,6]);ctx.beginPath();ctx.moveTo(heldX,90);ctx.lineTo(heldX,GY);ctx.stroke();ctx.setLineDash([])}}
  tick();

@@ -286,7 +286,7 @@ function init(cfg){C=cfg;S=load();document.documentElement.style.setProperty('--
  bar();renderStart()}
 return {init,spinner,spin,pass,players,turn,end,roll,sfx,confetti,sleep,rnd,shuffle,pick,tapWait,fly,float,center,menu,AV,gen:0,botMs:900,get board(){return $('#kBoard')},$:$,$$:$$,get muted(){return muted}};
 })();
-</script>
+</script><link rel="stylesheet" href="../lib/gnkids.css?v=1"><script src="../lib/gnkids.js?v=1"></script>
 <style>
 .tc{display:flex;flex-direction:column;gap:8px;align-items:center}
 .tcpl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
@@ -329,8 +329,8 @@ async function play(P,O){
  B.innerHTML=`<div class="tc"><div class="tcpl">${P.map((p,i)=>`<div class="tcp" data-p="${i}" style="--c:${p.c}"><span class="a">${p.e}</span><span>0</span></div>`).join('')}</div><div class="tcrnd" id="tcR"></div>
  <div class="tcmain"><div class="tccake" id="tcK"></div><div class="tcchoice" id="tcC"></div></div><div class="tcgl" id="tcG"></div><div class="tcmsg" id="tcM"></div></div>`;
  const drawCake=pi=>{const c=pl[pi].cake;K.$('#tcK').innerHTML=c.map((pc,i)=>pieceHTML(pc,(pc.plate?'plate':'')+(i===c.length-1&&!pc.plate?' new':''))).join('')};
- const drawGl=pi=>{const s=pl[pi];K.$('#tcG').innerHTML=s.gl.map((gg,i)=>`<div class="tcg" style="height:${18+GL[i].cap*17}px">${Array.from({length:gg.n},()=>`<span style="--q:${TCC[gg.k].c}"></span>`).join('')}<em>${GL[i].m}</em></div>`).join('')+`<div class="tcg swap" style="height:70px">${s.swap.map(k=>`<span style="--q:${TCC[k].c}"></span>`).join('')}<em>🔄</em></div>`};
- const score=pi=>K.$(`.tcp[data-p="${pi}"] span:last-child`).textContent=pl[pi].pts;
+ const drawGl=pi=>{const s=pl[pi];K.$('#tcG').innerHTML=s.gl.map((gg,i)=>`<div class="tcg" style="height:${18+GL[i].cap*17}px">${Array.from({length:gg.n},()=>`<span class="k-cube${gg.k}"></span>`).join('')}<em>${GL[i].m}</em></div>`).join('')+`<div class="tcg swap" style="height:70px">${s.swap.map(k=>`<span class="k-cube${k}"></span>`).join('')}<em>🔄</em></div>`};
+ const score=pi=>K.$(`.tcp[data-p="${pi}"]>span:last-child`).textContent=pl[pi].pts;
  /* place a cube: matching glass first, then an empty glass (smallest first), else the swap glass */
  const putCube=async(pi,k)=>{const s=pl[pi];let gi=s.gl.findIndex(x=>x.k===k&&x.n<GL[s.gl.indexOf(x)].cap);if(gi<0)gi=s.gl.findIndex(x=>x.n===0);
   if(gi<0){s.swap.push(k);if(s.swap.length>=3){s.swap.splice(0,3);drawGl(pi);await K.sleep(250);const need=s.gl.filter(x=>x.k>=0).sort((a,b)=>(GL[s.gl.indexOf(b)].cap-b.n)-(GL[s.gl.indexOf(a)].cap-a.n)).pop();await putCube(pi,need?need.k:k);return}drawGl(pi);return}
@@ -349,7 +349,7 @@ async function play(P,O){
    await K.fly(pieceHTML(pc),ce,K.$('#tcK'),400);s.cake.push(pc);drawCake(pi);K.sfx('pop');
    /* connected stripes: run length down the cake, per column of the new layer */
    let cubes=[],stars=0;pc.c.forEach((c,j)=>{if(c<0)return;let n=0,st=0;for(let i=s.cake.length-1;i>=0&&s.cake[i].c[j]===c;i--){n++;if(s.cake[i].s===j)st++}if(n>=2){for(let k=0;k<n;k++)cubes.push(c);stars+=st}});
-   if(cubes.length||stars){K.$('#tcM').innerHTML=(cubes.length?cubes.map(k=>`<span style="color:${TCC[k].c}">■</span>`).join(''):'')+(stars?' ⭐+'+stars:'')}
+   if(cubes.length||stars){K.$('#tcM').innerHTML=(cubes.length?cubes.map(k=>`<i class="kp k-cube${k}" style="display:inline-block;width:26px;height:26px;margin:0 1px"></i>`).join(''):'')+(stars?' ⭐+'+stars:'')}
    else{K.$('#tcM').textContent='🍬 +1';s.swap.push(K.rnd(5));drawGl(pi)}
    s.pts+=stars;score(pi);
    for(const k of cubes){if(g!==K.gen)return;await putCube(pi,k)}
@@ -401,4 +401,4 @@ function go(){try{if(localStorage.getItem("gn_art")==="0")return}catch(e){}
 var st=document.createElement("style");st.textContent=".gnta{position:relative;border-radius:18px;overflow:hidden;margin:0 0 12px;background:center 38%/cover no-repeat}.gnta.on{padding:118px 12px 12px;box-shadow:0 10px 24px rgba(0,0,0,.4)}.gnta.on>*{margin-top:0!important;filter:drop-shadow(0 2px 2px rgba(0,0,0,.95)) drop-shadow(0 0 12px rgba(0,0,0,.7))}@media (min-width:760px) and (hover:hover){.gnta.on{padding-top:170px}}";document.head.appendChild(st);
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(function(){go();watch()},60)});else setTimeout(function(){go();watch()},60)})();</script>
 <script src="../gnnight.js?v=1224b" defer></script>
-<!--gnfx-kids--><script src="../lib/fx/kids.js?v=2"></script><script src="../lib/fx/kidtv.js?v=2" defer></script><!--/gnfx-kids--></body></html>
+<!--gnfx-kids--><script src="../lib/fx/kids.js?v=2"></script><script src="../lib/fx/kidtv.js?v=3" defer></script><!--/gnfx-kids--></body></html>

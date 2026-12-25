@@ -286,7 +286,7 @@ function init(cfg){C=cfg;S=load();document.documentElement.style.setProperty('--
  bar();renderStart()}
 return {init,spinner,spin,pass,players,turn,end,roll,sfx,confetti,sleep,rnd,shuffle,pick,tapWait,fly,float,center,menu,AV,gen:0,botMs:900,get board(){return $('#kBoard')},$:$,$$:$$,get muted(){return muted}};
 })();
-</script>
+</script><link rel="stylesheet" href="../lib/gnkids.css?v=1"><script src="../lib/gnkids.js?v=1"></script>
 <style>
 .cj{display:flex;flex-direction:column;gap:8px;align-items:center}
 .cjpl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
@@ -308,7 +308,9 @@ const HAB=[{n:'forest',c:'#388e3c'},{n:'wetland',c:'#80cbc4'},{n:'prairie',c:'#f
 const ANI=['🐻','🦌','🦊','🦅','🐟'];
 const S3=Math.sqrt(3);
 const hexPts=(x,y,s)=>Array.from({length:6},(_,i)=>{const a=Math.PI/180*(60*i-30);return `${(x+s*Math.cos(a)).toFixed(1)},${(y+s*Math.sin(a)).toFixed(1)}`}).join(' ');
-const tileSVG=(t,x,y,s,cov)=>`<g><polygon points="${hexPts(x,y,s)}" fill="${HAB[t.h].c}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+s*.32}" font-size="${s*.9}" text-anchor="middle">${ANI[t.a]}</text>${cov?`<circle cx="${x}" cy="${y}" r="${s*.6}" fill="#fff" opacity=".85"/><text x="${x}" y="${y+s*.28}" font-size="${s*.7}" text-anchor="middle">${ANI[t.a]}</text><circle cx="${x}" cy="${y}" r="${s*.6}" fill="none" stroke="#ff7043" stroke-width="3"/>`:''}</g>`;
+let cjN=0;const cjI=(n,x,y,w)=>`<image href="../art/kids/${n}.webp" x="${x-w/2}" y="${y-w/2}" width="${w}" height="${w}"/>`;
+const HTI=['t1','h1','h2','t4','t2'],HAN=['bear','deer','fox','eagle','fish'];
+const tileSVG=(t,x,y,s,cov)=>{const id='cj'+(++cjN);return `<g><clipPath id="${id}"><polygon points="${hexPts(x,y,s)}"/></clipPath><g clip-path="url(#${id})">${cjI(HTI[t.h],x,y,s*2.04)}<ellipse cx="${x}" cy="${y+s*.06}" rx="${s*.62}" ry="${s*.6}" fill="#fff" opacity=".42"/></g><polygon points="${hexPts(x,y,s-.6)}" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/>${cov?`<circle cx="${x}" cy="${y}" r="${s*.7}" fill="#fff" stroke="#ff8a3c" stroke-width="3.4"/>`:''}${cjI(HAN[t.a],x,y,s*(cov?1.2:1.34))}${cov?`<circle cx="${x+s*.5}" cy="${y-s*.5}" r="${s*.24}" fill="#3fae5a" stroke="#fff" stroke-width="1.6"/><path d="M${x+s*.39} ${y-s*.5}l${s*.08} ${s*.09}l${s*.15} -${s*.17}" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`:''}</g>`};
 const DIRS=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
 async function play(P,O){
  const g=K.gen,B=K.board,TURNS=+O.turns;
@@ -340,7 +342,7 @@ async function play(P,O){
   const[q,r]=se.dataset.k.split(',').map(Number);const nt={...tile,q,r,cov:false};m.set(se.dataset.k,nt);mkt.splice(mi,1);K.sfx('pop');
   const tr=trio(m,nt);
   if(tr){tr.forEach(x=>x.cov=true);const tk={icon:ANI[nt.a],v:cones()};tokens[pi].push(tk);K.sfx('good');K.$('#cjMsg').textContent=`${ANI[nt.a]}${ANI[nt.a]}${ANI[nt.a]} 👀`}
-  draw(pi,false);K.$(`.cjp[data-p="${pi}"] span:last-child`).textContent='🌲 '+tokens[pi].length;
+  draw(pi,false);K.$(`.cjp[data-p="${pi}"]>span:last-child`).textContent='🌲 '+tokens[pi].length;
   if(bag.length)mkt.push(bag.pop());done[pi]++;t++;
   await K.sleep(1100);
   if(done.every(d=>d>=TURNS)||!mkt.length)break}
@@ -393,4 +395,4 @@ function go(){try{if(localStorage.getItem("gn_art")==="0")return}catch(e){}
 var st=document.createElement("style");st.textContent=".gnta{position:relative;border-radius:18px;overflow:hidden;margin:0 0 12px;background:center 38%/cover no-repeat}.gnta.on{padding:118px 12px 12px;box-shadow:0 10px 24px rgba(0,0,0,.4)}.gnta.on>*{margin-top:0!important;filter:drop-shadow(0 2px 2px rgba(0,0,0,.95)) drop-shadow(0 0 12px rgba(0,0,0,.7))}@media (min-width:760px) and (hover:hover){.gnta.on{padding-top:170px}}";document.head.appendChild(st);
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(function(){go();watch()},60)});else setTimeout(function(){go();watch()},60)})();</script>
 <script src="../gnnight.js?v=1224b" defer></script>
-<!--gnfx-kids--><script src="../lib/fx/kids.js?v=2"></script><script src="../lib/fx/kidtv.js?v=2" defer></script><!--/gnfx-kids--></body></html>
+<!--gnfx-kids--><script src="../lib/fx/kids.js?v=2"></script><script src="../lib/fx/kidtv.js?v=3" defer></script><!--/gnfx-kids--></body></html>
