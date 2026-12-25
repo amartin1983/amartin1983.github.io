@@ -289,7 +289,7 @@ const AD={
   on(d){const G=gg("G");if(!G)return;
    if(d.t==="tap"){if(gg("tab")!=="board"){const b=document.querySelector('[data-tab="board"]');if(b)b.click()}const c=document.querySelectorAll("#board .cn")[+d.i];if(c)c.click()}
    if(d.t==="clue"){const w=document.getElementById("clueword"),n=document.getElementById("cluen"),f=document.getElementById("clueform");
-    if(w&&n&&f){w.value=String(d.w||"").slice(0,24);n.value=String(d.n||"1");if(f.requestSubmit)f.requestSubmit();else f.dispatchEvent(new Event("submit",{cancelable:true,bubbles:true}))}}},
+    if(w&&n&&f){w.value=String(d.w||"").slice(0,24);n.value=String(d.n||"1");if(d.ok&&w.value.trim()&&gg("sendClueNow")){gg("sendClueNow")();return}if(f.requestSubmit)f.requestSubmit();else f.dispatchEvent(new Event("submit",{cancelable:true,bubbles:true}))}}},
   teams(){const G=gg("G");return G&&G.mode==="duet"?["Side A","Side B"]:["Red","Blue"]},
   roleList(){const G=gg("G");return G&&G.mode==="duet"?null:["Spymaster","Operative"]},
   start(){if(!gg("tvMode")){const b=document.querySelector('[data-act="tvmode"]');if(b)b.click()}return null},
@@ -331,6 +331,7 @@ const A=AD[GAME];
 /* ---------------- host state ---------------- */
 let peer=null,code=null,timer=null,panelOpen=false,status="",tries=0,mode=GAME==="codenames"?"caps":"open",started=false,lobbyErr="";
 const RC=(qs.get("rc")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,4),RM=qs.get("rm"); // opened from the /tv pairing page
+let gaveHost=false,hostWas=null;const isAngel=n=>/^angel\b/i.test(String(n||""));
 let hostKey=qs.get("rh")?norm(qs.get("rh")):null; // 👑 the host phone (first to join, or passed from /tv)
 const conns=new Map();   // peerId -> {c, key, last}
 const lobby=new Map();   // norm(name) -> {name, team, role, ready, peer}
@@ -383,7 +384,7 @@ function capsPhone(o,me,isHost){const T=A.teams(),gm=o.gmode,L=capList();
  if(me.cap){if(gm==="duet"){const side=me.team?(me.team===T[1]?"B":"A"):(L.indexOf(me)===1?"B":"A");o.side=side;if(side==="A")delete o.keyB;else delete o.keyA}}
  else{delete o.keyA;delete o.keyB}
  o.canClue=(!!me.cap&&(!me.team||me.team===cur))||isHost;
- o.canTap=isHost||(gm==="duet"?(me.cap?(!!me.team&&me.team!==cur):true):(!me.cap&&(!me.team||me.team===cur)));
+ o.canTap=isHost||(gm==="duet"?(me.cap?(!!me.team&&me.team!==cur):true):(!me.team||me.team===cur));/* a captain can tap the word their team picked (Dec 24, 2026) */
  o.buttons=(o.buttons||[]).filter(b=>{if(["deal","undo","clear","giver"].includes(b.a))return isHost;if(["endturn","confirmcover","closesheet"].includes(b.a))return o.canTap||isHost;return true});
  if(!o.canTap&&!o.canClue)o.wait=`${cur}'s turn`;
  return o}
@@ -410,8 +411,8 @@ function handle(x,d){if(!d||typeof d!=="object")return;x.seen=Date.now();{const 
  if(d.t==="face"){const p=lobby.get(x.key);if(p&&typeof d.photo==="string"&&d.photo.length<60000&&/^data:image\//.test(d.photo)){p.photo=d.photo;ui()}return}
  const isHost=!!hostKey&&x.key===hostKey;
  try{
-  if(d.t==="claimhost"){const hp=hostKey&&lobby.get(hostKey);if(!hp||!hp.peer){hostKey=x.key;ui()}}
-  if(isHost&&d.t==="givehost"){const k=norm(d.to);if(lobby.get(k)&&lobby.get(k).peer){hostKey=k;ui()}}
+  if(d.t==="claimhost"){const hp=hostKey&&lobby.get(hostKey),me=lobby.get(x.key);if(!hp||!hp.peer){if(hostKey&&hostKey!==x.key)hostWas=hostKey;hostKey=x.key;ui()}else if(me&&isAngel(me.name)&&hostKey!==x.key){hostWas=null;hostKey=x.key;ui()}}
+  if(isHost&&d.t==="givehost"){const k=norm(d.to);if(lobby.get(k)&&lobby.get(k).peer){hostKey=k;gaveHost=true;hostWas=null;ui()}}
   if(isHost&&d.t==="ctl"){const els=controls(),info=ctlInfo(),el=els[+d.i];if(el&&sigOf(info[+d.i])===d.sig){if(d.op==="click"){if(!el.disabled)el.click()}else setVal(el,d.v)}}
   if(isHost&&d.t==="lob"){const k=norm(d.name),q=lobby.get(k),T=A.teams?A.teams():null,Rl=A.roleList?A.roleList():null;
    if(d.op==="start")startGame();else if(d.op==="mode"){mode=d.v==="lobby"?"lobby":"open";started=false;lobbyErr=""}
@@ -463,8 +464,11 @@ async function start(){
   if(e&&e.type==="peer-unavailable")return;status="Remote error ("+(e&&e.type||"unknown")+"). Tap Restart.";ui()});
  peer.on("disconnected",()=>{try{peer.reconnect()}catch(e){}});
  peer.on("connection",c=>{
-  c.on("open",()=>{const name=uniqueName(c.metadata&&c.metadata.name),key=norm(name);
-   const p=lobby.get(key)||{name,team:null,role:null,ready:false};p.peer=c.peer;lobby.set(key,p);if(!hostKey)hostKey=key;
+  c.on("open",()=>{const mt=c.metadata||{},did=String(mt.did||"");
+   /* the same phone coming back before we noticed it was gone: it takes its own spot back instead of becoming "Mom 2" */
+   {const q=lobby.get(norm(String(mt.name||"Phone").trim().slice(0,20)||"Phone")),ox=q&&q.peer&&conns.get(q.peer);if(q&&q.peer&&q.peer!==c.peer&&(did&&q.did?q.did===did:!!ox&&ox.hb&&Date.now()-ox.seen>4500)){conns.delete(q.peer);q.peer=null;if(ox)try{ox.c.close()}catch(e){}}}
+   const name=uniqueName(mt.name),key=norm(name);
+   const p=lobby.get(key)||{name,team:null,role:null,ready:false};p.peer=c.peer;if(did)p.did=did;lobby.set(key,p);if(!hostKey)hostKey=key;else if(hostWas===key){hostWas=null;hostKey=key}else if(isAngel(name)&&!gaveHost)hostKey=key;
    if(GAME==="codenames"){if(p.cap&&capList().filter(q=>q!==p).length>=2){p.cap=false;p.team=null}if(p.cap===undefined)p.cap=(key===hostKey||capList().filter(q=>q!==p).length>=2)?false:null}
    conns.set(c.peer,{c,key,last:"",seen:Date.now()});p.off=false;ui();broadcast(true);chime()});
   c.on("data",d=>{const x=conns.get(c.peer);if(x)handle(x,d)});
@@ -473,7 +477,7 @@ async function start(){
  if(!timer)timer=setInterval(()=>{sweep();broadcast(false)},250);
  wake();
 }
-function stop(){try{peer&&peer.destroy()}catch(e){}peer=null;conns.clear();lobby.clear();hostKey=null;code=null;started=false;clearInterval(timer);timer=null;ui()}
+function stop(){try{peer&&peer.destroy()}catch(e){}peer=null;conns.clear();lobby.clear();hostKey=null;hostWas=null;gaveHost=false;code=null;started=false;clearInterval(timer);timer=null;ui()}
 function startGame(){
  const list=[...lobby.values()];
  if(list.length<(A.min||2)){lobbyErr=`Need at least ${A.min||2} players.`;ui();return}

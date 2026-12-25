@@ -168,6 +168,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:22px}foote
 const PEERJS="/lib/peerjs.min.js";
 const qs=new URLSearchParams(location.search),PH=qs.get("peerhost");
 const PEER_OPTS=PH?{host:PH.split(":")[0],port:+PH.split(":")[1],path:"/",secure:false,debug:0}:{debug:0};
+const DID=(()=>{try{let v=localStorage.getItem("gnr_did");if(!v){v=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem("gnr_did",v)}return v}catch(e){return Math.random().toString(36).slice(2)}})();
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const norm=s=>String(s||"").trim().toLowerCase();
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -183,6 +184,9 @@ setInterval(()=>{if(state!=="join"&&state!=="lost")send({t:"hb"})},3000);
 let target="game",switchUntil=0,TVH=null,failTimer=null,pickMode=store.get("gnr_mode","open");
 function fail(msg){if(state==="live"||state==="tvhome")return;clearTimeout(failTimer);err=msg;state="join";render()}
 let altTried=false;
+/* lost the TV (locked phone, Wi-Fi blip): get back in by itself, a few tries, only while the screen is on */
+let reN=0,reT=null;function backSoon(){clearTimeout(reT);if(state!=="lost")return;if(document.visibilityState==="hidden"||reN>=5)return;reT=setTimeout(()=>{if(state!=="lost")return;reN++;state="join";render();join()},700+reN*1500)}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){reN=0;backSoon()}});
 async function join(auto){if(!auto)altTried=false;
   const c=(document.getElementById("code").value||"").toUpperCase().replace(/[^A-Z]/g,""),n=(document.getElementById("name").value||"").trim().slice(0,20);
   if(c.length!==4){err="The code on the TV is 4 letters.";render();return}
@@ -204,16 +208,16 @@ async function join(auto){if(!auto)altTried=false;
 }
 // target "game" = a game page (gnr-CODE); "tv" = the /tv pairing page (gntv-CODE)
 function dial(kind){if(!peer||peer.destroyed)return;target=kind;const old=conn;
-  const c=peer.connect((kind==="tv"?"gntv-":"gnr-")+code.toLowerCase(),{reliable:true,metadata:{name}});conn=c;try{if(old&&old!==c)old.close()}catch(e){}
-  c.on("open",()=>{if(conn!==c)return;try{const m=JSON.parse(localStorage.getItem("gn_me")||"{}");if(m.photo)setTimeout(()=>{try{c.send({t:"face",photo:m.photo})}catch(e){}},300)}catch(e){}switchUntil=0;clearTimeout(failTimer);state=kind==="tv"?"tvhome":"live";wake();render()});
+  const c=peer.connect((kind==="tv"?"gntv-":"gnr-")+code.toLowerCase(),{reliable:true,metadata:{name,did:DID}});conn=c;try{if(old&&old!==c)old.close()}catch(e){}
+  c.on("open",()=>{if(conn!==c)return;try{const m=JSON.parse(localStorage.getItem("gn_me")||"{}");if(m.photo)setTimeout(()=>{try{c.send({t:"face",photo:m.photo})}catch(e){}},300)}catch(e){}switchUntil=0;clearTimeout(failTimer);state=kind==="tv"?"tvhome":"live";setTimeout(()=>{if(state==="live"||state==="tvhome")reN=0},8000);wake();render()});
   c.on("data",d=>{if(conn!==c)return;
     if(d&&d.going){if(d.going==="kicked"){try{peer.destroy()}catch(e){}peer=null;S=null;switchUntil=0;state="done";err="You were disconnected from the TV. To come back, scan the code on the TV again.";render();return}if(d.going==="cast"){try{peer.destroy()}catch(e){}peer=null;state="done";err=`${d.name||"Werewolf"} is opening on the TV as the table screen (code ${d.code||code}). Moderator: open Werewolf on your phone and tap 📺 to cast.`;render()}else if(d.going==="duo"){try{peer.destroy()}catch(e){}peer=null;state="done";err="Opening "+(d.name||"the game")+"...";render();const fq=new URLSearchParams(location.search).get("fbmock");location.href="../"+d.path+"/?"+(d.host?"tvh":"tvj")+"="+encodeURIComponent(d.code||code)+"&tvn="+encodeURIComponent(d.n||"")+"&n="+encodeURIComponent(name||"")+(fq?"&fbmock="+encodeURIComponent(fq):"")+(new URLSearchParams(location.search).get("peerhost")?"&peerhost="+encodeURIComponent(new URLSearchParams(location.search).get("peerhost")):"");return}else if(d.going==="bynd"){try{peer.destroy()}catch(e){}peer=null;state="done";err=d.host?"Opening "+(d.name||"the game")+"...":"🤫 Barnyard Pairs is on the TV. Put your phone away and walk over to the host when the TV calls you.";render();if(d.host){const bq=new URLSearchParams(location.search).get("fbmock");location.href="../barnyard/?hh="+encodeURIComponent(d.code||code)+"&new=1"+(bq?"&fbmock="+encodeURIComponent(bq):"")}return}else if(d.going==="kid"&&/^[a-z]+$/.test(d.path||"")){try{peer.destroy()}catch(e){}peer=null;state="done";err="Opening "+(d.name||"the game")+"...";render();const kq=new URLSearchParams(location.search).get("fbmock");location.href="../"+d.path+"/?kp="+encodeURIComponent(d.code||code)+(kq?"&fbmock="+encodeURIComponent(kq):"");return}else if(d.going==="tvauto"){try{peer.destroy()}catch(e){}peer=null;state="done";err=(d.name||"The game")+" is opening on the TV. When the TV shows a QR code, scan it with your phone camera to join (or type the code shown on the TV).";render()}else if(d.going==="none"){state="done";err=(d.name||"The game")+" is opening on the TV. It doesn't have a phone remote.";render()}else if(state!=="switching")switchTo(d.going==="tv"?"tv":"game",d.going==="tv"?"The TV is going back to the game menu...":"Opening "+(d.name||"the game")+" on the TV...");return}
-    if(d&&d.tvhome){TVH=d;state="tvhome";render();return}S=d;if(state!=="live"){state="live";render();return}if(!typing&&!dragging&&!holding)render()});
-  c.on("close",()=>{if(conn!==c)return;if(switchUntil>Date.now()){setTimeout(()=>dial(target),1500);return}if(state==="live"||state==="tvhome"){state="lost";render()}});
+    if(d&&d.tvhome){TVH=d;state="tvhome";render();return}noticeLoss(d);S=d;if(state!=="live"){state="live";render();return}if(!typing&&!dragging&&!holding)render()});
+  c.on("close",()=>{if(conn!==c)return;if(switchUntil>Date.now()){setTimeout(()=>dial(target),1500);return}if(state==="live"||state==="tvhome"){state="lost";render();backSoon()}});
 }
 function switchTo(kind,msg){switchUntil=Date.now()+30000;target=kind;S=null;state="switching";err=msg||"";render();
   setTimeout(()=>{if(state==="switching"){state="lost";render()}},31000)}
-function leave(){switchUntil=0;try{conn&&conn.close();peer&&peer.destroy()}catch(e){}conn=null;peer=null;S=null;state="join";render()}
+function leave(){was={};lostNote="";switchUntil=0;try{conn&&conn.close();peer&&peer.destroy()}catch(e){}conn=null;peer=null;S=null;state="join";render()}
 
 /* ---------- widgets ---------- */
 function holdBox(title,inner,label){return`<div class="box"><h3>${title}</h3><div class="secret" id="sec">${inner}<div class="veil">🤫 Hidden. Hold the button below.</div></div>
@@ -288,11 +292,25 @@ async function cnInfo(w){let ov=document.getElementById("wipop");if(ov)ov.remove
   else if(typeof v==="string")body=`<p class="wd">${esc(v)}</p>`;
   else{const[ms,syn]=v;body=ms.map((m,i)=>`<div class="wm"><span class="wn">${i+1}</span><div>${m[2]?`<i class="wpos">${esc(m[2])}</i> `:""}${esc(m[0])}${m[1]?`<div class="wk">${esc(m[1])}</div>`:""}</div></div>`).join("")+(syn&&syn.length?`<p class="wsyn"><b>Similar:</b> ${syn.map(esc).join(", ")}</p>`:"")}
   const wp=ov.querySelector(".wp");if(wp)wp.innerHTML=`<h3>${esc(w)}</h3>${body}<button class="btn ghost" data-wpx>Close</button>`}
+/* the clue box keeps what you typed while the screen refreshes, and can check the clue (Dec 24, 2026) */
+let cwD="",cnD="1",ckR=null,ckN=0,ckL=null,lostNote="",was={};
+const cnBoard=()=>(S&&S.words||[]).filter((w,i)=>!(S.covers||[])[i]);
+const ckLoad=()=>ckL||(ckL=new Promise((res,rej)=>{if(window.CK)return res();const s=document.createElement("script");s.src="../lib/clueck.js?v=1";s.onload=res;s.onerror=()=>{ckL=null;rej()};document.head.appendChild(s)}));
+function cnForm(){ckLoad().catch(()=>{});return`<div class="cform"><input id="cword" maxlength="24" placeholder="Clue word" value="${esc(cwD)}"><select id="cn">${["1","2","3","4","5","6","7","8","9","0","∞"].map(n=>`<option ${n===cnD?"selected":""}>${n}</option>`).join("")}</select></div><div class="row2"><button class="btn" data-sendclue>Send clue</button><button class="btn ghost" data-ckclue>⚖️ Is it legal?</button></div><div id="ckBox">${ckHTML()}</div>`}
+function ckHTML(){const r=ckR;if(!r)return"";if(r.busy)return`<p class="small" style="margin:8px 0 0">Checking “${esc(r.w)}”…</p>`;if(r.msg)return`<div class="wait" style="color:#ff9d8a;text-align:left">❌ ${esc(r.msg)}</div>`;
+  const R=r.R,c={legal:"#58e08a",gray:"#ffd23f",illegal:"#ff9d8a"}[R.v];return`<div style="border:2px solid ${c};border-radius:14px;padding:10px 12px;margin-top:8px;text-align:left"><b style="color:${c};font-size:19px">${esc(R.label||R.v)}</b> <span class="small">${esc(R.clue)}${R.conf?` · ${R.conf}% sure`:""}</span>${R.why.concat(R.notes).map(x=>`<p class="small" style="margin:6px 0 0">${esc(x)}</p>`).join("")}${R.v!=="legal"&&/^(null|SOFT)$/.test(String(CK.quick(r.w,cnBoard())))?`<button class="btn ghost" data-sendany style="margin-top:8px">Send it anyway (your group decides)</button>`:""}</div>`}
+const ckPaint=()=>{const b=document.getElementById("ckBox");if(b)b.innerHTML=ckHTML()};
+async function ckGo(w){w=String(w||"").trim();if(!w)return;const my=++ckN;ckR={w,busy:1};ckPaint();try{await ckLoad();const R=await CK.check(w,cnBoard());if(my===ckN){ckR={w,R};ckPaint()}}catch(e){if(my===ckN){ckR={w,msg:"Couldn't check that right now."};ckPaint()}}}
+function cnSend(any){const e=document.getElementById("cword"),w=(e&&e.value||cwD).trim(),n=(document.getElementById("cn")||{}).value||cnD;if(!w)return;
+  if(!any&&window.CK){const q=CK.quick(w,cnBoard());if(q==="SOFT"){ckGo(w);return}if(q){ckR={w,msg:q};ckPaint();return}}
+  send(any?{t:"clue",w,n,ok:1}:{t:"clue",w,n});cwD="";cnD="1";ckR=null;ckN++;typing=false;buzz();if(e)e.value="";ckPaint()}
+/* say so when this phone stops being the host or a captain */
+function noticeLoss(d){if(!d||!d.screen)return;const c=d.me&&d.me.cap===true;if(was.h&&!d.isHost)lostNote=`You're not the host any more${d.hostName?". "+d.hostName+" is":""}.`;else if(was.c&&!c&&d.me&&d.mode==="caps"&&!was.step)lostNote="You're not a captain any more. Tap “Become a captain” to get your spot back.";else if(d.isHost&&/host any more/.test(lostNote)||c&&/captain any more/.test(lostNote))lostNote="";was={h:!!d.isHost,c}}
 function cnProxyView(){const o=(S.offCaps||[]).find(x=>x.name===cnProxy);if(!o){cnProxy="";return""}
   const key=o.side==="B"?S.pkB:S.pkA;let h=`<div class="wait" style="color:var(--gold)">🤫 Only ${esc(o.name)} looks now</div>`;
   h+=`<div class="box"><h3>🔑 ${esc(o.name)}'s key${o.team?` · ${esc(o.team)}`:""}</h3><div class="secret" id="sec">${key?cnKeyInner(key):""}<div class="veil">🤫 Hidden. Hold the button below.</div></div><button class="btn hold" data-hold>🔑 ${esc(o.name)}: hold to see the key</button></div>`;
   if(S.clue)h+=`<div class="clue"><small>${esc(S.clue.label||"CLUE")}</small>${esc(S.clue.word)} · ${esc(S.clue.n)}</div>`;
-  if(!S.over&&o.canClue)h+=`<div class="box"><h3>${esc(o.name)}: send a clue</h3><div class="cform"><input id="cword" maxlength="24" placeholder="Clue word"><select id="cn">${["1","2","3","4","5","6","7","8","9","0","∞"].map(n=>`<option>${n}</option>`).join("")}</select></div><button class="btn" data-sendclue>Send clue</button></div>`;
+  if(!S.over&&o.canClue)h+=`<div class="box"><h3>${esc(o.name)}: send a clue</h3>${cnForm()}</div>`;
   return h+`<button class="btn ghost" data-proxy="">Done, give the phone back</button>`}
 function cnCaps(){const me=S.me||{},C=S.caps||[],T=S.teams||["Red","Blue"];let h="";
   cnPickAnim(S.pick);
@@ -329,7 +347,7 @@ function cnWidgets(){let h="";
   const rp=cnRepl&&S.isHost;let conf="";if(rp){conf=`<div class="cnconf"><b>${cnRepl.size?`${cnRepl.size} word${cnRepl.size>1?"s":""} picked`:"Tap the words you want gone"}</b><div class="row2"><button class="btn" data-cnrepgo ${cnRepl.size?"":"disabled"}>🔁 Replace</button><button class="btn ghost" data-cnrepnever ${cnRepl.size?"":"disabled"}>👎 Never show</button></div><button class="btn ghost" data-cnrepx style="margin-top:6px">Cancel</button></div>`}
   else if(S.sheet&&tap&&cc){cc._own=1;if(cl)cl._own=1;conf=`<div class="cnconf"><b>Cover “${esc(S.sheet)}”?</b><div class="row2"><button class="btn" data-b="${cc.i}">✓ ${esc(cc.t)}</button>${cl?`<button class="btn ghost" data-b="${cl.i}">Cancel</button>`:""}</div></div>`}
   h+=cnSec("board",rp?"Pick words to replace":!tap?"The board":"Tap a word to guess it",conf+`<div class="words">${S.words.map((w,i)=>{const c=S.covers[i];return`<div class="wc"><button data-tap="${i}" class="${c?"cov":""} ${rp&&cnRepl.has(i)?"rsel":""}" style="${c?`background:${KC[c]}`:""}" ${rp?"":c||!tap?"disabled":""}>${esc(w)}</button><button class="wi" data-info="${esc(w)}" aria-label="What does ${esc(w)} mean?">i</button></div>`}).join("")}</div><p class="small" style="margin:6px 0 0;opacity:.7">Tap ⓘ on a card to see what the word means.</p>`);
-  if(!S.over&&S.canClue!==false)h+=cnSec("clue","✏️ Send a clue",`<div class="cform"><input id="cword" maxlength="24" placeholder="Clue word"><select id="cn">${["1","2","3","4","5","6","7","8","9","0","∞"].map(n=>`<option>${n}</option>`).join("")}</select></div><button class="btn" data-sendclue>Send clue</button>`);
+  if(!S.over&&S.canClue!==false)h+=cnSec("clue","✏️ Send a clue",`${cnForm()}`);
   if(S.isHost)h+=cnSec("host","🎛️ Game controls",cnHostCtl(duet));
   return h}
 function cnHostCtl(duet){const f=S.cfg||{o:10,lv:"easy",undo:0,ed:"classic"},allO=f.o===10;const L=[["easy","🟢 Easy"],["medium","🟡 Medium"],["hard","🔴 Hard"],["all","🎲 Everything"]];
@@ -753,6 +771,7 @@ function render(){
   if(state==="lost"){app.innerHTML=`<h1>📱 Remote</h1><p class="err">Lost the connection to the TV.</p><button class="btn" data-rejoin>Reconnect</button><button class="btn ghost" data-leave>New code</button>`;return}
   const s=S||{};let h=`<div class="top"><span class="pill">● ${esc(s.code||code)}</span>${s.isHost?`<span class="me">👑 Host</span>`:""}${s.mode==="lobby"&&s.me?`<span class="me">🙋 ${esc(s.me.name)}${s.me.team?" · "+esc(s.me.team):""}${s.me.role?" · "+esc(s.me.role):""}</span>`:""}<span class="sp"></span><button class="lnk" data-tvhome>📺 Switch</button><button class="lnk" data-leave>Leave</button></div><div class="game">${esc(s.game||"Connected")}</div>`;
   if(s.mode==="lobby"&&!s.started){const y=window.scrollY;app.innerHTML=h+lobbyView(s);window.scrollTo(0,y);bind();return}
+  if(lostNote)h+=`<div class="wait" style="color:#ffd23f;display:flex;gap:10px;align-items:center;justify-content:space-between;text-align:left"><span>⚠️ ${esc(lostNote)}</span><button class="lnk" data-okloss>OK</button></div>`;
   if(s.who)h+=`<div class="who">${esc(s.who)}</div>`;
   if(s.hint&&s.canAct!==false)h+=`<p class="hint">${esc(s.hint)}</p>`;
   if(s.wait&&(s.canAct===false||(s.canTap===false&&s.canClue===false)))h+=`<div class="wait">⏳ ${esc(s.wait)}</div>`;
@@ -761,7 +780,7 @@ function render(){
   const setupPhase=s.screen==="menu"||(s.g==="popcorn"&&!["reader","pass","result","solo"].includes(s.screen));
   if(setupPhase&&!s.isHost&&s.hostName)h+=`<div class="wait">⏳ 👑 ${esc(s.hostName)} is setting up the game</div>`;
   if(s.isHost&&setupPhase){h+=hostBlock(s,true);app.innerHTML=h;bind();return}
-  if(!s.hostOn&&s.hostName&&!s.isHost)h+=`<button class="btn ghost" data-claim>👑 ${esc(s.hostName)} left? Become host</button>`;
+  if(!s.isHost&&s.hostName&&(!s.hostOn||/^angel\b/i.test(name)))h+=`<button class="btn ghost" data-claim>👑 ${s.hostOn?"Take over as host":esc(s.hostName)+" left? Become host"}</button>`;
   if(s.buttons&&s.buttons.some(b=>!b._own)&&!s._ownBtns)h+=`<div class="box"><h3>TV buttons</h3>${s.buttons.filter(b=>!b._own).map(b=>`<button class="btn ${b.ghost?"ghost":""}" data-b="${b.i}" ${b.dis?"disabled":""}>${esc(b.t)}</button>`).join("")}</div>`;
   if(s.isHost)h+=hostBlock(s,false);
   const y=window.scrollY;app.innerHTML=h;window.scrollTo(0,y);bind();
@@ -799,7 +818,8 @@ function bind(){
   {const i=document.getElementById("cncode");if(i){i.addEventListener("focus",()=>{typing=true});i.addEventListener("blur",()=>{setTimeout(()=>{typing=false},400)})}}
   const ca=document.getElementById("capadd");if(ca){ca.addEventListener("focus",()=>{typing=true});ca.addEventListener("blur",()=>{setTimeout(()=>{typing=false},400)});ca.addEventListener("keydown",e=>{if(e.key==="Enter"){const b=document.querySelector("[data-capadd]");if(b)b.click()}})}
   const rn=document.getElementById("cnren");if(rn){rn.addEventListener("focus",()=>{typing=true});rn.addEventListener("blur",()=>{setTimeout(()=>{typing=false},400)});rn.addEventListener("keydown",e=>{if(e.key==="Enter"){const b=document.querySelector("[data-rensave]");if(b)b.click()}})}
-  const cw=document.getElementById("cword");if(cw){cw.addEventListener("focus",()=>{typing=true});cw.addEventListener("blur",()=>{setTimeout(()=>{typing=false;render()},400)})}
+  const cw=document.getElementById("cword"),cs=document.getElementById("cn");if(cw&&cs){const off=()=>setTimeout(()=>{const a=document.activeElement;if(a&&(a.id==="cword"||a.id==="cn"))return;typing=false;render()},400);
+    [cw,cs].forEach(e=>{e.addEventListener("focus",()=>{typing=true});e.addEventListener("blur",off)});cw.addEventListener("input",()=>{cwD=cw.value;if(ckR&&!ckR.busy){ckR=null;ckPaint()}});cs.addEventListener("change",()=>{cnD=cs.value});cs.addEventListener("input",()=>{cnD=cs.value})}
 }
 app.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
   if(t.hasAttribute("data-join"))return join();
@@ -824,6 +844,7 @@ app.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return
   if(t.dataset.info!=null){cnInfo(t.dataset.info);return}
   if(t.dataset.proxy!=null){cnProxy=t.dataset.proxy;buzz();window.scrollTo(0,0);render();return}
   if(t.hasAttribute("data-capadd")){const i=document.getElementById("capadd"),v=(i&&i.value||"").trim().slice(0,20);if(v)send({t:"addcap",name:v});typing=false;buzz();return}
+  if(t.dataset.cap==="0")was.step=true;else if(t.dataset.cap)was.step=false;
   if(t.dataset.capdel!=null){send({t:"delcap",name:t.dataset.capdel});buzz();return}
   if(t.dataset.cap!=null){send({t:"cap",on:t.dataset.cap==="1"});buzz();return}
   if(t.hasAttribute("data-pickcaps")){send({t:"pickcaps"});buzz();return}
@@ -895,8 +916,10 @@ app.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return
   if(t.dataset.team!=null){send({t:"lobby",team:t.dataset.team});buzz();return}
   if(t.dataset.role!=null){send({t:"lobby",role:t.dataset.role});buzz();return}
   if(t.hasAttribute("data-ready")){send({t:"lobby",ready:!(S&&S.me&&S.me.ready)});buzz();return}
-  if(t.hasAttribute("data-sendclue")){const w=document.getElementById("cword").value.trim(),n=document.getElementById("cn").value;if(!w)return;send({t:"clue",w,n});typing=false;buzz();
-    document.getElementById("cword").value="";return}
+  if(t.hasAttribute("data-sendclue")){cnSend();return}
+  if(t.hasAttribute("data-sendany")){cnSend(true);return}
+  if(t.hasAttribute("data-ckclue")){ckGo((document.getElementById("cword")||{}).value||cwD);buzz();return}
+  if(t.hasAttribute("data-okloss")){lostNote="";render();return}
 });
 app.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.target.id==="code"||e.target.id==="name"))join()});
 render();

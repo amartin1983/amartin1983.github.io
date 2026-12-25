@@ -877,7 +877,7 @@ html.slim .logdown{display:block}
 #gnTipB,#gnTipB.min{padding:9px 10px 9px 8px!important;font-size:15px!important;line-height:19px!important;min-height:37px;box-sizing:border-box}
 @media (max-width:700px){#gnTipB,#gnTipB.min{padding:7px 5px 7px 4px!important;font-size:14px!important;line-height:17px!important;min-height:31px}}
 #gnTipB:hover,#gnTipB:focus{opacity:1!important}
-.goclue .gopass{background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);color:#fff;margin-left:6px}
+.goclue .gopass{background:var(--np,#3d8f6a);border:2px solid rgba(255,255,255,.55);color:#fff;margin-left:6px;font-weight:900}.mid .passb{color:#fff;font-weight:900;border:2px solid rgba(255,255,255,.5)}.mid .passb.tb{background:#2f6fd0}.mid .passb.tr{background:#c93f3a}html.tv main.bview .score .mid .passb,html.slim .score .mid .passb{height:46px!important;font-size:18px}.passb:focus,.gopass:focus{outline:4px solid #ffd23f;outline-offset:2px}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-agent" viewBox="0 0 48 48"><path d="M8 46c1-10 7-16 16-16s15 6 16 16z"/><path class="cut" d="M20.5 30.5L24 39l3.5-8.5z"/><circle cx="24" cy="21" r="7"/><path d="M14.5 15.5c.8-6.5 3.6-10 9.5-10s8.7 3.5 9.5 10z"/><ellipse cx="24" cy="16" rx="14" ry="3.2"/></symbol>
@@ -1382,7 +1382,10 @@ const CK=(()=>{
  async function check(raw,board){raw=String(raw||"").trim();const clue=A(raw);const R={v:"legal",conf:95,why:[],notes:[],online:true,clue:raw.toUpperCase()};
   const bad=(c,t)=>{R.conf=R.v==="illegal"?Math.max(R.conf,c):c;R.v="illegal";R.why.push("❌ "+t)};
   const meh=(c,t)=>{if(R.v==="legal"){R.v="gray";R.conf=c}else if(R.v==="gray")R.conf=Math.min(R.conf,c);R.why.push("⚠️ "+t)};
-  if(!clue){R.v="gray";R.conf=0;R.why.push("Type a clue first.");return R}
+  if(!clue){R.label=V.gray;R.v="gray";R.conf=0;if(!raw){R.why.push("Type a clue first.");return R}
+   if(/^\d+$/.test(raw)){R.v="legal";R.label=V.legal;R.conf=85;R.why.push("✅ A number is allowed when it's about meaning (8 for OCTOPUS).");R.notes.push("It can't be a hint about spelling, position, or how many words to find.")}
+   else{R.v="illegal";R.label=V.illegal;R.conf=85;R.why.push("❌ A clue has to be one word. "+R.clue+" uses a symbol"+(/%/.test(raw)?", and it's said as more than one word (\"percent\" adds one). Try a single word that means the same, like QUARTER for 25%":"")+".")}
+   return R}
   const B=board.map(w=>({w,a:A(w)})).filter(x=>x.a);
   const words=raw.split(/\s+/).filter(Boolean);
   if(words.length>1){bad(90,`"${raw}" is ${words.length} words. Clues must be one word. Groups can agree to allow real two-word names and compounds like NEW YORK or ICE CREAM.`)}
@@ -1504,7 +1507,7 @@ function scoreboard(){
         <div class="pips">${Array.from({length:t[team]},(_,k)=>`<svg class="pip ${k<c[team]?"gone":""}"><use href="#i-agent"/></svg>`).join("")}</div>
         <div class="turnflag">${G.turn===team&&!G.over?"Their turn":G.first===team?"Went first":""}</div></div>`;
     };
-    return `<div class="score">${plate("red")}<div class="mid"><button class="btn" data-act="endturn" ${G.over?"disabled":""}>End turn</button></div>${plate("blue")}</div>`;
+    return `<div class="score">${plate("red")}<div class="mid"><button class="btn passb ${G.turn==="red"?"tb":"tr"}" data-act="endturn" ${G.over?"disabled":""}>⏭ Pass to ${TEAM[G.turn==="red"?"blue":"red"]}</button></div>${plate("blue")}</div>`;
   }
   const out = G.turnsLeft<=0 && !G.over;
   return `<div class="score duet">
@@ -1547,7 +1550,7 @@ function goSides(){
   const cl=G.clues.slice().reverse();
   const C=cl.length?cl.map((c,k)=>`<li class="${k===0?"gcur":""}"><span class="gcw" style="color:${TC(c.team)}">${esc(c.word)}</span><span class="gcn">${esc(String(c.n))}</span></li>`).join(""):`<li class="gnone">No clues yet</li>`;
   const who = G.mode==="classic" ? TEAM[G.turn] : "Side "+G.giver;
-  const F=`<form class="goclue" id="goclueform" autocomplete="off" style="--tc:${TC(G.mode==="classic"?G.turn:"green")}"><span class="gowho">${esc(who)} clue</span><input id="gocw" maxlength="24" placeholder="Type the clue" aria-label="Clue word" ${G.over?"disabled":""}><select id="gocn" aria-label="Number">${[1,2,3,4,5,6,7,8,9].map(n=>`<option value="${n}">${n}</option>`).join("")}</select><button class="btn primary" type="submit" ${G.over?"disabled":""}>Give clue</button>${G.over?"":`<button class="btn gopass" type="button" data-act="endturn">⏭ ${G.mode==="classic"?"Pass to "+TEAM[G.turn==="red"?"blue":"red"]:"End turn"}</button>`}</form>`;
+  const F=`<form class="goclue" id="goclueform" autocomplete="off" style="--tc:${TC(G.mode==="classic"?G.turn:"green")}"><span class="gowho">${esc(who)} clue</span><input id="gocw" maxlength="24" placeholder="Type the clue" aria-label="Clue word" ${G.over?"disabled":""}><select id="gocn" aria-label="Number">${[1,2,3,4,5,6,7,8,9].map(n=>`<option value="${n}">${n}</option>`).join("")}</select><button class="btn primary" type="submit" ${G.over?"disabled":""}>Give clue</button>${G.over?"":`<button class="btn gopass" type="button" data-act="endturn" ${G.mode==="classic"?`style="--np:${G.turn==="red"?"#2f6fd0":"#c93f3a"}"`:""}>⏭ ${G.mode==="classic"?"Pass to "+TEAM[G.turn==="red"?"blue":"red"]:"End turn"}</button>`}</form>`;
   return `<aside class="goside golog"><h4>Guesses</h4><ol>${L}</ol></aside><aside class="goside goclues"><h4>Clues</h4><ol>${C}</ol></aside>${F}`;
 }
 function boardTab(){
@@ -2117,7 +2120,7 @@ const go=()=>{if(typeof roomNs!=="undefined"&&!roomNs){roomNs=FBROOM;joinRoom().
 if(document.readyState==="complete")setTimeout(go,300);else window.addEventListener("load",()=>setTimeout(go,300));
 window.__cnFB=FBROOM;})();
 </script>
-<script>(function(){if(/github\.io$/.test(location.hostname)||/[?&]peerhost=/.test(location.search)){var s=document.createElement("script");s.src="../remote/gn-remote.js?v=1223e";document.head.appendChild(s)}})()</script>
+<script>(function(){if(/github\.io$/.test(location.hostname)||/[?&]peerhost=/.test(location.search)){var s=document.createElement("script");s.src="../remote/gn-remote.js?v=1224a";document.head.appendChild(s)}})()</script>
 <script>/* 🎓 tips for first-timers (party games): best-move coaching doesn't fit these, so they get tips */
 (function(){var K="gn_tips_hide_codenames",T=["Spymaster: a safe clue for 2 beats a risky clue for 4.", "Check every clue against the assassin before you say it.", "Guessers: say your thinking out loud before anyone touches a card.", "Use the extra guess (clue number + 1) to pick up a word from an earlier clue.", "When you're unsure, stop guessing. Ending your turn beats hitting the other team's word."],hide=false;try{hide=localStorage.getItem(K)==="1"}catch(e){}
 var st=document.createElement("style");st.textContent="#gnTipB{position:fixed;left:0;top:46%;z-index:9998;border:0;border-radius:0 14px 14px 0;background:#ffd75a;color:#3a2a00;font:900 15px system-ui,sans-serif;padding:9px 10px 9px 8px;box-shadow:2px 3px 12px rgba(0,0,0,.35);opacity:.92;cursor:pointer}#gnTipB.min{padding:6px 3px;font-size:11px;opacity:.45}@media(max-width:600px){#gnTipB:not(.min){padding:7px 5px 7px 4px;font-size:14px;opacity:.85}#gnTipB .tw{display:none}}#gnTipS{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}#gnTipS>div{background:#2a2418;color:#fbf3dc;border:2px solid #ffd75a;border-radius:18px 18px 0 0;max-width:560px;width:100%;padding:18px 18px calc(18px + env(safe-area-inset-bottom));font:500 16px/1.45 system-ui,sans-serif;max-height:80vh;overflow:auto}#gnTipS h3{margin:0 0 8px;color:#ffd75a;font:900 18px system-ui,sans-serif}#gnTipS ol{margin:0 0 12px 20px;padding:0}#gnTipS li{margin:6px 0}#gnTipS .r{display:flex;gap:8px}#gnTipS button{flex:1;border:0;border-radius:12px;padding:12px;font:800 15px system-ui,sans-serif;background:#ffd75a;color:#3a2a00;cursor:pointer}#gnTipS button.s{background:rgba(255,255,255,.12);color:#fbf3dc}";document.head.appendChild(st);
