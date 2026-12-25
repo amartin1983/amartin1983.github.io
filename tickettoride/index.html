@@ -390,7 +390,7 @@ function teachSlides(){return [["🎯","Most points wins","Claim routes, finish 
  ["🌈","Face-up rainbow","Taking a face-up 🌈 uses your whole draw."],
  ["🔔","The end","When someone has 2 or fewer trains left, everyone gets one last turn."]]}
 function teachFresh(g){return g.phase==="setup"}
-function tvTeach(L){if(!G||G.over)return;const sl=teachSlides().filter(Boolean);const key=G.players.map(p=>p.name).join();if(key!==ttKey){ttKey=key;ttDone=!teachFresh(G);ttStart=Date.now();ttTipUntil=0}
+function tvTeach(L){if(!G||G.over||G.result){L.querySelectorAll(".tvteach,.tvtip").forEach(e=>e.remove());return}const sl=teachSlides().filter(Boolean);const key=G.players.map(p=>p.name).join();if(key!==ttKey){ttKey=key;ttDone=!teachFresh(G);ttStart=Date.now();ttTipUntil=0}
  let o=L.querySelector(".tvteach"),t=L.querySelector(".tvtip");
  if(!ttDone&&teachFresh(G)){const k=Math.floor((Date.now()-ttStart)/7500)%sl.length,S0=sl[k];const h=`<div class="tt"><h2>How to play Ticket to Ride</h2><div class="sl" data-k="${k}"><div class="em">${S0[0]}</div><div class="hd">${S0[1]}</div><div class="bd">${S0[2]}</div></div><div class="dots">${sl.map((_,i)=>`<i class="${i===k?"on":""}"></i>`).join("")}</div><div class="ft">This goes away after the first move. Tips stay at the bottom for a bit.</div></div>`;
   if(!o){o=document.createElement("div");o.className="tvteach";L.appendChild(o)}if(o.dataset.k!==String(k)){o.innerHTML=h;o.dataset.k=k}if(t)t.remove();return}
@@ -493,7 +493,8 @@ document.addEventListener("keydown",e=>{if(screen!=="game"||!G||G.phase!=="turn"
  if(/^[1-5]$/.test(k)){const b=document.querySelector(`[data-act=face][data-v="${+k-1}"]`);if(b&&!b.disabled)ACT.face(b);return}
  if(k==="d"){ACT.deck();return}if(k==="t"&&!G.drew){ACT.tickets();return}if(k==="escape"){selR=-1;render();return}
  if(k==="enter"&&selR>=0){const b=document.querySelector("[data-act=claim]");if(b)ACT.claim(b)}});
-document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;SFX.tap();const k=b.dataset.act;if(ACT[k])ACT[k](b)});
+/* double-tap guard: a second tap within 350 ms of a move is ignored (a re-drawn button under the finger could be another move) */let tgLast=0;const TGM=new Set(['claim', 'deck', 'face', 'keep', 'tickets', 'pass', 'again']);function tapGuard(k){const n=Date.now();if(n-tgLast<350)return true;if(TGM.has(k))tgLast=n;return false}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(b&&!b.disabled&&tapGuard(b.dataset.act))return;if(!b||b.disabled)return;SFX.tap();const k=b.dataset.act;if(ACT[k])ACT[k](b)});
 document.addEventListener("input",e=>{const t=e.target;if(t.dataset.name!=null){S.names[+t.dataset.name]=t.value;saveSet()}});
 
 /* ============ EVERYONE'S PHONE / TV (website only) ============ */

@@ -379,7 +379,7 @@ function teachSlides(){return [["🚀","Everyone on the same team","Win the tric
  ["🤫","No talking about your cards","Once per mission you may show one card with 📡 and say if it's your highest, lowest or only one of that color."],
  ["🔢","Order tokens","Numbers and arrows on tasks say the order they must happen."]]}
 function teachFresh(g){return g.attempt===1&&g.phase==="draft"&&g.tasks.every(t=>t.owner<0)}
-function tvTeach(L){if(!G||G.over)return;const sl=teachSlides().filter(Boolean);const key=G.players.map(p=>p.name).join();if(key!==ttKey){ttKey=key;ttDone=!teachFresh(G);ttStart=Date.now();ttTipUntil=0}
+function tvTeach(L){if(!G||G.over||G.result){L.querySelectorAll(".tvteach,.tvtip").forEach(e=>e.remove());return}const sl=teachSlides().filter(Boolean);const key=G.players.map(p=>p.name).join();if(key!==ttKey){ttKey=key;ttDone=!teachFresh(G);ttStart=Date.now();ttTipUntil=0}
  let o=L.querySelector(".tvteach"),t=L.querySelector(".tvtip");
  if(!ttDone&&teachFresh(G)){const k=Math.floor((Date.now()-ttStart)/7500)%sl.length,S0=sl[k];const h=`<div class="tt"><h2>How to play The Crew</h2><div class="sl" data-k="${k}"><div class="em">${S0[0]}</div><div class="hd">${S0[1]}</div><div class="bd">${S0[2]}</div></div><div class="dots">${sl.map((_,i)=>`<i class="${i===k?"on":""}"></i>`).join("")}</div><div class="ft">This goes away after the first move. Tips stay at the bottom for a bit.</div></div>`;
   if(!o){o=document.createElement("div");o.className="tvteach";L.appendChild(o)}if(o.dataset.k!==String(k)){o.innerHTML=h;o.dataset.k=k}if(t)t.remove();return}
@@ -458,7 +458,8 @@ const ACT={
 };
 function again(k,att){if(ON){NEXT={mission:k,attempt:att};GNDuo.rematch();return}const ps=G.players.map(p=>({name:p.name}));G=newGame(ps,{mission:k,attempt:att});S.mission=k;saveSet();cover=true;sel=null;save();render()}
 let NEXT=null;
-document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const k=b.dataset.act;if(k!=="hc")SFX.tap();if(ACT[k])ACT[k](b)});
+/* double-tap guard: a second tap within 350 ms of a move is ignored (a re-drawn button under the finger could be another move) */let tgLast=0;const TGM=new Set(['pick', 'play', 'sigpick', 'next', 'retry']);function tapGuard(k){const n=Date.now();if(n-tgLast<350)return true;if(TGM.has(k))tgLast=n;return false}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(b&&!b.disabled&&tapGuard(b.dataset.act))return;if(!b)return;const k=b.dataset.act;if(k!=="hc")SFX.tap();if(ACT[k])ACT[k](b)});
 document.addEventListener("input",e=>{const t=e.target;if(t.dataset.name!=null){S.names[+t.dataset.name]=t.value;saveSet()}});
 
 /* ============ EVERYONE'S PHONE / TV (website only) ============ */
