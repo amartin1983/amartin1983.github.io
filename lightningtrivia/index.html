@@ -154,7 +154,7 @@ label.tg{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1p
 .lto{display:grid;grid-template-columns:1fr 1fr;gap:6px;position:relative}
 .lto.n3,.lto.n5,.lto.n6{grid-template-columns:1fr 1fr 1fr}.lto.n7,.lto.n8,.lto.n9,.lto.n10{grid-template-columns:repeat(4,1fr)}
 .opt{border-radius:12px;padding:9px;background:rgba(255,255,255,.08);border:2px solid rgba(255,226,74,.25);font:700 14px/1.2 system-ui;text-align:center;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px}
-.opt.ok{background:#2f8a4a;border-color:#7dffa4;color:#fff}.opt.herd{background:#7a4a9a;border-color:#ffb4d8;color:#fff}
+.opt.ok{background:#2f8a4a;border-color:#7dffa4;color:#fff}.opt.herd{background:#7a4a9a;border-color:#ffb4d8;color:#fff}.opt.no{opacity:.38;text-decoration:line-through}.ttb{font:900 clamp(17px,2.4vw,30px)/1.15 system-ui;text-align:center;padding:9px 14px;border-radius:14px;background:rgba(255,255,255,.14);margin:0 0 8px}.ttb.steal{background:#ffd23f;color:#2a1d0a}.ttb.won{background:#2f9e5b;color:#fff}
 .opt .who{display:block;font:600 11px system-ui;opacity:.9;margin-top:2px}.opt .cnt{display:block;font:900 18px system-ui;color:#ffe24a}
 .intro{text-align:center;padding:14px 4px 8px;position:relative}
 .intro .up{font:800 12px system-ui;letter-spacing:2px;color:#9aa6ff;text-transform:uppercase}
@@ -343,12 +343,19 @@ function make(g,k,used){const B=BANK[k];let i,guard=0;do{i=Math.floor(rnd(g)*B.l
  if(k==="ww"){const yr=x[2]==="yr";return{k:"num",m:"under",t:x[0],a:x[1],u:yr?"":x[2],yr,f:x[3]}}
  if(k==="tl")return{k:"num",m:"close",t:"What year?",big:x[0],a:x[1],yr:true,f:""};
  return null}
+/* taking turns: a number question gets four choices, so the other team can steal */
+function pick4(g,q){if(!q||q.k!=="num"||!g.o.tt)return q;const a=q.a,w=Number.isInteger(a),r=x=>w?Math.round(x):Math.round(x*10)/10;const st=q.yr?[3,4,5,6,8][Math.floor(rnd(g)*5)]:Math.max(w?1:.1,r(Math.abs(a)*[.15,.2,.25,.3][Math.floor(rnd(g)*4)]));let k=Math.floor(rnd(g)*4);if(!q.yr&&a>0)while(k&&a-k*st<=0)k--;if(q.yr&&a>1800)while(k<3&&a+(3-k)*st>2026)k++;
+ return{k:"mc",t:q.t,big:q.big,o:[0,1,2,3].map(j=>fmt(q,r(a+(j-k)*st))),c:k,f:q.f||""}}
 function newGame(cfg){const o=Object.assign({per:3,laps:1,off:[]},cfg.opts||{});const n=cfg.players.length;
  const P=cfg.players.map(p=>({name:p.name,bot:p.bot|0,coach:!!p.coach,id:p.id||null,sc:0,a:null,right:0}));
  const g={v:1,rs:(cfg.seed>>>0)||((Math.random()*2**31)|0),o,P,n,seq:[],si:0,qj:0,ph:"intro",q:[],qi:0,first:0,log:[],turn:0,res:null,qn:0,hist:[]};
  let on=GK.filter(k=>!(o.off||[]).includes(k)&&BANK[k]&&BANK[k].length);if(!on.length)on=GK.slice();
+ /* taking turns (Quick play on the TV): no herd questions, since everyone has to answer those */
+ if(o.tt){on=on.filter(k=>k!=="hm");if(!on.length)on=GK.filter(k=>k!=="hm")}
  const used={};on.forEach(k=>used[k]=new Set());
- for(let lap=0;lap<Math.max(1,o.laps|0);lap++){const ord=shuf(g,on.slice());ord.forEach(k=>{const qs=[];for(let j=0;j<Math.max(1,o.per|0);j++){const q=make(g,k,used[k]);if(q)qs.push(q)}g.seq.push({k,qs})})}
+ for(let lap=0;lap<Math.max(1,o.laps|0);lap++){const ord=shuf(g,on.slice());ord.forEach(k=>{const qs=[];for(let j=0;j<Math.max(1,o.per|0);j++){const q=pick4(g,make(g,k,used[k]));if(q)qs.push(q)}g.seq.push({k,qs})})}
+ /* every team starts the same number of questions */
+ if(o.tt)for(let z=g.seq.length-1,t=g.seq.reduce((a,x)=>a+x.qs.length,0);t%n;t++){const s=g.seq[z];s.qs.push(pick4(g,make(g,s.k,used[s.k])));z=z?z-1:g.seq.length-1}
  g.first=Math.floor(rnd(g)*n);g.total=g.seq.reduce((s,x)=>s+x.qs.length,0);
  L(g,`⚡ Lightning Trivia! ${g.seq.length} games, ${o.per} questions each. Here we go!`);intro(g,true);return g}
 function cur(g){const s=g.seq[g.si];return s?s.qs[g.qj]:null}
@@ -358,7 +365,7 @@ function intro(g,quiet){g.ph="intro";g.res=null;const G=curGame(g);if(!quiet)L(g
 function ask(g){g.ph="q";g.P.forEach(P=>P.a=null);g.q=[];for(let k=0;k<g.n;k++)g.q.push((g.first+k)%g.n);g.qi=0;g.first=(g.first+1)%g.n;g.qn++}
 function anchors(q){const a=q.a;if(q.yr)return["g:"+(a-20),"g:"+(a-5),"g:"+a,"g:"+(a+5),"g:"+(a+20)];return["g:"+Math.round(a*.5),"g:"+Math.round(a*.9),"g:"+a,"g:"+Math.round(a*1.1),"g:"+Math.round(a*2)]}
 function dec(g){if(g.ph==="over")return{who:-1,kind:"over",opts:[]};
- if(g.ph==="q"){const q=cur(g);return{who:g.q[g.qi],kind:q.k,opts:q.k==="num"?anchors(q):q.o.map((x,i)=>"a:"+i)}}
+ if(g.ph==="q"){const q=cur(g);return{who:g.q[g.qi],kind:q.k,opts:q.k==="num"?anchors(q):q.o.map((x,i)=>"a:"+i).filter((x,i)=>!(q.x||[]).includes(i))}}
  return{who:firstHuman(g),kind:g.ph,opts:["next"]}}
 function fmt(q,x){if(x==null)return"—";if(q.yr)return String(x);return Number(x).toLocaleString("en-US")+(q.u?" "+q.u:"")}
 function grade(g,quiet){const q=cur(g);const gain=g.P.map(()=>0);let W=[],note="";
@@ -376,6 +383,9 @@ function finish(g,quiet){const mx=Math.max(...g.P.map(P=>P.sc));let W=g.P.map((P
 function act(g,id,quiet){const d=dec(g);if(d.who<0)return false;const p=d.who,P=g.P[p];
  if(d.kind==="num"){const m=/^g:(-?\d{1,9}(\.\d{1,3})?)$/.exec(String(id));if(!m)return false;const x=+m[1];if(!isFinite(x))return false;P.a=x;g.turn++;if(!quiet)L(g,`${P.name} ${VB(P,"locks","lock")} in a guess.`,p);g.qi++;if(g.qi>=g.q.length)grade(g,quiet);return true}
  if(!d.opts.includes(id))return false;g.turn++;
+ if(d.kind==="mc"&&g.o.tt){const q=cur(g),i=+id.slice(2),st=g.qi>0;P.a=i;
+  if(i===q.c){g.stl=st?p:-1;if(!quiet)L(g,`${st?"🔁 Steal! ":""}${P.name}: ${q.o[i]}. Right!`,p);grade(g,quiet);return true}
+  (q.x=q.x||[]).push(i);g.stl=-1;g.qi++;if(!quiet)L(g,`${P.name}: ${q.o[i]}. Nope!`,p);if(g.qi>=g.q.length||q.x.length>=q.o.length-1)grade(g,quiet);return true}
  if(d.kind==="mc"||d.kind==="herd"){P.a=+id.slice(2);if(!quiet)L(g,`${P.name} ${VB(P,"locks","lock")} in an answer.`,p);g.qi++;if(g.qi>=g.q.length)grade(g,quiet);return true}
  if(d.kind==="intro"){ask(g);return true}
  if(d.kind==="rev"){g.res=null;g.qj++;if(g.qj<g.seq[g.si].qs.length){ask(g);return true}g.si++;g.qj=0;if(g.si>=g.seq.length){finish(g,quiet);return true}intro(g,quiet);return true}
@@ -384,7 +394,7 @@ function act(g,id,quiet){const d=dec(g);if(d.who<0)return false;const p=d.who,P=
 function bot(g,lvl){const d=dec(g);g.rs=(Math.random()*2**31)|0;if(d.opts.length===1)return d.opts[0];const q=cur(g);
  if(d.kind==="num"){const a=q.a;let x;if(q.yr)x=Math.round(a+(rnd(g)-.5)*(lvl?24:60));else{const f=1+(rnd(g)-.5)*(lvl?.5:1.1);x=a*f;x=a>=20||Number.isInteger(a)?Math.max(Number.isInteger(a)&&a>0?1:0,Math.round(x)):Math.round(x*10)/10}if(q.m==="under"&&lvl&&rnd(g)<.6)x=q.yr?x-3:Number.isInteger(a)?Math.max(0,Math.round(x*.85)):Math.round(x*.85*10)/10;return"g:"+Math.max(q.yr?0:0,x)}
  if(d.kind==="herd"){const k=Math.min(q.o.length,3);return"a:"+Math.floor(rnd(g)*k)}
- const pc=lvl?.72:.45;if(rnd(g)<pc)return"a:"+q.c;const w=q.o.map((x,i)=>i).filter(i=>i!==q.c);return"a:"+w[Math.floor(rnd(g)*w.length)]}
+ const pc=lvl?.72:.45;if(rnd(g)<pc)return"a:"+q.c;const w=q.o.map((x,i)=>i).filter(i=>i!==q.c&&!(q.x||[]).includes(i));if(!w.length)return"a:"+q.c;return"a:"+w[Math.floor(rnd(g)*w.length)]}
 function coach(g){const d=dec(g);const q=cur(g);
  if(d.kind==="num")return{best:{id:null,t:q.m==="under"?"Guess a little low":"Start from what you know",why:q.m==="under"?["The closest guess without going over wins. Going over scores nothing.","When unsure, shade your guess down a bit."]:["Think of a number you're sure of, then go up or down from it.","Only the closest guess scores, so don't play it too safe."]}};
  if(d.kind==="herd")return{best:{id:null,t:"Think like everyone else",why:["This isn't about being right. Pick what most people in the room will pick.","Only the biggest group scores. A tie for biggest scores nothing."]}};
@@ -444,6 +454,7 @@ function optSummary(o){const n=onCount(o);return n+" games × "+(o.per||3)+" que
 function rulesSheet(){sheet(`<h3>⚡ How to play Lightning Trivia</h3>
  <p>A quick tour of all our trivia games. Each game gets a few questions, then it's on to the next one.</p>
  <p><b>Everyone answers every question</b> on their own phone (or pass the phone). Most questions: a right answer is <b>+1</b>.</p>
+ <p><b>⚡ Quick play (teams on the TV, no phones):</b> teams take turns. If a team misses, the other team can steal the point. Number questions get four choices.</p>
  <ul>${LT.GAMES.map(x=>`<li>${x.e} <b>${esc(x.n)}</b>: ${esc(x.how)}</li>`).join("")}</ul>
  <p>Number questions: the closest guess gets <b>+1</b>, and an exact guess gets <b>+1 more</b>. Ties all score.</p>
  <p>Most points at the end wins. Turn games on or off in the setup (they start all on).</p>
@@ -470,7 +481,7 @@ $("addH").onclick=()=>{seats.push({name:"Player "+(seats.length+1),bot:0});drawS
 $("addB").onclick=()=>{seats.push({name:BOTN.find(n=>!seats.some(s=>s.name===n))||"Bot",bot:1});drawSeats()};
 $("mLocal").onclick=()=>{seats.forEach(s=>s.coach=false);drawSeats();show("setup")};$("backMenu1").onclick=()=>show("menu");
 $("startLocal").onclick=()=>{seats.forEach((s,i)=>{if(!s.name.trim())s.name=(s.bot?"Bot ":"Player ")+(i+1)});LS.set("lt_seats",seats);
- G=LT.newGame({players:seats.map(s=>({name:s.name.trim(),bot:s.bot,coach:!!s.coach})),opts:GO,seed:(Math.random()*2**31)|0});MODE="local";lastHuman=-1;PREV=null;const cw=G.P.filter(P=>P.coach).map(P=>P.name);if(cw.length)tip("🎓 Coach is on for "+esc(cw.join(" and ")));saveLocal();show("game");render()};
+ G=LT.newGame({players:seats.map(s=>({name:s.name.trim(),bot:s.bot,coach:!!s.coach})),opts:Object.assign({},GO,window.__gnQuick?{tt:1}:{}),seed:(Math.random()*2**31)|0});MODE="local";lastHuman=-1;PREV=null;const cw=G.P.filter(P=>P.coach).map(P=>P.name);if(cw.length)tip("🎓 Coach is on for "+esc(cw.join(" and ")));saveLocal();show("game");render()};
 function saveLocal(){if(MODE==="local")LS.set("lt_local",G)}
 if(LS.get("lt_local",null)&&LS.get("lt_local",{}).ph!=="over")$("mResume").classList.remove("hidden");
 $("mResume").onclick=()=>{G=LS.get("lt_local",null);if(!G)return;MODE="local";lastHuman=-1;PREV=null;show("game");render()};
@@ -493,7 +504,7 @@ function coachPanel(who,best){return`<div class="cpanel"><div class="ch">🎓 Co
 const mine=(d,v)=>v>=0&&d.who===v&&G.ph!=="over";
 const isQ=k=>k==="mc"||k==="herd"||k==="num";
 function render(){if(!G)return;const g=G,d=LT.dec(g);
- if(MODE==="local"){const hs=humans();if(hs.length>1&&d.who>=0&&!g.P[d.who].bot&&d.who!==lastHuman&&isQ(d.kind)){coverFor=d.who;$("coverName").textContent="Pass to "+g.P[d.who].name+(g.P[d.who].coach?" · 🎓 Coach on":"");$("coverWhy").textContent="Answer in secret. Others look away!";$("cover").classList.remove("hidden")}else{if(coverFor<0)$("cover").classList.add("hidden");if(d.who>=0&&!g.P[d.who].bot&&!isQ(d.kind))lastHuman=d.who}}
+ if(MODE==="local"){const hs=humans();if(hs.length>1&&!g.o.tt&&d.who>=0&&!g.P[d.who].bot&&d.who!==lastHuman&&isQ(d.kind)){coverFor=d.who;$("coverName").textContent="Pass to "+g.P[d.who].name+(g.P[d.who].coach?" · 🎓 Coach on":"");$("coverWhy").textContent="Answer in secret. Others look away!";$("cover").classList.remove("hidden")}else{if(coverFor<0)$("cover").classList.add("hidden");if(d.who>=0&&!g.P[d.who].bot&&!isQ(d.kind))lastHuman=d.who}}
  VIEW=!$("cover").classList.contains("hidden")?-1:viewerFor(d);const v=VIEW;
  CB=v>=0&&d.who===v&&g.ph!=="over"&&g.P[v].coach?coachGet(g):null;
  const key=g.turn+"|"+d.who+"|"+(NET.v||g.log.length);if(key!==decKey){decKey=key;decStart=Date.now()}
@@ -503,22 +514,22 @@ function dotsHTML(g){return`<div class="dots">${g.seq.map((s,i)=>`<i class="${i<
 function qHead(g,q){let h=`<div class="qtext">${esc(q.t)}</div>`;if(q.sub)h+=`<div class="qsub">${esc(q.sub)}</div>`;if(q.lab)h+=`<div class="qlab">${esc(q.lab)}</div>`;
  if(q.big)h+=`<div class="qbig${q.big.length>48?" long":""}">${esc(q.big)}</div>`;if(q.list)h+=`<div class="four">${q.list.map(x=>`<b>${esc(x)}</b>`).join("")}</div>`;return h}
 function optsBoard(g,q,show){const cnt=show&&g.res&&g.res.cnt;return`<div class="lto n${q.o.length}">${q.o.map((o,i)=>{const who=show?g.P.filter(P=>P.a===i).map(P=>P.name):[];const hw=show&&q.k==="herd"&&g.res&&g.res.W.length&&g.P[g.res.W[0]].a===i;
- return`<div class="opt${show&&q.k==="mc"&&i===q.c?" ok":""}${hw?" herd":""}"><span>${q.o.length>4?"":LET[i]+". "}${esc(o)}${cnt?`<span class="cnt">${cnt[i]}</span>`:""}${show&&who.length?`<span class="who">${who.map(esc).join(", ")}</span>`:""}</span></div>`}).join("")}</div>`}
+ return`<div class="opt${show&&q.k==="mc"&&i===q.c?" ok":""}${hw?" herd":""}${(q.x||[]).includes(i)?" no":""}"><span>${q.o.length>4?"":LET[i]+". "}${esc(o)}${cnt?`<span class="cnt">${cnt[i]}</span>`:""}${show&&who.length?`<span class="who">${who.map(esc).join(", ")}</span>`:""}</span></div>`}).join("")}</div>`}
 function numReveal(g,q){const R=g.res;const ord=g.P.map((P,i)=>i).sort((a,b)=>R.ans[a]-R.ans[b]);
  return`<div class="ans"><div class="lab">THE ANSWER</div><div class="v">${esc(LT.fmt(q,q.a))}</div></div><div class="gl">${ord.map(i=>`<div class="${R.W.includes(i)?"win":q.m==="under"&&R.ans[i]>q.a?"over":""}"><span>${esc(g.P[i].name)}${R.gain[i]>1?" 🎯 exact!":""}</span><span>${esc(LT.fmt(q,R.ans[i]))}</span></div>`).join("")}</div>`}
 function renderBoard(g,d,v){const G2=LT.curGame(g);let h=`<div class="felt" style="--gc:${G2?G2.c:"#ffe24a"}">${g.ph==="intro"||g.ph==="over"?`<span class="bolt">⚡</span>`:""}`;
  if(g.ph==="over"){h+=`<div class="intro"><div class="bigg">🏆</div><h2>That's a wrap!</h2><div class="how">${g.seq.length} games · ${g.total} questions</div></div>${dotsHTML(g)}`}
  else if(g.ph==="intro"){h+=dotsHTML(g)+`<div class="intro"><div class="up">Game ${g.si+1} of ${g.seq.length} · next up</div><div class="bigg">${G2.e}</div><h2>${esc(G2.n)}</h2><div class="how">${esc(G2.how)}</div><div class="small muted" style="margin-top:6px">${g.seq[g.si].qs.length} questions</div></div>`}
- else{const q=LT.cur(g);const show=g.ph==="rev";h+=`<div class="ltop"><span class="gchip"><span class="e">${G2.e}</span>${esc(G2.n)}</span><span class="qn">Q${g.qj+1}/${g.seq[g.si].qs.length} · ${g.qn} of ${g.total}</span></div>`+qHead(g,q);
+ else{const q=LT.cur(g);const show=g.ph==="rev";if(g.o.tt)h+=`<div class="ttb ${show?(g.res&&g.res.W.length?"won":"none"):g.qi?"steal":""}">${show?(g.res&&g.res.W.length?(g.stl>=0?"🔁 "+esc(g.P[g.res.W[0]].name)+" steals the point!":"✔ Point for "+esc(g.P[g.res.W[0]].name)+"!"):"Nobody got it"):g.qi?"🔁 "+esc(g.P[d.who].name)+", you can steal!":"🎤 "+esc(g.P[d.who].name)+", this one's yours"}</div>`;h+=`<div class="ltop"><span class="gchip"><span class="e">${G2.e}</span>${esc(G2.n)}</span><span class="qn">Q${g.qj+1}/${g.seq[g.si].qs.length} · ${g.qn} of ${g.total}</span></div>`+qHead(g,q);
   if(q.k==="num"){if(show)h+=numReveal(g,q);else h+=`<div class="qsub">${q.m==="under"?"Closest without going over wins":"Closest guess wins"}${q.u?" · answer in "+esc(q.u):q.yr?" · answer is a year":""}</div>`}
   else h+=optsBoard(g,q,show);
   if(show&&q.f)h+=`<div class="fact">💡 ${esc(q.f)}</div>`}
  setH($("table"),h+`</div>`)}
 function renderStatus(g,d,v){const t=g.ph==="over"?"Game over":isQ(d.kind)?(d.who===v?"Your answer":esc(g.P[d.who].name)+" is answering"):g.ph==="intro"?"Get ready":"Results";setH($("status"),`<div class="small muted" style="text-align:center;margin:2px 0 4px">${t}</div>`)}
-function sttFor(g,p,v){const P=g.P[p];if(g.ph==="q")return P.a==null?`<span class="stt">🤔</span>`:`<span class="stt ok">✔ locked</span>`;
- if(g.ph==="rev"&&g.res)return g.res.gain[p]?`<span class="stt ok">+${g.res.gain[p]}</span>`:`<span class="stt">✗</span>`;return""}
+function sttFor(g,p,v){const P=g.P[p];if(g.ph==="q"&&g.o.tt)return P.a!=null?`<span class="stt">✗</span>`:g.q[g.qi]===p?`<span class="stt ok">🎤 up</span>`:"";if(g.ph==="q")return P.a==null?`<span class="stt">🤔</span>`:`<span class="stt ok">✔ locked</span>`;
+ if(g.ph==="rev"&&g.res)return g.res.gain[p]?`<span class="stt ok">+${g.res.gain[p]}</span>`:g.o.tt&&P.a==null?"":`<span class="stt">✗</span>`;return""}
 function row(g,p,v,d,cls){const P=g.P[p];const here=(MODE==="online"||MODE==="tv")&&!P.bot?`<span class="dot${isHere(P.id)?"":" off"}"></span>`:"";
- return`<div class="${cls}${d.who===p?" turn":""}"><div class="hd">${here}<span class="nm" data-gnuid="${P.bot?"":(P.id||"")}">${esc(P.name)}${p===v&&P.name!=="You"?" (you)":""}${P.bot?" 🤖":""}${P.coach&&p===v?`<span class="cbadge">🎓 Coach</span>`:""}</span>${sttFor(g,p,v)}<span class="pts">${P.sc} pt${P.sc===1?"":"s"}</span></div></div>`}
+ return`<div class="${cls}${d.who===p?" turn":""}"><div class="hd">${here}<span class="nm" data-gnuid="${P.bot?"":(P.id||"")}">${esc(P.name)}${p===v&&P.name!=="You"&&!g.o.tt?" (you)":""}${P.bot?" 🤖":""}${P.coach&&p===v?`<span class="cbadge">🎓 Coach</span>`:""}</span>${sttFor(g,p,v)}<span class="pts">${P.sc} pt${P.sc===1?"":"s"}</span></div></div>`}
 function renderMe(g,v,d){setH($("meBox"),v<0?"":row(g,v,v,d,"me"))}
 function renderOpps(g,v,d){setH($("opps"),g.P.map((P,p)=>p===v?"":row(g,p,v,d,"op")).join(""))}
 function renderLog(g,v){const L=g.log.slice(-(renderLog.all?300:5));if(setH($("log"),L.map(l=>`<div class="${l.p===v&&v>=0?"me2":""}">${esc(l.t)}</div>`).join("")))$("log").scrollTop=1e6}
@@ -531,7 +542,7 @@ function renderPanel(g,d,v){netBanner(g);let h="";
  if(!mine(d,v)){const P=g.P[d.who];h=`<div class="panel"><h3>⏳ ${esc(P.name)}${P.bot?" 🤖":""} is answering…</h3>${MODE==="online"&&!P.bot?`<button class="btn sm sec" id="nudge">📲 Nudge ${esc(P.name)}</button>`:""}<div id="tmr"></div></div>`;if(setH($("panel"),h)&&$("nudge"))$("nudge").onclick=()=>nudge(P.name);updTimer(g,d);return}
  const P=g.P[v],q=LT.cur(g);h=`<div class="panel">`;if(CB)h=coachPanel(P.name,CB.best)+h;
  if(d.kind==="num"){h+=`<h3>Your secret guess</h3><div class="gin"><input id="gIn" type="text" inputmode="decimal" autocomplete="off" placeholder="${q.yr?"Year":"Number"}" aria-label="Your guess"><span class="u">${esc(q.u||"")}</span></div><button class="btn" id="gGo">🔒 Lock in my guess</button><div class="small muted" id="gErr">${q.m==="under"?"Closest without going over wins.":"Closest guess wins."}</div>`}
- else h+=`<h3>${d.kind==="herd"?"🐮 What will most people pick?":"Pick your answer"}</h3><div class="chs" style="display:grid;gap:6px${q.o.length>4?";grid-template-columns:1fr 1fr":""}">${q.o.map((o,i)=>`<button class="btn sec" data-act="a:${i}">${q.o.length>4?"":LET[i]+". "}${esc(o)}</button>`).join("")}</div>`;
+ else h+=`<h3>${d.kind==="herd"?"🐮 What will most people pick?":g.o.tt?(g.qi?"🔁 Steal it! Pick your answer":"🎤 Your question"):"Pick your answer"}</h3><div class="chs" style="display:grid;gap:6px${q.o.length>4?";grid-template-columns:1fr 1fr":""}">${q.o.map((o,i)=>(q.x||[]).includes(i)?"":`<button class="btn sec" data-act="a:${i}">${q.o.length>4?"":LET[i]+". "}${esc(o)}</button>`).join("")}</div>`;
  h+=`<div id="tmr"></div></div>`;
  if(setH($("panel"),h)){$("panel").querySelectorAll("[data-act]").forEach(b=>{const a=b.dataset.act;if(a==="coff")b.onclick=coachOff;else if(a==="cshow")b.onclick=()=>{if(CB&&CB.best.id)choose(CB.best.id)};else b.onclick=()=>{SFX.tap();choose(a)}});
   if($("gGo")){const go=()=>{const raw=$("gIn").value.replace(/[,\s$]/g,"");if(!/^-?\d{1,9}(\.\d{1,3})?$/.test(raw)){$("gErr").textContent="Type a number, like 42 or 3.5";SFX.bad();return}SFX.tap();choose("g:"+(+raw))};$("gGo").onclick=go;$("gIn").onkeydown=e=>{if(e.key==="Enter")go()};if(!matchMedia("(pointer:coarse)").matches)setTimeout(()=>{try{$("gIn").focus()}catch(e){}},50)}}
@@ -561,7 +572,7 @@ function overHTML(g){const W=g.final.winners;const ord=g.P.map((P,p)=>p).sort((a
  h+=`<div class="card"><h3>Best at each game</h3><table class="st">${lines}</table></div>`;
  if(MODE==="local")h+=`<button class="btn" id="again">🔄 Play again</button>`;else if((MODE==="online"||MODE==="tv")&&NET.isHost)h+=`<button class="btn" id="again">🔄 Rematch (same seats)</button>`;
  h+=`<button class="btn sec" id="toMenu">Main menu</button>`;return h}
-function wireOver(){if($("again"))$("again").onclick=()=>{if(MODE==="local"){G=LT.newGame({players:G.P.map(P=>({name:P.name,bot:P.bot,coach:P.coach})),opts:Object.assign({},GO),seed:(Math.random()*2**31)|0});lastHuman=-1;PREV=null;saveLocal();render()}else netRematch()};$("toMenu").onclick=leaveGame}
+function wireOver(){if($("again"))$("again").onclick=()=>{if(MODE==="local"){G=LT.newGame({players:G.P.map(P=>({name:P.name,bot:P.bot,coach:P.coach})),opts:Object.assign({},GO,G.o.tt?{tt:1}:{}),seed:(Math.random()*2**31)|0});lastHuman=-1;PREV=null;saveLocal();render()}else netRematch()};$("toMenu").onclick=leaveGame}
 function netBanner(g){if(MODE!=="online"&&MODE!=="tv"){setH($("gBanner"),"");return}let h="";
  if(MODE==="online"&&NET.me<0&&g.ph!=="over"){const free=g.P.map((P,i)=>({P,i})).filter(x=>!x.P.bot||x.P.bot===2).filter(x=>!isHere(x.P.id));
   h+=`<div class="banner">👀 You're watching this game.${free.length?" If you're one of these players on a different phone or browser, tap your name to take your seat back:":""}<div class="row" style="margin-top:6px">${free.map(x=>`<button class="btn sm" data-claim="${x.i}">I'm ${esc(x.P.name)}</button>`).join("")}</div></div>`}

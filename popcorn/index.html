@@ -264,6 +264,7 @@ input[type=text],select{background:#210a10}
 .pk{display:grid;grid-template-columns:1fr 1fr;gap:9px}.pt{display:grid;justify-items:center;gap:2px;padding:8px;color:#fff;border-radius:14px;opacity:.82;border:3px solid transparent}.pt img{width:100%;height:78px;object-fit:cover;border-radius:9px}.pt b{font-size:16px}.pt small{font-size:12px}.pt.have{opacity:1;border-color:#ffd75a}
 .fr{display:block;width:100%;text-align:left;margin:6px 0;padding:13px 14px;background:#fff3d6;color:#2a1208;font-weight:800;font-size:16px;border-radius:12px}.fr small{display:block;font:700 12px system-ui;color:#fff}.fr.on{background:#1f7a48;color:#fff}
 #fIn{font-size:20px;font-weight:700;padding:14px;margin:4px 0 6px;border:2px solid #e9c46a}
+.xo{opacity:.35!important;text-decoration:line-through}.ttb{font:900 clamp(17px,2.3vw,28px)/1.15 system-ui;text-align:center;padding:8px 14px;border-radius:12px;background:#8e1a2a;color:#fff3d6;margin:0 0 10px}.ttb.steal{background:#ffd23f;color:#2a1d0a}
 .chs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.chs .btn{margin:0;font-size:15px}
 .swr{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}.swr b{min-width:74px}
 .mseg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.mseg button{padding:11px 10px;background:#210a10;color:var(--cream);border:2px solid var(--line);text-align:left}.mseg button.on{border-color:#ffd75a;background:#6d1a28}.mseg b{display:block;font-size:16px}.mseg small{display:block;font-size:12px;line-height:1.3;color:#e6cfae;margin-top:3px}
@@ -376,8 +377,9 @@ function newGame(cfg){const o=Object.assign({},DEF,cfg.opts||{});const n=cfg.pla
  const g={v:1,rs:(cfg.seed>>>0)||((Math.random()*2**31)|0),o:o,P,n,live:cfg.live?1:0,mode:o.mode,deck:[],dk:0,mv:0,card:0,ph:"",q:[],qi:0,bz:0,log:[],turn:0,res:null,hist:[],first:0,stage:0,read:[]};
  delete o.ret0;let all=pool(o);if(all.length<12)all=DECK.map((d,i)=>i);const seen=cfg.seen||[];
  const fresh=shuf(g,all.filter(i=>!seen.includes(DECK[i].a))),old=shuf(g,all.filter(i=>seen.includes(DECK[i].a)));g.deck=fresh.concat(old).slice(0,90);
- g.first=Math.floor(rnd(g)*n);g.total=Math.max(1,Math.min(30,o.n|0||10));
+ g.first=Math.floor(rnd(g)*n);g.total=Math.max(1,Math.min(30,o.n|0||10));if(o.tm&&g.mode==="party"){g.o.ans="pick";while(g.total%n)g.total++}/* teams: everyone starts the same number of movies */
  if(g.mode==="classic"){g.target=o.len==="long"?5:o.len==="std"?4:3;g.rd=g.first;g.round=1;deal(g);L(g,"🍿 Pass the Popcorn! Flip all your clue tiles to win a round. Win a round holding "+g.target+" tiles to win the game.")}
+ else if(o.tm)L(g,"🍿 Team against team! "+g.total+" movies. Guess, or ask for another clue and the turn passes on.");
  else L(g,"🍿 Party mode! "+g.total+" movies. The fewer clues you need, the more points you get.");
  movie(g);return g}
 function deal(g){const need=g.P.reduce((s,P)=>s+P.ct,0),per=Math.max(8,Math.ceil(need/4));const b=[];TY.forEach(t=>{for(let i=0;i<per;i++)b.push(t)});shuf(g,b);g.P.forEach(P=>{P.tl=b.splice(0,P.ct).map(t=>({t,d:0}))})}
@@ -385,7 +387,16 @@ function movie(g){if(g.dk>=g.deck.length){g.dk=0;shuf(g,g.deck)}g.card=g.deck[g.
  if(g.mode==="classic"){g.read=["genre"];g.ch=nextNR(g,g.rd);g.ph="choose";g.q=[];g.qi=0;return}
  g.read=ORDER.slice(0,1);
  if(g.o.ans==="pick"){const y=year(g.card),an=/animat/i.test(DECK[g.card].g);const c=g.deck.filter(i=>i!==g.card),same=c.filter(i=>/animat/i.test(DECK[i].g)===an&&Math.abs(year(i)-y)<=8);const w=[];shuf(g,same.slice()).concat(shuf(g,c.slice())).forEach(i=>{if(w.length<5&&!w.includes(i))w.push(i)});g.opt=shuf(g,w.concat(g.card))}
+ if(g.o.tm){g.ph="q";g.bz++;g.x=[];g.op=0;g.dn=[];g.stl=-1;g.q=[g.first%g.n];g.qi=0;return}
  stage(g)}
+/* team against team (Quick play on the TV): one team is up. They guess from 6 titles, or ask for another clue, which hands the turn to the next team.
+   A miss crosses that title out and the next team can steal. g.x = crossed out, g.op = titles showing, g.dn = teams that gave up on the last clue. */
+function tmNext(g,p){for(let k=1;k<=g.n;k++){const i=(p+k)%g.n;if(g.P[i].st===0&&!g.dn.includes(i))return i}return-1}
+function tmGo(g,i,quiet){if(i>=0){g.q=[i];g.qi=0;g.op=g.x.length?1:0;return}const W=g.P.map((P,j)=>P.st===1?j:-1).filter(j=>j>=0);g.P.forEach(P=>{P.sc+=P.pts;if(P.st===1)P.right++});g.res={W};g.ph="rev";g.q=[];g.first=(g.first+1)%g.n;g.hist.push({c:g.card,W:W.slice(),s:g.stage});if(!quiet)L(g,"🎬 It was "+pub(g.card)+"."+(W.length?"":" Nobody got it!"))}
+function tmAct(g,p,id,quiet){const P=g.P[p];if(id==="know"){g.op=1;if(!quiet)L(g,"🍿 "+P.name+" thinks they know it!",p);return}
+ if(id==="pass"){if(g.stage<4){g.stage++;g.read=ORDER.slice(0,g.stage+1);if(!quiet)L(g,P.name+" asks for another clue.",p)}else{g.dn.push(p);if(!quiet)L(g,P.name+" gives up on this one.",p)}tmGo(g,tmNext(g,p),quiet);return}
+ const m=+id.slice(2);if(m===g.card){P.st=1;P.pts=worth(g);g.stl=g.x.length?p:-1;if(!quiet)L(g,"✔ "+(g.x.length?"Steal! ":"")+P.name+" got it for "+worth(g)+"!",p);tmGo(g,-1,quiet);return}
+ P.st=2;g.x.push(m);if(!quiet)L(g,"✗ "+P.name+" said "+pub(m)+". Not it!",p);tmGo(g,tmNext(g,p),quiet)}
 function rot(g,a){const f=g.first%g.n;return a.slice(f).concat(a.slice(0,f))}
 function stage(g){g.ph="q";g.bz++;g.q=rot(g,g.P.map((P,i)=>i)).filter(i=>g.P[i].st===0);g.qi=0;g.q.forEach(i=>g.P[i].a=null)}
 function worth(g){return 5-g.stage}
@@ -410,12 +421,14 @@ function finish(g,quiet){let W;if(g.mode==="classic")W=g.res&&g.res.W.length?g.r
 function firstHuman(g){const h=g.P.findIndex(P=>!P.bot);return h<0?0:h}
 let ALLM=null;const allM=()=>ALLM||(ALLM=DECK.map((d,i)=>"m:"+i));
 function dec(g){if(g.ph==="over")return{who:-1,kind:"over",opts:[]};
+ if(g.ph==="q"&&g.o.tm)return{who:g.q[0],kind:"team",opts:!g.op?["pass","know"]:(g.x.length?["pass"]:[]).concat(g.opt.filter(i=>!g.x.includes(i)).map(i=>"m:"+i))};
  if(g.ph==="q")return{who:g.q[g.qi],kind:"guess",opts:["pass"].concat(g.o.ans==="pick"?g.opt.map(i=>"m:"+i):allM())};
  if(g.ph==="choose")return{who:g.ch,kind:"choose",opts:TY.filter(t=>!g.read.includes(t)).map(t=>"p:"+t).concat(swaps(g))};
  if(g.ph==="buzz")return{who:g.q[g.qi],kind:"buzz",opts:["pass","buzz"]};
  if(g.ph==="say")return judged(g)?{who:g.rd,kind:"judge",opts:["yes","no"]}:{who:g.by,kind:"guess",opts:allM()};
  return{who:firstHuman(g),kind:"rev",opts:["next"]}}
 function act(g,id,quiet){const d=dec(g);if(d.who<0||!d.opts.includes(id))return false;const p=d.who,P=g.P[p];g.turn++;
+ if(d.kind==="team"){tmAct(g,p,id,quiet);return true}
  if(g.ph==="q"){P.a=id==="pass"?"pass":+id.slice(2);if(P.a===g.card&&g.fast==null&&!P.bot)g.fast=p;if(!quiet)L(g,P.name+(id==="pass"?" waits for another clue.":" locked in a movie."),p);g.qi++;if(g.qi>=g.q.length)endStage(g,quiet);return true}
  if(g.ph==="choose"){if(id[0]==="p"){const t=id.slice(2);g.read.push(t);g.lp=p;if(!quiet)L(g,P.name+" "+VB(P,"opens","open")+" the "+NM[t]+" clue.",p);const e=[];for(let k=1;k<=g.n;k++){const i=(g.rd+k)%g.n;if(i!==g.rd&&g.P[i].st===0&&holds(g.P[i],t))e.push(i)}buzz(g,e,quiet);return true}
   const m=id.split(":"),j=+m[1],i=+m[2],k=+m[3],Q=g.P[i],a=P.tl[j],b=Q.tl[k];P.tl[j]=b;Q.tl[k]=a;if(!quiet)L(g,"⇄ "+P.name+" swapped "+NM[a.t]+" for "+Q.name+"'s "+NM[b.t]+".",p);g.ch=nextNR(g,g.ch);g.sw=(g.sw|0)+1;return true}
@@ -427,6 +440,7 @@ function act(g,id,quiet){const d=dec(g);if(d.who<0||!d.opts.includes(id))return 
 /* ---------- computer (and out-of-time) ---------- */
 function bot(g,lvl){const d=dec(g);g.rs=(Math.random()*2**31)|0;if(d.opts.length===1)return d.opts[0];const P=g.P[d.who],late=!P.bot,k=g.read.length-1;
  const wrong=()=>{const w=d.opts.filter(x=>x!=="pass"&&x!=="m:"+g.card);const nr=w.filter(x=>Math.abs(year(+x.slice(2))-year(g.card))<4);const a=nr.length?nr:w;return a[Math.floor(rnd(g)*a.length)]};
+ if(d.kind==="team"){const s=(lvl?[.3,.42,.55,.7,.85]:[.2,.3,.4,.5,.6])[g.stage];if(!g.op)return rnd(g)<s||g.stage===4?"know":"pass";if(g.x.length&&g.stage<4&&rnd(g)>s)return"pass";return rnd(g)<s?"m:"+g.card:wrong()}
  if(d.kind==="guess"){if(g.ph==="say")return rnd(g)<(lvl?.85:.7)?"m:"+g.card:wrong();if(late)return"pass";const pk=g.o.ans==="pick"?.06:0,s=(lvl?[.04,.13,.24,.34,.42]:[.02,.07,.14,.2,.28])[g.stage]+pk;const r=rnd(g);return r<s?"m:"+g.card:r<s+(lvl?.03:.06)+pk?wrong():"pass"}
  if(d.kind==="buzz")return late?"pass":rnd(g)<(lvl?[0,.14,.3,.45,.6]:[0,.08,.18,.28,.4])[k]?"buzz":"pass";
  if(d.kind==="judge")return"no";
@@ -490,6 +504,7 @@ function wireOpts(box){const pre=box.id==="optBox"?"l_":"o_";const re=()=>{LS.se
  box.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{const k=b.dataset.d,o=GO.dec.slice();GO.dec=GO.dec.includes(k)?GO.dec.filter(x=>x!==k):GO.dec.concat(k);if(!GO.dec.length||cardN(GO)<12){GO.dec=o;tip("Keep at least 12 movies in the mix")}re()})}
 function optSummary(o){const c=o.mode==="classic";return(c?"Classic tiles, "+(o.len==="long"?"long":o.len==="std"?"standard":"short"):"Party, "+(o.n||10)+" movies")+(o.rate==="pg"?" · PG and under":o.rate==="pg13"?" · PG-13 and under":"")}
 function rulesSheet(){sheet(`<h3>🎉 Party mode</h3><p>Name the movie in as few clues as you can. Every movie starts with its <b>genre and year</b>, worth <b>5 points</b>. If someone still doesn't know it, another clue appears and it's worth one point less: cast, story, quote, then characters.</p>
+ <p><b>⚡ Teams, no phones (Quick play on the TV):</b> one team is up. Say you know it and pick from 6 titles, or ask for another clue, which hands the turn to the other team. Miss, and the other team can steal.</p>
  <ul><li>On each clue, <b>guess</b> or ask for <b>another clue</b>. Everyone answers at once on their own phone.</li><li><b>Wrong guess?</b> You're out until the next movie.</li><li>⚡ With phones, the first person to get a movie earns <b>+1</b>.</li></ul>
  <h3>🍿 Classic tiles</h3><p>Turn all your clue tiles face down to win a round. You hold one more tile each time you win a round. Win a round holding 3 tiles (4 or 5 in longer games) to win the game.</p>
  <ul><li>The <b>reader</b> sees the movie on their phone. Everyone else guesses. The reader changes every movie.</li><li>Going around, players open the next clue (<b>Cast, Characters, Story</b> or <b>Quote</b>) or trade a tile with someone.</li><li>You can only buzz if you hold a tile that matches the clue just opened. First buzz gets the guess.</li><li><b>Right:</b> flip that tile. <b>Wrong:</b> you're out for this movie.</li></ul>
@@ -519,7 +534,7 @@ $("addH").onclick=()=>{seats.push({name:"Player "+(seats.length+1),bot:0});drawS
 $("addB").onclick=()=>{seats.push({name:BOTN.find(n=>!seats.some(s=>s.name===n))||"Bot",bot:1});drawSeats()};
 $("mLocal").onclick=()=>{seats.forEach(s=>s.coach=false);drawSeats();show("setup")};$("backMenu1").onclick=()=>show("menu");
 $("startLocal").onclick=()=>{seats.forEach((s,i)=>{if(!s.name.trim())s.name=(s.bot?"Bot ":"Player ")+(i+1)});LS.set("pop_seats",seats);
- G=PP.newGame({players:seats.map(s=>({name:s.name.trim(),bot:s.bot,coach:!!s.coach})),opts:Object.assign({},GO,{mode:"party",ret:retL()}),seen:seenL(),seed:(Math.random()*2**31)|0});MODE="local";lastHuman=-1;PREV=null;const cw=G.P.filter(P=>P.coach).map(P=>P.name);if(cw.length)tip("🎓 Coach is on for "+esc(cw.join(" and ")));saveLocal();show("game");render()};
+ G=PP.newGame({players:seats.map(s=>({name:s.name.trim(),bot:s.bot,coach:!!s.coach})),opts:Object.assign({},GO,{mode:"party",ret:retL()},window.__gnQuick?{tm:1}:{}),seen:seenL(),seed:(Math.random()*2**31)|0});MODE="local";lastHuman=-1;PREV=null;const cw=G.P.filter(P=>P.coach).map(P=>P.name);if(cw.length)tip("🎓 Coach is on for "+esc(cw.join(" and ")));saveLocal();show("game");render()};
 function saveLocal(){if(MODE==="local")LS.set("pop_local",G)}
 if(LS.get("pop_local",null)&&LS.get("pop_local",{}).ph!=="over")$("mResume").classList.remove("hidden");
 $("mResume").onclick=()=>{G=LS.get("pop_local",null);if(!G)return;MODE="local";lastHuman=-1;PREV=null;show("game");render()};
@@ -559,18 +574,18 @@ function renderBoard(g,d,v){let h=`<div class="felt scr">`;const m=PP.DECK[g.car
  const left=g.mode==="classic"?`Round ${g.round} · 📖 ${esc(g.P[g.rd].name)} reads`:`Movie ${g.mv} of ${g.total}`;
  if(g.ph==="over"){const W=g.final.winners;h+=`<div class="reveal"><div class="mv">🏆</div><h2 class="${W.length>1?"sm":""}">${W.length>3?W.length+"-way tie!":names(g,W)}</h2><div class="yr">${g.mode==="classic"?"flipped every tile":g.P[W[0]].sc+" points"} · That's a wrap!</div></div>`}
  else if(g.ph==="rev"){const R=g.res;h+=`<div class="shead"><b>${left}</b></div><div class="reveal"><div class="up">The movie was</div><h2 class="${m.a.length>28?"sm":""}">${esc(m.a)}</h2><div class="yr">${esc(m.g)}${PP.RATING[m.a]?" · "+PP.RATING[m.a]:""}</div>
-  <div class="who">${R.W.length?g.mode==="classic"?`🍿 <b>${names(g,R.W)}</b> flips a ${NMX[R.t]} tile${R.win?" and wins the game!":R.round?" and wins the round!":""}`:R.W.slice().sort((a,b)=>g.P[b].pts-g.P[a].pts).map(i=>`<span class="gp"><b>${esc(g.P[i].name)}</b> +${g.P[i].pts}</span>`).join(""):"Nobody got it this time!"}</div><div class="rq">${m.q}</div></div>`}
- else{h+=`<div class="shead"><b>${left}</b><span class="grow"></span>${g.mode==="party"?`<span class="wo">Worth ${PP.worth(g)} ${kern(PP.worth(g))}</span>`:`<span class="wo">Clue ${g.read.length} of 5</span>`}</div>`+clueH(g,t);
+  <div class="who">${R.W.length?g.mode==="classic"?`🍿 <b>${names(g,R.W)}</b> flips a ${NMX[R.t]} tile${R.win?" and wins the game!":R.round?" and wins the round!":""}`:R.W.slice().sort((a,b)=>g.P[b].pts-g.P[a].pts).map(i=>`<span class="gp"><b>${g.stl===i?"🔁 Steal! ":""}${esc(g.P[i].name)}</b> +${g.P[i].pts}</span>`).join(""):"Nobody got it this time!"}</div><div class="rq">${m.q}</div></div>`}
+ else{h+=`<div class="shead"><b>${left}</b><span class="grow"></span>${g.mode==="party"?`<span class="wo">Worth ${PP.worth(g)} ${kern(PP.worth(g))}</span>`:`<span class="wo">Clue ${g.read.length} of 5</span>`}</div>`+(g.o.tm?`<div class="ttb${g.x.length?" steal":""}">${g.x.length?"🔁 "+esc(g.P[d.who].name)+", you can steal it!":g.op?"🍿 "+esc(g.P[d.who].name)+", say it out loud!":"🎤 "+esc(g.P[d.who].name)+", do you know it?"}</div>`:"")+clueH(g,t);
   const old=g.read.slice(0,-1);if(old.length)h+=`<div class="trail">${old.slice().reverse().map(x=>clueH(g,x,1)).join("")}</div>`;
   if(g.ph==="say")h+=`<div class="buzzed">🍿 <b>${esc(g.P[g.by].name)}</b> buzzed in!${PP.judged(g)?" Say it out loud!":""}</div>`;
   else if(g.ph==="choose")h+=`<div class="buzzed calm"><b>${esc(g.P[g.ch].name)}</b> picks the next clue</div>`}
  setH($("table"),h+`</div>`)}
 function renderStatus(g,d,v){const t=g.ph==="over"?"That's a wrap":g.ph==="rev"?"The answer":d.who===v?"Your turn":g.ph==="buzz"?"Who knows it?":g.ph==="say"?esc(g.P[g.by].name)+" is guessing":g.ph==="choose"?esc(g.P[g.ch].name)+" picks a clue":"Name that movie";setH($("status"),`<div class="small muted" style="text-align:center;margin:2px 0 4px">${t}</div>`)}
-function sttFor(g,p){const P=g.P[p];if(g.ph==="rev"&&g.mode==="party")return P.st===1?`<span class="stt ok">+${P.pts}</span>`:`<span class="stt">✗</span>`;
+function sttFor(g,p){const P=g.P[p];if(g.o.tm&&g.ph==="q")return P.st===2?`<span class="stt no">✗ missed</span>`:g.q[0]===p?`<span class="stt ok">🎤 up</span>`:"";if(g.o.tm&&g.ph==="rev"&&P.st===0)return"";if(g.ph==="rev"&&g.mode==="party")return P.st===1?`<span class="stt ok">+${P.pts}</span>`:`<span class="stt">✗</span>`;
  if(g.ph==="q")return P.st===1?`<span class="stt ok">🍿 got it +${P.pts}</span>`:P.st===2?`<span class="stt no">✗ out</span>`:g.q.indexOf(p)>=g.qi?`<span class="stt">🤔</span>`:`<span class="stt ok">✔</span>`;
  if(g.mode==="classic"&&g.ph!=="over"){if(g.rd===p)return`<span class="stt rd">📖 reader</span>`;if(P.st===2)return`<span class="stt no">✗ missed</span>`;if(g.ph==="choose"&&g.ch===p)return`<span class="stt ok">picking</span>`;if(g.by===p&&g.ph==="say")return`<span class="stt ok">🍿 buzzed</span>`}return""}
 function row(g,p,v,d,cls){const P=g.P[p];const here=(MODE==="online"||MODE==="tv")&&!P.bot?`<span class="dot${isHere(P.id)?"":" off"}"></span>`:"";
- return`<div class="${cls}${d.who===p?" turn":""}"><div class="hd">${here}<span class="nm" data-gnuid="${P.bot?"":(P.id||"")}">${esc(P.name)}${p===v&&P.name!=="You"?" (you)":""}${P.bot?" 🤖":""}${P.coach&&p===v?`<span class="cbadge">🎓 Coach</span>`:""}</span>${sttFor(g,p,v)}<span class="pts">${g.mode==="classic"?P.tl.filter(x=>x.d).length+"/"+P.tl.length:P.sc}</span></div>${g.mode==="classic"?`<div class="tls">${P.tl.map(x=>tileH(x)).join("")}</div>`:""}</div>`}
+ return`<div class="${cls}${d.who===p?" turn":""}"><div class="hd">${here}<span class="nm" data-gnuid="${P.bot?"":(P.id||"")}">${esc(P.name)}${p===v&&P.name!=="You"&&!g.o.tm?" (you)":""}${P.bot?" 🤖":""}${P.coach&&p===v?`<span class="cbadge">🎓 Coach</span>`:""}</span>${sttFor(g,p,v)}<span class="pts">${g.mode==="classic"?P.tl.filter(x=>x.d).length+"/"+P.tl.length:P.sc}</span></div>${g.mode==="classic"?`<div class="tls">${P.tl.map(x=>tileH(x)).join("")}</div>`:""}</div>`}
 function renderMe(g,v,d){setH($("meBox"),v<0?"":row(g,v,v,d,"me"))}
 function renderOpps(g,v,d){setH($("opps"),g.P.map((P,p)=>p===v?"":row(g,p,v,d,"op")).join(""))}
 function renderLog(g,v){const L=g.log.slice(-(renderLog.all?300:5));if(setH($("log"),L.map(l=>`<div class="${l.p===v&&v>=0?"me2":""}">${esc(l.t)}</div>`).join("")))$("log").scrollTop=1e6}
@@ -600,7 +615,10 @@ function renderPanel(g,d,v){netBanner(g);let h="";const done=()=>{if(setH($("pan
   const wt=(g.ph==="q"||g.ph==="buzz")?g.q.slice(g.qi).map(i=>g.P[i].name).join(", "):"";
   h=`<div class="panel">${secret}${me&&wt?`<div class="wt">⏳ Waiting for ${esc(wt)}</div>`:`<h3>⏳ ${esc(P.name)}${P.bot?" 🤖":""}${w}…</h3>`}${x}${MODE==="online"&&!P.bot?`<button class="btn sm sec" id="nudge">📲 Nudge ${esc(P.name)}</button>`:""}<div id="tmr"></div></div>`;done();return}
  const P=g.P[v];h=`<div class="panel">`+secret;if(CB)h=coachPanel(P.name,CB.best)+h;
- if(d.kind==="guess"){const say=g.ph==="say";h+=`<h3>${say?"🍿 You buzzed! What's the movie?":"Do you know it? Worth "+PP.worth(g)}</h3>`;
+ if(d.kind==="team"){const W=PP.worth(g),nx=g.P[(()=>{for(let k=1;k<g.n;k++){const i=(v+k)%g.n;if(g.P[i].st===0)return i}return v})()].name,ps=`<button class="btn sec" data-act="pass">${g.stage<4?"⏭ Another clue"+(nx===P.name?"":" (then it's "+esc(nx)+"'s turn)"):"🤷 We give up"}</button>`;
+  if(!g.op)h+=`<h3>${esc(P.name)}, worth ${W}</h3><button class="btn buzz" data-act="know">🍿 WE KNOW IT!</button>${ps}<div class="small muted">Once you say you know it, you have to pick a title.</div>`;
+  else h+=`<h3>${g.x.length?"🔁 Steal it for "+W:"Which movie? Worth "+W}</h3><div class="chs">${g.opt.map(i=>g.x.includes(i)?`<button class="btn sec xo" disabled>${esc(PP.DECK[i].a)}</button>`:`<button class="btn sec" data-act="m:${i}">${esc(PP.DECK[i].a)}</button>`).join("")}</div>${g.x.length?ps:""}`}
+ else if(d.kind==="guess"){const say=g.ph==="say";h+=`<h3>${say?"🍿 You buzzed! What's the movie?":"Do you know it? Worth "+PP.worth(g)}</h3>`;
   if(!say&&g.o.ans==="pick")h+=`<div class="chs">${g.opt.map(i=>`<button class="btn sec" data-act="m:${i}">${esc(PP.DECK[i].a)}</button>`).join("")}</div>`;else h+=findH();
   if(!say)h+=`<button class="btn sec" data-act="pass">${g.stage<4?"⏭ Not yet, show another clue":"🤷 I don't know it"}</button><div class="small muted">A wrong guess knocks you out of this movie.</div>`}
  else if(d.kind==="buzz")h+=`<button class="btn buzz" data-act="buzz">🍿 I KNOW IT!</button><button class="btn sec" data-act="pass">Not yet</button><div class="small muted">${PP.judged(Object.assign({},g,{by:v}))?"First to buzz says it out loud.":"First to buzz picks the movie."} Miss, and you're out for this movie.</div>`;
@@ -637,7 +655,7 @@ function overHTML(g){const W=g.final.winners,C=g.mode==="classic";const ord=g.P.
  if(MODE==="local")h+=`<button class="btn" id="again">🔄 Play again</button>`;else if((MODE==="online"||MODE==="tv")&&NET.isHost)h+=`<button class="btn" id="again">🔄 Rematch (same seats)</button>`;
  h+=`<button class="btn sec" id="toMenu">Main menu</button>`;
  h+=`<div class="card"><h3>The movies</h3>${g.hist.slice(-20).map(x=>`<div class="hrow"><b>${esc(PP.DECK[x.c].a)}</b><span>${x.W.length?esc(x.W.map(i=>g.P[i].name).join(", ")):"nobody"}</span></div>`).join("")}</div>`;return h}
-function wireOver(){if($("again"))$("again").onclick=()=>{if(MODE==="local"){G=PP.newGame({players:G.P.map(P=>({name:P.name,bot:P.bot,coach:P.coach})),opts:Object.assign({},GO,{mode:"party",ret:retL()}),seen:seenL(),seed:(Math.random()*2**31)|0});lastHuman=-1;PREV=null;saveLocal();render()}else netRematch()};$("toMenu").onclick=leaveGame}
+function wireOver(){if($("again"))$("again").onclick=()=>{if(MODE==="local"){G=PP.newGame({players:G.P.map(P=>({name:P.name,bot:P.bot,coach:P.coach})),opts:Object.assign({},GO,{mode:"party",ret:retL()},G.o.tm?{tm:1}:{}),seen:seenL(),seed:(Math.random()*2**31)|0});lastHuman=-1;PREV=null;saveLocal();render()}else netRematch()};$("toMenu").onclick=leaveGame}
 function netBanner(g){if(MODE!=="online"&&MODE!=="tv"){setH($("gBanner"),"");return}let h="";
  if(MODE==="online"&&NET.me<0&&g.ph!=="over"){const free=g.P.map((P,i)=>({P,i})).filter(x=>!x.P.bot||x.P.bot===2).filter(x=>!isHere(x.P.id));
   h+=`<div class="banner">👀 You're watching this game.${free.length?" If you're one of these players on a different phone or browser, tap your name to take your seat back:":""}<div class="row" style="margin-top:6px">${free.map(x=>`<button class="btn sm" data-claim="${x.i}">I'm ${esc(x.P.name)}</button>`).join("")}</div></div>`}
