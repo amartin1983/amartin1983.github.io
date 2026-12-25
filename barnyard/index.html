@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Barnyard Pairs</title>
+<meta name="theme-color" content="#7a1020">
+<style>
+:root{--red:#b3132b;--red2:#7a1020;--green:#1f7a3f;--green2:#11502a;--gold:#ffd36b;--cream:#fff7e6;--ink:#2a1a10}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--cream);background:radial-gradient(ellipse at top,#a3162e 0%,#5d0c18 55%,#2a050b 100%) fixed;min-height:100%;overflow-x:hidden}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+#app{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px 40px}
+body.wide #app{max-width:1200px}
+h1{font:900 clamp(30px,7vw,46px)/1.05 Georgia,serif;text-align:center;margin:10px 0 4px;color:#fff;text-shadow:0 3px 0 var(--red2),0 6px 18px rgba(0,0,0,.4)}
+h1 small{display:block;font:700 15px system-ui;color:var(--gold);text-shadow:none;margin-top:6px;letter-spacing:.5px}
+h2{font:800 20px system-ui;margin:0 0 10px}
+/* the menu on a TV fits one screen: rules and Start buttons left, settings right */
+@media (min-width:900px) and (max-height:720px){body.wide .mn{display:grid;grid-template-columns:1fr 1.15fr;gap:0 16px;align-items:start}body.wide .mn>*{margin:8px 0}body.wide .mn .set{grid-column:2;grid-row:1/span 2}body.wide .mn .set .sw{padding:6px 0}body.wide .mn .btn{margin-top:9px;padding:13px}}
+.card{background:rgba(255,247,230,.97);color:var(--ink);border-radius:20px;padding:16px;margin:14px 0;box-shadow:0 10px 30px rgba(0,0,0,.35);border:3px solid var(--gold)}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:15px 16px;margin:10px 0 0;font:800 18px system-ui;color:#fff;background:linear-gradient(#2a9a52,var(--green));box-shadow:0 4px 0 var(--green2);cursor:pointer;touch-action:manipulation}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--green2)}
+.btn.red{background:linear-gradient(#d3243f,var(--red));box-shadow:0 4px 0 var(--red2)}
+.btn.ghost{background:rgba(42,26,16,.08);color:var(--ink);box-shadow:none;border:2px solid rgba(42,26,16,.2)}
+.btn[disabled]{opacity:.45}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
+.seg button{flex:1 1 0;min-width:84px;border:2px solid rgba(42,26,16,.18);background:#fff;border-radius:14px;padding:10px 6px;font:800 15px system-ui;color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--red);border-color:var(--red2);color:#fff}
+.seg button small{display:block;font:600 12px system-ui;opacity:.75}
+.lbl{font:800 13px system-ui;text-transform:uppercase;letter-spacing:.6px;color:#8a5a2a;margin:12px 0 2px}
+.stepper{display:flex;align-items:center;gap:12px;justify-content:center;margin:6px 0}
+.stepper button{width:52px;height:52px;border-radius:50%;border:0;background:var(--red);color:#fff;font:900 28px system-ui;cursor:pointer}
+.stepper b{font:900 40px system-ui;min-width:70px;text-align:center}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid rgba(42,26,16,.1);font-weight:700}
+.sw small{display:block;font-weight:500;opacity:.7}
+.tg{flex:none;width:52px;height:30px;border-radius:99px;background:#ccc;position:relative;border:0;cursor:pointer}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.15s}
+.tg.on{background:var(--green)}.tg.on::after{left:25px}
+textarea{width:100%;min-height:110px;border-radius:12px;border:2px solid rgba(42,26,16,.2);padding:10px;font:16px system-ui}
+.small{font-size:14px;opacity:.8}
+.center{text-align:center}
+.code{font:900 clamp(40px,10vw,76px)/1 ui-monospace,Menlo,monospace;letter-spacing:8px;color:var(--red);text-align:center}
+.qr{display:flex;justify-content:center;margin:8px 0}
+.qr img{width:min(70vw,300px);height:auto;image-rendering:pixelated;border-radius:12px;background:#fff;padding:8px}
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.nums button{aspect-ratio:1;border-radius:16px;border:2px solid rgba(42,26,16,.2);background:#fff;font:900 24px system-ui;color:var(--ink);cursor:pointer}
+.nums button.mine{background:var(--green);color:#fff;border-color:var(--green2)}
+.peek{position:relative;user-select:none;-webkit-user-select:none;touch-action:none}
+.secret{min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-radius:18px;background:linear-gradient(#fffdf6,#f6ead0);border:3px dashed rgba(179,19,43,.35)}
+.secret .em{font-size:110px;line-height:1.05}
+.secret .nm{font:900 40px Georgia,serif;color:var(--red2)}
+.secret .hint{font:700 17px system-ui;color:#5a3a1a;margin-top:6px;max-width:30ch}
+.secret .tier{font:800 12px system-ui;text-transform:uppercase;letter-spacing:.8px;color:#8a5a2a;margin-top:10px}
+.veil{position:absolute;inset:0;border-radius:18px;background:repeating-linear-gradient(45deg,var(--red) 0 22px,#c8243d 22px 44px);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font:900 22px system-ui;text-align:center;padding:16px;gap:6px;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.veil span{font-size:64px}
+.peek.open .veil{display:none}
+.holdbtn{margin-top:12px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.big{font:900 clamp(34px,9vw,96px)/1.05 Georgia,serif;text-align:center;color:#fff;text-shadow:0 4px 0 var(--red2)}
+.timer{font:900 clamp(60px,18vw,180px)/1 ui-monospace,Menlo,monospace;text-align:center;color:var(--gold);text-shadow:0 5px 0 var(--red2)}
+.pairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.pair{color:var(--ink);display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:10px 12px;border:2px solid rgba(42,26,16,.12)}
+.pair .em{font-size:38px}
+.pair b{font:900 18px system-ui;display:block}
+.pair span{font-size:14px;opacity:.8}
+.list{columns:2;column-gap:16px;font-size:15px}
+.list div{break-inside:avoid;padding:2px 0}
+.tiers{display:grid;grid-template-columns:1fr;gap:10px}
+.tier h3{margin:4px 0;font:900 15px system-ui;text-transform:uppercase;letter-spacing:.6px;color:var(--red2)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:#fff;border:1px solid rgba(42,26,16,.15);border-radius:99px;padding:3px 9px;font-size:14px}
+.top{display:flex;align-items:center;gap:8px;padding-right:52px;min-height:44px}
+.top .sp{flex:1}
+.lnk{background:none;border:0;color:var(--gold);font:800 15px system-ui;cursor:pointer;padding:6px}
+body.wide .hostgrid{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+body.wide .qr img{width:min(30vh,300px)}
+body.wide h1{font-size:clamp(26px,5vh,44px);margin:2px 0}body.wide .card{margin:8px 0;padding:12px 16px}body.wide .code{font-size:clamp(34px,9vh,70px)}
+.pulse{animation:pl 1s ease-in-out infinite}
+@keyframes pl{50%{transform:scale(1.06)}}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div id="app"></div>
+<script src="../lib/qrcode.js"></script>
+<script src="../gnnight.js?v=1224b"></script>
+<script>
+"use strict";
+/* Barnyard Pairs — the classic "animal noises" party game (also called Barnyard, Animal Farm or Barnyard Babble).
+   Two of each animal go in the hat; everyone draws one, closes their eyes and makes that animal's noise until they find their partner.
+   No server: everyone's phone works out its own animal from the same code, number of players and difficulty. */
+const ANIMALS={
+ easy:[["Dog","🐶","Woof woof!"],["Cat","🐱","Meow"],["Cow","🐮","Moooo"],["Pig","🐷","Oink oink"],["Duck","🦆","Quack quack"],["Sheep","🐑","Baaa"],["Horse","🐴","Neigh! (and a snort)"],["Rooster","🐓","Cock-a-doodle-doo!"],["Chicken","🐔","Bawk bawk bagawk"],["Goat","🐐","Meh-eh-eh"],["Lion","🦁","ROAR"],["Owl","🦉","Hoo hoo"],["Monkey","🐒","Ooh ooh ah ah"],["Frog","🐸","Ribbit"],["Donkey","🫏","Hee-haw"],["Snake","🐍","Hissss"],["Bee","🐝","Bzzzzz"],["Mouse","🐭","Squeak squeak"],["Wolf","🐺","Awoooo"],["Turkey","🦃","Gobble gobble"]],
+ medium:[["Elephant","🐘","Trumpet through your nose"],["Goose","🪿","Loud honk"],["Crow","🐦‍⬛","Caw! Caw!"],["Seal","🦭","Ar-ar-ar (clap your flippers)"],["Dolphin","🐬","Clicks and high squeaks"],["Hyena","🐾","A crazy giggle"],["Bear","🐻","A deep, slow growl"],["Tiger","🐯","A rumbling growl into a roar"],["Pigeon","🕊️","Coo-roo-coo"],["Parrot","🦜","Squawk! Hello! Squawk!"],["Cricket","🦗","Chirp chirp chirp"],["Chimpanzee","🐵","Hoo-hoo-hoo into a screech"],["Coyote","🌵","Yip-yip-yip-howl"],["Whale","🐋","A long, low, wobbly song"],["Gorilla","🦍","Grunts while beating your chest"],["Peacock","🦚","A loud, wailing may-AWE"],["Mosquito","🦟","A high, whiny eeeeee"],["Woodpecker","🪶","Tap-tap-tap-tap (with your tongue)"],["Cuckoo","🐦","Cuck-oo, cuck-oo"],["Hawk","🦅","A long screech: kee-eeeer"]],
+ hard:[["Giraffe","🦒","A soft, low hum"],["Rabbit","🐰","Sniffs, little grunts and a thump"],["Penguin","🐧","A honking, donkey-like bray"],["Kangaroo","🦘","Clucking and low coughs"],["Flamingo","🦩","A goose-like honk, but nasal"],["Hippo","🦛","A wheezy honk that turns into a laugh"],["Zebra","🦓","A barking yelp: ha-ha-ha-heee"],["Camel","🐫","A grumbly, gargly groan"],["Moose","🫎","A long, deep moan"],["Raccoon","🦝","Chittering and purring"],["Koala","🐨","A deep, snoring bellow"],["Llama","🦙","A soft hum (no spitting!)"],["Fox","🦊","A screamy yip"],["Alligator","🐊","A low, rumbling bellow"],["Panda","🐼","A bleat, like a goat"],["Hedgehog","🦔","Snuffles, huffs and puffs"],["Deer","🦌","A short, nasal bleat"],["Squirrel","🐿️","Fast chatter: chk-chk-chk"],["Ostrich","🥚","A deep, booming hoot"],["Walrus","🧊","A bellow and bell-like knocks"]]};
+const TIER={easy:"🐮 Easy",medium:"🐘 Medium",hard:"🦒 Hard",mix:"🎲 Mix"};
+const QS=new URLSearchParams(location.search);
+const ls={g(k,v){try{const x=localStorage.getItem(k);return x==null?v:JSON.parse(x)}catch(e){return v}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({n:8,d:"easy",trio:true,hints:true,snow:true,names:""},ls.g("by_set",{}));
+const save=()=>ls.s("by_set",S);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s);
+/* seeded random */
+function hash(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return(h^=h>>>16)>>>0}}
+function rng(seed){let a=hash(seed)();return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(a,r){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const ALPHA="ABCDEFGHJKMNPQRSTUVWXYZ";
+const newCode=()=>Array.from({length:4},()=>ALPHA[Math.floor(Math.random()*ALPHA.length)]).join("");
+/* deal: floor(n/2) animals, two of each; an odd player out makes one trio (or, with trio off, the extra person is the judge) */
+function deal(code,n,d,trio){const r=rng(code+"|"+n+"|"+d+"|"+(trio?1:0));
+ const T=t=>ANIMALS[t].map(a=>[...a,t]);
+ /* a big group in one tier borrows from the next tier instead of repeating animals */
+ let pool=d==="mix"?shuffle([...T("easy"),...T("medium"),...T("hard")],r):[...shuffle(T(d),r),...shuffle(T(d==="hard"?"medium":d==="medium"?"hard":"medium"),r),...shuffle(T(d==="easy"?"hard":"easy"),r)];const k=Math.floor(n/2);const pick=[];for(let i=0;i<k;i++)pick.push(pool[i%pool.length]);
+ const hat=[];pick.forEach(a=>{hat.push(a,a)});if(n%2){if(trio&&k>0)hat.push(pick[k-1]);else hat.push(null)}
+ return shuffle(hat,r)}
+/* ---------- state ---------- */
+let view="menu",H=null,me=null,peekOpen=false,pass=null,timerT=null,t0=0;
+const join=QS.get("c")?{c:QS.get("c").toUpperCase().replace(/[^A-Z]/g,"").slice(0,4),n:Math.max(2,Math.min(60,+QS.get("n")||0)),d:ANIMALS[QS.get("d")]||QS.get("d")==="mix"?QS.get("d"):"easy",t:QS.get("t")!=="0",h:QS.get("h")!=="0"}:null;
+if(join&&join.c.length===4&&join.n){view="pick";me=ls.g("by_me_"+join.c,null);if(me!=null&&me>=1&&me<=join.n)view="card"}
+function wide(){return innerWidth>=900&&innerHeight<innerWidth}
+/* ---------- views ---------- */
+function menuV(){const n=S.n,k=Math.floor(n/2);
+ return`<h1>🎄 Barnyard Pairs<small>Two of every animal in the hat · find your partner by sound</small></h1>
+ <div class="mn"><div class="card"><h2>How it works</h2><p class="small" style="margin:0">Everyone secretly gets an animal, and exactly one other person has the same one. Close your eyes, make your animal's noise, and follow the sounds until you find your partner. When you think you've found them, hold hands (or link arms) and wait for the reveal!</p></div>
+ <div class="card set">
+  <div class="lbl">How many people?</div>
+  <div class="stepper"><button data-a="n-">–</button><b>${n}</b><button data-a="n+">+</button></div>
+  <p class="small center" style="margin:0">${k} animal${k===1?"":"s"}, two of each${n%2?(S.trio?" · one animal has 3 (odd number)":" · 1 person is the judge (odd number)"):""}</p>
+  <div class="lbl">Difficulty</div>
+  <div class="seg">${["easy","medium","hard","mix"].map(d=>`<button data-a="d" data-v="${d}" class="${S.d===d?"on":""}">${TIER[d]}<small>${d==="easy"?"Moo, oink, woof":d==="medium"?"Seal, dolphin, peacock":d==="hard"?"Giraffe, llama, hippo":"All 60 animals"}</small></button>`).join("")}</div>
+  <div class="sw"><div>💡 Sound hints<small>Shows how the animal sounds under its name</small></div><button class="tg ${S.hints?"on":""}" data-a="hints"></button></div>
+  <div class="sw"><div>👯 Odd number makes a trio<small>Off: the extra person is the judge instead</small></div><button class="tg ${S.trio?"on":""}" data-a="trio"></button></div>
+  <div class="sw"><div>❄️ Falling snow</div><button class="tg ${S.snow?"on":""}" data-a="snow"></button></div>
+ </div><div class="card">
+  <button class="btn" data-a="host">📱 Everyone uses their own phone</button>
+  <button class="btn red" data-a="pass">🎩 Pass one phone around</button>
+  <button class="btn ghost" data-a="list">📜 See all 60 animals</button>
+ </div></div>`}
+function hostV(){const u=joinURL();
+ return`<div class="top"><button class="lnk" data-a="menu">‹ Back</button><span class="sp"></span><button class="lnk" data-a="redeal">🔀 New animals</button></div>
+ <h1>🎄 Barnyard Pairs<small>${H.n} players · ${TIER[H.d]} · Round ${H.r||1}</small></h1>
+ ${(H.r||1)>1?`<div class="card center" style="border-color:#2a9a52"><b>🔀 Round ${H.r}:</b> already scanned? Tap <b>Next round</b> on your phone until it says Round ${H.r}.</div>`:""}
+ <div class="hostgrid"><div class="card center"><h2>1. Everyone scan this</h2><div class="qr" id="qr"></div><p class="small" style="margin:8px 0 0">Then everyone taps their own number. <b>Count off 1 to ${H.n}</b> first so nobody picks the same one.</p></div>
+ <div class="card"><h2>2. Peek, then hide your phone</h2><p class="small" style="margin:0 0 6px">Each person holds the button to see their animal. Nobody shows their screen or says the animal's name!</p>
+ <h2 style="margin-top:14px">3. Lights out</h2><p class="small" style="margin:0">When everyone has peeked, tap below. Everyone closes their eyes, stands up and starts making their noise. Found your partner? Hold hands and stay quiet.</p>
+ ${H.n%2&&!H.t?`<p class="small" style="margin:8px 0 0">⚖️ One number has no animal: that person is the judge and keeps their eyes open.</p>`:""}
+ <button class="btn red pulse" data-a="lights">🙈 Lights out: start!</button>
+ <button class="btn ghost" data-a="reveal">🎉 Reveal the pairs</button></div></div>`}
+function joinURL(){const base=location.origin+location.pathname;return`${base}?c=${H.c}&n=${H.n}&d=${H.d}&t=${H.t?1:0}&h=${H.h?1:0}`}
+const seedOf=(c,r)=>r>1?c+"#"+r:c;
+function pickV(){return`<h1>🎄 Barnyard Pairs<small>Code ${esc(join.c)} · ${join.n} players · ${TIER[join.d]}</small></h1>
+ <div class="card"><h2>Which number are you?</h2><p class="small" style="margin:0 0 10px">Use the number you got when everyone counted off.</p>
+ <div class="nums">${Array.from({length:join.n},(_,i)=>`<button data-a="me" data-v="${i+1}" class="${me===i+1?"mine":""}">${i+1}</button>`).join("")}</div></div>
+ <button class="btn ghost" data-a="leave" style="color:#fff;border-color:rgba(255,255,255,.4)">‹ Leave</button>`}
+function animalOf(code,n,d,t,who){const hat=deal(code,n,d,t);return hat[who-1]}
+function secretH(a,hints){if(!a)return`<div class="secret"><div class="em">⚖️</div><div class="nm">You're the judge</div><div class="hint">No animal for you! Keep your eyes open, keep everyone safe, and check the pairs at the end.</div></div>`;
+ return`<div class="secret"><div class="em">${a[1]}</div><div class="nm">${esc(a[0])}</div>${hints?`<div class="hint">${esc(a[2])}</div>`:""}<div class="tier">${TIER[a[3]]}</div></div>`}
+function peekH(a,hints){return`<div class="peek ${peekOpen?"open":""}" id="peek">${secretH(a,hints)}<div class="veil"><span>🎁</span>Hold the button to peek<br><small style="font-size:15px;font-weight:700">Don't let anyone see!</small></div></div>
+ <button class="btn holdbtn" data-hold>👀 Hold to see your animal</button>`}
+function cardV(){const R=ls.g("by_r_"+join.c,1),a=animalOf(seedOf(join.c,R),join.n,join.d,join.t,me);
+ return`<div class="top"><button class="lnk" data-a="repick">‹ Not number ${me}?</button><span class="sp"></span><span class="small">Code ${esc(join.c)} · Round ${R}</span></div>
+ <h1>You're number ${me}<small>${a?"Find your partner with your ears":"Keep everyone safe"}</small></h1>
+ <div class="card">${peekH(a,join.h)}</div>
+ <div class="card"><p class="small" style="margin:0">When the host says <b>lights out</b>: put your phone away, close your eyes, and make your animal's noise. Found someone who sounds like you? Hold hands and keep quiet until everyone's paired up.</p><button class="btn ghost" data-a="nextr">🔀 Next round (when the host says)</button></div>`}
+function passList(){const names=S.names.split(/\n|,/).map(x=>x.trim()).filter(Boolean);return names.length>=2?names.slice(0,60):Array.from({length:S.n},(_,i)=>"Player "+(i+1))}
+function passSetupV(){return`<div class="top"><button class="lnk" data-a="menu">‹ Back</button></div><h1>🎩 Pass the phone<small>${TIER[S.d]}</small></h1>
+ <div class="card"><h2>Who's playing?</h2><p class="small" style="margin:0 0 8px">Type names (one per line), or leave it empty to use ${S.n} numbered players.</p>
+ <textarea id="names" placeholder="Angel&#10;Mom&#10;Nacho&#10;Gigi">${esc(S.names)}</textarea>
+ <button class="btn red" data-a="passgo">🎩 Fill the hat</button></div>`}
+function passV(){const P=pass,name=P.names[P.i];
+ if(P.i>=P.names.length)return`<h1>🎩 Everyone has an animal!</h1><div class="card center"><p>Hide the phone. Everyone closes their eyes and makes their noise.</p><button class="btn red pulse" data-a="lights">🙈 Lights out: start!</button><button class="btn ghost" data-a="reveal">🎉 Reveal the pairs</button></div>`;
+ if(!P.ready)return`<h1>🎩 Pass the phone</h1><div class="card center"><p class="small" style="margin:0">${P.i+1} of ${P.names.length}</p><div class="big" style="color:var(--red2);text-shadow:none;margin:10px 0">${esc(name)}</div><p>Hand the phone to <b>${esc(name)}</b>. Everyone else, look away!</p><button class="btn" data-a="ready">I'm ${esc(name)}</button></div>`;
+ return`<h1>${esc(name)}<small>${P.i+1} of ${P.names.length}</small></h1><div class="card">${peekH(P.hat[P.i],S.hints)}<button class="btn red" data-a="nextp" ${P.seen?"":"disabled"}>${P.seen?"Done: hide it and pass it on":"Peek first"}</button></div>`}
+function lightsV(){const sec=Math.floor((Date.now()-t0)/1000),pre=sec<0;
+ return`<div class="top"><button class="lnk" data-a="back">‹ Back</button></div>
+ <div class="card center" style="background:#160308;color:#fff;border-color:#3a0a14">${pre?`<div class="big">Close your eyes…</div><div class="timer">${-sec}</div>`:`<div class="big">🙈 Eyes closed!<br>Make your noise!</div><div class="timer" id="clock">${Math.floor(sec/60)}:${String(sec%60).padStart(2,"0")}</div><p class="small">Found your partner? Hold hands and keep quiet.</p>`}
+ <button class="btn" data-a="reveal">🎉 Everyone's paired: reveal!</button></div>`}
+function revealV(){const src=H?{c:H.c,n:H.n,d:H.d,t:H.t}:null;let hat,names;
+ if(pass){hat=pass.hat;names=pass.names}else{hat=deal(seedOf(src.c,H.r||1),src.n,src.d,src.t);names=hat.map((_,i)=>"#"+(i+1))}
+ const groups=new Map();let judge=null;hat.forEach((a,i)=>{if(!a){judge=names[i];return}const k=a[0];if(!groups.has(k))groups.set(k,{a,who:[]});groups.get(k).who.push(names[i])});
+ return`<div class="top"><button class="lnk" data-a="back">‹ Back</button><span class="sp"></span><button class="lnk" data-a="again">🔀 Play again</button></div>
+ <h1>🎉 The pairs<small>Did you find the right partner?</small></h1>
+ <div class="pairs">${[...groups.values()].map(g=>`<div class="pair"><div class="em">${g.a[1]}</div><div><b>${esc(g.a[0])}</b><span>${g.who.map(esc).join(" + ")}</span></div></div>`).join("")}</div>
+ ${judge?`<div class="card center">⚖️ Judge: <b>${esc(judge)}</b></div>`:""}
+ <button class="btn red" data-a="again">🔀 New animals, same group</button><button class="btn ghost" data-a="menu" style="color:#fff;border-color:rgba(255,255,255,.4)">🏠 Menu</button>`}
+function listV(){return`<div class="top"><button class="lnk" data-a="menu">‹ Back</button></div><h1>📜 All 60 animals</h1><div class="card tiers">${["easy","medium","hard"].map(d=>`<div class="tier"><h3>${TIER[d]}</h3><div class="chips">${ANIMALS[d].map(a=>`<span>${a[1]} ${esc(a[0])}</span>`).join("")}</div></div>`).join("")}</div>`}
+/* ---------- render ---------- */
+let prevView="menu";
+function render(){document.body.classList.toggle("wide",wide()&&(view==="menu"||view==="host"||view==="reveal"||view==="lights"));
+ const a=$("#app");a.innerHTML=view==="host"?hostV():view==="pick"?pickV():view==="card"?cardV():view==="passsetup"?passSetupV():view==="pass"?passV():view==="lights"?lightsV():view==="reveal"?revealV():view==="list"?listV():menuV();
+ if(view==="host")drawQR();clearInterval(timerT);if(view==="lights")timerT=setInterval(()=>{const c=$("#clock");const sec=Math.floor((Date.now()-t0)/1000);if(sec<=0||!c){render();if(sec===0)beep(880,.35)}else c.textContent=`${Math.floor(sec/60)}:${String(sec%60).padStart(2,"0")}`},250);wirePeek()}
+function drawQR(){const box=$("#qr");if(!box||typeof qrcode==="undefined")return;try{const q=qrcode(0,"M");q.addData(joinURL());q.make();box.innerHTML=q.createImgTag(8,8)}catch(e){box.textContent=""}}
+function wirePeek(){const b=document.querySelector("[data-hold]"),p=$("#peek");if(!b||!p)return;
+ const on=e=>{e.preventDefault();peekOpen=true;p.classList.add("open");if(pass)pass.seen=true},off=()=>{peekOpen=false;p.classList.remove("open");if(pass&&view==="pass"){const n=document.querySelector('[data-a="nextp"]');if(n&&pass.seen){n.disabled=false;n.textContent="Done: hide it and pass it on"}}};
+ b.addEventListener("pointerdown",on);["pointerup","pointercancel","pointerleave"].forEach(k=>b.addEventListener(k,off));b.addEventListener("contextmenu",e=>e.preventDefault())}
+let AC=null;function beep(f,d){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.setValueAtTime(.2,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+function startHost(){H={c:newCode(),n:S.n,d:S.d,t:S.trio,h:S.hints,r:1};ls.s("by_host",H);pass=null;view="host";render()}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.disabled)return;const a=b.dataset.a,v=b.dataset.v;
+ if(a==="n-"){S.n=Math.max(2,S.n-1);save();render()}else if(a==="n+"){S.n=Math.min(60,S.n+1);save();render()}
+ else if(a==="d"){S.d=v;save();render()}else if(a==="hints"||a==="trio"||a==="snow"){S[a]=!S[a];save();render();if(a==="snow")snow()}
+ else if(a==="host")startHost()
+ else if(a==="redeal"){H.c=newCode();H.r=1;ls.s("by_host",H);render()}
+ else if(a==="pass"){view="passsetup";render()}
+ else if(a==="passgo"){S.names=$("#names").value;save();const names=passList();pass={names,hat:deal(newCode(),names.length,S.d,S.trio),i:0,ready:false,seen:false};H=null;view="pass";render()}
+ else if(a==="ready"){pass.ready=true;pass.seen=false;render()}
+ else if(a==="nextp"){pass.i++;pass.ready=false;pass.seen=false;peekOpen=false;render()}
+ else if(a==="lights"){prevView=view;t0=Date.now()+3500;beep(520,.2);view="lights";render()}
+ else if(a==="reveal"){if(view!=="reveal")prevView=view==="lights"?prevView:view;view="reveal";beep(660,.15);setTimeout(()=>beep(990,.3),160);render()}
+ else if(a==="back"){view=prevView||"menu";render()}
+ else if(a==="again"){if(pass){pass={names:pass.names,hat:deal(newCode(),pass.names.length,S.d,S.trio),i:0,ready:false,seen:false};view="pass"}else if(H){H.r=(H.r||1)+1;ls.s("by_host",H);view="host"}else view="menu";render()}
+ else if(a==="list"){view="list";render()}
+ else if(a==="menu"){view="menu";pass=null;render()}
+ else if(a==="me"){me=+v;ls.s("by_me_"+join.c,me);peekOpen=false;view="card";render()}
+ else if(a==="repick"){view="pick";render()}
+ else if(a==="nextr"){ls.s("by_r_"+join.c,ls.g("by_r_"+join.c,1)+1);peekOpen=false;render();window.scrollTo(0,0)}
+ else if(a==="leave"){location.href=location.pathname}
+});
+addEventListener("resize",()=>{if(view==="host"||view==="reveal")render()});
+/* snow */
+function snow(){const c=$("#snow"),x=c.getContext("2d");cancelAnimationFrame(snow.r);if(!S.snow){x.clearRect(0,0,c.width,c.height);return}
+ const fl=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),r:1+Math.random()*2.6,s:.0006+Math.random()*.0012,w:Math.random()*6}));
+ const step=t=>{c.width=innerWidth;c.height=innerHeight;x.fillStyle="rgba(255,255,255,.85)";fl.forEach(f=>{f.y+=f.s;if(f.y>1.02){f.y=-.02;f.x=Math.random()}x.beginPath();x.arc((f.x+Math.sin(t/1600+f.w)*.01)*c.width,f.y*c.height,f.r,0,7);x.fill()});snow.r=requestAnimationFrame(step)};snow.r=requestAnimationFrame(step)}
+snow();render();
+window.__by={deal,ANIMALS};
+</script>
+</body>
+</html>
