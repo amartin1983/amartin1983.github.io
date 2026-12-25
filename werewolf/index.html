@@ -145,13 +145,16 @@ body.space .brand{font-size:17px;letter-spacing:.01em;line-height:1.15}
 .sim-status{min-width:0;flex:1}.sim-status .eyebrow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}body.space .simbar .eyebrow{letter-spacing:.06em}
 html,body{background:var(--bg);color:var(--fg)}
 body{font-family:var(--f-body);font-size:15px;line-height:1.45;-webkit-tap-highlight-color:transparent}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg2)}
+/* the header itself fills the space behind the iPhone clock, so nothing slides under it */
+body{margin:0;min-height:100vh}
 button,select,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--moon);outline-offset:2px}
 
-.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg2);border-bottom:1px solid var(--line);
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px}
+.top{position:sticky;top:0;z-index:20;background:var(--bg2);border-bottom:1px solid var(--line);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-top:calc(10px + env(safe-area-inset-top,0px));padding-bottom:10px}
+@media (max-width:480px){.top{padding-left:12px;padding-right:12px}.top .top-in{gap:4px}.top .top-in .logo{margin-right:2px}.top .iconbtn{padding:0 9px}.top .sp{display:none}.top .brand{flex:1;margin-right:2px}.top .brand{font-size:min(18.5px,4.75vw)}body.zombie .top .brand{font-size:min(16.5px,4.2vw);letter-spacing:.02em}body.space .top .brand{font-size:min(15px,3.6vw)}.top .brand small{white-space:nowrap}}
+@media (max-width:350px){.top .iconbtn{padding:0 5px}.top .brand,body.zombie .top .brand,body.space .top .brand{font-size:12.5px}.top .brand small{font-size:9px;letter-spacing:.04em}}
 .top-in{max-width:680px;margin:0 auto;display:flex;align-items:center;gap:8px}
 .moon{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 38% 38%,#fff3cf,var(--moon) 60%,#a77d2c);box-shadow:0 0 18px rgba(232,187,99,.35);flex:none}
 .logo{width:32px;height:32px;flex:none;color:var(--moon);filter:drop-shadow(0 0 6px rgba(232,187,99,.45))}
@@ -618,6 +621,8 @@ html.pcz #app:not(.wide) button:not(:disabled){transition:transform .12s}html.pc
 </style>
 
 <div id="app"></div>
+<script>/* iPhone home-screen app: a page shorter than the screen makes iOS lift the bottom bar and leave a gap under it. Keep every page at least one full screen tall. */
+(function(){if(navigator.standalone!==true)return;var h=document.documentElement;function f(){var p=innerHeight>=innerWidth,a=Math.max(screen.width,screen.height),b=Math.min(screen.width,screen.height);var v=(p?a:b)+"px";h.style.minHeight=v;document.body.style.minHeight=v}f();addEventListener("orientationchange",function(){setTimeout(f,300)});addEventListener("resize",f)})()</script>
 
 <script>
 /* ---------- Roles ----------
@@ -2364,7 +2369,6 @@ function header(){
   return `<header class="top"><div class="top-in">
    ${S.tab==='setup'?`<button class="logo-btn" data-act="edition" aria-label="Logo">${brandLogo('logo '+(S.started&&S.phase==='day'?'day':''))}</button>`:brandLogo('logo '+(S.started&&S.phase==='day'?'day':''))}
    <div class="brand">${theme().title}<small>${lbl}${S.started?` · ${alive().length} alive`:''}</small></div><span class="sp"></span>
-   ${S.tab==='setup'&&/github\.io$/.test(location.hostname)?`<a class="iconbtn" href="../" title="Back to Game Night" aria-label="Back to Game Night" style="text-decoration:none">🏠</a>`:''}
    ${document.fullscreenEnabled?`<button class="iconbtn" data-act="fs" title="Fullscreen" aria-label="Fullscreen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>`:''}
    <button class="iconbtn" data-act="undo" ${ui.hist.length?'':'disabled'} title="Undo last action" aria-label="Undo">${I.undo}</button>
    ${(()=>{const m=hideMode(),h=hidingNow();const tt={show:'Roles showing. Tap to hide them.',hide:'Roles hidden. Hold to peek, tap for Auto.',auto:`Auto: roles ${h?'hidden (day)':'showing (night)'}. Hold to peek, tap to show.`}[m];
