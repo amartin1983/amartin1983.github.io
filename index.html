@@ -2704,10 +2704,10 @@ const empty=document.createElement("div");empty.className="gnempty";empty.textCo
 let TT=LSg("gn_t","Any"),KID=LSg("gn_kid",false);let V=LSg("gn_view","grid"),N=LSg("gn_n","Any"),SO=LSg("gn_sort","sec"),Q="",FAV=LSg("gn_favs",[]);
 const name=c=>(c.querySelector("h2")||{}).textContent||"";
 const isKid=c=>{const d=D[c.dataset.k];const sec=((home.get(c)||{})._sec||{}).textContent||"";return /kid/i.test(sec)||(d&&d[1]>0&&d[1]<=1.6&&!/bluff|deduction|werewolf/i.test(sec))};
-const fits=c=>{const d=D[c.dataset.k];if(KID&&!isKid(c))return false;if(TT!=="Any"&&d){const t=d[4]||0;if(TT==99){if(t<=60)return false}else if(t>+TT)return false}if(!d)return true;if(N!=="Any"){const n=+N;if(n===12){if(d[3]<12)return false}else if(n<d[2]||n>d[3])return false}
+const fits=c=>{const d=D[c.dataset.k];if(window.gnWay&&!gnWay(c.dataset.k||c.getAttribute("href")))return false;if(KID&&!isKid(c))return false;if(TT!=="Any"&&d){const t=d[4]||0;if(TT==99){if(t<=60)return false}else if(t>+TT)return false}if(!d)return true;if(N!=="Any"){const n=+N;if(n===12){if(d[3]<12)return false}else if(n<d[2]||n>d[3])return false}
  if(Q){const t=(name(c)+" "+((c.querySelector(".meta")||{}).textContent||"")+" "+((c.querySelector(".chips")||{}).textContent||"")).toLowerCase();if(!Q.split(/\s+/).every(w=>t.includes(w)))return false}return true};
 function favBtns(){document.querySelectorAll(".gnfav").forEach(b=>{const c=b.closest("a.game");const on=FAV.includes(c.dataset.k);b.classList.toggle("on",on);b.textContent=on?"★":"☆"})}
-function apply(){document.body.classList.remove("v-list","v-grid","v-full");document.body.classList.add("v-"+V);
+window.gnApply=()=>apply();function apply(){document.body.classList.remove("v-list","v-grid","v-full");document.body.classList.add("v-"+V);
  bar.querySelectorAll("#gnview button").forEach(b=>b.classList.toggle("on",b.dataset.v===V));bar.querySelectorAll("#gnn button").forEach(b=>b.classList.toggle("on",String(b.dataset.n)===String(N)));bar.querySelectorAll("#gnt button[data-t]").forEach(b=>b.classList.toggle("on",String(b.dataset.t)===String(TT)));bar.querySelector("#gnkid").classList.toggle("on",!!KID);bar.querySelector("#gnclr").classList.toggle("gnhide",N==="Any"&&TT==="Any"&&!KID&&!Q);LSs("gn_t",TT);LSs("gn_kid",KID);$s.value=SO;
  cards.forEach(c=>{const h=home.get(c);if(c.parentElement!==h){const sib=[...h.children].find(x=>+x.dataset.idx>+c.dataset.idx);h.insertBefore(c,sib||null)}});
  favWrap.innerHTML="";const vis=cards.filter(fits);let shown=0;
@@ -3097,5 +3097,6 @@ add();addEventListener("load",add);new MutationObserver(add).observe(document.bo
 document.querySelectorAll(".section.art").forEach(function(s){var c=C[i++%C.length];s.style.setProperty("--c",c);J.push(c);var n=s.nextElementSibling;while(n&&!n.classList.contains("section")){if(n.classList.contains("gnwrap"))n.style.setProperty("--c",c);n=n.nextElementSibling}});
 var t=function(){document.querySelectorAll("#gnJump a").forEach(function(a,k){if(J[k])a.style.setProperty("--c",J[k])})};t();setTimeout(t,1500);
 }catch(e){}})();</script><!--/bright1-->
+<script src="lib/gnart.js?v=1" defer></script><script src="lib/gnhome.js?v=1" defer></script>
 </body>
 </html>
