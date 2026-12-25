@@ -153,7 +153,7 @@ function buildPicker(onNew){
  /* pictures load only near the screen, a few at a time, small copy first (art/tv), and retry if the TV drops one */
  const Q=[];let busy=0;const wait=ms=>new Promise(r=>setTimeout(r,ms));
  const one=(el,src)=>new Promise((ok,no)=>{const im=new Image();let done=0;const end=f=>()=>{if(!done){done=1;f(im)}};im.alt="";im.onload=end(ok);im.onerror=end(no);setTimeout(end(no),20000);im.src=src});
- async function fill(el){const g=el.dataset.seg,S=g in SPECIAL?[SPECIAL[g]]:["../art/tv/"+g+".webp?v=4","../art/cards/"+g+".webp?v=4"];
+ async function fill(el){const g=el.dataset.seg,S=g in SPECIAL?[SPECIAL[g]]:["../art/tv/"+g+".webp?v="+(g==="barnyard"?5:4),"../art/cards/"+g+".webp?v="+(g==="barnyard"?5:4)];
   for(let t=0;t<4;t++){for(const u of S){try{const im=await one(el,u+(t?"?r="+t:""));el.textContent="";el.appendChild(im);return}catch(e){}}el.textContent="🎲";await wait(1500*(t+1))}}
  const pump=()=>{while(busy<4&&Q.length){const el=Q.shift();if(!el.isConnected)continue;busy++;fill(el).finally(()=>{busy--;pump()})}};
  const IO="IntersectionObserver" in window?new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){IO.unobserve(e.target);Q.push(e.target)}});pump()},{rootMargin:"900px 0px"}):null;
@@ -2560,7 +2560,7 @@ function remember(){try{const keep=["net","peerhost","fbmock"].filter(k=>qs.get(
 addEventListener("pagehide",remember);
 function sendAll(){remember();for(const c of conns){try{c.send(info(c))}catch(e){}}}
 function status(t){$("status").textContent=t}
-window.__tvC={conns,sendAll,status,code:()=>code};
+window.__tvC={conns,sendAll,status,code:()=>code,url:()=>joinURL()};
 /* a plain picture sized in pixels (works in old TV browsers); a table of squares if pictures are blocked; the reason if all fails */
 function drawQR(){const box=$("qr");try{const q=qrcode(0,"M");q.addData(joinURL());q.make();
   const px=Math.max(150,Math.round(Math.min(innerHeight*.32,innerWidth*.24)));box.style.width=box.style.height=px+"px";
@@ -2656,7 +2656,7 @@ function place(){if(!d.body)return;var c=[].slice.call(d.querySelectorAll('#tMen
 function repaint(){[].forEach.call(d.querySelectorAll('[data-gnfs]'),paint)}
 d.addEventListener("fullscreenchange",repaint);d.addEventListener("webkitfullscreenchange",repaint);
 setInterval(place,700);if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",place);else place()})();</script>
-<script src="../gnnight.js?v=1224b" defer></script>
+<script src="../gnnight.js?v=1224c" defer></script>
 <!--tvfit1--><style>
 /* Dec 24: names never cut off, smaller stars so the paintings show, readable game counts */
 .tag b.f1{font-size:var(--nf)!important}.tag b.f2{white-space:normal!important;font-size:12.5px!important;line-height:1.08!important}
