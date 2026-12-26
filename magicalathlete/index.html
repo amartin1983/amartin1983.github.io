@@ -144,6 +144,9 @@ label.tg{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1p
 .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:7px;margin:6px 0}
 .rc{border-radius:12px;background:linear-gradient(180deg,#fff8e8,#f1e2c0);color:#2a2040;padding:8px 8px 9px;cursor:pointer;border:3px solid transparent;box-shadow:0 3px 0 rgba(0,0,0,.35);text-align:left;font:inherit;position:relative}
 .rc.on{border-color:#ffd84a;transform:translateY(-3px)}
+.ph1{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}.ph1>div{min-width:0}.ph1 .btn{width:auto;flex:none;margin:0;white-space:nowrap}
+@media(max-width:560px){.ph1{position:sticky;top:0;z-index:3}.ph1 .btn{white-space:normal;max-width:46%}}
+.maPick .felt{display:none}
 .rc.used{opacity:.4;filter:grayscale(.7);cursor:default}
 .rc .em{font-size:34px;line-height:1;display:block;text-align:center;margin:2px 0 4px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.15))}
 .rc b{display:block;font:900 14px/1.1 var(--disp);text-align:center;margin-bottom:4px}
@@ -535,7 +538,7 @@ function coachGet(g){const k=g.turn+"|"+g.ph+"|"+g.log.length;if(k!==CBk){CBk=k;
 function coachPanel(who,best){return`<div class="cpanel"><div class="ch">🎓 Coach for ${esc(who)}</div><div class="mv">🥇 ${esc(best.t)}</div><ul>${best.why.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><div class="r2"><button class="btn sm" data-act="cshow">👉 Do it</button><button class="btn sm" data-act="coff">I've got it from here</button></div></div>`}
 const mine=(d,v)=>v>=0&&d.who===v&&G.ph!=="over";
 const score=(g,p)=>g.P[p].pts+g.P[p].stars;
-function render(){if(!G)return;const g=G,d=MA.dec(g);
+function render(){if(!G)return;const g=G,d=MA.dec(g);document.body.classList.toggle("maPick",g.ph==="draft"||g.ph==="pick");
  if(MODE==="local"){const hs=humans();if(hs.length>1&&d.who>=0&&!g.P[d.who].bot&&d.who!==lastHuman&&d.kind==="pick"){coverFor=d.who;$("coverName").textContent="Pass to "+g.P[d.who].name+" · pick in secret"+(g.P[d.who].coach?" · 🎓 Coach on":"");$("cover").classList.remove("hidden")}else if(coverFor<0)$("cover").classList.add("hidden")}
  VIEW=!$("cover").classList.contains("hidden")?-1:viewerFor(d);const v=VIEW;
  const sk=g.ph+"|"+g.race+"|"+d.who+"|"+g.log.length;if(SEL.key!==sk){SEL={r:null,key:sk}}
@@ -562,11 +565,11 @@ function renderPanel(g,d,v){netBanner(g);let h="";
  if(!mine(d,v)){const P=g.P[d.who];const what={draft:"recruiting",pick:"picking a racer in secret",roll:"rolling"}[d.kind]||"thinking";
   h=`<div class="panel"><h3>⏳ ${esc(P.name)}${P.bot?" 🤖":""} is ${what}…</h3>`;if(d.kind==="draft")h+=`<div class="rgrid">${g.pool.map(id=>racerCard(id)).join("")}</div>`;if(MODE==="online"&&!P.bot)h+=`<button class="btn sm sec" id="nudge">📲 Nudge ${esc(P.name)}</button>`;h+=`<div id="tmr"></div></div>`;if(setH($("panel"),h)&&$("nudge"))$("nudge").onclick=()=>nudge(P.name);updTimer(g,d);return}
  const P=g.P[v];h=`<div class="panel">`;if(CB)h=coachPanel(P.name,CB.best)+h;
- if(d.kind==="draft"){h+=`<h3>Recruit a racer</h3><div class="help">${P.team.length} of ${4*g.np} on your team. Tap a racer to read it, then recruit.</div><div class="rgrid">${g.pool.map(id=>racerCard(id,SEL.r===id)).join("")}</div>${SEL.r?`<button class="btn" data-act="d:${SEL.r}">✔ Recruit ${esc(MA.RX[SEL.r].n)}</button>`:""}`}
- else if(d.kind==="pick"){const opts=d.opts.map(o=>o.slice(2));h+=`<h3>Race ${g.race+1}: pick ${g.np===2&&g.picks[v].length?"your second racer":"a racer"}</h3><div class="help">Next track: <b>${MA.TRACKS[g.track].n}</b>${g.track==="wild"?" (lots of trips and arrows)":" (calmer)"}. Each racer runs only once.</div><div class="rgrid">${P.team.map(id=>racerCard(id,SEL.r===id,!opts.includes(id))).join("")}</div>${SEL.r?`<button class="btn" data-act="p:${SEL.r}">🏁 Send in ${esc(MA.RX[SEL.r].n)}</button>`:""}`}
+ if(d.kind==="draft"){h+=`<div class="ph1"><div><h3>${esc(P.name)}: recruit a racer</h3><div class="help">${P.team.length} of ${4*g.np} on the team. Choose a racer, then choose it again to recruit it.</div></div>${SEL.r?`<button class="btn" data-act="d:${SEL.r}">✔ Recruit ${esc(MA.RX[SEL.r].n)}</button>`:""}</div><div class="rgrid">${g.pool.map(id=>racerCard(id,SEL.r===id)).join("")}</div>`}
+ else if(d.kind==="pick"){const opts=d.opts.map(o=>o.slice(2));h+=`<div class="ph1"><div><h3>Race ${g.race+1}: pick ${g.np===2&&g.picks[v].length?"your second racer":"a racer"}</h3><div class="help">Next track: <b>${MA.TRACKS[g.track].n}</b>${g.track==="wild"?" (lots of trips and arrows)":" (calmer)"}. Each racer runs only once. Choose one, then choose it again.</div></div>${SEL.r?`<button class="btn" data-act="p:${SEL.r}">🏁 Send in ${esc(MA.RX[SEL.r].n)}</button>`:""}</div><div class="rgrid">${P.team.map(id=>racerCard(id,SEL.r===id,!opts.includes(id))).join("")}</div>`}
  else if(d.kind==="roll"){const r=g.R[g.cur],R=MA.RX[r.id];const auto=r.id==="robot"||(r.id==="cheetah"&&r.turns===0)||(r.id==="mirror"&&g.lastMain!=null);h+=`<h3>${R.e} ${esc(R.n)}'s turn</h3><div class="help">${esc(R.t)}</div><button class="btn" data-act="roll">${auto?"▶ Go":"🎲 Roll"}</button>`}
  h+=`<div id="tmr"></div></div>`;
- if(setH($("panel"),h)){const PN=$("panel");PN.querySelectorAll("[data-r]").forEach(b=>{if(!b.disabled)b.onclick=()=>{SEL.r=b.dataset.r;SFX.tap();render()}});
+ if(setH($("panel"),h)){const PN=$("panel");PN.querySelectorAll("[data-r]").forEach(b=>{if(!b.disabled)b.onclick=()=>{const id=b.dataset.r;if(SEL.r===id){const go=PN.querySelector('[data-act="d:'+id+'"],[data-act="p:'+id+'"]');if(go){go.click();return}}const foc=document.activeElement===b;SEL.r=id;SFX.tap();render();if(foc){const n=$("panel").querySelector('[data-r="'+id+'"]');if(n)n.focus({preventScroll:true})}}});
   PN.querySelectorAll("[data-act]").forEach(b=>{const a=b.dataset.act;if(a==="coff")b.onclick=coachOff;else if(a==="cshow")b.onclick=()=>{if(CB)choose(CB.best.id)};else b.onclick=()=>{SFX.card();SEL.r=null;choose(a)}})}
  updTimer(g,d)}
 /* ---------- timer ---------- */
