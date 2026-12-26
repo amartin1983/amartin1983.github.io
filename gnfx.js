@@ -184,7 +184,7 @@
  function play(n,arg){if(quiet())return;var c=ctx();if(!c)return;var now=c.currentTime;if(last[n]&&now-last[n]<.03)return;last[n]=now;try{K[n](c,now+.004,arg)}catch(e){}}
  function plain(f,n){var s=String(f);if(f.length&&n!=='coin')return false; /* pitch depends on play: keep */ if(n==='yes'&&(s.match(/\d{3,4}/g)||[]).length>3)return false;return s.length<330&&/tone\(|beep\(|note\(|blip\(/.test(s)&&!/createBuffer|noise|Audio\(/.test(s)}
  function install(){var X=null;try{X=SFX}catch(e){}if(!X||typeof X!=='object'||Object.isFrozen(X))return;has=true;Object.keys(K).forEach(function(n){if(typeof X[n]==='function'&&plain(X[n],n)){X[n]=function(a){play(n,a)};swapped.push(n)}})}
- W.__gnsnd={K:K,play:play,fill:fill,get fills(){return fills},swapped:swapped,out:out};
+ W.__gnsnd={K:K,play:play,P:{noise:noise,osc:osc,mar:mar,bell:bell,wood:wood,swish:swish,clink:clink,R:R},fill:fill,get fills(){return fills},swapped:swapped,out:out};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();
 }catch(e){}})();
 

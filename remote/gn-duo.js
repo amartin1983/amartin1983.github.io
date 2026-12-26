@@ -171,7 +171,7 @@
     back:i=>{const p=D.st.players[i];return p&&p.was?GN.give(i,p.was,p.name):null},
     setBoss:u=>R("g/"+D.gid+"/cfg/boss").set(u),
     async quitSeat(){const i=D.seat;if(i>=0){D.watching=true;await GN.auto(i,true)}GN.leave()},
-    get drive(){return !!(D.gid&&D.st)&&driver()===D.uid},get info(){return D.st&&D.gid?{players:D.st.players,here:u=>fresh(u),watch:D.watch,boss:bossUid(),me:D.uid,seat:D.seat,tv:!!D.hostTV,bots:!!(D.A&&D.A.bots),max:MAX(),any:!!D.hostTV||bossUid()===D.uid,title:D.A.title}:null},
+    get drive(){return !!(D.gid&&D.st)&&driver()===D.uid},get info(){return D.st&&D.gid?{players:D.st.players,here:u=>fresh(u),watch:D.watch,boss:bossUid(),me:D.uid,seat:D.seat,tv:!!D.hostTV,room:!!(D.cfg&&D.cfg.tv),bots:!!(D.A&&D.A.bots),max:MAX(),any:!!D.hostTV||bossUid()===D.uid,title:D.A.title}:null},
     late:()=>{if(D.st&&D.seat<0)late()},
     setup(a){D.A=a;
       const isSite=/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);if(!isSite)return false;
