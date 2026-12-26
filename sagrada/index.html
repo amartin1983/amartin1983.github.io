@@ -260,7 +260,7 @@ footer{text-align:center;margin:24px 0 0}footer a{color:#d6dcef}
 </head>
 <body>
 <div id="app"></div>
-<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js?v=1225a"><\/script>')</script>
+<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js?v=1226a"><\/script>')</script>
 <script>
 {
 "use strict";
@@ -429,11 +429,11 @@ function render(){PC=pcCheck()&&!tvMode&&screen==="game"&&G&&G.phase!=="pattern"
 
 /* ============ ACTIONS ============ */
 function save(){if(!ON)ls.set("sg-game",G)}
-let pushT=0;function push(redo){clearTimeout(pushT);const g=G,bv=GNDuo.version;pushT=setTimeout(()=>{if(ON&&g)GNDuo.push(g,redo||null,bv)},0)}
+let pushT=0;function push(redo){clearTimeout(pushT);const g=G,bv=GNDuo.version;pushT=setTimeout(()=>{if((ON||tvMode)&&g)GNDuo.push(g,redo||null,bv)},0)}
 let lastT=-1,lastOver=false;function fx(){if(!G)return;if(G.over&&!lastOver){lastOver=true;SFX.win()}if(ON&&G.phase==="draft"&&curP(G)===SEAT&&lastT!==G.round*100+G.t){SFX.turn();buzz(100)}lastT=G.phase==="draft"?G.round*100+G.t:-1}
-function act(fn,snd,keep){const e=fn(G);if(e){toast(e);return false}if(snd)SFX[snd]();if(!keep){sel=-1;toolPick=-1;view=null;peek=false}if(ON)push(st=>fn(st)?null:st);else save();fx();render();botTick();return true}
+function act(fn,snd,keep){const e=fn(G);if(e){toast(e);return false}if(snd)SFX[snd]();if(!keep){sel=-1;toolPick=-1;view=null;peek=false}if(ON||tvMode)push(st=>fn(st)?null:st);else save();fx();render();botTick();return true}
 const me=()=>ON?SEAT:curP(G);
-let botT=0;function botTick(){clearTimeout(botT);if(ON||tvMode||!G||G.over)return;
+let botT=0;function botTick(){clearTimeout(botT);if((ON||tvMode)&&!GNDuo.drive||!G||G.over)return;
  if(G.phase==="pattern"){const p=G.players.findIndex(x=>!x.win);if(p>=0&&G.players[p].bot){act(g=>doPattern(g,p,botPattern(g.players[p])))}return}
  const cp=curP(G);if(!G.players[cp].bot)return;botT=setTimeout(()=>{if(!G||G.over||G.phase!=="draft"||curP(G)!==cp)return;const m=botMove(G);act(g=>m?doPlace(g,cp,m.di,m.i):doPass(g,cp),m?"place":null)},window.__sgFast?5:900)}
 const ACT={
@@ -469,9 +469,9 @@ document.addEventListener("input",e=>{const t=e.target;if(t.dataset.name!=null){
 
 /* ============ EVERYONE'S PHONE / TV (website only) ============ */
 function duoApply(st,seat,first){const was=G&&G.phase==="draft"?G.round*100+G.t:-2;G=st;SEAT=seat;ON=seat>=0;tvMode=seat<0;screen="game";const now=G.phase==="draft"?G.round*100+G.t:-1;if(now!==was){sel=-1;toolPick=-1}
- if(first){lastT=now;lastOver=!!G.over}else fx();render()}
+ if(first){lastT=now;lastOver=!!G.over}else fx();render();botTick()}
 function duoLeft(){ON=false;tvMode=false;SEAT=-1;G=null;screen="menu";render()}
-if(window.GNDuo)DUO=GNDuo.setup({game:"sagrada",title:"Sagrada",min:2,max:4,tv:true,fresh:ps=>newGame(ps),rematch:(st,ps)=>newGame(ps),apply:duoApply,left:duoLeft});
+if(window.GNDuo)DUO=GNDuo.setup({game:"sagrada",bots:true,title:"Sagrada",min:2,max:4,tv:true,fresh:ps=>newGame(ps),rematch:(st,ps)=>newGame(ps),apply:duoApply,left:duoLeft});
 if(!DUO&&S.mode!=="pass")S.mode="pass";
 while(S.bots.length<S.names.length)S.bots.push(true);
 const sv=ls.get("sg-game",null);if(sv&&!sv.over&&!QS.get("g")){G=sv;screen="game"}

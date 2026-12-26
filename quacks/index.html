@@ -257,7 +257,7 @@ footer{text-align:center;margin:24px 0 0}footer a{color:#ddd6ee}
 </head>
 <body>
 <div id="app"></div>
-<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js?v=1225a"><\/script>')</script>
+<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js?v=1226a"><\/script>')</script>
 <script>
 {
 "use strict";
@@ -478,16 +478,16 @@ function render(){PC=pcCheck()&&!tvMode&&screen==="game";const a=$("#app");a.cla
 
 /* ============ ACTIONS ============ */
 function save(){if(!ON)ls.set("qk-game",G)}
-let pushT=0;function push(redo){clearTimeout(pushT);const g=G,bv=GNDuo.version;pushT=setTimeout(()=>{if(ON&&g)GNDuo.push(g,redo||null,bv)},0)}
+let pushT=0;function push(redo){clearTimeout(pushT);const g=G,bv=GNDuo.version;pushT=setTimeout(()=>{if((ON||tvMode)&&g)GNDuo.push(g,redo||null,bv)},0)}
 let lastOver=false;function fx(){if(G&&G.over&&!lastOver){lastOver=true;SFX.win()}}
 const me=()=>{if(ON)return SEAT;return G.phase==="brew"?G.players.findIndex(P=>!P.done&&!P.bot):G.players.findIndex(P=>!P.shopDone&&!P.bot)};
 function act(fn,snd){const p=me(),wasBoom=p>=0&&G.players[p].boom;const e=fn(G);if(e){toast(e);return false}if(snd)SFX[snd]();if(p>=0&&!wasBoom&&G.players[p].boom){SFX.boom();buzz([200,80,300])}
- if(ON)push(st=>fn(st)?null:st);else save();fx();render();botTick();return true}
-let botT=0;function botTick(){clearTimeout(botT);if(ON||tvMode||!G||G.over)return;const bots=G.players.map((P,i)=>P.bot?i:-1).filter(i=>i>=0);if(!bots.length)return;
+ if(ON||tvMode)push(st=>fn(st)?null:st);else save();fx();render();botTick();return true}
+let botT=0;function botTick(){clearTimeout(botT);if((ON||tvMode)&&!GNDuo.drive||!G||G.over)return;const bots=G.players.map((P,i)=>P.bot?i:-1).filter(i=>i>=0);if(!bots.length)return;
  if(G.phase==="brew"){const b=bots.find(i=>!G.players[i].done);if(b==null)return;const humansLeft=G.players.some(P=>!P.bot&&!P.done);botT=setTimeout(()=>{if(!G||G.phase!=="brew")return;
-  let n=0;while(!G.players[b].done&&n++<60){const m=botBrew(G.players[b]);if(m==="flask")doFlask(G,b);else if(m==="stop")doStop(G,b);else doDraw(G,b)}save();render();botTick()},humansLeft?20:(window.__qkFast?5:500));return}
+  let n=0;while(!G.players[b].done&&n++<60){const m=botBrew(G.players[b]);if(m==="flask")doFlask(G,b);else if(m==="stop")doStop(G,b);else doDraw(G,b)}(ON||tvMode?push():save());render();botTick()},humansLeft?20:(window.__qkFast?5:500));return}
  if(G.phase==="shop"){const b=bots.find(i=>!G.players[i].shopDone);if(b==null)return;botT=setTimeout(()=>{if(!G||G.phase!=="shop")return;let n=0;while(!G.players[b].shopDone&&n++<20){const P=G.players[b],m=botShop(G,P,b);
-  if(m[0]==="choose")doChoose(G,b,m[1]);else if(m[0]==="buy")doBuy(G,b,m[1],m[2]);else if(m[0]==="ruby")doRuby(G,b,m[1]);else doShopDone(G,b)}save();fx();render();botTick()},window.__qkFast?5:300)}}
+  if(m[0]==="choose")doChoose(G,b,m[1]);else if(m[0]==="buy")doBuy(G,b,m[1],m[2]);else if(m[0]==="ruby")doRuby(G,b,m[1]);else doShopDone(G,b)}(ON||tvMode?push():save());fx();render();botTick()},window.__qkFast?5:300)}}
 const ACT={
  mode(b){S.mode=b.dataset.v;saveSet();render()},sound(){S.sound=!S.sound;saveSet();render()},moth(){S.moth=S.moth===false;saveSet();render()},fort(){S.fort=S.fort===false;saveSet();render()},
  bot(b){const i=+b.dataset.v;S.bots[i]=!S.bots[i];saveSet();render()},addname(){S.names.push("");S.bots.push(true);saveSet();render()},delname(b){const i=+b.dataset.v;S.names.splice(i,1);S.bots.splice(i,1);saveSet();render()},
@@ -514,9 +514,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
 document.addEventListener("input",e=>{const t=e.target;if(t.dataset.name!=null){S.names[+t.dataset.name]=t.value;saveSet()}});
 
 /* ============ EVERYONE'S PHONE / TV (website only) ============ */
-function duoApply(st,seat,first){G=st;SEAT=seat;ON=seat>=0;tvMode=seat<0;screen="game";if(first)lastOver=!!G.over;else fx();render()}
+function duoApply(st,seat,first){G=st;SEAT=seat;ON=seat>=0;tvMode=seat<0;screen="game";if(first)lastOver=!!G.over;else fx();render();botTick()}
 function duoLeft(){ON=false;tvMode=false;SEAT=-1;G=null;screen="menu";render()}
-if(window.GNDuo)DUO=GNDuo.setup({game:"quacks",title:"Quacks",min:2,max:4,tv:true,fresh:ps=>newGame(ps),rematch:(st,ps)=>newGame(ps),apply:duoApply,left:duoLeft});
+if(window.GNDuo)DUO=GNDuo.setup({game:"quacks",bots:true,title:"Quacks",min:2,max:4,tv:true,fresh:ps=>newGame(ps),rematch:(st,ps)=>newGame(ps),apply:duoApply,left:duoLeft});
 if(!DUO&&S.mode!=="pass")S.mode="pass";
 while(S.bots.length<S.names.length)S.bots.push(true);
 const sv=ls.get("qk-game",null);if(sv&&!sv.over&&!QS.get("g")){G=sv;screen="game";lastOver=false}

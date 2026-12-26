@@ -141,7 +141,7 @@ label.tg{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1p
 .qtext{font:800 clamp(17px,4.6vw,25px)/1.25 system-ui;text-align:center;margin:4px 2px 10px;text-wrap:balance;text-shadow:0 2px 0 #000}
 .tmo{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .opt{border-radius:12px;padding:10px;background:rgba(0,0,0,.35);border:2px solid rgba(164,255,90,.25);font:700 14px/1.2 system-ui;text-align:center;min-height:46px;display:flex;align-items:center;justify-content:center;gap:6px}
-.opt.ok{background:#2f7a3a;border-color:#a4ff5a;color:#fff}
+.opt.no{opacity:.38;text-decoration:line-through}.ttb{font:900 clamp(17px,2.4vw,30px)/1.15 system-ui;text-align:center;padding:9px 14px;border-radius:14px;background:rgba(255,255,255,.14);margin:0 0 8px}.ttb.steal{background:#ffd23f;color:#2a1d0a}.ttb.won{background:#2f9e5b;color:#fff}.opt.ok{background:#2f7a3a;border-color:#a4ff5a;color:#fff}
 .opt .who{display:block;font:600 11px system-ui;opacity:.85}
 .kfw{text-align:center}.kfw h4{margin:0 0 4px;font:900 20px system-ui;color:#ff6a5a;letter-spacing:1px}
 .kfr{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
@@ -735,15 +735,16 @@ const VB=(P,a,b)=>P.name==="You"?b:a;
 function L(g,t,p){g.log.push(p==null?{t}:{t,p})}
 function shuf(g,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd(g)*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function newGame(cfg){const o=Object.assign({rounds:8,gentle:false},cfg.opts||{});const n=cfg.players.length;
+ if(o.tt)o.rounds=Math.ceil(o.rounds/n)*n;/* take turns: every team is up equally often */
  const P=cfg.players.map(p=>({name:p.name,bot:p.bot|0,coach:!!p.coach,id:p.id||null,m:0,alive:true,pos:0,a:null,pk:null}));
  const g={v:1,rs:(cfg.seed>>>0)||((Math.random()*2**31)|0),o,P,n,pool:[],r:0,qi0:-1,ord:[],ph:"q",q:[],qi:0,first:0,log:[],turn:0,res:null,kf:null,fr:0,mg:0};
  g.pool=shuf(g,Q.map((x,i)=>i));g.first=Math.floor(rnd(g)*n);g.mg=Math.floor(rnd(g)*3);nextQ(g,true);L(g,`🔪 Welcome to the party. ${o.rounds} questions, then the great escape.`);return g}
-function nextQ(g,quiet){if(!g.pool.length)g.pool=shuf(g,Q.map((x,i)=>i));g.qi0=g.pool.pop();g.ord=shuf(g,[0,1,2,3]);g.P.forEach(P=>{P.a=null;P.pk=null});
+function nextQ(g,quiet){if(!g.pool.length)g.pool=shuf(g,Q.map((x,i)=>i));g.qi0=g.pool.pop();g.ord=shuf(g,[0,1,2,3]);g.x=[];g.P.forEach(P=>{P.a=null;P.pk=null});
  g.q=[];for(let k=0;k<g.n;k++)g.q.push((g.first+k)%g.n);g.qi=0;g.first=(g.first+1)%g.n}
 function q(g){return Q[g.qi0]}
 function firstHuman(g){const h=g.P.findIndex(P=>!P.bot);return h<0?0:h}
 function dec(g){if(g.ph==="over")return{who:-1,kind:"over",opts:[]};
- if(g.ph==="q"||g.ph==="fq")return{who:g.q[g.qi],kind:g.ph,opts:["a:0","a:1","a:2","a:3"]};
+ if(g.ph==="q"||g.ph==="fq")return{who:g.q[g.qi],kind:g.ph,opts:["a:0","a:1","a:2","a:3"].filter(a=>!g.o.tt||!(g.x||[]).includes(+a.slice(2)))};
  if(g.ph==="kf"){const G=GAMES[g.kf.m];const o=[];for(let i=0;i<G.k;i++)o.push("k:"+i);return{who:g.q[g.qi],kind:"kf",opts:o}}
  return{who:firstHuman(g),kind:g.ph,opts:["next"]}}
 function aliveN(g){return g.P.filter(P=>P.alive).length}
@@ -753,13 +754,21 @@ function grade(g,quiet){const ok=g.P.map(P=>g.ord[P.a]===0);const gain=g.P.map((
  /* finale */const mv=g.P.map((P,i)=>ok[i]?2:0);g.P.forEach((P,i)=>{P.pos+=mv[i];P.m+=gain[i]});
  const rev=[];const minAlive=Math.min(...g.P.filter(P=>P.alive).map(P=>P.pos));g.P.forEach((P,i)=>{if(!P.alive&&P.pos>minAlive){P.alive=true;rev.push(i)}});
  g.res={ok,mv,rev};g.ph="frev";g.fr++;if(!quiet)L(g,`✔ The answer: ${q(g)[1]}.${rev.length?" 👻➡️🙂 "+rev.map(i=>g.P[i].name).join(", ")+" passed a living player and came back to life!":""}`)}
-function finWin(g){const al=g.P.map((P,i)=>P.alive&&P.pos>=GOAL?i:-1).filter(i=>i>=0);if(al.length)return al;
- if(g.fr>=14){const a=g.P.map((P,i)=>P.alive?i:-1).filter(i=>i>=0);const mp=Math.max(...a.map(i=>g.P[i].pos));return a.filter(i=>g.P[i].pos===mp)}return null}
+/* take turns: one team is up. A miss lets the next team steal. Only the team that was up can land on the Killing Floor. */
+function gradeT(g,w,quiet){const up=g.q[0],stl=w>=0&&w!==up,ok=g.P.map((P,i)=>i===w),A=q(g)[1];
+ if(g.ph==="q"){const gain=ok.map((k,i)=>k?(g.P[i].alive?1000:500):0);if(w>=0)g.P[w].m+=gain[w];const wrong=w!==up&&g.P[up].alive?[up]:[];
+  g.res={ok,gain,wrong,up,stl};g.ph="rev";if(!quiet)L(g,`✔ The answer: ${A}. ${w<0?"Nobody got it.":g.P[w].name+(stl?" "+VB(g.P[w],"steals","steal")+" it!":" "+VB(g.P[w],"gets","get")+" it!")}${wrong.length?" "+g.P[up].name+" must face the Killing Floor!":""}`);return}
+ const mv=ok.map((k,i)=>k?(stl?1:2):0);if(w>=0)g.P[w].pos+=mv[w];const rev=[],minAlive=Math.min(...g.P.filter(P=>P.alive).map(P=>P.pos));g.P.forEach((P,i)=>{if(!P.alive&&P.pos>minAlive){P.alive=true;rev.push(i)}});
+ g.res={ok,mv,rev,up,stl};g.ph="frev";g.fr++;if(!quiet)L(g,`✔ The answer: ${A}. ${w<0?"Nobody moves.":g.P[w].name+" "+VB(g.P[w],"moves","move")+(stl?" 1 step for the steal.":" 2 steps.")}${rev.length?" 👻➡️🙂 "+rev.map(i=>g.P[i].name).join(", ")+" passed a living player and came back to life!":""}`)}
+function finWin(g){const lap=g.o.tt?g.n:1;if(g.fr%lap)return null;/* everyone gets the same number of turns */
+ const al=g.P.map((P,i)=>P.alive&&P.pos>=GOAL?i:-1).filter(i=>i>=0);if(al.length)return al;
+ if(g.fr>=14*lap){const a=g.P.map((P,i)=>P.alive?i:-1).filter(i=>i>=0);const mp=Math.max(...a.map(i=>g.P[i].pos));return a.filter(i=>g.P[i].pos===mp)}return null}
 function finish(g,W,quiet){const mp=Math.max(...W.map(i=>g.P[i].pos));W=W.filter(i=>g.P[i].pos===mp);const mm=Math.max(...W.map(i=>g.P[i].m));W=W.filter(i=>g.P[i].m===mm);
  g.ph="over";g.final={winner:W[0],winners:W,sc:g.P.map(P=>P.pos)};if(!quiet)L(g,`🏁 ${W.map(i=>g.P[i].name).join(" & ")} ${W.length>1?"escape":VB(g.P[W[0]],"escapes","escape")} and ${W.length>1?"win":VB(g.P[W[0]],"wins","win")}!`)}
 function startFinale(g,quiet){const al=g.P.map((P,i)=>P.alive?i:-1).filter(i=>i>=0);const ms=[...new Set(al.map(i=>g.P[i].m))].sort((a,b)=>b-a);
- g.P.forEach((P,i)=>{P.pos=P.alive?(1+(P.m===ms[0]?2:P.m===ms[1]?1:0)):0});g.ph="fq";g.fr=0;nextQ(g,quiet);if(!quiet)L(g,`🏃 THE FINAL ESCAPE! Right answers move you 2 steps. Reach step ${GOAL} alive to escape. Ghosts who pass a living player come back to life!`)}
+ g.P.forEach((P,i)=>{P.pos=P.alive?(1+(P.m===ms[0]?2:P.m===ms[1]?1:0)):0});g.ph="fq";g.fr=0;nextQ(g,quiet);if(!quiet)L(g,`🏃 THE FINAL ESCAPE! ${g.o.tt?"Your own question moves you 2 steps, a steal moves you 1.":"Right answers move you 2 steps."} Reach step ${GOAL} alive to escape. Ghosts who pass a living player come back to life!`)}
 function act(g,id,quiet){const d=dec(g);if(!d.opts.includes(id))return false;const p=d.who,P=g.P[p];g.turn++;
+ if((d.kind==="q"||d.kind==="fq")&&g.o.tt){P.a=+id.slice(2);const hit=g.ord[P.a]===0;if(hit){gradeT(g,p,quiet);return true}g.x.push(P.a);if(!quiet)L(g,`${P.name} ${VB(P,"says","say")} ${q(g)[1+g.ord[P.a]]}. ✗`,p);g.qi++;if(g.qi>=g.q.length||g.x.length>2)gradeT(g,-1,quiet);return true}
  if(d.kind==="q"||d.kind==="fq"){P.a=+id.slice(2);if(!quiet)L(g,`${P.name} ${VB(P,"locks","lock")} in an answer.`,p);g.qi++;if(g.qi>=g.q.length)grade(g,quiet);return true}
  if(d.kind==="kf"){P.pk=+id.slice(2);if(!quiet)L(g,`${P.name} ${VB(P,"picks","pick")} ${GAMES[g.kf.m].e} ${P.pk+1}.`,p);g.qi++;if(g.qi>=g.q.length)killFloor(g,quiet);return true}
  if(d.kind==="rev"){if(g.res.wrong.length){const m=g.mg;g.mg=(g.mg+1)%3;g.kf={m,wrong:g.res.wrong.slice(),trap:[],dead:[],spared:false};g.q=g.res.wrong.slice();g.qi=0;g.ph="kf";if(!quiet)L(g,`💀 Killing Floor: ${GAMES[m].n}. ${GAMES[m].w}`);return true}
@@ -777,7 +786,7 @@ function killFloor(g,quiet){const K=g.kf,G=GAMES[K.m];const t=shuf(g,Array.from(
 /* ---------- computer ---------- */
 function bot(g,lvl){const d=dec(g);g.rs=(Math.random()*2**31)|0;if(d.opts.length===1)return d.opts[0];
  if(d.kind==="kf")return d.opts[Math.floor(rnd(g)*d.opts.length)];
- const pc=lvl?.78:.5;if(rnd(g)<pc)return"a:"+g.ord.indexOf(0);const w=[0,1,2,3].filter(i=>g.ord[i]!==0);return"a:"+w[Math.floor(rnd(g)*3)]}
+ const pc=lvl?.78:.5;if(rnd(g)<pc)return"a:"+g.ord.indexOf(0);const w=[0,1,2,3].filter(i=>g.ord[i]!==0&&d.opts.includes("a:"+i));return"a:"+w[Math.floor(rnd(g)*w.length)]}
 function coach(g){const d=dec(g),P=g.P[d.who];
  if(d.kind==="kf")return{best:{id:null,t:"Pure luck!",why:["Nothing you know helps here. Pick any one and hope.","Next time, a right answer keeps you off the Killing Floor."]}};
  if(d.kind==="fq")return{best:{id:null,t:P.alive?"Stay ahead":"Catch a living player",why:P.alive?["Each right answer is 2 steps. Miss one and a ghost behind you may pass you and come back to life.","Reach step "+GOAL+" alive to escape."]:["Ghosts move 2 steps per right answer too. Pass any living player and you're alive again!","Only living players can escape."]}};
@@ -823,13 +832,15 @@ function extrasSheet(){const tg=(k,l,s)=>`<label class="tg"><span>${l}${s?`<br><
 $("mSet").onclick=extrasSheet;
 let GO=Object.assign({rounds:8,gentle:false},LS.get("tmp_opts",{}));
 function optsHTML(pre){return`<div class="row" style="padding:6px 0"><span class="grow">Questions before the escape</span><select id="${pre}rounds" style="width:auto">${[5,8,10,12].map(n=>`<option ${GO.rounds==n?"selected":""} value="${n}">${n}</option>`).join("")}</select></div>
+ <label class="tg"><span>🔁 Take turns, with steals<br><span class="small muted">One player or team is up at a time. Miss it, and the next one can steal.</span></span><input type="checkbox" class="sw" id="${pre}tt" ${GO.tt?"checked":""}></label>
  <label class="tg"><span>🧸 Gentle party (for little ones)<br><span class="small muted">Nobody becomes a ghost. Picking the trap just costs $500.</span></span><input type="checkbox" class="sw" id="${pre}gentle" ${GO.gentle?"checked":""}></label>`}
-function wireOpts(box){box.querySelectorAll('select[id$="rounds"]').forEach(i=>i.onchange=()=>{GO.rounds=+i.value;LS.set("tmp_opts",GO)});box.querySelectorAll('input[id$="gentle"]').forEach(i=>i.onchange=()=>{GO.gentle=i.checked;LS.set("tmp_opts",GO)})}
-function optSummary(o){return(o.rounds||8)+" questions"+(o.gentle?" · gentle":"")}
+function wireOpts(box){box.querySelectorAll('select[id$="rounds"]').forEach(i=>i.onchange=()=>{GO.rounds=+i.value;LS.set("tmp_opts",GO)});box.querySelectorAll('input[id$="gentle"]').forEach(i=>i.onchange=()=>{GO.gentle=i.checked;LS.set("tmp_opts",GO)});box.querySelectorAll('input[id$="tt"]').forEach(i=>i.onchange=()=>{GO.tt=i.checked;LS.set("tmp_opts",GO)})}
+function optSummary(o){return(o.rounds||8)+" questions"+(o.tt?" · 🔁 take turns":"")+(o.gentle?" · gentle":"")}
 function rulesSheet(){sheet(`<h3>🔪 How to play Trivia Murder Party</h3>
  <p>You're stuck at a spooky party. Answer trivia to stay alive!</p>
  <p><b>Each question:</b> everyone secretly picks an answer. Right = <b>$1,000</b> (ghosts get $500).</p>
  <p><b>Wrong?</b> Living players who missed go to the <b>Killing Floor</b>: a game of pure luck, like picking a door or a cup. Pick the trap and you become a <b>ghost</b> 👻. (If everyone left would die, the killer spares you all.)</p>
+ <p><b>🔁 Take turns:</b> with this switch on (and always in ⚡ Quick play), one team is up at a time. Miss it, and the next team can steal the money. Only the team that was up risks the Killing Floor. In the final escape, your own question is worth 2 steps and a steal is worth 1.</p>
  <p><b>The final escape:</b> after the last question, everyone races to step ${TM.GOAL}. The richest living players start ahead; ghosts start at the back. Each right answer moves you 2 steps.</p>
  <p>A ghost who <b>passes a living player comes back to life</b>. Only the living can escape. First alive to step ${TM.GOAL} wins!</p>
  <p class="small muted">Based on Trivia Murder Party (Jackbox Games, 2017). Our own questions, art and code. 2–8 players.</p>`)}
@@ -855,7 +866,7 @@ $("addH").onclick=()=>{seats.push({name:GNPN(seats.length,seats),bot:0});drawSea
 $("addB").onclick=()=>{seats.push({name:BOTN.find(n=>!seats.some(s=>s.name===n))||"Bot",bot:1});drawSeats()};
 $("mLocal").onclick=()=>{seats.forEach(s=>s.coach=false);drawSeats();show("setup")};$("backMenu1").onclick=()=>show("menu");
 $("startLocal").onclick=()=>{seats.forEach((s,i)=>{if(!s.name.trim())s.name=s.bot?"Bot "+(i+1):GNPN(i,seats)});LS.set("tmp_seats",seats);
- G=TM.newGame({players:seats.map(s=>({name:s.name.trim(),bot:s.bot,coach:!!s.coach})),opts:GO,seed:(Math.random()*2**31)|0});MODE="local";lastHuman=-1;PREV=null;const cw=G.P.filter(P=>P.coach).map(P=>P.name);if(cw.length)tip("🎓 Coach is on for "+esc(cw.join(" and ")));saveLocal();show("game");render()};
+ G=TM.newGame({players:seats.map(s=>({name:s.name.trim(),bot:s.bot,coach:!!s.coach})),opts:Object.assign({},GO,window.__gnQuick?{tt:1}:{}),seed:(Math.random()*2**31)|0});MODE="local";lastHuman=-1;PREV=null;const cw=G.P.filter(P=>P.coach).map(P=>P.name);if(cw.length)tip("🎓 Coach is on for "+esc(cw.join(" and ")));saveLocal();show("game");render()};
 function saveLocal(){if(MODE==="local")LS.set("tmp_local",G)}
 if(LS.get("tmp_local",null)&&LS.get("tmp_local",{}).ph!=="over")$("mResume").classList.remove("hidden");
 $("mResume").onclick=()=>{G=LS.get("tmp_local",null);if(!G)return;MODE="local";lastHuman=-1;PREV=null;show("game");render()};
@@ -877,25 +888,27 @@ function coachGet(g){const k=g.turn+"|"+g.ph+"|"+g.log.length;if(k!==CBk){CBk=k;
 function coachPanel(who,best){return`<div class="cpanel"><div class="ch">🎓 Coach for ${esc(who)}</div><div class="mv">🥇 ${esc(best.t)}</div><ul>${best.why.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><div class="r2">${best.id?`<button class="btn sm" data-act="cshow">👉 Do it</button>`:""}<button class="btn sm" data-act="coff">I've got it from here</button></div></div>`}
 const mine=(d,v)=>v>=0&&d.who===v&&G.ph!=="over";
 function render(){if(!G)return;const g=G,d=TM.dec(g);
- if(MODE==="local"){const hs=humans();if(hs.length>1&&d.who>=0&&!g.P[d.who].bot&&d.who!==lastHuman&&(g.ph==="q"||g.ph==="fq")){coverFor=d.who;$("coverName").textContent="Pass to "+g.P[d.who].name+(g.P[d.who].coach?" · 🎓 Coach on":"");$("coverWhy").textContent="Answer in secret. Others look away!";$("cover").classList.remove("hidden")}else{if(coverFor<0)$("cover").classList.add("hidden");if(d.who>=0&&!g.P[d.who].bot&&g.ph!=="q"&&g.ph!=="fq")lastHuman=d.who}}
+ if(MODE==="local"){const hs=humans();if(hs.length>1&&d.who>=0&&!g.P[d.who].bot&&d.who!==lastHuman&&!g.o.tt&&(g.ph==="q"||g.ph==="fq")){coverFor=d.who;$("coverName").textContent="Pass to "+g.P[d.who].name+(g.P[d.who].coach?" · 🎓 Coach on":"");$("coverWhy").textContent="Answer in secret. Others look away!";$("cover").classList.remove("hidden")}else{if(coverFor<0)$("cover").classList.add("hidden");if(d.who>=0&&!g.P[d.who].bot&&g.ph!=="q"&&g.ph!=="fq")lastHuman=d.who}}
  VIEW=!$("cover").classList.contains("hidden")?-1:viewerFor(d);const v=VIEW;
  CB=v>=0&&d.who===v&&g.ph!=="over"&&g.P[v].coach?coachGet(g):null;
  const key=g.turn+"|"+d.who+"|"+(NET.v||g.log.length);if(key!==decKey){decKey=key;decStart=Date.now()}
  const fin=g.ph==="fq"||g.ph==="frev";$("tInfo").innerHTML=(g.ph==="over"?"Final":fin?"🏃 Final escape":"Q"+(g.r+1)+" of "+g.o.rounds)+(MODE==="online"?' <span class="online">🌐</span>':"");$("tSnd").textContent=S.sound?"🔊":"🔇";
  renderBoard(g,d,v);renderStatus(g,d,v);renderPanel(g,d,v);renderMe(g,v,d);renderOpps(g,v,d);renderLog(g,v);sounds(PREV,g);PREV=TM.clone(g);schedule(g,d)}
 function trackHTML(g){return`<div class="track">${g.P.map((P,i)=>`<div class="lane${P.alive?"":" ghost"}"><span class="nm2">${esc(P.name)}</span><div class="steps">${Array.from({length:TM.GOAL+1},(x,k)=>`<i class="${k===TM.GOAL?"ex":""}">${Math.min(P.pos,TM.GOAL)===k?(P.alive?"🏃":"👻"):k===TM.GOAL?"🚪":""}</i>`).join("")}</div></div>`).join("")}</div>`}
-function optsBoard(g,show){const qq=TM.q(g);return`<div class="tmo">${g.ord.map((o,i)=>{const who=show?g.P.filter(P=>P.a===i).map(P=>P.name):[];return`<div class="opt${show&&o===0?" ok":""}"><span>${LET[i]}. ${esc(qq[1+o])}${show&&who.length?`<span class="who">${who.map(esc).join(", ")}</span>`:""}</span></div>`}).join("")}</div>`}
+function turnBar(g,d,show){if(!g.o.tt)return"";const n=p=>esc(g.P[p].name),w=show&&g.res?g.res.ok.indexOf(true):-1,fin=g.ph==="fq"||g.ph==="frev";
+ return`<div class="ttb ${show?(w>=0?"won":"none"):g.qi?"steal":""}">${show?(w<0?(fin?"Nobody got it, nobody moves":"Nobody got it"):g.res.stl?"🔁 "+n(w)+(fin?" steals: 1 step!":" steals it!"):"✔ "+n(w)+(fin?" moves 2 steps!":" got it!")):g.qi?"🔁 "+n(d.who)+", you can steal!":"🎤 "+n(d.who)+", this one's yours"}</div>`}
+function optsBoard(g,show){const qq=TM.q(g);return`<div class="tmo">${g.ord.map((o,i)=>{const who=show?g.P.filter(P=>P.a===i).map(P=>P.name):[];return`<div class="opt${show&&o===0?" ok":""}${!show&&(g.x||[]).includes(i)?" no":""}"><span>${LET[i]}. ${esc(qq[1+o])}${show&&who.length?`<span class="who">${who.map(esc).join(", ")}</span>`:""}</span></div>`}).join("")}</div>`}
 function renderBoard(g,d,v){const fin=g.ph==="fq"||g.ph==="frev"||g.ph==="over";let h=`<div class="felt">`;
  if(g.ph==="over"){h+=`<div class="qtext">🚪 The escape is over!</div>${trackHTML(g)}`}
  else if(g.ph==="kf"||g.ph==="kfr"){const K=g.kf,G=TM.GAMES[K.m];h+=`<div class="kfw"><h4>💀 THE KILLING FLOOR</h4><div class="small">${esc(G.n)}: ${esc(G.w)}</div><div class="kfr">${Array.from({length:G.k},(x,i)=>{const who=K.wrong.filter(p=>g.P[p].pk===i);const tr=g.ph==="kfr"&&K.trap.includes(i);return`<div class="kfi${tr?" trap":""}${tr&&S.anim&&PREV&&PREV.ph!=="kfr"?" shake":""}">${G.e}<small>${i+1}</small>${g.ph==="kfr"?`<small>${who.map(p=>esc(g.P[p].name.slice(0,6))).join(" ")}</small>`:""}</div>`}).join("")}</div>
   ${g.ph==="kfr"?`<div class="qtext" style="font-size:18px">${K.spared?"😱 The killer spared you this time!":K.dead.length?"👻 "+K.dead.map(p=>esc(g.P[p].name)).join(", ")+(K.dead.length>1?" are ghosts now!":" is a ghost now!"):"😮‍💨 Everyone survived!"}</div>`:`<div class="small">Picking: ${K.wrong.map(p=>esc(g.P[p].name)+(g.P[p].pk!=null?" ✔":"")).join(" · ")}</div>`}</div>`}
- else{const qq=TM.q(g);h+=`<div class="qtop"><span>${fin?"🏃 FINAL ESCAPE":"🔪 Question "+(g.r+1)+"/"+g.o.rounds}</span><span>${fin?"Right = 2 steps":"Right = $1,000"}</span></div><div class="qtext">${esc(qq[0])}</div>${optsBoard(g,g.ph==="rev"||g.ph==="frev")}`;if(fin)h+=trackHTML(g)}
+ else{const qq=TM.q(g);h+=turnBar(g,d,g.ph==="rev"||g.ph==="frev")+`<div class="qtop"><span>${fin?"🏃 FINAL ESCAPE":"🔪 Question "+(g.r+1)+"/"+g.o.rounds}</span><span>${g.o.tt?(fin?"Yours: 2 steps · Steal: 1":"Right = $1,000 · "+(g.qi?"A steal is free to try":"Miss = Killing Floor")):fin?"Right = 2 steps":"Right = $1,000"}</span></div><div class="qtext">${esc(qq[0])}</div>${optsBoard(g,g.ph==="rev"||g.ph==="frev")}`;if(fin)h+=trackHTML(g)}
  setH($("table"),h+`</div>`)}
-function renderStatus(g,d,v){const t=g.ph==="over"?"Game over":(g.ph==="q"||g.ph==="fq")?(d.who===v?"Your answer":esc(g.P[d.who].name)+" is answering"):g.ph==="kf"?(d.who===v?"Your pick":esc(g.P[d.who].name)+" is picking"):"Results";setH($("status"),`<div class="small muted" style="text-align:center;margin:2px 0 4px">${t}</div>`)}
-function sttFor(g,p,v){const P=g.P[p];if(g.ph==="q"||g.ph==="fq")return P.a==null?`<span class="stt">🤔</span>`:`<span class="stt ok">✔ ${p===v?LET[P.a]:"locked"}</span>`;
+function renderStatus(g,d,v){const t=g.ph==="over"?"Game over":(g.ph==="q"||g.ph==="fq")?(d.who===v&&!g.o.tt?"Your answer":esc(g.P[d.who].name)+" is answering"):g.ph==="kf"?(d.who===v&&!g.o.tt?"Your pick":esc(g.P[d.who].name)+" is picking"):"Results";setH($("status"),`<div class="small muted" style="text-align:center;margin:2px 0 4px">${t}</div>`)}
+function sttFor(g,p,v){const P=g.P[p];if(g.o.tt&&(g.ph==="q"||g.ph==="fq"))return P.a!=null?`<span class="stt">✗</span>`:g.q[g.qi]===p?`<span class="stt ok">🎤 up</span>`:"";if(g.o.tt&&g.res&&(g.ph==="rev"||g.ph==="frev"))return g.res.ok[p]?`<span class="stt ok">✔ ${g.ph==="frev"?"+"+g.res.mv[p]:"right"}</span>`:P.a!=null?`<span class="stt">✗</span>`:"";if(g.ph==="q"||g.ph==="fq")return P.a==null?`<span class="stt">🤔</span>`:`<span class="stt ok">✔ ${p===v?LET[P.a]:"locked"}</span>`;
  if((g.ph==="rev"||g.ph==="frev")&&g.res)return g.res.ok[p]?`<span class="stt ok">✔ right</span>`:`<span class="stt">✗</span>`;return""}
 function row(g,p,v,d,cls){const P=g.P[p];const here=(MODE==="online"||MODE==="tv")&&!P.bot?`<span class="dot${isHere(P.id)?"":" off"}"></span>`:"";const fin=g.ph==="fq"||g.ph==="frev"||g.ph==="over";
- return`<div class="${cls}${d.who===p?" turn":""}${P.alive?"":" ghost"}"><div class="hd">${here}<span class="nm" data-gnuid="${P.bot?"":(P.id||"")}">${P.alive?"":"👻 "}${esc(P.name)}${p===v&&P.name!=="You"?" (you)":""}${P.bot?" 🤖":""}${P.coach&&p===v?`<span class="cbadge">🎓 Coach</span>`:""}</span>${sttFor(g,p,v)}<span class="pts">${fin?"step "+Math.min(P.pos,TM.GOAL):"$"+P.m.toLocaleString("en-US")}</span></div></div>`}
+ return`<div class="${cls}${d.who===p?" turn":""}${P.alive?"":" ghost"}"><div class="hd">${here}<span class="nm" data-gnuid="${P.bot?"":(P.id||"")}">${P.alive?"":"👻 "}${esc(P.name)}${p===v&&P.name!=="You"&&!g.o.tt?" (you)":""}${P.bot?" 🤖":""}${P.coach&&p===v?`<span class="cbadge">🎓 Coach</span>`:""}</span>${sttFor(g,p,v)}<span class="pts">${fin?"step "+Math.min(P.pos,TM.GOAL):"$"+P.m.toLocaleString("en-US")}</span></div></div>`}
 function renderMe(g,v,d){setH($("meBox"),v<0?"":row(g,v,v,d,"me"))}
 function renderOpps(g,v,d){setH($("opps"),g.P.map((P,p)=>p===v?"":row(g,p,v,d,"op")).join(""))}
 function renderLog(g,v){const L=g.log.slice(-(renderLog.all?300:5));if(setH($("log"),L.map(l=>`<div class="${l.p===v&&v>=0?"me2":""}">${esc(l.t)}</div>`).join("")))$("log").scrollTop=1e6}
@@ -908,7 +921,7 @@ function renderPanel(g,d,v){netBanner(g);let h="";
  if(!mine(d,v)){const P=g.P[d.who];h=`<div class="panel"><h3>⏳ ${esc(P.name)}${P.bot?" 🤖":""} is ${d.kind==="kf"?"picking":"answering"}…</h3>${MODE==="online"&&!P.bot?`<button class="btn sm sec" id="nudge">📲 Nudge ${esc(P.name)}</button>`:""}<div id="tmr"></div></div>`;if(setH($("panel"),h)&&$("nudge"))$("nudge").onclick=()=>nudge(P.name);updTimer(g,d);return}
  const P=g.P[v];h=`<div class="panel">`;if(CB)h=coachPanel(P.name,CB.best)+h;
  if(d.kind==="kf"){const G=TM.GAMES[g.kf.m];h+=`<h3>${G.e} ${esc(G.w)}</h3><div class="kfr">${d.opts.map((o,i)=>`<button class="btn kfb" data-act="${o}">${G.e}<br><small>${i+1}</small></button>`).join("")}</div>`}
- else{const qq=TM.q(g);h+=`<h3>${P.alive?"Pick your answer":"👻 Pick your answer (ghost)"}</h3><div class="chs" style="display:grid;gap:6px">${g.ord.map((o,i)=>`<button class="btn sec" data-act="a:${i}">${LET[i]}. ${esc(qq[1+o])}</button>`).join("")}</div>`}
+ else{const qq=TM.q(g);h+=`<h3>${g.o.tt?(P.alive?"":"👻 ")+(g.qi?"🔁 Steal it! Pick your answer":"🎤 Your question"):P.alive?"Pick your answer":"👻 Pick your answer (ghost)"}</h3><div class="chs" style="display:grid;gap:6px">${g.ord.map((o,i)=>g.o.tt&&(g.x||[]).includes(i)?"":`<button class="btn sec" data-act="a:${i}">${LET[i]}. ${esc(qq[1+o])}</button>`).join("")}</div>`}
  h+=`<div id="tmr"></div></div>`;
  if(setH($("panel"),h)){$("panel").querySelectorAll("[data-act]").forEach(b=>{const a=b.dataset.act;if(a==="coff")b.onclick=coachOff;else if(a==="cshow")b.onclick=()=>{if(CB&&CB.best.id)choose(CB.best.id)};else b.onclick=()=>{SFX.tap();choose(a)}})}
  updTimer(g,d)}
@@ -934,7 +947,7 @@ function overHTML(g){const W=g.final.winners;const ord=g.P.map((P,p)=>p).sort((a
  <div class="card"><table class="st"><tr><th>Player</th><th></th><th>Step</th><th>$</th></tr>${ord.map(p=>{const P=g.P[p];return`<tr class="${W.includes(p)?"win":""}"><td data-gnuid="${(!P.bot&&P.id)||""}">${esc(P.name)}</td><td>${P.alive?"🙂":"👻"}</td><td>${Math.min(P.pos,TM.GOAL)}</td><td>${P.m.toLocaleString("en-US")}</td></tr>`}).join("")}</table></div>`;
  if(MODE==="local")h+=`<button class="btn" id="again">🔄 Play again</button>`;else if((MODE==="online"||MODE==="tv")&&NET.isHost)h+=`<button class="btn" id="again">🔄 Rematch (same seats)</button>`;
  h+=`<button class="btn sec" id="toMenu">Main menu</button>`;return h}
-function wireOver(){if($("again"))$("again").onclick=()=>{if(MODE==="local"){G=TM.newGame({players:G.P.map(P=>({name:P.name,bot:P.bot,coach:P.coach})),opts:Object.assign({},GO),seed:(Math.random()*2**31)|0});lastHuman=-1;PREV=null;saveLocal();render()}else netRematch()};$("toMenu").onclick=leaveGame}
+function wireOver(){if($("again"))$("again").onclick=()=>{if(MODE==="local"){G=TM.newGame({players:G.P.map(P=>({name:P.name,bot:P.bot,coach:P.coach})),opts:Object.assign({},GO,{tt:G.o.tt?1:0}),seed:(Math.random()*2**31)|0});lastHuman=-1;PREV=null;saveLocal();render()}else netRematch()};$("toMenu").onclick=leaveGame}
 function netBanner(g){if(MODE!=="online"&&MODE!=="tv"){setH($("gBanner"),"");return}let h="";
  if(MODE==="online"&&NET.me<0&&g.ph!=="over"){const free=g.P.map((P,i)=>({P,i})).filter(x=>!x.P.bot||x.P.bot===2).filter(x=>!isHere(x.P.id));
   h+=`<div class="banner">👀 You're watching this game.${free.length?" If you're one of these players on a different phone or browser, tap your name to take your seat back:":""}<div class="row" style="margin-top:6px">${free.map(x=>`<button class="btn sm" data-claim="${x.i}">I'm ${esc(x.P.name)}</button>`).join("")}</div></div>`}

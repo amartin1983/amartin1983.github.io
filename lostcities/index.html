@@ -173,7 +173,7 @@ footer{text-align:center;margin:24px 0 0}footer a{color:#c9d6cc}
 </head>
 <body>
 <div id="app"></div>
-<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js?v=1225a"><\/script>')</script>
+<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js?v=1226a"><\/script>')</script>
 <script>
 {
 "use strict";
@@ -275,10 +275,10 @@ function render(){PC=pcCheck()&&!tvMode&&screen==="game";const a=$("#app");a.cla
 
 /* ============ ACTIONS ============ */
 function save(){if(!ON)ls.set("lc-game",G)}
-let pushT=0;function push(redo){clearTimeout(pushT);const g=G,bv=GNDuo.version;pushT=setTimeout(()=>{if(ON&&g)GNDuo.push(g,redo||null,bv)},0)}
+let pushT=0;function push(redo){clearTimeout(pushT);const g=G,bv=GNDuo.version;pushT=setTimeout(()=>{if((ON||tvMode)&&g)GNDuo.push(g,redo||null,bv)},0)}
 let lastT=-1;function fx(){if(!G||G.turn===lastT)return;lastT=G.turn;if(G.phase!=="play")SFX.win();else SFX.card()}
-function act(fn){const e=fn(G);if(e){toast(e);return false}sel=null;if(ON)push(st=>fn(st)?null:st);else save();fx();render();botTick();return true}
-let botT=0;function botTick(){clearTimeout(botT);if(!G||ON||tvMode||G.phase!=="play")return;const p=G.cur;if(!G.players[p].bot)return;botT=setTimeout(()=>{if(G.step==="play"){const m=botPlay(G,p);act(g=>doPlay(g,p,m.card,m.where))}else{const f=botDraw(G,p);act(g=>doDraw(g,p,f))}},700)}
+function act(fn){const e=fn(G);if(e){toast(e);return false}sel=null;if(ON||tvMode)push(st=>fn(st)?null:st);else save();fx();render();botTick();return true}
+let botT=0;function botTick(){clearTimeout(botT);if(!G||(ON||tvMode)&&!GNDuo.drive||G.phase!=="play")return;const p=G.cur;if(!G.players[p].bot)return;botT=setTimeout(()=>{if(G.step==="play"){const m=botPlay(G,p);act(g=>doPlay(g,p,m.card,m.where))}else{const f=botDraw(G,p);act(g=>doDraw(g,p,f))}},700)}
 const me=()=>ON?SEAT:G.cur;
 const ACT={
  mode(b){S.mode=b.dataset.v;saveSet();render()},sound(){S.sound=!S.sound;saveSet();render()},bot2(){S.bot2=!S.bot2;saveSet();render()},six(){S.six=!S.six;saveSet();render()},rounds(b){S.rounds=+b.dataset.v;saveSet();render()},
@@ -299,9 +299,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
 document.addEventListener("input",e=>{const t=e.target;if(t.dataset.name!=null){S.names[+t.dataset.name]=t.value;saveSet()}});
 
 /* ============ TWO PHONES / TV (website only) ============ */
-function duoApply(st,seat,first){const old=G;G=st;SEAT=seat;ON=seat>=0;tvMode=seat<0;screen="game";if(!old||old.turn!==G.turn)sel=null;if(first)lastT=G.turn;else{fx();if(ON&&G.cur===SEAT&&G.step==="play"&&(!old||old.cur!==SEAT))buzz(70)}render()}
+function duoApply(st,seat,first){const old=G;G=st;SEAT=seat;ON=seat>=0;tvMode=seat<0;screen="game";if(!old||old.turn!==G.turn)sel=null;if(first)lastT=G.turn;else{fx();if(ON&&G.cur===SEAT&&G.step==="play"&&(!old||old.cur!==SEAT))buzz(70)}render();botTick()}
 function duoLeft(){ON=false;tvMode=false;SEAT=-1;G=null;screen="menu";render()}
-if(window.GNDuo)DUO=GNDuo.setup({game:"lostcities",title:"Lost Cities",min:2,max:2,tv:true,fresh:ps=>newGame(ps,{six:S.six,rounds:S.rounds}),rematch:(st,ps)=>newGame(ps,{six:st.nc===6,rounds:st.rounds}),apply:duoApply,left:duoLeft});
+if(window.GNDuo)DUO=GNDuo.setup({game:"lostcities",bots:true,title:"Lost Cities",min:2,max:2,tv:true,fresh:ps=>newGame(ps,{six:S.six,rounds:S.rounds}),rematch:(st,ps)=>newGame(ps,{six:st.nc===6,rounds:st.rounds}),apply:duoApply,left:duoLeft});
 if(!DUO&&S.mode!=="pass")S.mode="pass";
 const sv=ls.get("lc-game",null);if(sv&&!sv.over&&!QS.get("g")){G=sv;lastT=G.turn;screen="game"}
 window.__lc={get G(){return G},get SEAT(){return SEAT},newGame,doPlay,doDraw,doNext,botPlay,botDraw,expScore,canPlay};

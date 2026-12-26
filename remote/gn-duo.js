@@ -17,7 +17,7 @@
   const ROOT=((document.querySelector('script[src*="gn-duo.js"]')||{}).src||"").replace(/remote\/gn-duo\.js.*$/,"");
   const loadS=src=>new Promise((res,rej)=>{if(ROOT&&src.slice(0,3)==="../")src=ROOT+src.slice(3);const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error("load "+src));document.head.appendChild(s)});
   const lsName={get(){try{return localStorage.getItem("gn_name")||JSON.parse(localStorage.getItem("cit_name")||'""')||""}catch(e){return localStorage.getItem("gn_name")||""}},set(v){try{localStorage.setItem("gn_name",v)}catch(e){}}};
-  const D={A:null,db:null,uid:null,gid:null,cfg:null,seats:{},here:{},v:0,st:null,seat:-1,offs:[],hb:0,panel:null,view:"home",starting:false};
+  const D={A:null,db:null,uid:null,gid:null,cfg:null,seats:{},here:{},watch:{},v:0,st:null,seat:-1,offs:[],hb:0,panel:null,view:"home",starting:false};
   let fbP=null;const MAX=()=>(D.A&&D.A.max)||2,MIN=()=>(D.A&&D.A.min)||2;
   function fb(){if(!fbP)fbP=(async()=>{const mock=QS.get("fbmock");if(window.firebase&&window.firebase.auth&&window.firebase.database);else if(mock)await loadS(mock);else for(const x of["app","auth","database"])await loadS(`https://www.gstatic.com/firebasejs/${FBV}/firebase-${x}-compat.js`);
     const fz=window.firebase;if(!fz.apps.length)fz.initializeApp(CFG);const auth=fz.auth();await new Promise(r=>{try{const u=auth.onAuthStateChanged(()=>{u();r()})}catch(e){r()}});if(!auth.currentUser)await auth.signInAnonymously();D.uid=auth.currentUser.uid;D.db=fz.database();return D.db})().catch(e=>{fbP=null;throw e});return fbP}
@@ -28,7 +28,7 @@
 
   function css(){if(document.getElementById("gnduo-css"))return;const s=document.createElement("style");s.id="gnduo-css";s.textContent=`
 #gnduo{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.6);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:max(16px,env(safe-area-inset-top)) 14px 24px;font:16px/1.4 system-ui,-apple-system,sans-serif;color:#f4f1ea}
-#gnduo .gd-card{width:min(420px,100%);background:#1d2230;border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:18px 18px 16px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+#gnduo,#gnduo *{box-sizing:border-box}#gnduo .gd-card{width:min(420px,100%);background:#1d2230;border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:18px 18px 16px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
 #gnduo h2{margin:0 0 4px;font-size:22px}#gnduo .gd-sub{opacity:.7;font-size:14px;margin:0 0 14px}
 #gnduo label{display:block;font-size:13px;opacity:.75;margin:10px 0 4px}
 #gnduo input{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:#11151f;color:inherit;font:inherit}
@@ -83,7 +83,11 @@
     }else if(D.view==="name"){
       p.innerHTML=`<div class="gd-card"><h2>Join ${esc((D.cfg&&D.cfg.hostName)||"the")} game</h2><label>Your name</label><input id="gdName" maxlength="16" value="${esc(lsName.get())}"><button class="gd-b" data-d="sit">Join</button><button class="gd-b gd-s" data-d="leave">✕ Cancel</button></div>`;
     }else if(D.view==="full"){
-      p.innerHTML=`<div class="gd-card"><h2>That game is full</h2><p class="gd-sub">${D.st?"It already started.":"All seats are taken."}</p><button class="gd-b" data-d="watch">👀 Watch</button><button class="gd-b gd-s" data-d="leave">✕ Back</button></div>`;
+      const ps=(D.st&&D.st.players)||[],w=D.watch[D.uid]||{};
+      p.innerHTML=!D.st?`<div class="gd-card"><h2>That game is full</h2><p class="gd-sub">All seats are taken.</p><button class="gd-b" data-d="watch">👀 Watch</button><button class="gd-b gd-s" data-d="leave">✕ Back</button></div>`:
+      `<div class="gd-card"><h2>${D.lost>=0?"You're out of your seat":"This game already started"}</h2><p class="gd-sub">${ps.some((x,i)=>openSeat(i))?"Take over a seat now, with its score and everything in it:":"No open seat right now. The host can swap you in for someone."}</p>
+      ${ps.map((x,i)=>openSeat(i)?`<button class="gd-b" data-d="take" data-i="${i}">${!x.uid&&D.A.bots?"🤖 ":""}Play as ${esc(x.name)}${i===D.lost?" (your seat)":""}</button>`:"").join("")}
+      <button class="gd-b gd-s" data-d="next">${w.in?"✓ You're in the next round":"🙋 Put me in the next round"}</button><button class="gd-b gd-s" data-d="watch">👀 Watch for now</button><button class="gd-b gd-s" data-d="leave">✕ Leave</button></div>`;
     }else if(D.view==="msg"){p.innerHTML=`<div class="gd-card"><h2>${esc(D.msg)}</h2><button class="gd-b gd-s" data-d="close">OK</button></div>`}
   }
   let qrLib=null;async function qr(el,u){if(!el)return;try{if(!window.qrcode){if(!qrLib)qrLib=loadS("/lib/qrcode.js");await qrLib}const q=qrcode(0,"M");q.addData(u);q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:2})}catch(e){el.innerHTML=""}}
@@ -106,18 +110,21 @@
     if(a==="start"){startNow();return}
     if(a==="tvjoin"){const c=(document.getElementById("gdCode").value||"").trim().toUpperCase();if(c.length<4){document.getElementById("gdCode").focus();return}GN.watch(c);return}
     if(a==="sit"){const n=nameIn();if(!n)return;sit(n);return}
-    if(a==="watch"){close();return}
+    if(a==="watch"){D.view="watch";close();return}
+    if(a==="take"){b.disabled=true;GN.give(+b.dataset.i,D.uid,lsName.get()||"Player");return}
+    if(a==="next"){const w=D.watch[D.uid]||{};R("g/"+D.gid+"/watch/"+D.uid).set({name:lsName.get()||"Player",t:Date.now(),in:w.in?null:1});return}
   }
 
   function stop(){D.offs.forEach(f=>f());D.offs=[];clearInterval(D.hb);if(D.gid&&D.uid){try{R("g/"+D.gid+"/here/"+D.uid).remove()}catch(e){}}}
-  async function listen(gid){stop();D.gid=gid;D.cfg=null;D.seats={};D.here={};D.v=0;D.st=null;D.seat=-1;
+  async function listen(gid){stop();D.gid=gid;D.cfg=null;D.seats={};D.here={};D.watch={};D.lost=-1;D.v=0;D.st=null;D.seat=-1;
     const on=(p,cb)=>{const r=R("g/"+gid+"/"+p);r.on("value",cb);D.offs.push(()=>r.off("value",cb))};
     await new Promise(res=>{let got=0;on("cfg",s=>{D.cfg=s.val();if(!got){got=1;res()}else if(!D.cfg){D.msg="That game was closed.";D.view="msg";draw();GN.leave(true)}})});
     on("seats",s=>{D.seats=s.val()||{};seatsChanged()});
     on("here",s=>{D.here=s.val()||{};if(D.A.presence)try{D.A.presence(GN.oppHere())}catch(e){}});
-    on("st",s=>{const v=s.val();if(!v)return;if(v.v<D.v)return;const first=!D.st;D.v=v.v;try{D.st=JSON.parse(v.s)}catch(e){return}
+    on("watch",s=>{D.watch=s.val()||{};if(D.view==="full"&&D.panel)draw()});
+    on("st",s=>{const v=s.val();if(!v)return;if(v.v<D.v)return;const first=!D.st;D.v=v.v;const was=D.seat;try{D.st=JSON.parse(v.s)}catch(e){return}
       if(window.GNLink)GNLink.stop(gid);
-      const ps=(D.st&&D.st.players)||[];D.seat=ps.findIndex(p=>p.uid===D.uid);close();D.A.apply(D.st.state,D.seat,first);if(window.GNStage)GNStage.on(D.seat);else stage().then(()=>{if(D.st&&window.GNStage)GNStage.on(D.seat)})});
+      const ps=(D.st&&D.st.players)||[];D.seat=ps.findIndex(p=>p.uid===D.uid);if(D.seat>=0){D.watching=false;if(D.watch[D.uid])R("g/"+D.gid+"/watch/"+D.uid).remove();if(D.view==="full")D.view="room";close()}else if(was>=0&&!D.hostTV&&!D.watching){D.lost=was;late()}else if(first&&D.joining&&!D.hostTV&&!D.watching){const m=ps.findIndex(p=>!p.uid&&p.was===D.uid);if(m>=0&&!ps[m].gone)GN.give(m,D.uid,ps[m].name);late()}else if(D.view!=="full")close();else if(D.panel)draw();D.A.apply(D.st.state,D.seat,first);if(window.GNStage)GNStage.on(D.seat);else stage().then(()=>{if(D.st&&window.GNStage)GNStage.on(D.seat)})});
     const hr=R("g/"+gid+"/here/"+D.uid);hr.set(Date.now());try{hr.onDisconnect().remove()}catch(e){}D.hb=setInterval(()=>hr.set(Date.now()),25000);
     try{history.replaceState(null,"",location.pathname+"?g="+gid+(D.hostTV?"&table=1":"")+(QS.get("fbmock")?"&fbmock="+encodeURIComponent(QS.get("fbmock")):"")+(QS.get("spot")?"&spot="+encodeURIComponent(QS.get("spot")):""))}catch(e){}
   }
@@ -130,7 +137,7 @@
       const players=ss.slice(0,MAX()).map(s=>({uid:s.uid,name:s.name}));
       const st={players,state:D.A.fresh(players)};
       R("g/"+D.gid+"/st").transaction(cur=>cur?undefined:{v:1,s:JSON.stringify(st)}).then(()=>{D.starting=false}).catch(()=>{D.starting=false})}}
-  async function sit(n){const ss=seatList();if(D.seats[D.uid]){D.view="room";draw();return}
+  async function sit(n){if(D.st)return;const ss=seatList();if(D.seats[D.uid]){D.view="room";draw();return}
     if(ss.length>=MAX()){D.view="full";draw();return}
     await R("g/"+D.gid+"/seats/"+D.uid).set({name:n,t:Date.now()});if(!D.st){D.view="room";draw()}}
 
@@ -144,7 +151,28 @@
     const L=D.db.ref("online/tvlink/"+c);let done=false;
     const cb=s=>{const v=s.val();if(done||!v||!v.gid||(n&&v.n!==n)||Date.now()-(v.t||0)>6*3600e3)return;done=true;L.off("value",cb);if(role==="t")GN.watch(v.gid);else GN.join(v.gid)};
     L.on("value",cb)}
+  /* ---- people coming and going (Dec 25, 2026): see remote/gn-duoseats.js for the panel ---- */
+  const fresh=u=>!!(u&&D.here[u]&&Date.now()-D.here[u]<70000);
+  /* a seat anyone may take: the computer has it (and its owner isn't here), or nobody does */
+  function openSeat(i){const p=D.st&&D.st.players[i];return !!p&&!p.uid&&(!fresh(p.was)||p.was===D.uid||p.gone)}
+  /* a phone that isn't playing: offer a seat, the next round, or watching */
+  function late(){D.view="full";const w=D.watch[D.uid];if(!w){const r=R("g/"+D.gid+"/watch/"+D.uid);r.set({name:lsName.get()||"Player",t:Date.now(),in:1});try{r.onDisconnect().remove()}catch(e){}}draw()}
+  /* the host among the people; the TV and this phone can change any seat */
+  function bossUid(){const c=D.cfg||{},ps=(D.st&&D.st.players)||[];if(c.boss&&(ps.some(p=>p.uid===c.boss)||D.watch[c.boss]))return c.boss;const a=ps.find(p=>p.uid&&/^angel\b/i.test(p.name||""));if(a)return a.uid;if(!c.tv&&ps.some(p=>p.uid===c.host))return c.host;return(ps.find(p=>fresh(p.uid))||ps.find(p=>p.uid)||{}).uid||""}
+  /* one device moves the computer players: the TV, else the host's phone, else the first phone that is here */
+  function driver(){const c=D.cfg||{};if(!D.st)return"";if(c.tv&&(fresh(c.host)||c.host===D.uid))return c.host;const b=bossUid();if(fresh(b)||b===D.uid)return b;return(D.st.players.find(p=>fresh(p.uid))||{}).uid||""}
+  function seatOp(f){return R("g/"+D.gid+"/st").transaction(cur=>{if(!cur)return cur===null?null:undefined;let o;try{o=JSON.parse(cur.s)}catch(e){return}const S=o.state&&(o.state.players||o.state.P||o.state.pl);if(f(o.players,Array.isArray(S)?S:[],o.state||{})===false)return;return{v:cur.v+1,s:JSON.stringify(o)}}).catch(()=>null)}
   const GN={
+    /* seat i goes to this person, score and all */
+    give:(i,uid,name)=>seatOp((ps,S,st)=>{const p=ps[i];if(!p)return false;const old=ps.findIndex(x=>x.uid===uid);if(old>=0&&old!==i)return false;let n=String(name||"Player").slice(0,16),k=2;while(ps.some((x,j)=>j!==i&&x.name===n))n=String(name).slice(0,14)+" "+k++;ps[i]={uid,name:n};if(S[i]){if("name"in S[i])S[i].name=n;if("bot"in S[i])S[i].bot=false;if("uid"in S[i])S[i].uid=uid}
+      const nm=st.names;if(Array.isArray(nm))nm[i]=n;else if(nm&&typeof nm==="object"&&nm["PC"[i]]!=null)nm["PC"[i]]=n;if(Array.isArray(st.uids))st.uids[i]=uid}),
+    /* the computer plays this seat; back(i) returns it to its owner */
+    auto:(i,gone)=>seatOp((ps,S)=>{const p=ps[i];if(!p||!p.uid)return false;ps[i]={uid:null,name:p.name,was:p.uid};if(gone)ps[i].gone=1;if(D.A.bots&&S[i])S[i].bot=true}),
+    back:i=>{const p=D.st.players[i];return p&&p.was?GN.give(i,p.was,p.name):null},
+    setBoss:u=>R("g/"+D.gid+"/cfg/boss").set(u),
+    async quitSeat(){const i=D.seat;if(i>=0){D.watching=true;await GN.auto(i,true)}GN.leave()},
+    get drive(){return !!(D.gid&&D.st)&&driver()===D.uid},get info(){return D.st&&D.gid?{players:D.st.players,here:u=>fresh(u),watch:D.watch,boss:bossUid(),me:D.uid,seat:D.seat,tv:!!D.hostTV,bots:!!(D.A&&D.A.bots),max:MAX(),any:!!D.hostTV||bossUid()===D.uid,title:D.A.title}:null},
+    late:()=>{if(D.st&&D.seat<0)late()},
     setup(a){D.A=a;
       const isSite=/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);if(!isSite)return false;
       loadS("../remote/gn-link.js").then(fb).then(()=>{if(!window.GNLink)return;
@@ -154,7 +182,7 @@
       else if(QS.get("g"))GN.join(QS.get("g").toUpperCase());
       else{const c=(QS.get("tvt")||QS.get("tvh")||QS.get("tvj")||"").toUpperCase();if(c)tvFlow(QS.get("tvt")?"t":QS.get("tvh")?"h":"j",c,QS.get("tvn")||"")}
       setTimeout(()=>{try{if(sessionStorage.getItem("gn_tv")){const s=document.createElement("script");s.src="../remote/gn-tvback.js";document.head.appendChild(s)}}catch(e){}},300);
-      setTimeout(tvPill,900);setInterval(tvPill,1500);stage();
+      setTimeout(tvPill,900);setInterval(tvPill,1500);stage();loadS("../remote/gn-duoseats.js?v=1").catch(()=>{});
       return true},
     available(){return /(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)},
     open(){D.view="home";draw();fb().catch(()=>{D.msg="Couldn't connect. Check your internet.";D.view="msg";draw()})},
@@ -172,19 +200,22 @@
     async watch(gid){try{await fb()}catch(e){D.msg="Couldn't connect.";D.view="msg";draw();return}D.watching=true;await listen(gid);
       if(!D.cfg){D.msg="No game with code "+gid+".";D.view="msg";draw();GN.leave(true);return}
       if(D.st){close();return}D.msg="📺 Table screen ready. The game shows here when the host starts it.";D.view="msg";draw()},
-    async join(gid){try{await fb()}catch(e){D.msg="Couldn't connect. Check your internet.";D.view="msg";draw();return}
+    async join(gid){D.joining=true;D.watching=false;try{await fb()}catch(e){D.msg="Couldn't connect. Check your internet.";D.view="msg";draw();return}
       await listen(gid);if(!D.cfg){D.msg="No game with code "+gid+".";D.view="msg";draw();GN.leave(true);return}
-      if(D.st){const ps=D.st.players||[];if(ps.some(p=>p.uid===D.uid))return;/* already playing */D.view="full";draw();return}
+      if(D.st){const ps=D.st.players||[];if(ps.some(p=>p.uid===D.uid))return;/* already playing */const m=ps.findIndex(p=>!p.uid&&p.was===D.uid);if(m>=0&&!ps[m].gone){GN.give(m,D.uid,ps[m].name);return}/* back again: the seat was only being kept warm */if(D.view!=="full")late();return}
       const n=lsName.get();if(D.seats[D.uid]){D.view="room";draw()}else if(n)sit(n);else{D.view="name";draw()}},
     /* redo(latestState) -> new state: optional, re-applies this phone's action if the other phone moved at the same moment */
-    async push(state,redo,baseV){if(!D.gid||!D.st)return false;const players=D.st.players,v=baseV!=null?baseV:D.v;const s=JSON.stringify({players,state});
+    async push(state,redo,baseV){if(!D.gid||!D.st)return false;if(D.joining&&D.seat<0&&!D.hostTV&&driver()!==D.uid)return false;/* watching only */const players=D.st.players,v=baseV!=null?baseV:D.v;const s=JSON.stringify({players,state});
       const res=await R("g/"+D.gid+"/st").transaction(cur=>{if(cur&&cur.v!==v){if(!redo)return;let o;try{o=JSON.parse(cur.s)}catch(e){return}const ns=redo(o.state);if(!ns)return;return{v:cur.v+1,s:JSON.stringify({players:o.players,state:ns})}}return{v:v+1,s}});const ok=!!(res&&res.committed);
       /* lost a race with the other phone: snap back to the shared state so this phone can try again */
       if(!ok&&D.st&&D.A&&D.A.apply){try{D.A.apply(JSON.parse(JSON.stringify(D.st.state)),D.seat,false)}catch(e){}}
       return ok},
-    async rematch(){if(!D.st)return;const ps=D.st.players.slice(1).concat(D.st.players.slice(0,1));/* next player starts (same as swapping for 2) */const v=D.v;const s=JSON.stringify({players:ps,state:D.A.rematch?D.A.rematch(D.st.state,ps):D.A.fresh(ps)});
+    async rematch(){if(!D.st)return;/* people who left are out, people who asked to join are in */
+      let L=D.st.players.filter(p=>p.uid||D.A.bots&&!p.gone).map(p=>p.uid?{uid:p.uid,name:p.name}:Object.assign({},p,{bot:true}));Object.keys(D.watch).filter(u=>D.watch[u].in&&fresh(u)&&!L.some(p=>p.uid===u)).forEach(u=>{let n=D.watch[u].name,k=2;while(L.some(p=>p.name===n))n=D.watch[u].name+" "+k++;if(L.length<MAX())L.push({uid:u,name:n})});
+      if(L.length<MIN()&&D.A.bots)D.st.players.filter(p=>!p.uid&&p.gone).slice(0,MIN()-L.length).forEach(p=>L.push(Object.assign({},p,{bot:true})));if(L.length<MIN()){alert("Need at least "+MIN()+" players for another round. Ask someone to scan the code.");return}
+      const ps=L.slice(1).concat(L.slice(0,1));/* next player starts (same as swapping for 2) */const v=D.v;const s=JSON.stringify({players:ps,state:D.A.rematch?D.A.rematch(D.st.state,ps):D.A.fresh(ps)});
       await R("g/"+D.gid+"/st").transaction(cur=>{if(cur&&cur.v!==v)return;return{v:v+1,s}})},
-    leave(quiet){D.hostTV=false;const gid=D.gid,host=D.cfg&&D.cfg.host===D.uid,started=!!D.st;stop();
+    leave(quiet){D.hostTV=false;D.joining=false;const gid=D.gid,host=D.cfg&&D.cfg.host===D.uid,started=!!D.st;stop();
       if(gid&&!started){try{R("g/"+gid+"/seats/"+D.uid).remove();if(host){R("g/"+gid).remove()}}catch(e){}if(window.GNLink)GNLink.stop(gid)}
       D.gid=null;D.st=null;D.seat=-1;D.cfg=null;if(!quiet)close();try{history.replaceState(null,"",location.pathname+(QS.get("fbmock")?"?fbmock="+encodeURIComponent(QS.get("fbmock")):""))}catch(e){}
       if(window.GNStage)GNStage.off();if(D.A&&D.A.left)D.A.left();tvPill()},

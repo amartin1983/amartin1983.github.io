@@ -175,7 +175,7 @@ html.pcz #app:not(.wide) button:not(:disabled){transition:transform .12s}html.pc
 </head>
 <body>
 <div id="app"></div>
-<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js?v=1225a"><\/script>')</script>
+<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js?v=1226a"><\/script>')</script>
 <script>
 {
 "use strict";
@@ -284,10 +284,10 @@ function render(){const a=$("#app");a.className=tvMode&&screen==="game"?"wide":"
 
 /* ============ ACTIONS ============ */
 function save(){if(!ON)ls.set("qx-game",G)}
-let pushT=0;function push(redo){clearTimeout(pushT);const g=G,bv=GNDuo.version;pushT=setTimeout(()=>{if(ON&&g)GNDuo.push(g,redo||null,bv)},0)}
+let pushT=0;function push(redo){clearTimeout(pushT);const g=G,bv=GNDuo.version;pushT=setTimeout(()=>{if((ON||tvMode)&&g)GNDuo.push(g,redo||null,bv)},0)}
 let lastT=-1,lastRoll=-1,lastLocks=0;function fx(){if(!G||G.turn===lastT)return;lastT=G.turn;if(G.over){SFX.win();return}const lk=G.locked.filter(Boolean).length;if(lk>lastLocks){SFX.lock();lastLocks=lk}if(G.rollN!==lastRoll){lastRoll=G.rollN;if(G.phase==="choose")SFX.roll()}else SFX.cross()}
-function act(fn){const e=fn(G);if(e){toast(e);return false}ch={w:null,c:null};passOpen=false;if(ON)push(st=>fn(st)?null:st);else save();fx();render();botTick();return true}
-let botT=0;function botTick(){clearTimeout(botT);if(!G||ON||tvMode||G.over)return;
+function act(fn){const e=fn(G);if(e){toast(e);return false}ch={w:null,c:null};passOpen=false;if(ON||tvMode)push(st=>fn(st)?null:st);else save();fx();render();botTick();return true}
+let botT=0;function botTick(){clearTimeout(botT);if(!G||(ON||tvMode)&&!GNDuo.drive||G.over)return;
  if(G.phase==="roll"&&G.players[G.active].bot){botT=setTimeout(()=>act(g=>doRoll(g,g.active)),800);return}
  if(G.phase==="choose"){const b=G.players.map((_,i)=>i).find(i=>G.players[i].bot&&!G.subs[i]);if(b!=null)botT=setTimeout(()=>{const c=botChoice(G,b);act(g=>doChoose(g,b,c))},500)}}
 const me=()=>ON?SEAT:passP>=0&&G.phase==="choose"?passP:G.phase==="roll"?G.active:passP;
@@ -312,9 +312,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
 document.addEventListener("input",e=>{const t=e.target;if(t.dataset.name!=null){S.names[+t.dataset.name]=t.value;saveSet()}});
 
 /* ============ EVERYONE'S PHONE / TV (website only) ============ */
-function duoApply(st,seat,first){const old=G;G=st;SEAT=seat;ON=seat>=0;tvMode=seat<0;screen="game";if(!old||old.rollN!==G.rollN)ch={w:null,c:null};if(first){lastT=G.turn;lastRoll=G.rollN}else{fx();if(ON&&G.phase==="choose"&&(!old||old.rollN!==G.rollN))buzz(50)}render()}
+function duoApply(st,seat,first){const old=G;G=st;SEAT=seat;ON=seat>=0;tvMode=seat<0;screen="game";if(!old||old.rollN!==G.rollN)ch={w:null,c:null};if(first){lastT=G.turn;lastRoll=G.rollN}else{fx();if(ON&&G.phase==="choose"&&(!old||old.rollN!==G.rollN))buzz(50)}render();botTick()}
 function duoLeft(){ON=false;tvMode=false;SEAT=-1;G=null;screen="menu";render()}
-if(window.GNDuo)DUO=GNDuo.setup({game:"qwixx",title:"Qwixx",min:2,max:5,tv:true,fresh:ps=>newGame(ps),rematch:(st,ps)=>newGame(ps),apply:duoApply,left:duoLeft});
+if(window.GNDuo)DUO=GNDuo.setup({game:"qwixx",bots:true,title:"Qwixx",min:2,max:5,tv:true,fresh:ps=>newGame(ps),rematch:(st,ps)=>newGame(ps),apply:duoApply,left:duoLeft});
 if(!DUO&&S.mode!=="pass")S.mode="pass";
 const sv=ls.get("qx-game",null);if(sv&&!sv.over&&!QS.get("g")){G=sv;lastT=G.turn;screen="game"}
 window.__qx={get G(){return G},get SEAT(){return SEAT},newGame,doRoll,doChoose,botChoice,score,canCross};

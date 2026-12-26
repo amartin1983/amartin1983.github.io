@@ -243,7 +243,7 @@ footer{text-align:center;margin:24px 0 0}footer a{color:#d6e4ef}
 </head>
 <body>
 <div id="app"></div>
-<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js?v=1225a"><\/script>')</script>
+<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js?v=1226a"><\/script>')</script>
 <script>
 {
 "use strict";
@@ -456,13 +456,13 @@ function render(){PC=pcCheck()&&!tvMode&&screen==="game";const a=$("#app");a.cla
 
 /* ============ ACTIONS ============ */
 function save(){if(!ON)ls.set("tr-game",G)}
-let pushT=0;function push(redo){clearTimeout(pushT);const g=G,bv=GNDuo.version;pushT=setTimeout(()=>{if(ON&&g)GNDuo.push(g,redo||null,bv)},0)}
+let pushT=0;function push(redo){clearTimeout(pushT);const g=G,bv=GNDuo.version;pushT=setTimeout(()=>{if((ON||tvMode)&&g)GNDuo.push(g,redo||null,bv)},0)}
 let lastCur=-1,lastOver=false;function fx(){if(!G)return;if(G.over&&!lastOver){lastOver=true;SFX.win()}if(ON&&G.phase==="turn"&&G.cur===SEAT&&lastCur!==SEAT){SFX.turn();buzz(100)}lastCur=G.cur}
 function act(fn,snd){const before=G.cur;const e=fn(G);if(e){toast(e);return false}if(snd)SFX[snd]();if(G.cur!==before||G.phase!=="turn"){selR=-1;hl=null;cover=-1}keepSel=[];
- if(ON)push(st=>fn(st)?null:st);else save();fx();render();botTick();return true}
+ if(ON||tvMode)push(st=>fn(st)?null:st);else save();fx();render();botTick();return true}
 const me=()=>ON?SEAT:G.phase==="setup"?G.players.findIndex(P=>P.pending.length&&!P.bot):G.cur;
-let botT=0;function botTick(){clearTimeout(botT);if(ON||tvMode||!G||G.over)return;
- if(G.phase==="setup"){const b=G.players.findIndex(P=>P.bot&&P.pending.length);if(b>=0){const g0=G;doKeep(g0,b,botTickets(g0,b));save();render();botTick()}return}
+let botT=0;function botTick(){clearTimeout(botT);if((ON||tvMode)&&!GNDuo.drive||!G||G.over)return;
+ if(G.phase==="setup"){const b=G.players.findIndex(P=>P.bot&&P.pending.length);if(b>=0){act(g=>doKeep(g,b,botTickets(g,b)))}return}
  if(!G.players[G.cur].bot)return;botT=setTimeout(()=>{if(!G||G.over||!G.players[G.cur].bot)return;const b=botStep(G),p=G.cur;
   act(g=>b.a==="keep"?doKeep(g,p,b.keep):b.a==="claim"?doClaim(g,p,b.r,b.c):b.a==="face"?doFace(g,p,b.i):b.a==="deck"?doDeck(g,p):b.a==="tickets"?doTickets(g,p):doPass(g,p),b.a==="claim"?"claim":"card")},window.__trFast?3:700)}
 const ACT={
@@ -498,9 +498,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
 document.addEventListener("input",e=>{const t=e.target;if(t.dataset.name!=null){S.names[+t.dataset.name]=t.value;saveSet()}});
 
 /* ============ EVERYONE'S PHONE / TV (website only) ============ */
-function duoApply(st,seat,first){const was=G&&G.cur;G=st;SEAT=seat;ON=seat>=0;tvMode=seat<0;screen="game";if(was!==G.cur){selR=-1}if(first){lastCur=G.cur;lastOver=!!G.over}else fx();render()}
+function duoApply(st,seat,first){const was=G&&G.cur;G=st;SEAT=seat;ON=seat>=0;tvMode=seat<0;screen="game";if(was!==G.cur){selR=-1}if(first){lastCur=G.cur;lastOver=!!G.over}else fx();render();botTick()}
 function duoLeft(){ON=false;tvMode=false;SEAT=-1;G=null;screen="menu";render()}
-if(window.GNDuo)DUO=GNDuo.setup({game:"tickettoride",title:"Ticket to Ride",min:2,max:5,tv:true,fresh:ps=>newGame(ps),rematch:(st,ps)=>newGame(ps),apply:duoApply,left:duoLeft});
+if(window.GNDuo)DUO=GNDuo.setup({game:"tickettoride",bots:true,title:"Ticket to Ride",min:2,max:5,tv:true,fresh:ps=>newGame(ps),rematch:(st,ps)=>newGame(ps),apply:duoApply,left:duoLeft});
 if(!DUO&&S.mode!=="pass")S.mode="pass";
 while(S.bots.length<S.names.length)S.bots.push(true);
 const sv=ls.get("tr-game",null);if(sv&&!sv.over&&!QS.get("g")){G=sv;screen="game"}

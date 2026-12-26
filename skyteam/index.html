@@ -213,7 +213,7 @@ html.pcz #app:not(.wide) button:not(:disabled){transition:transform .12s}html.pc
 </head>
 <body>
 <div id="app"></div>
-<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js?v=1225a"><\/script>')</script>
+<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js?v=1226a"><\/script>')</script>
 <div class="toast" id="toast" hidden></div>
 <script>
 "use strict";
@@ -234,7 +234,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const S=Object.assign({p:"",c:"",mode:"pass",air:"yul",sound:true},ls.get("st-set",{}));
 let G=ls.get("st-save",null),screen=G&&G.planes?"game":"setup",modal=null,sel=null,delta=0,FAST=false,peek=false;
-const saveSet=()=>ls.set("st-set",{p:S.p,c:S.c,mode:S.mode,air:S.air,sound:S.sound});let ON=false,SEAT=-1,DUO=false,pushT=0,REDO=null;const MYW=()=>SEAT===1?"C":"P";
+const saveSet=()=>ls.set("st-set",{p:S.p,c:S.c,mode:S.mode,air:S.air,sound:S.sound});let ON=false,SEAT=-1,DUO=false,pushT=0,REDO=null;const MYW=()=>SEAT===1?"C":SEAT===0||!ON?"P":"W";
 const save=()=>{if(ON){clearTimeout(pushT);const g=G,bv=GNDuo.version;pushT=setTimeout(()=>{const rd=REDO;REDO=null;if(ON&&g)GNDuo.push(g,rd,bv)},0);return}ls.set("st-save",G)};
 let AC=null;function tone(f,d,t,v,w){if(!S.sound||FAST)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const s=AC.currentTime+(w||0),o=AC.createOscillator(),g=AC.createGain();o.type=t||"sine";o.frequency.setValueAtTime(f,s);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v||.1,s+.01);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d+.05)}catch(e){}}
 const SFX={tap(){tone(800,.04,"triangle",.05)},click(){tone(1200,.03,"square",.04)},ding(){tone(1320,.25,"sine",.08);tone(990,.3,"sine",.05,.12)},
@@ -331,7 +331,7 @@ function gameView(){const w=me(),A=G.A;
   h+=`<div class="dock">`;
   if(G.phase==="talk"){h+=`<div class="who">Round ${G.r+1}: talk strategy now</div><p class="msg">Discuss priorities (no dice numbers yet). Then go silent and roll.${REROLL_AT.includes(G.r)?" 🎲 You picked up a reroll token.":""}</p><button class="btn go block" data-act="go">🤫 Roll the dice. No more talking</button></div>`;return h}
   if(G.mode==="duo"&&!w){const m=MYW(),wait=G.reroll?(G.reroll.P==="pick"?"P":"C"):G.turn;
-   h+=`<div class="who ${wait}">⏳ ${esc(G.names[wait])} is ${G.reroll?"picking dice to reroll":"placing a die"}</div><div class="tray">${G.dice[m].map((v,k)=>`<button class="die ${m} ${G.used[m][k]?"used":""}" disabled>${v}</button>`).join("")}</div><p class="msg">Your dice. No talking! ${GNDuo.oppHere()?"Your phone buzzes when it's your turn.":"📵 Their phone looks offline. The game waits for them."}</p></div>`;return h}
+   h+=`<div class="who ${wait}">⏳ ${esc(G.names[wait])} is ${G.reroll?"picking dice to reroll":"placing a die"}</div><div class="tray">${(G.dice[m]||[]).map((v,k)=>`<button class="die ${m} ${G.used[m][k]?"used":""}" disabled>${v}</button>`).join("")}</div><p class="msg">${m==="W"?"You're watching. ":"Your dice. No talking! "}${m==="W"?"":GNDuo.oppHere()?"Your phone buzzes when it's your turn.":"📵 Their phone looks offline. The game waits for them."}</p></div>`;return h}
   if(G.mode==="tv"&&!peek){h+=`<div class="who ${G.turn}">${esc(G.names[G.turn])} is placing a die</div><p class="msg">Dice are on your phones.</p><button class="btn sm block" data-act="peek">${esc(G.names[G.turn])} has no phone: place here</button></div>`;return h}
   if(G.reroll&&G.reroll[w]==="pick"){h+=`<div class="who ${w}">${esc(G.names[w])}: pick dice to reroll</div><div class="tray">${G.dice[w].map((v,k)=>`<button class="die ${w} ${G.used[w][k]?"used":""} ${(G.rsel[w]||[]).includes(k)?"sel":""}" ${G.used[w][k]?"disabled":`data-rr="${k}"`}>${v}</button>`).join("")}</div><button class="btn go block" data-act="rrgo">Reroll ${(G.rsel[w]||[]).length} dice</button></div>`;return h}
   const mine=G.dice[w],stuck=sel!=null&&!(()=>{for(let d=-G.coffee;d<=G.coffee;d++){const v=mine[sel]+d;if(v>=1&&v<=6&&anyLegal(w,v))return true}return false})();

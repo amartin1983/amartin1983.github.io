@@ -236,7 +236,7 @@ button:disabled.pile,button:disabled.veg{cursor:default}
 </head>
 <body>
 <div id="app"></div>
-<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js?v=1225a"><\/script>')</script>
+<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js?v=1226a"><\/script>')</script>
 <script>
 {
 "use strict";
@@ -387,11 +387,11 @@ function render(){PC=pcCheck()&&!tvMode&&screen==="game";const a=$("#app");a.cla
 
 /* ============ ACTIONS ============ */
 function save(){if(!ON)ls.set("ps-game",G)}
-let pushT=0;function push(redo){clearTimeout(pushT);const g=G,bv=GNDuo.version;pushT=setTimeout(()=>{if(ON&&g)GNDuo.push(g,redo||null,bv)},0)}
+let pushT=0;function push(redo){clearTimeout(pushT);const g=G,bv=GNDuo.version;pushT=setTimeout(()=>{if((ON||tvMode)&&g)GNDuo.push(g,redo||null,bv)},0)}
 let lastT=-1;function fx(){if(!G)return;if(G.over&&lastT!==-2){lastT=-2;SFX.win();return}if(!G.over&&ON&&G.cur===SEAT&&lastT!==G.turn&&G.last&&G.last.p!==SEAT){SFX.turn();buzz(100)}lastT=G.turn}
-function act(fn,snd){const e=fn(G);if(e){toast(e);return false}if(snd)SFX[snd]();sel=[];view=null;if(ON)push(st=>fn(st)?null:st);else save();fx();render();botTick();return true}
+function act(fn,snd){const e=fn(G);if(e){toast(e);return false}if(snd)SFX[snd]();sel=[];view=null;if(ON||tvMode)push(st=>fn(st)?null:st);else save();fx();render();botTick();return true}
 const me=()=>ON?SEAT:G.cur;
-let botT=0;function botTick(){clearTimeout(botT);if(ON||tvMode||!G||G.over||!G.players[G.cur].bot)return;botT=setTimeout(()=>{if(!G||G.over||!G.players[G.cur].bot)return;const b=botMove(G);if(b.flip!=null)doFlip(G,G.cur,b.flip);const m=b.move;act(g=>m.t==="card"?doTakeCard(g,g.cur,m.col):doTakeVeg(g,g.cur,m.slots),"take")},window.__psFast?5:900)}
+let botT=0;function botTick(){clearTimeout(botT);if((ON||tvMode)&&!GNDuo.drive||!G||G.over||!G.players[G.cur].bot)return;botT=setTimeout(()=>{if(!G||G.over||!G.players[G.cur].bot)return;const b=botMove(G);if(b.flip!=null)doFlip(G,G.cur,b.flip);const m=b.move;act(g=>m.t==="card"?doTakeCard(g,g.cur,m.col):doTakeVeg(g,g.cur,m.slots),"take")},window.__psFast?5:900)}
 const ACT={
  mode(b){S.mode=b.dataset.v;saveSet();render()},sound(){S.sound=!S.sound;saveSet();render()},
  bot(b){const i=+b.dataset.v;S.bots[i]=!S.bots[i];saveSet();render()},addname(){S.names.push("");S.bots.push(true);saveSet();render()},delname(b){const i=+b.dataset.v;S.names.splice(i,1);S.bots.splice(i,1);saveSet();render()},
@@ -420,9 +420,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
 document.addEventListener("input",e=>{const t=e.target;if(t.dataset.name!=null){S.names[+t.dataset.name]=t.value;saveSet()}});
 
 /* ============ EVERYONE'S PHONE / TV (website only) ============ */
-function duoApply(st,seat,first){G=st;SEAT=seat;ON=seat>=0;tvMode=seat<0;screen="game";if(first)lastT=G.turn;else fx();render()}
+function duoApply(st,seat,first){G=st;SEAT=seat;ON=seat>=0;tvMode=seat<0;screen="game";if(first)lastT=G.turn;else fx();render();botTick()}
 function duoLeft(){ON=false;tvMode=false;SEAT=-1;G=null;screen="menu";render()}
-if(window.GNDuo)DUO=GNDuo.setup({game:"pointsalad",title:"Point Salad",min:2,max:6,tv:true,fresh:ps=>newGame(ps),rematch:(st,ps)=>newGame(ps),apply:duoApply,left:duoLeft});
+if(window.GNDuo)DUO=GNDuo.setup({game:"pointsalad",bots:true,title:"Point Salad",min:2,max:6,tv:true,fresh:ps=>newGame(ps),rematch:(st,ps)=>newGame(ps),apply:duoApply,left:duoLeft});
 if(!DUO&&S.mode!=="pass")S.mode="pass";
 while(S.bots.length<S.names.length)S.bots.push(true);
 const sv=ls.get("ps-game",null);if(sv&&!sv.over&&!QS.get("g")){G=sv;screen="game";lastT=G.turn}

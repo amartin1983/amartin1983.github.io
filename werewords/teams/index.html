@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Werewords: two teams</title>
+<meta name="theme-color" content="#1a1140">
+<style>
+/* Werewords for two teams (Dec 25, 2026). One screen for everybody, one captain per team with a phone.
+   Both captains see the same secret word. Teams take turns asking one yes-or-no question out loud; their captain answers.
+   Shared at online/wwteams/<CODE>/st = {v, s: JSON}. The TV never shows the word before the round is over. */
+@font-face{font-family:Caprasimo;src:url(/lib/fonts/caprasimo.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Nunito;src:url(/lib/fonts/nunito-var.woff2) format("woff2");font-weight:200 1000;font-display:swap}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:700 18px/1.3 Nunito,system-ui,sans-serif;color:#fff6e4;background:radial-gradient(120% 90% at 78% 8%,#5b3fc0 0,#2b1a70 38%,#150c3d 78%);overflow:hidden}
+button{font:inherit;cursor:pointer;touch-action:manipulation;color:inherit}
+h1,h2,.d{font-family:Caprasimo,Georgia,serif;font-weight:400;margin:0;line-height:1.05}
+#moon{position:fixed;right:-9vmin;top:-11vmin;width:34vmin;height:34vmin;border-radius:50%;background:radial-gradient(circle at 36% 40%,#fffbe6,#ffe9a3 55%,#e9b949);box-shadow:0 0 90px rgba(255,226,140,.45);opacity:.55}
+#moon:before,#moon:after{content:"";position:absolute;border-radius:50%;background:rgba(190,140,40,.22)}#moon:before{width:22%;height:22%;left:24%;top:52%}#moon:after{width:14%;height:14%;left:56%;top:30%}
+#hills{position:fixed;left:0;right:0;bottom:0;height:20vh;opacity:.9}#hills svg{display:block;width:100%;height:100%}
+.st{position:fixed;width:3px;height:3px;border-radius:50%;background:#fff;animation:tw 2.8s infinite}@keyframes tw{50%{opacity:.15}}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;padding:calc(env(safe-area-inset-top) + 58px) 3vw calc(env(safe-area-inset-bottom) + 2.4vh);text-align:center;overflow:auto}
+.bk{position:fixed;left:14px;top:calc(env(safe-area-inset-top) + 12px);z-index:5;border:0;border-radius:99px;background:rgba(10,5,40,.55);color:#fff;padding:10px 17px;font-size:16px}
+h1{font-size:clamp(30px,8vh,84px);text-shadow:0 .06em 0 rgba(10,4,50,.6)}
+p{margin:0}.sub{font-size:clamp(16px,3.3vh,32px);opacity:.95;max-width:34em}
+.b{border:0;border-radius:99px;background:rgba(255,255,255,.16);padding:.62em 1.25em;font-size:clamp(17px,3.2vh,32px);font-weight:900}
+.b.go{background:#ffd23f;color:#2a1747;box-shadow:0 5px 0 #c78f00}.b:disabled{opacity:.4}
+button:focus-visible,button:focus{outline:5px solid #fff;outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center}
+.lob{display:flex;gap:4vw;align-items:center;justify-content:center;width:100%}
+.qr{background:#fff;border-radius:22px;padding:14px;flex:none;width:min(46vh,34vw)}.qr svg{display:block;width:100%;height:auto}.qr b{display:block;color:#2a1747;font:400 clamp(17px,3.4vh,34px)/1 Caprasimo,serif;letter-spacing:.12em;padding-top:8px}
+.lr{text-align:left;max-width:46vw}.lr .sub{margin:1.4vh 0}
+.cap{display:flex;align-items:center;gap:12px;border-radius:18px;padding:8px 18px 8px 10px;margin:0 0 10px;background:rgba(255,255,255,.1);border:3px dashed rgba(255,255,255,.35);font-size:clamp(17px,3.2vh,32px);font-weight:900}
+.cap.on{border:3px solid #fff;background:var(--c);color:var(--k)}.cap svg{width:clamp(38px,7.4vh,74px);height:auto;flex:none;overflow:visible}.cap small{display:block;font-size:.66em;font-weight:700;opacity:.9}
+.opt{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:clamp(15px,2.7vh,26px)}.opt button{border:0;border-radius:99px;background:rgba(255,255,255,.16);padding:.42em .85em;font-weight:900;font-size:1em}.opt button.on{background:#fff;color:#2a1747}
+.sc{display:flex;gap:3vw;align-items:stretch;justify-content:center;width:min(1100px,100%)}
+.tm{flex:1 1 0;min-width:0;border-radius:22px;background:rgba(10,5,40,.42);border:5px solid transparent;padding:1.2vh 1.4vw;display:flex;align-items:center;gap:1vw;opacity:.62;transition:.25s}
+.tm.up{opacity:1;background:var(--c);color:var(--k);border-color:#fff;transform:scale(1.03)}.tm svg{width:clamp(34px,8vh,84px);height:auto;flex:none;overflow:visible}.tm.up svg{animation:hop .7s infinite alternate ease-in-out}@keyframes hop{to{transform:translateY(-7px)}}
+.tm b{font:400 clamp(18px,4.2vh,44px)/1.05 Caprasimo,serif;flex:1;text-align:left}.pts{font:400 clamp(28px,7vh,76px)/1 Caprasimo,serif}
+.ask{font:400 clamp(25px,6.6vh,70px)/1.08 Caprasimo,serif;text-shadow:0 .05em 0 rgba(10,4,50,.6)}
+.tk{display:grid;grid-template-columns:repeat(5,1fr);gap:1.1vw;width:min(1150px,100%)}
+.tk button{border:0;border-radius:20px;padding:1.5vh .3em 1.2vh;font-weight:900;font-size:clamp(15px,2.9vh,30px);color:#1c1140;background:var(--t);box-shadow:0 6px 0 rgba(0,0,0,.32)}.tk i{display:block;font-style:normal;font-size:clamp(28px,7vh,72px);line-height:1.1}
+.tk button:active{transform:translateY(4px)}
+.won1{background:linear-gradient(#ffe07a,#ffc21f)!important;color:#2a1747!important}
+.his{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-height:9.5vh;overflow:hidden;min-height:4.6vh}.his span{display:inline-flex;align-items:center;font-size:clamp(17px,3vh,30px);padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.12);border-bottom:4px solid var(--c)}
+.clk{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 9px);transform:translateX(-50%);font:900 clamp(22px,5vh,52px)/1 Nunito,sans-serif;font-variant-numeric:tabular-nums;background:rgba(10,5,40,.6);border-radius:99px;padding:.22em .7em;z-index:4}.clk.hot{background:#e5383b;animation:hop .4s infinite alternate}
+.word{font:400 clamp(44px,17vh,190px)/1 Caprasimo,serif;color:#ffd23f;text-shadow:0 .045em 0 #a56a00;animation:pop .6s cubic-bezier(.3,1.7,.5,1)}@keyframes pop{0%{transform:scale(.3)}}
+.bit{position:fixed;z-index:9;pointer-events:none;width:14px;height:20px;border-radius:3px;animation:bit 2.4s ease-in forwards}@keyframes bit{to{transform:translateY(112vh) rotate(var(--r))}}
+/* the captain's phone */
+body.ph #app{justify-content:flex-start;gap:14px;padding-top:calc(env(safe-area-inset-top) + 70px)}body.ph h1{font-size:33px}body.ph .sub{font-size:18px}
+body.ph .pick{display:grid;gap:12px;width:100%;max-width:420px}.pick button{display:flex;align-items:center;gap:14px;border:4px solid rgba(255,255,255,.4);border-radius:22px;padding:12px 18px;background:var(--c);color:var(--k);font:400 27px Caprasimo,serif}.pick svg{width:58px;height:auto;overflow:visible}
+.card{background:#fff6e4;color:#2a1747;border-radius:24px;padding:18px 16px;width:100%;max-width:420px;box-shadow:0 8px 0 rgba(0,0,0,.3);border-top:12px solid var(--c)}.card .w{font:400 clamp(34px,12vw,58px)/1.05 Caprasimo,serif;overflow-wrap:anywhere;margin:6px 0}.card small{font-weight:800;opacity:.75;font-size:15px}
+body.ph .tk{grid-template-columns:1fr 1fr 1fr;gap:9px;max-width:420px}body.ph .tk button{padding:12px 4px;font-size:17px}body.ph .tk i{font-size:38px}body.ph .b{font-size:18px}
+@media (min-width:701px){body:not(.ph) .tk{grid-template-columns:repeat(6,1fr)}}
+@media (max-width:700px){body:not(.ph) #app{padding-left:14px;padding-right:14px;gap:14px;justify-content:flex-start}body:not(.ph) .sub{font-size:16px}body:not(.ph) h1{font-size:34px}body:not(.ph) .lob{flex-direction:column;gap:14px}body:not(.ph) .qr{width:min(56vw,30vh)}.lr{max-width:100%;text-align:center}.opt{justify-content:center}body:not(.ph) .tk{grid-template-columns:repeat(3,1fr)}.tm{flex-direction:column;gap:4px}.tm b{text-align:center;font-size:19px}.ask{font-size:29px}}
+@media (max-height:480px) and (orientation:landscape){#app{gap:7px;padding-top:54px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="moon"></div><div id="hills" aria-hidden="true"><svg viewBox="0 0 1200 200" preserveAspectRatio="none"><path d="M0 120Q200 30 420 110T820 90T1200 120V200H0Z" fill="#1d1257"/><path d="M0 160Q260 90 520 150T1200 140V200H0Z" fill="#110a38"/></svg></div>
+<button class="bk" id="bk" type="button">‹ Back</button><div id="clk"></div><main id="app"></main>
+<script src="../words.js"></script>
+<script src="../../lib/gnart.js?v=2"></script>
+<script>
+"use strict";
+(()=>{
+const $=i=>document.getElementById(i),Q=new URLSearchParams(location.search),CAP=(Q.get("c")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,4),MOCK=Q.get("fbmock")?"&fbmock="+encodeURIComponent(Q.get("fbmock")):"";
+const T=[{n:"Red team",c:"#e5383b",k:"#fff"},{n:"Blue team",c:"#2f7bff",k:"#fff"}],TK=[["yes","👍","Yes","#8ee28f"],["no","👎","No","#ff9b9b"],["maybe","🤷","Maybe","#ffe08a"],["close","🔥","So close","#ffb35c"],["off","🧊","Way off","#9fdcff"]];
+const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+const art=(i,f)=>{const g=window.GNART;return g?`<svg viewBox="0 -14 100 118" aria-hidden="true">${g.meeple(T[i].c,false)}${g.face(f||1)}</svg>`:""};
+const st=i=>`style="--c:${T[i].c};--k:${T[i].k}"`,esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+for(let i=0;i<34;i++){const s=document.createElement("i");s.className="st";s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*70}%;animation-delay:${-Math.random()*3}s`;document.body.prepend(s)}
+/* ---------- rules ---------- */
+const WL=window.WW_WORDS;
+const fresh=o=>({v:1,ph:"lobby",sc:[0,0],goal:o.goal,secs:o.secs,up:0,first:Math.random()<.5?0:1,n:0,w:"",used:[],his:[],end:0,left:0,res:null,caps:{},ok:{}});
+function word(g){if(g.used.length>WL.length-20)g.used=[];let i;do i=Math.floor(Math.random()*WL.length);while(g.used.includes(i));g.used.push(i);g.w=WL[i]}
+function look(g){g.n++;if(g.n>1)g.first=1-g.first;g.up=g.first;g.his=[];g.res=null;g.end=0;g.ok={};word(g);g.ph="look"}
+const ask=g=>{g.ph="ask";g.end=g.secs?Date.now()+g.secs*1000:0};
+const RULE={
+ opt(g,a){if(g.ph!=="lobby")return false;g[a[0]]=+a[1]},
+ join(g,a,u){g.caps[u]=+a[0]},
+ start(g){if(g.ph!=="lobby"&&g.ph!=="over")return false;g.sc=[0,0];g.n=0;look(g)},
+ skip(g){if(g.ph!=="look")return false;word(g);g.ok={}},
+ ok(g,a,u){if(g.ph!=="look")return false;g.ok[u]=1;const C=Object.keys(g.caps);if(C.length>1&&new Set(C.map(x=>g.caps[x])).size>1&&C.every(x=>g.ok[x]))ask(g)},
+ go(g){if(g.ph!=="look")return false;ask(g)},
+ tok(g,a){if(g.ph!=="ask")return false;g.his.push([g.up,a[0]]);g.up=1-g.up},
+ undo(g){if(g.ph!=="ask"||!g.his.length)return false;g.up=g.his.pop()[0]},
+ hit(g){if(g.ph!=="ask")return false;g.sc[g.up]++;g.res=g.up;g.end=0;g.ph=g.sc[g.up]>=g.goal?"over":"won"},
+ time(g){if(g.ph!=="ask"||!g.end||Date.now()<g.end-400)return false;g.res=-1;g.end=0;g.ph="won"},
+ give(g){if(g.ph!=="ask")return false;g.res=-1;g.end=0;g.ph="won"},
+ next(g){if(g.ph!=="won")return false;look(g)}};
+/* ---------- link ---------- */
+let G=null,R=null,UID="",code=CAP,busy=false,bad="";
+const fb=async()=>{for(let i=0;i<80&&!(window.GNN&&GNN.fb);i++)await new Promise(r=>setTimeout(r,100));return GNN.fb()};
+async function act(k,...a){if(busy||!R||!G)return;busy=true;const v=G.v,late=k==="join"||k==="ok"||k==="opt";/* two people tapping at once: only the first tap counts */
+ try{await R.transaction(c=>{if(!c)return c===null?null:undefined;const g=JSON.parse(c.s);if(!late&&g.v!==v)return;if(RULE[k](g,a,UID)===false)return;g.v++;return{v:g.v,s:JSON.stringify(g),t:Date.now()}})}catch(e){}busy=false}
+const mk=()=>{const A="ABCDEFGHJKLMNPQRSTUVWXYZ";let s="";for(let i=0;i<4;i++)s+=A[Math.floor(Math.random()*A.length)];return s};
+async function open(){try{const f=await fb();UID=f.uid||(f.auth&&f.auth.currentUser&&f.auth.currentUser.uid);
+  if(!CAP){const old=LS("wwt_code");if(old&&Date.now()-old.t<72e5){const v=(await f.db.ref("online/wwteams/"+old.c+"/st").once("value")).val();if(v&&!/"ph":"(lobby|over)"/.test(v.s))code=old.c}
+   if(!code){code=mk();const o=LS("wwt_opt")||{};await f.db.ref("online/wwteams/"+code+"/st").set({v:1,s:JSON.stringify(fresh({goal:o.goal||3,secs:o.secs===undefined?240:o.secs})),t:Date.now()})}LS("wwt_code",{c:code,t:Date.now()})}
+  R=f.db.ref("online/wwteams/"+code+"/st");R.on("value",s=>{const v=s.val();if(!v){if(CAP){bad="That game isn't open anymore. Scan the code on the TV again.";draw()}return}const o=G;G=JSON.parse(v.s);fx(o,G);draw()});
+ }catch(e){bad="No connection right now. Check the internet, then try again.";draw()}}
+/* ---------- sound and confetti ---------- */
+let AC;const tone=(f,t,d,g)=>{try{if(localStorage.getItem("gn_sound")==="0")return;AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),v=AC.createGain(),n=AC.currentTime+t;o.type="triangle";o.frequency.value=f;v.gain.setValueAtTime(.0001,n);v.gain.exponentialRampToValueAtTime(g||.12,n+.01);v.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(v).connect(AC.destination);o.start(n);o.stop(n+d+.05)}catch(e){}};
+function fx(o,g){if(CAP){if(o&&g.ph==="ask"&&g.caps[UID]===g.up&&(o.up!==g.up||o.ph!=="ask"))try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}return}if(!o)return;
+ if(g.his.length>o.his.length&&g.ph==="ask"){const t=g.his[g.his.length-1][1],F={yes:[660,880],no:[330,247],maybe:[440,466],close:[880,1175],off:[294,196]}[t];F.forEach((f,i)=>tone(f,i*.11,.2))}
+ if(o.ph==="ask"&&(g.ph==="won"||g.ph==="over")){if(g.res>=0){[523,659,784,1046].forEach((f,i)=>tone(f,i*.12,.45));for(let i=0;i<(g.ph==="over"?120:60);i++){const b=document.createElement("i");b.className="bit";b.style.cssText=`left:${Math.random()*100}vw;top:-4vh;background:${["#ffd23f",T[g.res].c,"#fff","#8ee28f"][i%4]};--r:${Math.random()*1400-700}deg;animation-delay:${Math.random()*.9}s`;document.body.append(b);setTimeout(()=>b.remove(),3600)}}else[392,330,262].forEach((f,i)=>tone(f,i*.2,.4))}
+ if(g.ph==="over"&&o.ph!=="over"&&window.gnStatsRecord)try{gnStatsRecord({how:"quick"})}catch(e){}}
+/* ---------- screens ---------- */
+let qr="";function QR(){if(qr)return qr;const u=location.origin+location.pathname+"?c="+code+MOCK;if(!window.qrcode){if(!QR.l){QR.l=1;const s=document.createElement("script");s.src="/lib/qrcode.js";s.onload=draw;document.head.append(s)}return""}const q=qrcode(0,"M");q.addData(u);q.make();return qr=q.createSvgTag({cellSize:5,margin:0,scalable:true})}
+const caps=i=>Object.values(G.caps).filter(x=>x===i).length,both=()=>caps(0)&&caps(1);
+const score=()=>`<div class="sc">${T.map((t,i)=>`<div class="tm${G.ph==="ask"&&G.up===i||G.ph!=="ask"&&G.res===i?" up":""}" ${st(i)}>${art(i,G.res===i?0:1)}<b>${t.n}</b><span class="pts">${G.sc[i]}</span></div>`).join("")}</div>`;
+const his=()=>`<div class="his">${G.his.slice(-16).map(h=>`<span ${st(h[0])}>${TK.find(x=>x[0]===h[1])[1]}</span>`).join("")}</div>`;
+const toks=()=>`<div class="tk">${TK.map(t=>`<button type="button" data-a="tok ${t[0]}" style="--t:${t[3]}"><i>${t[1]}</i>${t[2]}</button>`).join("")}<button type="button" class="won1" data-a="hit"><i>🎯</i>They got it!</button></div>`;
+const opt=(k,l,A)=>`<div class="opt"><span>${l}</span>${A.map(x=>`<button type="button" class="${G[k]===x[0]?"on":""}" aria-pressed="${G[k]===x[0]}" data-a="opt ${k} ${x[0]}">${x[1]}</button>`).join("")}</div>`;
+function tv(){if(G.ph==="lobby")return`<div class="lob"><div class="qr">${QR()}<b>${code}</b></div><div class="lr"><h1>Pick your captains</h1><p class="sub">One captain from each team scans this. Only the two captains see the secret word.</p>${T.map((t,i)=>`<div class="cap${caps(i)?" on":""}" ${st(i)}>${art(i,caps(i)?0:2)}<span>${t.n}<small>${caps(i)?"Captain is ready":"Waiting for a captain"}</small></span></div>`).join("")}${opt("goal","🏆 First to",[[3,"3"],[5,"5"],[7,"7"]])}<div style="height:8px"></div>${opt("secs","⏰ Per word",[[0,"No clock"],[180,"3 min"],[240,"4 min"],[300,"5 min"]])}<div class="row" style="justify-content:inherit;margin-top:2vh"><button type="button" class="b go" data-a="start" ${both()?"":"disabled"}>${both()?"▶ Start":"Needs both captains"}</button></div></div></div>`;
+ if(G.ph==="look")return score()+`<h1>🤫 Captains, look at your phones</h1><p class="sub">Word ${G.n}. ${T[G.first].n} asks first. Everyone else, eyes up here!</p><div class="row"><button type="button" class="b go" data-a="go">▶ Captains are ready</button></div>`;
+ if(G.ph==="ask")return score()+`<div class="ask">${T[G.up].n}, ask one yes-or-no question!</div><p class="sub">Say it out loud. Your captain answers. A guess at the word counts as your question.</p>${toks()}<div class="row" style="gap:16px">${his()}${G.his.length?`<button type="button" class="b" style="font-size:16px" data-a="undo">↩ Undo</button>`:""}<button type="button" class="b" style="font-size:16px" data-a="give">Skip this word</button></div>`;
+ const w=G.res>=0;return score()+`<p class="sub">${G.ph==="over"?"The last word was":w?T[G.res].n+" got it! The word was":"Nobody got it. The word was"}</p><div class="word">${esc(G.w)}</div>${G.ph==="over"?`<h1>🏆 ${T[G.res].n} wins!</h1><div class="row"><button type="button" class="b go" data-a="start">🔄 Play again</button></div>`:`<div class="row"><button type="button" class="b go" data-a="next">➡️ Next word</button></div><p class="sub">Want a new captain? Hand your phone to a teammate now.</p>`}`}
+function phone(){const me=G.caps[UID];if(me===undefined)return`<h1>🤫 You're a captain!</h1><p class="sub">Which team are you on?</p><div class="pick">${T.map((t,i)=>`<button type="button" data-a="join ${i}" ${st(i)}>${art(i,0)}${t.n}</button>`).join("")}</div>`;
+ const o=T[me],card=x=>`<div class="card" ${st(me)}><small>${x}</small><div class="w">${esc(G.w)}</div><small>Don't say it, and don't show anyone but the other captain.</small></div>`;
+ if(G.ph==="lobby")return`<h1>${o.n} captain</h1><p class="sub">You're in. ${both()?"Both captains are ready!":"Waiting for the other captain to scan the code."}</p>${both()?`<button type="button" class="b go" data-a="start">▶ Start</button>`:""}<button type="button" class="b" data-a="join ${1-me}">Switch to ${T[1-me].n}</button>`;
+ if(G.ph==="look")return`<h1>${o.n} captain</h1>${card("The secret word is")}<button type="button" class="b go" data-a="ok" ${G.ok[UID]?"disabled":""}>${G.ok[UID]?"Waiting for the other captain":"👍 Got it"}</button><button type="button" class="b" data-a="skip">🔀 Give us another word</button>`;
+ if(G.ph==="ask")return card("The secret word is")+(G.up===me?`<h1>Answer your team</h1>${toks()}`:`<p class="sub">${T[1-me].n} is asking. Their captain answers this one.</p>${his()}`)+(G.his.length?`<button type="button" class="b" data-a="undo">↩ Undo last answer</button>`:"");
+ return`<h1>${G.res===me?"🎉 Your team got it!":G.res<0?"Nobody got it":T[G.res].n+" got it"}</h1><p class="sub">The word was “${esc(G.w)}”.</p>${G.ph==="over"?`<p class="sub">🏆 ${T[G.res].n} wins ${Math.max(...G.sc)} to ${Math.min(...G.sc)}.</p><button type="button" class="b go" data-a="start">🔄 Play again</button>`:`<button type="button" class="b go" data-a="next">➡️ Next word</button><p class="sub">New captain? Hand this phone to a teammate first.</p>`}`}
+let last="";function draw(){const e=$("app");document.body.classList.toggle("ph",!!CAP);const h=bad&&!G?`<h1>Hmm</h1><p class="sub">${bad}</p><button type="button" class="b go" data-a="reload">Try again</button>`:!G?`<h1>Setting up…</h1>`:CAP?phone():tv();if(h===last)return;const f=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.a:"";last=h;e.innerHTML=h;if(!CAP){const b=(f&&e.querySelector(`[data-a="${f}"]:not(:disabled)`))||e.querySelector(".go:not(:disabled)")||e.querySelector("button:not(:disabled)");if(b)b.focus({preventScroll:true})}}
+$("app").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.disabled)return;const[k,...a]=b.dataset.a.split(" ");if(k==="reload"){location.reload();return}if(k==="opt"){const o=LS("wwt_opt")||{};o[a[0]]=+a[1];LS("wwt_opt",o)}tone(900,0,.05,.05);act(k,...a)});
+setInterval(()=>{const c=$("clk"),l=G&&G.ph==="ask"&&G.end?Math.max(0,Math.ceil((G.end-Date.now())/1000)):-1;if(l<0){if(c.innerHTML)c.innerHTML="";return}const s=Math.floor(l/60)+":"+String(l%60).padStart(2,"0");c.innerHTML=`<div class="clk${l<=20?" hot":""}">${s}</div>`;if(!CAP&&l<=5&&l>0&&l!==setInterval.l){setInterval.l=l;tone(700,0,.08,.08)}if(l<=0&&!CAP)act("time")},250);
+/* arrows on a TV remote */
+addEventListener("keydown",e=>{const D={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!D||document.querySelector("#gncS,#gnGoS"))return;const A=[...document.querySelectorAll("#app button:not(:disabled),#bk")],c=document.activeElement;e.preventDefault();if(!A.includes(c)){(document.querySelector("#app .go:not(:disabled)")||A[0]).focus();return}const r=c.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;let q=null,m=1e9;A.forEach(b=>{if(b===c)return;const z=b.getBoundingClientRect(),dx=z.left+z.width/2-x,dy=z.top+z.height/2-y,f=dx*D[0]+dy*D[1];if(f<10)return;const v=f+Math.abs(dx*D[1]+dy*D[0])*2;if(v<m){m=v;q=b}});if(q)q.focus()});
+let sure=0;$("bk").onclick=()=>{if(!CAP&&G&&!/lobby|over/.test(G.ph)&&!sure){sure=1;$("bk").textContent="Leave the game? Press again";setTimeout(()=>{sure=0;$("bk").textContent="‹ Back"},3500);return}location.href=CAP?"../../":"../"+(Q.get("tv")?"?tvauto=1"+MOCK:"")};
+window.__wwt={get G(){return G},act,RULE,fresh};draw();open()})();
+</script>
+<script src="../../gnnight.js?v=1224b" defer></script>
+</body>
+</html>

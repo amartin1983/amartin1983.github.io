@@ -182,7 +182,7 @@ footer{text-align:center;margin:24px 0 0}footer a{color:#5a3510}
 </head>
 <body>
 <div id="app"></div>
-<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js?v=1225a"><\/script>')</script>
+<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js?v=1226a"><\/script>')</script>
 <script>
 {
 "use strict";
@@ -307,10 +307,10 @@ function render(){PC=pcCheck()&&!tvMode&&screen==="game";const a=$("#app");a.cla
 
 /* ============ ACTIONS ============ */
 function save(){if(!ON)ls.set("cu-game",G)}
-let pushT=0;function push(redo){clearTimeout(pushT);const g=G,bv=GNDuo.version;pushT=setTimeout(()=>{if(ON&&g)GNDuo.push(g,redo||null,bv)},0)}
+let pushT=0;function push(redo){clearTimeout(pushT);const g=G,bv=GNDuo.version;pushT=setTimeout(()=>{if((ON||tvMode)&&g)GNDuo.push(g,redo||null,bv)},0)}
 let lastT=-1;function fx(){if(!G||G.turn===lastT)return;lastT=G.turn;const L=G.log[G.log.length-1]||"";if(G.over)SFX.win();else if(/rolled/.test(L)||/Leg/.test(L))SFX.roll();else SFX.coin()}
-function act(fn){const e=fn(G);if(e){toast(e);return false}mode2="";if(ON)push(st=>fn(st)?null:st);else save();fx();render();botTick();return true}
-let botT=0;function botTick(){clearTimeout(botT);if(!G||ON||tvMode||G.over)return;const p=G.cur;if(G.players[p].bot)botT=setTimeout(()=>{const m=botMove(G,p);act(g=>m.a==="leg"?doLegBet(g,p,m.c):m.a==="fin"?doFin(g,p,m.c,m.k):doRoll(g,p))},1100)}
+function act(fn){const e=fn(G);if(e){toast(e);return false}mode2="";if(ON||tvMode)push(st=>fn(st)?null:st);else save();fx();render();botTick();return true}
+let botT=0;function botTick(){clearTimeout(botT);if(!G||(ON||tvMode)&&!GNDuo.drive||G.over)return;const p=G.cur;if(G.players[p].bot)botT=setTimeout(()=>{const m=botMove(G,p);act(g=>m.a==="leg"?doLegBet(g,p,m.c):m.a==="fin"?doFin(g,p,m.c,m.k):doRoll(g,p))},1100)}
 const ACT={
  mode(b){S.mode=b.dataset.v;saveSet();render()},sound(){S.sound=!S.sound;saveSet();render()},
  addname(){S.names.push("");S.bots.push(false);saveSet();render()},delname(b){const i=+b.dataset.v;S.names.splice(i,1);S.bots.splice(i,1);saveSet();render()},
@@ -342,9 +342,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
 document.addEventListener("input",e=>{const t=e.target;if(t.dataset.name!=null){S.names[+t.dataset.name]=t.value;saveSet()}});
 
 /* ============ EVERYONE'S PHONE / TV (website only) ============ */
-function duoApply(st,seat,first){const old=G;G=st;SEAT=seat;ON=seat>=0;tvMode=seat<0;screen="game";if(!old||old.turn!==G.turn)mode2="";if(first)lastT=G.turn;else{fx();if(ON&&G.cur===SEAT&&(!old||old.cur!==SEAT))buzz(70)}render()}
+function duoApply(st,seat,first){const old=G;G=st;SEAT=seat;ON=seat>=0;tvMode=seat<0;screen="game";if(!old||old.turn!==G.turn)mode2="";if(first)lastT=G.turn;else{fx();if(ON&&G.cur===SEAT&&(!old||old.cur!==SEAT))buzz(70)}render();botTick()}
 function duoLeft(){ON=false;tvMode=false;SEAT=-1;G=null;screen="menu";render()}
-if(window.GNDuo)DUO=GNDuo.setup({game:"camelup",title:"Camel Up",min:2,max:8,tv:true,fresh:ps=>newGame(ps),rematch:(st,ps)=>newGame(ps),apply:duoApply,left:duoLeft});
+if(window.GNDuo)DUO=GNDuo.setup({game:"camelup",bots:true,title:"Camel Up",min:2,max:8,tv:true,fresh:ps=>newGame(ps),rematch:(st,ps)=>newGame(ps),apply:duoApply,left:duoLeft});
 if(!DUO&&S.mode!=="pass")S.mode="pass";
 const sv=ls.get("cu-game",null);if(sv&&!sv.over&&!QS.get("g")){G=sv;lastT=G.turn;screen="game"}
 window.__cu={get G(){return G},get SEAT(){return SEAT},newGame,doRoll,doLegBet,doTile,doFin,botMove,order,okTile};

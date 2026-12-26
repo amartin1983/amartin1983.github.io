@@ -225,7 +225,7 @@ footer{text-align:center;margin:24px 0 0}footer a{color:#e3ead2}
 </head>
 <body>
 <div id="app"></div>
-<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js?v=1225a"><\/script>')</script>
+<script>if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))document.write('<script src="../remote/gn-duo.js?v=1226a"><\/script>')</script>
 <script>
 {
 "use strict";
@@ -420,11 +420,11 @@ document.addEventListener("scroll",e=>{if(e.target&&e.target.id==="bw")window.__
 
 /* ============ ACTIONS ============ */
 function save(){if(!ON)ls.set("cc-game",G)}
-let pushT=0;function push(redo){clearTimeout(pushT);const g=G,bv=GNDuo.version;pushT=setTimeout(()=>{if(ON&&g)GNDuo.push(g,redo||null,bv)},0)}
+let pushT=0;function push(redo){clearTimeout(pushT);const g=G,bv=GNDuo.version;pushT=setTimeout(()=>{if((ON||tvMode)&&g)GNDuo.push(g,redo||null,bv)},0)}
 let lastCur=-1,lastOver=false,lastLog="";function fx(){if(!G)return;if(G.over&&!lastOver){lastOver=true;SFX.win()}const l=G.log[G.log.length-1]||"";if(l!==lastLog){if(/\+\d/.test(l))SFX.score();lastLog=l}if(ON&&!G.over&&G.cur===SEAT&&lastCur!==SEAT){SFX.turn();buzz(100)}lastCur=G.cur}
-function act(fn,snd){const e=fn(G);if(e){toast(e);return false}if(snd)SFX[snd]();pend=null;rot=0;if(ON)push(st=>fn(st)?null:st);else save();fx();render();botTick();return true}
+function act(fn,snd){const e=fn(G);if(e){toast(e);return false}if(snd)SFX[snd]();pend=null;rot=0;if(ON||tvMode)push(st=>fn(st)?null:st);else save();fx();render();botTick();return true}
 const me=()=>ON?SEAT:G.cur;
-let botT=0;function botTick(){clearTimeout(botT);if(ON||tvMode||!G||G.over||!G.players[G.cur].bot)return;botT=setTimeout(()=>{if(!G||G.over||!G.players[G.cur].bot)return;const p=G.cur;
+let botT=0;function botTick(){clearTimeout(botT);if((ON||tvMode)&&!GNDuo.drive||!G||G.over||!G.players[G.cur].bot)return;botT=setTimeout(()=>{if(!G||G.over||!G.players[G.cur].bot)return;const p=G.cur;
  if(G.phase==="place"){const m=botPlan(G);G.__plan=m;act(g=>doPlace(g,p,m.x,m.y,m.r),"place")}else{const m=G.__plan;delete G.__plan;act(g=>doMeeple(g,p,m&&meepleOpts(g,p).includes(m.fi)?m.fi:-1))}},window.__ccFast?3:650)}
 const ACT={
  mode(b){S.mode=b.dataset.v;saveSet();render()},sound(){S.sound=!S.sound;saveSet();render()},farm(){S.farm=S.farm===false;saveSet();render()},zoom(){if(PC)S.zoomPC=S.zoomPC>=110?64:S.zoomPC+24;else S.zoom=S.zoom===56?80:S.zoom===80?40:56;saveSet();scrolled="";render()},
@@ -462,9 +462,9 @@ document.addEventListener("input",e=>{const t=e.target;if(t.dataset.name!=null){
 addEventListener("resize",()=>{if(tvMode)render()});
 
 /* ============ EVERYONE'S PHONE / TV (website only) ============ */
-function duoApply(st,seat,first){const was=G&&G.turn;G=st;SEAT=seat;ON=seat>=0;tvMode=seat<0;screen="game";if(G.cur!==SEAT||G.phase!=="place")pend=null;if(first){lastCur=G.cur;lastOver=!!G.over;lastLog=G.log[G.log.length-1]||""}else fx();render()}
+function duoApply(st,seat,first){const was=G&&G.turn;G=st;SEAT=seat;ON=seat>=0;tvMode=seat<0;screen="game";if(G.cur!==SEAT||G.phase!=="place")pend=null;if(first){lastCur=G.cur;lastOver=!!G.over;lastLog=G.log[G.log.length-1]||""}else fx();render();botTick()}
 function duoLeft(){ON=false;tvMode=false;SEAT=-1;G=null;screen="menu";render()}
-if(window.GNDuo)DUO=GNDuo.setup({game:"carcassonne",title:"Carcassonne",min:2,max:5,tv:true,fresh:ps=>newGame(ps),rematch:(st,ps)=>newGame(ps),apply:duoApply,left:duoLeft});
+if(window.GNDuo)DUO=GNDuo.setup({game:"carcassonne",bots:true,title:"Carcassonne",min:2,max:5,tv:true,fresh:ps=>newGame(ps),rematch:(st,ps)=>newGame(ps),apply:duoApply,left:duoLeft});
 if(!DUO&&S.mode!=="pass")S.mode="pass";
 while(S.bots.length<S.names.length)S.bots.push(true);
 const sv=ls.get("cc-game",null);if(sv&&!sv.over&&!QS.get("g")){G=sv;screen="game"}
