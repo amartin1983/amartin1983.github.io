@@ -954,7 +954,7 @@ function doneUI(){const i=UI.me;const r=G.robots[i];if(!r.regs.every(Boolean))re
 function buyUI(id){const b=RR.curBuyer(G);const u=RR.UP[id];const list=u.t==='p'?b.perm:b.temp;
  if(list.length>=3&&!['r_en','r_rep','r_fold','r_spd','r_sand','r_weas','recharge'].includes(id)){sheet(`<h3>Your ${u.t==='p'?'permanent':'temporary'} slots are full</h3><p>Discard one to buy ${u.n}:</p><div class="chips">${list.map(x=>`<span class="chip" data-dc="${x}">${RR.UP[x].n}</span>`).join('')}</div>`);$("sheetIn").querySelectorAll("[data-dc]").forEach(c=>c.onclick=()=>{closeSheet();doBuy(id,c.dataset.dc)});return}
  sheet(`<h3>Buy ${u.n} for ${u.c} energy?</h3><p>${u.x}</p><button class="btn" id="bYes">Buy it</button>`);$("bYes").onclick=()=>{closeSheet();doBuy(id)}}
-function doBuy(id,dc){const b=RR.curBuyer(G);if(NET.code&&!NET.host){NET.send({t:'buy',i:b.i,id,dc});tip("Sent to the host");return}
+function doBuy(id,dc){const b=RR.curBuyer(G);if(!b)return;/* a second tap after the buy went through */if(NET.code&&!NET.host){NET.send({t:'buy',i:b.i,id,dc});tip("Sent to the host");return}
  if(id)SFX.pick();RR.buy(G,b.i,id,dc);render();NET.push();advance()}
 /* host applies messages from phones */
 function hostApply(m){const g=G;if(!g)return;const i=m.i;if(NET.claims[i]!==m.uid)return;const r=g.robots[i];
