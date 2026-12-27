@@ -101,7 +101,7 @@ async function step(g,e){var P=e.p!=null?g.P[e.p]:null,nm=P?P.name:"",yo=nm==="Y
  case"fresh":U.cash=g.P.map(function(P){return P.cash});over(g);panel(g,e.p,"A fresh start",v("lose everything, but start over with $500.","loses everything, but starts over with $500."));sfx("bust");await wait(2300);break;
  case"offer":panel(g,e.p,v("offer","offers")+" "+to+" a trade","");sfx("card");await wait(800);break;
  case"deal":{var t=e.t;U.cash=g.P.map(function(P){return P.cash});over(g);panel(g,e.p,"It's a deal!",esc(nm)+" and "+to,U.deal(g,t,1));sfx("deal");if(t.c){pop(t.a,(t.c>0?"−":"+")+M(Math.abs(t.c)),t.c>0);pop(t.b,(t.c>0?"+":"−")+M(Math.abs(t.c)),t.c<0)}await wait(2300);break}
- case"nodeal":panel(g,e.p,"No deal",v("turn","turns")+" it down.");sfx("no");await wait(1000);break}}
+ case"nodeal":panel(g,e.p,"No deal",v("turn","turns")+" it down."+(e.more?" "+esc(nm)+" wants "+M(e.more)+" more.":""));sfx("no");await wait(e.more?1900:1000);break}}
 /* both sides of a trade */
 U.deal=function(g,t,done){var one=function(p,X,c,w){return'<div class="ts" style="--pc:'+U.col(g,p)+'"><h4>'+U.head(g,p)+w+"</h4><div class=\"tl\">"+X.map(function(i){return U.mini(g,i,{dis:1})}).join("")+(c>0?'<div class="tc">'+M(c)+"</div>":"")+(X.length||c>0?"":'<div class="tn">Nothing</div>')+"</div></div>"},n=function(p){return g.P[p].name==="You"?(done?"You gave":"You give"):esc(g.P[p].name)+(done?" gave":" gives")};return'<div class="tw">'+one(t.a,t.G,t.c,n(t.a))+one(t.b,t.H,-t.c,n(t.b))+"</div>"};
 /* bring the picture up to date; true while a move is still being played back */

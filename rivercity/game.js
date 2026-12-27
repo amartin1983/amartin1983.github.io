@@ -106,7 +106,7 @@ function draw(g,d){var p=g.cur,P=g.P[p],n=g.dk[d].shift(),c=CK[d][n];g.dk[d].pus
  case"each":alive(g).forEach(function(q){if(q!==p){if(c[2]>0)charge(g,p,q,c[2]);else charge(g,q,p,-c[2])}});break;
  case"fix":{var a=0,b=0;props(g,p).forEach(function(i){if(g.h[i]===5)b++;else a+=g.h[i]});charge(g,p,-1,a*c[2]+b*c[3],"for repairs");break}}
  settle(g)}
-function nextTurn(g){if(g.ph==="over")return;var A=alive(g);if(A.length<2)return over(g);g.dbl=0;g.roll=null;g.turn++;g.pr=0;g.card=null;g.last=null;
+function nextTurn(g){if(g.ph==="over")return;var A=alive(g);if(A.length<2)return over(g);g.dbl=0;g.roll=null;g.turn++;g.pr=0;g.ctr=null;g.card=null;g.last=null;
  do{g.cur=(g.cur+1)%g.n;if(g.cur===g.first)g.rnd++}while(g.P[g.cur].out);
  if(g.o.len==="quick"&&g.rnd>g.o.rounds||g.rnd>150){g.rnd=Math.min(g.rnd,g.o.len==="quick"?g.o.rounds:150);return over(g)}g.ph="go"}
 function over(g){g.ph="over";g.due=[];var A=alive(g),W=g.P.map(function(P,p){return P.out?-1:worth(g,p)}),m=Math.max.apply(null,W);g.final={worth:W,winners:A.filter(function(p){return W[p]===m})};L(g,g.final.winners.map(function(p){return g.P[p].name}).join(" and ")+" won with "+money(m)+".");E(g,{k:"over"})}
@@ -119,7 +119,7 @@ function skipPoor(g){var a=g.auc;while(a.in.length&&g.P[a.in[a.at]].cash<a.bid+1
 function aucEnd(g){var a=g.auc;if(a.in.length===1&&a.by===a.in[0]||!a.in.length){g.auc=null;if(a.in.length){var w=a.by;g.P[w].cash-=a.bid;g.own[a.i]=w;E(g,{k:"sold",p:w,i:a.i,n:a.bid});L(g,vb(g.P[w],"win","wins")+" "+B[a.i].n+" for "+money(a.bid)+".")}else{E(g,{k:"unsold",i:a.i});L(g,"Nobody wanted "+B[a.i].n+".")}settle(g)}}
 function parseT(g,id){var a=id.split(":"),l=function(s){return s?s.split(",").map(Number):[]};return{a:g.cur,b:+a[1],G:l(a[2]),H:l(a[3]),c:+a[4]||0}}
 function act(g,id){var d=dec(g),p=d.who;if(p<0)return false;var P=g.P[p],a=id.split(":"),i=+a[1],n;
- if(a[0]==="t"){if(!d.tr||g.pr>=3)return false;var t=parseT(g,id);if(!okTrade(g,t))return false;g.ev=[];g.en++;g.pr++;t.bk=g.ph;g.tr=t;g.ph="trade";E(g,{k:"offer",p:t.a,to:t.b});L(g,vb(P,"offer","offers")+" "+(you(g.P[t.b])?"you":g.P[t.b].name)+" a trade.");return true}
+ if(a[0]==="t"){if(!d.tr||g.pr>=3)return false;var t=parseT(g,id);if(!okTrade(g,t))return false;g.ev=[];g.en++;g.pr++;g.ctr=null;if(P.bot&&!g.P[t.b].bot)g.lh=g.turn;t.bk=g.ph;g.tr=t;g.ph="trade";E(g,{k:"offer",p:t.a,to:t.b});L(g,vb(P,"offer","offers")+" "+(you(g.P[t.b])?"you":g.P[t.b].name)+" a trade.");return true}
  if(d.opts.indexOf(id)<0)return false;g.ev=[];g.en++;
  switch(a[0]){
  case"b":n=up(g,g.h[i]);P.cash-=hc(i);g.h[i]=n;E(g,{k:"build",p:p,i:i,h:n});L(g,vb(P,"build","builds")+" a "+(n===5?"hotel":"house")+" on "+B[i].n+".");return true;
@@ -139,7 +139,7 @@ function act(g,id){var d=dec(g),p=d.who;if(p<0)return false;var P=g.P[p],a=id.sp
  case"r":{var A=g.auc;A.bid+=i;A.by=p;E(g,{k:"bid",p:p,n:A.bid});A.at=(A.at+1)%A.in.length;skipPoor(g);return true}
  case"out":{var Z=g.auc;E(g,{k:"drop",p:p});Z.in.splice(Z.at,1);if(Z.at>=Z.in.length)Z.at=0;skipPoor(g);return true}
  case"yes":{var q=g.tr,A1=g.P[q.a],B1=g.P[q.b];A1.cash-=q.c;B1.cash+=q.c;q.G.forEach(function(j){g.own[j]=q.b;if(g.m[j])B1.cash-=Math.ceil(B[j].c*.05)});q.H.forEach(function(j){g.own[j]=q.a;if(g.m[j])A1.cash-=Math.ceil(B[j].c*.05)});g.ph=q.bk;g.tr=null;E(g,{k:"deal",p:q.a,to:q.b,t:q});L(g,A1.name+" and "+(you(B1)?"you":B1.name)+" make a deal.");return true}
- case"no":{var r=g.tr;g.no[key(r)]=g.turn;g.ph=r.bk;g.tr=null;E(g,{k:"nodeal",p:r.b,to:r.a});L(g,vb(P,"turn","turns")+" the trade down.");return true}
+ case"no":{var r=g.tr,u=P.bot&&!g.P[r.a].bot?counter(g,r):null;g.no[key(r)]=g.turn;g.ph=r.bk;g.tr=null;g.ctr=u;E(g,{k:"nodeal",p:r.b,to:r.a,more:u?u.c-r.c:0});L(g,vb(P,"turn","turns")+" the trade down."+(u?" "+P.name+" wants "+money(u.c-r.c)+" more.":""));return true}
  case"end":nextTurn(g);return true}
  return false}
 /* after the dice: walk and land. Also used when somebody had to sell first to leave jail */
@@ -147,21 +147,47 @@ function go2(g){g.ph="end";move(g,g.roll[0]+g.roll[1]);land(g)}
 var act0=act;act=function(g,id){var r=act0(g,id);if(r&&g.ph==="mv")go2(g);return r};
 function key(t){return t.a+">"+t.b+":"+t.H.slice().sort().join(",")}
 /* ---------- computer players ---------- */
+var EASY=3;/* P.bot: see botLvl in index.html */
 /* what a player's cards are worth to them, sets counting for much more */
 function value(g,p,own){own=own||g.own;var v=0;GI.concat([ST,UT]).forEach(function(G){var mine=G.filter(function(j){return own[j]===p});if(!mine.length)return;var base=mine.reduce(function(s,j){return s+B[j].c*(g.m[j]?.55:1)},0),s=B[G[0]].t==="s",all=mine.length===G.length,k=1;
-  if(s)k=all?2.35:mine.length===G.length-1&&G.length>2?1.18:G.length===2?1.08:1;else if(G===ST)k=[1,1,1.25,1.5,1.8][mine.length];else k=all?1.35:.85;v+=base*k});return v}
+  if(s)k=all?(alive(g).length===2?1.9:2.35):mine.length===G.length-1&&G.length>2?1.18:G.length===2?1.08:1;else if(G===ST)k=[1,1,1.25,1.5,1.8][mine.length];else k=all?1.35:.85;v+=base*k});return v}
 function swap(g,t){var o=g.own.slice();t.G.forEach(function(i){o[i]=t.b});t.H.forEach(function(i){o[i]=t.a});return o}
-function gains(g,t){var o=swap(g,t);return{a:value(g,t.a,o)-value(g,t.a)-t.c,b:value(g,t.b,o)-value(g,t.b)+t.c}}
-function likes(g,t,side){var G=gains(g,t),me=side==="a"?G.a:G.b,it=side==="a"?G.b:G.a,c=g.P[side==="a"?t.a:t.b].cash-(side==="a"?t.c:-t.c);return me>=Math.max(15,it*(alive(g).length===2?.85:.42))&&c>=Math.min(120,g.P[side==="a"?t.a:t.b].cash)}
-function findTrade(g,p){var best=null,bs=0;GI.forEach(function(G){var need=G.filter(function(j){return g.own[j]!==p});if(!need.length||need.length===G.length||built(g,G[0]))return;var q=g.own[need[0]];if(q<0||!need.every(function(j){return g.own[j]===q}))return;
-  var mine=props(g,p).filter(function(j){return G.indexOf(j)<0&&!built(g,j)&&!full(g,j)}),sets=[[]];mine.forEach(function(x,i){sets.push([x]);mine.slice(i+1).forEach(function(y){sets.push([x,y])})});
-  if(g.no[p+">"+q+":"+need.slice().sort().join(",")]>g.turn-g.n*4)return;
-  sets.forEach(function(S){[-200,-100,-50,0,50,100,150,200,300,400,500].forEach(function(c){var t={a:p,b:q,G:S,H:need,c:c};if(!okTrade(g,t)||!likes(g,t,"a")||!likes(g,t,"b"))return;var s=gains(g,t).a-S.length*8;if(s>bs){bs=s;best=t}})})});return best}
+/* how good is this one? 0 easy, 1 sharp (people and the coach count as sharp) */
+function lvlOf(g,p){return g.P[p].bot===EASY?0:1}
+/* a mood from -1 to 1 for each player and partner. It drifts every few rounds, so there's no magic price to memorize */
+function mood(g,p,q){var x=(g.id^(p*7919+q*104729+Math.floor((g.rnd+p*2+q)/3)*15485863))>>>0;x=Math.imul(x^x>>>15,2246822519)>>>0;x=Math.imul(x^x>>>13,3266489917)>>>0;x^=x>>>16;return(x>>>0)/2147483648-1}
+/* the cash a player wants to keep, and what a dollar feels like: precious when nearly broke, cheap when rolling in it */
+function want(g,p){return lvlOf(g,p)?Math.max(140,safe(g,p)):170}
+function feel(g,p,c){var r=want(g,p),m=function(a,b,k){return Math.max(0,Math.min(c,b)-a)*k};return m(0,r*.5,2.3)+m(r*.5,r,1.5)+m(r,900,1)+m(900,1600,.86)+m(1600,1e9,.75)}
+/* left to play, 0 to 1: a set bought on the last lap never pays off */
+function ahead(g){return g.o.len==="quick"?Math.max(0,Math.min(1,(g.o.rounds-g.rnd)/4)):1}
+/* what a trade is worth to each side, money feelings and all */
+function gains(g,t){var o=swap(g,t),k=.45+.55*ahead(g),f=function(p,d){var v=value(g,p,o)-value(g,p);if(v>0)v*=k;return v+feel(g,p,g.P[p].cash+d)-feel(g,p,g.P[p].cash)};return{a:f(t.a,-t.c),b:f(t.b,t.c)}}
+function broke(g,p){return g.P[p].cash<want(g,p)*.6}
+/* the least this side has to gain before it says yes */
+function bar(g,t,side){var p=side==="a"?t.a:t.b,q=side==="a"?t.b:t.a,G=gains(g,t),it=side==="a"?G.b:G.a,z=lvlOf(g,p),md=mood(g,p,q),n=alive(g).length,f=z?(n===2?.85:.42):(n===2?.3:.1);
+ if(z&&worth(g,q)>worth(g,p)*1.25)f*=1.25;if(broke(g,p))f*=.35;
+ return Math.max(10,it*f*(1+md*(z?.2:.4)))+(z?22:55)*md}
+function spare(g,p){return Math.min(lvlOf(g,p)?100:60,g.P[p].cash)}
+function likes(g,t,side){var G=gains(g,t),p=side==="a"?t.a:t.b,c=g.P[p].cash-(side==="a"?t.c:-t.c);return(side==="a"?G.a:G.b)>=bar(g,t,side)&&c>=spare(g,p)}
+/* how the other side looks at an offer, in three steps: 2 keen, 1 could go either way, 0 no chance */
+function warm(g,t){var G=gains(g,t),d=G.b-bar(g,t,"b");if(g.P[t.b].cash+t.c<spare(g,t.b))return 0;return d>60?2:d>-70?1:0}
+/* "add this much and it's a deal": the counter after a no, or null */
+function counter(g,t){var u,c;for(c=10;c<=400;c+=10){u={a:t.a,b:t.b,G:t.G,H:t.H,c:t.c+c};if(!okTrade(g,u))return null;if(likes(g,u,"b"))return u}return null}
+var STEP=[-400,-300,-200,-150,-100,-50,0,50,100,150,200,250,300,400,500,650];
+function findTrade(g,p,lvl){var best=null,bs=0,mineAll=props(g,p).filter(function(j){return!built(g,j)}),poor=broke(g,p);
+ var give1=mineAll.filter(function(j){return!full(g,j)||poor}),S1=[[]].concat(give1.map(function(x){return[x]})),S2=S1.slice();give1.forEach(function(x,i){give1.slice(i+1).forEach(function(y){S2.push([x,y])})});
+ alive(g).forEach(function(q){if(q===p)return;var hs=[],bots=g.P[q].bot;
+  GI.concat([ST]).forEach(function(G){if(built(g,G[0]))return;var his=G.filter(function(j){return g.own[j]===q}),my=G.filter(function(j){return g.own[j]===p}).length;if(!his.length||!my||his.length===G.length)return;if(my+his.length===G.length)hs.push([his,1]);else his.forEach(function(j){hs.push([[j],0])});if(his.length>1&&my+his.length===G.length&&G===ST)his.forEach(function(j){hs.push([[j],0])})});
+  if(poor)hs.push([[],0]);
+  hs.forEach(function(h){var H=h[0];if((g.no[p+">"+q+":"+H.slice().sort().join(",")]||-999)>g.turn-g.n*(bots?3:5))return;
+   (h[1]?S2:S1).forEach(function(S){if(!S.length&&!H.length)return;STEP.forEach(function(c){if(!H.length&&c>=0||!S.length&&c<=0)return;var t={a:p,b:q,G:S,H:H,c:c};if(!okTrade(g,t))return;
+     var a=likes(g,t,"a");if(!a||!likes(g,t,"b"))return;var s=gains(g,t).a-S.length*8+(h[1]?40:0);if(s>bs){bs=s;best=t}})})})});return best}
 function tid(t){return"t:"+t.b+":"+t.G.join(",")+":"+t.H.join(",")+":"+t.c}
 /* how much cash to keep back: more when expensive hotels are around */
 function safe(g,p){var m=0,s=0;DE.forEach(function(i){if(g.own[i]>=0&&g.own[i]!==p){var r=rent(g,i);m=Math.max(m,r);s+=r}});return Math.round(Math.min(450,60+m*.28+s/40*2))}
 function bot(g,lvl){var d=dec(g),p=d.who,P=g.P[p],o=d.opts;if(p<0)return null;var sf=lvl?safe(g,p):120,has=function(x){return o.indexOf(x)>=0};
- if(d.kind==="trade")return likes(g,g.tr,"b")&&(lvl||rnd(g)<.8)?"yes":"no";
+ if(d.kind==="trade")return likes(g,g.tr,"b")?"yes":"no";
  if(d.kind==="buy"){var i=d.i,c=B[i].c;if(!has("buy"))return"pass";var own=g.own.slice();own[i]=p;var w=value(g,p,own)-value(g,p),bl=fam(i).some(function(j){return g.own[j]>=0&&g.own[j]!==p})&&fam(i).filter(function(j){return g.own[j]>=0&&g.own[j]!==p&&g.own[j]===g.own[fam(i).filter(function(z){return z!==i})[0]]}).length===fam(i).length-1;
   if(w>c*1.6||bl)return P.cash-c>=20||!lvl?"buy":P.cash-c>=0?"buy":"pass";return P.cash-c>=(lvl?(g.rnd<12&&g.o.len==='full'?10:Math.min(sf,g.rnd<4?60:sf)):200)?"buy":"pass"}
  if(d.kind==="auc"){var a=g.auc,ow=g.own.slice();ow[a.i]=p;var v=value(g,p,ow)-value(g,p),th=0;alive(g).forEach(function(q){if(q!==p){var z=g.own.slice();z[a.i]=q;th=Math.max(th,value(g,q,z)-value(g,q))}});var mx=Math.min(P.cash-(lvl?Math.min(60,sf):80),(lvl?v*.86+Math.max(0,th-v)*.3:B[a.i].c*.7));if(a.by===p)return"out"===o[0]?"out":"out";
@@ -169,8 +195,8 @@ function bot(g,lvl){var d=dec(g),p=d.who,P=g.P[p],o=d.opts;if(p<0)return null;va
  if(d.kind==="debt"){var sm=o.filter(function(x){return x[0]==="m"}).map(function(x){return+x.slice(2)}),lone=sm.filter(function(j){return!full(g,j)}).sort(function(x,y){return B[x].c-B[y].c});if(raise(g,p)<g.due[0].amt)return"bust";
   var nd=g.due[0].amt-P.cash,one=lone.filter(function(j){return B[j].c/2>=nd})[0];if(one!=null)return"m:"+one;if(lone.length)return"m:"+lone[lone.length-1];var se=o.filter(function(x){return x[0]==="s"}).sort(function(x,y){return rent(g,+x.slice(2))-rent(g,+y.slice(2))});if(se.length)return se[0];if(sm.length)return"m:"+sm[0];return"bust"}
  /* go or end: deals, then building, then paying off mortgages */
- if(lvl&&g.pr<1&&d.kind==="go"&&!g.dbl&&g.rnd>1){var t=findTrade(g,p);if(t&&(g.P[t.b].bot||(g.lh||-99)<g.turn-g.n)){if(!g.P[t.b].bot)g.lh=g.turn;return tid(t)}}
- var bs=o.filter(function(x){return x[0]==="b"}).map(function(x){var j=+x.slice(2),r=B[j].r;return[x,(r[up(g,g.h[j])]-r[g.h[j]]*(g.h[j]?1:2))/hc(j),hc(j)]}).filter(function(x){return P.cash-x[2]>=sf}).sort(function(x,y){return y[1]-x[1]});if(bs.length&&(lvl||rnd(g)<.6))return bs[0][0];
+ if(g.pr<1&&d.kind==="go"&&!g.dbl&&!P.jail&&g.rnd>1&&(lvl||(g.turn*7+p*3+g.id)%5<3)){var t=findTrade(g,p,lvl);if(t&&(g.P[t.b].bot||(g.lh==null?-99:g.lh)<g.turn-g.n))return tid(t)}
+ var bs=o.filter(function(x){return x[0]==="b"}).map(function(x){var j=+x.slice(2),r=B[j].r;return[x,(r[up(g,g.h[j])]-r[g.h[j]]*(g.h[j]?1:2))/hc(j),hc(j)]}).filter(function(x){return P.cash-x[2]>=sf}).sort(function(x,y){return y[1]-x[1]});if(bs.length&&(lvl||rnd(g)<.3))return bs[0][0];
  if(d.kind==="end"||P.jail){}var um=o.filter(function(x){return x[0]==="u"}).map(function(x){return+x.slice(2)}).filter(function(j){return P.cash-lift(j)>=sf+(full(g,j)?0:180)}).sort(function(x,y){return full(g,y)-full(g,x)||B[y].c-B[x].c});if(um.length)return"u:"+um[0];
  if(d.kind==="end")return"end";
  if(P.jail){var risky=DE.reduce(function(s,j){return s+(g.own[j]>=0&&g.own[j]!==p&&g.h[j]>2?1:0)},0)>2;if(lvl&&risky)return"roll";if(has("card"))return"card";if(has("pay")&&P.cash>150)return"pay"}
@@ -186,5 +212,5 @@ function coach(g){var d=dec(g),id=bot(clone(g),1),a=id.split(":"),i=+a[1],t="",w
  else if(id==="end"){t="End your turn";w=["Nothing else is worth paying for right now."]}else{t=P.jail?"Try for doubles":"Roll the dice";w=[P.jail?"Jail is a safe spot while rents are high.":"Keep some cash for rent."]}
  return{best:{id:id,t:t,why:w}}}
 function final(g){return g.final}
-var API={B:B,GR:GR,GI:GI,ST:ST,UT:UT,DE:DE,CK:CK,TK:TK,TC:TC,newGame:newGame,dec:dec,act:function(g,id){return act(g,id)},bot:bot,coach:coach,final:final,clone:clone,rent:rent,full:full,props:props,worth:worth,raise:raise,manage:manage,okTrade:okTrade,parseT:parseT,tid:tid,gains:gains,likes:likes,built:built,hc:hc,up:up,steps:steps,lift:lift,fam:fam,money:money,alive:alive,houses:houses};
+var API={B:B,GR:GR,GI:GI,ST:ST,UT:UT,DE:DE,CK:CK,TK:TK,TC:TC,newGame:newGame,dec:dec,act:function(g,id){return act(g,id)},bot:bot,coach:coach,final:final,clone:clone,rent:rent,full:full,props:props,worth:worth,raise:raise,manage:manage,okTrade:okTrade,parseT:parseT,tid:tid,gains:gains,likes:likes,warm:warm,counter:counter,feel:feel,broke:broke,mood:mood,built:built,hc:hc,up:up,steps:steps,lift:lift,fam:fam,money:money,alive:alive,houses:houses};
 if(typeof module!=="undefined"&&module.exports)module.exports=API;else root.RC=API})(typeof window!=="undefined"?window:globalThis);
