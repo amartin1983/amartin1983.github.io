@@ -6,9 +6,13 @@ U.col=function(g,p){var m=/^(\w+) team$/.exec(g.P[p].name);return m&&HX[m[1]]||C
 U.head=function(g,p){return A.head(g.P[p].s,U.col(g,p))};
 /* ---------- where everything goes ---------- */
 var O={w:0,h:0},N=1200,CO=160,CW=(N-2*CO)/9;
-function geo(w,h){var land=w>h*1.05,b;if(land){b=Math.min(h-12,w*.56);var pw=Math.min(w-b-34,Math.max(320,b*1.02)),l=Math.max(8,(w-b-pw-18)/2);O={w:w,h:h,land:true,b:b,bx:l,by:(h-b)/2,px:l+b+16,py:7,pw:pw,ph:h-14}}
- else{b=Math.min(w-8,h*.56);O={w:w,h:h,land:false,b:b,bx:(w-b)/2,by:4,px:10,py:b+12,pw:w-20,ph:h-b-20}}
- O.u=O.b/N;O.big=O.b>=600;O.k=O.land?Math.max(.84,Math.min(2.1,O.pw/400,O.ph/405)):Math.max(.84,Math.min(1.6,O.pw/365,O.ph/275));var s=$("maS").style,v={bx:O.bx,by:O.by,bw:O.b,px:O.px,py:O.py,pw:O.pw,ph:O.ph,sw:w,sh:h,ts:O.b*(O.land?.088:.094),dz:Math.min(O.b*.12,120)};for(var i in v)s.setProperty("--"+i,v[i].toFixed(2)+"px");s.setProperty("--k",O.k.toFixed(3))}
+/* sideways: the board takes the whole height, and everything else stacks in one column on the right */
+function pcols(n){return n<=3?n:n===4?2:3}
+function geo(w,h){var land=O.ld,b;if(land){var cm=Math.max(300,Math.min(400,w*.36));b=Math.min(h-6,w-cm-26);var cw=Math.min(w-b-26,Math.max(cm,b*.86)),l=Math.max(4,(w-b-cw-22)/2),n=T.n0||4,oh=Math.ceil(n/pcols(n))*54+4;O=Object.assign(O,{w:w,h:h,land:true,b:b,bx:l,by:(h-b)/2,cw:cw,px:l+b+14,py:50+oh+6,pw:cw,ph:h-50-oh-14})}
+ else{b=Math.min(w-8,Math.max(h*.62,h-240));O=Object.assign(O,{w:w,h:h,land:false,b:b,bx:(w-b)/2,by:4,px:10,py:b+12,pw:w-20,ph:h-b-18})}
+ O.u=O.b/N;/* big tablets show the page zoomed, so ask for the real size on the glass */var zr=$("maS").getBoundingClientRect().width/w||1;O.big=O.b*Math.max(1,zr)>=470;O.k=Math.max(.84,O.land?Math.min(2.1,O.pw/400,O.ph/372):Math.min(1.6,O.pw/365,O.ph/275));var s=$("game").style,v={bx:O.bx,by:O.by,bw:O.b,px:O.px,py:O.py,pw:O.pw,ph:O.ph,sw:w,sh:h,ts:O.b*(O.land?.088:.094),dz:Math.min(O.b*.12,120)};for(var i in v)s.setProperty("--"+i,v[i].toFixed(2)+"px");s.setProperty("--k",O.k.toFixed(3))}
+/* everything in the side panel has to fit, buttons included: first a shorter deed, then smaller words */
+U.fit=function(){var P=$("panel"),s=P.querySelector(".sd");P.classList.remove("cmp");P.style.removeProperty("--k");if(!s)return;var k=O.k,of=function(){return s.scrollHeight>s.clientHeight+1||[].some.call(s.children,function(e){return e.getBoundingClientRect().bottom>P.getBoundingClientRect().bottom+1})};if(!of())return;if(s.querySelector(".dd")&&k<1.1)P.classList.add("cmp");while(of()&&k>.62){k-=.04;P.style.setProperty("--k",k.toFixed(2));if(k<1&&s.querySelector(".dd"))P.classList.add("cmp")}};
 U.geo=function(){return O};
 /* a space: x, y, w, h and which side it's on (0 bottom, 1 left, 2 top, 3 right) */
 function sp(i){var s=Math.floor(i/10),j=i%10,q=CO+(9-j)*CW;if(!j)return{s:s,c:1,x:s===0||s===3?N-CO:0,y:s<2?N-CO:0,w:CO,h:CO};return s===0?{s:0,x:q,y:N-CO,w:CW,h:CO}:s===1?{s:1,x:0,y:q,w:CO,h:CW}:s===2?{s:2,x:CO+(j-1)*CW,y:0,w:CW,h:CO}:{s:3,x:N-CO,y:CO+(j-1)*CW,w:CO,h:CW}}
@@ -27,11 +31,11 @@ function corner(i,q){var s="",x=q.x,y=q.y,t2=function(a,b,yy,f){return txt(x+80,
  return s}
 function board(){var big=O.big,s="",i,q,c;s+='<rect x="-10" y="-10" width="1220" height="1220" rx="22" fill="'+K+'"/>';
  s+='<svg x="'+CO+'" y="'+CO+'" width="880" height="880" viewBox="0 0 880 880">'+A.middle()+"</svg>"+rc([CO,CO,880,880],"none",7);
- for(i=0;i<40;i++){q=sp(i);if(q.c){s+=corner(i,q);continue}var b=B[i],ic=big?78:92,ce=[q.x+q.w/2,q.y+q.h/2],off=big?(b.g!=null?-2:-12):(b.g!=null?8:0),dx=[0,-1,0,1][q.s],dy=[1,0,-1,0][q.s];
+ for(i=0;i<40;i++){q=sp(i);if(q.c){s+=corner(i,q);continue}var b=B[i],ic=big?(b.g!=null?70:74):92,ce=[q.x+q.w/2,q.y+q.h/2],off=big?(b.g!=null?20:6):(b.g!=null?8:0),dx=[0,-1,0,1][q.s],dy=[1,0,-1,0][q.s];
   s+=rc([q.x,q.y,q.w,q.h],b.g!=null?"#fff8ea":{t:"#fff3cf",u:"#e3f3ff",luck:"#fff0b8",mail:"#dcebff",tax:"#ece6f7"}[b.t],5);if(b.g!=null)s+=rc(inb(q),C.GR[b.g][0],5);
   c=[ce[0]+dx*off,ce[1]+dy*off];s+='<svg x="'+(c[0]-ic/2).toFixed(1)+'" y="'+(c[1]-ic*.44).toFixed(1)+'" width="'+ic+'" height="'+(ic*.885).toFixed(1)+'" viewBox="-2 -10 104 92">'+A.place(i)+"</svg>";
-  if(big){var R="rotate("+[0,90,180,270][q.s]+" "+ce[0].toFixed(1)+" "+ce[1].toFixed(1)+")",w=b.n.split(" "),n1=w.length>1&&b.n.length>9?[w.slice(0,-1).join(" "),w[w.length-1]]:[b.n],y0=ce[1]-80,hh=160;
-   s+='<g transform="'+R+'">'+(b.g!=null?"":n1.map(function(x,k){return txt(ce[0],y0+22+k*16,15.500,K,esc(x))}).join(""))+(b.c||b.a?txt(ce[0],y0+hh-8,17,K,"$"+(b.c||b.a)):"")+"</g>"}}
+  if(big){var R="rotate("+[0,90,180,270][q.s]+" "+ce[0].toFixed(1)+" "+ce[1].toFixed(1)+")",w=b.n.split(" "),n1=w.length>1&&b.n.length>8?[w.slice(0,-1).join(" "),w[w.length-1]]:[b.n],y0=ce[1]-80,hh=160,top=b.g!=null?BD+18:20;
+   s+='<g transform="'+R+'">'+n1.map(function(x,k){return txt(ce[0],y0+top+k*17,x.length>8?16:17.500,K,esc(x))}).join("")+(b.c||b.a?txt(ce[0],y0+hh-7,17,K,"$"+(b.c||b.a)):"")+"</g>"}}
  return'<svg class="bd" viewBox="-10 -10 1220 1220">'+s+"</svg>"}
 /* what changes: owners, buildings, mortgages, the space being talked about */
 function over(g){var e=$("rcO");if(!e)return;var s="",i,q,o;for(i=0;i<40;i++){o=g.own[i];if(!B[i].c)continue;q=sp(i);if(o>=0){if(g.m[i])s+=rc([q.x,q.y,q.w,q.h],"rgba(27,36,64,.62)");s+=rc(outb(q,O.big?0:22),U.col(g,o),O.big?0:4);if(O.big){var ib=inb(q,14),f=[[0,-14],[14,0],[0,14],[-14,0]][q.s];s+=rc([ib[0]+f[0],ib[1]+f[1],ib[2],ib[3]],U.col(g,o),4)}}
@@ -39,7 +43,7 @@ function over(g){var e=$("rcO");if(!e)return;var s="",i,q,o;for(i=0;i<40;i++){o=
  var l=g.last&&g.ph!=="over"?g.last.i:-1;if(g.ph==="auc"&&g.auc)l=g.auc.i;if(U.sel!=null)l=U.sel;if(l>=0){q=sp(l);s+='<rect class="rcL" x="'+q.x+'" y="'+q.y+'" width="'+q.w+'" height="'+q.h+'" fill="none" stroke="#fff" stroke-width="13"/>'}
  e.innerHTML=s}
 U.mark=function(g){over(g||T.g)};
-U.board=function(){var s=$("maS"),w=s.clientWidth,h=s.clientHeight;if(!w||!h)return;if(O.w!==w||O.h!==h||!$("table").firstChild){geo(w,h);$("table").innerHTML=board()+'<svg id="rcO" viewBox="-10 -10 1220 1220"></svg>';T.key="";if(T.g){tokens(T.g);over(T.g)}}};
+U.board=function(g){var ld=innerWidth>innerHeight*1.1,n=g?g.n:T.n0;if(ld!==O.ld||n!==T.n0){O.ld=ld;T.n0=n;O.w=0;$("game").classList.toggle("ld",ld)}var s=$("maS"),w=s.clientWidth,h=s.clientHeight;if(!w||!h)return;if(O.w!==w||O.h!==h||!$("table").firstChild){geo(w,h);$("table").innerHTML=board()+'<svg id="rcO" viewBox="-10 -10 1220 1220"></svg>';T.key="";if(T.g){tokens(T.g);over(T.g)}}};
 /* ---------- pieces ---------- */
 var T={g:null,key:"",at:[],el:[]};
 function tokens(g){var k=g.id+"|"+O.w+"|"+O.h;if(T.key===k)return;T.key=k;var t=$("maT");t.innerHTML=g.P.map(function(P,i){return'<div class="rcP" data-p="'+i+'" style="--pc:'+U.col(g,i)+'"><i></i>'+A.token(P.s)+"</div>"}).join("")+'<div id="rcD"></div>';T.el=[].slice.call(t.querySelectorAll(".rcP"));put(0,g)}
@@ -52,7 +56,7 @@ function mark(g){var cur=g.ph==="over"?-1:g.cur;T.el.forEach(function(e,i){e.cla
 function die(n,t){var P={1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]}[n],s="";for(var i=1;i<10;i++)s+=P.indexOf(i)>=0?"<i></i>":"<u></u>";return'<div class="cdie'+(t?" t":"")+'">'+s+"</div>"}
 U.dice=function(a,t){var D=$("rcD");if(D)D.innerHTML=(a||[]).map(function(n){return die(n,t)}).join("")};
 /* money flying up over a player on the bottom row */
-function pop(p,x,bad){var e=d.querySelector('#opps [data-p="'+p+'"]');if(!e)return;var r=e.getBoundingClientRect();if(!r.width)return;var o=d.createElement("div");o.className="rcM"+(bad?" b":"");o.textContent=x;o.style.left=r.left+r.width/2+"px";o.style.top=r.top-4+"px";d.body.appendChild(o);setTimeout(function(){o.remove()},1300)}
+function pop(p,x,bad){var e=d.querySelector('#opps [data-p="'+p+'"]');if(!e)return;var r=e.getBoundingClientRect();if(!r.width)return;var o=d.createElement("div");o.className="rcM"+(bad?" b":"");o.textContent=x;o.style.left=r.left+r.width/2+"px";o.style.top=(O.ld?r.bottom+30:r.top-4)+"px";d.body.appendChild(o);setTimeout(function(){o.remove()},1300)}
 function cash(p,n){if(p<0||!U.cash)return;U.cash[p]+=n;var e=d.querySelector('#opps [data-p="'+p+'"] .csh');if(e){e.textContent=M(U.cash[p]);e.classList.remove("ch");void e.offsetWidth;e.classList.add("ch")}pop(p,(n>0?"+":"")+M(n).replace("-","−"),n<0)}
 U.conf=function(n){if(W.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches)return;var s=$("maS"),h="",c=Object.values(HX);for(var i=0;i<(n||46);i++)h+='<i class="conf" style="left:'+(5+Math.random()*90)+"%;top:-20px;background:"+c[i%8]+";--x:"+(Math.random()*240-120).toFixed(0)+"px;--y:"+(O.h*(.6+Math.random()*.5)).toFixed(0)+"px;animation-delay:"+(Math.random()*.6).toFixed(2)+'s"></i>';var b=d.createElement("div");b.innerHTML=h;s.appendChild(b);setTimeout(function(){b.remove()},2600)};
 /* ---------- deeds ---------- */
@@ -71,15 +75,15 @@ U.fitHist=function(){[].forEach.call(d.querySelectorAll("#panel .hi"),function(h
 /* ---------- playing a move back ---------- */
 var sfx=function(k,a){try{W.RCSFX&&W.RCSFX(k,a)}catch(e){}};
 function wait(ms){ms*=U.fast;return new Promise(function(r){if(ms<8)return r();U.wake=r;setTimeout(r,ms)})}
-function panel(g,p,h,s,x){var P=$("panel");P.__h=null;P.innerHTML='<div class="sd">'+U.who(g,p,h,s||"")+(x||"")+"</div>"}
+function panel(g,p,h,s,x){var P=$("panel");P.__h=null;P.innerHTML='<div class="sd">'+U.who(g,p,h,s||"")+(x||"")+"</div>";U.fit()}
 async function step(g,e){var P=e.p!=null?g.P[e.p]:null,nm=P?P.name:"",yo=nm==="You",v=function(a,b){return esc(nm+" "+(yo?a:b))},to=e.to>=0?(g.P[e.to].name==="You"?"you":esc(g.P[e.to].name)):"the bank";
  switch(e.k){
  case"roll":panel(g,e.p,v("roll","rolls"));U.dice(e.d,1);sfx("dice");await wait(950);panel(g,e.p,v("rolled","rolled")+" "+(e.d[0]+e.d[1]),e.d[0]===e.d[1]?"Doubles!":"");break;
  case"walk":{var ms=e.path.length>9?120:165;for(var i=0;i<e.path.length;i++){T.at[e.p]={i:e.path[i]};put(ms*U.fast);var el=T.el[e.p];if(el){el.classList.remove("hop");void el.offsetWidth;el.classList.add("hop")}sfx("step",i);await wait(ms)}await wait(180);break}
  case"land":panel(g,e.p,(yo?"You're":esc(nm)+" is")+" on "+esc(B[e.i].n),"",B[e.i].c?U.deed(g,e.i):"");await wait(B[e.i].c&&g.own[e.i]<0?250:750);break;
- case"rent":panel(g,e.p,esc(B[e.i].n)+": "+M(e.n)+" rent",(yo?"You owe ":esc(nm)+" owes ")+(e.to>=0?to:"")+".",U.deed(g,e.i));sfx("no");await wait(e.n>=400?1700:1250);break;
+ case"rent":panel(g,e.p,esc(B[e.i].n)+": "+M(e.n)+" rent",(yo?"You owe ":esc(nm)+" owes ")+(e.to>=0?to:"")+".",U.deed(g,e.i));sfx("owe");await wait(e.n>=400?1700:1250);break;
  case"get":cash(e.p,e.n);sfx("cash");await wait(620);break;
- case"pay":cash(e.p,-e.n);if(e.to>=0)cash(e.to,e.n);sfx(e.n>=300?"big":"pay");await wait(e.n>=300?1150:760);break;
+ case"pay":cash(e.p,-e.n);if(e.to>=0)cash(e.to,e.n);sfx(e.to>=0&&U.mine&&U.mine(g,e.to)?"cash":e.n>=300?"big":"pay");await wait(e.n>=300?1150:760);break;
  case"buy":cash(e.p,-e.n);over(g);panel(g,e.p,v("buy","buys")+" "+esc(B[e.i].n),"",U.deed(g,e.i));sfx("buy");await wait(1000);break;
  case"card":panel(g,e.p,v("draw","draws")+" a card","",U.card(e.d,e.n));sfx("card");await wait(2900);break;
  case"build":cash(e.p,-C.hc(e.i));over(g);panel(g,e.p,v(e.h===5?"build a hotel":"build a house",e.h===5?"builds a hotel":"builds a house"),"on "+esc(B[e.i].n),U.deed(g,e.i));sfx(e.h===5?"hotel":"build");await wait(g.P[e.p].bot?900:380);break;
@@ -106,6 +110,6 @@ U.sync=function(g,o){o=o||{};var fresh=T.g&&T.g.id===g.id;if(!fresh||o.jump||o.s
 async function run(){U.busy=true;U.fast=1;while(U.q.length){var q=U.q.shift();T.g=q.g;if(q.snap){snap(q.g);continue}for(var i=0;i<q.ev.length;i++){if(U.q.length>2)U.fast=.3;await step(q.g,q.ev[i])}}U.busy=false;U.fast=1;if(U.done)U.done()}
 U.hurry=function(){if(U.busy&&U.fast>.2){U.fast=.15;if(U.wake)U.wake();return true}return false};
 /* ---------- players along the bottom ---------- */
-U.strip=function(g){var box=$("opps"),n=g.n;box.style.setProperty("--pn",n);box.style.setProperty("--pp",n>4?3:n>3?2:n);var few=n>4||innerWidth<700,h=g.P.map(function(P,p){var c=U.busy&&U.cash?U.cash[p]:P.cash,F=C.GI.concat([C.ST,C.UT]).map(function(G){var m=G.filter(function(i){return g.own[i]===p}).length;return m&&(!few||m===G.length)?'<i class="'+(m===G.length?"f":"")+'" style="--gc:'+GC(G[0])+'">'+(m===G.length?"":m)+"</i>":""}).join("");
+U.strip=function(g){var box=$("opps"),n=g.n;box.style.setProperty("--pn",n);box.style.setProperty("--pp",n>4?3:n>3?2:n);if(O.ld)box.style.setProperty("--pn",pcols(n));var few=O.ld?O.cw/pcols(n)<172:n>4||innerWidth<700,h=g.P.map(function(P,p){var c=U.busy&&U.cash?U.cash[p]:P.cash,F=C.GI.concat([C.ST,C.UT]).map(function(G){var m=G.filter(function(i){return g.own[i]===p}).length;return m&&(!few||m===G.length)?'<i class="'+(m===G.length?"f":"")+'" style="--gc:'+GC(G[0])+'">'+(m===G.length?"":m)+"</i>":""}).join("");
  return'<button class="rcS'+(g.ph!=="over"&&g.cur===p?" turn":"")+(P.out?" out":"")+'" data-p="'+p+'" style="--pc:'+U.col(g,p)+'">'+U.head(g,p)+'<span class="in"><span class="nm" data-gnuid="'+esc(P.bot?"":P.id||"")+'">'+(U.dot?U.dot(P):"")+esc(n>3?P.name.replace(/ team$/,""):P.name)+(P.bot&&n<5?" 🤖":"")+(P.coach?" 🎓":"")+'</span><span class="sb"><b class="csh">'+(P.out?"out":M(c))+'</b><span class="fs">'+(few&&!P.out?'<i class="ct">'+C.props(g,p).length+'</i>':'')+F+"</span></span></span></button>"}).join("");if(box.__h!==h){box.__h=h;box.innerHTML=h;[].forEach.call(box.querySelectorAll("[data-p]"),function(b){b.onclick=function(){U.info&&U.info(+b.dataset.p)}})}};
 W.RCU=U})(window);
