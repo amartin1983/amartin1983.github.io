@@ -71,6 +71,8 @@ function dec(g){if(g.ph==="over")return{who:-1,kind:"over",opts:[]};var p=g.cur,
  if(g.ph==="buy")return{who:p,kind:"buy",opts:(P.cash>=B[P.pos].c?["buy"]:[]).concat(["pass"],manage(g,p).filter(function(x){return x[0]==="s"||x[0]==="m"})),i:P.pos};
  if(g.ph==="auc"){var a=g.auc,w=a.in[a.at],c=g.P[w].cash;return{who:w,kind:"auc",opts:[10,50,100].filter(function(x){return a.bid+x<=c}).map(function(x){return"r:"+x}).concat(["out"]),i:a.i}}
  if(g.ph==="debt"){var d=g.due[0];return{who:d.p,kind:"debt",opts:manage(g,d.p).filter(function(x){return x[0]==="s"||x[0]==="m"}).concat(["bust"]),d:d}}
+ if(g.ph==="beat"){var bt=g.bt,bw=bt.in[bt.at],bc=g.P[bw].cash-btFee(g,bt.X);return{who:bw,kind:"beat",opts:[10,50,100].filter(function(x){return bt.bid+x<=bc}).map(function(x){return"up:"+x}).concat(["skip"])}}
+ if(g.ph==="pick"){var pk=g.bt;return{who:pk.s,kind:"pick",opts:btList(g).map(function(x){return"take:"+x.p}).concat(["keep"])}}
  if(g.ph==="trade")return{who:g.tr.b,kind:"trade",opts:["yes","no"],t:g.tr};
  return{who:p,kind:"end",opts:["end"].concat(manage(g,p)),tr:true}}
 /* a trade on paper: a gives G and gets H, c is the cash a adds (minus means b adds it) */
@@ -118,9 +120,9 @@ function aucGo(g,i){var A=alive(g),s=A.indexOf(g.cur),o=A.slice(s+1).concat(A.sl
 function skipPoor(g){var a=g.auc;while(a.in.length&&g.P[a.in[a.at]].cash<a.bid+10&&a.by!==a.in[a.at]){a.in.splice(a.at,1);if(a.at>=a.in.length)a.at=0}aucEnd(g)}
 function aucEnd(g){var a=g.auc;if(a.in.length===1&&a.by===a.in[0]||!a.in.length){g.auc=null;if(a.in.length){var w=a.by;g.P[w].cash-=a.bid;g.own[a.i]=w;E(g,{k:"sold",p:w,i:a.i,n:a.bid});L(g,vb(g.P[w],"win","wins")+" "+B[a.i].n+" for "+money(a.bid)+".")}else{E(g,{k:"unsold",i:a.i});L(g,"Nobody wanted "+B[a.i].n+".")}settle(g)}}
 function parseT(g,id){var a=id.split(":"),l=function(s){return s?s.split(",").map(Number):[]};return{a:g.cur,b:+a[1],G:l(a[2]),H:l(a[3]),c:+a[4]||0}}
-function act(g,id){var d=dec(g),p=d.who;if(p<0)return false;var P=g.P[p],a=id.split(":"),i=+a[1],n;
- if(a[0]==="t"){if(!d.tr||g.pr>=3)return false;var t=parseT(g,id);if(!okTrade(g,t))return false;g.ev=[];g.en++;g.pr++;g.ctr=null;if(P.bot&&!g.P[t.b].bot)g.lh=g.turn;t.bk=g.ph;g.tr=t;g.ph="trade";E(g,{k:"offer",p:t.a,to:t.b});L(g,vb(P,"offer","offers")+" "+(you(g.P[t.b])?"you":g.P[t.b].name)+" a trade.");return true}
- if(d.opts.indexOf(id)<0)return false;g.ev=[];g.en++;
+function act(g,id,force){var d=dec(g),p=d.who;if(p<0)return false;var P=g.P[p],a=id.split(":"),i=+a[1],n;
+ if(a[0]==="t"){if(!d.tr)return false;var t=parseT(g,id);if(!okTrade(g,t))return false;g.ev=[];g.en++;g.pr++;g.ctr=null;if(P.bot&&!g.P[t.b].bot)g.lh=g.turn;t.bk=g.ph;g.tr=t;g.ph="trade";E(g,{k:"offer",p:t.a,to:t.b});L(g,vb(P,"offer","offers")+" "+(you(g.P[t.b])?"you":g.P[t.b].name)+" a trade.");/* somebody wants to buy for cash: anyone else may beat the price before the seller answers */if(!t.G.length)btOpen(g,t.b,t.H,t.a,t.c);return true}
+ if(!force){if(d.opts.indexOf(id)<0)return false;g.ev=[];g.en++}
  switch(a[0]){
  case"b":n=up(g,g.h[i]);P.cash-=hc(i);g.h[i]=n;E(g,{k:"build",p:p,i:i,h:n});L(g,vb(P,"build","builds")+" a "+(n===5?"hotel":"house")+" on "+B[i].n+".");return true;
  case"s":g.h[i]=dn(g,g.h[i]);P.cash+=hc(i)/2;E(g,{k:"sell",p:p,i:i,n:hc(i)/2});L(g,vb(P,"sell","sells")+" a building on "+B[i].n+".");if(d.kind==="debt")settle(g);return true;
@@ -138,13 +140,28 @@ function act(g,id){var d=dec(g),p=d.who;if(p<0)return false;var P=g.P[p],a=id.sp
  case"pass":if(g.o.auc==="on")aucGo(g,P.pos);else{L(g,vb(P,"pass","passes")+" on "+B[P.pos].n+".");settle(g)}return true;
  case"r":{var A=g.auc;A.bid+=i;A.by=p;E(g,{k:"bid",p:p,n:A.bid});A.at=(A.at+1)%A.in.length;skipPoor(g);return true}
  case"out":{var Z=g.auc;E(g,{k:"drop",p:p});Z.in.splice(Z.at,1);if(Z.at>=Z.in.length)Z.at=0;skipPoor(g);return true}
- case"yes":{var q=g.tr,A1=g.P[q.a],B1=g.P[q.b];A1.cash-=q.c;B1.cash+=q.c;q.G.forEach(function(j){g.own[j]=q.b;if(g.m[j])B1.cash-=Math.ceil(B[j].c*.05)});q.H.forEach(function(j){g.own[j]=q.a;if(g.m[j])A1.cash-=Math.ceil(B[j].c*.05)});g.ph=q.bk;g.tr=null;E(g,{k:"deal",p:q.a,to:q.b,t:q});L(g,A1.name+" and "+(you(B1)?"you":B1.name)+" make a deal.");return true}
+ case"up":{var bt=g.bt;bt.bid+=i;bt.top=p;bt.of[p]=bt.bid;E(g,{k:"bid",p:p,n:bt.bid});L(g,vb(P,"offer","offers")+" "+money(bt.bid)+".");bt.at=(bt.at+1)%bt.in.length;btNext(g);return true}
+ case"skip":{var b2=g.bt;E(g,{k:"drop",p:p});b2.in.splice(b2.at,1);if(b2.at>=b2.in.length)b2.at=0;btNext(g);return true}
+ case"take":{var b3=g.bt;g.tr={a:i,b:b3.s,G:[],H:b3.X,c:b3.of[i],bk:b3.bk};g.bt=null;g.ph="trade";return act(g,"yes",1)}
+ case"keep":{var b4=g.bt;g.no[b4.by+">"+b4.s+":"+b4.X.slice().sort().join(",")]=g.turn;g.no[b4.s+">"+b4.by+":"]=g.turn;g.ph=b4.bk;g.bt=null;g.tr=null;E(g,{k:"nodeal",p:p,to:b4.by,keep:1});L(g,vb(P,"keep","keeps")+" "+b4.X.map(function(j){return B[j].n}).join(" and ")+".");return true}
+ case"yes":{var q=g.tr;/* the seller asked for cash and this buyer said yes: others get a chance to beat it first */if(!force&&!q.H.length&&btOpen(g,q.a,q.G,q.b,-q.c))return true;var A1=g.P[q.a],B1=g.P[q.b];A1.cash-=q.c;B1.cash+=q.c;q.G.forEach(function(j){g.own[j]=q.b;if(g.m[j])B1.cash-=Math.ceil(B[j].c*.05)});q.H.forEach(function(j){g.own[j]=q.a;if(g.m[j])A1.cash-=Math.ceil(B[j].c*.05)});g.ph=q.bk;g.tr=null;E(g,{k:"deal",p:q.a,to:q.b,t:q});L(g,A1.name+" and "+(you(B1)?"you":B1.name)+" make a deal.");return true}
  case"no":{var r=g.tr,u=P.bot&&!g.P[r.a].bot?counter(g,r):null;g.no[key(r)]=g.turn;g.ph=r.bk;g.tr=null;g.ctr=u;E(g,{k:"nodeal",p:r.b,to:r.a,more:u?u.c-r.c:0});L(g,vb(P,"turn","turns")+" the trade down."+(u?" "+P.name+" wants "+money(u.c-r.c)+" more.":""));return true}
  case"end":nextTurn(g);return true}
  return false}
 /* after the dice: walk and land. Also used when somebody had to sell first to leave jail */
 function go2(g){g.ph="end";move(g,g.roll[0]+g.roll[1]);land(g)}
-var act0=act;act=function(g,id){var r=act0(g,id);if(r&&g.ph==="mv")go2(g);return r};
+var act0=act;act=function(g,id,force){var r=act0(g,id,force);if(r&&g.ph==="mv")go2(g);return r};
+/* ---------- beating a cash price ----------
+   When property is about to be sold for cash alone, the other players may raise the price, in turns, like an auction. The seller then picks any of the
+   offers (not only the highest) or keeps the property. bt: s seller, X property, by first buyer, top/bid best so far, of everyone's last price. */
+function btFee(g,X){return X.reduce(function(s,i){return s+(g.m[i]?Math.ceil(B[i].c*.05):0)},0)}
+function btCan(g,p){var t=g.bt,n=t.bid+10;return g.P[p].cash-btFee(g,t.X)>=n&&(!g.P[p].bot||most(g,p)>=n)}
+function btOpen(g,s,X,by,c){var o=[],i;for(i=1;i<g.n;i++){var q=(by+i)%g.n;if(q!==s&&!g.P[q].out)o.push(q)}g.bt={s:s,X:X.slice(),by:by,top:by,bid:c,of:{},in:o.concat([by]),at:0,bk:g.tr.bk};g.bt.of[by]=c;
+ if(!o.some(function(q){return btCan(g,q)})){g.bt=null;return false}g.ph="beat";E(g,{k:"beat",p:by,to:s,n:c,X:X.slice()});btNext(g);return true}
+function btNext(g){var t=g.bt,w=t.in[t.at];/* computers that aren't interested step aside without a fuss */t.in=t.in.filter(function(q){return q===t.top||btCan(g,q)});
+ if(t.in.length<2){if(btList(g).length<2){/* nobody beat it */var f=g.tr;g.bt=null;g.ph="trade";if(!f.H.length)act(g,"yes",1);return}g.ph="pick";return}
+ var k=t.in.indexOf(w);if(k<0)k=t.at%t.in.length;if(t.in[k]===t.top)k=(k+1)%t.in.length;t.at=k}
+function btList(g){var t=g.bt;return Object.keys(t.of).map(function(p){return{p:+p,c:t.of[p]}}).filter(function(x){return g.P[x.p].cash-btFee(g,t.X)>=x.c}).sort(function(a,b){return b.c-a.c})}
 function key(t){return t.a+">"+t.b+":"+t.H.slice().sort().join(",")}
 /* ---------- computer players ---------- */
 var EASY=3;/* P.bot: see botLvl in index.html */
@@ -168,12 +185,27 @@ function broke(g,p){return g.P[p].cash<want(g,p)*.6}
 function bar(g,t,side){var p=side==="a"?t.a:t.b,q=side==="a"?t.b:t.a,G=gains(g,t),it=side==="a"?G.b:G.a,z=lvlOf(g,p),md=mood(g,p,q),n=alive(g).length,f=z?(n===2?.85:.42):(n===2?.3:.1);
  if(z&&worth(g,q)>worth(g,p)*1.25)f*=1.25;if(broke(g,p))f*=.35;
  return Math.max(10,it*f*(1+md*(z?.2:.4)))+(z?22:55)*md}
+/* really desperate, not just short: the only time a set may go for less than double */
+function desperate(g,p){return g.P[p].cash<Math.max(60,want(g,p)*.35)}
+/* the house rule for sets: whoever finishes a set pays at least twice the printed price for the pieces that finish it (once the price if the seller is desperate).
+   Property given in return counts at its printed price. When both sides finish a set, they work it out between themselves. */
+function pr(g,i){return B[i].c*(g.m[i]?.5:1)}
+function ends(own,p,X){return X.filter(function(i){return fam(i).every(function(j){return own[j]===p})})}
+function floorOf(g,s,q,X,R){var o=g.own.slice();X.forEach(function(i){o[i]=q});R.forEach(function(i){o[i]=s});var e=ends(o,q,X);if(!e.length||ends(o,s,R).length)return null;/* computers hold out for a bit more than double, depending on their mood */var k=desperate(g,s)?1:g.P[s].bot?2+(lvlOf(g,s)?.35:.15)*(1+mood(g,s,q)):2;
+ return X.reduce(function(a,i){return a+pr(g,i)*(e.indexOf(i)>=0?k:1)},0)-R.reduce(function(a,i){return a+pr(g,i)},0)}
+/* is this side being paid enough for what it gives? */
+function fair(g,t,side){var A=side==="a",f=floorOf(g,A?t.a:t.b,A?t.b:t.a,A?t.G:t.H,A?t.H:t.G);return f===null||(A?-t.c:t.c)>=f}
+/* the most a computer would pay for what's on sale */
+function most(g,p){var t=g.bt,o=g.own.slice(),z=lvlOf(g,p),md=mood(g,p,t.s),P=g.P[p],k=.45+.55*ahead(g),c,u;t.X.forEach(function(i){o[i]=p});var v=(value(g,p,o)-value(g,p))*k*(z?.88+.07*md:.76+.2*md);
+ if(z&&t.top!==p){u=g.own.slice();t.X.forEach(function(i){u[i]=t.top});if(ends(u,t.top,t.X).length)v+=(value(g,t.top,u)-value(g,t.top))*k*.2}
+ var f0=feel(g,p,P.cash),top=P.cash-btFee(g,t.X)-(z?100:60);for(c=0;c+10<=top&&f0-feel(g,p,P.cash-c-10)<=v;)c+=10;
+ var fl=floorOf(g,t.s,p,t.X,[]);return fl!==null&&c<fl?0:c}
 function spare(g,p){return Math.min(lvlOf(g,p)?100:60,g.P[p].cash)}
-function likes(g,t,side){var G=gains(g,t),p=side==="a"?t.a:t.b,c=g.P[p].cash-(side==="a"?t.c:-t.c);return(side==="a"?G.a:G.b)>=bar(g,t,side)&&c>=spare(g,p)}
+function likes(g,t,side){var G=gains(g,t),p=side==="a"?t.a:t.b,c=g.P[p].cash-(side==="a"?t.c:-t.c);return(side==="a"?G.a:G.b)>=bar(g,t,side)&&c>=spare(g,p)&&fair(g,t,side)}
 /* how the other side looks at an offer, in three steps: 2 keen, 1 could go either way, 0 no chance */
-function warm(g,t){var G=gains(g,t),d=G.b-bar(g,t,"b");if(g.P[t.b].cash+t.c<spare(g,t.b))return 0;return d>60?2:d>-70?1:0}
+function warm(g,t){var G=gains(g,t),d=G.b-bar(g,t,"b");if(g.P[t.b].cash+t.c<spare(g,t.b))return 0;if(!fair(g,t,"b"))return t.c>=floorOf(g,t.b,t.a,t.H,t.G)-60?1:0;return d>60?2:d>-70?1:0}
 /* "add this much and it's a deal": the counter after a no, or null */
-function counter(g,t){var u,c;for(c=10;c<=400;c+=10){u={a:t.a,b:t.b,G:t.G,H:t.H,c:t.c+c};if(!okTrade(g,u))return null;if(likes(g,u,"b"))return u}return null}
+function counter(g,t){var u,c;for(c=10;c<=900;c+=10){u={a:t.a,b:t.b,G:t.G,H:t.H,c:t.c+c};if(!okTrade(g,u))return null;if(likes(g,u,"b"))return u}return null}
 var STEP=[-400,-300,-200,-150,-100,-50,0,50,100,150,200,250,300,400,500,650];
 function findTrade(g,p,lvl){var best=null,bs=0,mineAll=props(g,p).filter(function(j){return!built(g,j)}),poor=broke(g,p);
  var give1=mineAll.filter(function(j){return!full(g,j)||poor}),S1=[[]].concat(give1.map(function(x){return[x]})),S2=S1.slice();give1.forEach(function(x,i){give1.slice(i+1).forEach(function(y){S2.push([x,y])})});
@@ -181,13 +213,16 @@ function findTrade(g,p,lvl){var best=null,bs=0,mineAll=props(g,p).filter(functio
   GI.concat([ST]).forEach(function(G){if(built(g,G[0]))return;var his=G.filter(function(j){return g.own[j]===q}),my=G.filter(function(j){return g.own[j]===p}).length;if(!his.length||!my||his.length===G.length)return;if(my+his.length===G.length)hs.push([his,1]);else his.forEach(function(j){hs.push([[j],0])});if(his.length>1&&my+his.length===G.length&&G===ST)his.forEach(function(j){hs.push([[j],0])})});
   if(poor)hs.push([[],0]);
   hs.forEach(function(h){var H=h[0];if((g.no[p+">"+q+":"+H.slice().sort().join(",")]||-999)>g.turn-g.n*(bots?3:5))return;
-   (h[1]?S2:S1).forEach(function(S){if(!S.length&&!H.length)return;STEP.forEach(function(c){if(!H.length&&c>=0||!S.length&&c<=0)return;var t={a:p,b:q,G:S,H:H,c:c};if(!okTrade(g,t))return;
+   (h[1]?S2:S1).forEach(function(S){if(!S.length&&!H.length)return;var f1=floorOf(g,q,p,H,S),f2=floorOf(g,p,q,S,H),X=STEP;/* prices that just meet the rule for sets */if(f1!==null||f2!==null){X=STEP.slice();if(f1!==null)X.push(Math.ceil(f1/10)*10,Math.ceil(f1/10)*10+50);if(f2!==null)X.push(-Math.ceil(f2/10)*10,-Math.ceil(f2/10)*10-50)}X.forEach(function(c){if(!H.length&&c>=0||!S.length&&c<=0)return;var t={a:p,b:q,G:S,H:H,c:c};if(!okTrade(g,t)||!fair(g,t,"a")||!fair(g,t,"b"))return;
      var a=likes(g,t,"a");if(!a||!likes(g,t,"b"))return;var s=gains(g,t).a-S.length*8+(h[1]?40:0);if(s>bs){bs=s;best=t}})})})});return best}
 function tid(t){return"t:"+t.b+":"+t.G.join(",")+":"+t.H.join(",")+":"+t.c}
 /* how much cash to keep back: more when expensive hotels are around */
 function safe(g,p){var m=0,s=0;DE.forEach(function(i){if(g.own[i]>=0&&g.own[i]!==p){var r=rent(g,i);m=Math.max(m,r);s+=r}});return Math.round(Math.min(450,60+m*.28+s/40*2))}
 function bot(g,lvl){var d=dec(g),p=d.who,P=g.P[p],o=d.opts;if(p<0)return null;var sf=lvl?safe(g,p):120,has=function(x){return o.indexOf(x)>=0};
  if(d.kind==="trade")return likes(g,g.tr,"b")?"yes":"no";
+ if(d.kind==="beat"){var bt=g.bt,mxb=most(g,p),fl=floorOf(g,bt.s,p,bt.X,[]),gp=mxb-bt.bid,ndb=fl===null?0:fl-bt.bid;if(gp<10)return"skip";
+  return ndb>50&&has("up:100")&&gp>=100?"up:100":(ndb>10||gp>=160)&&has("up:50")&&gp>=50?"up:50":has("up:10")?"up:10":"skip"}
+ if(d.kind==="pick"){var bp=null,bv=-1e9;btList(g).forEach(function(x){var u={a:x.p,b:p,G:[],H:g.bt.X,c:x.c};if(!likes(g,u,"b"))return;var w=gains(g,u).b-bar(g,u,"b");if(w>bv){bv=w;bp=x.p}});return bp===null?"keep":"take:"+bp}
  if(d.kind==="buy"){var i=d.i,c=B[i].c;if(!has("buy"))return"pass";var own=g.own.slice();own[i]=p;var w=value(g,p,own)-value(g,p),bl=fam(i).some(function(j){return g.own[j]>=0&&g.own[j]!==p})&&fam(i).filter(function(j){return g.own[j]>=0&&g.own[j]!==p&&g.own[j]===g.own[fam(i).filter(function(z){return z!==i})[0]]}).length===fam(i).length-1;
   if(w>c*1.6||bl)return P.cash-c>=20||!lvl?"buy":P.cash-c>=0?"buy":"pass";return P.cash-c>=(lvl?(g.rnd<12&&g.o.len==='full'?10:Math.min(sf,g.rnd<4?60:sf)):200)?"buy":"pass"}
  if(d.kind==="auc"){var a=g.auc,ow=g.own.slice();ow[a.i]=p;var v=value(g,p,ow)-value(g,p),th=0;alive(g).forEach(function(q){if(q!==p){var z=g.own.slice();z[a.i]=q;th=Math.max(th,value(g,q,z)-value(g,q))}});var mx=Math.min(P.cash-(lvl?Math.min(60,sf):80),(lvl?v*.86+Math.max(0,th-v)*.3:B[a.i].c*.7));if(a.by===p)return"out"===o[0]?"out":"out";
@@ -202,15 +237,17 @@ function bot(g,lvl){var d=dec(g),p=d.who,P=g.P[p],o=d.opts;if(p<0)return null;va
  if(P.jail){var risky=DE.reduce(function(s,j){return s+(g.own[j]>=0&&g.own[j]!==p&&g.h[j]>2?1:0)},0)>2;if(lvl&&risky)return"roll";if(has("card"))return"card";if(has("pay")&&P.cash>150)return"pay"}
  return"roll"}
 function coach(g){var d=dec(g),id=bot(clone(g),1),a=id.split(":"),i=+a[1],t="",w=[],P=g.P[d.who];
- if(a[0]==="t"){var q=parseT(g,id);t="Offer "+g.P[q.b].name+" a trade for "+q.H.map(function(j){return B[j].n}).join(" and ");w=["It finishes a color set for you.",(q.G.length?"You'd give "+q.G.map(function(j){return B[j].n}).join(" and "):"You'd give no property")+(q.c>0?" and "+money(q.c):q.c<0?", and get "+money(-q.c)+" too":"")+"."]}
+ if(a[0]==="t"){var q=parseT(g,id);t="Offer "+g.P[q.b].name+" a trade"+(q.H.length?" for "+q.H.map(function(j){return B[j].n}).join(" and "):"");w=[ends(swap(g,q),d.who,q.H).length?"It finishes a color set for you.":q.H.length?"It fits what you're collecting.":"You could use the cash.",(q.G.length?"You'd give "+q.G.map(function(j){return B[j].n}).join(" and "):"You'd give no property")+(q.c>0?" and "+money(q.c):q.c<0?", and get "+money(-q.c)+" too":"")+"."]}
  else if(a[0]==="b"){t="Build on "+B[i].n;w=["Rent there goes from "+money(rent(g,i))+" to "+money(B[i].r[up(g,g.h[i])])+".","You'd still have "+money(P.cash-hc(i))+"."]}
  else if(a[0]==="u"){t="Pay off "+B[i].n;w=["It earns rent again."]}else if(a[0]==="m"){t="Mortgage "+B[i].n;w=["You get "+money(B[i].c/2)+", and it earns nothing until you pay it off."]}else if(a[0]==="s"){t="Sell a building on "+B[i].n;w=["You get half its price back."]}
  else if(id==="buy"){t="Buy it";w=["More property means more rent, and more to trade with."]}else if(id==="pass"){t="Pass";w=[P.cash<B[d.i].c?"You can't pay for it.":"It would leave you short if you land on a pricey street next."]}
  else if(a[0]==="r"){t="Bid "+money(g.auc.bid+i);w=["It's still worth more than that to you."]}else if(id==="out"){t="Drop out";w=["It's going for more than it's worth to you."]}
- else if(id==="yes"){t="Take the deal";w=["It's worth more to you than what you give up."]}else if(id==="no"){t="Say no";w=["They'd gain a lot more than you."]}
+ else if(a[0]==="up"){t="Offer "+money(g.bt.bid+i);w=["It's still worth more than that to you."]}else if(id==="skip"){t="Let it go";w=["The price is already as high as it's worth to you."]}
+ else if(a[0]==="take"){t="Sell to "+g.P[i].name+" for "+money(g.bt.of[i]);w=[ends(DE.length?swap(g,{a:i,b:d.who,G:[],H:g.bt.X}):[],i,g.bt.X).length?"It finishes their set, but they're paying well for it.":"It's the best mix of a good price and not helping a rival too much."]}else if(id==="keep"){t="Keep it";w=["Nobody is offering enough."]}
+ else if(id==="yes"){t="Take the deal";w=["It's worth more to you than what you give up."]}else if(id==="no"){t="Say no";w=[fair(g,g.tr,"b")?"They'd gain a lot more than you.":"It finishes their set. Ask for at least twice the price."]}
  else if(id==="pay"){t="Pay $50 and leave jail";w=["There's still property to buy out there."]}else if(id==="card"){t="Use your card";w=["It gets you out for free."]}else if(id==="bust"){t="You're out of money";w=["Selling everything wouldn't cover it."]}
  else if(id==="end"){t="End your turn";w=["Nothing else is worth paying for right now."]}else{t=P.jail?"Try for doubles":"Roll the dice";w=[P.jail?"Jail is a safe spot while rents are high.":"Keep some cash for rent."]}
  return{best:{id:id,t:t,why:w}}}
 function final(g){return g.final}
-var API={B:B,GR:GR,GI:GI,ST:ST,UT:UT,DE:DE,CK:CK,TK:TK,TC:TC,newGame:newGame,dec:dec,act:function(g,id){return act(g,id)},bot:bot,coach:coach,final:final,clone:clone,rent:rent,full:full,props:props,worth:worth,raise:raise,manage:manage,okTrade:okTrade,parseT:parseT,tid:tid,gains:gains,likes:likes,warm:warm,counter:counter,feel:feel,broke:broke,mood:mood,built:built,hc:hc,up:up,steps:steps,lift:lift,fam:fam,money:money,alive:alive,houses:houses};
+var API={B:B,GR:GR,GI:GI,ST:ST,UT:UT,DE:DE,CK:CK,TK:TK,TC:TC,newGame:newGame,dec:dec,act:function(g,id){return act(g,id)},bot:bot,coach:coach,final:final,clone:clone,rent:rent,full:full,props:props,worth:worth,raise:raise,manage:manage,okTrade:okTrade,parseT:parseT,tid:tid,gains:gains,likes:likes,warm:warm,counter:counter,fair:fair,floorOf:floorOf,desperate:desperate,ends:ends,swap:swap,btList:btList,most:most,feel:feel,broke:broke,mood:mood,built:built,hc:hc,up:up,steps:steps,lift:lift,fam:fam,money:money,alive:alive,houses:houses};
 if(typeof module!=="undefined"&&module.exports)module.exports=API;else root.RC=API})(typeof window!=="undefined"?window:globalThis);
