@@ -440,7 +440,7 @@ function rulesSheet(){sheet(`<h3>📜 How to play Heat</h3>
  <p>The race ends at the end of the round someone crosses the finish line after the last lap; furthest wins.</p>
  <p class="small muted">Core rules from the Days of Wonder rulebook. The tracks and starting upgrades (a 0 and a 5) are our own.</p>`)}
 $("mRules").onclick=rulesSheet;$("tRules").onclick=rulesSheet;
-$("mCards").onclick=()=>sheet(`<h3>🏁 The tracks</h3>${Object.values(HT.TRACKS).map(T=>`<p><b>${T.n}</b>: ${T.len} spaces, corners ${T.corners.map(c=>c.lim).join(", ")}</p>`).join("")}`);
+$("mCards").onclick=()=>sheet(`<h3>🏁 The tracks</h3>${Object.entries(HT.TRACKS).map(([k,T])=>`<p style="margin:6px 0"><b>${T.n}</b>: ${T.len} spaces, corners ${T.corners.map(c=>c.lim).join(", ")}<svg viewBox="0 0 640 400" style="display:block;width:100%;max-width:420px;border-radius:10px;margin:4px auto">${trackBase({T,o:{track:k,laps:2}})}</svg></p>`).join("")}`);
 /* ---------- state ---------- */
 let G=null,MODE=null,VIEW=-1,lastHuman=-1,coverFor=-1,botT=null,timerT=null,decStart=0,decKey="";
 const isHere=u=>{const t=NET.here&&NET.here[u];return !!t&&(t===true||Date.now()-t<75000)};
@@ -498,7 +498,7 @@ function track(T,key){if(TRK[key])return TRK[key];const R=RINGS[key]||RINGS.ring
  return TRK[key]={at,d:"M"+D.filter((x,i)=>i%2===0).map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join("L")+"z",D}}
 const tkey=g=>RINGS[g.o.track]?g.o.track:"ring";
 function carAt(g,pos,lane){const [x,y,r]=track(g.T,tkey(g)).at(pos),o=lane?-10.500:10.500;return[x-Math.sin(r)*o,y+Math.cos(r)*o,r*180/Math.PI]}
-function trackBase(g){const T=g.T,K=tkey(g),t=track(T,K);if(t.base)return t.base;const cross=(s,w,h)=>{const [x,y,r]=t.at(s);return[x-Math.sin(r)*w,y+Math.cos(r)*w,x+Math.sin(r)*w,y-Math.cos(r)*w].map(q=>q.toFixed(1))};
+function trackBase(g){const T=g.T,K=tkey(g),t=track(T,K);if(t.base&&t.laps===g.o.laps)return t.base;t.laps=g.o.laps;const cross=(s,w,h)=>{const [x,y,r]=t.at(s);return[x-Math.sin(r)*w,y+Math.cos(r)*w,x+Math.sin(r)*w,y-Math.cos(r)*w].map(q=>q.toFixed(1))};
  let s=`<rect width="640" height="400" fill="#5aa844"/>${Array.from({length:9},(_,i)=>`<path d="M${i*80-40} 0h40l-60 400h-40z" fill="#fff" opacity=".055"/>`).join("")}`;
  /* sand at the corners, trees, stands */T.corners.forEach(c=>{const [x,y]=t.at(c.at-.5);s+=`<circle cx="${x}" cy="${y}" r="43" fill="#e2cb8c"/>`});
  const near=(x,y,r)=>t.D.some(p=>Math.hypot(p[0]-x,p[1]-y)<r);let sd=K.length*97+13;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;const N=TNM[K];for(let i=0,k=0;i<400&&k<46;i++){const x=8+rn()*624,y=8+rn()*384;if(near(x,y,38)||(Math.abs(x-N[0])<92&&Math.abs(y-N[1])<36)||T.corners.some(c=>{const p=t.at(c.at-.5);return Math.hypot(p[0]-x,p[1]-y)<66}))continue;k++;const z=6+rn()*5;s+=`<ellipse cx="${x+3}" cy="${y+4}" rx="${z}" ry="${z*.9}" fill="rgba(0,30,0,.3)"/><circle cx="${x}" cy="${y}" r="${z}" fill="${rn()<.5?"#2f7a34":"#3c8c3a"}"/><circle cx="${x-z*.3}" cy="${y-z*.3}" r="${z*.5}" fill="#6ab852" opacity=".7"/>`}
