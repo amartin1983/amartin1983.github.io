@@ -169,6 +169,16 @@ table.st{width:100%;border-collapse:collapse;font-size:14px}table.st td{padding:
 .legend span b{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 @media(min-width:900px){.wrap{max-width:980px}.gw{display:grid;grid-template-columns:1fr 400px;gap:14px;align-items:start}.tray .in{max-width:980px}}
 
+/* wide screens: sky | base | dice and buttons, nothing to scroll */
+body.ufw .wrap:has(#game:not(.hidden)){max-width:none;margin:0;padding:0!important;zoom:1!important}
+body.ufw #game:not(.hidden){--sd:clamp(232px,calc(100vw - 142vh - 28px),340px);position:fixed;inset:0;box-sizing:border-box;padding:calc(6px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));display:grid;grid-template-columns:minmax(0,1fr) var(--sd);grid-template-rows:auto minmax(0,max-content) minmax(0,1fr);gap:6px 10px}
+body.ufw #game .top{grid-column:2;grid-row:1;position:static;margin:0;padding:0;flex-wrap:wrap;gap:5px;background:none;border:0}body.ufw #game .top .grow{display:none}body.ufw #game .top{min-height:42px;align-content:center;flex-wrap:nowrap}body.ufw #game #tMenu{margin-left:auto}body.ufw #game .top .pill{font-size:12.5px!important;padding:5px 7px!important;white-space:nowrap;min-width:0!important}body.ufw #dice{margin-top:12px}body.ufw .tip{pointer-events:none;left:18vw;top:auto!important;bottom:12vh;max-width:32vw;text-align:center}body.ufw .fxs{left:18vw;top:38vh}body.ufw #tray .cpanel{margin:0 0 6px;padding:7px 9px}body.ufw #tray .cpanel .row{flex-wrap:wrap;gap:4px 8px}body.ufw #tray .cpanel .row .grow{flex:1 1 100%}body.ufw #tray .cpanel .btn{margin:0}body.ufw #tray:has(.cpanel) #help{display:none}body.ufw #overBox .over{padding:8px 10px;margin:0}body.ufw #overBox .big{font-size:23px;margin:0}body.ufw #overBox .btn{margin:5px 0 0;padding:9px;min-height:0}body.ufw #overBox table.st{font-size:12.5px}body.ufw #overBox table.st td{padding:2px 4px;text-align:left}body.ufw #overBox table.st td:last-child{text-align:right}
+body.ufw #game .gw{display:contents}body.ufw #game .gw>div:first-child{grid-column:1;grid-row:1/4;min-height:0;min-width:0;display:flex;align-items:center;justify-content:center}
+body.ufw #boardBox{height:100%;width:100%;margin:0;padding:0;border:0;background:none;box-shadow:none;display:flex}body.ufw #bsvg{width:100%;height:100%;max-height:none}
+body.ufw #game .gw>div:last-child{grid-column:2;grid-row:3;min-height:0;overflow:auto}body.ufw #game .gw>div:last-child>.card{margin:0}
+body.ufw #tray{grid-column:2;grid-row:2;position:static;min-height:0;overflow:auto;border-radius:14px;padding:8px}body.ufw #tray .in{padding:0;max-width:none}body.ufw #tray .acts .btn{flex:1 1 100%}
+@media(max-height:430px){body.ufw #game .gw>div:last-child>.card{display:none}body.ufw #tray .acts .btn{flex:1 1 40%;padding:8px 6px}body.ufw #game .top .pill{font-size:11px!important;padding:4px 6px!important}body.ufw #game .top{gap:3px}}
+
 /* ===== PC scale-up (wide screen + mouse) ===== */
 html.pcz .wrap:has(#game:not(.hidden)){zoom:var(--pcz,1.25)}
 html.pcz #gnTipB{top:auto;bottom:16px}
@@ -415,8 +425,13 @@ function tip(t){const e=$("tip");e.innerHTML=t;e.classList.remove("hidden");clea
 function sheet(h){$("sheetIn").innerHTML=h+'<button class="btn sec" data-close="1">Close</button>';$("sheet").classList.remove("hidden")}
 const closeSheet=()=>$("sheet").classList.add("hidden");$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet"||e.target.dataset.close)closeSheet()});
 /* ---------- geometry ---------- */
+/* a screen wider than it is tall: the sky on the left, the base beside it on the right, dice and buttons in their own column */
+let WD=false,HW=0,BZ=1;const wideNow=()=>innerWidth>innerHeight*1.2&&innerWidth>=560;
+const baseG=()=>WD?`<g transform="translate(${412-X0*BZ} ${26-BY*BZ}) scale(${BZ})">`:"<g>";
 const X0=46,CW=61.6,RH=30,T0=46,CITYH=50,BH=60;let SR=16,CITYY,BY,TRY,H;
-function geom(){SR=UF.SROWS;CITYY=T0+RH*SR;BY=CITYY+CITYH;TRY=BY+BH*6;H=TRY+64;$("bsvg").setAttribute("viewBox","0 0 400 "+H)}
+function geom(){SR=UF.SROWS;CITYY=T0+RH*SR;BY=CITYY+CITYH;TRY=BY+BH*6;H=TRY+64;WD=wideNow();HW=BY+24;BZ=(HW-32)/(H-BY);const b=document.body;b.classList.toggle("ufw",WD);if(WD){if($("tray").parentNode!==$("game"))$("game").appendChild($("tray"))}else if($("tray").parentNode===$("game"))b.insertBefore($("tray"),$("sheet"));$("bsvg").setAttribute("viewBox",WD?"0 0 "+Math.ceil(420+CW*5*BZ)+" "+HW:"0 0 400 "+H)}
+const colNo=(x,y)=>`<circle cx="${x}" cy="${y}" r="8" fill="#10202e" stroke="#7fd6e8" stroke-width="1.3"/>`,colN=(x,y,c)=>colNo(x,y)+`<text x="${x}" y="${y+4}" text-anchor="middle" font-size="11.5" font-weight="900" fill="#dff6ff">${c+1}</text>`;
+addEventListener("resize",()=>{clearTimeout(geom.t);geom.t=setTimeout(()=>{if(G&&!$("game").classList.contains("hidden")&&wideNow()!==WD)render(true)},120)});
 const cx=c=>X0+c*CW,rowY=r=>T0+(SR-1-r)*RH;
 const COL={ef:"url(#efg)",en:"#f2c94c",re:"#8fcf4a",fi:"#f07a3a",ro:"#58b8ea",aa:"#b5b9c0",tu:"#3a4048"};
 const DARK={ef:"#9a3a14",en:"#9b7a10",re:"#3f7a1b",fi:"#9a3a14",ro:"#1f6c98",aa:"#5b6068",tu:"#22272e"};
@@ -432,7 +447,7 @@ function dieSVG(x,y,v,kind,sz){sz=sz||30;const f=kind==="w"?"#f6f7f9":kind==="b"
 function staticSVG(g){let o=`<defs><linearGradient id="sky" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2fb7c9"/><stop offset=".35" stop-color="#1a5f86"/><stop offset=".7" stop-color="#1b2140"/><stop offset="1" stop-color="#0d0f22"/></linearGradient>
  <linearGradient id="ms" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a0f12"/><stop offset=".6" stop-color="#c2331b"/><stop offset="1" stop-color="#ff8a2a"/></linearGradient>
  <linearGradient id="efg" x1="0" y1="0" x2="1" y2="0"><stop offset=".5" stop-color="#f2c94c"/><stop offset=".5" stop-color="#f07a3a"/></linearGradient><pattern id="rock" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#1a1d22"/><path d="M0 10L10 0" stroke="#2b3038" stroke-width="2"/></pattern></defs>`;
- /* frame */o+=`<rect x="0" y="0" width="400" height="${H}" fill="#2a3038"/>`;
+ /* frame */o+=`<rect x="0" y="0" width="${WD?Math.ceil(420+CW*5*BZ):400}" height="${WD?HW:H}" fill="#2a3038"/>`;
  /* sky */o+=`<rect x="${X0}" y="${T0}" width="${CW*5}" height="${RH*SR}" fill="url(#sky)"/>`;
  for(let i=0;i<40;i++){const sx=X0+((i*97)%308),sy=T0+((i*53)%300);o+=`<circle cx="${sx}" cy="${sy}" r="${i%3?.6:1}" fill="#fff" opacity=".5"/>`}
  let acc=0;UF.BD.rows.slice(0,-1).forEach(n=>{acc+=n;o+=`<line x1="${X0}" x2="${X0+CW*5}" y1="${rowY(acc-1)}" y2="${rowY(acc-1)}" stroke="#000" stroke-width="2" opacity=".6"/>`});
@@ -450,6 +465,7 @@ function staticSVG(g){let o=`<defs><linearGradient id="sky" x1="0" y1="1" x2="0"
  /* city */o+=`<rect x="${X0}" y="${CITYY}" width="${CW*5}" height="${CITYH}" fill="#1aa2c4"/>`;
  let sk="";[[0,22],[18,34],[34,18],[52,40],[70,26],[92,30],[112,44],[128,20],[150,36],[172,24],[190,46],[208,30],[230,22],[248,38],[268,26],[288,32]].forEach(([x,h])=>sk+=`<rect x="${X0+x}" y="${CITYY+CITYH-h}" width="17" height="${h}" fill="#0d3a52"/>`);
  o+=sk+`<path d="M${X0+196} ${CITYY+4}v${CITYH-4}" stroke="#0d3a52" stroke-width="3"/><text x="${X0+CW*2.5}" y="${CITYY+20}" text-anchor="middle" font-size="15" font-weight="900" fill="#fff" letter-spacing="3" stroke="#0b2b3d" stroke-width="2.5" paint-order="stroke">${UF.CITY.label}</text><text x="${X0+CW*2.5}" y="${CITYY+36}" text-anchor="middle" font-size="9" fill="#e9fbff" stroke="#0b2b3d" stroke-width="2" paint-order="stroke">${UF.CITY.text}</text>`;
+ if(WD)for(let c=0;c<5;c++)o+=colN(cx(c)+CW/2,BY+12,c)+colN(412+(c+.5)*CW*BZ,13,c);o+=baseG();
  /* base */o+=`<rect x="${X0}" y="${BY}" width="${CW*5}" height="${BH*6}" fill="#15181c"/>`;
  /* excavator path corridors */let pd="";UF.PATH.forEach(([r,c],i)=>{const x=cx(c)+CW/2,y=BY+r*BH+BH/2;pd+=(i?"L":"M")+x+" "+y});o+=`<path d="${pd}" fill="none" stroke="#6b7480" stroke-width="7" stroke-linejoin="round"/><path d="${pd}" fill="none" stroke="#8b949e" stroke-width="2" stroke-dasharray="3 5"/>`;
  Object.values(UF.ROOMS).forEach(room=>{if(room.t==="tu")return;const cs=room.cells.map(x=>x[1]),r=room.cells[0][0],c0=Math.min(...cs),c1=Math.max(...cs);
@@ -463,20 +479,22 @@ function staticSVG(g){let o=`<defs><linearGradient id="sky" x1="0" y1="1" x2="0"
  for(let i=0;i<=UF.EMAX;i++){const x=X0+16+i*20,y=TRY+18;o+=`<circle cx="${x}" cy="${y}" r="8.5" fill="${i<=g.energy&&i>0?"#ffd84a":"#5c5530"}" stroke="${i===g.energy?"#fff":"#2a260f"}" stroke-width="${i===g.energy?2.5:1}"/><text x="${x}" y="${y+3.5}" text-anchor="middle" font-size="9" font-weight="800" fill="#2a2200">${i}</text>`}
  o+=`<text x="${X0+16+(UF.EMAX+1)*20}" y="${TRY+22}" font-size="11" fill="#ffd84a" font-weight="800">energy</text>`;
  for(let i=0;i<=g.dmax;i++){const x=X0+16+i*26,y=TRY+44;const last=i===g.dmax;o+=last?`<text x="${x}" y="${y+7}" text-anchor="middle" font-size="18">💀</text>`:`<rect x="${x-10}" y="${y-10}" width="20" height="20" rx="3" fill="${i<g.dmg?"#5a0f1c":"#d2245a"}" stroke="${i===g.dmg?"#fff":"#5a0f1c"}" stroke-width="${i===g.dmg?2.5:1}"/>`}
- o+=`<text x="${X0+16+(g.dmax+1)*26-8}" y="${TRY+48}" font-size="11" fill="#ff7aa6" font-weight="800">damage</text>`;
+ o+=`<text x="${X0+16+(g.dmax+1)*26-8}" y="${TRY+48}" font-size="11" fill="#ff7aa6" font-weight="800">damage</text></g>`;
  return o}
 /* top layer: mothership, dice, robots, excavator, highlights */
 function topSVG(g){let o="";const myBot=rowY(g.M)+RH;/* mothership covers rows ≥ M */
  o+=`<g><path d="M${X0-2} 0H${X0+CW*5+2}V${myBot-12}${[4,3,2,1,0].map(c=>`L${cx(c)+CW-8} ${myBot-12}L${cx(c)+CW/2} ${myBot+2}L${cx(c)+8} ${myBot-12}`).join("")}H${X0-2}z" fill="url(#ms)" stroke="#ffb46a" stroke-width="1.5" opacity=".96"/>`;
  for(let c=0;c<5;c++)o+=`<circle cx="${cx(c)+CW/2}" cy="${myBot-16}" r="11" fill="#3a0608" stroke="#ff6a3a" stroke-width="2"/>`;
  o+=`<text x="${X0+CW*2.5}" y="${Math.max(16,myBot-34)}" text-anchor="middle" font-size="11" font-weight="900" fill="#ffd8b0" letter-spacing="2">MOTHERSHIP</text></g>`;
+ o+=baseG();
  /* excavator */{const[r,c]=UF.PATH[g.exc];const x=cx(c)+CW/2,y=BY+r*BH+BH/2;o+=`<g class="exc"><rect x="${x-17}" y="${y-13}" width="34" height="26" rx="7" fill="#f07a1a" stroke="#6a2a00" stroke-width="2"/><circle cx="${x-8}" cy="${y+6}" r="4" fill="#6a2a00"/><circle cx="${x+1}" cy="${y+6}" r="4" fill="#6a2a00"/><circle cx="${x+10}" cy="${y+6}" r="4" fill="#6a2a00"/><path d="M${x+6} ${y-11}l8 7" stroke="#6a2a00" stroke-width="3"/></g>`}
  /* robots */g.robots.forEach(b=>{const x=cx(b.c)+CW/2,y=BY+b.r*BH+BH/2;o+=`<g opacity="${b.ex?.55:1}">${dieSVG(x,y,b.v,"b",32)}</g>`+(b.ex?`<text x="${x+16}" y="${y-12}" font-size="10">💤</text>`:"")});
  /* placed dice */g.dice.forEach(d=>{if(!d.at)return;const x=cx(d.at[1])+CW/2+(d.dig?0:0),y=BY+d.at[0]*BH+BH/2;o+=`<g opacity="${d.done?.25:1}">${dieSVG(x,y,d.v,d.w?"w":"g",30)}</g>`+(d.dig?`<text x="${x+13}" y="${y-11}" font-size="12">⛏</text>`:"")});
  /* highlights */if(UI.cells)UI.cells.forEach(([r,c])=>{o+=`<rect class="hl" x="${cx(c)+2}" y="${BY+r*BH+2}" width="${CW-4}" height="${BH-4}" rx="9" fill="none" stroke="#ffe066" stroke-width="3.5" pointer-events="none"/>`});
  if(UI.coachCell){const[r,c]=UI.coachCell;o+=`<rect x="${cx(c)+1}" y="${BY+r*BH+1}" width="${CW-2}" height="${BH-2}" rx="10" fill="none" stroke="#f2b53a" stroke-width="3" stroke-dasharray="6 4" pointer-events="none"/><text x="${cx(c)+CW-12}" y="${BY+r*BH+16}" font-size="13">🎓</text>`}
+ o+="</g>";
  /* danger hints: which columns would a selected die make a ship hit */if(S.hints&&UI.sel!=null&&g.ph==="dice"){const d=g.dice.find(z=>z.id===UI.sel);for(let c=0;c<5;c++){if(g.dice.some(z=>z.at&&z.at[1]===c))continue;const low=g.ships.filter(s=>s.c===c).map(s=>s.dock?g.M:s.r);if(!low.length)continue;const m=Math.min(...low);if(m-d.v<0)o+=`<text x="${cx(c)+CW/2}" y="${CITYY+46}" text-anchor="middle" font-size="16" class="hl">💥</text>`}}
- /* tap targets */for(let r=0;r<6;r++)for(let c=0;c<5;c++)o+=`<rect data-cell="${r},${c}" x="${cx(c)}" y="${BY+r*BH}" width="${CW}" height="${BH}" fill="transparent"/>`;
+ /* tap targets */o+=baseG();for(let r=0;r<6;r++)for(let c=0;c<5;c++)o+=`<rect data-cell="${r},${c}"${UI.cells&&UI.cells.some(z=>z[0]===r&&z[1]===c)?' style="cursor:pointer"':""} x="${cx(c)}" y="${BY+r*BH}" width="${CW}" height="${BH}" fill="transparent"/>`;o+="</g>";
  return o}
 /* ships layer: persistent nodes so moves animate */
 function shipPos(g,s){return[cx(s.c)+CW/2,s.dock?rowY(g.M)+RH-14:rowY(s.r)+RH/2]}
@@ -524,8 +542,8 @@ function render(first){if(!G)return;const g=G;UF.use(g);if(render.b!==g.b||first
  $("gTop").innerHTML=topSVG(g);renderShips(g);renderTray(g);renderLog(g);padTray();
  $("tray").classList.toggle("hidden",g.ph==="over");if(g.ph==="over"){if(setH($("overBox"),overHTML(g))){$("tip").classList.add("hidden");setTimeout(()=>$("overBox").scrollIntoView({behavior:FAST?"auto":"smooth",block:"start"}),FAST?0:600)}wireOver();padTray()}else setH($("overBox"),"");
  fxShow(g)}
-function padTray(){document.querySelector(".wrap").style.paddingBottom=($("tray").offsetHeight+16)+"px"}
-function scrollBase(){if(!G||matchMedia("(min-width:900px)").matches)return;setTimeout(()=>{padTray();const b=$("boardBox").getBoundingClientRect();window.scrollTo({top:Math.max(0,b.bottom+scrollY-(innerHeight-$("tray").offsetHeight)+6),behavior:FAST?"auto":"smooth"})},FAST?0:350)}
+function padTray(){if(WD){document.querySelector(".wrap").style.paddingBottom="";return}document.querySelector(".wrap").style.paddingBottom=($("tray").offsetHeight+16)+"px"}
+function scrollBase(){if(!G||WD||matchMedia("(min-width:900px)").matches)return;setTimeout(()=>{padTray();const b=$("boardBox").getBoundingClientRect();window.scrollTo({top:Math.max(0,b.bottom+scrollY-(innerHeight-$("tray").offsetHeight)+6),behavior:FAST?"auto":"smooth"})},FAST?0:350)}
 function renderLog(g){if(!g)return;setH($("log"),(g.log||[]).slice(0,renderLog.all?90:7).map(l=>`<div>${esc(l)}</div>`).join(""))}
 function fxShow(g){const q=g.fx||[];if(!q.length)return;g.fx=[];save();if(!S.anim||FAST)return;const box=$("fxs");box.innerHTML="";q.slice(0,4).forEach((t,k)=>setTimeout(()=>{const d=document.createElement("div");d.textContent=t;box.appendChild(d)},k*320));clearTimeout(fxShow.t);fxShow.t=setTimeout(()=>box.innerHTML="",1700)}
 function dieHTML(d,cls){const P={1:[[50,50]],2:[[28,28],[72,72]],3:[[26,26],[50,50],[74,74]],4:[[28,28],[72,28],[28,72],[72,72]],5:[[26,26],[74,26],[50,50],[26,74],[74,74]],6:[[28,24],[72,24],[28,50],[72,50],[28,76],[72,76]]};

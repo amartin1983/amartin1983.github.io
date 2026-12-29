@@ -42,11 +42,11 @@ function label(i,q){var b=B[i],bd=b.g!=null?BD:0,x=q.x+(q.s===3?bd:0),y=q.y+(q.s
  best.L.forEach(function(t,k){s+=txt(c,y0+f*(.8+k*.98),f.toFixed(1),K,esc(t))});return s+txt(c,y0+best.L.length*f*.98+pf*.8,pf.toFixed(1),"#b3262b","$"+(b.c||b.a))}
 function board(){var big=O.big,s="",i,q,c;s+='<rect x="-10" y="-10" width="'+(NX+20).toFixed(1)+'" height="1220" rx="22" fill="'+K+'"/>';
  s+='<svg x="'+CO+'" y="'+CO+'" width="'+(NX-320).toFixed(1)+'" height="880" viewBox="0 0 880 880" preserveAspectRatio="xMidYMid slice">'+A.middle()+"</svg>"+rc([CO,CO,NX-320,880],"none",7);
- for(i=0;i<40;i++){q=sp(i);if(q.c){s+=corner(i,q);continue}var b=B[i],ic=big?(b.g!=null?70:74):92,ce=[q.x+q.w/2,q.y+q.h/2],off=big?(b.g!=null?20:6):(b.g!=null?8:0),dx=[0,-1,0,1][q.s],dy=[1,0,-1,0][q.s];
+ for(i=0;i<40;i++){q=sp(i);if(q.c){s+=corner(i,q);continue}var b=B[i],ic=big?(b.g!=null?60:68):92,ce=[q.x+q.w/2,q.y+q.h/2],off=big?(b.g!=null?25:12):(b.g!=null?8:0),dx=[0,-1,0,1][q.s],dy=[1,0,-1,0][q.s];
   s+=rc([q.x,q.y,q.w,q.h],b.g!=null?"#fff8ea":{t:"#fff3cf",u:"#e3f3ff",luck:"#fff0b8",mail:"#dcebff",tax:"#ece6f7"}[b.t],5);if(b.g!=null)s+=rc(inb(q),C.GR[b.g][0],5);if(O.nm){s+=label(i,q);continue}
   c=[ce[0]+dx*off,ce[1]+dy*off];s+='<svg x="'+(c[0]-ic/2).toFixed(1)+'" y="'+(c[1]-ic*.44).toFixed(1)+'" width="'+ic+'" height="'+(ic*.885).toFixed(1)+'" viewBox="-2 -10 104 92">'+A.place(i)+"</svg>";
-  if(big){var R="rotate("+[0,90,180,270][q.s]+" "+ce[0].toFixed(1)+" "+ce[1].toFixed(1)+")",w=b.n.split(" "),n1=w.length>1&&b.n.length>8?[w.slice(0,-1).join(" "),w[w.length-1]]:[b.n],y0=ce[1]-80,hh=160,top=b.g!=null?BD+18:20;
-   s+='<g transform="'+R+'">'+n1.map(function(x,k){return txt(ce[0],y0+top+k*17,x.length>8?16:17.500,K,esc(x))}).join("")+(b.c||b.a?txt(ce[0],y0+hh-7,17,K,"$"+(b.c||b.a)):"")+"</g>"}}
+  if(big){var R="rotate("+[0,90,180,270][q.s]+" "+ce[0].toFixed(1)+" "+ce[1].toFixed(1)+")",w=b.n.split(" "),n1=w.length>1&&b.n.length>8?[w.slice(0,-1).join(" "),w[w.length-1]]:[b.n],y0=ce[1]-80,hh=160,top=b.g!=null?BD+18:20,fz=Math.min(21.5,q.w?((q.s%2?q.h:q.w)-15)/Math.max.apply(null,n1.map(wide)):17);
+   s+='<g transform="'+R+'">'+n1.map(function(x,k){return txt(ce[0],y0+top+fz*.12+k*fz*.95,fz.toFixed(1),K,esc(x))}).join("")+(b.c||b.a?txt(ce[0],y0+hh-7,21,K,"$"+(b.c||b.a)):"")+"</g>"}}
  return'<svg class="bd" viewBox="-10 -10 '+(NX+20).toFixed(1)+' 1220">'+s+"</svg>"}
 /* what changes: owners, buildings, mortgages, the space being talked about */
 function over(g){var e=$("rcO");if(!e)return;var s="",i,q,o;for(i=0;i<40;i++){o=g.own[i];if(!B[i].c)continue;q=sp(i);if(o>=0){if(g.m[i])s+=rc([q.x,q.y,q.w,q.h],O.nm?"rgba(27,36,64,.36)":"rgba(27,36,64,.62)");var st=O.big||O.nm,sz=O.nm?20:14;s+=rc(outb(q,st?0:22),U.col(g,o),st?0:4);if(st){var ib=inb(q,sz),f=[[0,-sz],[sz,0],[0,sz],[-sz,0]][q.s];s+=rc([ib[0]+f[0],ib[1]+f[1],ib[2],ib[3]],U.col(g,o),4)}}

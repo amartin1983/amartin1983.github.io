@@ -139,6 +139,8 @@ label.tg{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1p
 .felt{background:radial-gradient(circle at 40% 30%,#2a6a8e,#123a58 75%);border-radius:16px;padding:4px;box-shadow:0 4px 0 #061420;margin:6px auto;max-width:560px}
 .rbm{display:block;width:100%;height:auto;touch-action:manipulation}
 .rbm .cl{cursor:pointer}
+/* place names only where the map is big enough to read them; anywhere else, tap a castle or cathedral for its name */
+.rbm .cn{display:none}@media(min-width:760px) and (min-height:740px){.rbm .cn{display:inline}}
 .rbm .tg{stroke:#ffd84a;stroke-width:4.5;filter:brightness(1.12);animation:rbp 1.1s infinite}
 .rbm .cg{stroke:#7fe0a0;stroke-width:4}
 .rbm .lp{stroke:#fff;stroke-width:3}
@@ -150,7 +152,7 @@ label.tg{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1p
 .mis{background:linear-gradient(180deg,#f3e9d2,#dccaa0);color:#2a1e0e;border-radius:10px;padding:6px 8px;margin:4px 0;font-size:13px}.mis b{display:block;font-size:13.5px}.mis .pv{float:right;font:900 15px system-ui;color:#7a3a10}
 .mis.adjC{background:linear-gradient(180deg,#f6d2ea,#e09ac8)}.mis.adjK{background:linear-gradient(180deg,#fbe8a8,#f0c040)}.mis.gen{background:linear-gradient(180deg,#d4ecfa,#8cc8ec)}.mis.set{background:linear-gradient(180deg,#f0e0c8,#d4b48a)}
 .mis.ok{box-shadow:0 0 0 2px #3aa856}.mis.no{opacity:.6}
-.legend{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center;font-size:12px;color:#cfe;margin:4px 0}
+.hand2 span{margin-right:12px}.legend{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center;font-size:12px;color:#cfe;margin:4px 0}
 @media(min-width:900px){body:not(.tv) .felt{max-width:min(600px,calc((100vh - 110px)*.74))}}
 @media (min-width:1500px) and (hover:hover) and (pointer:fine){body:not(.tv) .felt{max-width:calc((100vh - 130px)*.74/1.2)}}
 @media (min-width:1800px) and (hover:hover) and (pointer:fine){body:not(.tv) .felt{max-width:calc((100vh - 150px)*.74/1.38)}}
@@ -552,26 +554,26 @@ const mine=(d,v)=>v>=0&&d.who===v&&G.ph!=="over";
 function targets(d){const s=new Set();d.opts.forEach(o=>{const[,k,i]=o.split(":");if(+k===SEL.k)s.add(+i)});return s}
 function tapCell(i){const d=RB.dec(G);if(!mine(d,VIEW)){return}const id="pl:"+SEL.k+":"+i;if(d.opts.includes(id)){SFX.card();choose(id);return}
  const alt=d.opts.find(o=>o.endsWith(":"+i));if(alt&&G.P[VIEW].hand.length>1){SEL.k=+alt.split(":")[1];SFX.card();choose(alt);return}
- SFX.bad();const C=RB.CELLS[i];tip(C.k==="C"||C.k==="K"?"Nothing goes on castles or cathedrals":G.B[i]?"That space is taken":"Your tile can't go there")}
+ SFX.bad();const C=RB.CELLS[i];tip(C.k==="C"||C.k==="K"?C.name+": nothing goes on castles or cathedrals":G.B[i]?"That space is taken":"Your tile can't go there")}
 function renderBoard(g,d,v){const my=mine(d,v);const tg=my&&S.helper!==false?targets(d):new Set();const cgc=CB&&CB.best?CB.best.cell:-1;
- let h=`<svg class="rbm" viewBox="0 0 500 676" xmlns="http://www.w3.org/2000/svg">`;
+ let h=`<svg class="rbm" viewBox="62 2 448 678" xmlns="http://www.w3.org/2000/svg">`;
  /* settlement group outlines */
  const lay1=[],lay2=[],lay3=[];
  RB.CELLS.forEach((C,i)=>{const[x,y]=cxy(i);const b=g.B[i];
   let cls="cl";if(tg.has(i))cls+=" tg";if(i===cgc)cls+=" cg";if(g.last&&g.last.i===i&&!tg.has(i)&&i!==cgc)cls+=" lp";
   const grpStroke=C.grp?"#7a3aa0":"#2a4a30";
   lay1.push(`<polygon class="${cls}" data-c="${i}" points="${hexPts(x,y,22.6)}" fill="${KF[C.k]}" stroke="${cls.includes(" ")?"":grpStroke}" ${cls.includes(" ")?"":`stroke-width="${C.grp?2.4:1}"`}/>`);
-  if(b){const f=tileFace(b.t==="X"?"X":(b.t==="S"?"S"+b.v:b.t),b.p);lay2.push(`<g pointer-events="none"><polygon points="${hexPts(x,y,17.5)}" fill="${f.fill}" stroke="rgba(0,0,0,.45)" stroke-width="1.2"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="${b.t==="S"?11:14}" fill="${f.tc}" font-weight="900">${b.t==="S"?"🏠"+(b.v>1?b.v:""):f.txt}</text></g>`)}
+  if(b){const f=tileFace(b.t==="X"?"X":(b.t==="S"?"S"+b.v:b.t),b.p);lay2.push(`<g pointer-events="none"><polygon points="${hexPts(x,y,17.5)}" fill="${f.fill}" stroke="rgba(0,0,0,.45)" stroke-width="1.2"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="${b.t==="S"?13.5:17}" fill="${f.tc}" font-weight="900">${b.t==="S"?"🏠"+(b.v>1?b.v:""):f.txt}</text></g>`)}
   else{let ic="";if(C.k==="E")ic="⚡";else if(C.k==="F")ic="🌾";else if(C.k==="S")ic="🏠";else if(C.k==="C")ic="🏰";else if(C.k==="K")ic="⛪";
-   if(ic)lay2.push(`<text pointer-events="none" x="${x}" y="${y+(C.k==="C"||C.k==="K"?3:5)}" text-anchor="middle" font-size="${C.k==="C"||C.k==="K"?16:13}" opacity="${C.k==="C"||C.k==="K"?1:.55}">${ic}</text>`)}
-  if(C.h)lay3.push(`<text pointer-events="none" x="${x+12}" y="${y-8}" text-anchor="middle" font-size="10">⚓</text>`);
+   if(ic)lay2.push(`<text pointer-events="none" x="${x}" y="${y+(C.k==="C"||C.k==="K"?8:6)}" text-anchor="middle" font-size="${C.k==="C"||C.k==="K"?23:18}" opacity="${C.k==="C"||C.k==="K"?1:.72}">${ic}</text>`)}
+  if(C.h)lay3.push(`<text pointer-events="none" x="${x+12}" y="${y-6}" text-anchor="middle" font-size="13">⚓</text>`);
   if(C.k==="C"){const o=g.cas[i];if(o>=0)lay3.push(`<polygon pointer-events="none" points="${hexPts(x,y,21)}" fill="none" stroke="${PC[o]}" stroke-width="5"/><text pointer-events="none" x="${x}" y="${y+16}" text-anchor="middle" font-size="9" fill="#fff" font-weight="900" stroke="${PC[o]}" stroke-width="3" paint-order="stroke">+5</text>`);
    else if(o===-1&&S.leaders!==false){const c={};RB.NB[i].forEach(j=>{const bb=g.B[j];if(bb&&bb.p>=0)c[bb.p]=(c[bb.p]||0)+1});const ks=Object.keys(c);if(ks.length){const mx=Math.max(...ks.map(k=>c[k]));const ld=ks.filter(k=>c[k]===mx);ld.forEach((p,n)=>lay3.push(`<circle pointer-events="none" cx="${x-6+n*7+(ld.length===1?6:0)}" cy="${y+14}" r="3.6" fill="${PC[p]}" stroke="#fff" stroke-width="1"/>`))}}
-   lay3.push(`<text pointer-events="none" x="${x}" y="${y-12}" text-anchor="middle" font-size="6.5" fill="#fff" stroke="#222" stroke-width="2" paint-order="stroke">${esc(C.name)}</text>`)}
+   lay3.push(`<text pointer-events="none" x="${x}" class="cn" y="${y-12}" text-anchor="middle" font-size="8.5" fill="#fff" stroke="#222" stroke-width="2.4" paint-order="stroke">${esc(C.name)}</text>`)}
   if(C.k==="K"){const cl=g.P.map((P,p)=>P.cath.includes(i)?p:-1).filter(p=>p>=0);cl.forEach((p,n)=>lay3.push(`<rect pointer-events="none" x="${x-10+n*5.5}" y="${y+10}" width="4.5" height="4.5" fill="${PC[p]}" stroke="#fff" stroke-width=".8"/>`));
-   lay3.push(`<text pointer-events="none" x="${x}" y="${y-12}" text-anchor="middle" font-size="6.5" fill="#fff" stroke="#222" stroke-width="2" paint-order="stroke">${esc(C.name)}</text>`)}});
+   lay3.push(`<text pointer-events="none" x="${x}" class="cn" y="${y-12}" text-anchor="middle" font-size="8.5" fill="#fff" stroke="#222" stroke-width="2.4" paint-order="stroke">${esc(C.name)}</text>`)}});
  h+=lay1.join("")+lay2.join("")+lay3.join("");
- h+=`<text x="440" y="300" font-size="22" fill="rgba(255,255,255,.22)" font-weight="900" transform="rotate(90 440 300)" letter-spacing="6">SCOTLAND</text></svg>`;
+ h+=`</svg>`;
  const box=$("table");if(setH(box,`<div class="felt">${h}</div><div class="legend"><span>⚡ energy</span><span>🌾 food</span><span>🏠 settlement</span><span>⚓ port +1</span><span>🏰 castle 5</span><span>⛪ cathedral → mission</span></div>`)){box.querySelectorAll("[data-c]").forEach(e=>e.onclick=()=>tapCell(+e.dataset.c))}}
 function renderStatus(g,d,v){setH($("status"),`<div class="small muted" style="text-align:center;margin:2px 0 4px">${g.ph==="over"?"Game over":d.who===v?"Your turn":esc(g.P[d.who].name)+"'s turn"}</div>`)}
 function misH(g,p,show){const P=g.P[p];if(!P.miss.length)return"";if(!show)return`<span>📜 ${P.miss.length}</span>`;return P.miss.map(mi=>{const m=RB.MIS[mi];const ok=RB.misOK(g,p,mi);return`<div class="mis ${misCls(m)} ${ok?"ok":"no"}"><span class="pv">${m.v}</span><b>${m.k==="cb"?"🎁 ":""}${esc(m.n)} ${ok?"✅":""}</b>${esc(m.t)}${m.k!=="cb"?` <span class="small">(you: ${RB.misCount(g,p,m)})</span>`:""}</div>`}).join("")}
