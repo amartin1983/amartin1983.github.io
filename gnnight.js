@@ -391,7 +391,7 @@ document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&
 
 /* gnfx loader (Dec 23, 2026): shared motion for the game pages (see gnfx.js) */
 (function(){try{var c=document.querySelector('script[src*="gnnight.js"]');if(!c)return;var root=c.src.replace(/gnnight\.js.*$/,'');var rel=location.pathname.slice(new URL(root).pathname.length).split('/')[0];
- if(!rel||/^(tv|remote|me|players|league|testnight|trivianight|index\.html)$/.test(rel))return;var s=document.createElement('script');s.src=root+'gnfx.js?v=5';s.defer=true;s.onload=function(){var x=document.createElement('script');x.src=root+'lib/gnthm.js?v=2';document.head.appendChild(x)};document.head.appendChild(s)}catch(e){}})();
+ if(!rel||/^(tv|remote|me|players|league|testnight|trivianight|index\.html)$/.test(rel))return;var s=document.createElement('script');s.src=root+'gnfx.js?v=5';s.defer=true;s.onload=function(){var x=document.createElement('script');x.src=root+'lib/gnthm.js?v=3';document.head.appendChild(x)};document.head.appendChild(s)}catch(e){}})();
 /* gnsim (Dec 23, 2026): trivia rooms where everyone answers at once, see lib/gnsim.js */
 (function(){try{if(!/\/(smart10|linkee|timeline|triviamurder|lightningtrivia|disneytrivia|popcorn|witsandwagers|wise|poorlyexplained|avalon|deception|chameleon|decrypto|huesandcues|spyfall|werewords|fakeartist|telestrations|monikers|cockroachpoker|soclover|tworooms|herdmentality|shotinthedark|surveysays|firsttoworst|medium|snakeoil|dreamtales|scattergories|insider|ito|boggle)\//.test(location.pathname))return;var a=document.querySelector('script[src*="gnnight.js"]');if(!a)return;
  var s=document.createElement('script');s.src=a.src.replace(/gnnight\.js.*$/,'')+'lib/gnsim.js?v=13';document.head.appendChild(s)}catch(e){}})();
