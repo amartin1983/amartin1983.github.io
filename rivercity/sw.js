@@ -2,7 +2,7 @@
 // Pages: network first, so updates show right away; the saved copy is used only when offline.
 // Shared code (.js/.css): network first, saved copy as a fallback.
 // Art: saved after first use. Audio: network first. Online play (Firebase, IP lookups): never touched.
-const NAME='gn-rivercity',VERSION=NAME+'-v4',SHELL=["./", "game.js?v=3", "art.js?v=1", "ui.js?v=4", "ui.css?v=3", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
+const NAME='gn-rivercity',VERSION=NAME+'-v5',SHELL=["./", "game.js?v=4", "art.js?v=1", "ui.js?v=5", "ui.css?v=4", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 const CDN=['fonts.googleapis.com','fonts.gstatic.com','www.gstatic.com','unpkg.com','cdnjs.cloudflare.com','cdn.jsdelivr.net'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(SHELL)).catch(()=>{}).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION&&(k.startsWith(NAME+'-')||!k.startsWith('gn-'))).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
