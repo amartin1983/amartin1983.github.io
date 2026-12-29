@@ -128,7 +128,7 @@
 (function(){try{
  var W=window,SEG=location.pathname.replace(/index\.html$/,'').split('/').filter(Boolean).pop()||'';if(W.__gnsnd||SEG==='lcr'||SEG==='werewolf')return;
  var C=null,NB=null;
- function ctx(){if(!C){var A=W.AudioContext||W.webkitAudioContext;if(!A)return null;C=new A()}if(C.state==='suspended')C.resume();return C}
+ function ctx(){if(!C||C.__gndead||C.state==='closed'){var A=W.AudioContext||W.webkitAudioContext;if(!A)return null;C=new A()}if(C.state!=='running')C.resume();return C}/* 'interrupted' is what an iPhone says after leaving the app */
  function quiet(){try{if(W.__gnq&&W.__gnq())return true}catch(e){}try{if(S&&(S.sound===false||S.snd===false||S.sound===0))return true}catch(e){}try{if(FAST)return true}catch(e){}return (W.GNFX||{}).sounds===false}
  var soft=1;function out(c){if(!c.__g){var g=c.createGain();g.gain.value=.9;var k=c.createDynamicsCompressor();k.threshold.value=-14;k.ratio.value=5;g.connect(k);k.connect(c.destination);c.__g=g}return c.__g}
  function nbuf(c){if(!NB||NB.sampleRate!==c.sampleRate){NB=c.createBuffer(1,c.sampleRate,c.sampleRate);var d=NB.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1}return NB}

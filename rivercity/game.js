@@ -151,20 +151,22 @@ function act(g,id,force){var d=dec(g),p=d.who;if(p<0)return false;var P=g.P[p],a
 /* after the dice: walk and land. Also used when somebody had to sell first to leave jail */
 function go2(g){g.ph="end";move(g,g.roll[0]+g.roll[1]);land(g)}
 var act0=act;act=function(g,id,force){if(id.slice(0,2)==="x:")return many(g,id);var r=act0(g,id,force);if(r&&g.ph==="mv")go2(g);return r};
+/* one small step, with no checks and nothing said */
+function one(g,p,k,i){var P=g.P[p];if(k==="b"){P.cash-=hc(i);g.h[i]=up(g,g.h[i])}else if(k==="s"){P.cash+=hc(i)/2;g.h[i]=dn(g,g.h[i])}else if(k==="m"){P.cash+=B[i].c/2;g.m[i]=1}else{P.cash-=lift(i);g.m[i]=0}}
 /* ---------- several properties at once ----------
-   op: b a building on each, h hotels on all of them, s sell one on each, m mortgage all, u pay all off.
+   op: b a building on each, h hotels on all of them, s sell one on each, S sell every building on them, m mortgage all, u pay all off.
    Every step has to be legal on its own (building evenly, houses left in the bank). Returns the steps and what they cost
    (less than zero means money comes in), or null when it can't be done whatever the cash. */
-function group(g,p,op,X){var c=clone(g),ids=[],n=0,left=X.slice(),k=op==="h"?"b":op,j,o,i,z;c.log=[];c.ev=[];c.P[p].cash=1e7;if(!X.length||X.some(function(x,y){return g.own[x]!==p||X.indexOf(x)!==y}))return null;
- if(op==="h")left=left.filter(function(x){return B[x].t==="s"&&g.h[x]<5});if(!left.length)return null;
- while(left.length){o=manage(c,p);j=-1;for(z=0;z<left.length;z++)if(o.indexOf(k+":"+left[z])>=0&&(j<0||op==="h"&&steps(c,c.h[left[z]])<steps(c,c.h[left[j]])))j=z;if(j<0)return null;i=left[j];
-  n+=op==="u"?lift(i):op==="m"?-B[i].c/2:op==="s"?-hc(i)/2:hc(i);ids.push(k+":"+i);act0(c,k+":"+i,1);if(op!=="h"||c.h[i]===5)left.splice(j,1)}
+function group(g,p,op,X){var c=clone(g),ids=[],n=0,left=X.slice(),k=op==="h"?"b":op==="S"?"s":op,j,o,i,z;c.log=[];c.ev=[];c.P[p].cash=1e7;if(!X.length||X.some(function(x,y){return g.own[x]!==p||X.indexOf(x)!==y}))return null;
+ if(op==="h")left=left.filter(function(x){return B[x].t==="s"&&g.h[x]<5});if(op==="S")left=left.filter(function(x){return g.h[x]>0});if(!left.length)return null;
+ while(left.length){o=manage(c,p);j=-1;for(z=0;z<left.length;z++)if(o.indexOf(k+":"+left[z])>=0&&(j<0||op==="h"&&steps(c,c.h[left[z]])<steps(c,c.h[left[j]])||op==="S"&&steps(c,c.h[left[z]])>steps(c,c.h[left[j]])))j=z;if(j<0)return null;i=left[j];
+  n+=op==="u"?lift(i):op==="m"?-B[i].c/2:k==="s"?-hc(i)/2:hc(i);ids.push(k+":"+i);one(c,p,k,i);if(op==="S"?!c.h[i]:op!=="h"||c.h[i]===5)left.splice(j,1)}
  return{ids:ids,cost:n,ok:n<=g.P[p].cash,h:X.map(function(x){return c.h[x]})}}
 function names(X){var a=X.map(function(i){return B[i].n});return a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1]}
 /* id is "x:op:1,3" */
-function many(g,id){var a=id.split(":"),op=a[1],X=(a[2]||"").split(",").map(Number),d=dec(g),p=d.who;if(!d.tr||!/^[bhsmu]$/.test(op)||X.some(function(i){return!B[i]||!B[i].c}))return false;var q=group(g,p,op,X);if(!q||!q.ok)return false;
- var P=g.P[p],lg=g.log,hot=q.h.every(function(h){return h===5}),none=q.h.every(function(h){return h!==5});g.log=[];q.ids.forEach(function(s){act0(g,s,1)});g.log=lg;g.en++;g.ev=[{k:"many",op:op,p:p,X:X,n:q.cost,h:hot?5:none?1:0}];
- L(g,op==="b"||op==="h"?vb(P,"build","builds")+(hot?" hotels":none?" a house each":"")+" on "+names(X)+".":op==="u"?vb(P,"pay","pays")+" off "+names(X)+".":op==="m"?vb(P,"mortgage","mortgages")+" "+names(X)+".":vb(P,"sell","sells")+" a building each on "+names(X)+".");return true}
+function many(g,id){var a=id.split(":"),op=a[1],X=(a[2]||"").split(",").map(Number),d=dec(g),p=d.who;if(!(d.tr?/^[bhsSmu]$/:d.kind==="debt"||d.kind==="buy"?/^[sSm]$/:/^$/).test(op)||X.some(function(i){return!B[i]||!B[i].c}))return false;var q=group(g,p,op,X);if(!q||!q.ok)return false;
+ var P=g.P[p],nm=X.length>4?X.length+" properties":names(X),hot=q.h.every(function(h){return h===5}),none=q.h.every(function(h){return h!==5});q.ids.forEach(function(s){one(g,p,s[0],+s.slice(2))});g.en++;g.ev=[{k:"many",op:op,p:p,X:X,n:q.cost,h:hot?5:none?1:0}];
+ L(g,op==="b"||op==="h"?vb(P,"build","builds")+(hot?" hotels":none?" a house each":"")+" on "+nm+".":op==="u"?vb(P,"pay","pays")+" off "+nm+".":op==="m"?vb(P,"mortgage","mortgages")+" "+nm+".":vb(P,"sell","sells")+(op==="S"?" every building on ":" a building each on ")+nm+".");if(d.kind==="debt")settle(g);return true}
 /* ---------- beating a cash price ----------
    When property is about to be sold for cash alone, the other players may raise the price, in turns, like an auction. The seller then picks any of the
    offers (not only the highest) or keeps the property. bt: s seller, X property, by first buyer, top/bid best so far, of everyone's last price. */
