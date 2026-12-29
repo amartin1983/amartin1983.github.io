@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head>
-<meta charset="utf-8"><meta name="color-scheme" content="only light"><style>:root{color-scheme:only light}</style><script src="../lib/gnnames.js?v=1"></script><script>window.GNPN||(GNPN=function(i){return"Player "+(i+1)},GNPN.fix=GNPN,GNPN.any=function(){return"Player"},GNPN.fresh=function(a){return a},GNTN=function(i){return"Team "+(i+1)},GNDEF=function(n){return/^(Player|Team) ?\d+$/.test(n)})</script><script src="/lib/gncurtain.js?v=2"></script><script>/* gnctl v1.1: one ☰ in the same corner of every game — home, how to play, sound, vibration, art, layout, full screen (Dec 15) */
+<meta charset="utf-8"><meta name="color-scheme" content="only light"><style>:root{color-scheme:only light}</style><script src="../lib/gnnames.js?v=1"></script><script src="../lib/ovkit.js?v=2"></script><script>window.GNPN||(GNPN=function(i){return"Player "+(i+1)},GNPN.fix=GNPN,GNPN.any=function(){return"Player"},GNPN.fresh=function(a){return a},GNTN=function(i){return"Team "+(i+1)},GNDEF=function(n){return/^(Player|Team) ?\d+$/.test(n)})</script><script src="/lib/gncurtain.js?v=2"></script><script>/* gnctl v1.1: one ☰ in the same corner of every game — home, how to play, sound, vibration, art, layout, full screen (Dec 15) */
 (function(){if(window.__gnctl)return;window.__gnctl=1;window.__gnfs=1;/* the old ⤢ buttons are folded into ☰ */
 var d=document,LS={g:function(k,v){try{var x=localStorage.getItem(k);return x===null?v:x}catch(e){return v}},s:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 var on=function(k){return LS.g(k,"1")!=="0"};
@@ -202,6 +202,17 @@ body.tv .wrap{max-width:1500px}body.tv .felt{max-height:60vh}body.tv .gridtv{dis
 @media (min-width:1500px) and (hover:hover) and (pointer:fine){body:not(.tv) .wrap:has(#game:not(.hidden)){zoom:1.2}}
 @media (min-width:1800px) and (hover:hover) and (pointer:fine){body:not(.tv) .wrap:has(#game:not(.hidden)){zoom:1.38}}
 @media (min-width:2300px) and (hover:hover) and (pointer:fine){body:not(.tv) .wrap:has(#game:not(.hidden)){zoom:1.7}}
+/* ---- overhaul, Dec 29, 2026: a painted map, wooden houses, drawn places ---- */
+.felt{background:linear-gradient(160deg,#c49a5e,#7a5228);border-color:#4a2e14}
+.hb image{pointer-events:none}
+.kt{fill:rgba(255,255,255,.28);stroke:#fff;stroke-width:2.2;cursor:pointer;animation:kbp 1.1s ease-in-out infinite alternate}.kt.f{fill:rgba(255,220,90,.3);stroke:#ffd75a}.kt.cg{fill:rgba(60,240,160,.45);stroke:#10c888;stroke-width:3}@keyframes kbp{to{fill-opacity:.4;stroke-opacity:.6}}
+.kt.q{fill:rgba(255,255,255,.001);stroke:none;animation:none}
+.kbc>div{border:1px solid #8a5a2a;box-shadow:0 2px 0 #6b4a28,inset 0 0 0 2px rgba(255,255,255,.5)}.kbc b{display:flex;gap:4px;align-items:center;font-family:Georgia,serif}
+.tcard{padding:4px 12px 4px 5px;border:2px solid #fff6dc;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7)}.tcard svg{width:42px;height:38px;border-radius:7px;flex:none}
+.tl{display:inline-flex;gap:5px;align-items:center;background:linear-gradient(#f6e6bc,#dcc48a);color:#2a1a0c;border-color:#7a5228;padding:4px 9px 4px 5px}.tl .ovi{width:24px;height:24px}.tl.new{box-shadow:0 0 0 2px #ffd75a}
+.op{border-left:5px solid var(--pc,#fff)}.mini>span{display:inline-flex;gap:3px;align-items:center}.hs{width:22px;height:20px;flex:none}.opt .ovi{width:1.7em;height:1.7em;vertical-align:middle}
+body.ovUp #status{display:block;order:4}body.ovUp #status .zoombar{margin:2px 0}body.ovUp .kbc{margin:2px 0}body.ovUp #table{max-height:52vh}
+
 </style>
 <style>/* gn-safe v1: keep content below the iPhone status bar when opened from the Home Screen */:root{--gnsat:env(safe-area-inset-top,0px)}html.gnsa body{padding-top:var(--gnsat)!important}html.gnsa .top{top:var(--gnsat)!important}html.gnsa .tip{top:calc(var(--gnsat) + 12px)!important}</style><script>try{if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone)document.documentElement.classList.add("gnsa")}catch(e){}</script>
 </head>
@@ -410,20 +421,16 @@ const CD=KB.C;
 /* ---------- board drawn in code ---------- */
 const TC=["#9fd46a","#c98a55","#f2d27a","#d58fc9","#2f7a3c","#9aa0a6","#4a90d9","#7a6a5a"];
 const PC=["#f08c2b","#2f7fe0","#9b59d0","#f4f1e6"];
-const LI={oracle:"🔮",farm:"🌾",tavern:"🍺",tower:"🗼",harbor:"⚓",paddock:"🐎",oasis:"🌴",barn:"🛖"};
+const LI={};["oracle","farm","tavern","tower","harbor","paddock","oasis","barn"].forEach(k=>{LI[k]=OV.ic("l"+k)});
 const TI={5:"🏰",7:"⛰️"};
 function hexPts(cx,cy,r){let s="";for(let i=0;i<6;i++){const a=Math.PI/180*(60*i-30);s+=(cx+r*Math.cos(a)).toFixed(1)+","+(cy+r*Math.sin(a)).toFixed(1)+" "}return s}
 function house(cx,cy,r,col){const w=r*.9,h=r*.8;return`<path d="M${cx-w/2} ${cy+h/2}V${cy-h/8}L${cx} ${cy-h/2}L${cx+w/2} ${cy-h/8}V${cy+h/2}Z" fill="${col}" stroke="#1a1008" stroke-width="1.4"/>`}
-function boardSVG(g,o){o=o||{};const R=o.r||14,W=Math.sqrt(3)*R,H=1.5*R;const w=W*20.5+4,h=H*19+2*R+2;let s=`<svg class="hb" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`;
- for(let k=0;k<400;k++){const x=KB.X(k),y=KB.Y(k),cx=2+W/2+y*W+(x%2?W/2:0),cy=R+1+x*H;const t=g.map[k];const col=t>=8?"#b08a5a":TC[t];
-  const cls=o.t&&o.t.has(k)?" t":o.f&&o.f.has(k)?" f":"";s+=`<polygon class="hx${cls}${o.cg&&o.cg.has(k)?" cg":""}" data-k="${k}" points="${hexPts(cx,cy,R-.5)}" fill="${col}"${o.t&&o.t.has(k)?' fill-opacity=".95"':""}/>`;
-  if(t>=8)s+=`<text x="${cx}" y="${cy+R*.35}" font-size="${R*.95}" text-anchor="middle" pointer-events="none">${LI[KB.LOC[t]]}</text>${g.tiles[k]?`<text x="${cx+R*.55}" y="${cy-R*.3}" font-size="${R*.6}" font-weight="900" fill="#fff" stroke="#000" stroke-width=".8" text-anchor="middle" pointer-events="none">${g.tiles[k]}</text>`:""}`;
-  else if(TI[t])s+=`<text x="${cx}" y="${cy+R*.35}" font-size="${R*.95}" text-anchor="middle" pointer-events="none">${TI[t]}</text>`;
-  else if(t===4)s+=`<text x="${cx}" y="${cy+R*.3}" font-size="${R*.75}" text-anchor="middle" pointer-events="none" opacity=".55">🌲</text>`;
-  else if(t===3)s+=`<text x="${cx}" y="${cy+R*.3}" font-size="${R*.6}" text-anchor="middle" pointer-events="none" opacity=".6">✿</text>`;
-  if(g.own[k]>=0)s+=`<g pointer-events="none">${house(cx,cy,R,PC[g.own[k]])}</g>`;
-  if(o.last&&o.last.has(k))s+=`<circle cx="${cx}" cy="${cy}" r="${R*.85}" fill="none" stroke="#ffd75a" stroke-width="2" pointer-events="none"/>`}
- return s+`</svg>`}
+function boardSVG(g,o){o=o||{};const R=o.r||14,W=Math.sqrt(3)*R,H=1.5*R;const w=W*20.5,h=H*19+2*R;const cen=k=>[W/2+KB.Y(k)*W+(KB.X(k)%2?W/2:0),R+KB.X(k)*H];boardSVG.cen=cen;boardSVG.R=R;
+ let s=`<svg class="hb" width="${w.toFixed(1)}" height="${h.toFixed(1)}" viewBox="0 0 ${w.toFixed(1)} ${h.toFixed(1)}"><image href="${mapPic(g)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" preserveAspectRatio="none"/><rect class="nohit" width="100%" height="100%" fill="rgba(0,0,0,.001)"/><path d="M${w/2} 0V${h}M0 ${h/2}H${w}" stroke="#4a2e14" stroke-width="1.500" opacity=".35" stroke-dasharray="6 5"/>`;
+ for(let k=0;k<400;k++)if(g.map[k]>=8&&g.tiles[k]){const [x,y]=cen(k);s+=`<circle cx="${x+R*.62}" cy="${y-R*.55}" r="${R*.38}" fill="#a82a1c" stroke="#fff" stroke-width="1"/><text x="${x+R*.62}" y="${y-R*.36}" font-size="${R*.58}" font-weight="900" fill="#fff" text-anchor="middle" font-family="system-ui">${g.tiles[k]}</text>`}
+ const mk=(set,c)=>{if(set)set.forEach(k=>{const [x,y]=cen(k);s+=`<polygon class="kt${c}${o.cg&&o.cg.has(k)?" cg":""}" data-k="${k}" points="${hexPts(x,y,R-1.500)}"/>`})};mk(o.t,o.q?" q":"");
+ g.own.forEach((p,k)=>{if(p<0)return;const [x,y]=cen(k),z=R*2.050;s+=`<g transform="translate(${x} ${y+R*.05})" pointer-events="none">${o.last&&o.last.has(k)?`<ellipse cx="1" cy="${R*.32}" rx="${R*.75}" ry="${R*.36}" fill="none" stroke="#fff" stroke-width="2"/>`:""}<g data-h="${k}"><g transform="scale(${z})">${OV.house(PC[p],PCD[p],PCL[p])}</g></g></g>`});
+ mk(o.f," f");return s+`<g id="kbFly" pointer-events="none"></g></svg>`}
 $("crest").innerHTML=$("crest2").innerHTML=`<svg viewBox="0 0 220 70" width="220" height="70">${[0,1,2,3,4,5,6].map(i=>{const t=[0,3,4,1,2,6,5][i];return`<polygon points="${hexPts(20+i*30,36,16)}" fill="${TC[t]}" stroke="#1a1008"/>`}).join("")}${house(110,36,16,PC[0])}${house(50,36,16,PC[1])}<text x="200" y="42" font-size="18" text-anchor="middle">🏰</text></svg>`;
 /* ---------- sound ---------- */
 let AC=null;function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
@@ -494,6 +501,31 @@ function leaveGame(){clearTimeout(botT);clearTimeout(timerT);if(NET.on)netStop()
 /* ---------- render ---------- */
 function humans(){return G.P.map((P,i)=>P.bot?-1:i).filter(i=>i>=0)}
 function viewerFor(d){if(MODE==="online")return NET.me;if(MODE==="tv")return -1;const hs=humans();if(hs.length===1)return hs[0];if(hs.length===0)return -1;if(d.who>=0&&!G.P[d.who].bot)return d.who;return lastHuman}
+/* ---------- drawings (Dec 29, 2026 overhaul; our own) ---------- */
+const PCD=["#8a4408","#123f86","#50267e","#9a9688"],PCL=["#ffc07a","#8ab8ff","#cfa0f4","#ffffff"];
+/* each terrain, drawn in a hex of radius 20 around 0,0 */
+const KD={0:[["#a6da6c","#8cc452"],`<path d="M-9 5q-1-5-3-6m3 6q0-6 0-8m0 8q1-5 3-6M5-3q-1-5-3-6m3 6q0-6 0-8m0 8q1-5 3-6M6 11q-1-5-3-6m3 6q0-6 0-8m0 8q1-5 3-6" stroke="#4f8f2a" stroke-width="1.500" fill="none"/>`],
+1:[["#d39a62","#b0703c"],`<path d="M-15 2l5-8 7 3 4-7 8 4 6 7-3 8H-13z" fill="#a05c2c"/><path d="M-10-6l7 3 4-7 8 4-4 6-8-1-6 3z" fill="#e0a870"/><path d="M-6 9l3-6M4 9L6 2" stroke="#6a3414" stroke-width="1.400"/>`],
+2:[["#fae29a","#e8c468"],`<path d="M-15 6q8-9 15-2t15-3M-13-5q6-6 12-1" stroke="#c89a3c" stroke-width="1.700" fill="none"/><path d="M8-1v-11M8-5h-4v-4M8-3h4v-5" stroke="#4a8a4a" stroke-width="2.400" fill="none" stroke-linecap="round"/>`],
+3:[["#e9a6da","#cc78bb"],`<path d="M-15 7q8-4 15 0t15 0" stroke="#8a3f7c" stroke-width="1" fill="none" opacity=".5"/>${[[-8,-4,"#fff"],[1,-10,"#ffe27a"],[8,-3,"#fff"],[-3,6,"#ffe27a"],[7,8,"#ff6a9a"],[-11,7,"#ff6a9a"]].map(([x,y,c])=>`<g transform="translate(${x} ${y})"><circle cx="-2" r="1.900" fill="${c}"/><circle cx="2" r="1.900" fill="${c}"/><circle cy="-2" r="1.900" fill="${c}"/><circle cy="2" r="1.900" fill="${c}"/><circle r="1.300" fill="#c8481c"/></g>`).join("")}`],
+4:[["#3f8f4a","#2a6e36"],[[-8,2],[7,0],[0,-5],[-3,11],[9,11]].sort((a,b)=>a[1]-b[1]).map(([x,y])=>`<g transform="translate(${x} ${y})"><path d="M0-11L6 1H-6z" fill="#1f6a30"/><path d="M0-11L-6 1H-1z" fill="#48a458"/><path d="M-1 1h2v3h-2z" fill="#5a3818"/></g>`).join("")],
+5:[["#c8cdd4","#a2aab4"],`<path d="M-12 11V-6h4v-3h3v3h3v-6h4v6h3v-3h3v3h4v17z" fill="#f0eee6" stroke="#3a4048" stroke-width="1.500"/><path d="M-3 11V5q3-4 6 0v6z" fill="#5a3a20"/><path d="M0-12v-6l7 3-7 3" fill="#d8302a" stroke="#3a1010" stroke-width=".8"/>`],
+6:[["#6ab8ea","#3f8ecf"],`<path d="M-13-4q3.500-3 7 0t7 0 7 0M-10 6q3.500-3 7 0t7 0 7 0" stroke="#d8f2ff" stroke-width="1.600" fill="none" opacity=".85"/>`],
+7:[["#a9a29a","#847c74"],`<path d="M-15 10L-5-10 1 1 6-6 15 10z" fill="#6e665e"/><path d="M-5-10L1 1-2 10H-8z" fill="#8e867e"/><path d="M-5-10l3.500 6-3-1-2 2-2-1z" fill="#fff"/><path d="M6-6l3 5-3-1-2 1z" fill="#fff"/>`]};
+const LOCD={oracle:`<path d="M-11 11V-2h22v13z" fill="#e8e0f4" stroke="#3a2a4a" stroke-width="1.500"/><path d="M-14-2L0-13 14-2z" fill="#7a4ab0" stroke="#3a2a4a" stroke-width="1.500"/><circle cy="4" r="4.500" fill="#b8f0ff" stroke="#3a2a4a" stroke-width="1.200"/>`,farm:`<path d="M-12 11V-2h24v13z" fill="#f4dca0" stroke="#4a2c10" stroke-width="1.500"/><path d="M-15-2L0-12 15-2z" fill="#d8902a" stroke="#4a2c10" stroke-width="1.500"/><path d="M-4 11V3h8v8z" fill="#7a4a20"/><path d="M-9 11q-2-6 0-8 2 2 0 8z" fill="#f0c030"/>`,tavern:`<path d="M-8-7H6V11H-8z" fill="#f0b83a" stroke="#4a2c10" stroke-width="1.800"/><path d="M6-3h6v9H6" fill="none" stroke="#4a2c10" stroke-width="2.200"/><path d="M-10-7q-1-6 4-5 3-5 7-1 6-2 6 6z" fill="#fff" stroke="#4a2c10" stroke-width="1.300"/>`,tower:`<path d="M-7 12L-5-7H5L7 12z" fill="#d8d4cc" stroke="#3a3a40" stroke-width="1.600"/><path d="M-8-7v-6h4v2h2.500v-2h3v2H4v-2h4v6z" fill="#eae6de" stroke="#3a3a40" stroke-width="1.500"/><path d="M-2 0h4v5h-4z" fill="#3a3a40"/>`,harbor:`<circle cy="-9" r="3" fill="none" stroke="#1c3a5a" stroke-width="2.200"/><path d="M0-6V11M-6-2H6M-10 3q1 8 10 8t10-8" fill="none" stroke="#1c3a5a" stroke-width="2.800" stroke-linecap="round"/>`,paddock:`<path d="M-9 12q-2-11 3-16l2-8 4 5q8 1 9 9l-5 2-2-3q-3 5 1 11z" fill="#8a5228" stroke="#2f1808" stroke-width="1.500"/><circle cx="1" cy="-3" r="1.200" fill="#fff"/><path d="M-6-4q-5 4-5 12" stroke="#2f1808" stroke-width="2.500" fill="none"/>`,oasis:`<ellipse cy="9" rx="12" ry="4" fill="#4aa8e0" stroke="#1c4a6a"/><path d="M0 9q-2-9 1-16" stroke="#7a4a20" stroke-width="2.800" fill="none"/><path d="M1-7q-9-6-12 2 6-3 12-2zM1-7q9-6 12 2-6-3-12-2zM1-7q-4-8-10-6 7 1 10 6zM1-7q4-8 10-6-7 1-10 6z" fill="#3f9a48" stroke="#1c5a24" stroke-width=".8"/>`,barn:`<path d="M-12 11V0L-7-8H7l5 8v11z" fill="#c8402c" stroke="#3a1008" stroke-width="1.600"/><path d="M-5 11V2H5v9zM-5 2L5 11M5 2L-5 11" fill="#f4e6c8" stroke="#3a1008" stroke-width="1.200"/>`};
+OV.defs(Object.keys(LOCD).map(k=>`<symbol id="o-l${k}" viewBox="-18 -18 36 36"><path d="M0-17.500L15.200-8.700V8.700L0 17.500-15.200 8.700V-8.700z" fill="#ead9a8" stroke="#7a5a2a" stroke-width="1.200"/>${LOCD[k]}</symbol>`).join(""));
+/* the map never changes during a game, so it is drawn once and kept as one picture */
+let KMAP={k:"",u:""};
+function mapPic(g){const k=g.map.join("");if(KMAP.k===k)return KMAP.u;const W=34.640,pts="0,-20 17.32,-10 17.32,10 0,20 -17.32,10 -17.32,-10";let s="<defs>";
+ for(let t=0;t<8;t++)s+=`<linearGradient id="g${t}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${KD[t][0][0]}"/><stop offset="1" stop-color="${KD[t][0][1]}"/></linearGradient><g id="t${t}"><polygon points="${pts}" fill="url(#g${t})" stroke="rgba(40,25,5,.38)" stroke-width="1"/>${KD[t][1]}</g>`;
+ Object.keys(KB.LOC).forEach(t=>{s+=`<g id="t${t}"><polygon points="${pts}" fill="#ead9a8" stroke="#7a5a2a" stroke-width="1.500"/><polygon points="${pts}" fill="none" stroke="#fff6d8" stroke-width="1.500" transform="scale(.88)"/>${LOCD[KB.LOC[t]]}</g>`});s+="</defs>";
+ for(let c=0;c<400;c++){const x=KB.X(c),y=KB.Y(c);s+=`<use href="#t${g.map[c]}" x="${(W/2+y*W+(x%2?W/2:0)).toFixed(1)}" y="${20+x*30}"/>`}
+ KMAP={k,u:"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${(W*20.5).toFixed(1)} 610" width="${Math.round(W*41)}" height="1220">${s}</svg>`)};return KMAP.u}
+function kingFx(g,cen,R){const a=PREV;if(!OV.can(a,g))return;const T=$("table");let k=0;const gone=[];g.own.forEach((o,i)=>{if(a.own[i]>=0&&o<0)gone.push(i)});
+ g.own.forEach((o,i)=>{if(o>=0&&a.own[i]!==o){const e=T.querySelector(`[data-h="${i}"]`);if(gone.length){const A=cen(gone[0]),B=cen(i),d=Math.hypot(A[0]-B[0],A[1]-B[1])/(R*1.730);OV.hop(e,A[0],A[1],B[0],B[1],{n:Math.min(5,Math.max(1,Math.round(d))),h:R})}else OV.drop(e,{h:R*2.600,d:k++*110,t:330,s:()=>OV.snd.wood()})}});
+ const nl=OV.newLog(a,g);if(nl.some(l=>/takes a/.test(l.t))){OV.later(300,()=>OV.snd.good());const p=g.cur,i=g.last&&g.last.ks[g.last.ks.length-1];if(i!=null){const c=cen(i),t=g.P[p].tiles[g.P[p].tiles.length-1];OV.rise($("kbFly"),c[0],c[1]-R,[["l"+t,"+1"]],{d:300,k:R/14,t:1200})}}
+ if(g.act&&!a.act)OV.snd.card()}
+
 let PREV=null,CB=null,CBk="",HR=LS.get("kb_r",14);
 function coachGet(g){const k=g.turn+"|"+(g.mand||0)+"|"+(g.act?g.act.t+(g.act.from||""):"")+"|"+(NET.v||0);if(k!==CBk){CBk=k;CB=KB.coach(g)}return CB}
 function coachPanel(who,best){return`<div class="cpanel"><div class="ch">🎓 Coach for ${esc(who)}</div><div class="mv">🥇 ${esc(best.t)}</div><ul>${best.why.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><div class="r2"><button class="btn sm" data-act="cshow">👉 Do it</button><button class="btn sm" data-act="coff">I've got it from here</button></div></div>`}
@@ -505,20 +537,23 @@ function render(){if(!G)return;const g=G,d=KB.dec(g);
  $("tInfo").innerHTML=`Turn ${g.turn}`+(MODE==="online"?' <span class="online">🌐</span>':"");$("tSnd").textContent=S.sound?"🔊":"🔇";
  renderBoard(g,d,v);renderStatus(g,d,v);renderPanel(g,d,v);renderMe(g,v,d);renderOpps(g,v,d);renderLog(g,v);sounds(PREV,g);PREV=KB.clone(g);schedule(g,d)}
 const mine=(d,v)=>v>=0&&d.who===v&&G.ph!=="over";
-function renderBoard(g,d,v){const my=mine(d,v);const t=new Set(),f=new Set();if(my&&(S.helper||d.kind!=="turn")){d.opts.forEach(o=>{if(o.k==null)return;if(d.kind==="from")f.add(o.k);else t.add(o.k)})}
+function renderBoard(g,d,v){const my=mine(d,v);const t=new Set(),f=new Set();if(my)d.opts.forEach(o=>{if(o.k==null)return;if(d.kind==="from")f.add(o.k);else t.add(o.k)});
  const cg=new Set();if(CB&&CB.best){const o=d.opts.find(o=>o.id===CB.best.id);if(o&&o.k!=null)cg.add(o.k)}
- const h=boardSVG(g,{r:HR,t,f,cg,last:new Set(g.last&&g.ph!=="over"?g.last.ks:[])});const box=$("table");const sl=box.scrollLeft,st=box.scrollTop;
- if(setH(box,h)){box.querySelectorAll("polygon[data-k]").forEach(e=>e.onclick=()=>hexTap(+e.dataset.k));if(!renderBoard.c){renderBoard.c=1;setTimeout(()=>{box.scrollLeft=(box.scrollWidth-box.clientWidth)/2},30)}else{box.scrollLeft=sl;box.scrollTop=st}}}
+ const h=boardSVG(g,{r:HR,t,f,cg,q:!(S.helper||d.kind!=="turn"),last:new Set(g.last&&g.ph!=="over"?g.last.ks:[])});const box=$("table");const sl=box.scrollLeft,st=box.scrollTop;
+ if(setH(box,h)){box.querySelectorAll("polygon[data-k]").forEach(e=>e.onclick=()=>hexTap(+e.dataset.k));const nh=box.querySelector(".nohit");if(nh)nh.addEventListener("click",()=>hexTap(-1));if(!renderBoard.c){renderBoard.c=1;setTimeout(()=>{box.scrollLeft=(box.scrollWidth-box.clientWidth)/2},30)}else{box.scrollLeft=sl;box.scrollTop=st}}
+ /* on a phone the map is wider than the screen: slide to where you can build */if(my&&t.size&&renderBoard.k!==g.log.length+":"+d.kind){renderBoard.k=g.log.length+":"+d.kind;const see=k=>{const [x,y]=boardSVG.cen(k);return x>box.scrollLeft+12&&x<box.scrollLeft+box.clientWidth-12&&y>box.scrollTop+12&&y<box.scrollTop+box.clientHeight-12};const L=[...t];if(!L.some(see)&&box.scrollWidth>box.clientWidth+4){const q=boardSVG.cen(L[L.length>>1]);box.scrollTo({left:q[0]-box.clientWidth/2,top:q[1]-box.clientHeight/2,behavior:"smooth"})}}
+ kingFx(g,boardSVG.cen,boardSVG.R)}
 function hexTap(k){const d=KB.dec(G);if(!mine(d,VIEW))return;const o=d.opts.find(o=>o.k===k);if(o){SFX.tap();choose(o.id)}else{SFX.bad();tip(d.kind==="from"?"Pick one of your settlements that can move":"You can't build there")}}
 function renderStatus(g,d,v){setH($("status"),`<div class="kbc">${g.cards.map(c=>`<div><b>${KB.KBC[c].n}</b>${KB.KBC[c].d}</div>`).join("")}</div><div class="zoombar"><button id="zOut">−</button><button id="zIn">+</button></div>`);
  $("zOut").onclick=()=>{HR=Math.max(9,HR-2);LS.set("kb_r",HR);$("table").__h=null;render()};$("zIn").onclick=()=>{HR=Math.min(26,HR+2);LS.set("kb_r",HR);$("table").__h=null;render()}}
-function tcard(t){return`<span class="tcard" style="background:${TC[t]}">${["🌿","🪨","🏜️","🌸","🌲"][t]} ${KB.TN[t]}</span>`}
+function tcard(t){return`<span class="tcard" style="background:linear-gradient(${KD[t][0][0]},${KD[t][0][1]})"><svg viewBox="-17 -15 34 30"><rect x="-17" y="-15" width="34" height="30" fill="${KD[t][0][0]}"/>${KD[t][1]}</svg> ${KB.TN[t]}</span>`}
+function hsSVG(p){return`<svg class="hs" viewBox="-.32 -.38 .72 .66">${OV.house(PC[p],PCD[p],PCL[p])}</svg>`}
 function tilesHTML(P){return P.tiles.length?`<div class="tiles">${P.tiles.map((t,i)=>`<span class="tl${P.used.includes(i)?" used":""}${P.fresh.includes(i)?" new":""}" title="${esc(KB.LD[t])}">${LI[t]} ${KB.LN[t]}</span>`).join("")}</div>`:""}
 function renderMe(g,v,d){if(v<0){setH($("meBox"),"");return}const P=g.P[v];const sc=KB.score(g,v);
- const h=`<div class="me${d.who===v?" turn":""}" data-pl="${v}"><div class="hd"><span class="sw2" style="background:${PC[v]}"></span><span class="nm" data-gnuid="${P.bot?"":(P.id||"")}">${esc(P.name)}${P.name==="You"?"":" (you)"}${P.coach?`<span class="cbadge">🎓 Coach</span>`:""}</span><span class="pts">${sc.total}<small> gold</small></span></div>
-  <div class="mini"><span>Card: ${tcard(P.card)}</span><span>🏠 ${P.left} left</span><span>🏰 ${sc.castles}</span>${g.cards.map(c=>`<span>${KB.KBC[c].n} ${sc.cards[c]}</span>`).join("")}</div>${tilesHTML(P)}</div>`;setH($("meBox"),h)}
+ const h=`<div class="me${d.who===v?" turn":""}" data-pl="${v}"><div class="hd">${hsSVG(v)}<span class="nm" data-gnuid="${P.bot?"":(P.id||"")}">${esc(P.name)}${P.name==="You"?"":" (you)"}${P.coach?`<span class="cbadge">🎓 Coach</span>`:""}</span><span class="pts">${sc.total}<small> gold</small></span></div>
+  <div class="mini">${tcard(P.card)}<span>${hsSVG(v)} ${P.left} left</span><span>Castles ${sc.castles}</span>${g.cards.map(c=>`<span>${KB.KBC[c].n} ${sc.cards[c]}</span>`).join("")}</div>${tilesHTML(P)}</div>`;setH($("meBox"),h)}
 function renderOpps(g,v,d){const h=g.P.map((P,p)=>{if(p===v)return"";const here=(MODE==="online"||MODE==="tv")&&!P.bot?`<span class="dot${isHere(P.id)?"":" off"}"></span>`:"";const turn=d.who===p;const sc=KB.score(g,p);
-  return`<div class="op${turn?" turn":""}" data-pl="${p}"><div class="hd">${here}<span class="sw2" style="background:${PC[p]}"></span><span class="nm" data-gnuid="${P.bot?"":(P.id||"")}">${esc(P.name)}${P.bot===2?" 🤖 (auto)":P.bot?" 🤖":""}${P.coach?`<span class="cbadge">🎓</span>`:""}</span>${turn?'<span class="small" style="color:var(--gold)">· thinking…</span>':""}<span class="pts">${sc.total}</span></div><div class="mini"><span>🏠 ${P.left} left</span>${P.tiles.map(t=>`<span>${LI[t]}</span>`).join("")}</div></div>`}).join("");setH($("opps"),h)}
+  return`<div class="op${turn?" turn":""}" data-pl="${p}" style="--pc:${PC[p]}"><div class="hd">${here}<span class="nm" data-gnuid="${P.bot?"":(P.id||"")}">${esc(P.name)}${P.bot===2?" 🤖 (auto)":P.bot?" 🤖":""}${P.coach?`<span class="cbadge">🎓</span>`:""}</span><span class="pts">${sc.total}<small> gold</small></span></div><div class="mini"><span>${hsSVG(p)}${P.left}</span>${P.tiles.map(t=>LI[t]).join("")}</div></div>`}).join("");setH($("opps"),h)}
 const YOUV={builds:"build",takes:"take",uses:"use",leaves:"leave",loses:"lose",goes:"go",wins:"win",has:"have"};
 const youFix=t=>t.replace(/(^|[.!] )You (\w+)/g,(m,a,w)=>a+"You "+(YOUV[w]||w));
 function renderLog(g,v){const L=g.log.slice(-(renderLog.all?200:6));if(setH($("log"),L.map(l=>`<div class="${l.p===v&&v>=0?"me2":""}">${esc(youFix(l.t))}</div>`).join("")))$("log").scrollTop=1e6}
@@ -527,10 +562,10 @@ function renderPanel(g,d,v){netBanner(g);let h="";
  if(g.ph==="over"){h=overHTML(g);if(setH($("panel"),h))wireOver();return}
  if(!mine(d,v)){const P=g.P[d.who];h=`<div class="panel"><h3>⏳ ${esc(P.name)}${P.bot?" 🤖":""} is building on ${KB.TN[P.card]}…</h3>`;if(MODE==="online"&&!P.bot)h+=`<button class="btn sm sec" id="nudge">📲 Nudge ${esc(P.name)}</button>`;h+=`<div id="tmr"></div></div>`;if(setH($("panel"),h)&&$("nudge"))$("nudge").onclick=()=>nudge(P.name);updTimer(g,d);return}
  h=`<div class="panel">`;if(CB)h=coachPanel(g.P[v].name,CB.best)+h;const P=g.P[v];
- if(d.kind==="turn"){const left=3-g.mand;h+=`<h3>${left>0&&d.opts.some(o=>o.k!=null)?`Build ${left} more on ${KB.TN[P.card]}`:"Your turn"}</h3><div class="help">${left>0?(S.helper?"Tap an outlined ":"Tap a ")+KB.TN[P.card].toLowerCase()+" hex. It must touch your settlements if it can.":"Use any tiles you like, then end your turn."}</div>
+ if(d.kind==="turn"){const left=3-g.mand;h+=`<h3>${left>0&&d.opts.some(o=>o.k!=null)?`Build ${left} more on ${KB.TN[P.card]}`:"Your turn"}</h3><div class="help">${left>0?(S.helper?"Tap a glowing ":"Tap a ")+KB.TN[P.card].toLowerCase()+" hex. It must touch your settlements if it can.":"Use any tiles you like, then end your turn."}</div>
   <div class="opts">${d.opts.filter(o=>o.t).map(o=>`<button class="opt${CB&&CB.best.id===o.id?" cglow":""}" data-o="${o.id}">${LI[o.t]} Use ${KB.LN[o.t]}</button>`).join("")}${d.opts.some(o=>o.id==="end")?`<button class="opt go${CB&&CB.best.id==="end"?" cglow":""}" data-o="end">✔ End turn</button>`:""}</div>`}
  else if(d.kind==="from")h+=`<h3>${LI[d.tile]} ${KB.LN[d.tile]}: which settlement moves?</h3><div class="help">Tap one of your glowing settlements. ${esc(KB.LD[d.tile])}</div><div class="opts"><button class="opt" data-o="cancel">Cancel</button></div>`;
- else{h+=`<h3>${d.tile==="mand"?"Build":LI[d.tile]+" "+KB.LN[d.tile]}</h3><div class="help">Tap an outlined hex. ${d.tile!=="mand"?esc(KB.LD[d.tile]):""}</div>${d.opts.some(o=>o.id==="cancel")?`<div class="opts"><button class="opt" data-o="cancel">Cancel</button></div>`:""}`}
+ else{h+=`<h3>${d.tile==="mand"?"Build":LI[d.tile]+" "+KB.LN[d.tile]}</h3><div class="help">Tap a glowing hex. ${d.tile!=="mand"?esc(KB.LD[d.tile]):""}</div>${d.opts.some(o=>o.id==="cancel")?`<div class="opts"><button class="opt" data-o="cancel">Cancel</button></div>`:""}`}
  h+=`<div id="tmr"></div></div>`;
  if(setH($("panel"),h)){$("panel").querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>choose(b.dataset.o));
   $("panel").querySelectorAll('[data-act="coff"]').forEach(b=>b.onclick=coachOff);$("panel").querySelectorAll('[data-act="cshow"]').forEach(b=>b.onclick=()=>{if(CB)choose(CB.best.id)})}
@@ -550,13 +585,12 @@ function choose(id){if(MODE==="online"){if(NET.pending)return;NET.pending=true;$
 function afterMove(d){if(MODE==="local"){const nd=KB.dec(G);if(d.who>=0&&!G.P[d.who].bot)lastHuman=d.who;if(nd.who>=0&&!G.P[nd.who].bot&&nd.who!==d.who&&humans().length>1)lastHuman=-1;saveLocal()}render()}
 $("coverGo").onclick=()=>{const d=KB.dec(G);lastHuman=d.who;coverFor=-1;$("cover").classList.add("hidden");render()};
 function schedule(g,d){clearTimeout(botT);clearTimeout(timerT);if(g.ph==="over"||d.who<0)return;
- if(MODE==="local"){if(g.P[d.who].bot){botT=setTimeout(()=>{if(G!==g)return;const dd=KB.dec(G);if(dd.who!==d.who)return;const id=botMove(G);KB.act(G,id);afterMove(dd)},FAST?5:(d.kind==="buy"?850:d.kind==="act"?700:450)+Math.random()*300);return}
+ if(MODE==="local"){if(g.P[d.who].bot){botT=setTimeout(()=>{if(G!==g)return;const dd=KB.dec(G);if(dd.who!==d.who)return;const id=botMove(G);KB.act(G,id);afterMove(dd)},FAST?5:OV.busy()+(d.kind==="role"?650:480)+Math.random()*250);return}
   if(S.timer){const ms=deadline()-Date.now();if(ms<=0){timerT=setTimeout(()=>{if(G!==g)return;const dd=KB.dec(G);if(dd.who!==d.who)return;tip("⏱ Time's up — the computer played for "+esc(G.P[d.who].name));KB.act(G,botMove(G));afterMove(dd)},50)}else timerT=setTimeout(()=>{updTimer(G,KB.dec(G));schedule(G,KB.dec(G))},Math.min(ms,1000))}return}
  if(MODE==="online"||MODE==="tv")netSchedule(g,d)}
 
 /* ---------- sounds ---------- */
-function sounds(a,b){if(!a||!b||a===b)return;try{const L=b.log.slice(a.log.length);if(b.ph==="over"&&a.ph!=="over"){setTimeout(()=>SFX.win(),300);return}
- if(L.some(l=>/takes a/.test(l.t)))SFX.win();else if(b.log.length!==a.log.length||JSON.stringify(a.own)!==JSON.stringify(b.own))SFX.card()}catch(e){}}
+function sounds(a,b){if(!a||!b||a===b)return;try{if(b.ph==="over"&&a.ph!=="over"){setTimeout(()=>OV.snd.win(),300);return}if(b.cur!==a.cur&&b.cur===VIEW&&VIEW>=0)OV.later(OV.busy()+60,()=>OV.snd.turn())}catch(e){}}
 /* ---------- game over ---------- */
 function raceChart(g){const H=g.hist,n=g.P.length,W=320,Ht=150,max=Math.max(10,...H.flat());const xs=i=>10+i*(W-20)/Math.max(1,H.length-1),ys=v=>Ht-12-Math.max(0,v)*(Ht-24)/max;
  let s=`<svg viewBox="0 0 ${W} ${Ht}" style="width:100%;height:auto;background:rgba(0,0,0,.2);border-radius:12px">`;
@@ -686,7 +720,7 @@ async function netMove(id,who){const r=ref("g/"+NET.gid+"/st"),expect=NET.v;let 
 let netTimer=null;
 function netSchedule(g,d){clearTimeout(netTimer);if(d.who<0)return;const P=g.P[d.who];const v=NET.v;
  const vis=document.visibilityState!=="hidden";const quick=(NET.isHost?500:1300)+Math.random()*500;
- if(P.bot){const delay=FAST?20:(vis?quick:9000+Math.random()*4000);netTimer=setTimeout(()=>{if(NET.v!==v||!G)return;netMove(botMove(G),d.who)},delay);return}
+ if(P.bot){const delay=FAST?20:(vis?quick+OV.busy():9000+Math.random()*4000);netTimer=setTimeout(()=>{if(NET.v!==v||!G)return;netMove(botMove(G),d.who)},delay);return}
  if(NET.cfg&&NET.cfg.timer>0){const ms=deadline()-Date.now();
   if(ms<=0){netTimer=setTimeout(()=>{if(NET.v!==v||!G)return;netMove(botMove(G),d.who)},d.who===NET.me?0:(vis?quick+800:10000));return}
   netTimer=setTimeout(()=>render(),Math.min(ms,1000))}}
