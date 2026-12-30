@@ -251,6 +251,8 @@ body.tv .pl{font-size:17px}body.tv .dc{font-size:15px}
 #gnWd.ph .chars{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))!important}#gnWd.ph .chc .e{height:64px}#gnWd.ph .rk .e svg{height:34px}#gnWd.ph .rk{min-width:0;flex:1 1 0}#gnWd.ph .rk .n{font-size:10px}#gnWd .rk{min-width:0;flex:1 1 0}
 .pl{display:grid;grid-template-columns:auto 1fr;gap:0 8px;padding:6px 9px 7px}.pl>.hd,.pl>.city{grid-column:1/-1}.pl>.chs{grid-column:1;grid-row:2;margin:1px 0 0}.pl>.small{grid-column:2;grid-row:2;text-align:right;align-self:center}.pl>.city{grid-row:3;margin-top:4px}.pl .chs .ovi{width:22px;height:22px}
 @media(max-width:520px) and (orientation:portrait){.hc{min-width:92px;max-width:104px}.hc p{font-size:11px;line-height:1.2}.hand{align-items:flex-start}.grp{margin:4px 0 2px}}
+.dhp{display:inline-block;width:52px;height:46px;vertical-align:middle;border-radius:8px;overflow:hidden;border:2px solid #8a6a2b}.dhp svg{width:100%;height:100%;display:block}#sheetIn .ovi{width:1.7em;height:1.7em;vertical-align:-.5em}
+.dty{display:inline-block;border-radius:8px;padding:3px 10px;font-weight:800;color:#2b1d12;background:var(--tc)}
 </style>
 </head>
 <body>
@@ -882,12 +884,12 @@ const SFX={tap(){tone(620,0,.06)},coin(){tone(1320,0,.08,"square",.05);tone(1760
  turn(){[523,659,784].forEach((f,i)=>tone(f,i*.12,.3))},bad(){tone(196,0,.4,"sawtooth",.07)},win(){[523,659,784,1046].forEach((f,i)=>tone(f,i*.13,.5))}};
 /* ---------- helpers ---------- */
 function show(id){["menu","setup","lobby","room","game"].forEach(s=>$(s).classList.toggle("hidden",s!==id));window.scrollTo(0,0)}
-function tip(t){const e=$("tip");e.innerHTML=t;e.classList.remove("hidden");clearTimeout(tip.t);tip.t=setTimeout(()=>e.classList.add("hidden"),3200)}
-function sheet(h){$("sheetIn").innerHTML=h+'<button class="btn sec" data-close="1">Close</button>';$("sheet").classList.remove("hidden")}
+function tip(t){const e=$("tip");e.innerHTML=cE(t);e.classList.remove("hidden");clearTimeout(tip.t);tip.t=setTimeout(()=>e.classList.add("hidden"),3200)}
+function sheet(h){$("sheetIn").innerHTML=cE(h)+'<button class="btn sec" data-close="1">Close</button>';$("sheet").classList.remove("hidden")}
 $("sheet").addEventListener("click",e=>{if(e.target.id==="sheet"||e.target.dataset.close)$("sheet").classList.add("hidden")});
 function dchip(g,cd,extra){const d=CIT.dd(g,cd.i);return `<span class="dc t${d.t}${cd.art?" art":""}" data-d="${esc(d.n)}">${dPic(d.n)}<b>${CIT.dcost(g,cd)}</b><i>${esc(d.n)}${extra||""}</i></span>`}
-function dHelp(n){const d=CIT.D[n];return `<b>${d.e} ${esc(n)}</b> · ${TYPES[d.t]} · cost ${d.c>99?"—":d.c}${d.x?"<br>"+esc(d.x):""}`}
-document.addEventListener("click",e=>{const t=e.target.closest("[data-d]");if(t){tip(dHelp(t.dataset.d));return}const c=e.target.closest("[data-ch]");if(c){const x=CIT.CH[c.dataset.ch];tip(`<b>${x.e} ${x.r}. ${x.n}</b><br>${esc(x.t)}`)}});
+function dHelp(n){const d=CIT.D[n];return `<b><span class="dhp">${dPic(n)}</span> ${esc(n)}</b> · ${TYPES[d.t]} · cost ${d.c>99?"—":d.c}${d.x?"<br>"+esc(d.x):""}`}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-d]");if(t){tip(dHelp(t.dataset.d));return}const c=e.target.closest("[data-ch]");if(c){const x=CIT.CH[c.dataset.ch];tip(`<b><span class="dhp">${chPic(c.dataset.ch)}</span> ${x.r}. ${x.n}</b><br>${esc(x.t)}`)}});
 /* ---------- extras sheet ---------- */
 function extrasSheet(){const tg=(k,l,s)=>`<label class="tg"><span>${l}${s?`<br><span class="small muted">${s}</span>`:""}</span><input type="checkbox" class="sw" data-s="${k}" ${S[k]?"checked":""}></label>`;
  sheet(`<h3>⚙️ Extras</h3>${tg("helper","Character helper","Power text on characters and Unique districts, who's still to come")}${tg("live","Live score","Each city's points as you go")}${tg("timer","Turn timer (this device)","Off by default. When time runs out, the computer plays for you.")}
@@ -905,8 +907,8 @@ function rulesSheet(){const g=G;const chars=g?g.chars:CIT.PRESETS.starter.c.slic
  <ul><li><b>Gathers:</b> take 2 gold, OR draw 2 district cards and keep 1.</li><li><b>Builds:</b> up to 1 district from your hand, paying its cost (no duplicates).</li><li><b>Uses their power</b> once, any time in the turn.</li></ul>
  <h3>Scoring</h3><ul><li>The cost of every district in your city.</li><li>+3 for having all 5 types (Noble, Religious, Trade, Military, Unique).</li><li>+4 for the first to finish a city, +2 for anyone else who finishes.</li><li>Extra points from Unique districts.</li></ul>
  <p class="small muted">Ties go to whoever revealed the highest-ranked character in the last round.</p>
- <h3>Characters in this game</h3>${chars.map(c=>{const x=CIT.CH[c];return `<p><b>${x.e} ${x.r}. ${x.n}</b> — ${esc(x.t)}</p>`}).join("")}
- <h3>District types</h3><p><span class="dc tN">Noble</span> <span class="dc tR">Religious</span> <span class="dc tT">Trade</span> <span class="dc tM">Military</span> <span class="dc tU">Unique</span></p>
+ <h3>Characters in this game</h3>${chars.map(c=>{const x=CIT.CH[c];return `<p><b>${chE(c)} ${x.r}. ${x.n}</b> — ${esc(x.t)}</p>`}).join("")}
+ <h3>District types</h3><p><span class="dty tN">Noble</span> <span class="dty tR">Religious</span> <span class="dty tT">Trade</span> <span class="dty tM">Military</span> <span class="dty tU">Unique</span></p>
  <h3>Unique districts in this game</h3>${U.map(n=>`<p class="small">${dHelp(n)}</p>`).join("")}
  <h3>Tips</h3><ul><li>Watch which characters are face up — they're out of play this round.</li><li>The Assassin and Thief love targeting whoever looks rich or close to finishing.</li><li>Keep a cheap district handy: finishing first is worth 4 points.</li><li>Tap any district or character for its details.</li></ul>`)}
 $("mRules").onclick=rulesSheet;$("tRules").onclick=rulesSheet;
