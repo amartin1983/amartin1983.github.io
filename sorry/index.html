@@ -203,7 +203,13 @@ body.tv .wrap{max-width:1500px}body.tv .felt{max-width:min(1000px,calc((100vh - 
 @media (min-width:2300px) and (hover:hover) and (pointer:fine){body:not(.tv) .wrap:has(#game:not(.hidden)){zoom:1.7}}
 </style>
 <style>/* gn-safe v1: keep content below the iPhone status bar when opened from the Home Screen */:root{--gnsat:env(safe-area-inset-top,0px)}html.gnsa body{padding-top:var(--gnsat)!important}html.gnsa .top{top:var(--gnsat)!important}html.gnsa .tip{top:calc(var(--gnsat) + 12px)!important}</style><script>try{if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone)document.documentElement.classList.add("gnsa")}catch(e){}</script>
-<!--gntable--><link rel="stylesheet" href="../lib/gntable.css?v=3"><script>document.documentElement.classList.add("gnt","gnt-sorry")</script><script src="../lib/fx/holiday.js?v=1" defer></script><!--/gntable--></head>
+<!--gntable--><link rel="stylesheet" href="../lib/gntable.css?v=3"><script>document.documentElement.classList.add("gnt","gnt-sorry")</script><script src="../lib/fx/holiday.js?v=1" defer></script><!--/gntable--><script src="../lib/ovkit.js?v=4"></script>
+<style>.felt{background:#33206e!important;padding:0!important;border-radius:12px!important;box-shadow:0 6px 0 #1a0f40,0 16px 26px #0008!important}.felt svg{overflow:visible!important}
+[data-pw].can{cursor:pointer}[data-pw].can .pw{animation:srb .7s infinite alternate ease-in-out}@keyframes srb{to{transform:translateY(-1.6px)}}.srR{animation:srr .7s infinite alternate}@keyframes srr{to{stroke-opacity:.3}}
+.scard{font:400 34px/1 Caprasimo,Georgia,serif!important;background:linear-gradient(#fff,#f0e8d2)!important;border-width:3px!important;min-width:58px!important;height:82px!important}.scard.sorry{font-size:17px!important;background:linear-gradient(#f0564a,#c4241a)!important}
+.pdot{width:15px!important;height:15px!important}
+</style>
+</head>
 <body>
 <div class="wrap">
  <section id="menu">
@@ -364,7 +370,7 @@ if(typeof module!=="undefined")module.exports=API;else root.SRY=API})(this);
 "use strict";
 if(/github\.io$/.test(location.hostname))document.body.classList.add("site");
 const $=id=>document.getElementById(id);
-function setH(el,h){if(el.__h===h)return false;el.__h=h;el.innerHTML=h;return true}
+function setH(el,h){h=ovE(h);if(el.__h===h)return false;el.__h=h;el.innerHTML=h;return true}
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const QS=new URLSearchParams(location.search),FAST=QS.has("fast");
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -383,7 +389,7 @@ const SFX={tap(){tone(900,0,.04,"sine",.06)},card(){tone(320,0,.08,"triangle",.0
 /* ---------- helpers ---------- */
 function show(id){["menu","setup","lobby","room","game"].forEach(s=>$(s).classList.toggle("hidden",s!==id));window.scrollTo(0,0)}
 function tip(t){const e=$("tip");e.innerHTML=t;e.classList.remove("hidden");clearTimeout(tip.t);tip.t=setTimeout(()=>e.classList.add("hidden"),3200)}
-function sheet(h){$("sheetIn").innerHTML=h+'<button class="btn sec" data-close="1">Close</button>';$("sheet").classList.remove("hidden")}
+function sheet(h){$("sheetIn").innerHTML=ovE(h)+'<button class="btn sec" data-close="1">Close</button>';$("sheet").classList.remove("hidden")}
 const closeSheet=()=>$("sheet").classList.add("hidden");
 $("sheet").addEventListener("click",e=>{if(e.target.id==="sheet"||e.target.dataset.close)closeSheet()});
 function fmtT(ms){const s=Math.ceil(ms/1000);if(s>=3600)return Math.round(s/3600)+" h";if(s>=120)return Math.round(s/60)+" min";return s+" s"}
@@ -458,7 +464,7 @@ function render(){if(!G)return;const g=G,d=SRY.dec(g);
  $("tInfo").innerHTML=GX.info(g)+(MODE==="online"?' <span class="online">🌐</span>':"");$("tSnd").textContent=S.sound?"🔊":"🔇";
  if(setH($("table"),GX.board(g,d,v)))GX.wireBoard&&GX.wireBoard(g,d,v);
  setH($("status"),`<div class="small muted" style="text-align:center;margin:2px 0 4px">${GX.status(g,d,v)}</div>`);
- renderPanel(g,d,v);setH($("meBox"),v<0?"":row(g,v,v,d,"me"));setH($("opps"),g.P.map((P,p)=>p===v?"":row(g,p,v,d,"op")).join(""));renderLog(g,v);sounds(PREV,g);PREV=SRY.clone(g);schedule(g,d)}
+ renderPanel(g,d,v);setH($("meBox"),v<0?"":row(g,v,v,d,"me"));setH($("opps"),g.P.map((P,p)=>p===v?"":row(g,p,v,d,"op")).join(""));renderLog(g,v);ovS(PREV,g);PREV=SRY.clone(g);schedule(g,d)}
 function row(g,p,v,d,cls){const P=g.P[p];const here=(MODE==="online"||MODE==="tv")&&!P.bot?`<span class="dot${isHere(P.id)?"":" off"}"></span>`:"";
  return`<div class="${cls}${d.who===p&&g.ph!=="over"?" turn":""}"><div class="hd">${here}<span class="nm" data-gnuid="${P.bot?"":(P.id||"")}">${GX.dot?GX.dot(g,p):""}${esc(P.name)}${p===v&&P.name!=="You"?" (you)":""}${P.bot?" 🤖":""}${P.coach&&p===v?`<span class="cbadge">🎓 Coach</span>`:""}</span>${GX.stat?GX.stat(g,p,v):""}<span class="pts">${GX.pts(g,p)}</span></div>${GX.rowExtra?GX.rowExtra(g,p,v):""}</div>`}
 function renderLog(g,v){const L=g.log.slice(-(renderLog.all?300:5));if(setH($("log"),L.map(l=>`<div class="${l.p===v&&v>=0?"me2":""}">${esc(l.t)}</div>`).join("")))$("log").scrollTop=1e6}
@@ -510,6 +516,36 @@ const GX={secret:()=>false,
  overSub:g=>"All pawns home!",
  sfx(a,b){if(b.log.length>a.log.length&&/bumps|SORRY/.test(b.log[b.log.length-1].t)){SFX.bad();return true}return false}};
 function cardHelp(c){return({0:"Start a pawn on any opponent — they go back to Start!",1:"Out of Start, or forward 1",2:"Out of Start, or forward 2"+(G&&G.o.again2?" — then draw again":""),3:"Forward 3",4:"Backward 4",5:"Forward 5",7:"Forward 7, or split between two pawns",8:"Forward 8",10:"Forward 10, or back 1",11:"Forward 11, or swap with an opponent",12:"Forward 12"})[c]||""}
+OV.own=1;document.documentElement.classList.add("ovOwn");
+/* ===== overhaul (Dec 30, 2026): painted board, standing pawns that walk, slide and get bumped home, a real card pile, sounds. The rules are untouched. ===== */
+const ovE=OV.em({"🤖":"cpu","🏆":"crown","🏠":"srh","😕":""});
+const srL=["#ff9a8c","#8ccaff","#ffeb8a","#a2e8a0"],srC=["#e2362c","#1f7fe0","#f5b413","#2f9e44"],srK=["#7e120c","#0b3f7c","#8a5a00","#125224"];
+OV.defs(srC.map((c,i)=>`<linearGradient id="srg${i}" x2="1"><stop offset="0" stop-color="${srL[i]}"/><stop offset=".45" stop-color="${c}"/><stop offset="1" stop-color="${srK[i]}"/></linearGradient><symbol id="o-sr${i}" viewBox="0 0 40 52"><ellipse cx="21" cy="46" rx="16" ry="5.500" fill="#000" opacity=".32"/><g stroke="${srK[i]}" stroke-width="2" stroke-linejoin="round" fill="url(#srg${i})"><path d="M5 44q0-6 7-8 6-6 5-16h6q-1 10 5 16 7 2 7 8-15 7-30 0z"/><circle cx="20" cy="13" r="9.500"/></g><path d="M14 11q1-4 5-5" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" opacity=".85"/></symbol>`).join("")+OV.sym("srh",'<path d="M4 20L20 5l16 15h-5v15H9V20z" fill="#ffd24a"/><path d="M16 35V24h8v11z" fill="#8a4a1a"/>'));
+const srPawn=(c,x,y,n,a)=>`<g transform="translate(${x} ${y})" ${a||""}><g class="pw"><use href="#o-sr${c}" x="-5.400" y="-10.800" width="10.800" height="14.040"/><text y="1.400" font-size="4.800" text-anchor="middle" fill="#fff" stroke="${srK[c]}" stroke-width="1" paint-order="stroke" font-weight="900" font-family="Nunito,system-ui">${n}</text></g></g>`;
+boardSVG=function(g,hl){const U=10,used=new Set(g.P.map(P=>P.col));let h=`<svg viewBox="-3 -3 166 166"><defs><pattern id="srp" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="#f8ecd0"/><rect width="6" height="12" fill="#f2e2be"/></pattern></defs><rect x="-3" y="-3" width="166" height="166" rx="7" fill="#33206e"/><rect x="-1.200" y="-1.200" width="162.400" height="162.400" rx="5" fill="#fdf6e4"/><rect x="10" y="10" width="140" height="140" rx="3" fill="url(#srp)" stroke="#33206e" stroke-width=".8"/>`;
+ for(let q=0;q<60;q++){const[x,y]=sq(q);h+=`<rect x="${x*U+.45}" y="${y*U+.45}" width="${U-.9}" height="${U-.9}" rx="1.800" fill="#fffdf6" stroke="#8f82b8" stroke-width=".55"/>`}
+ SRY.SLIDES.forEach(s=>{const a=sq(s.from),b=sq((s.from+s.len-1)%60),x1=a[0]*U+5,y1=a[1]*U+5,x2=b[0]*U+5,y2=b[1]*U+5,c=s.c;h+=`<g stroke="${srK[c]}" stroke-width=".7"><path d="M${x1} ${y1}L${x2} ${y2}" stroke="${srK[c]}" stroke-width="5" stroke-linecap="round"/><path d="M${x1} ${y1}L${x2} ${y2}" stroke="${srC[c]}" stroke-width="3.600" stroke-linecap="round"/><circle cx="${x2}" cy="${y2}" r="3.700" fill="${srC[c]}"/><circle cx="${x2}" cy="${y2}" r="1.700" fill="${srL[c]}" stroke="none"/><path d="M-3.400-3.600h6.800L0 3.400z" fill="${srC[c]}" transform="translate(${x1} ${y1}) rotate(${[-90,0,90,180][c]})"/></g>`});
+ for(let c=0;c<4;c++){const on=used.has(c)?1:.32;for(let k=1;k<=5;k++){const[x,y]=safeXY(c,k);h+=`<rect x="${x*U+.45}" y="${y*U+.45}" width="${U-.9}" height="${U-.9}" rx="1.800" fill="${srC[c]}" stroke="${srK[c]}" stroke-width=".7" opacity="${on}"/><rect x="${x*U+1.600}" y="${y*U+1.500}" width="${U-3.200}" height="2" rx="1" fill="#fff" opacity="${.4*on}"/>`}
+  const s=sq(15*c+4),z=(cx,cy,t)=>{h+=`<g opacity="${on}"><circle cx="${cx}" cy="${cy}" r="12.300" fill="${srK[c]}"/><circle cx="${cx}" cy="${cy}" r="11" fill="${srC[c]}"/><circle cx="${cx}" cy="${cy}" r="8.800" fill="${srL[c]}" opacity=".75"/><rect x="${cx-9}" y="${cy+9.600}" width="18" height="6" rx="3" fill="${srK[c]}"/><text x="${cx}" y="${cy+14.100}" font-size="4.600" text-anchor="middle" fill="#fff" font-family="Nunito,system-ui" font-weight="900" letter-spacing=".3">${t}</text></g>`};z((s[0]+IN[c][0]*2+.5)*U,(s[1]+IN[c][1]*2+.5)*U,"START");const hm=safeXY(c,6);z((hm[0]+.5)*U,(hm[1]+.5)*U,"HOME")}
+ const n=g.deck.length,cd=g.card,so=cd===0;h+=`<text x="80" y="62" font-size="17" font-weight="400" text-anchor="middle" fill="#33206e" font-family="Caprasimo,Georgia,serif" transform="rotate(-6 80 60)">Sorry!</text>`;
+ h+=`<g transform="translate(66 88)">${[2,1,0].filter(k=>n>k*8).map(k=>`<rect x="${-10-k}" y="${-14-k}" width="20" height="28" rx="2.400" fill="#33206e" stroke="#fff" stroke-width="1"/>`).join("")}<circle r="6" fill="none" stroke="#f5b413" stroke-width="1.600"/><path d="M-2.500 1.500q2.500-4 5 0M-2.300-2h.1M2.200-2h.1" stroke="#f5b413" stroke-width="1.500" stroke-linecap="round" fill="none"/></g>`;
+ if(g.ph!=="over")h+=`<g transform="translate(94 88)"><g id="srCard"><rect x="-10" y="-14" width="20" height="28" rx="2.400" fill="${so?"#e2362c":"#fffdf6"}" stroke="#33206e" stroke-width="1.300"/>${so?`<text y="1.800" font-size="5.600" text-anchor="middle" fill="#fff" font-weight="400" font-family="Caprasimo,Georgia,serif">Sorry!</text>`:`<text y="5" font-size="${cd>9?13:16}" text-anchor="middle" fill="#33206e" font-family="Caprasimo,Georgia,serif">${cd}</text>`}</g></g>`;
+ const L=[];g.P.forEach((P,p)=>P.pw.forEach((w,i)=>{const[x,y]=pawnXY(P,w,i);L.push([y,x,p,i,P.col])}));L.sort((a,b)=>a[0]-b[0]).forEach(([y,x,p,i,c])=>{const H=hl.has(p+":"+i);if(H)h+=`<ellipse class="srR" cx="${x*U}" cy="${y*U+1.500}" rx="6" ry="4.200" fill="#ffe06688" stroke="#ff9c1a" stroke-width="1.500"/>`;h+=srPawn(c,x*U,y*U,i+1,`data-pw="${p}:${i}"${H?' class="can"':""}`)});
+ return h+`</svg>`};
+GX.pts=()=>"";
+GX.wireBoard=function(g,d,v){if(!mine(d,v))return;$("table").querySelectorAll("[data-pw].can").forEach(e=>e.onclick=()=>{const i=e.dataset.pw.split(":")[1],o=d.opts.filter(x=>x.split(":")[1]===i);if(o.length===1){SFX.tap();choose(o[0])}else if(d.opts.length>8){GRP=+i;SFX.tap();render()}else tip("Pick one of the moves for pawn "+(+i+1))})};
+function ovS(a,b){if(!OV.on()||!a||!b||a===b){sounds(a,b);return}try{srFx(a,b)}catch(e){console.error(e)}if(b.ph==="over"&&a.ph!=="over")OV.later(OV.busy()+200,()=>SFX.win())}
+function srFx(a,b){if(a.turn===b.turn)return;const T=$("table"),q=(p,i)=>T.querySelector(`[data-pw="${p}:${i}"] .pw`),U=10,c=a.card,p=a.cur,id=(b.last&&b.last.id)||"",f=id.split(":"),C=a.P[p].col;let t=0;
+ const xy=(P,w,i)=>pawnXY(P,w,i).map(z=>z*U),st=(w,n)=>{const s=Object.assign({},w);if(n>0){if(s.z==="loop"){if(s.q===15*C+2)return{z:"safe",k:1};return{z:"loop",q:(s.q+1)%60}}if(s.z==="safe")return s.k===5?{z:"home"}:{z:"safe",k:s.k+1};return s}if(s.z==="loop")return{z:"loop",q:(s.q+59)%60};if(s.z==="safe")return s.k===1?{z:"loop",q:15*C+2}:{z:"safe",k:s.k-1};return s};
+ const walk=(i,n,d)=>{const e=q(p,i);if(!e)return 0;const P=a.P[p],L=[xy(P,P.pw[i],i)];let w=P.pw[i];for(let k=0;k<Math.abs(n);k++){w=st(w,n);L.push(xy(P,w,i))}const E=xy(b.P[p],b.P[p].pw[i],i),z=L[L.length-1],sl=Math.hypot(E[0]-z[0],E[1]-z[1])>5;const F=[],m=L.length-1,per=Math.min(170,1300/m);L.forEach((o,k)=>{F.push({transform:`translate(${o[0]-E[0]}px,${o[1]-E[1]}px)`,offset:k/m});if(k<m)F.push({transform:`translate(${(o[0]+L[k+1][0])/2-E[0]}px,${(o[1]+L[k+1][1])/2-E[1]-4}px)`,offset:(k+.5)/m})});
+  OV.an(e,F,{t:per*m,d,e:"linear",keep:sl});for(let k=1;k<=m;k++)OV.later(d+per*k-30,()=>OV.snd.step());let u=d+per*m;if(sl&&b.P[p].pw[i].z==="loop"){OV.an(e,[{transform:`translate(${z[0]-E[0]}px,${z[1]-E[1]}px)`},{transform:"none"}],{t:430,d:u,e:"cubic-bezier(.3,0,.3,1)"});OV.later(u,()=>{OV.snd.whoosh();OV.T(0,.4,300,.09,"sine",900)});u+=430}if(b.P[p].pw[i].z==="home"&&P.pw[i].z!=="home")OV.later(u,()=>{OV.snd.good();OV.an(e,[{transform:"none"},{transform:"translateY(-9px) scale(1.250)",offset:.4},{transform:"none"}],{t:420})});return u};
+ const arc=(pp,i,d,h,tm)=>{const e=q(pp,i);if(!e)return d;const A=xy(a.P[pp],a.P[pp].pw[i],i),E=xy(b.P[pp],b.P[pp].pw[i],i);if(A[0]===E[0]&&A[1]===E[1])return d;OV.an(e,[{transform:`translate(${A[0]-E[0]}px,${A[1]-E[1]}px)`},{transform:`translate(${(A[0]-E[0])/2}px,${(A[1]-E[1])/2-h}px) scale(1.300)`,offset:.5},{transform:"none"}],{t:tm||480,d});return d+(tm||480)};
+ if(f[0]==="m")t=walk(+f[1],c,0);else if(f[0]==="b")t=walk(+f[1],c===4?-4:-1,0);else if(f[0]==="7"){t=walk(+f[1],+f[2],0);t=walk(+f[3],7-f[2],t+120)}else if(f[0]==="s"||f[0]==="y"){t=arc(p,+f[1],0,16,460);OV.later(420,()=>f[0]==="y"?(OV.snd.knock(),OV.T(0,.35,220,.16,"sawtooth",110)):OV.snd.wood())}else if(f[0]==="x"){t=arc(p,+f[1],0,18,560);arc(+f[2],+f[3],0,-14,560);OV.snd.whoosh()}
+ /* bumped pawns fly back to Start when the mover arrives */
+ a.P.forEach((P,pp)=>P.pw.forEach((w,i)=>{const z=b.P[pp].pw[i];if(w.z==="loop"&&z.z==="start"&&!(pp===p&&f[1]==i)){const d=Math.max(0,t-120);arc(pp,i,d,34,620);OV.later(d,()=>{OV.snd.knock();OV.T(0,.5,700,.1,"triangle",160)});t=Math.max(t,d+620)}}));
+ const K=T.querySelector("#srCard");if(K){OV.an(K,[{transform:"translate(-28px,0) scaleX(-1)"},{transform:"translate(-12px,-8px) scaleX(.05) scale(1.200)",offset:.5},{transform:"none"}],{t:430,d:t+60});OV.later(t+80,()=>OV.snd.card());t+=430}
+ OV.hold(t+120)}
+
 /* ---------- timer ---------- */
 function timerOn(){return MODE==="online"||MODE==="tv"?(NET.cfg&&(NET.cfg||{}).timer>0):S.timer}
 function timerLen(){return MODE==="online"||MODE==="tv"?(NET.cfg||{}).timer:S.timerSec}
@@ -522,7 +558,7 @@ function choose(id){if(MODE==="online"){if(NET.pending)return;NET.pending=true;$
 function afterMove(d){if(MODE==="local"){const nd=SRY.dec(G);if(d.who>=0&&!G.P[d.who].bot)lastHuman=d.who;if(nd.who>=0&&!G.P[nd.who].bot&&nd.who!==d.who&&humans().length>1)lastHuman=-1;saveLocal()}render()}
 $("coverGo").onclick=()=>{const d=SRY.dec(G);lastHuman=d.who;coverFor=-1;$("cover").classList.add("hidden");render()};
 function schedule(g,d){clearTimeout(botT);clearTimeout(timerT);if(g.ph==="over"||d.who<0)return;
- if(MODE==="local"){if(g.P[d.who].bot){botT=setTimeout(()=>{if(G!==g)return;const dd=SRY.dec(G);if(dd.who!==d.who)return;const id=botMove(G);SRY.act(G,id);afterMove(dd)},FAST?5:(d.kind==="buy"?850:d.kind==="act"?700:450)+Math.random()*300);return}
+ if(MODE==="local"){if(g.P[d.who].bot){botT=setTimeout(()=>{if(G!==g)return;const dd=SRY.dec(G);if(dd.who!==d.who)return;const id=botMove(G);SRY.act(G,id);afterMove(dd)},FAST?5:OV.busy()+(d.kind==="buy"?850:d.kind==="act"?700:450)+Math.random()*300);return}
   if(S.timer){const ms=deadline()-Date.now();if(ms<=0){timerT=setTimeout(()=>{if(G!==g)return;const dd=SRY.dec(G);if(dd.who!==d.who)return;tip("⏱ Time's up — the computer played for "+esc(G.P[d.who].name));SRY.act(G,botMove(G));afterMove(dd)},50)}else timerT=setTimeout(()=>{updTimer(G,SRY.dec(G));schedule(G,SRY.dec(G))},Math.min(ms,1000))}return}
  if(MODE==="online"||MODE==="tv")netSchedule(g,d)}
 
@@ -713,4 +749,4 @@ function tick(){var g;try{g=G}catch(e){return}if(!g){hide();return}
 var R=window.render;if(typeof R==="function"){window.render=function(){var r=R.apply(this,arguments);try{tick()}catch(e){}return r}}
 setInterval(function(){try{tick()}catch(e){}},1200);
 })();</script>
-<!--gnfx-game--><script src="../lib/fx/common.js?v=4"></script><script src="../lib/fx/sorry.js?v=4"></script><!--/gnfx-game--></body></html>
+<!--gnfx-game--><script src="../lib/fx/common.js?v=5"></script><script src="../lib/fx/sorry.js?v=5"></script><!--/gnfx-game--></body></html>

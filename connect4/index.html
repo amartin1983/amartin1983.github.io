@@ -209,7 +209,20 @@ body.tv .wrap{max-width:1500px}body.tv .felt{max-width:min(900px,calc((100vh - 2
 @media (min-width:2300px) and (hover:hover) and (pointer:fine){body:not(.tv) .wrap:has(#game:not(.hidden)){zoom:1.7}}
 </style>
 <style>/* gn-safe v1: keep content below the iPhone status bar when opened from the Home Screen */:root{--gnsat:env(safe-area-inset-top,0px)}html.gnsa body{padding-top:var(--gnsat)!important}html.gnsa .top{top:var(--gnsat)!important}html.gnsa .tip{top:calc(var(--gnsat) + 12px)!important}</style><script>try{if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone)document.documentElement.classList.add("gnsa")}catch(e){}</script>
-<!--gntable--><link rel="stylesheet" href="../lib/gntable.css?v=3"><script>document.documentElement.classList.add("gnt","gnt-connect4")</script><script src="../lib/fx/holiday.js?v=1" defer></script><!--/gntable--></head>
+<!--gntable--><link rel="stylesheet" href="../lib/gntable.css?v=3"><script>document.documentElement.classList.add("gnt","gnt-connect4")</script><script src="../lib/fx/holiday.js?v=1" defer></script><!--/gntable--><script src="../lib/ovkit.js?v=4"></script>
+<style>.felt{background:none!important;box-shadow:none!important;padding:0 10px 6px!important;border:0!important;position:relative;overflow:visible!important}
+.c4b{position:relative;padding:10px;border-radius:18px;background:#071238;box-shadow:0 0 0 0 #000,0 14px 22px #0007}
+.c4d{display:grid;position:relative;z-index:1}.c4d i{aspect-ratio:1;display:block;min-width:0}.c4d svg{width:92%;height:92%;margin:4%;display:block}
+.c4g{position:absolute!important;inset:0!important;margin:0!important;padding:10px!important;z-index:2;gap:0!important;border-radius:18px;box-shadow:inset 0 3px 0 #7fb0ff,inset 0 -6px 0 #0c2f96,inset 0 0 0 3px #1c4fd0;background:linear-gradient(#2f6bf0,#1d4fd0) top/100% 10px no-repeat,linear-gradient(#1a49c4,#1540b0) bottom/100% 10px no-repeat,linear-gradient(#2a62e6,#1a49c4) left/10px 100% no-repeat,linear-gradient(#2a62e6,#1a49c4) right/10px 100% no-repeat!important}
+.c4g::before,.c4g::after{content:none!important}.c4d{gap:0!important}
+html.gnt-connect4 .c4c,.c4c,.c4c.win,.c4c.last{border-radius:0!important;outline:0!important;animation:none!important;box-shadow:none!important;background:radial-gradient(circle,#0000 0 39.5%,#0a2a8c 40.5% 44%,#3f7bff 45% 46.500%,#2359de 47.500%)!important}
+.c4c.win{background:radial-gradient(circle,#0000 0 39%,#fff 40.500% 46%,#2359de 47.500%)!important}.c4c.last::after{content:"";position:absolute;inset:42%!important;border-radius:50%;background:#fff!important;box-shadow:0 0 0 2px #0004}.c4c.c4col:hover{filter:brightness(1.14)}
+.c4cols{gap:0!important;margin:0 10px 2px!important;min-height:26px}.c4cols button{background:none!important;padding:0!important;position:relative;border-radius:50% 50% 10px 10px!important}.c4cols svg{width:78%;display:block;margin:0 auto;opacity:.55;clip-path:inset(0 0 42% 0);margin-bottom:-30%;transition:.15s}.c4cols button:hover svg,.c4cols button:focus-visible svg{opacity:1;transform:translateY(-4px)}.c4cols button.hint svg{opacity:1;filter:drop-shadow(0 0 7px #fff)}.c4cols button.hint{background:none!important;box-shadow:inset 0 -4px 0 #fff}
+.c4ft{display:flex;justify-content:space-between;margin:-8px -8px 0;height:20px}.c4ft i{width:17%;background:linear-gradient(#1a49c4,#0c2f96);border-radius:4px 4px 8px 8px;box-shadow:0 5px 8px #0007}
+.disc{border:0!important;width:20px!important;height:20px!important;vertical-align:-4px!important;background:none!important}.disc svg{display:block;width:100%;height:100%}
+.panel .disc.p0{background:radial-gradient(circle at 35% 30%,#ff8f80,#e23329 60%,#93130e)!important}.panel .disc.p1{background:radial-gradient(circle at 35% 30%,#fff3a0,#ffc824 60%,#b97a00)!important}
+</style>
+</head>
 <body>
 <div class="wrap">
  <section id="menu">
@@ -347,7 +360,7 @@ if(typeof module!=="undefined")module.exports=API;else root.C4=API})(this);
 "use strict";
 if(/github\.io$/.test(location.hostname))document.body.classList.add("site");
 const $=id=>document.getElementById(id);
-function setH(el,h){if(el.__h===h)return false;el.__h=h;el.innerHTML=h;return true}
+function setH(el,h){h=ovE(h);if(el.__h===h)return false;el.__h=h;el.innerHTML=h;return true}
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const QS=new URLSearchParams(location.search),FAST=QS.has("fast");
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -365,7 +378,7 @@ const SFX={tap(){tone(900,0,.04,"sine",.06)},card(){tone(320,0,.08,"triangle",.0
 /* ---------- helpers ---------- */
 function show(id){["menu","setup","lobby","room","game"].forEach(s=>$(s).classList.toggle("hidden",s!==id));window.scrollTo(0,0)}
 function tip(t){const e=$("tip");e.innerHTML=t;e.classList.remove("hidden");clearTimeout(tip.t);tip.t=setTimeout(()=>e.classList.add("hidden"),3200)}
-function sheet(h){$("sheetIn").innerHTML=h+'<button class="btn sec" data-close="1">Close</button>';$("sheet").classList.remove("hidden")}
+function sheet(h){$("sheetIn").innerHTML=ovE(h)+'<button class="btn sec" data-close="1">Close</button>';$("sheet").classList.remove("hidden")}
 const closeSheet=()=>$("sheet").classList.add("hidden");
 $("sheet").addEventListener("click",e=>{if(e.target.id==="sheet"||e.target.dataset.close)closeSheet()});
 function fmtT(ms){const s=Math.ceil(ms/1000);if(s>=3600)return Math.round(s/3600)+" h";if(s>=120)return Math.round(s/60)+" min";return s+" s"}
@@ -438,7 +451,7 @@ function render(){if(!G)return;const g=G,d=C4.dec(g);
  $("tInfo").innerHTML=GX.info(g)+(MODE==="online"?' <span class="online">🌐</span>':"");$("tSnd").textContent=S.sound?"🔊":"🔇";
  if(setH($("table"),GX.board(g,d,v)))GX.wireBoard&&GX.wireBoard(g,d,v);
  setH($("status"),`<div class="small muted" style="text-align:center;margin:2px 0 4px">${GX.status(g,d,v)}</div>`);
- renderPanel(g,d,v);setH($("meBox"),v<0?"":row(g,v,v,d,"me"));setH($("opps"),g.P.map((P,p)=>p===v?"":row(g,p,v,d,"op")).join(""));renderLog(g,v);sounds(PREV,g);PREV=C4.clone(g);schedule(g,d)}
+ renderPanel(g,d,v);setH($("meBox"),v<0?"":row(g,v,v,d,"me"));setH($("opps"),g.P.map((P,p)=>p===v?"":row(g,p,v,d,"op")).join(""));renderLog(g,v);ovS(PREV,g);PREV=C4.clone(g);schedule(g,d)}
 function row(g,p,v,d,cls){const P=g.P[p];const here=(MODE==="online"||MODE==="tv")&&!P.bot?`<span class="dot${isHere(P.id)?"":" off"}"></span>`:"";
  return`<div class="${cls}${d.who===p&&g.ph!=="over"?" turn":""}"><div class="hd">${here}<span class="nm" data-gnuid="${P.bot?"":(P.id||"")}">${GX.dot?GX.dot(g,p):""}${esc(P.name)}${p===v&&P.name!=="You"?" (you)":""}${P.bot?" 🤖":""}${P.coach&&p===v?`<span class="cbadge">🎓 Coach</span>`:""}</span>${GX.stat?GX.stat(g,p,v):""}<span class="pts">${GX.pts(g,p)}</span></div>${GX.rowExtra?GX.rowExtra(g,p,v):""}</div>`}
 function renderLog(g,v){const L=g.log.slice(-(renderLog.all?300:5));if(setH($("log"),L.map(l=>`<div class="${l.p===v&&v>=0?"me2":""}">${esc(l.t)}</div>`).join("")))$("log").scrollTop=1e6}
@@ -470,6 +483,22 @@ const GX={secret:()=>false,
  overTitle:g=>g.final.draw?"It's a draw!":esc(g.P[g.final.winner].name)+(g.P[g.final.winner].name==="You"?" win!":" wins!"),
  overSub:g=>g.final.draw?"Nobody got four in a row.":"Four in a row!",
  sfx(a,b){if(b.ph==="end"&&a.ph!=="end"){SFX.coin(2);return true}return false}};
+OV.own=1;document.documentElement.classList.add("ovOwn");
+/* ===== overhaul (Dec 30, 2026): a standing blue rack with real holes, discs that fall and bounce behind it, sounds. The rules are untouched. ===== */
+const ovE=OV.em({"🤖":"cpu","🏆🔴":"crown","🏆":"crown","➡️":""});
+OV.defs([["0","#ff8f80","#e23329","#93130e"],["1","#fff3a0","#ffc824","#b97a00"]].map(([k,a,b,c])=>`<radialGradient id="c4g${k}" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="${a}"/><stop offset=".6" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient><symbol id="o-c4${k}" viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="url(#c4g${k})"/><circle cx="50" cy="50" r="37" fill="none" stroke="${c}" stroke-width="5" opacity=".65"/><circle cx="50" cy="52" r="37" fill="none" stroke="#fff" stroke-width="2" opacity=".35"/><path d="M50 30l6 12.500 13.500 1.800-10 9.300 2.600 13.400-12.100-6.600-12.100 6.600 2.600-13.400-10-9.300 13.500-1.800z" fill="${c}" opacity=".5"/><path d="M17 36q9-20 30-25" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".6"/></symbol>`).join(""));
+const c4D=p=>`<svg viewBox="0 0 100 100"><use href="#o-c4${p}"/></svg>`;
+GX.dot=(g,p)=>`<span class="disc p${p}">${c4D(p)}</span>`;GX.pts=(g,p)=>"";
+GX.board=function(g,d,v){const my=mine(d,v)&&d.kind==="drop";const win=new Set((g.line||[]).map(x=>x[0]+","+x[1]));const hint=CB&&CB.best.id?+CB.best.id.slice(2):-1,R=`grid-template-columns:repeat(${g.W},minmax(0,1fr))`;
+ let h=`<div class="felt" style="--c4w:${g.W};--c4h:${g.H}"><div class="c4cols" style="${R}">${Array.from({length:g.W},(_,c)=>my&&g.b[0][c]<0?`<button data-act="c:${c}" class="${c===hint?"hint":""}" aria-label="Column ${c+1}">${c4D(g.cur)}</button>`:`<span></span>`).join("")}</div><div class="c4b"><div class="c4d" style="${R}">`,f="";
+ for(let r=0;r<g.H;r++)for(let c=0;c<g.W;c++){const x=g.b[r][c],k=r+","+c,w=win.has(k);h+=`<i data-d="${k}">${x>=0?c4D(x):""}</i>`;const can=my&&g.b[0][c]<0;f+=`<div class="c4c${w?" win":""}${g.last&&g.last[0]===r&&g.last[1]===c&&!win.size?" last":""}${can?" c4col":""}" ${can?`data-act="c:${c}"`:""}></div>`}
+ return h+`</div><div class="c4g" style="${R}">${f}</div></div><div class="c4ft"><i></i><i></i></div></div>`};
+function ovS(a,b){if(!OV.on()||!a||!b||a===b){sounds(a,b);return}try{const T=$("table"),q=k=>T.querySelector(`[data-d="${k}"]`);
+ if(b.last&&(!a.last||String(a.last)!==String(b.last)||a.gno!==b.gno)&&b.b[b.last[0]][b.last[1]]>=0&&b.turn!==a.turn){const e=q(b.last.join()),x=e&&e.firstElementChild,H=e?e.offsetHeight:0,n=b.last[0]+1.250,t=170+Math.sqrt(n)*190;if(x){OV.an(x,[{transform:`translateY(${-n*H}px)`,easing:"cubic-bezier(.45,0,.9,.6)"},{transform:"none",offset:.7,easing:"cubic-bezier(.2,.6,.6,1)"},{transform:`translateY(${-H*.16*Math.min(2.500,n*.6)}px)`,offset:.83,easing:"cubic-bezier(.5,0,.9,.6)"},{transform:"none"}],{t:t/.7});OV.later(t-10,()=>{OV.snd.wood();OV.T(0,.08,330,.1,"triangle",190)});OV.later(t/.7-20,()=>OV.snd.knock())}OV.hold(t/.7+90);
+  if(b.line&&!a.line){OV.later(t/.7+120,()=>{b.line.forEach((z,i)=>{const e=q(z.join());e&&e.firstElementChild&&OV.an(e.firstElementChild,[{transform:"none"},{transform:"scale(1.160)",filter:"brightness(1.500)",offset:.4},{transform:"none"}],{t:420,d:i*110});OV.T(i*.11,.4,[523,659,784,1046][i%4],.1,"triangle")})});OV.hold(t/.7+800)}}
+ else if(a.gno!==b.gno){for(let i=0;i<10;i++)OV.N(i*.04+Math.random()*.03,.05,700+Math.random()*900,3,.16);T.querySelector(".c4b")&&OV.an(T.querySelector(".c4b"),[{transform:"translateY(-4px)"},{transform:"translateY(5px)",offset:.4},{transform:"none"}],{t:300})}
+ }catch(e){console.error(e)}if(b.ph==="over"&&a.ph!=="over")OV.later(OV.busy()+100,()=>SFX.win())}
+
 /* ---------- timer ---------- */
 function timerOn(){return MODE==="online"||MODE==="tv"?(NET.cfg&&(NET.cfg||{}).timer>0):S.timer}
 function timerLen(){return MODE==="online"||MODE==="tv"?(NET.cfg||{}).timer:S.timerSec}
@@ -482,7 +511,7 @@ function choose(id){if(MODE==="online"){if(NET.pending)return;NET.pending=true;$
 function afterMove(d){if(MODE==="local"){const nd=C4.dec(G);if(d.who>=0&&!G.P[d.who].bot)lastHuman=d.who;if(nd.who>=0&&!G.P[nd.who].bot&&nd.who!==d.who&&humans().length>1)lastHuman=-1;saveLocal()}render()}
 $("coverGo").onclick=()=>{const d=C4.dec(G);lastHuman=d.who;coverFor=-1;$("cover").classList.add("hidden");render()};
 function schedule(g,d){clearTimeout(botT);clearTimeout(timerT);if(g.ph==="over"||d.who<0)return;
- if(MODE==="local"){if(g.P[d.who].bot){botT=setTimeout(()=>{if(G!==g)return;const dd=C4.dec(G);if(dd.who!==d.who)return;const id=botMove(G);C4.act(G,id);afterMove(dd)},FAST?5:(d.kind==="buy"?850:d.kind==="act"?700:450)+Math.random()*300);return}
+ if(MODE==="local"){if(g.P[d.who].bot){botT=setTimeout(()=>{if(G!==g)return;const dd=C4.dec(G);if(dd.who!==d.who)return;const id=botMove(G);C4.act(G,id);afterMove(dd)},FAST?5:OV.busy()+(d.kind==="buy"?850:d.kind==="act"?700:450)+Math.random()*300);return}
   if(S.timer){const ms=deadline()-Date.now();if(ms<=0){timerT=setTimeout(()=>{if(G!==g)return;const dd=C4.dec(G);if(dd.who!==d.who)return;tip("⏱ Time's up — the computer played for "+esc(G.P[d.who].name));C4.act(G,botMove(G));afterMove(dd)},50)}else timerT=setTimeout(()=>{updTimer(G,C4.dec(G));schedule(G,C4.dec(G))},Math.min(ms,1000))}return}
  if(MODE==="online"||MODE==="tv")netSchedule(g,d)}
 
@@ -674,4 +703,4 @@ function tick(){var g;try{g=G}catch(e){return}if(!g){hide();return}
 var R=window.render;if(typeof R==="function"){window.render=function(){var r=R.apply(this,arguments);try{tick()}catch(e){}return r}}
 setInterval(function(){try{tick()}catch(e){}},1200);
 })();</script>
-<!--gnfx-game--><script src="../lib/fx/common.js?v=4"></script><script src="../lib/fx/connect4.js?v=4"></script><!--/gnfx-game--></body></html>
+<!--gnfx-game--><script src="../lib/fx/common.js?v=5"></script><script src="../lib/fx/connect4.js?v=5"></script><!--/gnfx-game--></body></html>
