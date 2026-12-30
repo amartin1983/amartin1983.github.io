@@ -184,22 +184,26 @@ setInterval(()=>{if(state!=="join"&&state!=="lost")send({t:"hb"})},3000);
 
 let target="game",switchUntil=0,TVH=null,failTimer=null,pickMode=store.get("gnr_mode","open");
 let retT=null;function fail(msg){if(state==="live"||state==="tvhome")return;clearTimeout(failTimer);if(waitTV>Date.now()&&state==="connecting"){altTried=true;clearTimeout(retT);retT=setTimeout(()=>{if(state!=="connecting")return;/* try the other kind of connection each time */if(window.GNT)GNT.flip();join(true)},1200);return}err=msg;state="join";render()}
-let altTried=false,waitTV=0;/* phones often get here before the TV does: keep trying for 40 seconds */
+let altTried=false,fbN=0,waitTV=0;/* phones often get here before the TV does: keep trying for 40 seconds */
 /* lost the TV (locked phone, Wi-Fi blip): get back in by itself, a few tries, only while the screen is on */
 let reN=0,reT=null;function backSoon(){clearTimeout(reT);if(state!=="lost")return;if(document.visibilityState==="hidden"||reN>=5)return;reT=setTimeout(()=>{if(state!=="lost")return;reN++;waitTV=Date.now()+25000;state="join";render();join()},700+reN*1500)}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){reN=0;backSoon()}});
-async function join(auto){if(!auto)altTried=false;
+async function join(auto){if(!auto){altTried=false;fbN=0}
   const F=(i,v)=>{const e=document.getElementById(i);return String((e?e.value:v)||"")},/* when it rejoins by itself there are no boxes on screen: use what it already knows */c=F("code",code).toUpperCase().replace(/[^A-Z]/g,""),n=F("name",name).trim().slice(0,20);
   if(c.length!==4){err="The code on the TV is 4 letters.";render();return}
   code=c;name=n||"Phone";store.set("gnr_code",code);store.set("gnr_name",name);err="";state="connecting";switchUntil=0;render();
-  try{if(!window.GNT)await new Promise((res,rej)=>{const s=document.createElement("script");s.src="transport.js";s.onload=res;s.onerror=rej;document.head.appendChild(s)});await GNT.load(PEERJS)}catch(e){if(!auto&&window.GNT){altTried=true;GNT.flip();return join(true)}err="Couldn't load the remote. Check your internet.";state="join";render();return}
+  try{if(!window.GNT)await new Promise((res,rej)=>{const s=document.createElement("script");s.src="transport.js?v=2";s.onload=res;s.onerror=rej;document.head.appendChild(s)});await GNT.load(PEERJS)}catch(e){if(!auto&&window.GNT){altTried=true;GNT.flip();return join(true)}err="Couldn't load the remote. Check your internet.";state="join";render();return}
   try{if(peer)peer.destroy()}catch(e){}
   peer=new Peer(PEER_OPTS);
-  failTimer=setTimeout(()=>fail("Couldn't reach the TV. Check the code on the TV. Being on the same Wi-Fi helps."),15000);
+  failTimer=setTimeout(()=>fail("Couldn't reach the TV. Check the code on the TV."),15000);
+  /* no answer in 5 seconds: some Wi-Fi blocks the straight route, so take the other one */
+  if(!altTried&&window.GNT){const me=peer;setTimeout(()=>{if(peer!==me||state!=="connecting"||altTried)return;altTried=true;GNT.flip();clearTimeout(failTimer);join(true)},5000)};
   peer.on("error",e=>{
     if(e&&e.type==="peer-unavailable"){
       if(switchUntil>Date.now()){setTimeout(()=>dial(target),1500);return}
       if(target==="game"&&state==="connecting"){dial("tv");return}
+      /* the TV page is probably still loading: ask the quick route again a few times first */
+      if(waitTV>Date.now()&&!altTried&&window.GNT&&GNT.mode==="fb"&&fbN<5){fbN++;clearTimeout(failTimer);setTimeout(()=>{if(state==="connecting"&&!altTried)join(true)},900);return}
       if(!altTried&&window.GNT){altTried=true;GNT.flip();clearTimeout(failTimer);return join(true)}
       return fail("No TV found with that code. Check the code on the TV.")}
     if(switchUntil>Date.now())return;
@@ -217,6 +221,8 @@ function dial(kind){if(!peer||peer.destroyed)return;target=kind;const old=conn;
   c.on("close",()=>{if(conn!==c)return;if(switchUntil>Date.now()){setTimeout(()=>dial(target),1500);return}if(state==="live"||state==="tvhome"){state="lost";render();backSoon()}});
 }
 function switchTo(kind,msg){switchUntil=Date.now()+30000;target=kind;S=null;state="switching";err=msg||"";render();
+  /* the TV said where it is going: start looking there at once instead of waiting for the old connection to time out */
+  const was=conn;setTimeout(()=>{if(state==="switching"&&conn===was&&switchUntil>Date.now())dial(target)},1300);
   setTimeout(()=>{if(state==="switching"){state="lost";render()}},31000)}
 function leave(){was={};lostNote="";switchUntil=0;try{conn&&conn.close();peer&&peer.destroy()}catch(e){}conn=null;peer=null;S=null;state="join";render()}
 

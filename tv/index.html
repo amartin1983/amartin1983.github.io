@@ -2632,7 +2632,7 @@ const GAMES={swd:{name:"7 Wonders Duel",path:"sevenwonders"},skyteam:{name:"Sky 
 const $=id=>document.getElementById(id);
 function netUI(){let b=$("netsw");if(!b){b=document.createElement("button");b.id="netsw";
   b.onclick=()=>{if(!window.GNT)return;GNT.flip();const u=new URL(location.href);u.searchParams.delete("net");u.searchParams.set("c",code);location.href=u.toString()};document.querySelector("#phn .ft").appendChild(b)}
-  b.textContent=window.GNT&&GNT.mode==="fb"?"🔥 Connection: Firebase (beta) · tap for Classic":"🔌 Connection: Classic · tap to try Firebase"}
+  b.textContent=window.GNT&&GNT.mode==="peer"?"🔌 Phones try the straight route first · tap for automatic":"🌐 Phones connect automatically · tap to try the straight route first"}
 const load=src=>new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
 const joinURL=()=>location.origin+"/remote/?c="+code+(PH?"&peerhost="+encodeURIComponent(PH):"")+(window.GNT?GNT.qs()+(qs.get("fbmock")?"&fbmock="+encodeURIComponent(qs.get("fbmock")):""):"");
 let peer=null,tries=0,host=qs.get("rh")||null,gave=false;/* Angel is the host unless he hands it to someone */const conns=new Set();
@@ -2653,9 +2653,9 @@ function drawQR(){[["qr",()=>{const b=$("qrT"),x=b.querySelector(".qx"),f=innerH
 addEventListener("resize",drawQR);window.__tvQR=drawQR;
 async function start(){
   $("code").textContent=code;status($("status").textContent);drawQR();
-  try{if(!window.GNT)await load("../remote/transport.js")}catch(e){}netUI();
+  try{if(!window.GNT)await load("../remote/transport.js?v=2")}catch(e){}netUI();
   drawQR();
-  try{await GNT.load(PEERJS)}catch(e){status("Can't reach the internet. Check the TV's Wi-Fi.");return}
+  try{await GNT.loadHost(PEERJS)}catch(e){status("Can't reach the internet. Check the TV's Wi-Fi.");return}
   peer=new Peer("gntv-"+code.toLowerCase(),OPTS);
   peer.on("open",()=>{tries=0;status("Waiting for a phone...")});
   peer.on("error",e=>{if(e&&e.type==="unavailable-id"&&tries<10){tries++;status("Getting ready...");try{peer.destroy()}catch(_){}setTimeout(start,1500);return}

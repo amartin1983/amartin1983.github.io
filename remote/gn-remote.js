@@ -457,7 +457,7 @@ function uniqueName(n){n=(n||"Phone").trim().slice(0,20)||"Phone";const p=lobby.
  let i=2;while(lobby.get(norm(n+" "+i))&&lobby.get(norm(n+" "+i)).peer)i++;return n+" "+i}
 async function start(){
  if(peer)return;status="Starting...";ui();
- try{await load("../remote/transport.js");await GNT.load(PEERJS)}catch(e){status="Couldn't load the remote. Check the TV's internet.";ui();return}
+ try{await load("../remote/transport.js?v=2");await GNT.loadHost(PEERJS)}catch(e){status="Couldn't load the remote. Check the TV's internet.";ui();return}
  code=RC.length===4?RC:newCode();peer=new Peer("gnr-"+code.toLowerCase(),PEER_OPTS);
  peer.on("open",()=>{status="";tries=0;ui();makeQR()});
  peer.on("error",e=>{if(e&&e.type==="unavailable-id"&&tries<(RC?12:4)){tries++;try{peer.destroy()}catch(_){}peer=null;setTimeout(start,RC?1500:0);return}

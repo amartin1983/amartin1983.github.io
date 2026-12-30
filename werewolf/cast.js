@@ -47,10 +47,10 @@ function snap(){const S=g("S");if(!S)return{st:"idle"};
 let altTried=false;
 async function connect(c,fresh){if(fresh)altTried=false;c=String(c||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,4);if(c.length!==4){status="Type the 4-letter code on the TV.";draw();return}
   code=c;status="Connecting...";draw();stop(true);
-  try{if(!window.GNT)await new Promise((res,rej)=>{const s=document.createElement("script");s.src="../remote/transport.js";s.onload=res;s.onerror=rej;document.head.appendChild(s)});await GNT.load(PEERJS)}catch(e){status="Couldn't load the connection. Check the internet.";draw();return}
+  try{if(!window.GNT)await new Promise((res,rej)=>{const s=document.createElement("script");s.src="../remote/transport.js?v=2";s.onload=res;s.onerror=rej;document.head.appendChild(s)});await GNT.load(PEERJS)}catch(e){status="Couldn't load the connection. Check the internet.";draw();return}
   peer=new Peer(undefined,PEER_OPTS);
   peer.on("open",()=>{const k=peer.connect("gnwc-"+code.toLowerCase(),{reliable:true});conn=k;
-    const fail=setTimeout(()=>{if(conn===k&&!k.open){status="Couldn't find that TV. Check the code on the TV.";draw()}},9000);
+    const fail=setTimeout(()=>{if(conn===k&&!k.open){if(!altTried&&window.GNT){altTried=true;GNT.flip();connect(code);return}status="Couldn't find that TV. Check the code on the TV.";draw()}},altTried?12000:5000);
     k.on("open",()=>{clearTimeout(fail);status="";last="";push();draw();try{localStorage.setItem("uw-cast-code",code)}catch(e){}});
     k.on("close",()=>{if(conn===k){conn=null;status="The TV disconnected.";draw()}});k.on("error",()=>{});
     k.on("data",()=>{}) /* the TV never controls anything */});

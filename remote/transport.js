@@ -1,6 +1,6 @@
 /* Game Night connection layer.
    GNT.load(peerjsUrl) makes window.Peer either PeerJS ("peer", the classic mode) or a Firebase
-   Realtime Database stand-in with the same small API ("fb"). Mode: ?net=fb|peer (saved), else saved, else "peer".
+   Realtime Database stand-in with the same small API ("fb"). Mode: ?net=fb|peer (saved), else saved, else "fb".
    Firebase layout: rooms/<K>/host = TV uid, pub/alive, in/<uid>/<cid>/{meta,m/*}, to/<uid>/<cid>/m/*
    K = one letter for the page kind (R game, T /tv, W werewolf cast) + the 4-letter code. */
 (function(){
@@ -10,7 +10,7 @@ const CFG={apiKey:"AIzaSyDnpQSau4WYf-v8MO2MwZxY0MtEkaqe0-s",authDomain:"nb-game-
 const FBV="10.12.2",FBJS=["app","auth","database"].map(x=>`https://www.gstatic.com/firebasejs/${FBV}/firebase-${x}-compat.js`);
 const qs=new URLSearchParams(location.search);
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=k=>v=>{try{localStorage.setItem(k,v)}catch(e){}};
-let mode=qs.get("net")==="fb"||qs.get("net")==="peer"?qs.get("net"):(get("gn_net")||"peer");
+let mode=qs.get("net")==="fb"||qs.get("net")==="peer"?qs.get("net"):(get("gn_net")||"fb")/* the internet route first: quicker to join and works on any Wi-Fi */;
 if(qs.get("net")===mode)put("gn_net")(mode);
 const loaded={};
 function loadS(src){return loaded[src]||(loaded[src]=new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>{delete loaded[src];rej(new Error("load "+src))};document.head.appendChild(s)}))}
@@ -21,6 +21,7 @@ class Em{constructor(){this._h={}}on(e,f){(this._h[e]=this._h[e]||[]).push(f);re
 /* ---------- Firebase ---------- */
 let fbP=null;
 function fb(){if(!fbP)fbP=(async()=>{const mock=qs.get("fbmock");
+    /* another part of the page may already be loading the same files */for(let w=0;w<80&&!(window.firebase&&window.firebase.auth&&window.firebase.database)&&document.querySelector('script[src*="firebasejs"],script[src*="__fb"]');w++)await new Promise(r=>setTimeout(r,100));
     if(window.firebase&&window.firebase.auth&&window.firebase.database);else if(mock)await loadS(mock);else for(const s of FBJS)await loadS(s);
     const fz=window.firebase;if(!fz.apps.length)fz.initializeApp(CFG);
     const auth=fz.auth();await new Promise(r=>{try{const u=auth.onAuthStateChanged(()=>{u();r()})}catch(e){r()}});if(!auth.currentUser)await auth.signInAnonymously();
@@ -89,18 +90,41 @@ class FPeer extends Em{
     if(this.room&&this.id&&this.id===this._wantId){this.room.child("pub/alive").remove().catch(()=>{});try{this.room.child("pub/alive").onDisconnect().cancel()}catch(e){}}this.emit("close")}
 }
 
+/* ---------- the TV answers on both routes at once (Dec 30, 2026) ----------
+   Classic goes straight from phone to TV and some Wi-Fi blocks it; Firebase goes over the internet.
+   Each route retries by itself, so trouble on one never drops the phones on the other. */
+class BPeer extends Em{
+  constructor(id,opt){super();this.destroyed=false;this._id=id;this._opt=opt;this._up={};this._bad={};this._r={};this._n={};this.id=id;this._opened=false;
+    if(PeerJS)this._go("peer");else this._bad.peer="network";this._go("fb")}
+  _go(k){if(this.destroyed)return;let p;try{p=k==="fb"?new FPeer(this._id):new PeerJS(this._id,this._opt)}catch(e){this._fail(k,"network");return}
+    this._r[k]=p;const live=()=>this._r[k]===p&&!this.destroyed;
+    p.on("open",()=>{if(!live())return;this._up[k]=1;this._bad[k]="";this._n[k]=0;if(!this._opened){this._opened=true;this.emit("open",this._id)}});
+    p.on("connection",c=>{if(live())this.emit("connection",c)});
+    p.on("disconnected",()=>{if(live()&&k==="peer")setTimeout(()=>{try{live()&&!p.destroyed&&p.reconnect()}catch(e){}},800)});
+    p.on("error",e=>{const t=e&&e.type;if(!live()||t==="peer-unavailable"||t==="webrtc")return;if(this._up[k]&&!p.destroyed)return;this._fail(k,t||"network")})}
+  _fail(k,t){this._bad[k]=t;this._up[k]=0;const o=this._r[k];this._r[k]=null;try{o&&o.destroy()}catch(e){}
+    this._n[k]=(this._n[k]||0)+1;const other=k==="fb"?"peer":"fb";
+    if(!this._opened&&this._bad[other]&&this._n[k]>2){this.emit("error",{type:t==="unavailable-id"||this._bad[other]==="unavailable-id"?"unavailable-id":t});if(this.destroyed)return}
+    setTimeout(()=>{if(!this.destroyed&&!this._r[k])this._go(k)},Math.min(20000,1500*this._n[k]))}
+  reconnect(){}
+  disconnect(){}
+  destroy(){if(this.destroyed)return;this.destroyed=true;for(const k in this._r)try{this._r[k]&&this._r[k].destroy()}catch(e){}this.emit("close")}
+}
+
 /* ---------- public ---------- */
 let PeerJS=null;
 const GNT={
   get mode(){return mode},
   setMode(m){mode=m==="fb"?"fb":"peer";put("gn_net")(mode)},
   flip(){GNT.setMode(mode==="fb"?"peer":"fb");return mode},
-  qs(){return mode==="fb"?"&net=fb":""},
+  qs(){return mode==="peer"?"&net=peer":""},
   async load(peerjsUrl){
     if(mode==="fb"){await fb();window.Peer=FPeer;return}
     if(!PeerJS){if(window.Peer&&window.Peer!==FPeer)PeerJS=window.Peer;else{if(window.Peer===FPeer)window.Peer=undefined;await loadS(peerjsUrl);PeerJS=window.Peer}}
     window.Peer=PeerJS},
-  FPeer
+  /* for the screen that others join: open both routes */
+  async loadHost(peerjsUrl){if(!PeerJS){if(window.Peer&&window.Peer!==FPeer&&window.Peer!==BPeer)PeerJS=window.Peer;else{window.Peer=undefined;try{await loadS(peerjsUrl);PeerJS=window.Peer}catch(e){PeerJS=null}}}window.Peer=BPeer},
+  FPeer,BPeer
 };
 window.GNT=GNT;
 })();
