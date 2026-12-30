@@ -125,12 +125,13 @@ body.ovUp #table .mrow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)
 
 </style>
 <style>/* gn-safe v1: keep content below the iPhone status bar when opened from the Home Screen */:root{--gnsat:env(safe-area-inset-top,0px)}html.gnsa body{padding-top:var(--gnsat)!important}html.gnsa .top{top:var(--gnsat)!important}html.gnsa .tip{top:calc(var(--gnsat) + 12px)!important}</style><script>try{if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone)document.documentElement.classList.add("gnsa")}catch(e){}</script>
+<style>/* start page (Dec 30, 2026): lib/gnstart.js draws it. #menu only holds the buttons it presses, so it stays unseen; if that file never arrives, the buttons show by themselves after 4 seconds. */#menu.gnm{opacity:0;animation:gnmF .2s 4s forwards}@keyframes gnmF{to{opacity:1}}</style>
 </head>
 <body>
 <div class="wrap">
- <section id="menu">
+ <section id="menu" class="gnm">
   <a class="homepill" href="../">🏠 Game Night</a>
-  <div class="title"><div class="crest" id="crest"></div><h1>CENTURY: SPICE ROAD</h1><div class="sub">Trade spices along the road · 2–5 players</div></div>
+  <div class="title"><h1>CENTURY: SPICE ROAD</h1><div class="sub">Trade spices along the road · 2–5 players</div></div>
   <button class="btn" id="mLocal">▶ Play on this device</button>
   <button class="btn" id="mOnline">🌐 Play online <span class="online">Online</span></button>
   <button class="btn sec" id="mTV">📺 Show on a TV</button>
@@ -328,7 +329,7 @@ function merchHTML(id,o){o=o||{};const m=CS.card(id);let body;
  else body=`<div>${cubes(m.i)}</div><div class="ar">▼</div><div>${cubes(m.o)}</div>`;
  return`<div class="mcd ${m.st?"st":""} ${o.cls||""}" ${o.attr||""}>${bgP("sm"+(m.st?"s":m.t))}${o.pay!=null&&o.pay>0?`<span class="pay">pay ${o.pay}</span>`:""}${body}${o.on?`<div class="on">${cubes(o.on)}</div>`:""}</div>`}
 function crestSVG(){const C=["#f2c230","#d8443a","#4aa84a","#7a4a2a"];return`<svg viewBox="0 0 120 84" width="120" height="84"><path d="M20 66 Q60 40 100 66" stroke="#c89a5a" stroke-width="10" fill="none"/><ellipse cx="60" cy="40" rx="30" ry="8" fill="#8a5a2a"/>${[0,1,2,3].map(k=>`<rect x="${36+k*13}" y="${22-(k%2)*6}" width="11" height="11" rx="2" fill="${C[k]}"/>`).join("")}<path d="M30 40 Q60 74 90 40Z" fill="#a86a3a"/></svg>`}
-$("crest").innerHTML=$("crest2").innerHTML=crestSVG();
+($("crest")||{}).innerHTML=$("crest2").innerHTML=crestSVG();
 /* ---------- sound ---------- */
 let AC=null;function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
 function tone(f,t0,d,type,gn){if(FAST||!S.sound)return;const c=ac();if(!c)return;const o=c.createOscillator(),v=c.createGain();o.type=type||"triangle";o.frequency.value=f;const t=c.currentTime+t0;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(gn||.1,t+.005);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.05)}

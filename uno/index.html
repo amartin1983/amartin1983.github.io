@@ -118,12 +118,13 @@ body.gnTL .uhand{flex-wrap:nowrap!important}body.gnTL .uhand>.uq{width:auto;flex
 .cnt .ovi{width:16px;height:16px}
 @media(max-width:520px) and (orientation:portrait){.felt{padding:8px 6px!important}.uq.big{width:80px}.uhand>.uq{width:min(56px,calc((100% - 5*4px)/6))}.uhand{gap:4px!important;padding-top:8px}}
 </style>
+<style>/* start page (Dec 30, 2026): lib/gnstart.js draws it. #menu only holds the buttons it presses, so it stays unseen; if that file never arrives, the buttons show by themselves after 4 seconds. */#menu.gnm{opacity:0;animation:gnmF .2s 4s forwards}@keyframes gnmF{to{opacity:1}}</style>
 </head>
 <body>
 <div class="wrap">
- <section id="menu">
+ <section id="menu" class="gnm">
   <a class="homepill" href="../">🏠 Game Night</a>
-  <div class="title"><div class="crest" id="crest"></div><h1>UNO</h1><div class="sub">Match color or number · 2–10 players</div></div>
+  <div class="title"><h1>UNO</h1><div class="sub">Match color or number · 2–10 players</div></div>
   <button class="btn" id="mLocal">▶ Play on this device</button>
   <button class="btn" id="mOnline">🌐 Play online <span class="online">Online</span></button>
   <button class="btn sec" id="mTV">📺 Show on a TV</button>
@@ -273,7 +274,7 @@ const UCOL=["#e53935","#fbc02d","#43a047","#1e88e5"];
 function sym(v){return v<=9?String(v):({10:"⊘",11:"⇄",12:"+2",13:"★",14:"+4"})[v]}
 function ucard(c,cls,attr){return`<span class="uc c${c[0]} ${cls||""}" ${attr||""}><span>${sym(c[1])}</span>${c[1]>9?`<small>${({10:"SKIP",11:"REVERSE",12:"DRAW",13:"WILD",14:"WILD"})[c[1]]}</small>`:""}</span>`}
 function crestSVG(){const c=(x,r,col,t)=>`<g transform="translate(${x} 8) rotate(${r} 22 30)"><rect width="44" height="62" rx="7" fill="${col}" stroke="#fff" stroke-width="3"/><ellipse cx="22" cy="31" rx="14" ry="22" fill="rgba(255,255,255,.2)" transform="rotate(-25 22 31)"/><text x="22" y="40" font-size="24" font-weight="900" text-anchor="middle" fill="#fff" font-family="system-ui">${t}</text></g>`;return`<svg viewBox="0 0 140 80" width="140" height="80">${c(14,-14,"#e53935","7")}${c(48,0,"#1e88e5","⇄")}${c(82,14,"#43a047","+2")}</svg>`}
-$("crest").innerHTML=$("crest2").innerHTML=crestSVG();
+($("crest")||{}).innerHTML=$("crest2").innerHTML=crestSVG();
 /* ---------- sound ---------- */
 let AC=null;function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
 function tone(f,t0,d,type,gn){if(FAST||!S.sound)return;const c=ac();if(!c)return;const o=c.createOscillator(),v=c.createGain();o.type=type||"triangle";o.frequency.value=f;const t=c.currentTime+t0;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(gn||.1,t+.005);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.05)}

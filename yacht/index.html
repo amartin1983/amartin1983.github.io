@@ -107,12 +107,13 @@ body.gnTL .sc td small{display:none!important}body.gnTL .sc{font-size:17px!impor
 .yaI.one{width:26px}body.gnTL .yaI:not(.one){width:58px;height:15px;vertical-align:-2px;margin-right:4px}body.gnTL .sc{font-size:15px!important}body.gnTL .sc th{font-size:12px}
 @media(orientation:landscape) and (max-height:520px){.sc td small{display:none!important}.yaI:not(.one){width:52px;height:14px;margin-right:4px}.sc td,.sc th{padding:3px!important}.sc{font-size:13px!important}}
 </style>
+<style>/* start page (Dec 30, 2026): lib/gnstart.js draws it. #menu only holds the buttons it presses, so it stays unseen; if that file never arrives, the buttons show by themselves after 4 seconds. */#menu.gnm{opacity:0;animation:gnmF .2s 4s forwards}@keyframes gnmF{to{opacity:1}}</style>
 </head>
 <body>
 <div class="wrap">
- <section id="menu">
+ <section id="menu" class="gnm">
   <a class="homepill" href="../">🏠 Game Night</a>
-  <div class="title"><div class="crest" id="crest"></div><h1>YACHT</h1><div class="sub">Roll five dice, fill the scorecard · 1–6 players</div></div>
+  <div class="title"><h1>YACHT</h1><div class="sub">Roll five dice, fill the scorecard · 1–6 players</div></div>
   <button class="btn" id="mLocal">▶ Play on this device</button>
   <button class="btn" id="mOnline">🌐 Play online <span class="online">Online</span></button>
   <button class="btn sec" id="mTV">📺 Show on a TV</button>
@@ -257,7 +258,7 @@ const CD=YA.C;
 const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 const dieHTML=(v,cls,attr)=>`<div class="dz ${cls||""}" ${attr||""}>${Array.from({length:9},(_,k)=>`<i class="${PIPS[v]&&PIPS[v].includes(k)?"on":""}"></i>`).join("")}</div>`;
 function crestSVG(){return`<svg viewBox="0 0 120 84" width="120" height="84">${[[8,30,-12,6],[42,20,6,5],[76,32,14,6]].map(([x,y,r,v])=>`<g transform="translate(${x+18},${y+18}) rotate(${r})"><rect x="-17" y="-17" width="34" height="34" rx="7" fill="#fffdf6" stroke="#c8c0a8" stroke-width="2"/>${PIPS[v].map(k=>`<circle cx="${-10+(k%3)*10}" cy="${-10+Math.floor(k/3)*10}" r="3.2" fill="#b02020"/>`).join("")}</g>`).join("")}</svg>`}
-$("crest").innerHTML=$("crest2").innerHTML=crestSVG();
+($("crest")||{}).innerHTML=$("crest2").innerHTML=crestSVG();
 /* ---------- sound ---------- */
 let AC=null;function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
 function tone(f,t0,d,type,gn){if(FAST||!S.sound)return;const c=ac();if(!c)return;const o=c.createOscillator(),v=c.createGain();o.type=type||"triangle";o.frequency.value=f;const t=c.currentTime+t0;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(gn||.1,t+.005);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.05)}

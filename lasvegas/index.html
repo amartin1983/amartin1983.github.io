@@ -118,12 +118,13 @@ body.tv .wrap{max-width:1500px}body.tv .felt{max-width:calc((100vh - 200px)*1.6)
 @media(max-width:520px) and (orientation:portrait){.felt{padding:7px 5px!important}.cas{gap:4px!important}.cs{min-height:138px}.die.xs{width:12px;height:12px}}
 .cs>.lvT{flex:none;aspect-ratio:80/34;height:auto;margin:-22px -4% -3px}.cs{overflow:visible!important}
 </style>
+<style>/* start page (Dec 30, 2026): lib/gnstart.js draws it. #menu only holds the buttons it presses, so it stays unseen; if that file never arrives, the buttons show by themselves after 4 seconds. */#menu.gnm{opacity:0;animation:gnmF .2s 4s forwards}@keyframes gnmF{to{opacity:1}}</style>
 </head>
 <body>
 <div class="wrap">
- <section id="menu">
+ <section id="menu" class="gnm">
   <a class="homepill" href="../">🏠 Game Night</a>
-  <div class="title"><div class="crest" id="crest"></div><h1>LAS VEGAS</h1><div class="sub">Roll dice, win the casinos · 2–5 players</div></div>
+  <div class="title"><h1>LAS VEGAS</h1><div class="sub">Roll dice, win the casinos · 2–5 players</div></div>
   <button class="btn" id="mLocal">▶ Play on this device</button>
   <button class="btn" id="mOnline">🌐 Play online <span class="online">Online</span></button>
   <button class="btn sec" id="mTV">📺 Show on a TV</button>
@@ -260,7 +261,7 @@ const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 
 function dieHTML(n,col,cls){let h="";for(let i=0;i<9;i++)h+=PIPS[n].includes(i)?"<i></i>":"<span></span>";return`<div class="die ${col<0?"w ":""}${cls||""}" style="${col>=0?"background:"+PCOL[col]:""}">${h}</div>`}
 function crestSVG(){return`<svg viewBox="0 0 140 70" width="140" height="70"><rect x="30" y="10" width="80" height="50" rx="8" fill="#4a1670" stroke="#ffd84a" stroke-width="3"/><text x="70" y="44" font-size="22" font-weight="900" text-anchor="middle" fill="#ffd84a">777</text><rect x="100" y="40" width="22" height="22" rx="4" fill="#e8424f" stroke="#222" stroke-width="2"/><circle cx="111" cy="51" r="3" fill="#111"/></svg>`}
-$("crest").innerHTML=$("crest2").innerHTML=crestSVG();
+($("crest")||{}).innerHTML=$("crest2").innerHTML=crestSVG();
 /* ---------- sound ---------- */
 let AC=null;function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
 function tone(f,t0,d,type,gn){if(FAST||!S.sound)return;const c=ac();if(!c)return;const o=c.createOscillator(),v=c.createGain();o.type=type||"triangle";o.frequency.value=f;const t=c.currentTime+t0;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(gn||.1,t+.005);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.05)}

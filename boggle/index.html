@@ -106,12 +106,13 @@ body.tv .wrap{max-width:1500px}body.tv .felt{max-width:1000px;margin:6px auto}bo
 @media (min-width:2300px) and (hover:hover) and (pointer:fine){body:not(.tv) .wrap:has(#game:not(.hidden)){zoom:1.7}}
 </style>
 <style>/* gn-safe v1: keep content below the iPhone status bar when opened from the Home Screen */:root{--gnsat:env(safe-area-inset-top,0px)}html.gnsa body{padding-top:var(--gnsat)!important}html.gnsa .top{top:var(--gnsat)!important}html.gnsa .tip{top:calc(var(--gnsat) + 12px)!important}</style><script>try{if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone)document.documentElement.classList.add("gnsa")}catch(e){}</script>
+<style>/* start page (Dec 30, 2026): lib/gnstart.js draws it. #menu only holds the buttons it presses, so it stays unseen; if that file never arrives, the buttons show by themselves after 4 seconds. */#menu.gnm{opacity:0;animation:gnmF .2s 4s forwards}@keyframes gnmF{to{opacity:1}}</style>
 </head>
 <body>
 <div class="wrap">
- <section id="menu">
+ <section id="menu" class="gnm">
   <a class="homepill" href="../">🏠 Game Night</a>
-  <div class="title"><div class="crest" id="crest"></div><h1>BOGGLE</h1><div class="sub">Find words in the grid · 1–8 players</div></div>
+  <div class="title"><h1>BOGGLE</h1><div class="sub">Find words in the grid · 1–8 players</div></div>
   <button class="btn" id="mLocal">▶ Play on this device</button>
   <button class="btn" id="mOnline">🌐 Play online <span class="online">Online</span></button>
   <button class="btn sec" id="mTV">📺 Show on a TV</button>
@@ -236,7 +237,7 @@ const saveS=()=>LS.set("bog_set",S);
 const CD=BOG.C;
 
 function crestSVG(){return`<svg viewBox="0 0 140 72" width="140" height="72"><rect x="22" y="2" width="96" height="68" rx="10" fill="#6b440c"/>${["B","O","G","L"].map((c,i)=>`<rect x="${28+i*22}" y="14" width="19" height="19" rx="4" fill="#fffaf0"/><text x="${37.5+i*22}" y="29" font-size="14" font-weight="900" text-anchor="middle" fill="#2a1a06" font-family="system-ui">${c}</text>`).join("")}${["E","!","W","S"].map((c,i)=>`<rect x="${28+i*22}" y="38" width="19" height="19" rx="4" fill="${i===0?"#ffd23f":"#fffaf0"}"/><text x="${37.5+i*22}" y="53" font-size="14" font-weight="900" text-anchor="middle" fill="#2a1a06" font-family="system-ui">${c}</text>`).join("")}</svg>`}
-$("crest").innerHTML=$("crest2").innerHTML=crestSVG();
+($("crest")||{}).innerHTML=$("crest2").innerHTML=crestSVG();
 /* ---------- sound ---------- */
 let AC=null;function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
 function tone(f,t0,d,type,gn){if(FAST||!S.sound)return;const c=ac();if(!c)return;const o=c.createOscillator(),v=c.createGain();o.type=type||"triangle";o.frequency.value=f;const t=c.currentTime+t0;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(gn||.1,t+.005);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.05)}

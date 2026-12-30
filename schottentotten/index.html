@@ -124,12 +124,13 @@ body.tv .wrap{max-width:1500px}body.tv .felt{max-width:900px;margin:6px auto}bod
 @media(max-height:480px) and (orientation:landscape){.sd,.sd.op,.sd.mi{height:100px}.sd .cd{width:37px;height:50px}.sd .cd+.cd{margin-top:-30px}.stone{width:44px;height:36px}.sd .fl{font-size:9.500px}.hand .cd{width:46px;height:62px}}
 @media(max-width:520px) and (orientation:portrait){.felt#table{padding:4px 2px}.rows{gap:2px}.sd,.sd.op,.sd.mi{height:128px}.sd .cd{width:39px;height:52px}.sd .cd+.cd{margin-top:-27px}.stone{width:40px;height:34px}.sd .fl{font-size:9.500px}.hand{flex-wrap:nowrap;gap:4px}.hand .cd{width:auto;flex:1 1 0;max-width:62px;min-width:0;height:auto;aspect-ratio:58/78}}
 </style>
+<style>/* start page (Dec 30, 2026): lib/gnstart.js draws it. #menu only holds the buttons it presses, so it stays unseen; if that file never arrives, the buttons show by themselves after 4 seconds. */#menu.gnm{opacity:0;animation:gnmF .2s 4s forwards}@keyframes gnmF{to{opacity:1}}</style>
 </head>
 <body>
 <div class="wrap">
- <section id="menu">
+ <section id="menu" class="gnm">
   <a class="homepill" href="../">🏠 Game Night</a>
-  <div class="title"><div class="crest" id="crest"></div><h1>SCHOTTEN TOTTEN</h1><div class="sub">Win the boundary stones · 2 players</div></div>
+  <div class="title"><h1>SCHOTTEN TOTTEN</h1><div class="sub">Win the boundary stones · 2 players</div></div>
   <button class="btn" id="mLocal">▶ Play on this device</button>
   <button class="btn" id="mOnline">🌐 Play online <span class="online">Online</span></button>
   <button class="btn sec" id="mTV">📺 Show on a TV</button>
@@ -288,7 +289,7 @@ const CD=ST.C;
 const KC=["#d8443a","#ee8a2a","#e8b820","#4aa84a","#3a78d8","#8a4ad0"];
 const cdHTML=(c,cls,attr)=>`<div class="cd k${ST.col(c)} ${cls||""}" ${attr||""} aria-label="${ST.CN[ST.col(c)]} ${ST.val(c)}"><svg viewBox="0 0 58 78"><use href="#o-sc${ST.col(c)}_${ST.val(c)}"/></svg></div>`;
 function crestSVG(){return`<svg viewBox="0 0 120 84" width="120" height="84"><ellipse cx="60" cy="58" rx="26" ry="18" fill="#9a9280"/><ellipse cx="54" cy="52" rx="10" ry="6" fill="#c8c0b0" opacity=".7"/>${[0,1,2].map(i=>`<rect x="${8+i*12}" y="${12+i*4}" width="22" height="32" rx="4" fill="${KC[i]}" transform="rotate(${-14+i*7} 20 30)"/>`).join("")}${[3,4,5].map((k,i)=>`<rect x="${78+i*10}" y="${10+i*4}" width="22" height="32" rx="4" fill="${KC[k]}" transform="rotate(${-7+i*7} 90 30)"/>`).join("")}</svg>`}
-$("crest").innerHTML=$("crest2").innerHTML=crestSVG();
+($("crest")||{}).innerHTML=$("crest2").innerHTML=crestSVG();
 /* ---------- sound ---------- */
 let AC=null;function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
 function tone(f,t0,d,type,gn){if(FAST||!S.sound)return;const c=ac();if(!c)return;const o=c.createOscillator(),v=c.createGain();o.type=type||"triangle";o.frequency.value=f;const t=c.currentTime+t0;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(gn||.1,t+.005);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.05)}

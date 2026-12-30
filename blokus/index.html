@@ -114,12 +114,13 @@ body.tv .wrap{max-width:1500px}body.tv .felt{max-width:900px;margin:6px auto}bod
 body.ovUp .bkl,body.gnWD .ph .bkl{display:none}
 @media(max-width:640px) and (orientation:portrait){.tray{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding:4px 2px 6px;scrollbar-width:none}.pc{flex:none;min-width:48px;min-height:52px}.pc svg{zoom:1.25}.felt#table{padding:2px 2px 6px}.bgrid{border-width:5px}}
 </style>
+<style>/* start page (Dec 30, 2026): lib/gnstart.js draws it. #menu only holds the buttons it presses, so it stays unseen; if that file never arrives, the buttons show by themselves after 4 seconds. */#menu.gnm{opacity:0;animation:gnmF .2s 4s forwards}@keyframes gnmF{to{opacity:1}}</style>
 </head>
 <body>
 <div class="wrap">
- <section id="menu">
+ <section id="menu" class="gnm">
   <a class="homepill" href="../">🏠 Game Night</a>
-  <div class="title"><div class="crest" id="crest"></div><h1>BLOKUS</h1><div class="sub">Fit your pieces corner to corner · 2–4 players</div></div>
+  <div class="title"><h1>BLOKUS</h1><div class="sub">Fit your pieces corner to corner · 2–4 players</div></div>
   <button class="btn" id="mLocal">▶ Play on this device</button>
   <button class="btn" id="mOnline">🌐 Play online <span class="online">Online</span></button>
   <button class="btn sec" id="mTV">📺 Show on a TV</button>
@@ -295,7 +296,7 @@ function bkFx(a,b){if(!OV.on()||!a||!b||a===b||!b.last||a.log.length===b.log.len
 function shapeSVG(cells,col,u){u=u||9;const w=Math.max(...cells.map(c=>c[0]))+1,h=Math.max(...cells.map(c=>c[1]))+1;return`<svg width="${w*u+2}" height="${h*u+2}" viewBox="-.08 -.08 ${w+.16} ${h+.16}">${bkP(cells,CC.indexOf(col),.13)}</svg>`}
 function crestSVG(){const P=[[[0,0],[1,0],[0,1]],[[0,0],[1,0],[2,0],[1,1]],[[0,0],[0,1],[1,1],[1,2]],[[0,0],[1,0],[1,1]]];const O=[[0,0],[3,0],[1,2],[4,2]];
  return`<svg viewBox="0 0 64 44" width="120" height="84">${P.map((p,i)=>p.map(([x,y])=>`<rect x="${(O[i][0]+x)*9+4}" y="${(O[i][1]+y)*9+2}" width="8.4" height="8.4" rx="1.5" fill="${CC[i]}"/>`).join("")).join("")}</svg>`}
-$("crest").innerHTML=$("crest2").innerHTML=crestSVG();
+($("crest")||{}).innerHTML=$("crest2").innerHTML=crestSVG();
 /* ---------- sound ---------- */
 let AC=null;function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
 function tone(f,t0,d,type,gn){if(FAST||!S.sound)return;const c=ac();if(!c)return;const o=c.createOscillator(),v=c.createGain();o.type=type||"triangle";o.frequency.value=f;const t=c.currentTime+t0;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(gn||.1,t+.005);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.05)}

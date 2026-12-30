@@ -114,12 +114,13 @@ body.tv .wrap{max-width:1500px}body.tv .felt{max-width:900px;margin:6px auto}bod
 @media(max-width:520px) and (orientation:portrait){#table .pc.dtBk{width:auto!important;height:104px}#meBox .cards{gap:6px}#meBox .pc{width:calc((100% - 12px)/3)!important}}
 body.gnTL #meBox .pc{width:auto!important;height:30vh!important;flex:none}body.gnTL #meBox .cards{flex-wrap:nowrap!important}body.gnTL #table .pc{height:30vh}body.gnTL #table .pc.dtBk{height:17vh}body.gnTL .clue{font-size:26px!important;margin:0 0 4px!important}body.gnTL #meBox .me{padding:5px 8px!important}
 </style>
+<style>/* start page (Dec 30, 2026): lib/gnstart.js draws it. #menu only holds the buttons it presses, so it stays unseen; if that file never arrives, the buttons show by themselves after 4 seconds. */#menu.gnm{opacity:0;animation:gnmF .2s 4s forwards}@keyframes gnmF{to{opacity:1}}</style>
 </head>
 <body>
 <div class="wrap">
- <section id="menu">
+ <section id="menu" class="gnm">
   <a class="homepill" href="../">🏠 Game Night</a>
-  <div class="title"><div class="crest" id="crest"></div><h1>DREAM TALES</h1><div class="sub">Tell a story with a picture · 3–8 players</div></div>
+  <div class="title"><h1>DREAM TALES</h1><div class="sub">Tell a story with a picture · 3–8 players</div></div>
   <button class="btn" id="mLocal">▶ Play on this device</button>
   <button class="btn" id="mOnline">🌐 Play online <span class="online">Online</span></button>
   <button class="btn sec" id="mTV">📺 Show on a TV</button>
@@ -280,7 +281,7 @@ function cardSVG(i){const c=DT.CARDS[i];const [a,b]=SKYG[c.sky];const gid="g"+i;
  s+=`<text x="${c.x*100}" y="${96}" font-size="${42*c.sz}" text-anchor="middle" transform="rotate(${c.rot} ${c.x*100} 82)">${DT.SUBJ[c.sub][0]}</text></svg>`;return s}
 function pcHTML(i,cls,extra,inner){return`<div class="pc ${cls||""}" ${extra||""}>${i==null?'<div class="back" style="position:absolute;inset:0"></div>':cardSVG(i)}${inner||""}</div>`}
 function crestSVG(){return`<svg viewBox="0 0 120 84" width="120" height="84"><g transform="translate(22 6) rotate(-10 20 36)"><rect width="40" height="60" rx="6" fill="#3a2a6a" stroke="#f6eed4" stroke-width="3"/><text x="20" y="40" font-size="24" text-anchor="middle">🌕</text></g><g transform="translate(58 6) rotate(10 20 36)"><rect width="40" height="60" rx="6" fill="#f08a4a" stroke="#f6eed4" stroke-width="3"/><text x="20" y="40" font-size="24" text-anchor="middle">🎈</text></g></svg>`}
-$("crest").innerHTML=$("crest2").innerHTML=crestSVG();
+($("crest")||{}).innerHTML=$("crest2").innerHTML=crestSVG();
 /* ---------- sound ---------- */
 let AC=null;function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
 function tone(f,t0,d,type,gn){if(FAST||!S.sound)return;const c=ac();if(!c)return;const o=c.createOscillator(),v=c.createGain();o.type=type||"triangle";o.frequency.value=f;const t=c.currentTime+t0;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(gn||.1,t+.005);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.05)}

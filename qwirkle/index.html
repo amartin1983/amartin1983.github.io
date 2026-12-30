@@ -117,12 +117,13 @@ body.ovUp #table{min-height:0;flex:1 1 auto}body.ovUp .rack{padding:6px 7px 10px
 @media(min-width:900px) and (orientation:landscape){#meBox .rack{grid-template-columns:repeat(6,minmax(0,min(84px,10.500vh)));justify-content:center;width:max-content;max-width:100%;margin:4px auto 0!important;padding-left:22px;padding-right:22px}#game:not(:has(#gnWd.ph)) #table{height:calc(100vh - 262px);max-height:none}}
 body.ovUp #table{order:1;flex:none;height:calc(100dvh - 402px);max-height:none}body.ovUp #opps .mini{display:none!important}body.ovUp #game #meBox{order:2!important}body.ovUp #game #status{display:none}body.ovUp #game #panel{order:3!important}body.ovUp #panel .panel{padding:7px 10px;margin:0}body.ovUp #panel .help{font-size:13px}body.ovUp #panel .opt{padding:9px 14px}
 </style>
+<style>/* start page (Dec 30, 2026): lib/gnstart.js draws it. #menu only holds the buttons it presses, so it stays unseen; if that file never arrives, the buttons show by themselves after 4 seconds. */#menu.gnm{opacity:0;animation:gnmF .2s 4s forwards}@keyframes gnmF{to{opacity:1}}</style>
 </head>
 <body>
 <div class="wrap">
- <section id="menu">
+ <section id="menu" class="gnm">
   <a class="homepill" href="../">🏠 Game Night</a>
-  <div class="title"><div class="crest" id="crest"></div><h1>QWIRKLE</h1><div class="sub">Match colours, match shapes · 2–4 players</div></div>
+  <div class="title"><h1>QWIRKLE</h1><div class="sub">Match colours, match shapes · 2–4 players</div></div>
   <button class="btn" id="mLocal">▶ Play on this device</button>
   <button class="btn" id="mOnline">🌐 Play online <span class="online">Online</span></button>
   <button class="btn sec" id="mTV">📺 Show on a TV</button>
@@ -319,7 +320,7 @@ function shapePath(s){switch(s){
  case"clover":return'<circle cx="50" cy="27" r="20"/><circle cx="50" cy="73" r="20"/><circle cx="27" cy="50" r="20"/><circle cx="73" cy="50" r="20"/><rect x="36" y="36" width="28" height="28"/>';
  case"cross":return'<path d="M20 8 50 38 80 8 92 20 62 50 92 80 80 92 50 62 20 92 8 80 38 50 8 20z"/>'}}
 function tileHTML(t,o){o=o||{};const c=QW.col(t),s=QW.shp(t),P=shapePath(s);return`<div class="qt${o.cls||""}"${o.attr||""} title="${esc(QW.tname(t))}"><svg viewBox="0 0 100 106"><use href="#o-qwk"/><g transform="translate(13 13.500) scale(.74)" stroke-linejoin="round"><g fill="#000" opacity=".6" transform="translate(1 5)">${P}</g><g fill="${qwG[c][2]}" stroke="${qwG[c][2]}" stroke-width="9">${P}</g><g fill="url(#qw${c})">${P}</g></g><path d="M22 34Q24 22 38 19" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity="${s==="circle"||s==="square"?.55:0}"/></svg></div>`}
-$("crest").innerHTML=$("crest2").innerHTML=["r:circle","o:star","y:diamond","g:clover","b:square","p:cross"].map(t=>`<div style="width:40px">${tileHTML(t)}</div>`).join("");
+($("crest")||{}).innerHTML=$("crest2").innerHTML=["r:circle","o:star","y:diamond","g:clover","b:square","p:cross"].map(t=>`<div style="width:40px">${tileHTML(t)}</div>`).join("");
 /* ---------- sound ---------- */
 let AC=null;function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
 function tone(f,t0,d,type,gn){if(FAST||!S.sound)return;const c=ac();if(!c)return;const o=c.createOscillator(),v=c.createGain();o.type=type||"triangle";o.frequency.value=f;const t=c.currentTime+t0;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(gn||.1,t+.005);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.05)}

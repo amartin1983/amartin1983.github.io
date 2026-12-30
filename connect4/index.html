@@ -119,12 +119,13 @@ html.gnt-connect4 .c4c,.c4c,.c4c.win,.c4c.last{border-radius:0!important;outline
 .disc{border:0!important;width:20px!important;height:20px!important;vertical-align:-4px!important;background:none!important}.disc svg{display:block;width:100%;height:100%}
 .panel .disc.p0{background:radial-gradient(circle at 35% 30%,#ff8f80,#e23329 60%,#93130e)!important}.panel .disc.p1{background:radial-gradient(circle at 35% 30%,#fff3a0,#ffc824 60%,#b97a00)!important}
 </style>
+<style>/* start page (Dec 30, 2026): lib/gnstart.js draws it. #menu only holds the buttons it presses, so it stays unseen; if that file never arrives, the buttons show by themselves after 4 seconds. */#menu.gnm{opacity:0;animation:gnmF .2s 4s forwards}@keyframes gnmF{to{opacity:1}}</style>
 </head>
 <body>
 <div class="wrap">
- <section id="menu">
+ <section id="menu" class="gnm">
   <a class="homepill" href="../">🏠 Game Night</a>
-  <div class="title"><div class="crest" id="crest"></div><h1>CONNECT 4</h1><div class="sub">Four in a row wins · 2 players</div></div>
+  <div class="title"><h1>CONNECT 4</h1><div class="sub">Four in a row wins · 2 players</div></div>
   <button class="btn" id="mLocal">▶ Play on this device</button>
   <button class="btn" id="mOnline">🌐 Play online <span class="online">Online</span></button>
   <button class="btn sec" id="mTV">📺 Show on a TV</button>
@@ -266,7 +267,7 @@ const saveS=()=>LS.set("cf4_set",S);
 const CD=C4.C;
 
 function crestSVG(){return`<svg viewBox="0 0 140 72" width="140" height="72"><rect x="10" y="4" width="120" height="64" rx="10" fill="#1f4fd1"/>${[0,1,2,3,4].map(c=>[0,1,2].map(r=>`<circle cx="${26+c*22}" cy="${18+r*20}" r="8" fill="${(c+r)%3===0?"#e53935":(c===r?"#fbc02d":"#0b1a4a")}"/>`).join("")).join("")}</svg>`}
-$("crest").innerHTML=$("crest2").innerHTML=crestSVG();
+($("crest")||{}).innerHTML=$("crest2").innerHTML=crestSVG();
 /* ---------- sound ---------- */
 let AC=null;function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
 function tone(f,t0,d,type,gn){if(FAST||!S.sound)return;const c=ac();if(!c)return;const o=c.createOscillator(),v=c.createGain();o.type=type||"triangle";o.frequency.value=f;const t=c.currentTime+t0;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(gn||.1,t+.005);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.05)}

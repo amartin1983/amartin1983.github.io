@@ -133,12 +133,13 @@ body.gnTL #meBox .ec .cost{word-spacing:-.22em;letter-spacing:-.06em}body.gnTL #
 
 </style>
 <style>/* gn-safe v1: keep content below the iPhone status bar when opened from the Home Screen */:root{--gnsat:env(safe-area-inset-top,0px)}html.gnsa body{padding-top:var(--gnsat)!important}html.gnsa .top{top:var(--gnsat)!important}html.gnsa .tip{top:calc(var(--gnsat) + 12px)!important}</style><script>try{if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone)document.documentElement.classList.add("gnsa")}catch(e){}</script>
+<style>/* start page (Dec 30, 2026): lib/gnstart.js draws it. #menu only holds the buttons it presses, so it stays unseen; if that file never arrives, the buttons show by themselves after 4 seconds. */#menu.gnm{opacity:0;animation:gnmF .2s 4s forwards}@keyframes gnmF{to{opacity:1}}</style>
 </head>
 <body>
 <div class="wrap">
- <section id="menu">
+ <section id="menu" class="gnm">
   <a class="homepill" href="../">🏠 Game Night</a>
-  <div class="title"><div class="crest" id="crest"></div><h1>EVERDELL</h1><div class="sub">Build a city of critters · 2–4 players</div></div>
+  <div class="title"><h1>EVERDELL</h1><div class="sub">Build a city of critters · 2–4 players</div></div>
   <button class="btn" id="mLocal">▶ Play on this device</button>
   <button class="btn" id="mOnline">🌐 Play online <span class="online">Online</span></button>
   <button class="btn sec" id="mTV">📺 Show on a TV</button>
@@ -520,7 +521,7 @@ const costTxt=c=>EV.RS.filter(k=>c[k]).map(k=>RI[k]+c[k]).join(" ")||"free";
 function cardHTML(k,o){o=o||{};const C=EV.CD[k];return`<div class="ec ${C.ty} ${o.cls||""}" ${o.attr||""}><div class="hd">${C.u?`<span class="kind" title="Unique: one per city">1×</span>`:""}<span class="evp">${C.vp}</span></div><div class="ic">${OV.ic("e"+k)}</div><div class="nm">${esc(EV.NAMES[k])}</div>${o.w||""}${o.tag?`<span class="tag">${o.tag}</span>`:""}<div class="cost">${o.nocost?"&nbsp;":costTxt(C.cost)}</div></div>`}
 const wkHTML=p=>`<span class="wk"><svg viewBox="0 0 40 44"><use href="#ewk${p}"/></svg></span>`;
 function crestSVG(){return`<svg viewBox="0 0 120 84" width="120" height="84"><path d="M60 6c-20 0-34 14-34 30 0 6 2 11 6 15-10 2-16 9-16 17h88c0-8-6-15-16-17 4-4 6-9 6-15 0-16-14-30-34-30z" fill="#4f8a3a"/><path d="M60 26c-10 0-18 6-18 15h36c0-9-8-15-18-15z" fill="#7ab35a"/><rect x="55" y="50" width="10" height="26" fill="#6b4a2a"/><circle cx="44" cy="40" r="4" fill="#e0473a"/><circle cx="76" cy="34" r="4" fill="#e0473a"/><circle cx="62" cy="20" r="4" fill="#e8c02a"/></svg>`}
-$("crest").innerHTML=$("crest2").innerHTML=crestSVG();
+($("crest")||{}).innerHTML=$("crest2").innerHTML=crestSVG();
 function cardSheet(k,acts){const C=EV.CD[k];const assoc=C.a?`<p class="small">${C.c?"Houses":"Lives in"}: <b>${esc(EV.NAMES[C.a]||C.a)}</b>${C.c?" — play it for free by putting it here.":" — play it free if you have one with a spare spot."}</p>`:"";
  sheet(`<div class="big">${cardHTML(k)}<div><h3 style="margin:0">${esc(EV.NAMES[k])}</h3><p class="small muted" style="margin:2px 0">${EV.TYN[C.ty]} · ${C.c?"Construction":"Critter"} · ${C.u?"Unique":"Common"} · ${C.vp} VP · ${C.n} in the deck</p><p>${esc(EV.TEXT[k]||"")}</p><p class="small">Cost: ${costTxt(C.cost)}</p>${assoc}</div></div>${(acts||[]).map(a=>`<button class="btn" data-sa="${a.id}">${esc(a.l)}</button>`).join("")}`);
  $("sheetIn").querySelectorAll("[data-sa]").forEach(b=>b.onclick=()=>{$("sheet").classList.add("hidden");SFX.tap();choose(b.dataset.sa)})}

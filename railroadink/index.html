@@ -122,12 +122,13 @@ body.tv .wrap{max-width:1500px}body.tv .felt{max-width:900px;margin:6px auto}bod
 body.gnTL.gnSolo #opps{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}body.gnTL.gnSolo #opps .op{margin:0;padding:5px;min-width:0}body.gnTL.gnSolo #opps .opb{margin-top:3px}body.gnTL.gnSolo #opps .opb .rbw{padding:4px}body.gnTL .rc .rn{font-size:8px;line-height:10px}
 body.ovUp:has(#rot) #panel{order:2}body.ovUp:has(#rot) #meBox{order:3}
 </style>
+<style>/* start page (Dec 30, 2026): lib/gnstart.js draws it. #menu only holds the buttons it presses, so it stays unseen; if that file never arrives, the buttons show by themselves after 4 seconds. */#menu.gnm{opacity:0;animation:gnmF .2s 4s forwards}@keyframes gnmF{to{opacity:1}}</style>
 </head>
 <body>
 <div class="wrap">
- <section id="menu">
+ <section id="menu" class="gnm">
   <a class="homepill" href="../">🏠 Game Night</a>
-  <div class="title"><div class="crest" id="crest"></div><h1>RAILROAD INK</h1><div class="sub">Roll and draw road and rail · 1–6 players</div></div>
+  <div class="title"><h1>RAILROAD INK</h1><div class="sub">Roll and draw road and rail · 1–6 players</div></div>
   <button class="btn" id="mLocal">▶ Play on this device</button>
   <button class="btn" id="mOnline">🌐 Play online <span class="online">Online</span></button>
   <button class="btn sec" id="mTV">📺 Show on a TV</button>
@@ -349,7 +350,7 @@ function tileSVG(k,o){const {s}=RI.orient(k,o);let h="";const ov=k==="ov";const 
  else{if(R.length)h+=iRail(join(R));if(H.length)h+=iRoad(join(H));const fr=[[0,1,80,20],[1,2,80,80],[2,3,20,80],[3,0,20,20]].filter(q=>!(s[q[0]]&&s[q[1]]));if(fr.length)h+=`</g>${iTree(fr[0][2],fr[0][3],.95)}${fr[2]?iTree(fr[2][2]+4,fr[2][3]-2,.75):""}<g>`}
  return`<svg viewBox="0 0 100 100"><g fill="none">${h}</g></svg>`}
 function crestSVG(){return`<svg viewBox="0 0 120 84" width="120" height="84"><rect x="10" y="8" width="100" height="68" rx="8" fill="#fffdf6" stroke="#2a4a6a" stroke-width="3"/><g transform="translate(10 8) scale(.68)">${tileSVG("ss",1).replace(/<\/?svg[^>]*>/g,"")}</g><g transform="translate(78 8) scale(.68)">${tileSVG("cH",1).replace(/<\/?svg[^>]*>/g,"")}</g></svg>`}
-$("crest").innerHTML=$("crest2").innerHTML=crestSVG();
+($("crest")||{}).innerHTML=$("crest2").innerHTML=crestSVG();
 /* ---------- sound ---------- */
 let AC=null;function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
 function tone(f,t0,d,type,gn){if(FAST||!S.sound)return;const c=ac();if(!c)return;const o=c.createOscillator(),v=c.createGain();o.type=type||"triangle";o.frequency.value=f;const t=c.currentTime+t0;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(gn||.1,t+.005);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.05)}

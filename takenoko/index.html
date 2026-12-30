@@ -121,12 +121,13 @@ body.ovUp #panel .opt[data-o^="w:"]{flex:1 1 45%;font-size:12.5px;padding:6px 5p
 
 </style>
 <style>/* gn-safe v1: keep content below the iPhone status bar when opened from the Home Screen */:root{--gnsat:env(safe-area-inset-top,0px)}html.gnsa body{padding-top:var(--gnsat)!important}html.gnsa .top{top:var(--gnsat)!important}html.gnsa .tip{top:calc(var(--gnsat) + 12px)!important}</style><script>try{if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone)document.documentElement.classList.add("gnsa")}catch(e){}</script>
+<style>/* start page (Dec 30, 2026): lib/gnstart.js draws it. #menu only holds the buttons it presses, so it stays unseen; if that file never arrives, the buttons show by themselves after 4 seconds. */#menu.gnm{opacity:0;animation:gnmF .2s 4s forwards}@keyframes gnmF{to{opacity:1}}</style>
 </head>
 <body>
 <div class="wrap">
- <section id="menu">
+ <section id="menu" class="gnm">
   <a class="homepill" href="../">🏠 Game Night</a>
-  <div class="title"><div class="crest" id="crest"></div><h1>TAKENOKO</h1><div class="sub">Grow the Emperor's bamboo · 2–4 players</div></div>
+  <div class="title"><h1>TAKENOKO</h1><div class="sub">Grow the Emperor's bamboo · 2–4 players</div></div>
   <button class="btn" id="mLocal">▶ Play on this device</button>
   <button class="btn" id="mOnline">🌐 Play online <span class="online">Online</span></button>
   <button class="btn sec" id="mTV">📺 Show on a TV</button>
@@ -329,7 +330,7 @@ const HS=34,SQ=Math.sqrt(3);
 const hxy=k=>{const [q,r]=TN.PK(k);return[HS*SQ*(q+r/2),HS*1.5*r]};
 const hpts=(x,y,s)=>Array.from({length:6},(_,i)=>{const a=Math.PI/180*(60*i-30);return(x+s*Math.cos(a)).toFixed(1)+","+(y+s*Math.sin(a)).toFixed(1)}).join(" ");
 function crestSVG(){return`<svg viewBox="0 0 120 84" width="120" height="84">${[[30,46,0],[60,30,1],[90,46,2]].map(([x,y,c])=>`<polygon points="${hpts(x,y,18)}" fill="${PF[c]}" stroke="#fff" stroke-width="2"/>`).join("")}${[0,1,2,3].map(i=>`<rect x="56" y="${18-i*9}" width="8" height="8" rx="2" fill="#3a8a2a"/>`).join("")}<text x="30" y="80" font-size="22" text-anchor="middle">🐼</text></svg>`}
-$("crest").innerHTML=$("crest2").innerHTML=crestSVG();
+($("crest")||{}).innerHTML=$("crest2").innerHTML=crestSVG();
 /* ---------- sound ---------- */
 let AC=null;function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
 function tone(f,t0,d,type,gn){if(FAST||!S.sound)return;const c=ac();if(!c)return;const o=c.createOscillator(),v=c.createGain();o.type=type||"triangle";o.frequency.value=f;const t=c.currentTime+t0;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(gn||.1,t+.005);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.05)}

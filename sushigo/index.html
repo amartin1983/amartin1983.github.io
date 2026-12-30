@@ -118,12 +118,13 @@ body.tv .wrap{max-width:1400px}body.tv .mt{grid-template-columns:repeat(8,96px)}
 @media(max-width:520px) and (orientation:portrait){#game #oppBox{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}#game .opp{margin:0;padding:5px}#game .opp .hd{flex-wrap:wrap;font-size:13px;gap:3px}#game .opp .hd .grow{display:none}#game .opp .hd .small{font-size:10px;flex-basis:100%}#game .opp .tab .sc{width:34px}#game .opp .tab .stk .sc+.sc{margin-top:-37px}#game .opp .tab .sc .nm{display:none}#game #lastBox{display:none}#game .mt .tile{aspect-ratio:9/5}}
 @media(max-width:520px) and (orientation:portrait){#game #panel .help{display:none}#game #panel .panel{padding:6px 9px;margin:6px 0}#game #panel h3{display:none}#game .lbl{margin:5px 2px 2px}}
 </style>
+<style>/* start page (Dec 30, 2026): lib/gnstart.js draws it. #menu only holds the buttons it presses, so it stays unseen; if that file never arrives, the buttons show by themselves after 4 seconds. */#menu.gnm{opacity:0;animation:gnmF .2s 4s forwards}@keyframes gnmF{to{opacity:1}}</style>
 </head>
 <body>
 <div class="wrap">
- <section id="menu">
+ <section id="menu" class="gnm">
   <a class="homepill" href="../">🏠 Game Night</a>
-  <div class="title"><div class="hero" id="hero"></div><h1>SUSHI GO<small>PARTY!</small></h1><div class="sub">Pick a dish, pass the plate · 2–8 players</div></div>
+  <div class="title"><h1>SUSHI GO<small>PARTY!</small></h1><div class="sub">Pick a dish, pass the plate · 2–8 players</div></div>
   <button class="btn" id="mLocal">▶ Play on this device</button>
   <button class="btn tl" id="mOnline">🌐 Play online <span class="online" style="background:#fff;color:#2b9a8e">Online</span></button>
   <button class="btn sec" id="mTV">📺 Show on a TV</button>
@@ -403,7 +404,7 @@ function sgFx(a,b){if(!a||!b||!OV.on()||a.moves===b.moves||a.n!==b.n)return;
 
 function tileH(t){const T=SG.TYPES[t];const v=SG.VARS[t]?SG.VARS[t][SG.VARS[t].length>3?3:1][0]:undefined;return `<div class="tile" data-tile="${t}" style="--cc:${T.c}" role="button" aria-label="${esc(T.n)}"><svg viewBox="0 6 60 52">${chr({t,v})}</svg><b>${esc(T.n.replace("Green Tea ","").replace(" Roll",""))}</b></div>`}
 
-$("hero").innerHTML=[{t:"nigiri",v:"salmon"},{t:"maki",v:2},{t:"tempura"}].map(c=>cardH(c)).join("");
+($("hero")||{}).innerHTML=[{t:"nigiri",v:"salmon"},{t:"maki",v:2},{t:"tempura"}].map(c=>cardH(c)).join("");
 /* ---------- sound ---------- */
 let AC=null;function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
 function tone(f,t0,d,type,gn){if(FAST||!S.sound)return;const c=ac();if(!c)return;const o=c.createOscillator(),v=c.createGain();o.type=type||"triangle";o.frequency.value=f;const t=c.currentTime+t0;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(gn||.1,t+.005);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.05)}

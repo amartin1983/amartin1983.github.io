@@ -113,12 +113,13 @@ body.tv .wrap{max-width:1500px}body.tv .felt{max-width:1100px;margin:6px auto}bo
 @media(max-width:520px) and (orientation:portrait){.dmE{aspect-ratio:1.3}}
 body.gnTL .dhand .dt{max-width:44px}body.gnTL .dhand{padding:9px 6px 6px}body.gnTL .dmE{aspect-ratio:2.7}html.gnt-dominoes .dt{box-shadow:none!important;border-radius:0!important}
 </style>
+<style>/* start page (Dec 30, 2026): lib/gnstart.js draws it. #menu only holds the buttons it presses, so it stays unseen; if that file never arrives, the buttons show by themselves after 4 seconds. */#menu.gnm{opacity:0;animation:gnmF .2s 4s forwards}@keyframes gnmF{to{opacity:1}}</style>
 </head>
 <body>
 <div class="wrap">
- <section id="menu">
+ <section id="menu" class="gnm">
   <a class="homepill" href="../">🏠 Game Night</a>
-  <div class="title"><div class="crest" id="crest"></div><h1>DOMINOES</h1><div class="sub">Match the ends, go out first · 2–4 players</div></div>
+  <div class="title"><h1>DOMINOES</h1><div class="sub">Match the ends, go out first · 2–4 players</div></div>
   <button class="btn" id="mLocal">▶ Play on this device</button>
   <button class="btn" id="mOnline">🌐 Play online <span class="online">Online</span></button>
   <button class="btn sec" id="mTV">📺 Show on a TV</button>
@@ -253,7 +254,7 @@ const PIPXY={0:[],1:[[.5,.5]],2:[[.25,.25],[.75,.75]],3:[[.25,.25],[.5,.5],[.75,
 function tileSVG(a,b,vert,s){s=s||20;const W=vert?s:s*2,H=vert?s*2:s;const half=(v,ox,oy)=>PIPXY[v].map(([x,y])=>`<circle cx="${ox+(vert?x:y)*s}" cy="${oy+(vert?y:x)*s}" r="${s*.09}" fill="#1a1a1a"/>`).join("");
  return`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><rect x=".5" y=".5" width="${W-1}" height="${H-1}" rx="${s*.18}" fill="#fffaf0" stroke="#b9ad96"/>${vert?`<line x1="${s*.15}" y1="${s}" x2="${s*.85}" y2="${s}" stroke="#b9ad96" stroke-width="1.2"/>`:`<line x1="${s}" y1="${s*.15}" x2="${s}" y2="${s*.85}" stroke="#b9ad96" stroke-width="1.2"/>`}${half(a,0,0)}${vert?half(b,0,s):half(b,s,0)}</svg>`}
 function crestSVG(){return`<svg viewBox="0 0 140 72" width="140" height="72"><g transform="translate(16 14)">${tileSVG(6,6,true,22)}</g><g transform="translate(46 25)">${tileSVG(6,3,false,22)}</g><g transform="translate(96 14)">${tileSVG(3,3,true,22)}</g></svg>`}
-$("crest").innerHTML=$("crest2").innerHTML=crestSVG();
+($("crest")||{}).innerHTML=$("crest2").innerHTML=crestSVG();
 /* ---------- sound ---------- */
 let AC=null;function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
 function tone(f,t0,d,type,gn){if(FAST||!S.sound)return;const c=ac();if(!c)return;const o=c.createOscillator(),v=c.createGain();o.type=type||"triangle";o.frequency.value=f;const t=c.currentTime+t0;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(gn||.1,t+.005);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.05)}

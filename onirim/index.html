@@ -110,12 +110,13 @@ html.pcz .wrap:has(#game:not(.hidden)) button:not(:disabled){transition:transfor
 @media(orientation:portrait){#tracker{display:none}}
 @media(orientation:portrait) and (max-width:699px){#game .lab .nc{width:74px;margin-right:-22px}#game .lab .ph{width:74px;height:111px}}
 </style>
+<style>/* start page (Dec 30, 2026): lib/gnstart.js draws it. #menu only holds the buttons it presses, so it stays unseen; if that file never arrives, the buttons show by themselves after 4 seconds. */#menu.gnm{opacity:0;animation:gnmF .2s 4s forwards}@keyframes gnmF{to{opacity:1}}</style>
 </head>
 <body>
 <div class="wrap">
- <section id="menu">
+ <section id="menu" class="gnm">
   <a class="homepill" href="../">🏠 Game Night</a>
-  <div class="title"><div class="fan" id="fan"></div><h1>Onirim</h1><div class="sub">Find the eight doors before the dream fades</div></div>
+  <div class="title"><h1>Onirim</h1><div class="sub">Find the eight doors before the dream fades</div></div>
   <button class="btn main" id="mNew">Fall asleep</button>
   <button class="btn hidden" id="mResume">Return to your dream</button>
   <button class="btn" id="mDaily">🌙 Tonight's dream <span class="small" id="dailyTag"></span></button>
@@ -294,7 +295,7 @@ function card(id,o){const c=ON.C[id];return c.t==="loc"?locCard(c,o):c.t==="door
 function doorSlot(col){const p=PAL[col];return `<svg viewBox="0 0 60 90" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="58" height="88" rx="6" fill="none" stroke="${p[0]}" stroke-opacity=".45" stroke-dasharray="4 3"/><path d="M14 80V38a16 16 0 0 1 32 0v42" fill="none" stroke="${p[0]}" stroke-opacity=".4" stroke-width="1.5"/></svg>`}
 
 const C=ON.C;
-$("fan").innerHTML=[C.find(c=>c.c==="red"&&c.s==="sun").id,C.find(c=>c.c==="blue"&&c.s==="moon").id,C.find(c=>c.t==="door"&&c.c==="green").id,C.find(c=>c.c==="brown"&&c.s==="key").id].map(id=>`<span>${card(id,{k:"f"})}</span>`).join("");
+($("fan")||{}).innerHTML=[C.find(c=>c.c==="red"&&c.s==="sun").id,C.find(c=>c.c==="blue"&&c.s==="moon").id,C.find(c=>c.t==="door"&&c.c==="green").id,C.find(c=>c.c==="brown"&&c.s==="key").id].map(id=>`<span>${card(id,{k:"f"})}</span>`).join("");
 /* sound: soft chimes and pads */
 let AC=null;function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
 function tone(f,t0,d,type,gn){if(FAST||!S.sound)return;const c=ac();if(!c)return;const o=c.createOscillator(),v=c.createGain();o.type=type||"sine";o.frequency.value=f;const t=c.currentTime+t0;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(gn||.07,t+.02);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.05)}

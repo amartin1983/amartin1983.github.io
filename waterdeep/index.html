@@ -121,12 +121,13 @@ body.ovUp .lc .ag{width:23px;height:27px;top:3px;right:2px}
 
 </style>
 <style>/* gn-safe v1: keep content below the iPhone status bar when opened from the Home Screen */:root{--gnsat:env(safe-area-inset-top,0px)}html.gnsa body{padding-top:var(--gnsat)!important}html.gnsa .top{top:var(--gnsat)!important}html.gnsa .tip{top:calc(var(--gnsat) + 12px)!important}</style><script>try{if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone)document.documentElement.classList.add("gnsa")}catch(e){}</script>
+<style>/* start page (Dec 30, 2026): lib/gnstart.js draws it. #menu only holds the buttons it presses, so it stays unseen; if that file never arrives, the buttons show by themselves after 4 seconds. */#menu.gnm{opacity:0;animation:gnmF .2s 4s forwards}@keyframes gnmF{to{opacity:1}}</style>
 </head>
 <body>
 <div class="wrap">
- <section id="menu">
+ <section id="menu" class="gnm">
   <a class="homepill" href="../">🏠 Game Night</a>
-  <div class="title"><div class="crest" id="crest"></div><h1>LORDS OF WATERDEEP</h1><div class="sub">Send agents, hire adventurers, finish quests · 2–5 players</div></div>
+  <div class="title"><h1>LORDS OF WATERDEEP</h1><div class="sub">Send agents, hire adventurers, finish quests · 2–5 players</div></div>
   <button class="btn" id="mLocal">▶ Play on this device</button>
   <button class="btn" id="mOnline">🌐 Play online <span class="online">Online</span></button>
   <button class="btn sec" id="mTV">📺 Show on a TV</button>
@@ -335,7 +336,7 @@ const CD=LW.C;
 const PCOL=["#e0473a","#3a7ae0","#e8c02a","#3aa856","#9a5ad8"];
 function questHTML(Q,o){o=o||{};return`<div class="qc ${Q.t} ${o.cls||""}" ${o.attr||""}><span class="qi" title="${Q.t}">${OV.ic("q"+Q.t)}</span><span class="qv">${Q.vp}</span><b>${esc(Q.n)}</b><div class="nd">${em(LW.fmtR(Q.need))}</div>${LW.fmtR(Q.rew)?`<div class="rw">Get ${em(LW.fmtR(Q.rew))}</div>`:""}</div>`}
 function crestSVG(){return`<svg viewBox="0 0 120 84" width="120" height="84"><path d="M20 70 V34 L30 24 L40 34 V70Z M80 70 V30 L92 18 L104 30 V70Z" fill="#6a5a7a"/><rect x="40" y="40" width="40" height="30" fill="#7a6a8a"/><path d="M40 40 L60 26 L80 40Z" fill="#4a3a5a"/><rect x="54" y="52" width="12" height="18" rx="6" fill="#2a1a3a"/>${["#e8e0c8","#e07a20","#333","#8a4ad0"].map((c,i)=>`<rect x="${30+i*16}" y="74" width="10" height="8" rx="2" fill="${c}"/>`).join("")}</svg>`}
-$("crest").innerHTML=$("crest2").innerHTML=crestSVG();
+($("crest")||{}).innerHTML=$("crest2").innerHTML=crestSVG();
 /* ---------- sound ---------- */
 let AC=null;function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
 function tone(f,t0,d,type,gn){if(FAST||!S.sound)return;const c=ac();if(!c)return;const o=c.createOscillator(),v=c.createGain();o.type=type||"triangle";o.frequency.value=f;const t=c.currentTime+t0;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(gn||.1,t+.005);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.05)}

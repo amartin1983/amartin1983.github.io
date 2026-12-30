@@ -96,12 +96,13 @@ body:has(#game:not(.hidden)){background:linear-gradient(#58bfe6 0,#9ee2f4 16vh,#
 @media(orientation:landscape) and (max-height:480px){#game .pick2 .nc,#game .pick1 .nc{max-width:calc((100vh - 140px)*.714)}#game .odds{font-size:12px!important}.fight{grid-template-columns:86px 1fr!important;padding:6px!important}#game .banner{padding:5px 10px!important;margin:3px 0!important}}
 @media(orientation:portrait) and (min-width:700px){#game .gridw,#game [class*=gridw]{display:block!important}#game .hand{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))!important}.fight{grid-template-columns:230px 1fr!important}.need .big{font-size:76px!important}.pick2{max-width:none!important;gap:18px!important}}
 </style>
+<style>/* start page (Dec 30, 2026): lib/gnstart.js draws it. #menu only holds the buttons it presses, so it stays unseen; if that file never arrives, the buttons show by themselves after 4 seconds. */#menu.gnm{opacity:0;animation:gnmF .2s 4s forwards}@keyframes gnmF{to{opacity:1}}</style>
 </head>
 <body>
 <div class="wrap">
- <section id="menu">
+ <section id="menu" class="gnm">
   <a class="homepill" href="../">🏠 Game Night</a>
-  <div class="title"><div class="crest" id="crest"></div><h1>FRIDAY</h1><div class="sub">A solo adventure on Robinson's island</div></div>
+  <div class="title"><h1>FRIDAY</h1><div class="sub">A solo adventure on Robinson's island</div></div>
   <button class="btn" id="mNew">▶ New game</button>
   <button class="btn sec hidden" id="mResume">↩ Resume your game</button>
   <button class="btn sec" id="mDaily">🌅 Today's island <span class="small" id="dailyTag"></span></button>
@@ -386,7 +387,7 @@ function pcard(p,info,o){o=o||{};return `<svg viewBox="0 0 120 168" xmlns="http:
 const BACKF=`<svg viewBox="0 0 60 84" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="58" height="82" rx="6" fill="${SEA}" stroke="${SEA2}" stroke-width="1.6"/><path d="M4 50c8-5 13 5 22 0s14-5 30 0M4 60c8-5 13 5 22 0s14-5 30 0M4 70c8-5 13 5 22 0s14-5 30 0" fill="none" stroke="#2f8a93" stroke-width="2"/><circle cx="30" cy="28" r="12" fill="${SUN}"/><path d="M30 10v-4M30 50v-4M12 28H8M52 28h-4" stroke="${SUN}" stroke-width="2"/></svg>`;
 
 const C=FR.C;
-$("crest").innerHTML=[C[0],FR.C.find(c=>c.n==="Weapon"),C.find(c=>c.n==="Eating")].map(c=>`<span>${fcard(c)}</span>`).join("");
+($("crest")||{}).innerHTML=[C[0],FR.C.find(c=>c.n==="Weapon"),C.find(c=>c.n==="Eating")].map(c=>`<span>${fcard(c)}</span>`).join("");
 /* sound */
 let AC=null;function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
 function tone(f,t0,d,type,gn){if(FAST||!S.sound)return;const c=ac();if(!c)return;const o=c.createOscillator(),v=c.createGain();o.type=type||"triangle";o.frequency.value=f;const t=c.currentTime+t0;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(gn||.1,t+.006);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.05)}

@@ -105,12 +105,13 @@ body.tv .wrap{max-width:1500px}body.tv .felt{max-width:1000px;margin:6px auto}bo
 @media (min-width:2300px) and (hover:hover) and (pointer:fine){body:not(.tv) .wrap:has(#game:not(.hidden)){zoom:1.7}}
 </style>
 <style>/* gn-safe v1: keep content below the iPhone status bar when opened from the Home Screen */:root{--gnsat:env(safe-area-inset-top,0px)}html.gnsa body{padding-top:var(--gnsat)!important}html.gnsa .top{top:var(--gnsat)!important}html.gnsa .tip{top:calc(var(--gnsat) + 12px)!important}</style><script>try{if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone)document.documentElement.classList.add("gnsa")}catch(e){}</script>
+<style>/* start page (Dec 30, 2026): lib/gnstart.js draws it. #menu only holds the buttons it presses, so it stays unseen; if that file never arrives, the buttons show by themselves after 4 seconds. */#menu.gnm{opacity:0;animation:gnmF .2s 4s forwards}@keyframes gnmF{to{opacity:1}}</style>
 </head>
 <body>
 <div class="wrap">
- <section id="menu">
+ <section id="menu" class="gnm">
   <a class="homepill" href="../">🏠 Game Night</a>
-  <div class="title"><div class="crest" id="crest"></div><h1>MEDIUM</h1><div class="sub">Read each other's minds · 2–8 players</div></div>
+  <div class="title"><h1>MEDIUM</h1><div class="sub">Read each other's minds · 2–8 players</div></div>
   <button class="btn" id="mLocal">▶ Play on this device</button>
   <button class="btn" id="mOnline">🌐 Play online <span class="online">Online</span></button>
   <button class="btn sec" id="mTV">📺 Show on a TV</button>
@@ -449,7 +450,7 @@ const saveS=()=>LS.set("mdm_set",S);
 const CD=MD.C;
 
 function crestSVG(){return`<svg viewBox="0 0 140 72" width="140" height="72"><defs><radialGradient id="mo" cx="35%" cy="30%"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#7ef0ff"/><stop offset="1" stop-color="#6a3fc0"/></radialGradient></defs><rect x="8" y="18" width="34" height="44" rx="6" fill="#f6f0ff" stroke="#2a1458" stroke-width="3"/><rect x="98" y="18" width="34" height="44" rx="6" fill="#f6f0ff" stroke="#2a1458" stroke-width="3"/><circle cx="70" cy="36" r="22" fill="url(#mo)"/><path d="M50 62 h40 l-6 -8 h-28z" fill="#2a1458"/></svg>`}
-$("crest").innerHTML=$("crest2").innerHTML=crestSVG();
+($("crest")||{}).innerHTML=$("crest2").innerHTML=crestSVG();
 /* ---------- sound ---------- */
 let AC=null;function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
 function tone(f,t0,d,type,gn){if(FAST||!S.sound)return;const c=ac();if(!c)return;const o=c.createOscillator(),v=c.createGain();o.type=type||"triangle";o.frequency.value=f;const t=c.currentTime+t0;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(gn||.1,t+.005);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.05)}

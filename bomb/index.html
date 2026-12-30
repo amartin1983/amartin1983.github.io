@@ -118,12 +118,13 @@ body.ovUp .wt{max-width:min(50px,6.400vh)}body.ovUp #game #status{order:0}body.o
 body.ovUp #game #panel{position:static!important}body.ovUp #table .wt{max-width:41px}body.ovUp .me .wt{max-width:46px;flex-basis:46px}body.ovUp .stand .who{margin-bottom:2px;font-size:14px}body.ovUp .stand{margin:0 0 7px}body.ovUp .rack{padding-bottom:9px}body.ovUp .me{padding:6px 9px;margin:4px 0}body.ovUp .wt .inf{min-width:19px;height:18px;font:900 12px/16px system-ui}body.ovUp .bmd{width:92px}
 body.ovUp #table .wt{max-width:36px}body.ovUp .me .wt{max-width:41px;flex-basis:41px}body.ovUp .bmd{width:78px}body.ovUp #status>.small{display:none}body.ovUp #panel .help{font-size:12.5px;margin:2px 0}body.ovUp #panel h3{margin:0}body.ovUp #panel .opt{padding:8px 13px}body.ovUp #panel .sub2{margin:3px 0}body.ovUp .stand{margin-bottom:4px}
 </style>
+<style>/* start page (Dec 30, 2026): lib/gnstart.js draws it. #menu only holds the buttons it presses, so it stays unseen; if that file never arrives, the buttons show by themselves after 4 seconds. */#menu.gnm{opacity:0;animation:gnmF .2s 4s forwards}@keyframes gnmF{to{opacity:1}}</style>
 </head>
 <body>
 <div class="wrap">
- <section id="menu">
+ <section id="menu" class="gnm">
   <a class="homepill" href="../">🏠 Game Night</a>
-  <div class="title"><div class="crest" id="crest"></div><h1>BOMB BUSTERS</h1><div class="sub">Cut the right wires, together · 2–5 players</div></div>
+  <div class="title"><h1>BOMB BUSTERS</h1><div class="sub">Cut the right wires, together · 2–5 players</div></div>
   <button class="btn" id="mLocal">▶ Play on this device</button>
   <button class="btn" id="mOnline">🌐 Play online <span class="online">Online</span></button>
   <button class="btn sec" id="mTV">📺 Show on a TV</button>
@@ -404,7 +405,7 @@ function bmFx(a,b){if(!OV.on()||!a||!b||a===b||a.log.length===b.log.length&&a.di
 function wireHTML(w,o){o=o||{};const show=o.mine||w.cut;const cls=show?(w.c==="b"?" b":w.c==="y"?" y":" r"):"";const txt=show?(w.c==="b"?w.v:w.c==="y"?"Y":"✸"):"";
  const inf=!show&&w.info?`<span class="inf${w.info.c==="y"?" y":""}">${w.info.v==="Y"?"Y":w.info.v}</span>`:o.mine&&w.info&&!w.cut?`<span class="inf${w.info.c==="y"?" y":""}">${w.info.v==="Y"?"Y":w.info.v}</span>`:"";
  return`<div class="wt${cls}${w.cut?" cut":""}${o.can?" can":""}${o.sel?" sel":""}${o.last?" last":""}"${o.attr||""}><svg class="wv" viewBox="0 0 60 92" aria-hidden="true"><rect x="1.500" y="1.500" width="57" height="89" rx="8" fill="url(#${show?"bmP":"bmB"})" stroke="#0a0d11" stroke-width="3"/><rect x="5" y="5" width="50" height="82" rx="5" fill="none" stroke="${show?"#0000001c":"#ffffff1c"}" stroke-width="1.500"/><svg x="0" y="3" width="60" height="86" viewBox="0 3 60 86">${show?bmWire(w.c,w.cut):`<g opacity=".55">${bmWire("n",0)}</g>`}</svg></svg>${show?`<b class="wn">${txt}</b>`:`<b class="wq">?</b>`}${inf}${w.lab&&!w.cut?`<span class="lab">${w.lab}</span>`:""}</div>`}
-$("crest").innerHTML=$("crest2").innerHTML=`<svg viewBox="0 0 220 70" width="220" height="70"><circle cx="110" cy="40" r="24" fill="#222"/><rect x="104" y="8" width="12" height="10" rx="2" fill="#555"/><path d="M110 8 q10-10 20 -2" stroke="#d9a441" stroke-width="3" fill="none"/><circle cx="131" cy="6" r="4" fill="#ffd75a"/>${[30,52,74,146,168,190].map((x,i)=>`<rect x="${x-9}" y="24" width="18" height="30" rx="4" fill="${["#3d8fe0","#3d8fe0","#f7d24a","#3d8fe0","#ef5b4c","#3d8fe0"][i]}"/>`).join("")}</svg>`;
+($("crest")||{}).innerHTML=$("crest2").innerHTML=`<svg viewBox="0 0 220 70" width="220" height="70"><circle cx="110" cy="40" r="24" fill="#222"/><rect x="104" y="8" width="12" height="10" rx="2" fill="#555"/><path d="M110 8 q10-10 20 -2" stroke="#d9a441" stroke-width="3" fill="none"/><circle cx="131" cy="6" r="4" fill="#ffd75a"/>${[30,52,74,146,168,190].map((x,i)=>`<rect x="${x-9}" y="24" width="18" height="30" rx="4" fill="${["#3d8fe0","#3d8fe0","#f7d24a","#3d8fe0","#ef5b4c","#3d8fe0"][i]}"/>`).join("")}</svg>`;
 /* ---------- sound ---------- */
 let AC=null;function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
 function tone(f,t0,d,type,gn){if(FAST||!S.sound)return;const c=ac();if(!c)return;const o=c.createOscillator(),v=c.createGain();o.type=type||"triangle";o.frequency.value=f;const t=c.currentTime+t0;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(gn||.1,t+.005);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.05)}

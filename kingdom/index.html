@@ -115,12 +115,13 @@ body.ovUp #status{display:block;order:4}body.ovUp #status .zoombar{margin:2px 0}
 
 </style>
 <style>/* gn-safe v1: keep content below the iPhone status bar when opened from the Home Screen */:root{--gnsat:env(safe-area-inset-top,0px)}html.gnsa body{padding-top:var(--gnsat)!important}html.gnsa .top{top:var(--gnsat)!important}html.gnsa .tip{top:calc(var(--gnsat) + 12px)!important}</style><script>try{if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone)document.documentElement.classList.add("gnsa")}catch(e){}</script>
+<style>/* start page (Dec 30, 2026): lib/gnstart.js draws it. #menu only holds the buttons it presses, so it stays unseen; if that file never arrives, the buttons show by themselves after 4 seconds. */#menu.gnm{opacity:0;animation:gnmF .2s 4s forwards}@keyframes gnmF{to{opacity:1}}</style>
 </head>
 <body>
 <div class="wrap">
- <section id="menu">
+ <section id="menu" class="gnm">
   <a class="homepill" href="../">🏠 Game Night</a>
-  <div class="title"><div class="crest" id="crest"></div><h1>KINGDOM BUILDER</h1><div class="sub">Build a kingdom, hex by hex · 2–4 players</div></div>
+  <div class="title"><h1>KINGDOM BUILDER</h1><div class="sub">Build a kingdom, hex by hex · 2–4 players</div></div>
   <button class="btn" id="mLocal">▶ Play on this device</button>
   <button class="btn" id="mOnline">🌐 Play online <span class="online">Online</span></button>
   <button class="btn sec" id="mTV">📺 Show on a TV</button>
@@ -331,7 +332,7 @@ function boardSVG(g,o){o=o||{};const R=o.r||14,W=Math.sqrt(3)*R,H=1.5*R;const w=
  const mk=(set,c)=>{if(set)set.forEach(k=>{const [x,y]=cen(k);s+=`<polygon class="kt${c}${o.cg&&o.cg.has(k)?" cg":""}" data-k="${k}" points="${hexPts(x,y,R-1.500)}"/>`})};mk(o.t,o.q?" q":"");
  g.own.forEach((p,k)=>{if(p<0)return;const [x,y]=cen(k),z=R*2.050;s+=`<g transform="translate(${x} ${y+R*.05})" pointer-events="none">${o.last&&o.last.has(k)?`<ellipse cx="1" cy="${R*.32}" rx="${R*.75}" ry="${R*.36}" fill="none" stroke="#fff" stroke-width="2"/>`:""}<g data-h="${k}"><g transform="scale(${z})">${OV.house(PC[p],PCD[p],PCL[p])}</g></g></g>`});
  mk(o.f," f");return s+`<g id="kbFly" pointer-events="none"></g></svg>`}
-$("crest").innerHTML=$("crest2").innerHTML=`<svg viewBox="0 0 220 70" width="220" height="70">${[0,1,2,3,4,5,6].map(i=>{const t=[0,3,4,1,2,6,5][i];return`<polygon points="${hexPts(20+i*30,36,16)}" fill="${TC[t]}" stroke="#1a1008"/>`}).join("")}${house(110,36,16,PC[0])}${house(50,36,16,PC[1])}<text x="200" y="42" font-size="18" text-anchor="middle">🏰</text></svg>`;
+($("crest")||{}).innerHTML=$("crest2").innerHTML=`<svg viewBox="0 0 220 70" width="220" height="70">${[0,1,2,3,4,5,6].map(i=>{const t=[0,3,4,1,2,6,5][i];return`<polygon points="${hexPts(20+i*30,36,16)}" fill="${TC[t]}" stroke="#1a1008"/>`}).join("")}${house(110,36,16,PC[0])}${house(50,36,16,PC[1])}<text x="200" y="42" font-size="18" text-anchor="middle">🏰</text></svg>`;
 /* ---------- sound ---------- */
 let AC=null;function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
 function tone(f,t0,d,type,gn){if(FAST||!S.sound)return;const c=ac();if(!c)return;const o=c.createOscillator(),v=c.createGain();o.type=type||"triangle";o.frequency.value=f;const t=c.currentTime+t0;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(gn||.1,t+.005);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.05)}
