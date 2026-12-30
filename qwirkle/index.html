@@ -204,6 +204,19 @@ body.tv .wrap{max-width:1500px}body.tv .felt{max-height:78vh}body.tv .gridtv{dis
 @media (min-width:2300px) and (hover:hover) and (pointer:fine){body:not(.tv) .wrap:has(#game:not(.hidden)){zoom:1.7}}
 </style>
 <style>/* gn-safe v1: keep content below the iPhone status bar when opened from the Home Screen */:root{--gnsat:env(safe-area-inset-top,0px)}html.gnsa body{padding-top:var(--gnsat)!important}html.gnsa .top{top:var(--gnsat)!important}html.gnsa .tip{top:calc(var(--gnsat) + 12px)!important}</style><script>try{if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone)document.documentElement.classList.add("gnsa")}catch(e){}</script>
+<script src="../lib/ovkit.js?v=3"></script>
+<style>.qt{background:none!important;border-radius:14%;box-shadow:none;overflow:visible}.qt svg{width:100%!important;height:100%!important;filter:drop-shadow(0 3px 2px rgba(0,0,0,.45))!important;overflow:visible}
+.qt.new svg{filter:drop-shadow(0 0 2px #ffe27a) drop-shadow(0 0 4px #ffd75a)!important}.qt.new{box-shadow:0 0 0 2.5px #ffd75a}.qt.pend{box-shadow:0 0 0 3px #7fe0a0,0 0 14px #7fe0a0}.qt.sel{transform:translateY(-10px)!important;box-shadow:0 0 0 3px #ffd75a,0 14px 16px rgba(0,0,0,.5)}
+.felt#table{background:radial-gradient(ellipse at 50% 40%,#0000,#00000070),repeating-linear-gradient(92deg,#0000 0 78px,#00000038 78px 80px),repeating-linear-gradient(1deg,#ffffff0a 0 2px,#0000 2px 7px),linear-gradient(#a8743e,#8a5a2c);border:4px solid #4a2c14;display:grid;place-content:safe center;min-height:min(56vh,430px);padding:8px}
+.bd .c.tgt{background:#ffffff26;outline-color:#fff8}.bd .c.tgt.ok{background:#b8ffce66;outline:2.5px dashed #eafff0;animation:qwT 1.1s ease-in-out infinite alternate}@keyframes qwT{to{background:#d8ffe4a0}}
+.rack{background:linear-gradient(#c08a50,#8a5a2c 70%,#6a4220);border:2px solid #3a2210;box-shadow:inset 0 3px 0 #e0b078,inset 0 -9px 0 #5a3618,0 5px 0 #2a1608,0 10px 14px #0006;padding:10px 10px 15px}.rack .qt{transition:transform .15s}.rack .gap{border-radius:14%;background:#0002;box-shadow:inset 0 2px 5px #0005}
+.qwS{position:absolute;left:50%;top:0;z-index:9;font:900 26px var(--disp,system-ui);color:#fff7c8;text-shadow:0 2px 0 #3a1a00,0 0 8px #000,0 0 3px #000;white-space:nowrap;pointer-events:none}.qwS.big{font-size:32px;color:#ffe04a}
+.op .mini .ovi{width:18px;height:18px}.pts{display:inline-block}
+body.ovUp #table{min-height:0;flex:1 1 auto}body.ovUp .rack{padding:6px 7px 10px;gap:4px;margin-top:4px!important}
+@media(max-height:500px){.felt#table{min-height:0}}
+@media(min-width:900px) and (orientation:landscape){#meBox .rack{grid-template-columns:repeat(6,minmax(0,min(84px,10.500vh)));justify-content:center;width:max-content;max-width:100%;margin:4px auto 0!important;padding-left:22px;padding-right:22px}#game:not(:has(#gnWd.ph)) #table{height:calc(100vh - 262px);max-height:none}}
+body.ovUp #table{order:1;flex:none;height:calc(100dvh - 402px);max-height:none}body.ovUp #opps .mini{display:none!important}body.ovUp #game #meBox{order:2!important}body.ovUp #game #status{display:none}body.ovUp #game #panel{order:3!important}body.ovUp #panel .panel{padding:7px 10px;margin:0}body.ovUp #panel .help{font-size:13px}body.ovUp #panel .opt{padding:9px 14px}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -366,7 +379,7 @@ if(typeof module!=="undefined")module.exports=API;else root.QW=API;
 "use strict";
 if(/github\.io$/.test(location.hostname))document.body.classList.add("site");
 const $=id=>document.getElementById(id);
-function setH(el,h){if(el.__h===h)return false;el.__h=h;el.innerHTML=h;return true}
+function setH(el,h){h=qwE(h);if(el.__h===h)return false;el.__h=h;el.innerHTML=h;return true}
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const QS=new URLSearchParams(location.search),FAST=QS.has("fast");
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -376,6 +389,28 @@ const CD=QW.C;
 
 /* ---------- tiles (drawn in code) ---------- */
 const QC={r:"#e8392f",o:"#f39a1e",y:"#f7d51d",g:"#3cb54a",b:"#2a7de1",p:"#9a4dd0"};
+
+/* ===== overhaul (Dec 30, 2026): painted wooden tiles, a table that sizes itself, movement and sounds. Nothing here changes the rules. ===== */
+const qwG={r:["#ff8a7e","#e2231a","#8e0d0a"],o:["#ffc67a","#f28a0c","#9c4d00"],y:["#fff09a","#f6cf0c","#a07a00"],g:["#8ee89a","#28a83c","#0c5c1c"],b:["#94ccff","#1f78e0","#0a3c86"],p:["#dcaaf8","#9238cc","#4c1478"]};
+OV.defs('<linearGradient id="qwT" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#47444c"/><stop offset=".5" stop-color="#26242a"/><stop offset="1" stop-color="#131216"/></linearGradient>'+Object.keys(qwG).map(c=>`<radialGradient id="qw${c}" cx=".35" cy=".25" r=".95"><stop offset="0" stop-color="${qwG[c][0]}"/><stop offset=".5" stop-color="${qwG[c][1]}"/><stop offset="1" stop-color="${qwG[c][1]}"/></radialGradient>`).join("")+
+ '<symbol id="o-qwk" viewBox="0 0 100 106"><rect x="1" y="5" width="98" height="100" rx="13" fill="#050506"/><rect x="1" y="1" width="98" height="98" rx="13" fill="url(#qwT)" stroke="#0a090c" stroke-width="2"/><path d="M6 88V16Q6 6 16 6H88" fill="none" stroke="#8a8694" stroke-width="3" stroke-linecap="round" opacity=".75"/><path d="M94 14V84Q94 94 84 94H14" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" opacity=".5"/><path d="M12 34q30-8 76 0M12 70q40 8 76-2" stroke="#fff" stroke-width="1" fill="none" opacity=".05"/></symbol>'+
+ OV.sym("qwbg",'<path d="M12 13Q3 24 8 32q12 6 24 0 5-8-4-19z" fill="#3a6ab8"/><path d="M11 6q9 5 18 0l-2 8H13z" fill="#5a8ad8"/><path d="M12 14h16" stroke="#f2c84a" stroke-width="3"/>')+
+ OV.sym("qwtl",'<rect x="5" y="5" width="30" height="31" rx="6" fill="#2a282e"/><path d="M20 10l8 10-8 10-8-10z" fill="#f28a0c"/>')+
+ OV.sym("qwsw",'<path d="M7 17a13 13 0 0 1 23-6M33 23a13 13 0 0 1-23 6" fill="none" stroke="#2a8a4a" stroke-width="5"/><path d="M33 4v10H23zM7 36V26h10z" fill="#2a8a4a"/>'));
+const qwE=OV.em({"🤖":"cpu","⭐":"star","🎒":"qwbg","🀫":"qwtl","♻️":"qwsw","🏆":"crown"});
+let qwZ=0,qwRT=0;addEventListener("resize",()=>{clearTimeout(qwRT);qwRT=setTimeout(()=>{if(G&&!$("game").classList.contains("hidden")){$("table").__h=null;render()}},150)});
+/* biggest tiles that show the whole table; past the smallest readable size it scrolls */
+function qwFit(c,r){const b=$("table");if(qwZ||!b.clientWidth)return CS;const W=b.clientWidth-20,H=Math.max(b.clientHeight-22,120);return Math.max(innerWidth<700?29:34,Math.min(innerWidth>1200?92:74,Math.floor(Math.min(W/c,H/r))-2))}
+const qwCS=()=>{const e=$("table").querySelector(".bd");return e?parseInt(e.style.getPropertyValue("--cs"))||CS:CS};
+function qwFx(a,b){if(!OV.on()||!a||!b||a===b)return;const L=b.last;
+ if(a.turn===b.turn&&a.log.length===b.log.length)return;const box=$("table");let T=0;
+ if(L&&L.cells&&L.cells.length&&Object.keys(b.b).length>Object.keys(a.b).length){const el=L.cells.map(k=>box.querySelector(`.qt[data-k="${k}"]`)).filter(Boolean);el.forEach((e,i)=>{OV.an(e,[{transform:`translateY(${L.p===VIEW?90:-90}px) rotate(${i%2?16:-16}deg) scale(1.500)`,opacity:0},{transform:"translateY(-3px) scale(1.120)",opacity:1,offset:.7},{transform:"none"}],{t:360,d:i*150});OV.later(i*150+230,()=>{OV.snd.wood();OV.snd.knock()});e.style.zIndex=3});T=el.length*150+260;
+  const e=el[el.length-1];if(e&&L.score){const q=document.createElement("div");q.className="qwS"+(L.qw?" big":"");q.textContent="+"+L.score+(L.qw?" QWIRKLE!":"");e.appendChild(q);const an=OV.an(q,[{transform:"translate(-50%,0) scale(.3)",opacity:0},{transform:"translate(-50%,-26px) scale(1.150)",opacity:1,offset:.2},{transform:"translate(-50%,-30px)",opacity:1,offset:.75},{transform:"translate(-50%,-60px)",opacity:0}],{t:L.qw?2200:1400,d:T-120,keep:1});OV.later(T+(L.qw?2100:1300),()=>q.remove());if(!an)q.remove()}
+  if(L.qw){const ks=new Set(L.cells);OV.later(T,()=>OV.snd.good());[...box.querySelectorAll(".qt.new")].concat(el).forEach((x,i)=>OV.an(x,[{filter:"brightness(1)"},{filter:"brightness(2) drop-shadow(0 0 10px #ffe27a)",transform:"scale(1.150) rotate(6deg)",offset:.4},{filter:"brightness(1)",transform:"none"}],{t:620,d:T+i*70}));T+=600}
+  document.querySelectorAll(`[data-pl="${L.p}"] .pts`).forEach(x=>OV.an(x,[{transform:"none"},{transform:"scale(1.400)",color:"#fff3a0"},{transform:"none"}],{t:520,d:T-100}))}
+ if(VIEW>=0&&L&&L.p===VIEW&&b.P[VIEW]){const n=Math.min(b.P[VIEW].hand.length,L.cells&&L.cells.length?L.cells.length:b.P[VIEW].hand.length);[...document.querySelectorAll("#meBox .rack .qt")].slice(-n).forEach((e,i)=>{OV.an(e,[{transform:"translateY(-60px) rotate(-20deg)",opacity:0},{transform:"translateY(3px)",opacity:1,offset:.75},{transform:"none"}],{t:360,d:T*.5+i*90});OV.later(T*.5+i*90+250,OV.snd.knock)})}
+ OV.hold(T)}
+
 function shapePath(s){switch(s){
  case"circle":return'<circle cx="50" cy="50" r="38"/>';
  case"square":return'<rect x="14" y="14" width="72" height="72" rx="4"/>';
@@ -383,7 +418,7 @@ function shapePath(s){switch(s){
  case"star":{let d="";for(let i=0;i<16;i++){const a=Math.PI*i/8-Math.PI/2,r=i%2?20:46;d+=(i?"L":"M")+(50+r*Math.cos(a)).toFixed(1)+" "+(50+r*Math.sin(a)).toFixed(1)}return'<path d="'+d+'z"/>'}
  case"clover":return'<circle cx="50" cy="27" r="20"/><circle cx="50" cy="73" r="20"/><circle cx="27" cy="50" r="20"/><circle cx="73" cy="50" r="20"/><rect x="36" y="36" width="28" height="28"/>';
  case"cross":return'<path d="M20 8 50 38 80 8 92 20 62 50 92 80 80 92 50 62 20 92 8 80 38 50 8 20z"/>'}}
-function tileHTML(t,o){o=o||{};const c=QW.col(t),s=QW.shp(t);return`<div class="qt${o.cls||""}"${o.attr||""} title="${esc(QW.tname(t))}"><svg viewBox="0 0 100 100" fill="${QC[c]}">${shapePath(s)}</svg></div>`}
+function tileHTML(t,o){o=o||{};const c=QW.col(t),s=QW.shp(t),P=shapePath(s);return`<div class="qt${o.cls||""}"${o.attr||""} title="${esc(QW.tname(t))}"><svg viewBox="0 0 100 106"><use href="#o-qwk"/><g transform="translate(13 13.500) scale(.74)" stroke-linejoin="round"><g fill="#000" opacity=".6" transform="translate(1 5)">${P}</g><g fill="${qwG[c][2]}" stroke="${qwG[c][2]}" stroke-width="9">${P}</g><g fill="url(#qw${c})">${P}</g></g><path d="M22 34Q24 22 38 19" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity="${s==="circle"||s==="square"?.55:0}"/></svg></div>`}
 $("crest").innerHTML=$("crest2").innerHTML=["r:circle","o:star","y:diamond","g:clover","b:square","p:cross"].map(t=>`<div style="width:40px">${tileHTML(t)}</div>`).join("");
 /* ---------- sound ---------- */
 let AC=null;function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
@@ -392,8 +427,8 @@ const SFX={tap(){tone(900,0,.04,"sine",.06)},card(){tone(320,0,.08,"triangle",.0
  buy(){[523,784].forEach((f,i)=>tone(f,i*.08,.22,"triangle",.09))},attack(){tone(200,0,.25,"sawtooth",.06);tone(150,.12,.3,"sawtooth",.05)},turn(){[784,988].forEach((f,i)=>tone(f,i*.12,.3,"sine",.1))},bad(){tone(180,0,.3,"sawtooth",.06)},shuffle(){for(let k=0;k<6;k++)tone(1500+Math.random()*800,k*.03,.03,"square",.015)},win(){[523,659,784,1046,1318].forEach((f,i)=>tone(f,i*.12,.5))}};
 /* ---------- helpers ---------- */
 function show(id){["menu","setup","lobby","room","game"].forEach(s=>$(s).classList.toggle("hidden",s!==id));window.scrollTo(0,0)}
-function tip(t){const e=$("tip");e.innerHTML=t;e.classList.remove("hidden");clearTimeout(tip.t);tip.t=setTimeout(()=>e.classList.add("hidden"),3200)}
-function sheet(h){$("sheetIn").innerHTML=h+'<button class="btn sec" data-close="1">Close</button>';$("sheet").classList.remove("hidden")}
+function tip(t){const e=$("tip");e.innerHTML=qwE(t);e.classList.remove("hidden");clearTimeout(tip.t);tip.t=setTimeout(()=>e.classList.add("hidden"),3200)}
+function sheet(h){$("sheetIn").innerHTML=qwE(h)+'<button class="btn sec" data-close="1">Close</button>';$("sheet").classList.remove("hidden")}
 const closeSheet=()=>$("sheet").classList.add("hidden");
 $("sheet").addEventListener("click",e=>{if(e.target.id==="sheet"||e.target.dataset.close)closeSheet()});
 function fmtT(ms){const s=Math.ceil(ms/1000);if(s>=3600)return Math.round(s/3600)+" h";if(s>=120)return Math.round(s/60)+" min";return s+" s"}
@@ -463,7 +498,7 @@ function render(){if(!G)return;const g=G,d=QW.dec(g);
  CB=v>=0&&d.who===v&&g.ph!=="over"&&g.P[v].coach?coachGet(g):null;
  const key=g.turn+"|"+d.who+"|"+(NET.v||g.log.length);if(key!==decKey){decKey=key;decStart=Date.now();PEND=[];HSEL=-1;SWAP=null}
  $("tInfo").innerHTML=`Round ${g.round} · 🎒 ${g.bag.length}`+(MODE==="online"?' <span class="online">🌐</span>':"");$("tSnd").textContent=S.sound?"🔊":"🔇";
- renderBoard(g,d,v);renderStatus(g,d,v);renderPanel(g,d,v);renderMe(g,v,d);renderOpps(g,v,d);renderLog(g,v);sounds(PREV,g);PREV=QW.clone(g);schedule(g,d)}
+ renderBoard(g,d,v);renderStatus(g,d,v);renderPanel(g,d,v);renderMe(g,v,d);renderOpps(g,v,d);renderLog(g,v);try{qwFx(PREV,g)}catch(e){console.error(e)}sounds(PREV,g);PREV=QW.clone(g);schedule(g,d)}
 const mine=(d,v)=>v>=0&&d.who===v&&G.ph!=="over";
 function pendId(){return"play:"+PEND.map(q=>q.x+","+q.y+","+q.t).join("|")}
 function pendCheck(){if(!PEND.length)return null;return QW.check(G,G.cur,PEND)}
@@ -474,9 +509,9 @@ function targets(g){if(HSEL<0)return new Set();const P=g.P[VIEW],t=P.hand[HSEL];
 function renderBoard(g,d,v){const my=mine(d,v);const keys=Object.keys(g.b).concat(PEND.map(q=>QW.K(q.x,q.y)));let x0=0,x1=0,y0=0,y1=0;
  keys.forEach(k=>{const [x,y]=k.split(",").map(Number);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)});x0--;x1++;y0--;y1++;
  const tg=my?targets(g):new Set();const lastC=new Set(g.last&&g.last.cells||[]);const cg=CB&&CB.best&&CB.best.id.startsWith("play:")?new Set(QW.parse(CB.best.id).map(q=>QW.K(q.x,q.y))):new Set();
- let h=`<div class="bd" style="--cs:${CS}px;grid-template-columns:repeat(${x1-x0+1},var(--cs))">`;
+ let h=`<div class="bd" style="--cs:${qwFit(x1-x0+1,y1-y0+1)}px;grid-template-columns:repeat(${x1-x0+1},var(--cs))">`;
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const k=QW.K(x,y);const t=g.b[k];const pq=PEND.find(q=>q.x===x&&q.y===y);
-  if(t)h+=tileHTML(t,{cls:lastC.has(k)?" new":""});else if(pq)h+=tileHTML(pq.t,{cls:" pend",attr:` data-pend="${k}"`});
+  if(t)h+=tileHTML(t,{cls:lastC.has(k)?" new":"",attr:` data-k="${k}"`});else if(pq)h+=tileHTML(pq.t,{cls:" pend",attr:` data-pend="${k}"`});
   else h+=`<div class="c${my&&HSEL>=0&&S.helper&&tg.has(k)?" tgt ok":my&&HSEL>=0&&!S.helper?" tgt":""}${cg.has(k)?" cglow":""}" data-cell="${k}"></div>`}
  h+=`</div>`;const box=$("table");const sl=box.scrollLeft,st=box.scrollTop;
  if(setH(box,h)){box.querySelectorAll("[data-cell]").forEach(e=>e.onclick=()=>cellTap(e.dataset.cell));box.querySelectorAll("[data-pend]").forEach(e=>e.onclick=()=>{PEND=PEND.filter(q=>QW.K(q.x,q.y)!==e.dataset.pend);render()});
@@ -484,7 +519,7 @@ function renderBoard(g,d,v){const my=mine(d,v);const keys=Object.keys(g.b).conca
 function cellTap(k){const g=G,d=QW.dec(g);if(!mine(d,VIEW))return;if(HSEL<0){tip("Pick a tile from your hand first");return}const P=g.P[VIEW];const [x,y]=k.split(",").map(Number);const t=P.hand[HSEL];
  const r=QW.check(g,g.cur,PEND.concat([{x,y,t}]));if(!r.ok){SFX.bad();tip(r.why||"That doesn't fit");return}SFX.tap();PEND.push({x,y,t});HSEL=-1;render()}
 function renderStatus(g,d,v){if(g.ph==="over"){setH($("status"),"");return}const P=g.P[g.cur];setH($("status"),`<div class="status"><span class="small muted">${P.name==="You"&&v===g.cur?"Your":esc(P.name)+"'s"} turn</span>${g.last&&g.last.score?`<span class="small muted">· last play: ${esc(g.P[g.last.p].name)} +${g.last.score}${g.last.qw?" Qwirkle!":""}</span>`:""}</div><div class="zoombar"><button id="zOut">−</button><button id="zIn">+</button></div>`);
- $("zOut").onclick=()=>{CS=Math.max(24,CS-6);LS.set("qw_cs",CS);$("table").__h=null;render()};$("zIn").onclick=()=>{CS=Math.min(64,CS+6);LS.set("qw_cs",CS);$("table").__h=null;render()}}
+ $("zOut").onclick=()=>{CS=Math.max(24,(qwZ?CS:qwCS())-6);qwZ=1;LS.set("qw_cs",CS);$("table").__h=null;render()};$("zIn").onclick=()=>{CS=Math.min(96,(qwZ?CS:qwCS())+6);qwZ=1;LS.set("qw_cs",CS);$("table").__h=null;render()}}
 function renderMe(g,v,d){if(v<0){setH($("meBox"),"");return}const P=g.P[v];const my=mine(d,v);const used=PEND.map(q=>q.t);const avail=P.hand.map((t,i)=>i);const usedIdx=[];used.forEach(t=>{const i=P.hand.findIndex((x,j)=>x===t&&!usedIdx.includes(j));usedIdx.push(i)});
  const cgT=CB&&CB.best&&CB.best.id.startsWith("play:")?QW.parse(CB.best.id).map(q=>q.t):[];
  const rack=P.hand.map((t,i)=>usedIdx.includes(i)?`<div class="gap"></div>`:tileHTML(t,{cls:(HSEL===i?" sel":"")+(SWAP&&SWAP.includes(i)?" swp":"")+(cgT.includes(t)?" cglow":""),attr:` data-h="${i}"`})).join("")+Array.from({length:6-P.hand.length},()=>`<div class="gap"></div>`).join("");
@@ -525,7 +560,7 @@ function choose(id){if(MODE==="online"){if(NET.pending)return;NET.pending=true;$
 function afterMove(d){if(MODE==="local"){const nd=QW.dec(G);if(d.who>=0&&!G.P[d.who].bot)lastHuman=d.who;if(nd.who>=0&&!G.P[nd.who].bot&&nd.who!==d.who&&humans().length>1)lastHuman=-1;saveLocal()}render()}
 $("coverGo").onclick=()=>{const d=QW.dec(G);lastHuman=d.who;coverFor=-1;$("cover").classList.add("hidden");render()};
 function schedule(g,d){clearTimeout(botT);clearTimeout(timerT);if(g.ph==="over"||d.who<0)return;
- if(MODE==="local"){if(g.P[d.who].bot){botT=setTimeout(()=>{if(G!==g)return;const dd=QW.dec(G);if(dd.who!==d.who)return;const id=botMove(G);QW.act(G,id);afterMove(dd)},FAST?5:(d.kind==="buy"?850:d.kind==="act"?700:450)+Math.random()*300);return}
+ if(MODE==="local"){if(g.P[d.who].bot){botT=setTimeout(()=>{if(G!==g)return;const dd=QW.dec(G);if(dd.who!==d.who)return;const id=botMove(G);QW.act(G,id);afterMove(dd)},FAST?5:OV.busy()+(d.kind==="buy"?850:d.kind==="act"?700:450)+Math.random()*300);return}
   if(S.timer){const ms=deadline()-Date.now();if(ms<=0){timerT=setTimeout(()=>{if(G!==g)return;const dd=QW.dec(G);if(dd.who!==d.who)return;tip("⏱ Time's up — the computer played for "+esc(G.P[d.who].name));QW.act(G,botMove(G));afterMove(dd)},50)}else timerT=setTimeout(()=>{updTimer(G,QW.dec(G));schedule(G,QW.dec(G))},Math.min(ms,1000))}return}
  if(MODE==="online"||MODE==="tv")netSchedule(g,d)}
 
