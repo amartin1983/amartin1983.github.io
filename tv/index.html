@@ -155,7 +155,7 @@ body.hol .gnlights{position:absolute;top:0;left:0;right:0;height:30px;z-index:3;
 .hint{position:fixed;left:50%;bottom:3vh;transform:translateX(-50%);z-index:99970;background:var(--sun);color:var(--ink);border-radius:999px;padding:.6em 1.2em;font:900 calc(1.8*var(--u))/1.1 var(--body);box-shadow:0 6px 20px rgba(0,0,0,.4)}
 @media (max-aspect-ratio:1/1){:root{--u:min(1.75vw,1.5vh)}.thd{height:auto;flex-wrap:wrap;padding:8px 60px 8px var(--side)}.thd nav{flex-wrap:wrap;margin:0}.jump{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:none;grid-auto-flow:row;grid-auto-columns:auto;overflow:visible;padding-top:4px;padding-right:var(--side)}.mid{height:auto;grid-template-columns:1fr 1fr;grid-auto-rows:40vw}.hw{grid-column:1/-1}.tiles{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:34vw}#mine{height:auto}#mine .case{flex:1 1 auto}#mine .tiles{flex:none;grid-template-rows:none;grid-auto-rows:30vw}#phn{grid-template-columns:1fr;overflow:auto}}
 @media (prefers-reduced-motion:reduce){.lid img,.im,.hw button,.feat{transition:none}}
-</style>
+@media(min-aspect-ratio:1/1){.jump button{font-size:calc(1.36*var(--u)*var(--jz,1))}}</style>
 
 <script>
 /* TV picker: games grouped like the home page, tiles with art, works with a TV remote (arrow keys) */
@@ -176,7 +176,7 @@ function buildPicker(onNew){
   return`<span class="tinfo">${d[0]?`<span class="tbgg">★ ${d[0].toFixed(1)}</span>`:""}${META[x.seg]||`<span>👥 ${p}</span><span>⏱ ${d[4]}m</span>`}</span><span class="tdif">${[1,2,3,4,5].map(n=>`<i${n<=lv(d[1])?` style="background:${dcol(d[1])}"`:""}></i>`).join("")}<em>${word(d[1])}</em></span>`};
  const lv=w=>w<1.3?1:w<1.7?2:w<2.1?3:w<2.6?4:5;
  const plain=l=>l.replace(/^[^\p{L}\d]+/u,"");
- const short=l=>l.replace("American Classics","Classics").replace(/ly played$/,"").replace(/ (games|& bluffing|& clues)$/,"");
+ const short=l=>l.replace("American Classics","Classics").replace("New Year's Eve","New Year").replace(/ly played$/,"").replace(/ (games|& bluffing|& clues)$/,"");
  /* pictures load only near the screen, a few at a time, small copy first (art/tv), and retry if the TV drops one */
  const Q=[];let busy=0;const wait=ms=>new Promise(r=>setTimeout(r,ms));
  const one=(el,src)=>new Promise((ok,no)=>{const im=new Image();let done=0;const end=f=>()=>{if(!done){done=1;f(im)}};im.alt="";im.onload=end(ok);im.onerror=end(no);setTimeout(end(no),20000);im.src=src});
@@ -194,7 +194,14 @@ function buildPicker(onNew){
  const gok=el=>!V.way||WS[V.way].has(el.querySelector(".tile").dataset.tseg);
  const shelf=g=>`<div class="grp" id="${g.id}" data-k="${plainKey(g)}" style="--c:${g.c}"><div class="case"><div class="crown"><h3>${plain(g.label)}</h3><small></small><span class="inf"></span><button type="button" class="fold"></button></div><div class="tiles">${g.items.map(tile).join("")}</div><div class="base"></div></div></div>`;
  const watch=el=>el.querySelectorAll(".im").forEach(x=>{if(IO)IO.observe(x);else Q.push(x)});
- const mine=()=>{const rc=recent(),f=favs().map(k=>bySeg[k]).filter(Boolean),L=[...new Set(rc.concat(f))],n=L.length;if(n<6)games.filter(x=>!L.includes(x)&&GND[x.seg+"/"]).sort((a,b)=>(NEWS.has(b.seg)-NEWS.has(a.seg))*2+rate(b)-rate(a)).slice(0,6-n).forEach(x=>L.push(x));if(!L.length)return;
+ /* New Year's Eve (Dec 30, 2026): a shelf of quick games for a crowd. Shows Dec 30 to Jan 1, every year, then goes away by itself.
+    On the night itself (Dec 31 noon to Jan 1 4 am) it also takes the top shelf, with the time left to midnight. ?nye=1 shows it any day. */
+ const NYL="codenames telestrations monikers wavelength flip7 loteria herdmentality surveysays lcr werewolf ito firsttoworst".split(" "),
+  nyT=()=>{const q=new URLSearchParams(location.search).get("nye"),d=new Date(),m=d.getMonth(),y=d.getDate(),h=d.getHours();return q==="1"?2:q==="0"?0:m===11&&y===31&&h>=12||m===0&&y===1&&h<4?2:m===11&&y>=30||m===0&&y===1?1:0},
+  nyL=()=>NYL.map(k=>bySeg[k]).filter(Boolean),
+  nyM=()=>{const d=new Date();if(d.getMonth()===0)return"Happy New Year!";const n=Math.ceil((new Date(d.getFullYear()+1,0,1)-d)/6e4);return n>2880?"":n>=60?`Midnight in ${Math.floor(n/60)} h ${n%60} min`:n>1?`Midnight in ${n} minutes`:"One minute to midnight!"};
+ setInterval(()=>{const e=document.getElementById("nyM");if(e){const t=nyM();if(e.textContent!==t)e.textContent=t}if((nyT()===2)!==!!e&&LASTG&&box().scrollTop<9)mine()},15000);
+ const mine=()=>{if(nyT()===2){$i("mine").innerHTML=`<div class="case" style="--c:#ffd23f"><div class="crown"><h3>🎆 New Year's Eve · <span id="nyM" style="font-weight:800;opacity:.85">${nyM()}</span></h3></div><div class="tiles">${nyL().slice(0,6).map(tile).join("")}</div><div class="base"></div></div>`;watch($i("mine"));boards($i("mine").querySelector(".tiles"));return}const rc=recent(),f=favs().map(k=>bySeg[k]).filter(Boolean),L=[...new Set(rc.concat(f))],n=L.length;if(n<6)games.filter(x=>!L.includes(x)&&GND[x.seg+"/"]).sort((a,b)=>(NEWS.has(b.seg)-NEWS.has(a.seg))*2+rate(b)-rate(a)).slice(0,6-n).forEach(x=>L.push(x));if(!L.length)return;
   $i("mine").innerHTML=`<div class="case" style="--c:#62c4ff"><div class="crown"><h3>${rc.length?"Recently played":n?"Your favorites":"Try one of these"}</h3></div><div class="tiles">${L.slice(0,6).map(tile).join("")}</div><div class="base"></div></div>`;watch($i("mine"));boards($i("mine").querySelector(".tiles"))};
  /* the shelf boards run on under every box, and empty spots hold books, a plant, dice */
  const boards=t=>{const c=getComputedStyle(t).gridTemplateColumns.split(" ").length,L=[...t.children].filter(e=>!e.hidden),tg=L.map(e=>e.querySelector(".tag")).filter(Boolean).pop();if(tg)t.style.setProperty("--th",tg.getBoundingClientRect().height+"px");L.forEach(e=>e.style.setProperty("--x",-e.offsetLeft+"px"));return c};
@@ -222,8 +229,8 @@ function buildPicker(onNew){
  const COL=["#ff8fbd","#ffb43d","#b79cff","#35d0bd","#ffd84d","#8ddc52","#62c4ff"];let restored=false;
  const draw=groups=>{LASTG=groups;const ae=document.activeElement,inB=ae&&ae.closest&&(ae.closest("#mine")||ae.closest("#groups")),kf=inB&&ae.dataset.tseg,kg=kf&&(ae.closest(".grp")||{}).id;
   groups=groups.map(g=>Object.assign({},g,{items:g.items.slice().sort((a,b)=>azKey(a).localeCompare(azKey(b)))}));const fv=favs().map(k=>bySeg[k]).filter(Boolean);
-  SHOWN=(fv.length?[{id:"g-favs",label:"⭐ Favorites",items:fv}]:[]).concat(groups,[{id:"g-tools",label:"✨ Specials",items:tools}]);SHOWN.forEach((g,i)=>g.c=COL[(i+(fv.length?0:1))%7]);
-  $i("jump").innerHTML=`<button type="button" data-g="home" style="--c:#fff">🏠 Home</button>`+SHOWN.map(g=>`<button type="button" data-g="${g.id}" style="--c:${g.c}">${short(g.label)}</button>`).join("");$i("jump").style.setProperty("--jc",Math.ceil((SHOWN.length+1)/2));
+  SHOWN=(fv.length?[{id:"g-favs",label:"⭐ Favorites",items:fv}]:[]).concat(groups,[{id:"g-tools",label:"✨ Specials",items:tools}]);SHOWN.forEach((g,i)=>g.c=COL[(i+(fv.length?0:1))%7]);if(nyT())SHOWN.unshift({id:"g-nye",label:"🎆 New Year's Eve",items:nyL(),c:"#ffd23f"});
+  $i("jump").innerHTML=`<button type="button" data-g="home" style="--c:#fff">🏠 Home</button>`+SHOWN.map(g=>`<button type="button" data-g="${g.id}" style="--c:${g.c}">${short(g.label)}</button>`).join("");$i("jump").style.setProperty("--jc",Math.ceil((SHOWN.length+1)/2));$i("jump").style.setProperty("--jz",SHOWN.length>14?".86":"1");
   $i("groups").innerHTML=SHOWN.map(shelf).join("");watch($i("groups"));mine();
   if(!restored){restored=true;let o=null;try{o=JSON.parse(sessionStorage.getItem("gn_tv_v"))}catch(e){}V.way=o&&Date.now()-o.t<144e5&&WS[o.way]?o.way:null;paint();if(o&&Date.now()-o.t<144e5){sc(o.top||0,true);const e=o.seg&&document.querySelector((o.gid?"#"+o.gid:"#mine")+' .tw:not([hidden]) .tile[data-tseg="'+o.seg+'"]');if(e)go(e,true);else if(o.top>9){const y=box().getBoundingClientRect().top,f=[...document.querySelectorAll('#groups .tile')].find(x=>x.getClientRects().length&&x.getBoundingClientRect().top>y);if(f)go(f,true)}}}
   else{paint();if(kf){const e=document.querySelector((kg?"#"+kg:"#mine")+' .tw:not([hidden]) .tile[data-tseg="'+kf+'"]')||document.querySelector((kg?"#"+kg:"#mine")+" .tw:not([hidden]) .tile")||document.querySelector('#groups .tile[data-tseg="'+kf+'"]');if(e)go(e,true)}}
