@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="color-scheme" content="only light"><style>:root{color-scheme:only light}</style>
+<meta charset="utf-8"><script src="../lib/gncover.js?v=1"></script><meta name="color-scheme" content="only light"><style>:root{color-scheme:only light}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2f7bf2">
 <title>Game Night TV</title>
@@ -271,14 +271,14 @@ function buildPicker(onNew){
  window.addEventListener("gnfavs",()=>draw(LASTG||az()));window.addEventListener("gnstats",()=>draw(LASTG||az()));
  /* the list comes from the home page; a slow or dropped answer is asked for again before falling back to one A to Z shelf */
  const home=n=>fetch("../",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.text()}).catch(e=>{if(n>0)return wait(1200).then(()=>home(n-1));throw e});
- home(3).then(t=>{const d=new DOMParser().parseFromString(t,"text/html");const groups=[];let cur=null;const used=new Set();
+ if(window.GNCV)GNCV.hold();home(3).then(t=>{const d=new DOMParser().parseFromString(t,"text/html");const groups=[];let cur=null;const used=new Set();
   try{const m=/const D=(\{[\s\S]*?\});\s*window\.GND/.exec(t);if(m)GND=JSON.parse(m[1])}catch(e){}
   try{const m=/ADDED\s*=\s*(\{[^}]*\})/.exec(t);if(m)for(const q of m[1].matchAll(/["']?([\w-]+)\/?["']?\s*:\s*["'](\d{4}-\d\d-\d\d)/g))if(Date.now()-new Date(q[2]+"T00:00:00").getTime()<7*864e5)NEWS.add(q[1])}catch(e){}
   d.querySelectorAll("a.game").forEach(el=>{const g=(el.getAttribute("href")||"").split("/")[0],x=((el.querySelector(".meta")||{}).textContent||"");const p=/(\d+(?:\s*[–-]\s*\d+)?\+?)\s*players?/i.exec(x)||/👥\s*(\d+(?:[–-]\d+)?\+?)/.exec(x),m=/(\d+(?:\s*[–-]\s*\d+)?)\s*min/i.exec(x);if(/computer/i.test(el.textContent||""))BOTS.add(g);if(el.dataset.also)ALSO[g]=el.dataset.also.replace("strat","strategy").replace("two","duo").split(" ");if(p||m)META[g]=(p?`<span>👥 ${p[1]}</span>`:"")+(m?`<span>⏱ ${m[1]}m</span>`:"")});
   d.querySelectorAll(".section, a.game").forEach(el=>{if(el.classList.contains("section")){const lb=(el.textContent||"").trim();cur={id:"g-"+groups.length,label:lb,items:[]};groups.push(cur);return}
    const seg=(el.getAttribute("href")||"").split(/[/?]/)[0];let x=bySeg[seg];if(!x&&seg&&!tools.some(z=>z.seg===seg)){/* new on the home page, not in the list above yet */const h=el.querySelector("h2");x=bySeg[seg]={href:"../"+seg+"/",name:h?h.textContent.trim():seg,seg};games.push(x);if(onNew)onNew(x)}if(x&&cur&&!used.has(seg)){used.add(seg);cur.items.push(x)}});
   const rest=games.filter(x=>!used.has(x.seg));if(rest.length)groups.push({id:"g-more",label:"🎲 More games",items:rest});
-  if(groups.some(g=>g.items.length)){draw(groups.filter(g=>g.items.length))}else draw(az())}).catch(e=>{console.error(e);draw(az())});
+  if(groups.some(g=>g.items.length)){draw(groups.filter(g=>g.items.length))}else draw(az())}).catch(e=>{console.error(e);draw(az())}).then(()=>{if(window.GNCV)GNCV.done()});
  /* arrow keys (TV remote). The page follows the picked box. Holding OK on a box adds it to Favorites. */
  const vis=el=>el.offsetParent!==null&&!el.disabled&&el.style.visibility!=="hidden",focusables=()=>[...document.querySelectorAll($i("phn").classList.contains("on")?"#phn button":".thd .ib,.thd #gnnTV,#gnGo,#jump button,#home .hw button,#qrT,#feat,#home .tile,.all button,.fold,.grp .tile")].filter(vis).concat($i("phn").classList.contains("on")?[]:[$i("gnGo")].filter(x=>x&&!x.offsetParent&&x.getClientRects().length));
  let held=0,hel=null;
