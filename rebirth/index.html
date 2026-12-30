@@ -212,6 +212,14 @@ body.tv .wrap{max-width:1500px}body.tv .felt{max-width:calc((100vh - 170px)*.70)
 @media (min-width:2300px) and (hover:hover) and (pointer:fine){body:not(.tv) .wrap:has(#game:not(.hidden)){zoom:1.7}}
 </style>
 <style>/* gn-safe v1: keep content below the iPhone status bar when opened from the Home Screen */:root{--gnsat:env(safe-area-inset-top,0px)}html.gnsa body{padding-top:var(--gnsat)!important}html.gnsa .top{top:var(--gnsat)!important}html.gnsa .tip{top:calc(var(--gnsat) + 12px)!important}</style><script>try{if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone)document.documentElement.classList.add("gnsa")}catch(e){}</script>
+<script src="../lib/ovkit.js?v=3"></script>
+<style>.felt{padding:3px;background:#2f7fa8;border-color:#1d4a66}.rbm{display:block;width:100%;height:auto;border-radius:12px}
+.rbm .cl{cursor:default}.rbm .tg{stroke:#ffe24a;stroke-width:3.4;cursor:pointer;animation:rbt 1s infinite alternate}@keyframes rbt{from{stroke-opacity:.55}to{stroke-opacity:1}}.rbm .cg{stroke:#5cff9a;stroke-width:4.5}.rbm .lp{stroke:#fff;stroke-width:3}
+.rbm .trb{transform-box:view-box;animation:none}.hx{width:30px;height:30px;display:inline-grid;place-items:center;vertical-align:middle;background:none!important}.hx svg{width:100%;height:100%;display:block}.htile .hx{width:44px;height:44px}
+.legend .ovi,.help .ovi,.mini .ovi,.stats .ovi,.small .ovi,.mis .ovi{width:19px;height:19px;vertical-align:-.35em}
+.me{position:relative;border-left:6px solid var(--pc,#888)}
+@media(max-width:520px) and (orientation:portrait){.legend{display:none}.htile{padding:4px 10px}.hrow{margin:2px 0}#table>.felt{padding:2px;margin:0}}
+@media(max-width:520px) and (orientation:portrait){#panel h3{display:none}body.ovUp #panel .help{font-size:12px;margin:3px 0 0}.htile .hx{width:34px;height:34px}#opps .op>div:not(.hd){font-size:12px;white-space:nowrap}#opps .op>div:not(.hd) span{margin-right:3px}#opps .op>div:not(.hd) span:first-child{display:none}#opps .ovi{width:15px;height:15px}}</style>
 </head>
 <body>
 <div class="wrap">
@@ -442,7 +450,7 @@ if(typeof module!=="undefined")module.exports=API;else root.RB=API;
 "use strict";
 if(/github\.io$/.test(location.hostname))document.body.classList.add("site");
 const $=id=>document.getElementById(id);
-function setH(el,h){if(el.__h===h)return false;el.__h=h;el.innerHTML=h;return true}
+function setH(el,h){h=rE_(h);if(el.__h===h)return false;el.__h=h;el.innerHTML=h;return true}
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const QS=new URLSearchParams(location.search),FAST=QS.has("fast");
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -461,7 +469,7 @@ const hxW=40,hxH=46.19;
 function cxy(i){const C=RB.CELLS[i];return[C.c*hxW+(C.r&1)*hxW/2+hxW/2+6,C.r*hxH*.75+hxH/2+6]}
 function hexPts(x,y,s){const a=[];for(let k=0;k<6;k++){const an=Math.PI/180*(60*k-90);a.push((x+s*Math.cos(an)).toFixed(1)+","+(y+s*Math.sin(an)).toFixed(1))}return a.join(" ")}
 function tileFace(t,p){if(t==="X")return{fill:"#3a3e44",txt:"✖",tc:"#889"};const fill=PC[p];if(t[0]==="S")return{fill,txt:"🏠".repeat(1)+(+t[1]>1?t[1]:""),tc:"#fff"};return{fill,txt:TI[t[0]],tc:"#fff"}}
-function chip(t,p){const f=tileFace(t,p);return`<span class="hx" style="background:${f.fill}">${t[0]==="S"?"🏠"+(+t[1]>1?t[1]:""):TI[t[0]]}</span>`}
+function chip(t,p){return`<span class="hx"><svg viewBox="-20 -20 40 42">${rTile(t,p,0,0,1)}</svg></span>`}
 /* ---------- sound ---------- */
 let AC=null;function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
 function tone(f,t0,d,type,gn){if(FAST||!S.sound)return;const c=ac();if(!c)return;const o=c.createOscillator(),v=c.createGain();o.type=type||"triangle";o.frequency.value=f;const t=c.currentTime+t0;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(gn||.1,t+.005);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(c.destination);o.start(t);o.stop(t+d+.05)}
@@ -469,8 +477,8 @@ const SFX={tap(){tone(900,0,.04,"sine",.06)},card(){tone(320,0,.08,"triangle",.0
  buy(){[523,784].forEach((f,i)=>tone(f,i*.08,.22,"triangle",.09))},attack(){tone(200,0,.25,"sawtooth",.06);tone(150,.12,.3,"sawtooth",.05)},turn(){[784,988].forEach((f,i)=>tone(f,i*.12,.3,"sine",.1))},bad(){tone(180,0,.3,"sawtooth",.06)},shuffle(){for(let k=0;k<6;k++)tone(1500+Math.random()*800,k*.03,.03,"square",.015)},win(){[523,659,784,1046,1318].forEach((f,i)=>tone(f,i*.12,.5))}};
 /* ---------- helpers ---------- */
 function show(id){["menu","setup","lobby","room","game"].forEach(s=>$(s).classList.toggle("hidden",s!==id));window.scrollTo(0,0)}
-function tip(t){const e=$("tip");e.innerHTML=t;e.classList.remove("hidden");clearTimeout(tip.t);tip.t=setTimeout(()=>e.classList.add("hidden"),3200)}
-function sheet(h){$("sheetIn").innerHTML=h+'<button class="btn sec" data-close="1">Close</button>';$("sheet").classList.remove("hidden")}
+function tip(t){const e=$("tip");e.innerHTML=rE_(t);e.classList.remove("hidden");clearTimeout(tip.t);tip.t=setTimeout(()=>e.classList.add("hidden"),3200)}
+function sheet(h){$("sheetIn").innerHTML=rE_(h)+'<button class="btn sec" data-close="1">Close</button>';$("sheet").classList.remove("hidden")}
 const closeSheet=()=>$("sheet").classList.add("hidden");
 $("sheet").addEventListener("click",e=>{if(e.target.id==="sheet"||e.target.dataset.close)closeSheet()});
 function fmtT(ms){const s=Math.ceil(ms/1000);if(s>=3600)return Math.round(s/3600)+" h";if(s>=120)return Math.round(s/60)+" min";return s+" s"}
@@ -535,6 +543,42 @@ function leaveGame(){clearTimeout(botT);clearTimeout(timerT);if(NET.on)netStop()
 
 function humans(){return G.P.map((P,i)=>P.bot?-1:i).filter(i=>i>=0)}
 function viewerFor(d){if(MODE==="online")return NET.me;if(MODE==="tv")return -1;const hs=humans();if(hs.length===1)return hs[0];if(hs.length===0)return -1;if(d.who>=0&&!G.P[d.who].bot)return d.who;return lastHuman}
+/* ---------- drawings (Dec 30, 2026): our own Scotland, farms, houses and castles ---------- */
+const RX="#1f2a24";
+const RTU=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-1.200 14L-.6 0h1.200L1.200 14z" fill="#fff" stroke="${RX}" stroke-width=".7"/><g fill="${c||"#fff"}" stroke="${RX}" stroke-width=".7"><path d="M0 0L-1.800-5 0-13l1.800 8z"/><path d="M0 0L-1.800-5 0-13l1.800 8z" transform="rotate(120)"/><path d="M0 0L-1.800-5 0-13l1.800 8z" transform="rotate(240)"/></g><circle r="1.500" fill="#ffd24a" stroke="${RX}" stroke-width=".7"/></g>`;
+const RHO=(x,y,s,w,r)=>`<g transform="translate(${x} ${y}) scale(${s})" stroke="${RX}" stroke-width=".9" stroke-linejoin="round"><path d="M-5 5v-6h10v6z" fill="${w||"#fff4dc"}"/><path d="M-6.500-1L0-7l6.500 6z" fill="${r||"#b8442e"}"/><path d="M-1.500 5V1h3v4z" fill="#6a4426"/></g>`;
+const RWH=(x,y)=>`<g transform="translate(${x} ${y})" stroke-linecap="round"><path d="M0 7V-6" stroke="#a87414" stroke-width="1.300"/><g fill="#ffd24a" stroke="#a87414" stroke-width=".6"><ellipse cy="-8" rx="1.700" ry="3"/><ellipse cx="-2.500" cy="-4.500" rx="1.500" ry="2.700" transform="rotate(-30 -2.500 -4.500)"/><ellipse cx="2.500" cy="-4.500" rx="1.500" ry="2.700" transform="rotate(30 2.500 -4.500)"/><ellipse cx="-2.500" cy="-.5" rx="1.500" ry="2.700" transform="rotate(-30 -2.500 -.5)"/><ellipse cx="2.500" cy="-.5" rx="1.500" ry="2.700" transform="rotate(30 2.500 -.5)"/></g></g>`;
+const RCS=w=>`<g stroke="${RX}" stroke-width="1" stroke-linejoin="round"><path d="M-14 11V-5h3v2h2v-2h3v4H6v-4h3v2h2v-2h3v16z" fill="${w}"/><path d="M-6 11V-12h3v2h2v-2h2v2h2v-2h3v23z" fill="${w}"/><path d="M-2.500 11V5q0-2.500 2.500-2.500T2.500 5v6z" fill="#5a3a24"/><path d="M-10.500 1v3M10.500 1v3M0-6v3" stroke-width="1.600"/></g>`;
+OV.defs(`<symbol id="o-rE" viewBox="-20 -20 40 40">${RTU(-5,-2,.95)}${RTU(7,3,.75)}</symbol><symbol id="o-rF" viewBox="-20 -20 40 40">${RWH(-8,3)}${RWH(0,1)}${RWH(8,3)}</symbol>
+<symbol id="o-rS1" viewBox="-20 -20 40 40">${RHO(0,2,1.500)}</symbol><symbol id="o-rS2" viewBox="-20 -20 40 40">${RHO(-6,3,1.150)}${RHO(7,3,1.150,"#e8f0ff","#4a6a9a")}</symbol><symbol id="o-rS3" viewBox="-20 -20 40 40">${RHO(0,-4,1.100,"#ffe8c0","#7a4a9a")}${RHO(-8,6,1.050)}${RHO(8,6,1.050,"#e8f0ff","#4a6a9a")}</symbol><symbol id="o-rS4" viewBox="-20 -20 40 40">${RHO(-8,-4,.95,"#ffe8c0","#7a4a9a")}${RHO(8,-4,.95,"#e8ffe8","#3a7a4a")}${RHO(-8,7,.95)}${RHO(8,7,.95,"#e8f0ff","#4a6a9a")}</symbol>
+<symbol id="o-rC" viewBox="-20 -20 40 40">${RCS("#a8a89c")}<path d="M9-5l5 3M-14-1l4 4" stroke="#4a4a44" stroke-width="1.500"/></symbol><symbol id="o-rCb" viewBox="-20 -20 40 40">${RCS("#f0e6cc")}</symbol>
+<symbol id="o-rK" viewBox="-20 -20 40 40"><g stroke="${RX}" stroke-width="1" stroke-linejoin="round"><path d="M-12 12V-6l3-9 3 9V12zM6 12V-6l3-9 3 9V12z" fill="#e8d098"/><path d="M-6 12V-4l6-7 6 7v16z" fill="#f4e2b4"/><circle cy="-1" r="3" fill="#5aa8e8"/><path d="M-2.500 12V7q0-2.500 2.500-2.500T2.500 7v5z" fill="#6a4426"/><path d="M0-11v-5M-2-14h4" stroke-width="1.300"/></g></symbol>
+<symbol id="o-rX" viewBox="-20 -20 40 40"><path d="M-7-7L7 7M7-7L-7 7" stroke="#8a94a4" stroke-width="4" stroke-linecap="round"/></symbol>`+
+OV.sym("rmis",'<path d="M7 8h22v24H7z" fill="#f6e6bc"/><path d="M4 5h28v6H4zM4 29h28v6H4z" fill="#d8b878"/><path d="M12 16h13M12 21h13M12 26h8"/>')+OV.sym("rok",'<circle cx="20" cy="20" r="16" fill="#3aa856"/><path d="M12 21l6 6 11-13" stroke="#fff" stroke-width="4.500" fill="none"/>'));
+const rE_=OV.em({"⚡":"rE","🌾":"rF","🏠":"rS1","🏰":"rCb","⛪":"rK","⚓":"anchor","📜":"rmis","✅":"rok","🤖":"cpu","🏆":"crown"});
+const rTile=(t,p,x,y,k)=>{const X=t==="X";return`<g transform="translate(${x} ${y}) scale(${k||1})"><polygon points="${hexPts(0,2.500,18.500)}" fill="rgba(0,0,0,.45)"/><polygon points="${hexPts(0,0,18.500)}" fill="${X?"#4a525c":PC[p]}" stroke="${X?"#2a3038":"#fff"}" stroke-width="1.700"/>${X?"":`<polygon points="${hexPts(0,0,14.500)}" fill="#fff" opacity=".28"/>`}<use href="#o-r${X?"X":t[0]==="S"?"S"+(t[1]||1):t[0]}" x="-16.500" y="-16.500" width="33" height="33"/></g>`};
+/* a little scenery for each kind of space, picked by its number so it never changes */
+const RTC={E:"#d9dc8c",F:"#a8d070",B:"#8cc47a",S:"#d8bce8",C:"#9aa49a",K:"#ecd9a4"};
+const rLand=(C,i,x,y)=>{const t=(a,b,s)=>`<path d="M${x+a} ${y+b}l${-4*s} ${7*s}h${8*s}z" fill="#3f7f4a" stroke="#275a34" stroke-width=".6"/>`,j=i*37%5;
+ if(C.k==="B")return t(-9+j,-6,1)+t(-2+j,-9,1.150)+t(6-j,2,.9)+(i%3?"":`<path d="M${x-11} ${y+10}q5-5 10 0t10 0" fill="none" stroke="#6fb0d8" stroke-width="2"/>`);
+ if(C.k==="E")return`<path d="M${x-15} ${y+9}q7-9 15-3t15-4" fill="none" stroke="#b8b860" stroke-width="2"/><use href="#o-rE" x="${x-11}" y="${y-12}" width="22" height="22" opacity=".62"/>`;
+ if(C.k==="F")return`<path d="M${x-15} ${y+4}l24 8M${x-16} ${y-3}l32 10M${x-13} ${y-9}l29 9" stroke="#7fae48" stroke-width="1.800"/><use href="#o-rF" x="${x-11}" y="${y-12}" width="22" height="22" opacity=".72"/>`;
+ if(C.k==="S")return`<path d="M${x-13} ${y+9}h26" stroke="#a884c0" stroke-width="2" stroke-dasharray="3 3"/><use href="#o-rS1" x="${x-10}" y="${y-11}" width="20" height="20" opacity=".5"/>`;return""};
+const RSEA=(()=>{let r=5,s="";const R=()=>(r=(r*16807)%2147483647)/2147483647;for(let i=0;i<52;i++){const x=66+R()*436,y=8+R()*664;s+=`<path d="M${x.toFixed(0)} ${y.toFixed(0)}q4-4 8 0t8 0" fill="none" stroke="#bfe4f4" stroke-width="1.300" opacity=".55"/>`}
+ return`<defs><radialGradient id="rbS" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="#6cc0e0"/><stop offset="1" stop-color="#2a7aa8"/></radialGradient></defs><rect x="62" y="2" width="448" height="678" fill="url(#rbS)"/>${s}
+ <g transform="translate(468 60)"><circle r="21" fill="#f6e6bc" stroke="${RX}" stroke-width="1.500"/><path d="M0-19l5 14L0 0l-5-5zM0 19l5-14L0 0l-5 5z" fill="#c23428"/><path d="M-19 0l14-5L0 0l-5 5zM19 0L5-5 0 0l5 5z" fill="#3a5a7a"/><text y="-23" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">N</text></g>
+ <g transform="translate(100 604)" stroke="${RX}" stroke-width="1.300" stroke-linejoin="round"><path d="M-20 6h40l-7 11h-26z" fill="#8a5a34"/><path d="M0 5V-26L17 2z" fill="#fff"/><path d="M-2 5v-24L-15 2z" fill="#f4e2b4"/></g>
+ <g transform="translate(468 470)" stroke="${RX}" stroke-width="1.300" fill="#3f8a5a"><path d="M-4 0q0-20 9-20 8 0 8 7-6-3-8 2t0 11z"/><path d="M14 0q7-13 14 0zM30 1q5-8 10 0z"/><circle cx="8" cy="-15" r="1.200" fill="${RX}"/></g></g>`})();
+let RP=null;
+function rbFx(){const a=RP,g=G;RP=RB.clone(g);if(!a||!OV.on()||a.P.length!==g.P.length||g.log.length<a.log.length||g.log.length-a.log.length>9)return;const T=$("table"),L=T.querySelector("#rbFx");if(!L)return;
+ const nw=[];g.B.forEach((b,i)=>{if(b&&!a.B[i]&&b.p>=0)nw.push(i)});if(!nw.length)return;const i=nw[0],b=g.B[i],[x,y]=cxy(i),e=T.querySelector(`[data-t="${i}"]`);
+ if(e)OV.drop(e,{h:70,t:430,s:OV.snd.wood});const pts=g.P[b.p].sc-a.P[b.p].sc;
+ /* the farms that scored give a little jump */
+ if(b.t!=="S"){const seen=new Set([i]),q=[i];while(q.length){RB.NB[q.shift()].forEach(j=>{const c=g.B[j];if(c&&c.p===b.p&&c.t===b.t&&!seen.has(j)){seen.add(j);q.push(j)}})}[...seen].forEach((j,k)=>{if(j===i)return;const o=T.querySelector(`[data-t="${j}"]`);if(o)OV.an(o,[{transform:"none"},{transform:"translateY(-7px)",offset:.4},{transform:"none"}],{t:300,d:380+k*60})})}
+ if(pts>0)OV.later(430,()=>{OV.rise(L,x,y-18,[["star","+"+pts]],{k:.8});OV.snd.coin(pts)});OV.hold(760);let t=700;
+ RB.CASTLES.forEach(c=>{if(g.cas[c]!==a.cas[c]&&g.cas[c]>=0){const o=T.querySelector(`[data-cs="${c}"]`);OV.an(o,[{transform:"scale(1)"},{transform:"scale(1.700) translateY(-5px)",offset:.45},{transform:"none"}],{t:700,d:t});OV.later(t+60,()=>{OV.snd.hammer()});OV.later(t+420,()=>OV.snd.bell(560));t+=420;OV.hold(t+400)}});
+ if(g.P[b.p].miss.length>a.P[b.p].miss.length)OV.later(t,()=>OV.snd.gong())}
+
 let PREV=null,CB=null,CBk="",SEL={k:0,key:""};
 function coachGet(g){const k=g.turn+"|"+g.cur;if(k!==CBk){CBk=k;CB=RB.coach(g)}return CB}
 function coachPanel(who,best){return`<div class="cpanel"><div class="ch">🎓 Coach for ${esc(who)}</div><div class="mv">🥇 ${esc(best.t)}</div><ul>${best.why.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><div class="r2"><button class="btn sm" data-act="cshow">👉 Do it</button><button class="btn sm" data-act="coff">I've got it from here</button></div></div>`}
@@ -549,37 +593,34 @@ function render(){if(!G)return;rbLay();const g=G,d=RB.dec(g);
  const key=g.turn+"|"+d.who+"|"+(NET.v||g.log.length);if(key!==decKey){decKey=key;decStart=Date.now()}
  const left=g.P.reduce((a,P)=>a+P.bag.length+P.hand.length,0);
  $("tInfo").innerHTML=(g.ph==="over"?"Final":left+" tiles left")+(MODE==="online"?' <span class="online">🌐</span>':"");$("tSnd").textContent=S.sound?"🔊":"🔇";
- renderBoard(g,d,v);renderStatus(g,d,v);renderPanel(g,d,v);renderMe(g,v,d);renderOpps(g,v,d);renderLog(g,v);sounds(PREV,g);PREV=RB.clone(g);schedule(g,d)}
+ renderBoard(g,d,v);renderStatus(g,d,v);renderPanel(g,d,v);renderMe(g,v,d);renderOpps(g,v,d);renderLog(g,v);try{rbFx()}catch(e){console.error(e)}sounds(PREV,g);PREV=RB.clone(g);schedule(g,d)}
 const mine=(d,v)=>v>=0&&d.who===v&&G.ph!=="over";
 function targets(d){const s=new Set();d.opts.forEach(o=>{const[,k,i]=o.split(":");if(+k===SEL.k)s.add(+i)});return s}
 function tapCell(i){const d=RB.dec(G);if(!mine(d,VIEW)){return}const id="pl:"+SEL.k+":"+i;if(d.opts.includes(id)){SFX.card();choose(id);return}
  const alt=d.opts.find(o=>o.endsWith(":"+i));if(alt&&G.P[VIEW].hand.length>1){SEL.k=+alt.split(":")[1];SFX.card();choose(alt);return}
  SFX.bad();const C=RB.CELLS[i];tip(C.k==="C"||C.k==="K"?C.name+": nothing goes on castles or cathedrals":G.B[i]?"That space is taken":"Your tile can't go there")}
 function renderBoard(g,d,v){const my=mine(d,v);const tg=my&&S.helper!==false?targets(d):new Set();const cgc=CB&&CB.best?CB.best.cell:-1;
- let h=`<svg class="rbm" viewBox="62 2 448 678" xmlns="http://www.w3.org/2000/svg">`;
- /* settlement group outlines */
- const lay1=[],lay2=[],lay3=[];
- RB.CELLS.forEach((C,i)=>{const[x,y]=cxy(i);const b=g.B[i];
-  let cls="cl";if(tg.has(i))cls+=" tg";if(i===cgc)cls+=" cg";if(g.last&&g.last.i===i&&!tg.has(i)&&i!==cgc)cls+=" lp";
-  const grpStroke=C.grp?"#7a3aa0":"#2a4a30";
-  lay1.push(`<polygon class="${cls}" data-c="${i}" points="${hexPts(x,y,22.6)}" fill="${KF[C.k]}" stroke="${cls.includes(" ")?"":grpStroke}" ${cls.includes(" ")?"":`stroke-width="${C.grp?2.4:1}"`}/>`);
-  if(b){const f=tileFace(b.t==="X"?"X":(b.t==="S"?"S"+b.v:b.t),b.p);lay2.push(`<g pointer-events="none"><polygon points="${hexPts(x,y,17.5)}" fill="${f.fill}" stroke="rgba(0,0,0,.45)" stroke-width="1.2"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="${b.t==="S"?13.5:17}" fill="${f.tc}" font-weight="900">${b.t==="S"?"🏠"+(b.v>1?b.v:""):f.txt}</text></g>`)}
-  else{let ic="";if(C.k==="E")ic="⚡";else if(C.k==="F")ic="🌾";else if(C.k==="S")ic="🏠";else if(C.k==="C")ic="🏰";else if(C.k==="K")ic="⛪";
-   if(ic)lay2.push(`<text pointer-events="none" x="${x}" y="${y+(C.k==="C"||C.k==="K"?8:6)}" text-anchor="middle" font-size="${C.k==="C"||C.k==="K"?23:18}" opacity="${C.k==="C"||C.k==="K"?1:.72}">${ic}</text>`)}
-  if(C.h)lay3.push(`<text pointer-events="none" x="${x+12}" y="${y-6}" text-anchor="middle" font-size="13">⚓</text>`);
-  if(C.k==="C"){const o=g.cas[i];if(o>=0)lay3.push(`<polygon pointer-events="none" points="${hexPts(x,y,21)}" fill="none" stroke="${PC[o]}" stroke-width="5"/><text pointer-events="none" x="${x}" y="${y+16}" text-anchor="middle" font-size="9" fill="#fff" font-weight="900" stroke="${PC[o]}" stroke-width="3" paint-order="stroke">+5</text>`);
-   else if(o===-1&&S.leaders!==false){const c={};RB.NB[i].forEach(j=>{const bb=g.B[j];if(bb&&bb.p>=0)c[bb.p]=(c[bb.p]||0)+1});const ks=Object.keys(c);if(ks.length){const mx=Math.max(...ks.map(k=>c[k]));const ld=ks.filter(k=>c[k]===mx);ld.forEach((p,n)=>lay3.push(`<circle pointer-events="none" cx="${x-6+n*7+(ld.length===1?6:0)}" cy="${y+14}" r="3.6" fill="${PC[p]}" stroke="#fff" stroke-width="1"/>`))}}
-   lay3.push(`<text pointer-events="none" x="${x}" class="cn" y="${y-12}" text-anchor="middle" font-size="8.5" fill="#fff" stroke="#222" stroke-width="2.4" paint-order="stroke">${esc(C.name)}</text>`)}
-  if(C.k==="K"){const cl=g.P.map((P,p)=>P.cath.includes(i)?p:-1).filter(p=>p>=0);cl.forEach((p,n)=>lay3.push(`<rect pointer-events="none" x="${x-10+n*5.5}" y="${y+10}" width="4.5" height="4.5" fill="${PC[p]}" stroke="#fff" stroke-width=".8"/>`));
-   lay3.push(`<text pointer-events="none" x="${x}" class="cn" y="${y-12}" text-anchor="middle" font-size="8.5" fill="#fff" stroke="#222" stroke-width="2.4" paint-order="stroke">${esc(C.name)}</text>`)}});
- h+=lay1.join("")+lay2.join("")+lay3.join("");
- h+=`</svg>`;
+ let h=`<svg class="rbm" viewBox="62 2 448 678" xmlns="http://www.w3.org/2000/svg">${RSEA}`;const sh=[],lay1=[],lay2=[],lay3=[],hot=[];
+ RB.CELLS.forEach((C,i)=>{const[x,y]=cxy(i);const b=g.B[i];let cls="cl";if(tg.has(i))cls+=" tg";if(i===cgc)cls+=" cg";if(g.last&&g.last.i===i&&!tg.has(i)&&i!==cgc)cls+=" lp";
+  sh.push(`<polygon points="${hexPts(x,y,29)}" fill="#a8dcec" opacity=".55"/><polygon points="${hexPts(x,y+3,25.500)}" fill="#d8b878"/>`);
+  lay1.push(`<polygon points="${hexPts(x,y,23.200)}" fill="${RTC[C.k]}" stroke="${C.grp?"#7a3aa0":"#4a7a4a"}" stroke-width="${C.grp?2.600:.9}"/>`+(b?"":`<g>${rLand(C,i,x,y)}</g>`));
+  (cls.includes(" ")?hot:lay3).push(`<polygon class="${cls}" data-c="${i}" points="${hexPts(x,y,22.200)}" fill="transparent" stroke="${cls.includes(" ")?"":"none"}"/>`);
+  if(b)lay2.push(`<g pointer-events="none"><g data-t="${i}">${rTile(b.t==="X"?"X":b.t==="S"?"S"+b.v:b.t,b.p,x,y)}${b.t==="S"&&b.v>1?`<g transform="translate(${x+11} ${y-10})"><circle r="6.500" fill="#fff" stroke="${PC[b.p]}" stroke-width="1.500"/><text y="3.600" text-anchor="middle" font-size="10" font-weight="900" fill="#1f2a24">${b.v}</text></g>`:""}</g></g>`);
+  if(C.h)lay2.push(`<use pointer-events="none" href="#o-anchor" x="${x+4}" y="${y+2}" width="15" height="15"/>`);
+  if(C.k==="C"){const o=g.cas[i];if(o>=0)lay2.push(`<polygon pointer-events="none" points="${hexPts(x,y,20.500)}" fill="${PC[o]}" stroke="#fff" stroke-width="2"/>`);
+   lay2.push(`<g pointer-events="none" transform="translate(${x} ${y+1})"><g data-cs="${i}"><use href="#o-rC${o>=0?"b":""}" x="-19" y="-19" width="38" height="38"/></g></g>`);
+   if(o>=0)lay2.push(`<text pointer-events="none" x="${x}" y="${y+20}" text-anchor="middle" font-size="10" fill="#fff" font-weight="900" stroke="${PC[o]}" stroke-width="3.500" paint-order="stroke">+5</text>`);
+   else if(o===-1&&S.leaders!==false){const c={};RB.NB[i].forEach(j=>{const bb=g.B[j];if(bb&&bb.p>=0)c[bb.p]=(c[bb.p]||0)+1});const ks=Object.keys(c);if(ks.length){const mx=Math.max(...ks.map(k=>c[k]));const ld=ks.filter(k=>c[k]===mx);ld.forEach((p,n)=>lay2.push(`<circle pointer-events="none" cx="${x+(n-(ld.length-1)/2)*8}" cy="${y+16}" r="4" fill="${PC[p]}" stroke="#fff" stroke-width="1.200"/>`))}}
+   lay2.push(`<text pointer-events="none" x="${x}" class="cn" y="${y-13}" text-anchor="middle" font-size="8.5" fill="#fff" stroke="#222" stroke-width="2.4" paint-order="stroke">${esc(C.name)}</text>`)}
+  if(C.k==="K"){lay2.push(`<use pointer-events="none" href="#o-rK" x="${x-18}" y="${y-19}" width="36" height="36"/>`);const cl=g.P.map((P,p)=>P.cath.includes(i)?p:-1).filter(p=>p>=0);cl.forEach((p,n)=>lay2.push(`<circle pointer-events="none" cx="${x+(n-(cl.length-1)/2)*8}" cy="${y+16}" r="4" fill="${PC[p]}" stroke="#fff" stroke-width="1.200"/>`));
+   lay2.push(`<text pointer-events="none" x="${x}" class="cn" y="${y-13}" text-anchor="middle" font-size="8.5" fill="#fff" stroke="#222" stroke-width="2.4" paint-order="stroke">${esc(C.name)}</text>`)}});
+ h+=sh.map(s=>s.split("/>")[0]+"/>").join("")+sh.map(s=>s.split("/>")[1]+"/>").join("")+lay1.join("")+lay2.join("")+lay3.join("")+hot.join("")+`<g id="rbFx" pointer-events="none"></g></svg>`;
  const box=$("table");if(setH(box,`<div class="felt">${h}</div><div class="legend"><span>⚡ energy</span><span>🌾 food</span><span>🏠 settlement</span><span>⚓ port +1</span><span>🏰 castle 5</span><span>⛪ cathedral → mission</span></div>`)){box.querySelectorAll("[data-c]").forEach(e=>e.onclick=()=>tapCell(+e.dataset.c))}}
 function renderStatus(g,d,v){setH($("status"),`<div class="small muted" style="text-align:center;margin:2px 0 4px">${g.ph==="over"?"Game over":d.who===v?"Your turn":esc(g.P[d.who].name)+"'s turn"}</div>`)}
 function misH(g,p,show){const P=g.P[p];if(!P.miss.length)return"";if(!show)return`<span>📜 ${P.miss.length}</span>`;return P.miss.map(mi=>{const m=RB.MIS[mi];const ok=RB.misOK(g,p,mi);return`<div class="mis ${misCls(m)} ${ok?"ok":"no"}"><span class="pv">${m.v}</span><b>${m.k==="cb"?"🎁 ":""}${esc(m.n)} ${ok?"✅":""}</b>${esc(m.t)}${m.k!=="cb"?` <span class="small">(you: ${RB.misCount(g,p,m)})</span>`:""}</div>`}).join("")}
 function statH(g,p){const P=g.P[p];const cas=RB.CASTLES.filter(c=>g.cas[c]===p).length;return`<div class="hand2"><span>🧱 ${P.bag.length+P.hand.length} left</span><span>🏰 ${cas}</span><span>⛪ ${P.cath.length}</span>${p===VIEW?"":misH(g,p,false)}</div>`}
 function renderMe(g,v,d){if(v<0){setH($("meBox"),"");return}const P=g.P[v];
- setH($("meBox"),`<div class="me${d.who===v?" turn":""}"><div class="hd"><span class="sw2" style="background:${PC[v]}"></span><span class="nm" data-gnuid="${P.bot?"":(P.id||"")}">${esc(P.name)}${P.name==="You"?"":" (you)"}${P.coach?`<span class="cbadge">🎓 Coach</span>`:""}</span><span class="pts">${P.sc}<small> pts</small></span></div>${statH(g,v)}${P.hand.length&&d.who!==v?`<div class="small muted" style="margin-top:4px">Next tile: ${P.hand.map(t=>RB.tdesc(t)).join(", ")}</div>`:""}${misH(g,v,true)}</div>`)}
+ setH($("meBox"),`<div class="me${d.who===v?" turn":""}" style="--pc:${PC[v]}"><div class="hd"><span class="sw2" style="background:${PC[v]}"></span><span class="nm" data-gnuid="${P.bot?"":(P.id||"")}">${esc(P.name)}${P.name==="You"?"":" (you)"}${P.coach?`<span class="cbadge">🎓 Coach</span>`:""}</span><span class="pts">${P.sc}<small> pts</small></span></div>${statH(g,v)}${P.hand.length&&d.who!==v?`<div class="small muted" style="margin-top:4px">Next tile: ${P.hand.map(t=>RB.tdesc(t)).join(", ")}</div>`:""}${misH(g,v,true)}</div>`)}
 function renderOpps(g,v,d){setH($("opps"),g.P.map((P,p)=>{if(p===v)return"";const here=(MODE==="online"||MODE==="tv")&&!P.bot?`<span class="dot${isHere(P.id)?"":" off"}"></span>`:"";
   return`<div class="op${d.who===p?" turn":""}"><div class="hd">${here}<span class="sw2" style="background:${PC[p]}"></span><span class="nm" data-gnuid="${P.bot?"":(P.id||"")}">${esc(P.name)}${P.bot?" 🤖":""}</span><span class="pts">${P.sc}<small> pts</small></span></div>${statH(g,p)}</div>`}).join(""))}
 function renderLog(g,v){const L=g.log.slice(-(renderLog.all?300:5));if(setH($("log"),L.map(l=>`<div class="${l.p===v&&v>=0?"me2":""}">${esc(l.t)}</div>`).join("")))$("log").scrollTop=1e6}
@@ -608,7 +649,7 @@ function choose(id){if(MODE==="online"){if(NET.pending)return;NET.pending=true;$
 function afterMove(d){if(MODE==="local"){const nd=RB.dec(G);if(d.who>=0&&!G.P[d.who].bot)lastHuman=d.who;if(nd.who>=0&&!G.P[nd.who].bot&&nd.who!==d.who&&humans().length>1)lastHuman=-1;saveLocal()}render()}
 $("coverGo").onclick=()=>{const d=RB.dec(G);lastHuman=d.who;coverFor=-1;$("cover").classList.add("hidden");render()};
 function schedule(g,d){clearTimeout(botT);clearTimeout(timerT);if(g.ph==="over"||d.who<0)return;
- if(MODE==="local"){if(g.P[d.who].bot){botT=setTimeout(()=>{if(G!==g)return;const dd=RB.dec(G);if(dd.who!==d.who)return;const id=botMove(G);RB.act(G,id);afterMove(dd)},FAST?5:(d.kind==="buy"?850:d.kind==="act"?700:450)+Math.random()*300);return}
+ if(MODE==="local"){if(g.P[d.who].bot){botT=setTimeout(()=>{if(G!==g)return;const dd=RB.dec(G);if(dd.who!==d.who)return;const id=botMove(G);RB.act(G,id);afterMove(dd)},FAST?5:OV.busy()+(d.kind==="buy"?850:d.kind==="act"?700:450)+Math.random()*300);return}
   if(S.timer){const ms=deadline()-Date.now();if(ms<=0){timerT=setTimeout(()=>{if(G!==g)return;const dd=RB.dec(G);if(dd.who!==d.who)return;tip("⏱ Time's up — the computer played for "+esc(G.P[d.who].name));RB.act(G,botMove(G));afterMove(dd)},50)}else timerT=setTimeout(()=>{updTimer(G,RB.dec(G));schedule(G,RB.dec(G))},Math.min(ms,1000))}return}
  if(MODE==="online"||MODE==="tv")netSchedule(g,d)}
 
