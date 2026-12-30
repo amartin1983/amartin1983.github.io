@@ -178,6 +178,11 @@ table.scp{width:100%;border-collapse:collapse;font-size:14px}table.scp td{paddin
 @media(min-width:700px) and (orientation:portrait){body:has(#game:not(.hidden)){overflow:hidden}body:has(#game:not(.hidden)) .wrap{max-width:none!important;padding:0!important}#game:not(.hidden){position:fixed;inset:0;display:flex;flex-direction:column;z-index:1}#game .top{flex:none;margin:0!important;position:relative!important}#game .gw{flex:1;min-height:0;display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr);gap:10px!important;padding:10px 14px 14px;align-items:stretch!important}#game .gw>div:last-child{display:flex;flex-direction:column;gap:8px;min-height:0}#game .gw>div:last-child>div:first-child{flex:1;min-height:0}#game .mapw{height:100%!important;box-sizing:border-box;margin:0!important}#game .gw>div:last-child>.card:has(#log){flex:none;margin:0;max-height:96px;overflow:hidden}}
 #game #mapBox{padding:0!important;min-width:100%;min-height:100%;display:grid;place-content:center;box-sizing:border-box}#game #mapBox svg{display:block}
 </style>
+<script src="../lib/ovkit.js?v=3"></script>
+<style>.mapw{background:#cfe8d8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='220'%3E%3Cg fill='%23fff' opacity='.5'%3E%3Cpath d='M30 60a16 16 0 0 1 24-14 20 20 0 0 1 38 4 13 13 0 0 1 4 26H40a12 12 0 0 1-10-16zM190 150a13 13 0 0 1 20-11 16 16 0 0 1 30 3 10 10 0 0 1 3 21h-45a10 10 0 0 1-8-13z'/%3E%3C/g%3E%3Cg fill='none' stroke='%2390bca0' stroke-width='1.500' opacity='.5'%3E%3Cpath d='M170 40q8-8 16 0t16 0M40 170q8-8 16 0t16 0M250 90q6-6 12 0t12 0'/%3E%3C/g%3E%3C/svg%3E");border:3px solid #6a8a5a;box-shadow:inset 0 0 40px rgba(50,90,60,.25)}
+.spot{fill:rgba(255,255,255,.5)!important}.spot:not(.no){animation:dSp 1.5s infinite alternate}@keyframes dSp{to{fill:rgba(255,246,190,.95)}}.spot.no{opacity:.35}.cur svg{filter:drop-shadow(0 4px 3px rgba(40,50,20,.35))}.drop{animation-duration:.3s}
+@media(max-width:520px) and (orientation:portrait){#game .mapw{height:56vh;min-height:300px}#game .gw .card{margin:6px 0}}
+</style>
 </head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" id="defsSvg"></svg>
 <div class="wrap">
@@ -326,7 +331,7 @@ if(typeof module!=="undefined")module.exports=DF;
 "use strict";
 if(/github\.io$/.test(location.hostname))document.body.classList.add("site");
 const $=id=>document.getElementById(id);
-function setH(el,h){if(el.__h===h)return false;el.__h=h;el.innerHTML=h;return true}
+function setH(el,h){h=dE(h);if(el.__h===h)return false;el.__h=h;el.innerHTML=h;return true}
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const QS=new URLSearchParams(location.search),FAST=QS.has("fast");if(FAST)document.body.classList.add("fast");
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -338,8 +343,8 @@ const SFX={tap(){tone(990,0,.04,"sine",.05)},pick(){tone(660,0,.07,"sine",.08);t
 
 SFX.place=()=>{tone(330,0,.08,"triangle",.07);tone(494,.05,.1,"sine",.05)};SFX.done=()=>{[523,659,784,1046].forEach((f,i)=>tone(f,i*.08,.2,"triangle",.07))};SFX.rot=()=>tone(700,0,.04,"sine",.04);
 function show(id){["menu","setup","game"].forEach(s=>$(s).classList.toggle("hidden",s!==id));window.scrollTo(0,0)}
-function tip(t){const e=$("tip");e.innerHTML=t;e.classList.remove("hidden");clearTimeout(tip.t);tip.t=setTimeout(()=>e.classList.add("hidden"),3000)}
-function sheet(h){$("sheetIn").innerHTML=h+'<button class="btn sec" data-close="1">Close</button>';$("sheet").classList.remove("hidden")}
+function tip(t){const e=$("tip");e.innerHTML=dE(t);e.classList.remove("hidden");clearTimeout(tip.t);tip.t=setTimeout(()=>e.classList.add("hidden"),3000)}
+function sheet(h){$("sheetIn").innerHTML=dE(h)+'<button class="btn sec" data-close="1">Close</button>';$("sheet").classList.remove("hidden")}
 const closeSheet=()=>$("sheet").classList.add("hidden");$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet"||e.target.dataset.close)closeSheet()});
 /* ---------- art ---------- */
 const COL={F:"#3f7a46",G:"#e8c34e",V:"#d9c7a8",M:"#9ccc6e",R:"#9ccc6e",T:"#9ccc6e"};
@@ -349,24 +354,66 @@ const SQ3=Math.sqrt(3),R0=34;
 const px=(q,r,R)=>[R*SQ3*(q+r/2),R*1.5*r];
 const corner=(cx,cy,R,i)=>{const a=Math.PI/180*(60*i-30);return[cx+R*Math.cos(a),cy+R*Math.sin(a)]};
 const hexPts=(cx,cy,R)=>[0,1,2,3,4,5].map(i=>corner(cx,cy,R,i).map(v=>v.toFixed(1)).join(",")).join(" ");
+/* ===== overhaul (Dec 30, 2026): a drawn landscape with trees, fields, houses, water and rails. Nothing here changes the rules. ===== */
+const dK="#3a3420";
+OV.defs('<linearGradient id="dgF" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#7cb060"/><stop offset="1" stop-color="#5c9448"/></linearGradient><linearGradient id="dgR" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8ad0f0"/><stop offset="1" stop-color="#4aa0d4"/></linearGradient>'+
+ OV.sym("dt1",'<path d="M20 38v-9" stroke="#6a4424" stroke-width="4"/><circle cx="20" cy="17" r="13" fill="#4f9a4c"/><path d="M20 4a13 13 0 0 1 0 26q8-12 0-26z" fill="#357a3c" stroke="none"/><circle cx="15" cy="12" r="3.500" fill="#8ac86e" stroke="none"/>',null,"#24502c",1.7)+
+ OV.sym("dt2",'<path d="M20 38v-6" stroke="#6a4424" stroke-width="4"/><path d="M20 2l12 31H8z" fill="#3c8450"/><path d="M20 2l12 31H20z" fill="#27633a" stroke="none"/><path d="M14 18l6 3 6-3M11 26l9 4 9-4" fill="none" stroke-width="1.300"/>',null,"#1c4428",1.7)+
+ OV.sym("dt3",'<path d="M20 38v-9" stroke="#6a4424" stroke-width="4"/><circle cx="20" cy="17" r="12" fill="#e88a34"/><path d="M20 5a12 12 0 0 1 0 24q8-11 0-24z" fill="#c4641c" stroke="none"/>',null,"#7a3c10",1.7)+
+ OV.sym("dh1",'<path d="M7 36V19h26v17z" fill="#fff4dc"/><path d="M3 21L20 6l17 15z" fill="#d8503a"/><path d="M20 6l17 15H20z" fill="#b03a28" stroke="none"/><path d="M17 36v-9h7v9z" fill="#8a5a34"/><path d="M10 23h5v5h-5zM26 23h5v5h-5z" fill="#8ad0f0"/><path d="M28 13V7h4v10z" fill="#c8a880"/>',null,dK,1.6)+
+ OV.sym("dh2",'<path d="M9 36V20h22v16z" fill="#f4dcb0"/><path d="M5 22L20 8l15 14z" fill="#4a7ab4"/><path d="M20 8l15 14H20z" fill="#335c90" stroke="none"/><path d="M18 36v-8h6v8z" fill="#7a4a28"/><path d="M11 24h5v5h-5z" fill="#ffe08a"/>',null,dK,1.6)+
+ OV.sym("dh3",'<path d="M8 37V24h24v13z" fill="#f8ecd0"/><path d="M14 24V13h12v11z" fill="#f8ecd0"/><path d="M12 14l8-13 8 13z" fill="#8a4a9a"/><path d="M5 25h30l-4-5H9z" fill="#c4502e"/><path d="M17 37v-7q3-4 6 0v7z" fill="#7a4a28"/><circle cx="20" cy="18" r="2.500" fill="#fff"/>',null,dK,1.6)+
+ OV.sym("dg1",'<path d="M20 36q-7-3-6-14 1-8 6-16 5 8 6 16 1 11-6 14z" fill="#f4c83a"/><path d="M12 24h16" stroke="#a8641c" stroke-width="3"/><path d="M16 12l4 8 4-8M20 6v14" fill="none" stroke-width="1.300"/>',null,"#8a5c10",1.6)+
+ OV.sym("dg2",'<path d="M13 37l3-22h8l3 22z" fill="#f8f0dc"/><path d="M14 15h12l-6-6z" fill="#c4502e"/><path d="M18 37v-7h4v7z" fill="#7a4a28"/><g stroke="#6a4424" stroke-width="2"><path d="M20 14L6 4M20 14L34 4M20 14L6 26M20 14l14 12"/></g><path d="M6 4l5 0 3 5zM34 4l-1 5-6 1zM6 26l1-5 6-1zM34 26l-5 0-3-5z" fill="#fff"/>',null,dK,1.5)+
+ OV.sym("dm1",'<path d="M12 30q8-12 20-6 5 4 0 9H14z" fill="#fff"/><circle cx="11" cy="24" r="5" fill="#3a3432"/><path d="M17 33v4M28 33v4" stroke-width="2.600"/><circle cx="9.500" cy="23" r="1" fill="#fff" stroke="none"/>',null,dK,1.6)+
+ OV.sym("dm2",'<path d="M20 35V18M20 28q-6 0-8-5M20 31q6-1 8-6" fill="none" stroke="#5a9a3c" stroke-width="2.400"/><circle cx="20" cy="13" r="5" fill="#fff"/><circle cx="20" cy="13" r="2" fill="#ffc83a" stroke="none"/><circle cx="11" cy="21" r="3.500" fill="#ff8ab0"/><circle cx="29" cy="23" r="3.500" fill="#a88af0"/>',null,"#5a7a3a",1.2)+
+ OV.sym("dm3",'<path d="M12 36q0-8-4-12M18 36V20M25 36q0-9 5-13" fill="none" stroke="#5f9a40" stroke-width="3"/>')+
+ OV.sym("dbt",'<path d="M6 25h28q-3 9-9 9H13q-5 0-7-9z" fill="#a8602c"/><path d="M19 23V4l13 17z" fill="#fff"/><path d="M17 23V8L8 21z" fill="#f4d890"/>',null,dK,1.6)+
+ OV.sym("dtr",'<path d="M4 30V15h9v7h16l6 5v3z" fill="#c8402c"/><path d="M2 15h13v-4H2z" fill="#3a3432"/><path d="M26 22v-8h6v8z" fill="#3a3432"/><circle cx="29" cy="8" r="3.500" fill="#fff"/><circle cx="24" cy="5" r="2.600" fill="#fff"/><circle cx="10" cy="31" r="4" fill="#f2c230"/><circle cx="26" cy="31" r="4" fill="#f2c230"/>',null,dK,1.6)+
+ OV.sym("dst",'<path d="M5 35V20h30v15z" fill="#f4e2bc"/><path d="M1 22L8 10h24l7 12z" fill="#a8502c"/><path d="M17 35v-9h7v9z" fill="#6a4424"/><path d="M8 24h6v5H8zM27 24h6v5h-6z" fill="#8ad0f0"/><circle cx="20" cy="16" r="3" fill="#fff"/>',null,dK,1.6)+
+ OV.sym("dwt",'<path d="M20 4q12 15 12 22a12 12 0 0 1-24 0q0-7 12-22z" fill="#4aa8e0"/><path d="M14 26q1 5 6 6" fill="none" stroke="#fff" stroke-width="2.400"/>')+
+ OV.sym("drl",'<path d="M12 3L4 37M28 3l8 34" stroke="#5a5e66" stroke-width="3"/><path d="M9 11h22M8 19h24M6 28h28" stroke="#8a5a2c" stroke-width="4"/>')+
+ OV.sym("dok",'<circle cx="20" cy="20" r="16" fill="#3fae4c"/><path d="M12 20l6 6 11-12" fill="none" stroke="#fff" stroke-width="4.500"/>')+
+ OV.sym("dhr",'<path d="M20 35Q3 23 5 13q3-9 11-6 3 1 4 5 1-4 4-5 8-3 11 6 2 10-15 22z" fill="#e8483a"/>')+
+ OV.sym("dhp",'<path d="M20 35Q3 23 5 13q3-9 11-6 3 1 4 5 1-4 4-5 8-3 11 6 2 10-15 22z" fill="#e8483a"/>'));
+const dE=OV.em({"🌲":"dt1","🌾":"dg1","🏘️":"dh1","💧":"dwt","🛤️":"drl","🚩":"flag","🏆":"crown"});
+const dGR={F:"url(#dgF)",G:"#efcf62",V:"#e6d6b2",M:"#a9d678"};
+let dP=null;
+function dfFx(){const g=G;if(!g){dP=null;return}const a=dP;dP={m:Object.keys(g.map).length,s:g.seed,d:g.done.length,f:g.failed.length,ta:g.tasks.map(t=>t.k)};if(!a||a.s!==g.seed||!OV.on()||dP.m!==a.m+1||!LAST)return;
+ const t=g.map[LAST],E=[0,1,2,3,4,5].map(i=>DF.edgeOf(t,i));OV.snd.wood();const n={};E.forEach(x=>n[x]=(n[x]||0)+1);const S2={F:OV.snd.rustle,G:()=>{OV.N(0,.3,5200,.6,.07);OV.N(.18,.3,4300,.6,.06)},V:OV.snd.hammer,R:OV.snd.water,T:()=>{OV.T(0,.5,622,.05,"triangle");OV.T(0,.5,784,.05,"triangle");OV.T(.55,.35,622,.05,"triangle");OV.T(.55,.35,784,.05,"triangle")},M:()=>OV.T(0,.16,1500,.04,"sine",2100)};
+ (["T","R"].filter(x=>n[x])[0]?[["T","R"].filter(x=>n[x])[0]]:[Object.keys(n).sort((p,q)=>n[q]-n[p])[0]]).forEach(x=>OV.later(140,S2[x]));
+ const svg=document.querySelector("#mapBox svg"),q=svg&&svg.querySelector(`[data-cell="${LAST}"]`);if(q)[...q.querySelectorAll("use")].forEach((u,i)=>{u.style.transformBox="fill-box";u.style.transformOrigin="50% 90%";OV.an(u,[{transform:"scale(0)"},{transform:"scale(1.250)",offset:.7},{transform:"none"}],{t:340,d:180+i*28})});
+ if(svg)g.done.slice(a.d).forEach((tk,i)=>{const[u,v]=DF.unkey(tk.k),[x,y]=px(u,v,R0);OV.rise(svg,x,y,[["star","+"+(tk.n||"")]],{d:300+i*250,k:.8,t:1500})});
+ if(svg)g.failed.slice(a.f).forEach((tk,i)=>{const k=tk&&tk.k||a.ta[0];if(!k)return;const[u,v]=DF.unkey(k),[x,y]=px(u,v,R0);OV.rise(svg,x,y,[["","missed","#ffb0a0"]],{d:300+i*250,k:.7,t:1300})})}
+
 const DEFS=`<defs>
 <pattern id="pF" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#3f7a46"/><circle cx="3" cy="3" r="3" fill="#2f6238"/><circle cx="9" cy="9" r="3.2" fill="#4c8a50"/><circle cx="9" cy="2" r="1.6" fill="#2a5732"/></pattern>
 <pattern id="pG" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="8" height="8" fill="#ecc853"/><path d="M0 4h8" stroke="#d4a520" stroke-width="1.6"/></pattern>
 <pattern id="pV" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#e3d6bd"/><rect x="1.5" y="3" width="6" height="5" fill="#f4ede0"/><path d="M1 3.5l3.5-3 3.5 3z" fill="#c4553c"/><rect x="8.5" y="9" width="5" height="4" fill="#f4ede0"/><path d="M8 9.4l3-2.6 3 2.6z" fill="#b14a34"/></pattern>
 <pattern id="pM" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#a2d06f"/><path d="M2 7l1-2M7 3l1-2" stroke="#86b85a" stroke-width="1"/></pattern></defs>`;
 function wedge(cx,cy,R,i){const[a,b]=corner(cx,cy,R,i),[c,d]=corner(cx,cy,R,i+1);return `M${cx.toFixed(1)} ${cy.toFixed(1)}L${a.toFixed(1)} ${b.toFixed(1)}L${c.toFixed(1)} ${d.toFixed(1)}Z`}
-function tileSVG(t,cx,cy,R,extra){let o=`<g ${extra||""}>`;const E=[0,1,2,3,4,5].map(i=>DF.edgeOf(t,i));
- E.forEach((x,i)=>{const f=x==="R"||x==="T"?"M":x;o+=`<path d="${wedge(cx,cy,R,i)}" fill="url(#p${f})" stroke="url(#p${f})" stroke-width=".8"/>`});
- /* blend: soft overlay */o+=`<polygon points="${hexPts(cx,cy,R*.42)}" fill="none"/>`;
+function tileSVG(t,cx,cy,R,extra){let o=`<g ${extra||""}>`;const E=[0,1,2,3,4,5].map(i=>DF.edgeOf(t,i)),seed=(t.e+(t.flag||"")+(t.task||"")).split("").reduce((x,y)=>x*33+y.charCodeAt(0)|0,5)>>>0,rn=i=>{let v=Math.imul(seed^(i*2654435761),1597334677);v^=v>>>15;return(v>>>0)/4294967296};
+ const at=(a,d)=>[cx+Math.cos(a)*R*d,cy+Math.sin(a)*R*d];
+ o+=`<polygon points="${[0,1,2,3,4,5].map(i=>corner(cx,cy,R,i)).map(p=>p[0].toFixed(1)+","+(p[1]+R*.09).toFixed(1)).join(" ")}" fill="#6a5434"/>`;
+ E.forEach((x,i)=>{const f=x==="R"||x==="T"?"M":x;o+=`<path d="${wedge(cx,cy,R,i)}" fill="${dGR[f]}" stroke="${dGR[f]}" stroke-width=".9"/>`;
+  if(f==="G"){const a=Math.PI/3*i;for(let k=1;k<5;k++){const d=.2+k*.145,p=at(a-.42,d*1.08),q=at(a+.42,d*1.08);o+=`<path d="M${p[0].toFixed(1)} ${p[1].toFixed(1)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}" stroke="#d0a02e" stroke-width="${R*.055}" stroke-linecap="round"/>`}}
+  if(f==="V"){const p=at(Math.PI/3*i,.5);o+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${R*.2}" fill="#d4c096"/>`}});
  ["R","T"].forEach(X=>{const es=E.map((x,i)=>x===X?i:-1).filter(i=>i>=0);if(!es.length)return;const mids=es.map(i=>{const[a,b]=corner(cx,cy,R,i),[c,d]=corner(cx,cy,R,i+1);return[(a+c)/2,(b+d)/2]});
-  const path=mids.map(([x,y])=>`M${x.toFixed(1)} ${y.toFixed(1)}Q${cx} ${cy} ${cx} ${cy}`).join("");
-  if(X==="R"){o+=`<path d="${path}" stroke="#2f7fbf" stroke-width="${R*.34}" stroke-linecap="round" fill="none"/><path d="${path}" stroke="#7cc3ee" stroke-width="${R*.16}" stroke-linecap="round" fill="none"/>`;if(es.length===1)o+=`<circle cx="${cx}" cy="${cy}" r="${R*.3}" fill="#5aa7d6" stroke="#2f7fbf" stroke-width="2"/>`}
-  else{o+=`<path d="${path}" stroke="#8a6a48" stroke-width="${R*.26}" stroke-linecap="butt" fill="none"/><path d="${path}" stroke="#4a3a2a" stroke-width="${R*.26}" stroke-dasharray="2 4" fill="none"/><path d="${path}" stroke="#d9d2c4" stroke-width="${R*.08}" fill="none"/>`;if(es.length===1)o+=`<rect x="${cx-R*.22}" y="${cy-R*.18}" width="${R*.44}" height="${R*.36}" rx="3" fill="#b56a3a" stroke="#5a3520"/>`}});
- o+=`<polygon points="${hexPts(cx,cy,R)}" fill="none" stroke="rgba(60,50,30,.35)" stroke-width="1.2"/>`;
- if(t.flag)o+=`<g transform="translate(${cx-2},${cy+R*.12})"><path d="M0 0v-${R*.6}" stroke="#3a2a1a" stroke-width="2"/><path d="M0 -${R*.6}l${R*.38} ${R*.12}l-${R*.38} ${R*.12}z" fill="${t.flag==="F"?"#2fa34a":t.flag==="G"?"#f2c21b":"#d23a2a"}" stroke="#3a2a1a" stroke-width=".8"/></g>`;
- if(t.start)o+=`<circle cx="${cx}" cy="${cy}" r="${R*.16}" fill="#fff" stroke="#3f6b4a" stroke-width="2"/>`;
+  const path=mids.length===2?`M${mids[0].map(v=>v.toFixed(1)).join(" ")}Q${cx} ${cy} ${mids[1].map(v=>v.toFixed(1)).join(" ")}`:mids.map(([x,y])=>`M${x.toFixed(1)} ${y.toFixed(1)}L${cx} ${cy}`).join("");
+  if(X==="R"){o+=`<path d="${path}" stroke="#e8dcaa" stroke-width="${R*.44}" fill="none"/>${es.length===1?`<circle cx="${cx}" cy="${cy}" r="${R*.37}" fill="#e8dcaa"/>`:""}<path d="${path}" stroke="#4aa0d8" stroke-width="${R*.34}" fill="none"/>${es.length===1?`<circle cx="${cx}" cy="${cy}" r="${R*.32}" fill="#4aa0d8"/>`:""}<path d="${path}" stroke="#a8e0f8" stroke-width="${R*.06}" stroke-dasharray="${R*.2} ${R*.16}" stroke-linecap="round" fill="none"/>`;if(es.length===1)o+=`<use href="#o-dbt" x="${cx-R*.2}" y="${cy-R*.28}" width="${R*.42}" height="${R*.42}"/>`}
+  else{o+=`<path d="${path}" stroke="#c8b48a" stroke-width="${R*.36}" fill="none"/><path d="${path}" stroke="#7a5230" stroke-width="${R*.28}" stroke-dasharray="${R*.055} ${R*.075}" fill="none"/><path d="${path}" stroke="#5a5e66" stroke-width="${R*.17}" fill="none"/><path d="${path}" stroke="#c8b48a" stroke-width="${R*.105}" fill="none"/><path d="${path}" stroke="#7a5230" stroke-width="${R*.105}" stroke-dasharray="${R*.055} ${R*.075}" fill="none"/>`;if(es.length===1)o+=`<use href="#o-dst" x="${cx-R*.3}" y="${cy-R*.36}" width="${R*.6}" height="${R*.6}"/>`;else if(rn(77)<.3)o+=`<use href="#o-dtr" x="${cx-R*.24}" y="${cy-R*.32}" width="${R*.48}" height="${R*.48}"/>`}});
+ const L=[];E.forEach((x,i)=>{const a=Math.PI/3*i,q=k=>rn(i*7+k),add=(da,d,id,s)=>{const p=at(a+da,d);L.push([p[0],p[1],id,R*s])};
+  if(x==="F"){[[-.3,.5],[.26,.56],[0,.76],[-.42,.8],[.42,.82]].forEach(([u,d],k)=>add(u+(q(k)-.5)*.12,d,q(k+9)<.42?"dt2":q(k+9)>.94?"dt3":"dt1",.36+q(k+3)*.07))}
+  else if(x==="V"){add(-.24,.6,q(1)<.5?"dh1":"dh2",.42);add(.27,.72,q(2)<.16?"dh3":q(2)<.6?"dh1":"dh2",q(2)<.16?.52:.42);if(q(3)<.45)add(.02,.88,"dt1",.24)}
+  else if(x==="G"){add(-.27,.66,q(1)<.13?"dg2":"dg1",q(1)<.13?.56:.27);add(.26,.76,"dg1",.27);if(q(2)<.5)add(.05,.52,"dg1",.25)}
+  else if(x==="M"){add((q(1)-.5)*.5,.66,q(2)<.2?"dm1":q(2)<.62?"dm2":"dm3",q(2)<.2?.34:.27);if(q(4)<.4)add(.36,.8,"dt1",.28);else add(-.36,.82,"dm3",.2)}
+  else{add(.44,.82,q(1)<.4?"dt1":"dm3",q(1)<.4?.28:.2);if(q(2)<.6)add(-.44,.82,q(3)<.5?"dm2":"dt2",.25)}});
+ L.sort((p,q)=>p[1]-q[1]).forEach(([x,y,id,s])=>{o+=`<use href="#o-${id}" x="${(x-s/2).toFixed(1)}" y="${(y-s*.78).toFixed(1)}" width="${s.toFixed(1)}" height="${s.toFixed(1)}"/>`});
+ o+=`<polygon points="${hexPts(cx,cy,R)}" fill="none" stroke="rgba(70,56,30,.4)" stroke-width="${R*.03}"/>`;
+ if(t.flag)o+=`<g transform="translate(${cx-2},${cy+R*.16})"><ellipse rx="${R*.14}" ry="${R*.06}" fill="#000" opacity=".3"/><path d="M0 0v-${R*.7}" stroke="#3a2a1a" stroke-width="${R*.07}" stroke-linecap="round"/><path d="M0 -${R*.7}l${R*.46} ${R*.14}l-${R*.46} ${R*.16}z" fill="${t.flag==="F"?"#2fa34a":t.flag==="G"?"#f2c21b":"#d23a2a"}" stroke="#3a2a1a" stroke-width="1" stroke-linejoin="round"/></g>`;
+ if(t.start)o+=`<use href="#o-dh3" x="${cx-R*.24}" y="${cy-R*.36}" width="${R*.48}" height="${R*.48}"/>`;
  return o+"</g>"}
-function markerSVG(t,n,cx,cy,R){return `<g><circle cx="${cx}" cy="${cy}" r="${R*.36}" fill="#fff" stroke="${TCOL[t]}" stroke-width="3"/><text x="${cx}" y="${cy+R*.14}" text-anchor="middle" font-size="${R*.4}" font-weight="900" fill="${TCOL[t]}">${n}</text></g>`}
+function markerSVG(t,n,cx,cy,R){return `<g class="mk"><ellipse cx="${cx}" cy="${cy+R*.1}" rx="${R*.37}" ry="${R*.36}" fill="#000" opacity=".3"/><circle cx="${cx}" cy="${cy}" r="${R*.36}" fill="#fff" stroke="${TCOL[t]}" stroke-width="${R*.09}"/><use href="#o-${{F:"dt1",G:"dg1",V:"dh1",R:"dwt",T:"drl"}[t]}" x="${cx-R*.3}" y="${cy-R*.19}" width="${R*.32}" height="${R*.32}"/><text x="${cx+R*.13}" y="${cy+R*.14}" text-anchor="middle" font-size="${R*.4}" font-weight="900" fill="#2c2414">${n}</text></g>`}
 function bubble(cx,cy,R){return `<path d="M${cx-R*.5} ${cy-R*.62}h${R*.8}a6 6 0 0 1 6 6v${R*.28}a6 6 0 0 1-6 6h-${R*.5}l-6 7v-7h-${R*.3}a6 6 0 0 1-6-6v-${R*.28}a6 6 0 0 1 6-6z" fill="#fff" opacity=".9"/>`}
 /* ---------- state ---------- */
 let G=null,UNDO=[],SPOT=null,ROT=0,ZOOM=1,HB=null,GLOW=false,HEART=false,fitLater=false;
@@ -412,7 +459,7 @@ function legalBy(g){const m={};DF.legal(g).forEach(({k,rot})=>(m[k]=m[k]||[]).pu
 function render(){if(!G)return;const g=G;$("tSnd").textContent=S.sound?"🔊":"🔇";$("tLeft").textContent=g.ph==="over"?"Finished":"🌿 "+g.land.length+" · 💬 "+g.taskStack.length;
  coachTick();renderPanel(g);renderMap(g);renderLog(g);renderCoach(g);
  if(g.ph==="over"){if(setH($("overBox"),overHTML(g)))wireOver()}else setH($("overBox"),"");
- fxShow(g)}
+ fxShow(g);try{dfFx()}catch(e){console.error(e)}}
 function curSVG(g,size){const t=g.cur;if(!t)return"";const R=size/2-3;const rot=SPOT?ROT:0;return `<svg width="${size}" height="${size}" viewBox="${-size/2} ${-size/2} ${size} ${size}">${tileSVG(Object.assign({},t,{rot}),0,0,R)}${t.task?bubble(0,0,R)+markerSVG(t.task,t.mark,0,-R*.3,R*.8):""}</svg>`}
 function renderPanel(g){if(g.ph==="over"){setH($("panel"),`<div class="small muted">Game over — see your score below the map.</div>`);return}
  const t=g.cur,s=DF.score(g);let h=`<div class="panel"><div class="cur">${curSVG(g,96)}</div><div class="grow"><b>${t.task?`💬 Task tile: ${DF.TER[t.task]} of exactly ${t.mark}`:t.flag?`🚩 ${DF.TER[t.flag]} flag tile`:"🌿 Landscape tile"}</b><div class="small muted">${SPOT?"Tap the tile on the map to turn it, then place it.":"Tap a dashed space on the map."}</div>
@@ -439,8 +486,8 @@ function renderMap(g){const keys=Object.keys(g.map);const open=g.ph==="place"?DF
  let o=`<svg width="${(W*ZOOM).toFixed(0)}" height="${(H*ZOOM).toFixed(0)}" viewBox="${x0.toFixed(1)} ${y0.toFixed(1)} ${W.toFixed(1)} ${H.toFixed(1)}">`;
  keys.forEach(k=>{const[q,r]=DF.unkey(k);const[x,y]=px(q,r,R0);o+=tileSVG(g.map[k],x,y,R0-.4,`data-cell="${k}" class="${k===LAST&&S.anim?"drop":""}"`)});
  /* task markers & heart */g.tasks.forEach(tk=>{const[q,r]=DF.unkey(tk.k);const[x,y]=px(q,r,R0);o+=markerSVG(tk.t,tk.n,x,y,R0)});
- g.done.forEach(tk=>{const[q,r]=DF.unkey(tk.k);const[x,y]=px(q,r,R0);o+=`<text x="${x}" y="${y+6}" text-anchor="middle" font-size="16">✅</text>`});
- if(g.heart){const[q,r]=DF.unkey(g.heart.k);const[x,y]=px(q,r,R0);o+=`<text x="${x+12}" y="${y-8}" text-anchor="middle" font-size="16">❤️</text>`}
+ g.done.forEach(tk=>{const[q,r]=DF.unkey(tk.k);const[x,y]=px(q,r,R0);o+=`<use href="#o-dok" x="${x-9}" y="${y-9}" width="18" height="18"/>`});
+ if(g.heart){const[q,r]=DF.unkey(g.heart.k);const[x,y]=px(q,r,R0);o+=`<use href="#o-dhr" x="${x+4}" y="${y-20}" width="16" height="16"/>`}
  if(FOCUS){const tk=g.tasks.find(t=>t.k===FOCUS);if(tk)DF.taskState(g,tk).keys.forEach(k=>{const[q,r]=DF.unkey(k);const[x,y]=px(q,r,R0);o+=`<polygon class="glow" points="${hexPts(x,y,R0-3)}"/>`})}
  if(g.ph==="place"){open.forEach(k=>{if(k===SPOT)return;const[q,r]=DF.unkey(k);const[x,y]=px(q,r,R0);const ok=!!lb[k];if(!ok&&S.hints){o+=`<polygon class="spot no" points="${hexPts(x,y,R0-2)}"/>`;return}const hs=hint&&hint.k===k;o+=`<polygon class="spot${hs?" hint":""}" data-spot="${k}" points="${hexPts(x,y,R0-2)}"/>`});
   if(SPOT){const[q,r]=DF.unkey(SPOT);const[x,y]=px(q,r,R0);const t=Object.assign({},g.cur,{rot:ROT});o+=`<g class="ghost" data-spot="${SPOT}">${tileSVG(t,x,y,R0-.4)}${t.task?markerSVG(t.task,t.mark,x,y,R0):""}</g><polygon points="${hexPts(x,y,R0)}" fill="none" stroke="#ffd84a" stroke-width="3" pointer-events="none"/>`}}
