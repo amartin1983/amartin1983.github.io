@@ -127,7 +127,9 @@ function toggle(){if(SND.state==="blocked"){SND.kick();return}if(conn&&conn.open
 
 /* ---------- the picture behind ---------- */
 const ART={wait:"title",setup:"title",night:"night-falls",day:"morning",vote:"vote",village:"win-village",wolves:"win-wolves"};
-let bk="";function back(k,cl){const key=cl?k:"g";if(key===bk)return;bk=key;const i=document.createElement("i");if(cl){i.style.backgroundImage="url(../art/"+ART[k]+".webp)";if(/^(wait|setup|village|wolves)$/.test(k)){i.style.left="56%";i.style.backgroundPosition="50% "+(k==="wait"||k==="setup"?"62%":"40%");i.style.webkitMaskImage=i.style.maskImage="linear-gradient(90deg,transparent,#000 34%)"}else i.className="slow";if(k==="wolves")i.style.filter="brightness(2.1) contrast(1.05)";if(k==="night"){i.style.backgroundPosition="70% 40%";i.style.filter="brightness(1.25)"}}else i.className="g";
+/* the other editions' pictures are art/tv-<edition>-<name>.webp: drawn with code on Dec 30, 2026, full width, with the subject on the right */
+const PIC={wait:"title",setup:"title",night:"night",day:"day",vote:"vote",village:"village",wolves:"wolves"};
+let bk="";function back(k,tid){const cl=tid==="classic",key=tid+k;if(key===bk)return;bk=key;const i=document.createElement("i");if(!cl){i.className=/^(wait|setup|village|wolves)$/.test(k)||!PIC[k]?"on0":"slow";i.style.backgroundImage="url(../art/tv-"+tid+"-"+(PIC[k]||"title")+".webp)";if(k==="day"||k==="vote")i.style.filter="brightness(1.35)"}else if(cl){i.style.backgroundImage="url(../art/"+ART[k]+".webp)";if(/^(wait|setup|village|wolves)$/.test(k)){i.style.left="56%";i.style.backgroundPosition="50% "+(k==="wait"||k==="setup"?"62%":"40%");i.style.webkitMaskImage=i.style.maskImage="linear-gradient(90deg,transparent,#000 34%)"}else i.className="slow";if(k==="wolves")i.style.filter="brightness(2.1) contrast(1.05)";if(k==="night"){i.style.backgroundPosition="70% 40%";i.style.filter="brightness(1.25)"}}
   bg.appendChild(i);requestAnimationFrame(()=>requestAnimationFrame(()=>i.classList.add("on")));[...bg.children].slice(0,-1).forEach(x=>{x.classList.remove("on");setTimeout(()=>x.remove(),1600)})}
 
 /* ---------- pieces ---------- */
@@ -145,8 +147,8 @@ function render(){
   const st=D&&(conn||lost&&Date.now()-lost<20000)?D.st:"wait",tid=D&&D.tid||"classic",v=D&&D.vote,cl=tid==="classic";
   const F=document.activeElement&&document.activeElement.id;
   document.body.className=st+" "+tid;
-  const wv=st==="over"?(/wolf|wolves|mimic/i.test(D.win)?"wolves":/village|crew/i.test(D.win)?"village":"wolves"):"";
-  back(st==="day"&&v&&/speaking|Voting|The vote/.test(v.stage)?"vote":st==="over"?wv:st==="idle"?"wait":st,cl);
+  const wv=st==="over"?(/wolf|wolves|mimic|infected|mutineer/i.test(D.win)?"wolves":/village|crew|camp|survivor/i.test(D.win)?"village":cl?"wolves":"wait"):"";
+  back(st==="day"&&v&&/speaking|Voting|The vote/.test(v.stage)?"vote":st==="over"?wv:st==="idle"?"wait":st,tid);
   const s=SND.state,sb=conn?`<button id="snd" type="button">${s==="on"?"🔊 TV sound on":s==="loading"?"🔊 Getting sound…":s==="blocked"?"🔈 Press OK for sound":"🔇 TV muted"}</button>`:"";
   const head=`<header><h1>${esc(D&&D.title||"Werewolf")}</h1><span class="sp"></span>${sb}${conn?"":`<span class="pill ${lost&&st!=="wait"?"off":""}">${lost&&st!=="wait"?"Reconnecting to the moderator…":"Waiting for the moderator"}</span>`}<span class="pill">TV ${code}</span></header>`;
   const ph=(D?st+D.n:st),anim=ph!==lastPhase?"in":"";
