@@ -4,7 +4,9 @@
    a dead player's role only when Full reveal is on, the morning story and day announcements
    that get read out loud, who is on trial / speaking, the day timer, and the result after a vote.
    Never sent: living players' roles, night steps or targets, saves, notes, the log, the draw screen,
-   vote counts while voting is still open. The TV page cannot send anything back. */
+   vote counts while voting is still open.
+   Sound (Dec 30, 2026): two switches, one for this phone and one for the TV. The TV gets only "play clip N", "say this line",
+   "wind on" for things this phone is saying out loud anyway. The TV sends back only: can I make sound, can I speak, and its own sound switch. */
 (()=>{
 "use strict";
 const PEERJS="/lib/peerjs.min.js";
@@ -43,21 +45,35 @@ function snap(){const S=g("S");if(!S)return{st:"idle"};
   try{const ui=g("ui"),act=g("dtActive"),ms=g("dtMs");if(ui&&ui.dt&&act&&act())o.timer={ms:ms(),run:!!ui.dt.running,done:!!ui.dt.done}}catch(e){}
   return o}
 
+/* ---------- sound: this phone, the TV, both or neither ---------- */
+const lg=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:v==="1"}catch(e){return d}},ls=(k,v)=>{try{localStorage.setItem(k,v?"1":"0")}catch(e){}};
+const snd={phone:lg("uw-snd-phone",true),tv:lg("uw-snd-tv",false)};let cap=null; // cap = what the TV says it can do
+const tvOk=()=>live()&&!!cap&&cap.au==="on";
+/* a TV that can't make sound yet never leaves the table in silence: this phone covers for it */
+const loud=()=>snd.phone||(snd.tv&&!tvOk());
+const sayWhere=()=>{if(snd.tv&&tvOk()&&cap.tts)return loud()?"both":"tv";return snd.phone||snd.tv?"phone":"none"};
+function au(m){if(!snd.tv||!live())return;try{conn.send(Object.assign({},m,{ed:(g("themeId")||(()=>"classic"))()}))}catch(e){}}
+function want(){if(!live())return;let narr="phone",a=g("amb");try{narr=g("narratorId")()}catch(e){}try{conn.send({au:"want",on:snd.tv,narr,amb:a&&a.kind||"off",tid:(g("ui")||{}).themeApplied||"classic"})}catch(e){}}
+function sync(){try{g("sndSync")&&g("sndSync")()}catch(e){}}
+function setSnd(k,v){snd[k]=v;ls("uw-snd-"+k,v);want();sync();draw()}
+function heard(d){if(!d||typeof d!=="object")return;if(d.cap){cap={au:String(d.cap.au||""),tts:!!d.cap.tts};if(d.cap.hi)last="";/* a TV that just (re)joined: send it everything again */sync();draw()}if(typeof d.tvsnd==="boolean"&&d.tvsnd!==snd.tv)setSnd("tv",d.tvsnd)}
 /* ---------- connection: the TV hosts gnwc-CODE, this phone connects ---------- */
 let altTried=false;
 async function connect(c,fresh){if(fresh)altTried=false;c=String(c||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,4);if(c.length!==4){status="Type the 4-letter code on the TV.";draw();return}
   code=c;status="Connecting...";draw();stop(true);
-  try{if(!window.GNT)await new Promise((res,rej)=>{const s=document.createElement("script");s.src="../remote/transport.js?v=2";s.onload=res;s.onerror=rej;document.head.appendChild(s)});await GNT.load(PEERJS)}catch(e){status="Couldn't load the connection. Check the internet.";draw();return}
+  try{if(!window.GNT)await new Promise((res,rej)=>{const s=document.createElement("script");s.src="../remote/transport.js?v=2";s.onload=res;s.onerror=rej;document.head.appendChild(s)});await GNT.load(PEERJS)}catch(e){if(!altTried&&window.GNT){altTried=true;GNT.flip();return connect(code)}status="Couldn't load the connection. Check the internet.";draw();return}
   peer=new Peer(undefined,PEER_OPTS);
   peer.on("open",()=>{const k=peer.connect("gnwc-"+code.toLowerCase(),{reliable:true});conn=k;
     const fail=setTimeout(()=>{if(conn===k&&!k.open){if(!altTried&&window.GNT){altTried=true;GNT.flip();connect(code);return}status="Couldn't find that TV. Check the code on the TV.";draw()}},altTried?12000:5000);
-    k.on("open",()=>{clearTimeout(fail);status="";last="";push();draw();try{localStorage.setItem("uw-cast-code",code)}catch(e){}});
-    k.on("close",()=>{if(conn===k){conn=null;status="The TV disconnected.";draw()}});k.on("error",()=>{});
-    k.on("data",()=>{}) /* the TV never controls anything */});
+    k.on("open",()=>{clearTimeout(fail);status="";last="";cap=null;push();want();sync();draw();try{localStorage.setItem("uw-cast-code",code)}catch(e){}});
+    k.on("close",()=>{if(conn===k){conn=null;cap=null;sync();status="The TV disconnected.";draw();back()}});k.on("error",()=>{});
+    k.on("data",heard)});
   peer.on("error",e=>{if(e&&e.type==="peer-unavailable"&&!altTried&&window.GNT){altTried=true;GNT.flip();connect(code);return}status=e&&e.type==="peer-unavailable"?"Couldn't find that TV. Check the code on the TV.":"Connection problem. Try again.";draw()});
   if(!timer)timer=setInterval(push,600)}
+/* the TV dropped (its Wi-Fi blinked, or the page was refreshed): try the same code again for two minutes */
+let bt=0;function back(){clearTimeout(bt);let n=0;const go=()=>{if(live()||!code||!timer)return;if(++n>12)return;altTried=false;connect(code);bt=setTimeout(go,10000)};bt=setTimeout(go,2500)}
 function push(){if(!conn||!conn.open)return;let s;try{s=snap()}catch(e){return}const j=JSON.stringify(s);if(j===last)return;last=j;try{conn.send(s)}catch(e){}}
-function stop(keepUi){try{conn&&conn.close()}catch(e){}try{peer&&peer.destroy()}catch(e){}conn=null;peer=null;if(!keepUi){status="";clearInterval(timer);timer=null}draw()}
+function stop(keepUi){try{conn&&conn.close()}catch(e){}try{peer&&peer.destroy()}catch(e){}conn=null;peer=null;cap=null;sync();if(!keepUi){clearTimeout(bt);status="";clearInterval(timer);timer=null}draw()}
 const live=()=>!!(conn&&conn.open);
 
 /* ---------- UI: a 📺 button in the header + a small sheet ---------- */
@@ -69,6 +85,7 @@ const css=document.createElement("style");css.textContent=`
 #gnw-sheet input{width:100%;box-sizing:border-box;text-align:center;text-transform:uppercase;letter-spacing:.3em;font:800 36px system-ui;padding:10px;border-radius:14px;border:2px solid #6b4a3a;background:#0e0a0b;color:#fff;margin:8px 0}
 #gnw-sheet button{width:100%;border:0;border-radius:14px;padding:14px;font:800 17px system-ui;margin:6px 0;cursor:pointer}
 #gnw-sheet .go{background:#c9a14a;color:#1b1416}#gnw-sheet .gh{background:transparent;color:#f3e6d0;border:2px solid #4a3a33}
+#gnw-sheet .sn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 4px}#gnw-sheet .sn button{margin:0;padding:12px 8px;background:#0e0a0b;color:#cdbca4;border:2px solid #4a3a33;line-height:1.3}#gnw-sheet .sn b{display:block;font-size:15px}#gnw-sheet .sn button.on{background:#c9a14a;color:#1b1416;border-color:#c9a14a}#gnw-sheet .sn small{font:700 13px system-ui}#gnw-sheet .in{max-height:92vh;overflow:auto}
 #gnw-sheet .ok{color:#8ff0b0;font-weight:800}#gnw-sheet .bad{color:#ffb3ab;font-weight:800}
 .iconbtn.gnw-on{box-shadow:0 0 0 2px #8ff0b0}`;
 document.head.appendChild(css);
@@ -76,16 +93,18 @@ const sheet=document.createElement("div");sheet.id="gnw-sheet";document.body.app
 function draw(){
   document.querySelectorAll(".gnw-btn").forEach(b=>b.classList.toggle("gnw-on",live()));
   if(!open){sheet.classList.remove("on");return}sheet.classList.add("on");
+  const sh=live()&&snd.tv&&!tvOk(),note=!snd.phone&&!snd.tv?"Silent. You read everything out loud yourself.":sh?(cap&&cap.au==="blocked"?"The TV needs one press: press OK on its remote. Until then you'll hear it from this phone.":"Getting the TV's sound ready. Until then you'll hear it from this phone."):!live()&&snd.tv?"The TV takes over once you're connected.":snd.phone&&snd.tv?"Both at once can echo a little. For the clearest voice, use one.":snd.tv?(cap&&!cap.tts?"The narrator and background play on the TV. The few lines with no recording come from this phone.":"Everything plays on the TV."):"Everything plays on this phone.";
+  const sounds=`<h3 style="margin-top:14px">🔊 Where the sound plays</h3><div class="sn"><button type="button" class="${snd.phone?"on":""}" data-gnw="sp" aria-pressed="${snd.phone}"><b>📱 This phone</b><small>${snd.phone?"Sound on":"Muted"}</small></button><button type="button" class="${snd.tv?"on":""}" data-gnw="st" aria-pressed="${snd.tv}"><b>📺 The TV</b><small>${snd.tv?"Sound on":"Muted"}</small></button></div><p>${note}</p>`;
   sheet.innerHTML=`<div class="in"><h3>📺 Cast to the TV</h3>
   ${live()?`<p class="ok">● Casting to TV ${code}</p><p>The TV shows only what everyone at the table is allowed to know: night or day, who's alive, dead players' roles (only if Full reveal is on), the stories, who's on trial, the timer and vote results. Roles of living players and everything that happens at night stay on your phone.</p>
   <button class="gh" data-gnw="stop">Stop casting</button>`
   :`<p>On the TV, open <b>amartin1983.github.io/tv</b> and pick Werewolf (or open <b>/werewolf/tv</b>). Type the code it shows:</p>
   <input id="gnw-code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${code}" placeholder="CODE">
   ${status?`<p class="bad">${status}</p>`:""}<button class="go" data-gnw="go">Cast</button>`}
-  <button class="gh" data-gnw="close">Close</button></div>`;
+  ${sounds}<button class="gh" data-gnw="close">Close</button></div>`;
   const i=document.getElementById("gnw-code");if(i){i.addEventListener("keydown",e=>{if(e.key==="Enter")connect(i.value,true)})}}
 sheet.addEventListener("click",e=>{const b=e.target.closest("[data-gnw]");if(e.target===sheet){open=false;draw();return}if(!b)return;const a=b.dataset.gnw;
-  if(a==="go")connect((document.getElementById("gnw-code")||{}).value,true);else if(a==="stop")stop();else if(a==="close"){open=false;draw()}});
+  if(a==="go")connect((document.getElementById("gnw-code")||{}).value,true);else if(a==="stop")stop();else if(a==="sp")setSnd("phone",!snd.phone);else if(a==="st")setSnd("tv",!snd.tv);else if(a==="close"){open=false;draw()}});
 function addBtn(){const top=document.querySelector("header.top .top-in");if(!top||top.querySelector(".gnw-btn"))return;
   const b=document.createElement("button");b.className="iconbtn gnw-btn"+(live()?" gnw-on":"");b.type="button";b.title="Cast to TV";b.setAttribute("aria-label","Cast to TV");b.textContent="📺";
   b.addEventListener("click",e=>{e.stopPropagation();open=true;draw();const i=document.getElementById("gnw-code");if(i&&!live())setTimeout(()=>i.focus(),50)});
@@ -93,5 +112,5 @@ function addBtn(){const top=document.querySelector("header.top .top-in");if(!top
 new MutationObserver(addBtn).observe(document.body,{childList:true,subtree:true});addBtn();
 // QR on the TV opens /werewolf/?cast=CODE: open the sheet with the code filled in
 const pre=(qs.get("cast")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,4);if(pre.length===4){code=pre;open=true;setTimeout(draw,300)}
-window.GNW={snap,connect,stop,get live(){return live()},get code(){return code}};
+window.GNW={snd,setSnd,loud:loud,sayWhere,au,get cap(){return cap},snap,connect,stop,get live(){return live()},get code(){return code}};
 })();
