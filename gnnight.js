@@ -512,4 +512,4 @@ L.push('gnsafe.js?v=4');L.push('gnmenu.js?v=2');if(/\/(splendor|jaipur|nana|cita
 L.forEach(function(f){var s=document.createElement('script');s.async=false;s.src=B+f;document.head.appendChild(s)})}catch(e){}})();
 
 /* Dec 29, 2026: which games get played, and by whom (the home page says so in its last line). See lib/gnlog.js; the host's page is /whatsplayed/. */
-(function(){try{var a=document.querySelector('script[src*="gnnight.js"]');if(!a||!window.GNN_fb)return;var s=document.createElement('script');s.src=a.src.replace(/gnnight\.js.*$/,'')+'lib/gnlog.js?v=1';document.head.appendChild(s)}catch(e){}})();
+(function(){try{var a=document.querySelector('script[src*="gnnight.js"]');if(!a||!window.GNN_fb)return;var s=document.createElement('script');s.src=a.src.replace(/gnnight\.js.*$/,'')+'lib/gnlog.js?v=2';document.head.appendChild(s)}catch(e){}})();
