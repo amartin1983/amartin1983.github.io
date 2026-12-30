@@ -287,6 +287,7 @@ function cnPickAnim(pk){if(!pk||pk.id===cnPickSeen)return;cnPickSeen=pk.id;store
   ov.addEventListener("click",()=>ov.remove())}
 let cnRepl=null,cnClr=0;
 let cnOpen=(()=>{try{return JSON.parse(store.get("gnr_cn_open","{}"))||{}}catch(e){return{}}})(),cnProxy="";
+let capSet=null;
 function cnSec(k,title,inner,holdLabel){const open=cnOpen[k]!==0;
   return`<details class="box cnsec" data-sec="${k}" ${open?"open":""}><summary><h3>${title}</h3></summary>${holdLabel?`<div class="secret" id="sec">${inner}<div class="veil">🤫 Hidden. Hold the button below.</div></div><button class="btn hold" data-hold>${holdLabel}</button>`:inner}</details>`}
 function cnKeyInner(key){return`<div class="kgrid">${S.words.map((w,i)=>`<div style="background:${KC[key[i]]};${S.covers[i]?"opacity:.35":""}">${esc(w)}</div>`).join("")}</div>`}
@@ -301,6 +302,8 @@ async function cnInfo(w){let ov=document.getElementById("wipop");if(ov)ov.remove
   const wp=ov.querySelector(".wp");if(wp)wp.innerHTML=`<h3>${esc(w)}</h3>${body}<button class="btn ghost" data-wpx>Close</button>`}
 /* the clue box keeps what you typed while the screen refreshes, and can check the clue (Dec 24, 2026) */
 let cwD="",cnD="1",ckR=null,ckN=0,ckL=null,lostNote="",was={};
+/* a long word gets smaller letters instead of breaking in two */
+const wf=w=>{const n=Math.max(...String(w).split(/[\s-]+/).map(x=>x.length));return n>7?`font-size:min(${(18.6/n).toFixed(2)}vw,12px)`:""};
 const cnBoard=()=>(S&&S.words||[]).filter((w,i)=>!(S.covers||[])[i]);
 const ckLoad=()=>ckL||(ckL=new Promise((res,rej)=>{if(window.CK)return res();const s=document.createElement("script");s.src="../lib/clueck.js?v=1";s.onload=res;s.onerror=()=>{ckL=null;rej()};document.head.appendChild(s)}));
 function cnForm(){ckLoad().catch(()=>{});return`<div class="cform"><input id="cword" maxlength="24" placeholder="Clue word" value="${esc(cwD)}"><select id="cn">${["1","2","3","4","5","6","7","8","9","0","∞"].map(n=>`<option ${n===cnD?"selected":""}>${n}</option>`).join("")}</select></div><div class="row2"><button class="btn" data-sendclue>Send clue</button><button class="btn ghost" data-ckclue>⚖️ Is it legal?</button></div><div id="ckBox">${ckHTML()}</div>`}
@@ -337,6 +340,9 @@ function cnCaps(){const me=S.me||{},C=S.caps||[],T=S.teams||["Red","Blue"];let h
   return h+cnSec("caps","👑 Captains",ch)}
 function cnWidgets(){let h="";
   if(S.mode==="caps"&&cnProxy){const pv=cnProxyView();if(pv)return pv}
+  if(S.mode==="caps"){/* once everyone knows their team, the captains box folds up so the words are the first thing you see */
+    const st=(S.caps||[]).length>1&&S.caps.every(c=>c.team)&&!!(S.me||{}).team;if(st!==capSet){if(st||capSet!=null)cnOpen.caps=st?0:1;capSet=st}}
+  if(S.over){const nb=(S.buttons||[]).find(b=>b.a==="deal"&&!b.dis);h+=`<div class="box" style="text-align:center"><p style="margin:0;font-weight:800">${esc(S.over)}</p>${S.isHost&&nb?`<button class="btn" data-b="${nb.i}">🎴 ${esc(nb.t)}</button>`:""}</div>`;if(nb&&S.isHost)nb._own=1}
   if(S.mode==="caps")h+=cnCaps();
   if(S.mode==="caps"&&(S.me||{}).cap===null&&S.capOpen&&!S.isHost)return h;
   const duet=(S.gmode||S.mode)==="duet";
@@ -353,7 +359,7 @@ function cnWidgets(){let h="";
   if(S.mode==="caps"||S.isHost)S._ownBtns=true;
   const rp=cnRepl&&S.isHost;let conf="";if(rp){conf=`<div class="cnconf"><b>${cnRepl.size?`${cnRepl.size} word${cnRepl.size>1?"s":""} picked`:"Tap the words you want gone"}</b><div class="row2"><button class="btn" data-cnrepgo ${cnRepl.size?"":"disabled"}>🔁 Replace</button><button class="btn ghost" data-cnrepnever ${cnRepl.size?"":"disabled"}>👎 Never show</button></div><button class="btn ghost" data-cnrepx style="margin-top:6px">Cancel</button></div>`}
   else if(S.sheet&&tap&&cc){cc._own=1;if(cl)cl._own=1;conf=`<div class="cnconf"><b>Cover “${esc(S.sheet)}”?</b><div class="row2"><button class="btn" data-b="${cc.i}">✓ ${esc(cc.t)}</button>${cl?`<button class="btn ghost" data-b="${cl.i}">Cancel</button>`:""}</div></div>`}
-  h+=cnSec("board",rp?"Pick words to replace":!tap?"The board":"Tap a word to guess it",conf+`<div class="words">${S.words.map((w,i)=>{const c=S.covers[i];return`<div class="wc"><button data-tap="${i}" class="${c?"cov":""} ${rp&&cnRepl.has(i)?"rsel":""}" style="${c?`background:${KC[c]}`:""}" ${rp?"":c||!tap?"disabled":""}>${esc(w)}</button><button class="wi" data-info="${esc(w)}" aria-label="What does ${esc(w)} mean?">i</button></div>`}).join("")}</div><p class="small" style="margin:6px 0 0;opacity:.7">Tap ⓘ on a card to see what the word means.</p>`);
+  h+=cnSec("board",rp?"Pick words to replace":!tap?"The board":"Tap a word to guess it",conf+`<div class="words">${S.words.map((w,i)=>{const c=S.covers[i];return`<div class="wc"><button data-tap="${i}" class="${c?"cov":""} ${rp&&cnRepl.has(i)?"rsel":""}" style="${c?`background:${KC[c]};`:""}${wf(w)}" ${rp?"":c||!tap?"disabled":""}>${esc(w)}</button><button class="wi" data-info="${esc(w)}" aria-label="What does ${esc(w)} mean?">i</button></div>`}).join("")}</div><p class="small" style="margin:6px 0 0;opacity:.7">Tap ⓘ on a card to see what the word means.</p>`);
   if(!S.over&&S.canClue!==false)h+=cnSec("clue","✏️ Send a clue",`${cnForm()}`);
   if(S.isHost)h+=cnSec("host","🎛️ Game controls",cnHostCtl(duet));
   return h}

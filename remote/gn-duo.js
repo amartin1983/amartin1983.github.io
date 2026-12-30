@@ -48,7 +48,7 @@
 #gnTVp{position:fixed;right:76px;top:14px;z-index:9400;border:0;border-radius:99px;padding:12px 20px;font:800 17px/1 system-ui,sans-serif;background:linear-gradient(#ffe08a,#f0a91f);color:#2a1800;box-shadow:0 6px 18px rgba(0,0,0,.45);cursor:pointer}
 #gnduo .gd-or{text-align:center;opacity:.5;font-size:13px;margin:14px 0 2px}`;document.head.appendChild(s)}
 
-  let stP=null;const stage=()=>stP||(stP=loadS("../lib/gnstage.js?v=5").catch(()=>{stP=null}));
+  let stP=null;const stage=()=>stP||(stP=loadS("../lib/gnstage.js?v=6").catch(()=>{stP=null}));
   function panel(){css();if(!D.panel){D.panel=document.createElement("div");D.panel.id="gnduo";document.body.appendChild(D.panel);
       D.panel.addEventListener("click",onClick)}return D.panel}
   function close(){if(D.panel){D.panel.remove();D.panel=null}}
@@ -182,7 +182,7 @@
       else if(QS.get("g"))GN.join(QS.get("g").toUpperCase());
       else{const c=(QS.get("tvt")||QS.get("tvh")||QS.get("tvj")||"").toUpperCase();if(c)tvFlow(QS.get("tvt")?"t":QS.get("tvh")?"h":"j",c,QS.get("tvn")||"")}
       setTimeout(()=>{try{if(sessionStorage.getItem("gn_tv")){const s=document.createElement("script");s.src="../remote/gn-tvback.js";document.head.appendChild(s)}}catch(e){}},300);
-      setTimeout(tvPill,900);setInterval(tvPill,1500);stage();loadS("../remote/gn-duoseats.js?v=2").catch(()=>{});
+      setTimeout(tvPill,900);setInterval(tvPill,1500);stage();loadS("../remote/gn-duoseats.js?v=3").catch(()=>{});
       return true},
     available(){return /(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)},
     open(){D.view="home";draw();fb().catch(()=>{D.msg="Couldn't connect. Check your internet.";D.view="msg";draw()})},

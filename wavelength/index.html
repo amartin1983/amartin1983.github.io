@@ -309,7 +309,7 @@ body.wgame #gnTVp{display:none!important}body.hastrack #gnTipB,body.hastrack #gn
 .wgame .stage{grid-template-areas:"dl hd" "dl bt"!important}.wgame .stage>*{min-width:0}.wgame .stage>.bt{align-self:start}
 .wgame svg.dial{max-width:min(100%,calc((100dvh - 66px)*1.66))!important}
 .wgame .who{font-size:19px}.wgame .hint{font-size:12.5px;line-height:1.25;margin:0}.wgame .spec{margin:13px 0 2px}.wgame .hd,.wgame .bt{padding:0!important;margin:0!important}.wgame .stage{flex:none!important;height:auto!important}.wgame .spec div{min-height:46px;padding:6px 8px;font-size:15px}.wgame .btn{margin:4px 0;padding:8px;font-size:15px;min-height:0}.wgame .row2{margin:0;gap:8px}.wgame .row2 .btn{font-size:13.5px}.wgame .mini{padding:5px}.wgame .fine,.wgame .mini{margin:4px 0 0}.wgame .result{min-height:0}.wgame .pts{font-size:38px}}
-</style>
+.spec{container-type:inline-size}.spec div>span{font-size:min(1em,calc((50cqw - 62px)/(var(--w)*.62)));overflow-wrap:normal}#wtrack .nt{position:absolute;left:2.5%;right:2%;top:0;bottom:0}</style>
 </head>
 <body>
 <div id="app"></div>
@@ -475,15 +475,15 @@ function bindHold(){
 }
 let flipSeq=-1;
 function specHTML(c,seq){const d=deckOf(c);const f=seq!=null&&seq!==flipSeq;if(f){flipSeq=seq;setTimeout(SFX.flip,30)}
-  const w=x=>x.length>26?" xl":x.length>15?" lg":"";
-  return`<div class="spec${f?" flip":""}"><div class="l${w(c.l)}" style="--c:${d.c1}"><i>◀</i><span>${esc(c.l)}</span></div><div class="r${w(c.r)}" style="--c:${d.c2}"><span>${esc(c.r)}</span><i>▶</i></div><b class="deckchip">${d.icon} ${esc(d.name)}</b></div>`}
+  const w=x=>x.length>26?" xl":x.length>15?" lg":"";/* --w: the longest word, so the letters shrink before a word would ever break */const lw=x=>Math.max(4,...String(x).split(/[\s-]+/).map(y=>y.length));
+  return`<div class="spec${f?" flip":""}"><div class="l${w(c.l)}" style="--c:${d.c1};--w:${lw(c.l)}"><i>◀</i><span>${esc(c.l)}</span></div><div class="r${w(c.r)}" style="--c:${d.c2};--w:${lw(c.r)}"><span>${esc(c.r)}</span><i>▶</i></div><b class="deckchip">${d.icon} ${esc(d.name)}</b></div>`}
 
 /* the score race: a wooden track under the dial on wide screens, one game piece per team, 0 to 10 */
 const TCN={blue:"#4a90ff",red:"#ff5a5f",green:"#3ccf7a",yellow:"#ffd23f",orange:"#ff9a3d",purple:"#a874ff",pink:"#ff7ab8",teal:"#2fd0c8"},TCF=(k,o)=>{const x=/^(\w+)( team)?$/i.exec(tName(k)||"");return x&&TCN[x[1].toLowerCase()]||o},TC={get A(){return TCF("A","#ffb52e")},get B(){return TCF("B","#5fd08a")}};
 function trackSync(){let e=document.getElementById("wtrack");const on=screen==="game"&&G&&G.disp&&MD()==="teams"&&innerWidth>=900&&innerHeight<innerWidth&&window.GNART;document.body.classList.toggle("hastrack",!!on);
   if(!on){if(e)e.remove();return}
   if(!e){e=document.createElement("div");e.id="wtrack";e.setAttribute("aria-hidden","true");e.innerHTML='<div class="nt">'+Array.from({length:11},(_,i)=>`<i class="${i===10?"fin":""}"><b>${i===10?"🏁":i}</b></i>`).join("")+'</div>'+["A","B"].map(k=>`<div class="pc" data-k="${k}"><svg viewBox="0 -4 100 106">${GNART.meeple(TC[k])}${GNART.face(0)}</svg><span></span></div>`).join("");document.body.appendChild(e)}
-  ["A","B"].forEach(k=>{const p=e.querySelector(`[data-k=${k}]`),v=Math.min(10,G.disp[k]),old=p.dataset.v;p.querySelector("span").textContent=tName(k);p.style.left=(5+v*9)+"%";p.classList.toggle("turn",G.turn===k&&G.phase!=="over");if(old!=null&&old!==String(v)){p.classList.remove("hop");void p.offsetWidth;p.classList.add("hop")}p.dataset.v=v});
+  ["A","B"].forEach(k=>{const p=e.querySelector(`[data-k=${k}]`),v=Math.min(10,G.disp[k]),old=p.dataset.v;p.querySelector("span").textContent=tName(k);p.style.left=(2.5+.955*(5+v*9))+"%";p.classList.toggle("turn",G.turn===k&&G.phase!=="over");if(old!=null&&old!==String(v)){p.classList.remove("hop");void p.offsetWidth;p.classList.add("hop")}p.dataset.v=v});
   e.classList.toggle("tie",G.disp.A===G.disp.B)}
 /* little touches after every redraw: the captain next to the clue, team colors on the scores */
 function dress(){document.body.classList.toggle("wgame",screen==="game");trackSync();const A=window.GNART;if(!A||screen!=="game"||!G)return;document.querySelectorAll(".hd .clue:not(.dr)").forEach(c=>{c.classList.add("dr");const s=document.createElement("div");s.className="cap";s.innerHTML=`<svg viewBox="0 -24 100 126">${A.meeple(MD()==="teams"?TC[(G.res&&G.res.team)||G.turn]:"#b98cf0")}${A.face(1)}<path d="M28 6l6-22 10 10 6-15 7 15 10-10 5 22z" fill="#ffd23f" stroke="#7a4a00" stroke-width="2"/></svg>`;c.parentNode.insertBefore(s,c);s.appendChild(c)})

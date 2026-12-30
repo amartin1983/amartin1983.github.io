@@ -17,7 +17,8 @@ if(!GAME)return;
 const NAMES={swd:"7 Wonders Duel",skyteam:"Sky Team",hive:"Hive",patchwork:"Patchwork",als:"Air, Land & Sea",wise:"Wise & Otherwise",jaipur:"Jaipur",coup:"Coup",deception:"Deception: Murder in HK",avalon:"Avalon",pe:"Poorly Explained",flip7:"Flip 7",wits:"Wits & Wagers",wavelength:"Wavelength",hues:"Hues and Cues",codenames:"Codenames",popcorn:"Pass the Popcorn"};
 const loaded={};
 function load(src){return loaded[src]||(loaded[src]=new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.async=true;s.onload=res;s.onerror=()=>{delete loaded[src];rej(new Error("load"))};document.head.appendChild(s)}))}
-const vis=e=>!!(e&&e.offsetParent!==null&&getComputedStyle(e).visibility!=="hidden");
+/* offsetParent is empty for pinned buttons too, and the TV layout pins Start: that hid it from the host's phone */
+const vis=e=>!!(e&&e.getClientRects().length&&getComputedStyle(e).visibility!=="hidden");
 const txt=e=>(e?(e.innerText||e.textContent||""):"").replace(/\s+/g," ").trim();
 const $t=sel=>txt(document.querySelector(sel));
 const gg=name=>{try{return (0,eval)(name)}catch(e){return undefined}}; // read the game's top-level variables
@@ -282,7 +283,7 @@ const AD={
   snap(){const G=gg("G");if(!G||!G.grid)return{screen:"menu"};const TEAM=gg("TEAM")||{red:"Red",blue:"Blue"},sf=gg("sheetFor");
    const last=G.clues&&G.clues.length?G.clues[G.clues.length-1]:null;
    return{screen:"game",mode:G.mode,words:G.grid,covers:G.covers,by:G.by,turn:G.turn,giver:G.giver,first:G.first,keyA:G.keyA,keyB:G.keyB,code:G.code,
-    over:G.over?(G.over.why||"Game over"):null,who:G.over?"Game over":G.mode==="classic"?`${TEAM[G.turn]}'s turn`:`Side ${G.giver} gives the clue`,
+    over:G.over?(G.over.why||"Game over"):null,who:G.over?(TEAM[G.over.kind]&&/^(red|blue)$/.test(G.over.kind)?`🏆 ${TEAM[G.over.kind]} team wins!`:G.over.kind==="green"?"🏆 You all win!":"Game over"):G.mode==="classic"?`${TEAM[G.turn]}'s turn`:`Side ${G.giver} gives the clue`,
     clue:last?{word:last.word,n:last.n,label:last.label}:null,sheet:sf!=null?G.grid[sf]:null,cfg:(()=>{try{const f=gg("codeCfg")(G.code);return{o:f.o,lv:f.lv,undo:(gg("hist")||[]).length,ed:gg("edition"),pick:!!gg("picking"),set:!!gg("settingsOpen"),grid:!!gg("gridOnly"),tvm:!!gg("tvMode")}}catch(e){return null}})(),guesses:G.cg&&G.cg.lim?`${G.cg.lim-G.cg.used} of ${G.cg.lim} guesses left`:""}},
   btnEls(){return[...document.querySelectorAll("main [data-act], .sheet [data-act], [role=dialog] [data-act]")].filter(vis)
    .filter(e=>["deal","endturn","giver","undo","clear","confirmcover","closesheet"].includes(e.dataset.act)||!!e.closest("[role=dialog]"))},
@@ -341,13 +342,15 @@ const newCode=()=>Array.from({length:4},()=>ALPHA[Math.floor(Math.random()*ALPHA
 function controls(){const sel="#app button,#app input,#app textarea,#app select,main button,main input,main select,main textarea,[role=dialog] button,[role=dialog] input,[role=dialog] select,.sheet button,.modal button,.modal input,.modal select";
  return[...new Set(document.querySelectorAll(sel))].filter(e=>vis(e)&&!e.closest("#gnr-pan")&&e.id!=="gnr-btn"&&e.type!=="hidden"&&e.type!=="file"&&!(GAME==="codenames"&&e.closest("#board,.goside,.goclue"))).slice(0,160)}
 const secOf=e=>{const p=e.closest(".panel,.card,.sec,section,.box,[role=dialog],.sheet,nav,header,details,.stage,.top");if(!p)return"";const h=p.querySelector("h3,h2,summary,.eyebrow,.who");return h?txt(h).slice(0,40):(p.tagName==="NAV"?"Tabs":"")};
-const labelOf=e=>{if(e.id){const l=document.querySelector(`label[for="${e.id}"]`);if(l)return txt(l).slice(0,60)}let pl=e.previousElementSibling;if(pl&&pl.tagName==="LABEL")return txt(pl).slice(0,60);
+/* an on/off switch or a list in a row: its name is the row's own words (it used to read "inq" or "Field" on the phone) */
+const rowName=e=>{const w=e.closest(".swtch,.sw-row,.opt,.setrow"),s=w&&w.querySelector("span,b");if(!s||s.contains(e))return"";const t=[...s.childNodes].filter(n=>n.nodeType===3).map(n=>n.nodeValue).join(" ").replace(/\s+/g," ").trim();return t||txt(s).slice(0,44)};
+const labelOf=e=>{const rn=rowName(e);if(rn)return rn;if(e.id){const l=document.querySelector(`label[for="${e.id}"]`);if(l)return txt(l).slice(0,60)}let pl=e.previousElementSibling;if(pl&&pl.tagName==="LABEL")return txt(pl).slice(0,60);
  const par=e.parentElement;if(par){const l=par.querySelector("label");if(l&&!l.contains(e))return txt(l).slice(0,60)}return e.getAttribute("aria-label")||e.placeholder||e.name||e.id||"Field"};
 function ctlInfo(){return controls().map((e,i)=>{const sec=secOf(e),tag=e.tagName;
   if(tag==="SELECT")return{i,k:"s",t:labelOf(e),v:e.value,o:[...e.options].map(o=>o.value||o.text),sec};
   if(tag==="INPUT"&&(e.type==="checkbox"||e.type==="radio"))return{i,k:"c",t:labelOf(e),v:e.checked,sec};
   if(tag==="INPUT"||tag==="TEXTAREA")return{i,k:tag==="TEXTAREA"?"ta":"in",t:labelOf(e),v:e.value,ph:e.placeholder||"",sec};
-  return{i,k:"b",t:(txt(e)||e.getAttribute("aria-label")||e.title||"•").slice(0,44),on:e.getAttribute("aria-pressed")==="true"||e.getAttribute("aria-current")==="page"||e.classList.contains("on"),dis:!!e.disabled,sec}})}
+  return{i,k:"b",t:(txt(e)&&!/^(on|off)$/i.test(txt(e))?txt(e):rowName(e)||e.getAttribute("aria-label")||e.title||"•").slice(0,44),on:e.getAttribute("aria-pressed")==="true"||e.getAttribute("aria-current")==="page"||e.classList.contains("on"),dis:!!e.disabled,sec}})}
 const sigOf=c=>c?c.k+"|"+c.t:"";
 function setVal(el,v){if(el.type==="checkbox"||el.type==="radio"){if(el.checked!==!!v)el.click();return}
  const proto=el.tagName==="TEXTAREA"?HTMLTextAreaElement.prototype:el.tagName==="SELECT"?HTMLSelectElement.prototype:HTMLInputElement.prototype;
@@ -355,6 +358,10 @@ function setVal(el,v){if(el.type==="checkbox"||el.type==="radio"){if(el.checked!
 function baseSnap(){let s={};try{s=A.snap()||{}}catch(e){s={screen:"menu"}}
  const els=A.btnEls();s.g=GAME;s.game=NAMES[GAME];s.code=code;
  s.buttons=els.map((e,i)=>({i,t:txt(e).slice(0,60),a:(e.dataset&&e.dataset.act)||"",dis:!!e.disabled,ghost:/ghost|mini/.test(e.className)})).filter(b=>b.t);return s}
+/* the phones already told us who is here: fill the TV's empty names box, and keep it current until someone edits it */
+let autoN="";function fillNames(){if(started||mode==="lobby"||conns.size<2)return;let sc="";try{sc=(A.snap()||{}).screen}catch(e){}if(sc!=="menu")return;
+ const el=controls().find(e=>/^(INPUT|TEXTAREA)$/.test(e.tagName)&&/^Angel, .*[a-z]$/i.test(e.placeholder||""));if(!el||el===document.activeElement||(el.value.trim()&&el.value!==autoN))return;
+ const v=[...lobby.values()].filter(p=>p.peer).map(p=>p.name.replace(/,/g," ")).join(", ");if(v===el.value)return;autoN=v;setVal(el,v)}
 function lobbyInfo(){return{teams:A.teams?A.teams():null,roles:A.roleList?A.roleList():null,players:[...lobby.values()].map(p=>({name:p.name,team:p.team||null,role:p.role||null,ready:!!p.ready,phone:!!p.peer,host:norm(p.name)===hostKey}))}}
 /* ---- Codenames CAPTAINS mode: first phone is host; up to 2 captains see the key; everyone else is a teammate ---- */
 let pick=null; // {id,t0,res:{[team]:name}}
@@ -474,7 +481,7 @@ async function start(){
   c.on("data",d=>{const x=conns.get(c.peer);if(x)handle(x,d)});
   const bye=()=>{const x=conns.get(c.peer);conns.delete(c.peer);if(x){const p=lobby.get(x.key);if(p&&p.peer===c.peer){p.peer=null;if(!started&&mode==="lobby")lobby.delete(x.key)}}ui()};
   c.on("close",bye);c.on("error",bye)});
- if(!timer)timer=setInterval(()=>{sweep();broadcast(false)},250);
+ if(!timer)timer=setInterval(()=>{sweep();broadcast(false)},250),setInterval(()=>{if(peer)try{fillNames()}catch(e){}},1000);
  wake();
 }
 function stop(){try{peer&&peer.destroy()}catch(e){}peer=null;conns.clear();lobby.clear();hostKey=null;hostWas=null;gaveHost=false;code=null;started=false;clearInterval(timer);timer=null;ui()}
