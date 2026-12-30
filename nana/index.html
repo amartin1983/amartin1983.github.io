@@ -210,6 +210,16 @@ body.tv .wrap{max-width:1300px}body.tv .gridtv{display:grid;grid-template-column
  body:has(#game:not(.hidden)) #gnTipB{top:auto;bottom:16px}
 }
 </style><style>/* gn-safe v1: keep content below the iPhone status bar when opened from the Home Screen */:root{--gnsat:env(safe-area-inset-top,0px)}html.gnsa body{padding-top:var(--gnsat)!important}html.gnsa .top{top:var(--gnsat)!important}html,body{overflow-x:clip}html.gnsa .tip{top:calc(var(--gnsat) + 12px)!important}</style><script>try{if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone)document.documentElement.classList.add("gnsa")}catch(e){}</script>
+<script src="../lib/ovkit.js?v=4"></script>
+<style>.nc{filter:drop-shadow(0 4px 4px #2a1a0a77)!important;border-radius:8px}.op,.me,.card{box-shadow:0 3px 0 #b89a6a,0 7px 14px #4a2f1033!important;border-width:2px!important}.op.turn,.me.turn{box-shadow:0 0 0 3px #c8312b,0 7px 14px #4a2f1055!important}
+#midBox .mid{background:radial-gradient(ellipse at 50% 30%,#b9804a,#7a4a22);border-radius:18px;padding:13px;box-shadow:inset 0 0 0 4px #5a3214,inset 0 0 26px #0007,0 7px 14px #4a2f1055;width:fit-content;gap:9px!important}#midBox .slot{border-color:#ffe8c044!important;background:#0002}#midBox .nc.tap:hover{transform:translateY(-5px)}
+.strip .nc{width:62px}.trios .nc{width:26px!important}.nc.new{animation:none!important}.nc.used{filter:drop-shadow(0 4px 0 #c8312bbb)!important}
+.ask button{box-shadow:0 3px 0 #1f2a4d55}.ask button:not(:disabled):hover{background:#fff6dc}
+@media(max-width:520px) and (orientation:portrait){.op{padding:6px 9px!important;margin:5px 0!important}.ask button{padding:7px 4px!important}}
+@media(max-width:520px) and (orientation:portrait){body.ovUp #opps .ask{flex-direction:column;gap:4px;margin-top:5px}body.ovUp #opps .ask button{padding:6px 2px!important;font-size:12.500px}body.ovUp #opps .ohand>.small{display:none}body.ovUp #opps .trios .z{display:none}body.ovUp #opps .ohand .nc:not(.bk){width:22px}body.ovUp #opps .ohand{flex-wrap:wrap}}
+@media(min-width:600px){.op:has(.ask){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 10px;align-items:center}.op:has(.ask) .hd{grid-column:1/-1}.op:has(.ask) .ask{margin:0}.op:has(.ask) .ohand{margin:0}.ask button{padding:7px 4px!important}}
+@media(min-width:900px) and (orientation:landscape) and (max-height:720px){#gnWd .card:has(#log){display:none!important}}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -411,7 +421,7 @@ if(typeof module!=="undefined")module.exports=NA;
 "use strict";
 if(/github\.io$/.test(location.hostname))document.body.classList.add("site");
 const $=id=>document.getElementById(id);
-function setH(el,h){if(el.__h===h)return false;el.__h=h;el.innerHTML=h;return true}
+function setH(el,h){h=ovE(h);if(el.__h===h)return false;el.__h=h;el.innerHTML=h;return true}
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const QS=new URLSearchParams(location.search),FAST=QS.has("fast");
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -461,7 +471,7 @@ const SFX={tap(){tone(900,0,.04,"sine",.05)},flip(){tone(620,0,.06,"triangle",.0
 /* ---------- helpers ---------- */
 function show(id){["menu","setup","lobby","room","game"].forEach(s=>$(s).classList.toggle("hidden",s!==id));window.scrollTo(0,0)}
 function tip(t){const e=$("tip");e.innerHTML=t;e.classList.remove("hidden");clearTimeout(tip.t);tip.t=setTimeout(()=>e.classList.add("hidden"),3200)}
-function sheet(h){$("sheetIn").innerHTML=h+'<button class="btn sec" data-close="1">Close</button>';$("sheet").classList.remove("hidden")}
+function sheet(h){$("sheetIn").innerHTML=ovE(h)+'<button class="btn sec" data-close="1">Close</button>';$("sheet").classList.remove("hidden")}
 const closeSheet=()=>$("sheet").classList.add("hidden");
 $("sheet").addEventListener("click",e=>{if(e.target.id==="sheet"||e.target.dataset.close)closeSheet()});
 function fmtT(ms){const s=Math.ceil(ms/1000);if(s>=3600)return Math.round(s/3600)+" h";if(s>=120)return Math.round(s/60)+" min";return s+" s"}
@@ -559,7 +569,7 @@ function render(){if(!G)return;const g=G,d=NA.dec(g);
  const goal=g.o.spicy?"🌶 2 linked trios":"3 trios";
  $("tInfo").innerHTML=`${esc(goal)} or the 7s${g.teams?" · 👥":""}`+(MODE==="online"?' <span class="online">🌐</span>':"");$("tSnd").textContent=S.sound?"🔊":"🔇";
  renderOpps(g,v,d);renderMid(g,v,d);renderRev(g,v);renderPanel(g,d,v);renderMe(g,v,d);renderLog(g);
- sounds(PREV,g);PREV=NA.clone(g);
+ ovS(PREV,g);PREV=NA.clone(g);
  schedule(g,d)}
 const myTurn=(g,d,v)=>v>=0&&d.who===v&&g.ph==="play";
 const has=(d,id)=>d.opts.some(o=>o.id===id);
@@ -635,6 +645,18 @@ function overHTML(g,v){saveWins(g);const w=g.winner,me=w>=0&&v>=0&&(g.teams?g.P[
  if(MODE==="local")h+=`<button class="btn" id="again">🔄 Play again</button>`;else if((MODE==="online"||MODE==="tv")&&NET.isHost)h+=`<button class="btn" id="again">🔄 Play again (same seats)</button>`;
  h+=`<button class="btn sec" id="toMenu">Main menu</button>`;return h}
 function wireOver(){if($("again"))$("again").onclick=()=>{if(MODE==="local"){G=NA.newGame({players:G.P.map(P=>({name:P.name,bot:P.bot,coach:P.coach})),opts:{spicy:G.o.spicy,teams:G.teams},seed:(Math.random()*2**31)|0});lastHuman=-1;PREV=null;saveLocal();render()}else netRematch()};$("toMenu").onclick=leaveGame}
+OV.own=1;document.documentElement.classList.add("ovOwn");
+/* ===== overhaul (Dec 30, 2026): each animal in its own color, a wooden table, cards that turn over and trios that slide to their owner, sounds. The rules are untouched. ===== */
+const ovE=OV.em({"🤖":"cpu","🏆":"crown","🎴":"card"});
+const naC=["","#c8ccd6","#c8a47a","#f4a64a","#f4c4d0","#7ccf9a","#b4d86a","#f07a5a","#e8dcc0","#d8a06a","#f0c23a","#b8c8f0","#c0a4d8"];
+{const f0=face;face=function(v,s){return f0(v,s).replace('<g transform="translate(12,35)"',`<circle cx="32" cy="54" r="19.500" fill="${naC[v]}"/><circle cx="32" cy="54" r="19.500" fill="none" stroke="${v===7?RED:INK}" stroke-opacity=".35"/><g transform="translate(12,35)"`)}}
+function ovS(a,b){if(!OV.on()||!a||!b||a.moves===b.moves){sounds(a,b);return}try{naFx(a,b)}catch(e){console.error(e)}}
+function naWho(p){if(p===VIEW)return $("meBox").firstElementChild||$("meBox");const o=b=>$("opps").querySelectorAll(".op")[VIEW>=0?((p-VIEW+G.n)%G.n)-1:p];return o()||$("opps")}
+function naFx(a,b){const R=$("revBox").querySelectorAll(".strip .nc");
+ if(b.turnNo!==a.turnNo){const s=b.show;if(!s)return;const n=R.length,e=R[n-1];if(e){const r=e.getBoundingClientRect(),f=naWho(s.by).getBoundingClientRect();OV.an(e,[{transform:"scaleX(.05) scale(1.300)"},{transform:"scale(1.200)",offset:.6},{transform:"none"}],{t:360});OV.snd.card()}
+  if(s.res==="trio"){const W=naWho(s.by);R.forEach((c,i)=>{const r=c.getBoundingClientRect();OV.fly(c.innerHTML,c,W,{w:r.width,h:r.height,d:420+i*110,t:480,s:.6,arc:60})});OV.later(420,()=>OV.snd.pluck([523,659,784,1046,1318]));OV.hold(1200)}else OV.later(330,()=>{OV.snd.knock();OV.T(.05,.35,220,.09,"triangle",150)});if(b.ph==="over"&&a.ph!=="over")OV.later(1300,()=>SFX.win());return}
+ if(b.rev.length>a.rev.length){OV.snd.card();const e=R[R.length-1];OV.an(e,[{transform:"translateY(-26px) scaleX(.05)"},{transform:"translateY(-10px) scale(1.150)",offset:.6},{transform:"none"}],{t:380});if(b.rev.length>=2)OV.later(260,()=>OV.snd.pluck(b.rev.length===2?[659,880]:[659,880,1175]))}}
+
 /* ---------- timer ---------- */
 function timerOn(){return MODE==="online"||MODE==="tv"?(NET.cfg&&(NET.cfg||{}).timer>0):S.timer}
 function timerLen(){return MODE==="online"||MODE==="tv"?(NET.cfg||{}).timer:S.timerSec}

@@ -202,7 +202,14 @@ body.tv .wrap{max-width:1500px}body.tv .island{max-width:900px;margin:6px auto}b
 <style>/* Dec 25, 2026: phones see the whole table at once, upright or sideways */
 @media (max-width:760px) and (orientation:portrait){.wrap:has(#game:not(.hidden)){padding-bottom:6px!important;min-height:0!important}#game:not(.hidden) .gridtv{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}#game .gridtv>div{display:contents}#game #table,#game #status,#game #panel{grid-column:1/-1}#game .gridtv .card:has(#log),#game #tvQR{display:none}#game .me,#game .op{margin:6px 0;height:calc(100% - 12px);box-sizing:border-box;padding:9px}#game .panel{padding:9px 12px;margin:6px 0}#game .cnts{display:grid;grid-template-columns:1fr;gap:3px}#game :is(.me,.op) .row{flex-wrap:nowrap}#game .felt{margin:6px 0}}
 @media (max-height:500px) and (orientation:landscape) and (max-width:899px){.wrap:has(#game:not(.hidden)){padding-bottom:4px!important;min-height:0!important}#game #table{zoom:.82}#game:not(.hidden){max-width:none;zoom:1!important;width:auto!important}.wrap:has(#game:not(.hidden)){max-width:none!important;zoom:1!important;width:auto!important}#game:not(.hidden) .gridtv{display:grid;grid-template-columns:1.15fr 1fr 1fr;grid-template-rows:auto 1fr;gap:0 8px}#game .gridtv>div{display:contents}#game #table{grid-row:1/3;grid-column:1;align-self:center}#game #status{display:none}#game #panel{grid-column:2/4;grid-row:1}#game #meBox{grid-column:2;grid-row:2}#game #opps{grid-column:3;grid-row:2}#game .gridtv .card:has(#log),#game #tvQR{display:none}#game .panel{padding:6px 12px;margin:4px 0}#game .me,#game .op{margin:4px 0;padding:8px}#game .cnts{display:grid;grid-template-columns:1fr;gap:2px}#game :is(.me,.op) .row{flex-wrap:nowrap}#game .felt{margin:4px 0}#game .top{padding-top:4px;padding-bottom:4px}}
-</style></head>
+</style><script src="../lib/ovkit.js?v=4"></script>
+<style>.mkI{position:relative;overflow:hidden;background:#7ad0f4!important;border-radius:26px!important;padding:16px 12px 14px!important;box-shadow:inset 0 0 0 4px #fff9,0 7px 16px #0007!important}.mkB{position:absolute;inset:0;width:100%;height:100%}.mkI>:not(.mkB){position:relative}.pile{font:900 13px Nunito,system-ui!important;color:#4a2f10!important}.pile .stk::after{border-radius:18px!important;background:#fff!important;border:3px solid #c8a050;z-index:-1}
+.mc{border-radius:18px!important;box-shadow:inset 0 0 0 5px #fff,0 6px 12px #0007!important}.mc.leg{box-shadow:inset 0 0 0 5px #fff,0 0 0 4px #ffd75a,0 0 20px #ffd75acc!important}.mc .ic{left:8px!important;top:8px!important;line-height:0;background:#fff;border-radius:50%;padding:3px;box-shadow:0 2px 3px #0005;z-index:1}.mc .ic .ovi{width:23px;height:23px}
+.tro{background:#fffdf0f0!important;color:#4a2f10!important;border-radius:14px!important;box-shadow:0 3px 0 #b88a3a;font-weight:900}.tro .t .ovi{width:34px;height:34px}.tro.mine{background:#ffe07a!important;box-shadow:0 0 0 3px #fff,0 3px 0 5px #b88a3a!important}.tro.theirs{opacity:.72}.cnts .ovi{width:23px;height:23px}.mkF .mc{width:100%!important;height:100%!important}
+body.gnTL .pile{width:150px!important;font-size:16px!important}body.gnTL .mkI{padding:26px 14px 18px!important}
+.cnts{display:grid!important;grid-template-columns:repeat(3,auto)!important;gap:7px!important;justify-content:start}.pile .stk{margin-bottom:11px}
+</style>
+</head>
 <body>
 <div class="wrap">
  <section id="menu">
@@ -328,7 +335,7 @@ if(typeof module!=="undefined")module.exports=API;else root.MK=API;
 "use strict";
 if(/github\.io$/.test(location.hostname))document.body.classList.add("site");
 const $=id=>document.getElementById(id);
-function setH(el,h){if(el.__h===h)return false;el.__h=h;el.innerHTML=h;return true}
+function setH(el,h){h=ovE(h);if(el.__h===h)return false;el.__h=h;el.innerHTML=h;return true}
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const QS=new URLSearchParams(location.search),FAST=QS.has("fast");
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -359,7 +366,7 @@ const SFX={baby(){[659,784,988,1318].forEach((f,i)=>tone(f,i*.09,.25,"sine",.08)
 /* ---------- helpers ---------- */
 function show(id){["menu","setup","lobby","room","game"].forEach(s=>$(s).classList.toggle("hidden",s!==id));window.scrollTo(0,0)}
 function tip(t){const e=$("tip");e.innerHTML=t;e.classList.remove("hidden");clearTimeout(tip.t);tip.t=setTimeout(()=>e.classList.add("hidden"),3200)}
-function sheet(h){$("sheetIn").innerHTML=h+'<button class="btn sec" data-close="1">Close</button>';$("sheet").classList.remove("hidden")}
+function sheet(h){$("sheetIn").innerHTML=ovE(h)+'<button class="btn sec" data-close="1">Close</button>';$("sheet").classList.remove("hidden")}
 const closeSheet=()=>$("sheet").classList.add("hidden");
 $("sheet").addEventListener("click",e=>{if(e.target.id==="sheet"||e.target.dataset.close)closeSheet()});
 function fmtT(ms){const s=Math.ceil(ms/1000);if(s>=3600)return Math.round(s/3600)+" h";if(s>=120)return Math.round(s/60)+" min";return s+" s"}
@@ -422,7 +429,7 @@ function render(){if(!G)return;const g=G,d=MK.dec(g);
  VIEW=!$("cover").classList.contains("hidden")?-1:viewerFor(d);const v=VIEW;CB=v>=0&&d.who===v&&g.ph!=="over"&&g.P[v].coach?coachGet(g):null;
  const key=g.turn+"|"+g.ph+"|"+(NET.v||g.log.length);if(key!==decKey){decKey=key;decStart=Date.now()}
  $("tInfo").innerHTML=(MODE==="online"?'<span class="online">🌐</span>':"");$("tSnd").textContent=S.sound?"🔊":"🔇";
- renderTable(g,d,v);renderPanel(g,d,v);renderMe(g,v,d);renderOpps(g,v,d);renderLog(g,v);sounds(PREV,g);PREV=MK.clone(g);schedule(g,d)}
+ renderTable(g,d,v);renderPanel(g,d,v);renderMe(g,v,d);renderOpps(g,v,d);renderLog(g,v);ovS(PREV,g);PREV=MK.clone(g);schedule(g,d)}
 const mine=(d,v)=>v>=0&&d.who===v;const cgl=id=>CB&&CB.best&&CB.best.id===id?" cglow":"";
 function troHTML(g){if(!S.helper&&g.ph!=="over")return`<div class="trophies">${MK.FAM.map(f=>`<div class="tro"><div class="t">🏆</div>${MK.FI?"":""}${FI[f]} ${"⭐".repeat(MK.STARS[f])}</div>`).join("")}</div>`;
  const a=MK.counts(g.P[0].col),b=MK.counts(g.P[1].col);const meI=VIEW>=0?VIEW:0;return`<div class="trophies">${MK.FAM.map(f=>{const x=[a,b][meI].c[f],y=[a,b][1-meI].c[f];return`<div class="tro${x>y?" mine":y>x?" theirs":""}"><div class="t">🏆</div>${FI[f]} ${MK.STARS[f]}⭐</div>`}).join("")}</div>`}
@@ -442,6 +449,16 @@ function renderPanel(g,d,v){netBanner(g);let h="";if(g.ph==="over"){h=overHTML(g
  else h+=`<h3>Which side?</h3><div class="help">Tap one: a Mooki for you, or a 🕷️ for ${esc(G.P[1-v].name)}!</div><div class="drawn">${d.card.map((f,i)=>faceHTML(f,{cls:" can"+cgl("s:"+i),attr:` data-o="s:${i}"`,seed:i})).join("")}</div>`;
  h+=`</div>`;if(setH($("panel"),h))$("panel").querySelectorAll("[data-o]").forEach(e=>e.onclick=()=>{SFX.tap();choose(e.dataset.o)})}
 function coachOff(){}
+OV.own=1;document.documentElement.classList.add("ovOwn");
+/* ===== overhaul (Dec 30, 2026): a sunny island with palms and waves, drawn family badges and trophies, cards that hop to whoever keeps them, a spider that drops in, sounds. The rules are untouched. ===== */
+OV.defs(OV.sym("mks",'<g fill="#ff9a1e">'+[0,1,2,3,4,5,6,7].map(i=>`<path d="M20 2l4 8h-8z" transform="rotate(${i*45} 20 20)"/>`).join("")+'</g><circle cx="20" cy="20" r="10.500" fill="#ffd84a"/><path d="M16 19v1M24 19v1M16 23q4 3 8 0" fill="none"/>',null,"#6a3a00",1.5)+OV.sym("mkm",'<path d="M26 4a16 16 0 1 0 10 24A14 14 0 0 1 26 4z" fill="#f4ecb0"/><path d="M15 20v1M13 26q3 2 5-1" fill="none"/>',null,"#2a2f6a")+OV.sym("mkb",'<path d="M12 9c-5-6-12 0-7 5-4 4 1 10 6 6l9 9c-3 5 3 10 6 6 5 5 10-2 5-7l-9-9c3-5-3-10-6-6z" fill="#f8efd8" transform="translate(4 -2)"/>',null,"#5a4a2a")+OV.sym("mkh",'<path d="M20 35L4 20Q3 6 20 5q17 1 16 15z" fill="#ff9ab8"/><path d="M20 35V6M20 35L11 8M20 35L29 8M20 35L5 15M20 35l15-20" fill="none" stroke-width="1.500"/>',null,"#7a1a44")+OV.sym("mkl",'<path d="M35 5Q8 4 6 24q0 8 6 10 20 0 23-29z" fill="#6acb5a"/><path d="M4 37Q12 20 29 11M15 24l-3-7M20 19l8 3" fill="none"/>',null,"#14501c")+OV.sym("mkx",'<g fill="none" stroke-width="2.600"><path d="M13 18L5 12M13 22L3 23M14 26l-8 7M27 18l8-6M27 22l10 1M26 26l8 7M20 11V1"/></g><ellipse cx="20" cy="25" rx="8" ry="9" fill="#3a2a4a"/><circle cx="20" cy="15" r="6" fill="#3a2a4a"/><circle cx="17.500" cy="14.500" r="1.700" fill="#ff5a6d" stroke="none"/><circle cx="22.500" cy="14.500" r="1.700" fill="#ff5a6d" stroke="none"/>',null,"#1a1026")+OV.sym("mkt",'<path d="M11 5h18v10q0 9-9 10-9-1-9-10z" fill="#ffd24a"/><path d="M11 8H4q0 9 8 10M29 8h7q0 9-8 10" fill="none" stroke-width="3"/><path d="M17 25h6v5h-6zM12 30h16v5H12z" fill="#e89a1a"/>',null,"#6a3a00")+
+`<symbol id="o-mkI" viewBox="0 0 400 170"><rect width="400" height="170" fill="#7ad0f4"/><circle cx="345" cy="32" r="18" fill="#fff3a8"/><g fill="#fff" opacity=".9"><ellipse cx="70" cy="28" rx="26" ry="8"/><ellipse cx="90" cy="23" rx="18" ry="9"/><ellipse cx="260" cy="20" rx="20" ry="6"/></g><rect y="66" width="400" height="104" fill="#2a9ad0"/><g stroke="#bfeaff" stroke-width="2.500" fill="none" opacity=".75">${[78,92,150,162].map((y,j)=>`<path d="M${j%2?0:-14} ${y}${"q7-6 14 0t14 0 ".repeat(15)}"/>`).join("")}</g><ellipse cx="200" cy="124" rx="186" ry="50" fill="#d9b46a"/><ellipse cx="200" cy="118" rx="180" ry="47" fill="#f8e2a4"/><g stroke="#4a2f10" stroke-width="2" stroke-linejoin="round">${[[34,1],[366,-1]].map(([x,s])=>`<g transform="translate(${x} 118) scale(${s} 1)"><path d="M-5 0Q-2-34 8-60l6 2Q6-30 7 0z" fill="#a8743a"/>${[[-30,-4],[-22,-26],[4,-34],[30,-22],[34,0]].map(([a,b])=>`<path d="M11-59Q${11+a*.5} ${-59+b-14} ${11+a} ${-59+b+12}Q${11+a*.4} ${-59+b*.4} 11-59z" fill="#3aa84a"/>`).join("")}<circle cx="8" cy="-54" r="4" fill="#7a4a1e"/><circle cx="16" cy="-54" r="4" fill="#7a4a1e"/></g>`).join("")}<path d="M320 152l7-9 8 3 6-7 4 9 9 3-8 6-2 8-9-5-9 4z" fill="#ff8a5a"/></g></symbol>`);
+const ovE=(f=>h=>f(h).replace('<div class="island">','<div class="island mkI"><svg class="mkB" viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice"><use href="#o-mkI"/></svg>'))(OV.em({"☀️":"mks","🌙":"mkm","🦴":"mkb","🐚":"mkh","🍃":"mkl","🕷️":"mkx","🏆":"mkt","⭐":"star","🤖":"cpu","👆":""}));
+function mkWho(p){return document.querySelector(`#game [data-pl="${p}"] .mc`)||document.querySelector(`#game [data-pl="${p}"]`)||$("opps")}
+let mkR=null;{const p0=renderPanel;renderPanel=function(g,d,v){const e=$("panel").querySelectorAll(".drawn .mc");mkR=e.length?[...e].map(x=>{const r=x.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]}):null;p0(g,d,v);const n=$("panel").querySelectorAll(".drawn .mc");if(n.length&&!e.length&&OV.on()&&PREV){const T=$("table").querySelector(".pile"),q=T?T.getBoundingClientRect():null;n.forEach((x,i)=>{const r=x.getBoundingClientRect();if(q)OV.an(x,[{transform:`translate(${q.left+q.width/2-r.left-r.width/2}px,${q.top+q.height/2-r.top-r.height/2}px) scale(.8) rotateY(90deg)`},{transform:"none"}],{t:380,d:i*90})});OV.snd.card()}}}
+function ovS(a,b){if(!OV.on()||!a||!b||a===b||!b.last||b.log.length===a.log.length){sounds(a,b);return}try{const L=b.last,W=mkWho(L.to),T=$("table").getBoundingClientRect(),f=mkR&&mkR[0]?[(mkR[0][0]+(mkR[1]||mkR[0])[0])/2,mkR[0][1]]:[T.left+T.width/2,T.top+T.height*.45];if(b.ph==="over"&&a.ph!=="over"){OV.later(500,()=>SFX.win())}if(JSON.stringify(L)===JSON.stringify(a.last)&&b.turn===a.turn)return;
+ OV.fly(faceHTML(L.face,{seed:b.P[L.to].col.length}),f,W,{w:104,h:139,t:560,arc:80,r:L.face.sp?0:360,s:.8,c:"mkF"});OV.snd.pop(2);if(L.face.sp)OV.later(430,()=>OV.snd.dark());else OV.later(480,()=>L.face.leg?OV.snd.pluck([659,784,988,1318]):OV.snd.pop(5));OV.an(W,[{opacity:0},{opacity:0,offset:.97},{opacity:1}],{t:570})}catch(e){console.error(e)}}
+
 /* ---------- timer ---------- */
 function timerOn(){return MODE==="online"||MODE==="tv"?(NET.cfg&&(NET.cfg||{}).timer>0):S.timer}
 function timerLen(){return MODE==="online"||MODE==="tv"?(NET.cfg||{}).timer:S.timerSec}
@@ -454,7 +471,7 @@ function choose(id){if(MODE==="online"){if(NET.pending)return;NET.pending=true;$
 function afterMove(d){if(MODE==="local"){const nd=MK.dec(G);if(d.who>=0&&!G.P[d.who].bot)lastHuman=d.who;if(nd.who>=0&&!G.P[nd.who].bot&&nd.who!==d.who&&humans().length>1)lastHuman=-1;saveLocal()}render()}
 $("coverGo").onclick=()=>{const d=MK.dec(G);lastHuman=d.who;coverFor=-1;$("cover").classList.add("hidden");render()};
 function schedule(g,d){clearTimeout(botT);clearTimeout(timerT);if(g.ph==="over"||d.who<0)return;
- if(MODE==="local"){if(g.P[d.who].bot){botT=setTimeout(()=>{if(G!==g)return;const dd=MK.dec(G);if(dd.who!==d.who)return;const id=botMove(G);MK.act(G,id);afterMove(dd)},FAST?5:(d.kind==="buy"?850:d.kind==="act"?700:450)+Math.random()*300);return}
+ if(MODE==="local"){if(g.P[d.who].bot){botT=setTimeout(()=>{if(G!==g)return;const dd=MK.dec(G);if(dd.who!==d.who)return;const id=botMove(G);MK.act(G,id);afterMove(dd)},FAST?5:OV.busy()+(d.kind==="buy"?850:d.kind==="act"?700:450)+Math.random()*300);return}
   if(S.timer){const ms=deadline()-Date.now();if(ms<=0){timerT=setTimeout(()=>{if(G!==g)return;const dd=MK.dec(G);if(dd.who!==d.who)return;tip("⏱ Time's up — the computer played for "+esc(G.P[d.who].name));MK.act(G,botMove(G));afterMove(dd)},50)}else timerT=setTimeout(()=>{updTimer(G,MK.dec(G));schedule(G,MK.dec(G))},Math.min(ms,1000))}return}
  if(MODE==="online"||MODE==="tv")netSchedule(g,d)}
 
