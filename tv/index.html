@@ -2641,7 +2641,7 @@ const info=c=>({tvhome:true,code,host,you:c.gnName,names:[...conns].map(x=>x.gnN
 /* games opened from here remember the way back (gngo in gnnight.js) */
 function remember(){try{const keep=["net","peerhost","fbmock"].filter(k=>qs.get(k)).map(k=>"&"+k+"="+encodeURIComponent(qs.get(k))).join("");sessionStorage.setItem("gn_from_tv",JSON.stringify({c:code,h:host||"",q:keep,t:Date.now()}))}catch(e){}}
 addEventListener("pagehide",remember);
-function sendAll(){remember();for(const c of conns){try{c.send(info(c))}catch(e){}}}
+let leaving=false;/* once a game is picked, the menu is never sent again: it used to pull the other phones back to "TV ready" */function sendAll(){remember();if(leaving)return;for(const c of conns){try{c.send(info(c))}catch(e){}}}
 function status(t){$("status").textContent=t;$("phTx").textContent="Join: "+code}
 window.__tvC={conns,sendAll,status,code:()=>code,url:()=>joinURL()};
 /* a plain picture sized in pixels (works in old TV browsers); a table of squares if pictures are blocked; the reason if all fails */
@@ -2671,7 +2671,7 @@ async function start(){
     c.on("close",()=>{conns.delete(c);sendAll();if(window.gnWho)gnWho()});
   });
 }
-function go(g,m){const G=GAMES[g];$("going").textContent="Opening "+G.name+"...";$("going").classList.add("on");
+function go(g,m){const G=GAMES[g];leaving=true;setTimeout(()=>{leaving=false},9000);$("going").textContent="Opening "+G.name+"...";$("going").classList.add("on");
   if(G.duo||G.fam){const n=Date.now().toString(36),hk=(host||"").toLowerCase();for(const c of conns){try{c.send({going:"duo",name:G.name,path:G.path,code,n,host:!!(c.gnName&&c.gnName.toLowerCase()===hk)})}catch(e){}}
     const url="../"+G.path+"/?"+(G.fam?"tv=1&":"")+"tvt="+code+"&tvn="+n+(host?"&rh="+encodeURIComponent(host):"")+(PH?"&peerhost="+encodeURIComponent(PH):"")+(qs.get("net")?"&net="+encodeURIComponent(qs.get("net")):"")+(qs.get("fbmock")?"&fbmock="+encodeURIComponent(qs.get("fbmock")):"");setTimeout(()=>{try{peer&&peer.destroy()}catch(e){}location.href=url},400);return}
   if(G.bynd){const hk=(host||"").toLowerCase();for(const c of conns){try{c.send({going:"bynd",path:G.path,name:G.name,code,host:!!(c.gnName&&c.gnName.toLowerCase()===hk)})}catch(e){}}setTimeout(()=>{try{peer&&peer.destroy()}catch(e){}location.href="../"+G.path+"/?show=1&bc="+code+(qs.get("fbmock")?"&fbmock="+encodeURIComponent(qs.get("fbmock")):"")},400);return}

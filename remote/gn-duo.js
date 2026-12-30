@@ -182,7 +182,7 @@
       else if(QS.get("g"))GN.join(QS.get("g").toUpperCase());
       else{const c=(QS.get("tvt")||QS.get("tvh")||QS.get("tvj")||"").toUpperCase();if(c)tvFlow(QS.get("tvt")?"t":QS.get("tvh")?"h":"j",c,QS.get("tvn")||"")}
       setTimeout(()=>{try{if(sessionStorage.getItem("gn_tv")){const s=document.createElement("script");s.src="../remote/gn-tvback.js";document.head.appendChild(s)}}catch(e){}},300);
-      setTimeout(tvPill,900);setInterval(tvPill,1500);stage();loadS("../remote/gn-duoseats.js?v=1").catch(()=>{});
+      setTimeout(tvPill,900);setInterval(tvPill,1500);stage();loadS("../remote/gn-duoseats.js?v=2").catch(()=>{});
       return true},
     available(){return /(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)},
     open(){D.view="home";draw();fb().catch(()=>{D.msg="Couldn't connect. Check your internet.";D.view="msg";draw()})},

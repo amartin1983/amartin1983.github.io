@@ -67,7 +67,7 @@ class FPeer extends Em{
       ur.on("child_added",add);ur.on("child_removed",rem);users[uid]=()=>{ur.off("child_added",add);ur.off("child_removed",rem)}};
     inR.on("child_added",onUser);this._offs.push(()=>{inR.off("child_added",onUser);for(const k in users)users[k]()})}
   async _alive(){const a=this.room.child("pub").child("alive");await a.set(Date.now());try{a.onDisconnect().remove()}catch(e){}}
-  _resume(){if(this.destroyed)return;if(this.room&&this.id)this._alive().catch(()=>{});for(const c of Object.values(this.conns))if(!c.host&&c._rewrite)c._rewrite()}
+  _resume(){if(this.destroyed)return;if(this.room&&this.id&&this.id===this._wantId)/* only the TV says a room is open; a phone doing it made it join an empty room */this._alive().catch(()=>{});for(const c of Object.values(this.conns))if(!c.host&&c._rewrite)c._rewrite()}
   connect(hostId,opt){const k=roomKey(hostId),cid=newKey(),cn=new FConn(this,this.uid,cid,false,opt&&opt.metadata);this.conns[cid]=cn;
     (async()=>{if(!k||!this.F){this.emit("error",{type:"peer-unavailable"});return}
       this.room=this.F.db.ref("rooms/"+k);

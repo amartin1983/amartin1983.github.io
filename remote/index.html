@@ -183,13 +183,13 @@ const send=m=>{try{if(conn&&conn.open)conn.send(m)}catch(e){}};
 setInterval(()=>{if(state!=="join"&&state!=="lost")send({t:"hb"})},3000);
 
 let target="game",switchUntil=0,TVH=null,failTimer=null,pickMode=store.get("gnr_mode","open");
-function fail(msg){if(state==="live"||state==="tvhome")return;clearTimeout(failTimer);err=msg;state="join";render()}
-let altTried=false;
+let retT=null;function fail(msg){if(state==="live"||state==="tvhome")return;clearTimeout(failTimer);if(waitTV>Date.now()&&state==="connecting"){altTried=true;clearTimeout(retT);retT=setTimeout(()=>{if(state!=="connecting")return;/* try the other kind of connection each time */if(window.GNT)GNT.flip();join(true)},1200);return}err=msg;state="join";render()}
+let altTried=false,waitTV=0;/* phones often get here before the TV does: keep trying for 40 seconds */
 /* lost the TV (locked phone, Wi-Fi blip): get back in by itself, a few tries, only while the screen is on */
-let reN=0,reT=null;function backSoon(){clearTimeout(reT);if(state!=="lost")return;if(document.visibilityState==="hidden"||reN>=5)return;reT=setTimeout(()=>{if(state!=="lost")return;reN++;state="join";render();join()},700+reN*1500)}
+let reN=0,reT=null;function backSoon(){clearTimeout(reT);if(state!=="lost")return;if(document.visibilityState==="hidden"||reN>=5)return;reT=setTimeout(()=>{if(state!=="lost")return;reN++;waitTV=Date.now()+25000;state="join";render();join()},700+reN*1500)}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){reN=0;backSoon()}});
 async function join(auto){if(!auto)altTried=false;
-  const c=(document.getElementById("code").value||"").toUpperCase().replace(/[^A-Z]/g,""),n=(document.getElementById("name").value||"").trim().slice(0,20);
+  const F=(i,v)=>{const e=document.getElementById(i);return String((e?e.value:v)||"")},/* when it rejoins by itself there are no boxes on screen: use what it already knows */c=F("code",code).toUpperCase().replace(/[^A-Z]/g,""),n=F("name",name).trim().slice(0,20);
   if(c.length!==4){err="The code on the TV is 4 letters.";render();return}
   code=c;name=n||"Phone";store.set("gnr_code",code);store.set("gnr_name",name);err="";state="connecting";switchUntil=0;render();
   try{if(!window.GNT)await new Promise((res,rej)=>{const s=document.createElement("script");s.src="transport.js";s.onload=res;s.onerror=rej;document.head.appendChild(s)});await GNT.load(PEERJS)}catch(e){if(!auto&&window.GNT){altTried=true;GNT.flip();return join(true)}err="Couldn't load the remote. Check your internet.";state="join";render();return}
@@ -824,7 +824,7 @@ function bind(){
     [cw,cs].forEach(e=>{e.addEventListener("focus",()=>{typing=true});e.addEventListener("blur",off)});cw.addEventListener("input",()=>{cwD=cw.value;if(ckR&&!ckR.busy){ckR=null;ckPaint()}});cs.addEventListener("change",()=>{cnD=cs.value});cs.addEventListener("input",()=>{cnD=cs.value})}
 }
 app.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
-  if(t.hasAttribute("data-join"))return join();
+  if(t.hasAttribute("data-join")){waitTV=0;return join()}
   if(t.hasAttribute("data-leave"))return leave();
   if(t.hasAttribute("data-rejoin")){state="join";render();return join()}
   if(t.dataset.pm){pickMode=t.dataset.pm;store.set("gnr_mode",pickMode);render();return}
@@ -925,7 +925,7 @@ app.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return
 });
 app.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.target.id==="code"||e.target.id==="name"))join()});
 render();
-if(qs.get("c")&&name)setTimeout(join,50);
+if(qs.get("c")&&name)setTimeout(()=>{waitTV=Date.now()+40000;join()},50);
 }
 </script>
 <script>/* gn-fullscreen v1: ⤢ button in the game's top bar (or a small corner button) */(function(){if(window.__gnfs)return;window.__gnfs=1;

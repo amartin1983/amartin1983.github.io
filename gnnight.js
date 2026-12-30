@@ -485,11 +485,11 @@ cur=wrap(W.qrcode);
 if(!cur)Object.defineProperty(W,"qrcode",{configurable:true,enumerable:true,get:function(){return cur},set:function(v){cur=wrap(v)}});else W.qrcode=cur}catch(e){}})();
 
 /* TV layout for every online game (lib/tvlay.js), only where there is a waiting room */
-(function(){try{var d=document;function go(){if(!d.getElementById("rmStart")||!d.querySelector(".gridtv")||W0())return;var s=d.createElement("script");s.src="/lib/tvlay.js?v=25";d.head.appendChild(s)}function W0(){return d.querySelector('script[src*="tvlay.js"]')}
+(function(){try{var d=document;function go(){if(!d.getElementById("rmStart")||!d.querySelector(".gridtv")||W0())return;var s=d.createElement("script");s.src="/lib/tvlay.js?v=26";d.head.appendChild(s)}function W0(){return d.querySelector('script[src*="tvlay.js"]')}
 if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",go);else go()}catch(e){}})();
 
 /* start screens on a TV: painting left, settings right (lib/tvstart.js). Loaded only on wide, short screens. */
-(function(){try{var d=document,on=0;function go(){if(on||!(innerWidth>=900&&innerHeight>=480&&innerHeight<=1100))return;on=1;var s=d.createElement("script");s.src="/lib/tvstart.js?v=10";d.head.appendChild(s)}
+(function(){try{var d=document,on=0;function go(){if(on||!(innerWidth>=900&&innerHeight>=480&&innerHeight<=1100))return;on=1;var s=d.createElement("script");s.src="/lib/tvstart.js?v=11";d.head.appendChild(s)}
 if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",go);else go();addEventListener("resize",go)}catch(e){}})();
 
 /* the lesson card (gnLrn) sits in the page on phones instead of covering the question (Dec 24, 2026) */
