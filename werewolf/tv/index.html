@@ -78,6 +78,8 @@ body{--tv:120,200,165;--tw:232,80,68;--tn:170,140,240}body.space{--tv:110,185,25
 body.pset.day #bg:after{background:linear-gradient(180deg,rgba(6,4,6,.5),rgba(6,4,6,.12) 40%,rgba(6,4,6,.75))}body.pset.day .card{background:rgba(8,5,8,.62)}
 body.pset.over #bg:after{background:linear-gradient(90deg,rgba(6,3,4,.82) 30%,rgba(6,3,4,.45) 55%,rgba(6,3,4,0) 75%)}body.pset.over .wn{max-width:52vw}body.tpic .half{max-width:54vw}body.tpic .code{font-size:15vh!important}
 body.tpic #bg:after,body.pset.wait #bg:after,body.pset.setup #bg:after,body.pset.idle #bg:after{background:linear-gradient(90deg,rgba(6,3,4,.86) 22%,rgba(6,3,4,.45) 50%,rgba(6,3,4,0) 72%)}
+/* buttons for the TV remote (day only) */
+.ctl{display:flex;flex-wrap:wrap;gap:1.2vh 1vw;justify-content:center;margin-top:.6vh}.tvb{font:800 3.1vh/1.1 "Nunito",system-ui,sans-serif;border-radius:1.6vh;padding:1.5vh 1.6vw;border:.3vh solid rgba(255,255,255,.4);background:rgba(20,14,18,.8);color:var(--cream);cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tvb.p{background:#ffd23f;border-color:#ffd23f;color:#2b1a0e}.tvb:focus,.tvb:focus-visible{outline:.6vh solid #fff;outline-offset:.35vh}.tvb.p:focus{outline-color:#8fe3ff}
 </style>
 </head>
 <body>
@@ -156,14 +158,19 @@ let bk="";function back(k,tid,ps){const cl=tid==="classic",st=cl?SETS[ps]||"":""
   show(i)}
 function show(i){bg.appendChild(i);requestAnimationFrame(()=>requestAnimationFrame(()=>i.classList.add("on")));[...bg.children].slice(0,-1).forEach(x=>{x.classList.remove("on");setTimeout(()=>x.remove(),1600)})}
 
+/* ---------- the remote runs the day: the phone sends the list, a press goes back to it ---------- */
+const ctl=L=>conn&&(L||[]).length?`<div class="ctl">${L.slice(0,4).map((c,i)=>`<button type="button" class="tvb${c.p?" p":""}" id="cb-${esc(c.a)}" data-a="${esc(c.a)}" data-k="${esc(c.k)}">${esc(c.l)}</button>`).join("")}</div>`:"";
+let held=0;document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".tvb");if(!b||Date.now()-held<400)return;held=Date.now();if(conn&&conn.open)try{conn.send({cmd:b.dataset.a,k:b.dataset.k})}catch(x){}});
+
 /* ---------- pieces ---------- */
 function players(list,extra){const n=list.length,rl=list.some(p=>p.r),pc=n<=10?Math.max(n,5):n<=12?6:n<=14?7:8;const old=was&&was.length===n?was:null;
   return`<div class="players" style="--pc:${pc};--pf:${n<=16?3.5:3}vh">${list.map((p,i)=>`<div class="pl ${p.a?"":"dead"}${/^(village|wolf|neutral)$/.test(p.t)?" t-"+p.t:""}${old&&old[i]&&!p.a?" new":""}"><b>${esc(p.n)}</b>${p.r?`<small>${esc(p.r)}</small>`:""}</div>`).join("")}</div>`}
 const alive=l=>l.filter(p=>p.a).length;
 /* make text as big as its box allows */
-function fit(){app.querySelectorAll("[data-fit]").forEach(e=>{const H=innerHeight/100,mx=+e.dataset.fit;let z=mx;e.style.fontSize=z*H+"px";const box=e.dataset.box?e.closest(e.dataset.box):e;while(z>2.3&&(box.scrollHeight>box.clientHeight+1||box.scrollWidth>box.clientWidth+1)){z-=.15;e.style.fontSize=z*H+"px"}});
+function fit(){/* many names on trial: a smaller timer first, then smaller names, until the remote's buttons fit too */app.querySelectorAll(".vc").forEach(b=>{const n=b.querySelector(".vnames"),t=b.querySelector(".timer");if(!n)return;const H=innerHeight/100,over=()=>b.scrollHeight>b.clientHeight+1;[...n.children].forEach(c=>{c.style.fontSize=c.style.padding=""});n.style.gap="";if(t)t.style.fontSize="";b.style.gap="";if(!over())return;b.style.gap="1vh";n.style.gap="1vh";if(t)t.style.fontSize=5*H+"px";let z=parseFloat(getComputedStyle(n.firstElementChild).fontSize)/H;while(z>2.6&&over()){z-=.2;[...n.children].forEach(c=>{c.style.fontSize=z*H+"px";c.style.padding="0.7vh 1vw"})}});
+ app.querySelectorAll("[data-fit]").forEach(e=>{const H=innerHeight/100,mx=+e.dataset.fit;let z=mx;e.style.fontSize=z*H+"px";const box=e.dataset.box?e.closest(e.dataset.box):e;while(z>2.3&&(box.scrollHeight>box.clientHeight+1||box.scrollWidth>box.clientWidth+1)){z-=.15;e.style.fontSize=z*H+"px"}});
   app.querySelectorAll(".pl b").forEach(b=>{const q=getComputedStyle(b.parentElement),w=b.parentElement.clientWidth-parseFloat(q.paddingLeft)-parseFloat(q.paddingRight);b.style.fontSize="";b.style.whiteSpace="";let z=parseFloat(getComputedStyle(b).fontSize);for(let k=0;k<16&&b.offsetWidth>w+.5&&z>innerHeight*.021;k++){z*=.93;b.style.fontSize=z+"px"}if(b.offsetWidth>w+1){b.style.whiteSpace="normal";b.style.overflowWrap="anywhere"}});
-  app.querySelectorAll(".pl small,.vnames span").forEach(b=>{const w=b.parentElement.clientWidth-6;b.style.fontSize="";let z=parseFloat(getComputedStyle(b).fontSize);for(let k=0;k<14&&b.scrollWidth>w&&z>12;k++){z*=.93;b.style.fontSize=z+"px"}});
+  app.querySelectorAll(".pl small,.vnames span").forEach(b=>{const w=b.parentElement.clientWidth-6;if(b.tagName==="SMALL")b.style.fontSize="";let z=parseFloat(getComputedStyle(b).fontSize);for(let k=0;k<14&&b.scrollWidth>w&&z>12;k++){z*=.93;b.style.fontSize=z+"px"}});
   app.querySelectorAll(".phase,.win,.code").forEach(b=>{b.style.fontSize="";let z=parseFloat(getComputedStyle(b).fontSize);for(let k=0;k<14&&b.scrollWidth>b.clientWidth+1;k++){z*=.94;b.style.fontSize=z+"px"}});
   /* a long list of names squeezes the middle: shrink the names, never cut them off */
   const pl=app.querySelector(".players");if(pl){let f=parseFloat(pl.style.getPropertyValue("--pf"));for(let k=0;k<12&&app.scrollHeight>app.clientHeight+1&&f>2;k++){f-=.15;pl.style.setProperty("--pf",f+"vh")}}}
@@ -190,14 +197,19 @@ function render(){
     const al=alive(D.players);
     app.innerHTML=head+`<div class="dayh"><div class="phase ${anim}">Day ${D.n}</div><div class="al">${al} alive · ${D.players.length-al} dead</div></div>
     <div class="main ${busy?"big":""}"><div class="card"><div class="story" data-fit="${busy?3.6:4.6}" data-box=".card">${D.story?`<p>${esc(D.story)}</p>`:"<p>The village wakes up.</p>"}${(D.news||[]).length?`<div class="news">${D.news.map(t=>`<p>${esc(t)}</p>`).join("")}</div>`:""}</div></div>
-    <div class="card vc">${tm}${vote}</div></div>${players(D.players)}`}
+    <div class="card vc">${tm}${vote}${ctl(D.can)}</div></div>${players(D.players)}`}
   lastPhase=ph;was=D&&D.players&&st!=="wait"?D.players.map(p=>p.a):null;
   let a=$("ask");if(conn&&s==="blocked"){if(!a){a=document.createElement("button");a.id="ask";a.type="button";a.textContent="🔊 Press OK to turn on the TV's sound";a.onclick=()=>SND.kick();document.body.appendChild(a);a.focus()}}else if(a)a.remove();
   const b=$("snd");if(b){b.onclick=toggle;if(F==="snd")b.focus({preventScroll:true})}
+  /* keep the remote's spot when the screen redraws; when its button is gone, move to the main one */
+  if(/^cb-/.test(F||"")){const c=$(F)||app.querySelector(".tvb.p")||app.querySelector(".tvb");if(c)c.focus({preventScroll:true})}
   fit()}
 setInterval(()=>{const el=$("tmr");if(el&&D&&D.timer&&D.timer.run&&tEnd){const ms=tEnd-Date.now();el.textContent=fmt(ms);el.classList.toggle("low",ms<30000)}},250);
 addEventListener("resize",fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
-addEventListener("keydown",e=>{if(/^Arrow/.test(e.key)&&(!document.activeElement||document.activeElement===document.body)){const b=$("ask")||$("snd");if(b)b.focus()}});
+/* arrows: nearest button in that direction */
+addEventListener("keydown",e=>{const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!m||document.getElementById("gnGoS"))return;const c=document.activeElement,B=[...document.querySelectorAll("#ask,.tvb,#snd,#gnGo")].filter(x=>x.getClientRects().length&&!x.disabled);if(!B.length)return;
+  if(!c||c===document.body||!B.includes(c)){const b=$("ask")||app.querySelector(".tvb.p")||app.querySelector(".tvb")||$("snd")||B[0];b.focus();e.preventDefault();return}
+  const r=c.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;let best=null,bs=1e9;for(const o of B){if(o===c)continue;const q=o.getBoundingClientRect(),dx=q.left+q.width/2-x,dy=q.top+q.height/2-y,f=dx*m[0]+dy*m[1],s=Math.abs(dx*m[1]+dy*m[0]);if(f<8)continue;const k=f+s*(m[0]?2.2:.6);if(k<bs){bs=k;best=o}}if(best){best.focus();e.preventDefault()}});
 (async()=>{const wl=async()=>{try{if("wakeLock" in navigator)await navigator.wakeLock.request("screen")}catch(e){}};wl();document.addEventListener("visibilitychange",()=>{if(!document.hidden)wl()})})();
 render();start();makeQR();
 window.__wtv={get D(){return D},set D(x){D=x;conn=conn||{open:false,fake:1};render()},get code(){return code},get connected(){return !!conn},SND,LOG};

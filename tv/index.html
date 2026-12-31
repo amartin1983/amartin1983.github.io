@@ -2661,7 +2661,10 @@ async function start(){
   try{if(!window.GNT)await load("../remote/transport.js?v=3")}catch(e){}netUI();
   drawQR();
   /* back on the menu: no game is open any more, and every phone that followed the TV comes back (lib/gnfollow.js, remote/gn-tvback.js) */
-  try{if(!window.__tvClr&&window.GNT&&GNT.fb){window.__tvClr=1;GNT.fb().then(F=>F.db.ref("online/tvlink/"+code).update({gid:null,path:null,menu:{t:Date.now()}})).catch(()=>{})}}catch(e){}
+  try{if(!window.__tvClr&&window.GNT&&GNT.fb){window.__tvClr=1;GNT.fb().then(F=>{const R=F.db.ref("online/tvlink/"+code);return R.update({gid:null,path:null,put:null,menu:{t:Date.now()}}).then(()=>
+      /* a phone puts the game it is already playing on this TV (lib/gnfollow.js) */R.child("put").on("value",s=>{const v=s.val();if(!v||leaving||!/^[a-z0-9-]{2,30}$/.test(v.path||"")||!/^[A-Z0-9]{4,8}$/.test(v.gid||""))return;const a=[...document.querySelectorAll("a[href]")].find(x=>{try{return new URL(x.href).pathname.split("/").filter(Boolean).pop()===v.path}catch(e){return false}});const nm=(Object.values(GAMES).find(x=>x.path===v.path)||{}).name;if(!a&&!nm)return;
+        leaving=true;$("going").textContent="Opening "+(nm||a.dataset.name||(a.querySelector("b")||a).textContent.trim().slice(0,30)||"the game")+"...";$("going").classList.add("on");remember();const u="../"+v.path+"/?g="+v.gid+"&"+(v.duo?"table=1":"tv=1")+"&put=1"+["peerhost","net","fbmock"].filter(k=>qs.get(k)).map(k=>"&"+k+"="+encodeURIComponent(qs.get(k))).join("");
+        const go2=()=>{try{peer&&peer.destroy()}catch(e){}location.href=u};R.child("put").set(null).then(go2,go2)}))}).catch(()=>{})}}catch(e){}
   try{await GNT.loadHost(PEERJS)}catch(e){status("Can't reach the internet. Check the TV's Wi-Fi.");return}
   peer=new Peer("gntv-"+code.toLowerCase(),OPTS);
   peer.on("open",()=>{tries=0;status("Waiting for a phone...")});

@@ -45,8 +45,21 @@ function snap0(){const S=g("S");if(!S)return{st:"idle"};
     else if(dv.stage==="defense")o.vote={stage:"Now speaking",names:sec.length?[sec[Math.min(dv.idx||0,sec.length-1)]]:[],trial:sec};
     else if(dv.stage==="vote")o.vote={stage:"Voting now",names:sec};
     else if(dv.stage==="done")o.vote={stage:"The vote",result:T([dv.story||"",dv.result||""].join(" "))}}
+  try{o.can=cans()}catch(e){}
   try{const ui=g("ui"),act=g("dtActive"),ms=g("dtMs");if(ui&&ui.dt&&act&&act())o.timer={ms:ms(),run:!!ui.dt.running,done:!!ui.dt.done}}catch(e){}
   return o}
+
+/* ---------- the TV remote can run the day (Dec 30, 2026) ----------
+   The TV gets a short list of buttons that make sense right now; none of them says anything the table doesn't already see. Night steps, nominations and
+   vote counts are never on the list. A press comes back as {cmd,k}; this phone checks it is still on the list, then presses its own button, so Undo works. */
+function cans(){const S=g("S"),P=g("P"),L=[];if(!S||!S.started||S.phase!=="day"||S.sim||S.gameOver&&S.gameOver.shown!==false||!P)return L;const dv=S.dv||{},st=dv.stage,k=[S.night,st,dv.idx||0,S.rounds||0].join("."),sec=(dv.noms||[]).filter(x=>x.sec),t=g("dtS")&&g("dtS")(),act=g("dtActive")&&g("dtActive")();
+  /* the list stays the same while the phone asks its owner something secret (the Martyr, a protected target): buttons that vanished would give it away */
+  if(st==="nominate"){const need=Math.min(2,Math.max(1,(g("dayLeft")||(()=>1))()));if(sec.length&&sec.length>=need)L.push({a:"toDefense",l:"Start defenses",p:1,k})}
+  if(st==="defense"){const i=dv.idx||0;if(i<sec.length-1)L.push({a:"defNext",l:"Next: "+P(sec[i+1].id).name,p:1,k});else L.push({a:"toVote",l:"Start the vote",p:1,k});if(i>0)L.push({a:"defPrev",l:"Back",k})}
+  if(t&&st!=="done"){if(!act){if(st==="nominate")L.push({a:"dtStart",l:"Start timer "+t.min+":00",k:"t0"})}else if(t.done)L.push({a:"dtAdd",l:"1 more minute",k:"td"});else if(t.running)L.push({a:"dtPause",l:"Pause timer",k:"t1"});else L.push({a:"dtStart",l:"Resume timer",k:"t2"})}
+  return L}
+let lastCmd=0;function fromTV(m){const now=Date.now();if(now-lastCmd<350)return;let c=null;try{c=cans().find(x=>x.a===m.cmd&&x.k===m.k)}catch(e){}if(!c){last="";return}lastCmd=now;
+  const b=document.createElement("button");b.dataset.act=c.a;b.style.cssText="position:fixed;left:-99px;top:0";document.body.appendChild(b);try{b.click()}finally{b.remove()}try{g("toast")&&g("toast")("📺 From the TV: "+c.l)}catch(e){}try{g("render")()}catch(e){}push()}
 
 /* ---------- sound: this phone, the TV, both or neither ---------- */
 const lg=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:v==="1"}catch(e){return d}},ls=(k,v)=>{try{localStorage.setItem(k,v?"1":"0")}catch(e){}};
@@ -59,7 +72,7 @@ function au(m){if(!snd.tv||!live())return;try{conn.send(Object.assign({},m,{ed:(
 function want(){if(!live())return;let narr="phone",a=g("amb");try{narr=g("narratorId")()}catch(e){}try{conn.send({au:"want",on:snd.tv,narr,amb:a&&a.kind||"off",tid:(g("ui")||{}).themeApplied||"classic"})}catch(e){}}
 function sync(){try{g("sndSync")&&g("sndSync")()}catch(e){}}
 function setSnd(k,v){snd[k]=v;ls("uw-snd-"+k,v);want();sync();draw()}
-function heard(d){if(!d||typeof d!=="object")return;if(d.cap){cap={au:String(d.cap.au||""),tts:!!d.cap.tts};if(d.cap.hi)last="";/* a TV that just (re)joined: send it everything again */sync();draw()}if(typeof d.tvsnd==="boolean"&&d.tvsnd!==snd.tv)setSnd("tv",d.tvsnd)}
+function heard(d){if(!d||typeof d!=="object")return;if(typeof d.cmd==="string"){fromTV(d);return}if(d.cap){cap={au:String(d.cap.au||""),tts:!!d.cap.tts};if(d.cap.hi)last="";/* a TV that just (re)joined: send it everything again */sync();draw()}if(typeof d.tvsnd==="boolean"&&d.tvsnd!==snd.tv)setSnd("tv",d.tvsnd)}
 /* ---------- connection: the TV hosts gnwc-CODE, this phone connects ---------- */
 let altTried=false;
 async function connect(c,fresh){if(fresh)altTried=false;c=String(c||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,4);if(c.length!==4){status="Type the 4-letter code on the TV.";draw();return}
