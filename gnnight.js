@@ -513,5 +513,5 @@ L.forEach(function(f){var s=document.createElement('script');s.async=false;s.src
 
 /* Dec 29, 2026: which games get played, and by whom (the home page says so in its last line). See lib/gnlog.js; the host's page is /whatsplayed/. */
 /* Dec 31, 2026: My games (/mygames/): whose turn it is in every online game. See lib/gnmine.js. */
-(function(){try{var a=document.querySelector('script[src*="gnnight.js"]');if(!a||!window.GNN_fb||/\/(tv|remote|mygames)\//.test(location.pathname))return;var s=document.createElement('script');s.src=a.src.replace(/gnnight\.js.*$/,'')+'lib/gnmine.js?v=1';document.head.appendChild(s)}catch(e){}})();
+(function(){try{var a=document.querySelector('script[src*="gnnight.js"]');if(!a||!window.GNN_fb||/\/(tv|remote|mygames)\//.test(location.pathname))return;var s=document.createElement('script');s.src=a.src.replace(/gnnight\.js.*$/,'')+'lib/gnmine.js?v=2';document.head.appendChild(s)}catch(e){}})();
 (function(){try{var a=document.querySelector('script[src*="gnnight.js"]');if(!a||!window.GNN_fb)return;var s=document.createElement('script');s.src=a.src.replace(/gnnight\.js.*$/,'')+'lib/gnlog.js?v=3';document.head.appendChild(s)}catch(e){}})();
