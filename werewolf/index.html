@@ -1127,7 +1127,10 @@ const artOpt=k=>artOn()&&lsGet('uw-moderator-art-'+k,true);
 const cardBack=()=>{const c=lsGet('uw-moderator-cardback','moon');return ['moon','wolf','logo'].includes(c)?c:'moon'};
 const artCB=()=>artOn()&&cardBack()!=='logo'?ART('cardback-'+cardBack()):'';
 const artHero=(f,cap)=>artOpt('scenes')?`<div class="art-hero" style="background-image:url(${ART(f)})">${cap?`<span>${cap}</span>`:''}</div>`:'';
-function artSplash(){if(!ART_SPLASH||!artOpt('title'))return '';return `<button class="art-splash" data-act="artSplash" style="background-image:url(${ART('title')})"><h1>Werewolf<small>MODERATOR</small></h1><span class="tap">Tap to begin</span></button>`}
+/* three title pictures (two drawn with code, Dec 30, 2026): a random one each time, never the same twice in a row; the next one is fetched ahead so it's ready */
+let SPL='';const SPLS=['title','title-face','title-cloak'],splFile=k=>k==='title'?k:k+(innerWidth>innerHeight?'-wide':'');
+function splPick(){const rnd=x=>{const a=SPLS.filter(k=>k!==x);return a[Math.floor(Math.random()*a.length)]},n=lsGet('uw-moderator-title-next','');SPL=SPLS.includes(n)?n:rnd('');const nx=rnd(SPL);lsSet('uw-moderator-title-next',nx);setTimeout(()=>{new Image().src=ART(splFile(nx))},2500)}
+function artSplash(){if(!ART_SPLASH||!artOpt('title'))return '';if(!SPL)splPick();return `<button class="art-splash ${SPL}" data-act="artSplash" style="background-image:url(${ART(splFile(SPL))})"><h1>Werewolf<small>MODERATOR</small></h1><span class="tap">Tap to begin</span></button>`}
 const theme=()=>THEMES[themeId()];
 const TW=k=>{const t=THEMES[themeId()];return t[k]!=null?t[k]:THEMES.classic[k]};
 const deckTotal=d=>Object.values(d).reduce((a,b)=>a+b,0);
@@ -2068,6 +2071,8 @@ body .dcard.artcb{background:#140706 center/cover no-repeat;border-color:#8a5a2e
 .go-art{width:100%;max-height:44vh;object-fit:cover;border-radius:14px;border:1px solid rgba(255,255,255,.15);box-shadow:0 10px 30px rgba(0,0,0,.6)}
 .art-splash{position:fixed;inset:0;z-index:130;background:#0d0403 center/cover no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 9vh) 20px calc(env(safe-area-inset-bottom) + 6vh);cursor:pointer;border:0;width:100%;color:#fff1dc;font:inherit}
 .art-splash h1{margin:0;font-family:"Marcellus SC","IM Fell English SC",Georgia,serif;font-weight:400;font-size:clamp(38px,12vw,64px);line-height:1.02;text-align:center;text-shadow:0 3px 18px #000,0 0 40px rgba(180,30,20,.6)}
+html body.ft .art-splash h1{font-family:var(--f-display)}.art-splash.title-cloak::before,.art-splash.title-face::before{content:"";position:absolute;inset:0 0 58% 0;background:linear-gradient(rgba(4,7,8,.72),rgba(4,7,8,.38) 55%,transparent);pointer-events:none}.art-splash>*{position:relative}
+@media(orientation:landscape){.art-splash.title-face,.art-splash.title-cloak{align-items:flex-start;padding-left:7vw}.art-splash.title-face::before,.art-splash.title-cloak::before{inset:0 45% 0 0;background:linear-gradient(90deg,rgba(4,6,8,.72),rgba(4,6,8,.35) 60%,transparent)}}
 .art-splash h1 small{display:block;font-size:.42em;letter-spacing:.2em;opacity:.85;margin-top:8px}
 .art-splash .tap{font-size:15px;letter-spacing:.14em;text-transform:uppercase;background:rgba(15,4,3,.7);border:1px solid rgba(255,241,220,.35);border-radius:999px;padding:10px 20px;animation:artPulse 2.2s ease-in-out infinite}
 @keyframes artPulse{50%{opacity:.55}}
@@ -3405,7 +3410,7 @@ const onClick=e=>{
     case 'lettering':lsSet('uw-moderator-font',v||'');break;
     case 'artSplash':ART_SPLASH=false;break;
     case 'cardback':lsSet('uw-moderator-cardback',v);break;
-    case 'artTitle':ART_SPLASH=true;break;
+    case 'artTitle':ART_SPLASH=true;SPL='';break;
       case 'slook':lsSet('uw-moderator-slook',v);break;
     case 'narrator':stopSpeaking();lsSet('uw-moderator-narrator',v);ui.clipPrimed=false;if(AUD.buf)AUD.buf.clear();setTimeout(audLoad,50);break;
     case 'rating':{lsSet('uw-moderator-rating',v);const d=S.dawn;if(d&&d.story){const k={};d.story.deaths.forEach(x=>k[x.id]=x.key);d.story=buildStory(d.story.deaths.map(x=>x.id),k,d.notes.some(n=>/saved|healed|blessing/.test(n)))}toast({r:'Stories set to PG-13',nc17:'Stories set to R',x:'Stories set to NC-17'}[v]||'Stories set to PG');break}
