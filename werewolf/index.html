@@ -1118,6 +1118,7 @@ let CLASSIC_STRIP=null;
 // spoken text never includes the '(Classic name)' added on screen in other editions
 const stripClassic=t=>CLASSIC_STRIP?String(t).replace(CLASSIC_STRIP,''):t;
 const themeId=()=>{const t=lsGet('uw-moderator-theme','classic');return THEMES[t]?t:'classic'};
+const lettering=()=>{const f=lsGet('uw-moderator-font','');return['gothic','blood','monster'].includes(f)?f:''};
 /* Painted art v168 (Classic only). Files live in art/ next to the page. */
 let ART_SPLASH=true;
 const ART=f=>'art/'+f+'.webp';
@@ -2075,6 +2076,14 @@ body .dcard.artcb{background:#140706 center/cover no-repeat;border-color:#8a5a2e
 .art-pick i{display:block;width:100%;aspect-ratio:2/3;border-radius:8px;background:var(--panel) center/cover no-repeat;border:2px solid transparent}
 .art-pick button[aria-pressed="true"] i{border-color:var(--moon)}
 .art-pick button[aria-pressed="true"]{color:var(--fg)}
+/* Lettering (Dec 30, 2026): one choice for this phone and the TV. Headings, names and stories change; small buttons and lists stay plain so they're quick to read. */
+@font-face{font-family:"WW Gothic";src:url(/lib/fonts/newrocker.woff2) format("woff2");font-weight:100 900;font-display:swap}@font-face{font-family:"WW Gothic Text";src:url(/lib/fonts/almendra-bold.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"WW Blood";src:url(/lib/fonts/nosifer.woff2) format("woff2");font-weight:100 900;size-adjust:74%;font-display:swap}@font-face{font-family:"WW Blood Text";src:url(/lib/fonts/grenze-bold.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"WW Monster";src:url(/lib/fonts/creepster.woff2) format("woff2");font-weight:100 900;size-adjust:114%;font-display:swap}@font-face{font-family:"WW Monster Text";src:url(/lib/fonts/specialelite.woff2) format("woff2");font-weight:400;font-display:swap}
+html body.ft-gothic{--f-display:"WW Gothic",Georgia,serif;--f-tale:"WW Gothic Text",Georgia,serif}html body.ft-blood{--f-display:"WW Blood",Georgia,serif;--f-tale:"WW Blood Text",Georgia,serif}html body.ft-monster{--f-display:"WW Monster",Georgia,serif;--f-tale:"WW Monster Text",Georgia,serif}
+html body.ft .story,html body.ft .announce{font-family:var(--f-tale)!important}html body.ft.ft-blood .top .brand{font-size:min(14px,3.5vw);line-height:1.25}html body.ft.ft-monster .top .brand{font-size:min(17px,4.2vw)}body.ft .story{font-size:17px}body.ft.ft-monster .story{font-size:16px}
+html body.ft h1,html body.ft h2,html body.ft .brand,html body.ft .step-head h3{font-weight:400;text-transform:none;letter-spacing:.01em}
+.ft-pick button{font-size:19px;font-weight:400;line-height:1.1;min-height:52px}.ft-pick button[data-v=""]{font-family:Georgia,serif;font-size:17px}.ft-pick button[data-v=gothic]{font-family:"WW Gothic"}.ft-pick button[data-v=blood]{font-family:"WW Blood"}.ft-pick button[data-v=monster]{font-family:"WW Monster"}
 /* Oxblood look (Classic only) v153 */
 body.ox{--bg:#1e0b09;--bg2:#2a100d;--panel:#3a1814;--panel2:#45201a;--line:#5e2c23;--fg:#fff6ea;--muted:#e2cdb2;--faint:#ad8f76;
  --moon:#e8b852;--moon-ink:#25120a;--blood:#ef8a7e;--blood-bg:#4a1512;--leaf:#8fd6b5;--leaf-bg:#1d3229;
@@ -2320,10 +2329,12 @@ function viewSetup(){
     </div>
   </section>
 
-  ${themeId()==='classic'||themeId()==='space'?`<section class="sec">
+  <section class="sec">
     <div class="sec-head"><h2>Look</h2></div>
-    <div class="card col" style="gap:8px"><div class="look-seg${themeId()==='space'?' three':''}">${themeId()==='space'?[['navy','Deep Space'],['hive','Hive'],['starf','Starfield']].map(([k,l])=>`<button data-act="slook" data-v="${k}" aria-pressed="${lsGet('uw-moderator-slook','hive')===k}">${l}</button>`).join(''):[['classic','Classic Night'],['ox','Oxblood']].map(([k,l])=>`<button data-act="look" data-v="${k}" aria-pressed="${lsGet('uw-moderator-look','ox')===k}">${l}</button>`).join('')}</div>
-      <span class="hint">Changes how the app looks on this phone. The game works the same either way.</span></div>
+    <div class="card col" style="gap:8px"><span class="lbl">LETTERING</span><div class="look-seg ft-pick">${[['','Plain'],['gothic','Old Gothic'],['blood','Dripping'],['monster','Monster']].map(([k,l])=>`<button data-act="lettering" data-v="${k}" aria-pressed="${lettering()===k}">${l}</button>`).join('')}</div>
+      <span class="hint">For headings, names and stories. The TV uses the same one.</span></div>
+    ${themeId()==='classic'||themeId()==='space'?`<div class="card col" style="gap:8px"><div class="look-seg${themeId()==='space'?' three':''}">${themeId()==='space'?[['navy','Deep Space'],['hive','Hive'],['starf','Starfield']].map(([k,l])=>`<button data-act="slook" data-v="${k}" aria-pressed="${lsGet('uw-moderator-slook','hive')===k}">${l}</button>`).join(''):[['classic','Classic Night'],['ox','Oxblood']].map(([k,l])=>`<button data-act="look" data-v="${k}" aria-pressed="${lsGet('uw-moderator-look','ox')===k}">${l}</button>`).join('')}</div>
+      <span class="hint">Changes how the app looks on this phone. The game works the same either way.</span></div>`:''}
     ${themeId()==='classic'?`<div class="card col" style="gap:10px">
       <button class="togrow" data-act="toggleSetting" data-v="uw-moderator-art" aria-pressed="${artOn()}"><span class="grow"><b>Painted art</b><span class="hint" style="display:block">Woodcut pictures for the card backs, title screen, backgrounds and big moments.</span></span><span class="sw"></span></button>
       ${artOn()?`<div class="col" style="gap:6px"><span class="lbl">CARD BACKS</span><div class="art-pick">${[['moon','Moon'],['wolf','Wolf'],['logo','Plain']].map(([k,l])=>`<button data-act="cardback" data-v="${k}" aria-pressed="${cardBack()===k}"><i style="${k==='logo'?'':`background-image:url(${ART('cardback-'+k)})`}">${k==='logo'?brandLogo('logo2'):''}</i>${l}</button>`).join('')}</div></div>
@@ -2332,7 +2343,7 @@ function viewSetup(){
       <button class="togrow" data-act="toggleSetting" data-v="uw-moderator-art-scenes" aria-pressed="${artOpt('scenes')}"><span class="grow"><b>Scene pictures</b><span class="hint" style="display:block">Night falls, morning, the vote, and who won.</span></span><span class="sw"></span></button>
       ${artOpt('title')?'<button class="btn ghost" data-act="artTitle" style="align-self:flex-start">Show the title screen</button>':''}`:''}
     </div>`:''}
-  </section>`:''}
+  </section>
 
   <section class="sec">
     <div class="sec-head"><h2>Announcements</h2></div>
@@ -3261,6 +3272,7 @@ function render(){
   applyHide();
   if(ui.themeApplied!==themeId()){applyTheme();ui.themeApplied=themeId()}
   try{document.body.classList.toggle('ox',themeId()==='classic'&&lsGet('uw-moderator-look','ox')==='ox');const sl=themeId()==='space'?lsGet('uw-moderator-slook','hive'):'';document.body.classList.toggle('hive',sl==='hive');document.body.classList.toggle('starf',sl==='starf')}catch(e){}
+  try{const f=lettering(),c=document.body.classList;['gothic','blood','monster'].forEach(k=>c.toggle('ft-'+k,f===k));c.toggle('ft',!!f)}catch(e){}
   try{const bg=artOpt('bg')&&S?(!S.started||S.phase==='night'?'bg-night':'bg-day'):'';document.body.classList.toggle('artbg',!!bg);if(bg)document.body.style.setProperty('--artbg',`url(${ART(bg)})`)}catch(e){}
   app.innerHTML=header()+`<main>${v()}</main>`+(S.tab==='draw'?'':tabs())+revealOverlay()+rolePicker()+renameDialog()+rigDialog()+gameOverOverlay()+winAskOverlay()+roleInfoDialog()+simBar()+dtOverlay()+editionPicker()+printView()+(ui.toast?`<div class="toast" role="status">${esc(ui.toast)}</div>`:'')+(ui.blank?tableScreen():'')+artSplash();
   swapDom();simClamp();
@@ -3359,7 +3371,7 @@ const onClick=e=>{
     case 'exitDraw':S.tab='setup';ui.drawRig=null;ui.rigOpen=false;break;
     case 'drawCols':S.draw.cols=+v;break;
     case 'deal':{const cards=shuffle(Object.entries(S.deck).flatMap(([k,c])=>Array(c).fill(k)));S.players.forEach((p,i)=>p.role=cards[i]);break}
-    case 'start':startAmb();if(!S.sim){const nx=lsGet(PATTON+'-next',null);if(nx&&nx.name){lsSet(PATTON,nx);lsSet(PATTON+'-next',null)}archiveGame();S.gameId='g'+Date.now();S.startedAt=Date.now()}S.draw=null;if(!S.sim){TL=[];lsSet(TKEY,TL)}resetRound();S.started=true;S.example=false;S.firstOut=null;log(`Game started with ${S.players.length} players.`);S.players.forEach(p=>log(`${esc(p.name)} is the ${rname(p.role)}.`,true));return go('night');
+    case 'start':startAmb();if(!S.sim){const nx=lsGet(PATTON+'-next',null);if(nx&&nx.name){lsSet(PATTON,nx);lsSet(PATTON+'-next',null)}archiveGame();S.gameId='g'+Date.now();S.startedAt=Date.now();S.pic=(lsGet('uw-moderator-tvset',0)||0)%3;lsSet('uw-moderator-tvset',(S.pic+1)%3)/* the TV's set of paintings: a different one each game */}S.draw=null;if(!S.sim){TL=[];lsSet(TKEY,TL)}resetRound();S.started=true;S.example=false;S.firstOut=null;log(`Game started with ${S.players.length} players.`);S.players.forEach(p=>log(`${esc(p.name)} is the ${rname(p.role)}.`,true));return go('night');
     case 'again':S.players.forEach(p=>p.role=null);resetRound();S.started=false;break;
     case 'newGame':if(ui.armed==='new'){snap();S=freshGame();ui.armed=null;stopAmb()}else ui.armed='new';break;
     case 'armReset':ui.armed=v;break;
@@ -3390,6 +3402,7 @@ const onClick=e=>{
     case 'clearName':{const i=document.getElementById('rename');if(i){i.value='';i.focus()}return}
     case 'toggleSetting':lsSet(v,!lsGet(v,true));break;
     case 'look':lsSet('uw-moderator-look',v);break;
+    case 'lettering':lsSet('uw-moderator-font',v||'');break;
     case 'artSplash':ART_SPLASH=false;break;
     case 'cardback':lsSet('uw-moderator-cardback',v);break;
     case 'artTitle':ART_SPLASH=true;break;
@@ -3778,7 +3791,7 @@ render();
 const CLIPS={};
 try{render()}catch(e){}
 </script>
-<script>(function(){if(/github\.io$/.test(location.hostname)||/[?&]peerhost=/.test(location.search)){var s=document.createElement("script");s.src="cast.js?v=1230c";document.body.appendChild(s)}})()</script>
+<script>(function(){if(/github\.io$/.test(location.hostname)||/[?&]peerhost=/.test(location.search)){var s=document.createElement("script");s.src="cast.js?v=1230d";document.body.appendChild(s)}})()</script>
 <script>
 /* PC scale-up: size, "click" wording, Esc closes pop-ups (wide screen + mouse only) */
 (function(){const isPC=()=>gnPC(1000);

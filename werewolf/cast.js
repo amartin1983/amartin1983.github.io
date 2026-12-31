@@ -18,7 +18,9 @@ const T=h=>{const d=document.createElement("div");d.innerHTML=String(h==null?"":
 const g=n=>{try{return(0,eval)(n)}catch(e){return undefined}};
 
 /* ---------- the public snapshot ---------- */
-function snap(){const S=g("S");if(!S)return{st:"idle"};
+function snap(){const o=snap0();try{o.ft=(g("lettering")||(()=>""))()}catch(e){}
+  try{const S=g("S"),nx=(g("lsGet")||(()=>0))("uw-moderator-tvset",0)||0;o.pic=S&&S.started?S.pic||0:nx%3}catch(e){}return o}
+function snap0(){const S=g("S");if(!S)return{st:"idle"};
   const TH=g("THEMES")||{},tid=(g("themeId")||(()=>"classic"))(),th=TH[tid]||TH.classic||{},title=th.title||"Werewolf Moderator";
   if(!S.started)return{st:"setup",title,tid,msg:S.tab==="draw"?"The moderator is dealing the cards.":"The moderator is setting up the game."};
   const fr=!!(g("fullReveal")||(()=>false))(),rname=g("rname")||(x=>x),over=S.gameOver&&S.gameOver.shown!==false?S.gameOver:null;
@@ -27,7 +29,8 @@ function snap(){const S=g("S");if(!S)return{st:"idle"};
   if(S.phase==="night"&&!over){if(!frozen||frozen.key!==key)frozen={key,a:Object.fromEntries(S.players.map(p=>[p.id,!!p.alive]))};aliveOf=p=>frozen.a[p.id]!==undefined?frozen.a[p.id]:true}
   else{frozen=null;aliveOf=p=>!!p.alive}
   const players=S.players.map(p=>{const al=aliveOf(p),o={n:p.name,a:al};
-    if(over||(!al&&fr))o.r=rname(p.role);
+    /* the team colour goes out only together with the role: never when roles are kept secret */
+    if(over||(!al&&fr)){o.r=rname(p.role);const rm=g("RM"),q=rm&&rm[p.role];if(q)o.t=q.team}
     if(al&&!over&&p.revealed&&p.role==="prince")o.r=rname("prince");
     return o});
   const o={st:over?"over":S.phase,title,tid,n:S.night,players,fr};

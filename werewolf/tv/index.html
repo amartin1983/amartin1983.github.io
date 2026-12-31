@@ -8,6 +8,9 @@
 <link rel="icon" type="image/png" href="../icon-192.png">
 <style>
 @font-face{font-family:Cinzel;src:url(/lib/fonts/cinzel-var.woff2) format("woff2");font-weight:400 900;font-display:swap}@font-face{font-family:Nunito;src:url(/lib/fonts/nunito-var.woff2) format("woff2");font-weight:200 1000;font-display:swap}
+@font-face{font-family:"WW Gothic";src:url(/lib/fonts/newrocker.woff2) format("woff2");font-weight:100 900;font-display:swap}@font-face{font-family:"WW Gothic Text";src:url(/lib/fonts/almendra-bold.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"WW Blood";src:url(/lib/fonts/nosifer.woff2) format("woff2");font-weight:100 900;size-adjust:74%;font-display:swap}@font-face{font-family:"WW Blood Text";src:url(/lib/fonts/grenze-bold.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"WW Monster";src:url(/lib/fonts/creepster.woff2) format("woff2");font-weight:100 900;size-adjust:114%;font-display:swap}@font-face{font-family:"WW Monster Text";src:url(/lib/fonts/specialelite.woff2) format("woff2");font-weight:400;font-display:swap}
 /* v2 (Dec 30, 2026): the edition's paintings fill the screen, big type for across the room, everything fits without scrolling. Sizes are in vh so any TV looks the same. */
 :root{--ac:#e3bd62;--blood:#c62f25;--cream:#fff3dc;--muted:#dcc9ab;--ink:rgba(10,6,8,.72);--head:"Cinzel",Georgia,serif;--body:"Nunito",system-ui,sans-serif}
 body.space{--ac:#7fe3f4;--blood:#8a6cff}body.zombie{--ac:#b9d86a;--blood:#b5402c}body.pirate{--ac:#f0c763;--blood:#2f8fb3}
@@ -59,6 +62,21 @@ header .sp{flex:1}
 .wn{display:grid;grid-template-columns:minmax(0,1fr);gap:1.6vh;flex:1;min-height:0;max-width:70vw;align-content:start}
 #ask{white-space:nowrap;position:fixed;left:50%;bottom:4vh;transform:translateX(-50%);z-index:9;border:0;border-radius:99px;background:#ffd23f;color:#2b1a0e;font:900 4.4vh/1 var(--body);padding:2.4vh 3.4vw;box-shadow:0 .8vh 0 #b8821a,0 2vh 5vh #000;cursor:pointer}#ask:focus{outline:.6vh solid #fff}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+/* lettering: whatever the moderator's phone uses */
+body.ft-gothic{--head:"WW Gothic",Georgia,serif;--body:"WW Gothic Text",Georgia,serif}body.ft-blood{--head:"WW Blood",Georgia,serif;--body:"WW Blood Text",Georgia,serif}body.ft-monster{--head:"WW Monster",Georgia,serif;--body:"WW Monster Text",Georgia,serif}
+body.ft .phase,body.ft .win,body.ft .vnames span,body.ft .vstage,body.ft header h1,body.ft .timer{font-weight:400}body.ft .phase,body.ft .win{letter-spacing:.01em}
+body.ft-blood .phase{color:#ff5a4a}body.ft-blood .phase,body.ft-blood .win{line-height:1.12}body.ft-blood .vnames span{line-height:1.3}body.ft-blood .say,body.ft-blood .story,body.ft-blood .vres{line-height:1.24}
+body.ft .pill,body.ft #snd{font-family:"Nunito",system-ui,sans-serif}body.ft .code{font-family:"Cinzel",Georgia,serif}
+/* the dead wear their team's colour (the same three as on the phone). No role shown = plain grey, so nothing leaks */
+body{--tv:120,200,165;--tw:232,80,68;--tn:170,140,240}body.space{--tv:110,185,255;--tw:255,122,89;--tn:195,166,255}body.zombie{--tv:169,212,106;--tw:235,80,66;--tn:200,168,255}body.pirate{--tv:120,205,188;--tw:236,112,89;--tn:196,170,238}
+.pl.dead{--c:160,150,155;background:linear-gradient(rgba(var(--c),.2),rgba(var(--c),.2)),rgba(8,5,8,.72);border-color:rgba(var(--c),.65);color:#d9cfcb}
+.pl.t-village{--c:var(--tv)}.pl.t-wolf{--c:var(--tw)}.pl.t-neutral{--c:var(--tn)}.pl.dead.t-wolf{background:linear-gradient(rgba(var(--c),.32),rgba(var(--c),.32)),rgba(8,5,8,.72)}
+.pl.dead b{text-decoration-color:rgb(var(--c))}.pl small,.pl.dead small{color:rgb(var(--c,227,189,98));filter:brightness(1.15)}
+@keyframes die{0%{transform:scale(1.18);background:rgba(var(--c,198,47,37),.95);color:#fff}}
+/* the two sets drawn for the TV (Classic): the picture sits a little higher, clear of the names */
+#bg i.up{transform:translateY(-12%);-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}#bg i.up9{transform:translateY(-9%);-webkit-mask-image:linear-gradient(#000 84%,transparent);mask-image:linear-gradient(#000 84%,transparent)}
+body.pset.day #bg:after{background:linear-gradient(180deg,rgba(6,4,6,.5),rgba(6,4,6,.12) 40%,rgba(6,4,6,.75))}body.pset.day .card{background:rgba(8,5,8,.62)}
+body.pset.over #bg:after{background:linear-gradient(90deg,rgba(6,3,4,.82) 30%,rgba(6,3,4,.45) 55%,rgba(6,3,4,0) 75%)}body.pset.over .wn{max-width:52vw}body.pset.wait #bg:after,body.pset.setup #bg:after,body.pset.idle #bg:after{background:linear-gradient(90deg,rgba(6,3,4,.86) 22%,rgba(6,3,4,.45) 50%,rgba(6,3,4,0) 72%)}
 </style>
 </head>
 <body>
@@ -118,7 +136,7 @@ const SND=(()=>{let ctx=null,want=false,ready=false,ix=null,narr="patton",srcs=[
     on(d){LOG.push(d.au+(d.ks?":"+d.ks.map(k=>k[0]).join("+"):d.kind?":"+d.kind:""));if(LOG.length>300)LOG.shift();if(d.au==="want"){const n=d.narr||"patton";if(n!==narr){narr=n;ready=false}want=!!d.on;if(!want){hush();ambi("off");tell();render();return}prep().then(()=>{if(want&&d.amb)ambi(d.amb,d.tid)});tell();render();return}
       if(!want)return;if(d.au==="stop")hush();else if(d.au==="clips")clips(d.ks||[],d.sp);else if(d.au==="say")say(d);else if(d.au==="amb")ambi(d.kind,d.tid);else if(d.au==="chime")chime(d.kind)},
     quiet(){hush();try{stopAmb()}catch(e){}},kick(){if(!want)return;mk();const k=amk;try{ctx.resume().then(()=>{prep();if(k!=="off")ambi(k,ui.themeApplied)})}catch(e){}}}})();
-const LOG=[];
+const LOG=[];let lft="";
 let lt="";function tell(hi){if(!conn||!conn.open)return;const m={cap:{au:SND.state,tts:SND.tts,hi:hi===1}};try{conn.send(m)}catch(e){}}
 setInterval(()=>{const k=SND.state;if(k!==lt){lt=k;tell();render()}},700);
 window.GNW={loud:()=>SND.want,au(){}};/* amb.js asks: should this screen be heard? */
@@ -129,12 +147,14 @@ function toggle(){if(SND.state==="blocked"){SND.kick();return}if(conn&&conn.open
 const ART={wait:"title",setup:"title",night:"night-falls",day:"morning",vote:"vote",village:"win-village",wolves:"win-wolves"};
 /* the other editions' pictures are art/tv-<edition>-<name>.webp: drawn with code on Dec 30, 2026, full width, with the subject on the right */
 const PIC={wait:"title",setup:"title",night:"night",day:"day",vote:"vote",village:"village",wolves:"wolves"};
-let bk="";function back(k,tid){const cl=tid==="classic",key=tid+k;if(key===bk)return;bk=key;const i=document.createElement("i");if(!cl){i.className=/^(wait|setup|village|wolves)$/.test(k)||!PIC[k]?"on0":"slow";i.style.backgroundImage="url(../art/tv-"+tid+"-"+(PIC[k]||"title")+".webp)";if(k==="day"||k==="vote")i.style.filter="brightness(1.35)"}else if(cl){i.style.backgroundImage="url(../art/"+ART[k]+".webp)";if(/^(wait|setup|village|wolves)$/.test(k)){i.style.left="56%";i.style.backgroundPosition="50% "+(k==="wait"||k==="setup"?"62%":"40%");i.style.webkitMaskImage=i.style.maskImage="linear-gradient(90deg,transparent,#000 34%)"}else i.className="slow";if(k==="wolves")i.style.filter="brightness(2.1) contrast(1.05)";if(k==="night"){i.style.backgroundPosition="70% 40%";i.style.filter="brightness(1.25)"}}
+/* Classic has three sets and uses a different one each game: the woodcuts, then forest, then winter (art/tv-forest-*, art/tv-winter-*, drawn with code Dec 30, 2026) */
+const SETS=["","forest","winter"],warm={};
+let bk="";function back(k,tid,ps){const cl=tid==="classic",st=cl?SETS[ps]||"":"",key=tid+st+k;if(st&&!warm[st]){warm[st]=1;Object.values(PIC).forEach(n=>{new Image().src="../art/tv-"+st+"-"+n+".webp"})}if(key===bk)return;bk=key;const i=document.createElement("i");if(st){const n=PIC[k]||"title";i.className=/night|day|vote/.test(n)?"up":/village|wolves/.test(n)?"up9":"flat";i.style.backgroundImage="url(../art/tv-"+st+"-"+n+".webp)"}else if(!cl){i.className=/^(wait|setup|village|wolves)$/.test(k)||!PIC[k]?"on0":"slow";i.style.backgroundImage="url(../art/tv-"+tid+"-"+(PIC[k]||"title")+".webp)";if(k==="day"||k==="vote")i.style.filter="brightness(1.35)"}else if(cl){i.style.backgroundImage="url(../art/"+ART[k]+".webp)";if(/^(wait|setup|village|wolves)$/.test(k)){i.style.left="56%";i.style.backgroundPosition="50% "+(k==="wait"||k==="setup"?"62%":"40%");i.style.webkitMaskImage=i.style.maskImage="linear-gradient(90deg,transparent,#000 34%)"}else i.className="slow";if(k==="wolves")i.style.filter="brightness(2.1) contrast(1.05)";if(k==="night"){i.style.backgroundPosition="70% 40%";i.style.filter="brightness(1.25)"}}
   bg.appendChild(i);requestAnimationFrame(()=>requestAnimationFrame(()=>i.classList.add("on")));[...bg.children].slice(0,-1).forEach(x=>{x.classList.remove("on");setTimeout(()=>x.remove(),1600)})}
 
 /* ---------- pieces ---------- */
 function players(list,extra){const n=list.length,rl=list.some(p=>p.r),pc=n<=10?Math.max(n,5):n<=12?6:n<=14?7:8;const old=was&&was.length===n?was:null;
-  return`<div class="players" style="--pc:${pc};--pf:${n<=16?3.5:3}vh">${list.map((p,i)=>`<div class="pl ${p.a?"":"dead"}${old&&old[i]&&!p.a?" new":""}"><b>${esc(p.n)}</b>${p.r?`<small>${esc(p.r)}</small>`:""}</div>`).join("")}</div>`}
+  return`<div class="players" style="--pc:${pc};--pf:${n<=16?3.5:3}vh">${list.map((p,i)=>`<div class="pl ${p.a?"":"dead"}${/^(village|wolf|neutral)$/.test(p.t)?" t-"+p.t:""}${old&&old[i]&&!p.a?" new":""}"><b>${esc(p.n)}</b>${p.r?`<small>${esc(p.r)}</small>`:""}</div>`).join("")}</div>`}
 const alive=l=>l.filter(p=>p.a).length;
 /* make text as big as its box allows */
 function fit(){app.querySelectorAll("[data-fit]").forEach(e=>{const H=innerHeight/100,mx=+e.dataset.fit;let z=mx;e.style.fontSize=z*H+"px";const box=e.dataset.box?e.closest(e.dataset.box):e;while(z>2.3&&(box.scrollHeight>box.clientHeight+1||box.scrollWidth>box.clientWidth+1)){z-=.15;e.style.fontSize=z*H+"px"}});
@@ -146,9 +166,9 @@ function fit(){app.querySelectorAll("[data-fit]").forEach(e=>{const H=innerHeigh
 function render(){
   const st=D&&(conn||lost&&Date.now()-lost<20000)?D.st:"wait",tid=D&&D.tid||"classic",v=D&&D.vote,cl=tid==="classic";
   const F=document.activeElement&&document.activeElement.id;
-  document.body.className=st+" "+tid;
+  const ps=cl&&D?(D.pic|0)%3:0,ft=D&&/^(gothic|blood|monster)$/.test(D.ft)?D.ft:"";document.body.className=st+" "+tid+(ps?" pset":"")+(ft?" ft ft-"+ft:"");if(ft&&ft!==lft&&document.fonts){lft=ft;const n="WW "+ft[0].toUpperCase()+ft.slice(1);Promise.all([document.fonts.load('40px "'+n+'"'),document.fonts.load('40px "'+n+' Text"')]).then(fit,()=>{})}
   const wv=st==="over"?(/wolf|wolves|mimic|infected|mutineer/i.test(D.win)?"wolves":/village|crew|camp|survivor/i.test(D.win)?"village":cl?"wolves":"wait"):"";
-  back(st==="day"&&v&&/speaking|Voting|The vote/.test(v.stage)?"vote":st==="over"?wv:st==="idle"?"wait":st,tid);
+  back(st==="day"&&v&&/speaking|Voting|The vote/.test(v.stage)?"vote":st==="over"?wv:st==="idle"?"wait":st,tid,ps);
   const s=SND.state,sb=conn?`<button id="snd" type="button">${s==="on"?"🔊 TV sound on":s==="loading"?"🔊 Getting sound…":s==="blocked"?"🔈 Press OK for sound":"🔇 TV muted"}</button>`:"";
   const head=`<header><h1>${esc(D&&D.title||"Werewolf")}</h1><span class="sp"></span>${sb}${conn?"":`<span class="pill ${lost&&st!=="wait"?"off":""}">${lost&&st!=="wait"?"Reconnecting to the moderator…":"Waiting for the moderator"}</span>`}<span class="pill">TV ${code}</span></header>`;
   const ph=(D?st+D.n:st),anim=ph!==lastPhase?"in":"";
