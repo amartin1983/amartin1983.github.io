@@ -11,5 +11,5 @@ There are no passwords or keys in here. The sending keys are made on the first r
 
 Limits: one alert per game per minute, 40 a day per person, 6 devices per person, 5 copies of each function at most.
 
-Install: `cd functions && npm install && cd .. && npx firebase-tools@15 deploy --only functions --project nb-game-night`
+Install: `cd functions && npm install && cd .. && npx firebase-tools@16 deploy --only functions --project nb-game-night`
 The website side is `lib/gnalert.js`, `sw.js` and `mygames/` on the main branch.
