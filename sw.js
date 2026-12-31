@@ -23,3 +23,11 @@ self.addEventListener('fetch',e=>{
   // Dec 30, 2026: a saved picture shows at once and is checked for a newer one in the background
   e.respondWith((same?caches.open(VERSION).then(c=>c.match(req)):caches.match(req)).then(hit=>{if(hit&&!same)return hit;const net=fetch(req,hit?{cache:'no-cache'}:undefined).then(r=>save(req,r));if(hit){net.catch(()=>{});return hit}return net}));
 });
+
+// Dec 31, 2026: "It's your turn" alerts (sent by the alert helper; see lib/gnalert.js).
+const inSite=u=>{try{const x=new URL(u||'/mygames/',location.origin);return x.origin===location.origin?x.href:location.origin+'/mygames/'}catch(e){return location.origin+'/mygames/'}};
+self.addEventListener('push',e=>{let m={};try{m=e.data.json()}catch(x){}
+  const n=+m.n;if(n>0&&self.navigator.setAppBadge)self.navigator.setAppBadge(n).catch(()=>{});
+  e.waitUntil(self.registration.showNotification(String(m.title||'Game Night').slice(0,90),{body:String(m.body||'').slice(0,140),tag:String(m.tag||'gn'),renotify:true,icon:'icon-192.png',badge:'icon-192.png',data:{u:inSite(m.url)}}))});
+self.addEventListener('notificationclick',e=>{e.notification.close();const u=inSite(e.notification.data&&e.notification.data.u),t=new URL(u),g=t.searchParams.get('g');
+  e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(L=>{const hit=L.find(c=>{const x=new URL(c.url);return x.pathname===t.pathname&&(!g||x.searchParams.get('g')===g)});if(hit)return hit.focus();return self.clients.openWindow(u)}))});
