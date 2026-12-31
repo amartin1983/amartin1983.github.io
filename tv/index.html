@@ -2658,8 +2658,10 @@ function drawQR(){[["qr",()=>{const b=$("qrT"),x=b.querySelector(".qx"),f=innerH
 addEventListener("resize",drawQR);window.__tvQR=drawQR;
 async function start(){
   $("code").textContent=code;status($("status").textContent);drawQR();
-  try{if(!window.GNT)await load("../remote/transport.js?v=2")}catch(e){}netUI();
+  try{if(!window.GNT)await load("../remote/transport.js?v=3")}catch(e){}netUI();
   drawQR();
+  /* back on the menu: no game is open any more, and every phone that followed the TV comes back (lib/gnfollow.js, remote/gn-tvback.js) */
+  try{if(!window.__tvClr&&window.GNT&&GNT.fb){window.__tvClr=1;GNT.fb().then(F=>F.db.ref("online/tvlink/"+code).update({gid:null,path:null,menu:{t:Date.now()}})).catch(()=>{})}}catch(e){}
   try{await GNT.loadHost(PEERJS)}catch(e){status("Can't reach the internet. Check the TV's Wi-Fi.");return}
   peer=new Peer("gntv-"+code.toLowerCase(),OPTS);
   peer.on("open",()=>{tries=0;status("Waiting for a phone...")});
@@ -2691,7 +2693,11 @@ remember();
 buildPicker(x=>{GAMES[x.seg]={name:x.name,path:x.seg,noRemote:true};sendAll()});
 start();
 /* a kids' game picked with the TV's own remote: tell the phones, so they come along */
-document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("a.tile[data-tseg]");if(!t||e.defaultPrevented)return;const k=Object.keys(GAMES).find(x=>(GAMES[x].kid||GAMES[x].bynd&&conns.size)&&GAMES[x].path===t.dataset.tseg);if(k){e.preventDefault();go(k)}});
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("a.tile[data-tseg]");if(!t||e.defaultPrevented)return;const k=Object.keys(GAMES).find(x=>(GAMES[x].kid||GAMES[x].bynd&&conns.size)&&GAMES[x].path===t.dataset.tseg);if(k){e.preventDefault();go(k);return}
+  /* Codenames: with phones here, the captains see the key on their phones; with none, it opens as two teams with the TV remote */
+  if(conns.size&&t.dataset.tseg==="codenames"&&!e.metaKey&&!e.ctrlKey){e.preventDefault();if(!leaving)go("codenames");return}
+  /* picked with the TV remote: tell the phones first, so they follow at once instead of finding out that the TV is gone */
+  if(conns.size&&/[?&]tvauto=1/.test(t.search)&&!e.metaKey&&!e.ctrlKey){e.preventDefault();if(leaving)return;leaving=true;setTimeout(()=>{leaving=false},9000);const g=Object.values(GAMES).find(x=>x.path===t.dataset.tseg);for(const c of conns){try{c.send({going:"tvauto",name:g?g.name:"the game",code})}catch(x){}}if(window.__tvGo)__tvGo(t);setTimeout(()=>{location.href=t.href},400)}});
 window.__tv={get code(){return code},get host(){return host},go};
 }
 </script>

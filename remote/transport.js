@@ -115,6 +115,7 @@ class BPeer extends Em{
 let PeerJS=null;
 const GNT={
   get mode(){return mode},
+  fb:()=>fb(),
   setMode(m){mode=m==="fb"?"fb":"peer";put("gn_net")(mode)},
   flip(){GNT.setMode(mode==="fb"?"peer":"fb");return mode},
   qs(){return mode==="peer"?"&net=peer":""},
