@@ -46,8 +46,8 @@ function fb(){if(fbP)return fbP;fbP=(async function(){
   var F={fz:fz,auth:a,db:fz.database(),uid:a.currentUser.uid,user:a.currentUser};pubSync(F);return F})().catch(function(e){fbP=null;throw e});return fbP}
 W.GNN_fb=fb;
 /* Sign in and turn alerts (Dec 31, 2026): one panel, lib/gnalert.js, opened from the menu on any page, the home page and My games.
-   TRIAL: only the iPhone Home Screen app and devices that opened mygames/?alerts=1 see it. To open it to everyone set ACCT_ALL=true. */
-var ACCT_ALL=false,ACCT_V=4;
+   Open to everyone since Dec 31, noon. ACCT_ALL=false hides it again, except in the iPhone Home Screen app and on devices already using it. */
+var ACCT_ALL=true,ACCT_V=5;
 W.GNACCT={show:function(){if(PAGE==="tv"||QS.get("tv")==="1"||QS.get("table"))return false;return ACCT_ALL||navigator.standalone===true||!!LS.g("gn_alerts_try","")||!!LS.g("gn_alerts","")},
  on:function(){return LS.g("gn_alerts","")==="1"&&!!W.Notification&&Notification.permission==="granted"},
  icon:function(){return !LS.g("gn_acct","")?"👤":W.GNACCT.on()?"🔔":"🔕"},text:function(){return !LS.g("gn_acct","")?"Sign in":W.GNACCT.on()?"Alerts: on":"Alerts: off"},
@@ -59,7 +59,7 @@ W.GNACCT={show:function(){if(PAGE==="tv"||QS.get("tv")==="1"||QS.get("table"))re
 /* back from signing in: show that it worked */
 W.addEventListener("load",function(){try{if(!sessionStorage.getItem("gn_justin")||PAGE==="mygames")return}catch(e){return}W.GNACCT.open()});
 /* the home page always says who is signed in and whether alerts are on */
-if(HOME)W.addEventListener("load",function(){var t=d.getElementById("gnTop");if(!t||!W.GNACCT.show())return;var b=d.createElement("button");b.type="button";b.id="gnAcH";b.style.cssText="display:flex;align-items:center;gap:12px;width:100%;margin:14px 0 0;padding:12px 16px;border:0;border-radius:16px;background:#fff6e4;color:#2a1d0a;text-align:left;font:800 17px/1.25 system-ui,-apple-system,sans-serif;cursor:pointer;position:relative;z-index:2;box-shadow:0 4px 0 rgba(16,33,92,.35)";
+if(HOME)W.addEventListener("load",function(){var t=d.getElementById("gnTop");if(!t||!W.GNACCT.show())return;var b=d.createElement("button");b.type="button";b.id="gnAcH";b.style.cssText="display:flex;align-items:center;gap:12px;width:100%;max-width:760px;margin:14px auto 0;box-sizing:border-box;padding:12px 16px;border:0;border-radius:16px;background:#fff6e4;color:#2a1d0a;text-align:left;font:800 17px/1.25 system-ui,-apple-system,sans-serif;cursor:pointer;position:relative;z-index:2;box-shadow:0 4px 0 rgba(16,33,92,.35)";
  function dr(){var h=W.GNACCT.row();if(!b.isConnected)t.parentNode.insertBefore(b,t);if(b.__h!==h){b.__h=h;b.innerHTML=h}}
  b.onclick=function(e){e.stopPropagation();W.GNACCT.open()};dr();setInterval(dr,3000)});
 /* everyone with a name/photo shares it (people/<uid>/pub) so seats can show it; email/phone only via /me/ when signed in */
@@ -533,5 +533,5 @@ L.forEach(function(f){var s=document.createElement('script');s.async=false;s.src
 
 /* Dec 29, 2026: which games get played, and by whom (the home page says so in its last line). See lib/gnlog.js; the host's page is /whatsplayed/. */
 /* Dec 31, 2026: My games (/mygames/): whose turn it is in every online game. See lib/gnmine.js. */
-(function(){try{var a=document.querySelector('script[src*="gnnight.js"]');if(!a||!window.GNN_fb||/\/(tv|remote|mygames)\//.test(location.pathname))return;var s=document.createElement('script');s.src=a.src.replace(/gnnight\.js.*$/,'')+'lib/gnmine.js?v=6';document.head.appendChild(s)}catch(e){}})();
+(function(){try{var a=document.querySelector('script[src*="gnnight.js"]');if(!a||!window.GNN_fb||/\/(tv|remote|mygames)\//.test(location.pathname))return;var s=document.createElement('script');s.src=a.src.replace(/gnnight\.js.*$/,'')+'lib/gnmine.js?v=7';document.head.appendChild(s)}catch(e){}})();
 (function(){try{var a=document.querySelector('script[src*="gnnight.js"]');if(!a||!window.GNN_fb)return;var s=document.createElement('script');s.src=a.src.replace(/gnnight\.js.*$/,'')+'lib/gnlog.js?v=3';document.head.appendChild(s)}catch(e){}})();
