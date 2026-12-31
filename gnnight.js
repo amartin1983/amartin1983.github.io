@@ -160,7 +160,7 @@ d.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.targe
 /* ☰ menu items */
 function menuItems(){var S=d.getElementById("gncS");if(!S||S.classList.contains("r")||S.querySelector(".gnnI"))return;var P=S.querySelector(".p");if(!P)return;css();
   var m=me(),N=NIGHT,h='<a class="i gnnI" href="'+withMock(ROOT+"me/")+'"><span class="e">'+(m.name?avHTML(m):"👤")+'</span>'+(m.name?esc(m.name):"My profile")+'<span class="v">'+(m.name?"profile":"set up")+'</span></a>'+
-   '<button class="i gnnI" data-gnn="room"><span class="e">🎉</span>Game Night room<span class="v">'+(N?esc(N.code)+" · "+Object.keys(N.members||{}).length+" here":"start / join")+'</span></button>'+(function(){var t='set one up';try{var db=JSON.parse(localStorage.getItem('gn_leagues')||'null');var lg=db&&db.active&&db.list[db.active];if(lg)t=esc(lg.name)}catch(e){}return '<a class="i gnnI" href="'+withMock(ROOT+"league/")+'"><span class="e">🏆</span>Tournament<span class="v">'+t+'</span></a>'})();
+   '<a class="i gnnI" href="'+withMock(ROOT+"mygames/")+'"><span class="e">🎲</span>My games<span class="v">whose turn</span></a>'+'<button class="i gnnI" data-gnn="room"><span class="e">🎉</span>Game Night room<span class="v">'+(N?esc(N.code)+" · "+Object.keys(N.members||{}).length+" here":"start / join")+'</span></button>'+(function(){var t='set one up';try{var db=JSON.parse(localStorage.getItem('gn_leagues')||'null');var lg=db&&db.active&&db.list[db.active];if(lg)t=esc(lg.name)}catch(e){}return '<a class="i gnnI" href="'+withMock(ROOT+"league/")+'"><span class="e">🏆</span>Tournament<span class="v">'+t+'</span></a>'})();
   var first=P.querySelector("a.i");if(first)first.insertAdjacentHTML("afterend",h);else P.insertAdjacentHTML("afterbegin",h);
   var r=P.querySelector('[data-gnn="room"]');r.addEventListener("click",function(e){e.stopPropagation();S.remove();openSheet()})}
 /* TV: who's here, big */
@@ -209,7 +209,7 @@ if(d.body)boot();else d.addEventListener("DOMContentLoaded",boot);
    as played after 3 minutes of tapping around. Games can also call window.gnStatsRecord({won:true|false}). */
 (function(){try{
  var seg=location.pathname.split('/').filter(Boolean);var slug=seg[seg.length-1]||'';if(/\.html?$/.test(slug))slug=seg[seg.length-2]||'';if(slug==='teams')slug='werewords';
- if(!slug||/^(me|tv|remote|league|recap|trivianight|testnight|players|whatsplayed|amartin1983\.github\.io)$/.test(slug)||!document.querySelector('script[src*="gnnight.js"]'))return;
+ if(!slug||/^(me|tv|remote|league|recap|trivianight|testnight|players|whatsplayed|mygames|amartin1983\.github\.io)$/.test(slug)||!document.querySelector('script[src*="gnnight.js"]'))return;
  var KEY='gn_stats';function load(){try{return JSON.parse(localStorage.getItem(KEY))||{v:1,games:{},hist:[]}}catch(e){return{v:1,games:{},hist:[]}}}
  function save(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
  var done=false,finKeys={};
@@ -512,4 +512,6 @@ L.push('gnsafe.js?v=4');L.push('gnmenu.js?v=3');if(/\/(splendor|jaipur|nana|cita
 L.forEach(function(f){var s=document.createElement('script');s.async=false;s.src=B+f;document.head.appendChild(s)})}catch(e){}})();
 
 /* Dec 29, 2026: which games get played, and by whom (the home page says so in its last line). See lib/gnlog.js; the host's page is /whatsplayed/. */
-(function(){try{var a=document.querySelector('script[src*="gnnight.js"]');if(!a||!window.GNN_fb)return;var s=document.createElement('script');s.src=a.src.replace(/gnnight\.js.*$/,'')+'lib/gnlog.js?v=2';document.head.appendChild(s)}catch(e){}})();
+/* Dec 31, 2026: My games (/mygames/): whose turn it is in every online game. See lib/gnmine.js. */
+(function(){try{var a=document.querySelector('script[src*="gnnight.js"]');if(!a||!window.GNN_fb||/\/(tv|remote|mygames)\//.test(location.pathname))return;var s=document.createElement('script');s.src=a.src.replace(/gnnight\.js.*$/,'')+'lib/gnmine.js?v=1';document.head.appendChild(s)}catch(e){}})();
+(function(){try{var a=document.querySelector('script[src*="gnnight.js"]');if(!a||!window.GNN_fb)return;var s=document.createElement('script');s.src=a.src.replace(/gnnight\.js.*$/,'')+'lib/gnlog.js?v=3';document.head.appendChild(s)}catch(e){}})();

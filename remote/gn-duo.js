@@ -219,7 +219,7 @@
       if(gid&&!started){try{R("g/"+gid+"/seats/"+D.uid).remove();if(host){R("g/"+gid).remove()}}catch(e){}if(window.GNLink)GNLink.stop(gid)}
       D.gid=null;D.st=null;D.seat=-1;D.cfg=null;if(!quiet)close();try{history.replaceState(null,"",location.pathname+(QS.get("fbmock")?"?fbmock="+encodeURIComponent(QS.get("fbmock")):""))}catch(e){}
       if(window.GNStage)GNStage.off();if(D.A&&D.A.left)D.A.left();tvPill()},
-    get on(){return !!(D.gid&&D.st)},get version(){return D.v},get seat(){return D.seat},get gid(){return D.gid},
+    get on(){return !!(D.gid&&D.st)},get version(){return D.v},get state(){return D.st&&D.st.state||null}/* read only: lib/gnmine.js */,get seat(){return D.seat},get gid(){return D.gid},
     oppHere(){const ps=(D.st&&D.st.players)||[];const o=ps.find(p=>p.uid!==D.uid);return !!(o&&D.here[o.uid]&&Date.now()-D.here[o.uid]<70000)}
   };
   window.GNDuo=GN;
