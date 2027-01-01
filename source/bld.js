@@ -1,0 +1,32 @@
+// buildings kit for Citadels and Splendor. Canvas 300x340, ground line near y=300.
+const P=require("./ppl.js");const{S,line,fill,blur,T,el,wrap,sky,glow,dk,lt,mix,INK,rnd,stars,moon}=P;
+const{A_}=require("./spy.js")._h,OB=require("./ob.js");const{B,rep,ring,star}=OB;
+const o=(d,c,k={})=>S(d,c,{k:8,l:.35,ink:2.4,...k}),l=(d,w=2.4,c=INK,q=1)=>line(d,w,c,q),L=(d,w,c)=>line(d,w+4.5)+line(d,w,c)+T(`translate(-${w*.12} -${w*.12})`,line(d,w*.3,lt(c,.6),.7));
+const ro=(a,x,y,...s)=>T(`rotate(${a} ${x} ${y})`,...s);
+let q=1;
+const bricks=(x,y,w,h,c,g=15)=>{const r=rnd(++q);let s="";for(let j=0;j<h/g;j++)for(let i=-1;i<w/(g*1.9);i++)if(r()<.55)s+=line(`M${(x+i*g*1.9+(j%2)*g).toFixed(1)} ${(y+j*g+g).toFixed(1)}h${(g*1.5).toFixed(1)}`,1.8,dk(c,.55),.5)+(r()<.5?line(`M${(x+i*g*1.9+(j%2)*g).toFixed(1)} ${(y+j*g+g).toFixed(1)}v-${g*.8}`,1.6,dk(c,.55),.4):"");return s};
+const wall=(x,y,w,h,c,k={})=>o(B(x,y,w,h,1),c,{k:10,in:(k.plain?"":bricks(x,y,w,h,c))+fill(B(x+w*.72,y,w*.3,h,0),"#2a0f33",.2,3)+fill(B(x,y,w,7,0),"#1a0614",.3,2),...k});
+const gable=(x,y,w,h,c,v=9)=>o(`M${x-v} ${y+3}L${x+w/2} ${y-h}L${x+w+v} ${y+3}Z`,c,{in:rep(5,i=>line(`M${x-v} ${y-i*h/5}q6 5 12 0t12 0t12 0t12 0t12 0t12 0t12 0t12 0t12 0t12 0t12 0t12 0t12 0t12 0t12 0t12 0`,1.7,dk(c,.5),.6))+fill(`M${x+w/2} ${y-h}L${x+w+v} ${y+3}H${x+w/2+8}Z`,"#2a0f33",.22)});
+// roof seen from the side: a slab with tiles
+const slab=(x,y,w,h,c,v=10,n=14)=>o(`M${x-v} ${y+3}L${x+n} ${y-h}H${x+w-n}L${x+w+v} ${y+3}Z`,c,{in:rep(Math.ceil(h/10),i=>line(`M${x-v-10} ${y-i*10}`+"q6 5 12 0t12 0"+rep(Math.ceil(w/24)+2,()=>"t12 0t12 0"),1.7,dk(c,.5),.6))});
+const cren=(x,y,w,c,n=5,h=13)=>o(`M${x-4} ${y+10}V${y}`+rep(n,i=>{const u=(w+8)/(n*2-1);return`H${(x-4+u*(2*i)).toFixed(1)}V${y-h}H${(x-4+u*(2*i+1)).toFixed(1)}V${y}`})+`V${y+10}Z`,c,{k:4});
+const dome=(x,y,r,h,c)=>o(`M${x-r} ${y}C${x-r*1.15} ${y-h*.8} ${x-r*.3} ${y-h*.9} ${x} ${y-h*1.15}C${x+r*.3} ${y-h*.9} ${x+r*1.15} ${y-h*.8} ${x+r} ${y}Z`,c,{k:10,l:.5,in:[-.5,0,.5].map(a=>line(`M${x+a*r*1.5} ${y}Q${x+a*r*1.6} ${y-h*.7} ${x} ${y-h*1.15}`,1.8,dk(c,.45),.6)).join("")});
+const win=(x,y,w=14,h=22,c="#ffd978",a=1)=>{const d=a?`M${x-w/2} ${y+h}V${y+w/2}A${w/2} ${w/2} 0 0 1 ${x+w/2} ${y+w/2}V${y+h}Z`:B(x-w/2,y,w,h,1);return glow(x,y+h/2,w*1.3,"#ffe08a",c=="#ffd978"?.5:0)+o(d,c,{k:3,l:.5,in:line(`M${x} ${y}V${y+h}M${x-w} ${y+h*.6}H${x+w}`,2)})};
+const dark=(x,y,w=10,h=20)=>fill(`M${x-w/2} ${y+h}V${y+w/2}A${w/2} ${w/2} 0 0 1 ${x+w/2} ${y+w/2}V${y+h}Z`,"#1c1020");
+const door=(x,y,w=34,h=50,c="#7a4a24")=>o(`M${x-w/2} ${y}V${y-h+w/2}A${w/2} ${w/2} 0 0 1 ${x+w/2} ${y-h+w/2}V${y}Z`,c,{k:6,in:[-.25,0,.25].map(a=>line(`M${x+a*w} ${y}V${y-h}`,1.8,dk(c,.6))).join("")})+P.btn(x+w*.28,y-h*.4,2.6);
+const gate=(x,y,w=44,h=56)=>o(`M${x-w/2} ${y}V${y-h+w/2}A${w/2} ${w/2} 0 0 1 ${x+w/2} ${y-h+w/2}V${y}Z`,"#1c1020",{k:2,in:rep(5,i=>line(`M${x-w/2+(i+.5)*w/5} ${y-h}V${y-8}`,3,"#8a8a94"))+rep(3,i=>line(`M${x-w/2} ${y-h*.3-i*14}h${w}`,3,"#8a8a94"))});
+const flag=(x,y,c,s=1)=>L(`M${x} ${y}V${y-34*s}`,2.6,"#8a5a34")+o(`M${x+1} ${y-34*s}C${x+12*s} ${y-40*s} ${x+18*s} ${y-26*s} ${x+32*s} ${y-31*s}V${y-15*s}C${x+18*s} ${y-10*s} ${x+12*s} ${y-22*s} ${x+1} ${y-16*s}Z`,c,{k:3});
+const tower=(x,y,w,h,c,rc,rh,b=300)=>wall(x,y,w,b-y,c)+(rc?gable(x,y,w,rh||w,rc,7):cren(x,y,w,c,4));
+const tree=(x,y,s=1,c="#4a8a3a")=>T(`translate(${x} ${y}) scale(${s})`,L("M0 0V-30",8,"#7a4a24")+o("M-30 -34C-44 -52 -24 -72 -14 -68C-10 -88 22 -88 22 -66C42 -66 42 -38 26 -32C14 -22 -18 -22 -30 -34Z",c,{k:9}));
+const pine=(x,y,s=1,c="#2f6a48")=>T(`translate(${x} ${y}) scale(${s})`,L("M0 0V-12",6,"#7a4a24")+o("M-24 -10L0 -48L24 -10Z",c)+o("M-19 -32L0 -66L19 -32Z",c)+o("M-13 -54L0 -84L13 -54Z",c));
+const bush=(x,y,s=1,c="#5a9a44")=>T(`translate(${x} ${y}) scale(${s})`,o("M-28 0C-40 -16 -20 -28 -12 -22C-6 -36 18 -32 18 -20C34 -22 38 -2 28 0Z",c,{k:6}));
+const cloud=(x,y,s=1,c="#ffffff")=>T(`translate(${x} ${y}) scale(${s})`,S("M-40 10C-60 8 -54 -14 -36 -12C-32 -34 2 -34 8 -16C30 -28 54 -8 40 8C34 16 -30 14 -40 10Z",c,{k:6,d:.12,ink:0}));
+const hills=(c1,c2,y=250)=>fill(`M-10 ${y}C40 ${y-44} 90 ${y-30} 140 ${y-10}S250 ${y-50} 310 ${y-14}V350H-10Z`,c1)+blur(`M-10 ${y}C40 ${y-44} 90 ${y-30} 140 ${y-10}S250 ${y-50} 310 ${y-14}`,5,lt(c1,.6),.7,2)+(c2?fill(`M-10 ${y+22}C60 ${y} 130 ${y+34} 200 ${y+14}S290 ${y+20} 310 ${y+12}V350H-10Z`,c2):"");
+const peaks=(c,y=250,sn=1)=>[[20,-110,90],[110,-150,110],[220,-130,100],[300,-100,90]].map(([x,h,w])=>o(`M${x-w} ${y+20}L${x} ${y+h}L${x+w} ${y+20}Z`,c,{ink:0,k:12})+(sn?fill(`M${x-w*.25} ${y+h*.72}L${x} ${y+h}L${x+w*.25} ${y+h*.72}L${x+w*.1} ${y+h*.64}L${x} ${y+h*.74}L${x-w*.1} ${y+h*.62}Z`,"#ffffff",.9):"")).join("");
+const ground=(c="#8a9a54",y=296)=>S(`M-10 ${y}C60 ${y-6} 220 ${y-5} 310 ${y}V350H-10Z`,c,{k:10,ink:2.4})+rep(14,i=>line(`M${(i*67)%300} ${y+12+(i*13)%30}l3 -6l3 6`,1.6,dk(c,.4),.6));
+const cobble=(c="#a89880",y=292)=>S(`M-10 ${y}H310V350H-10Z`,c,{k:10,ink:2.4,in:rep(26,i=>line(`M${(i*53)%310-10} ${y+12+(i*11)%40}q9 -8 18 0`,1.8,dk(c,.45),.6))});
+const sea=(y,c="#3a8ac0")=>S(`M-10 ${y}q20 -8 40 0t40 0t40 0t40 0t40 0t40 0t40 0t50 0V350H-10Z`,c,{k:10,ink:2})+rep(12,i=>line(`M${(i*71)%290} ${y+16+(i*19)%(330-y)}q8 -6 16 0t16 0`,2,"#d4f0ff",.7));
+const man=(x,y,s,c,h="#5a3018",sk="#e8b48c",x1="")=>T(`translate(${x} ${y}) scale(${s})`,o("M-20 0C-22 -40 -14 -52 0 -52C14 -52 22 -40 20 0Z",c,{k:6})+o(el(0,-64,13,14),sk,{k:4})+fill("M-14 -66C-15 -84 15 -84 14 -66C8 -74 -8 -74 -14 -66Z",h)+x1);
+const day=()=>sky("#7ab8e4","#d8ecf4","#fbeed4")+cloud(60,80,.8)+cloud(236,60,.9),dusk=()=>sky("#5a5aa0","#e0889a","#ffd8a0")+cloud(70,90,.8,"#f8c8c8")+cloud(240,64,.7,"#f8c8c8"),night=()=>sky("#14163e","#34407a","#6a70a8")+stars(30,180,7)+moon(238,64,22);
+const cart=(x,y,s,c,load)=>T(`translate(${x} ${y}) scale(${s})`,load+o("M-46 -30H46L36 0H-36Z",c||"#8a5a34",{in:line("M-46 -16H46",2)})+[-22,24].map(a=>o(el(a,4,14),"#5a3a20",{k:3})+o(el(a,4,5),"#c8a060",{k:1})+rep(4,i=>line(`M${a} 4l${Math.cos(i*.8)*12} ${Math.sin(i*.8)*12}`,2))).join(""));
+module.exports={...P,...OB,o,l,L,ro,wall,gable,slab,cren,dome,win,dark,door,gate,flag,tower,tree,pine,bush,cloud,hills,peaks,ground,cobble,sea,man,day,dusk,night,cart,bricks,A_};

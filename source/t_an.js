@@ -1,0 +1,1 @@
+const P=require("./ppl.js");const A=require("./spy.js")._h.A_;const W={};for(const k of ["Mouse","Hedgehog","Frog","Squirrel","Owl","Raccoon","Pigeon","Crow","Fox","Sheep","Rabbit","Bear","Koala","Panda"])W[k]=()=>P.wrap(P.sky("#ffffff","#dddddd")+A(k),1);module.exports=W;
