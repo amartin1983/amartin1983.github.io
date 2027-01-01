@@ -174,6 +174,7 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}cat
 const norm=s=>String(s||"").trim().toLowerCase();
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let state="join",err="",peer=null,conn=null,S=null,code=(qs.get("c")||store.get("gnr_code","")).toUpperCase().replace(/[^A-Z]/g,"").slice(0,4),name=store.get("gnr_name","")||(()=>{try{return(JSON.parse(localStorage.getItem("gn_me")||"{}")||{}).name||""}catch(e){return""}})();
+/* for lib/gnpad.js: which TV, and is this the host phone */window.__rm=()=>({code,on:/^(tvhome|live|switching|done|lost)$/.test(state),host:!!(state==="tvhome"?TVH&&TVH.host&&norm(TVH.you)===norm(TVH.host):S&&S.isHost)});
 let holding=false,dragging=false,lastNeedle=-1,typing=false,localSel=null,ctlOpen=false,ctlTimer=null;
 function load(src){return new Promise((res,rej)=>{if(window.Peer)return res();const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 let WL=null;async function wake(){try{if("wakeLock" in navigator&&!WL){WL=await navigator.wakeLock.request("screen");WL.addEventListener("release",()=>{WL=null})}}catch(e){}}

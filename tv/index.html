@@ -2674,7 +2674,7 @@ async function start(){
   peer.on("connection",c=>{
     c.on("open",()=>{const n=String((c.metadata&&c.metadata.name)||"Phone").slice(0,20);c.gnName=n;conns.add(c);if(!host||/^angel\b/i.test(n)&&!gave)host=n;if(window.__tvWake)__tvWake();
       status(`📱 ${conns.size} phone${conns.size>1?"s":""} connected. 👑 ${host} picks the game.`);sendAll();chime();if(window.gnWho)gnWho()});
-    c.on("data",d=>{if(!d)return;if(d.t&&window.__tvWake)__tvWake();const isH=host&&c.gnName.toLowerCase()===host.toLowerCase();
+    c.on("data",d=>{if(!d)return;if(d.t&&window.__tvWake)__tvWake();const isH=host&&(c.gnName||"").toLowerCase()===host.toLowerCase();
       if(d.t==="go"&&GAMES[d.g]&&(isH||!hostOn()))go(d.g,d.m);
       if(d.t==="claimhost"&&(!hostOn()||/^angel\b/i.test(c.gnName))){host=c.gnName;sendAll()}
       if(d.t==="givehost"&&isH){const t=[...conns].find(z=>z.gnName.toLowerCase()===String(d.to).toLowerCase());if(t){host=t.gnName;gave=true;sendAll()}}});
@@ -2695,6 +2695,11 @@ let WL=null;(async()=>{try{if("wakeLock" in navigator)WL=await navigator.wakeLoc
 remember();
 buildPicker(x=>{GAMES[x.seg]={name:x.name,path:x.seg,noRemote:true};sendAll()});
 start();
+/* picked with the phone remote inside a game (lib/gnpad.js): the TV comes here with &open=GAME. Wait a moment for the phones, then open it the way the menu does. */
+window.__tvOpen=slug=>{if(leaving)return;const k=Object.keys(GAMES).find(x=>GAMES[x].path===slug||slug==="werewolf"&&x==="werewolf"),t=document.querySelector('a.tile[data-tseg="'+slug+'"]');
+  if(k&&!GAMES[k].tvauto&&!GAMES[k].duo&&!GAMES[k].fam){go(k);return}if(t){["fbmock","peerhost"].forEach(z=>{if(qs.get(z)&&t.href.indexOf(z+"=")<0)t.href+=(t.search?"&":"?")+z+"="+encodeURIComponent(qs.get(z))});/* test pages only */t.click();return}if(k)go(k)};
+if(/^[a-z0-9-]{2,30}$/.test(qs.get("open")||"")){const g=qs.get("open");history.replaceState(null,"",location.pathname+"?"+[...qs].filter(x=>x[0]!=="open").map(x=>x[0]+"="+encodeURIComponent(x[1])).join("&"));let n=0,seen=0;$("going").textContent="Opening the game...";$("going").classList.add("on");
+  const w=setInterval(()=>{n++;if(conns.size!==seen){seen=conns.size;n=Math.max(n,20);if(n>24)n=24}if(n>(seen?28:40)){clearInterval(w);$("going").classList.remove("on");__tvOpen(g)}},250)}
 /* a kids' game picked with the TV's own remote: tell the phones, so they come along */
 /* Werewolf on the TV is always the public screen (code, who is alive, the vote), never the moderator's page: that one shows every role */
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest('a[href$="/werewolf/"],a[href*="/werewolf/?"]');if(!w||e.metaKey||e.ctrlKey)return;e.preventDefault();e.stopPropagation();if(!leaving)go("werewolf")},true);
