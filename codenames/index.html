@@ -2063,7 +2063,10 @@ if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fit);
 const keyQ=(location.search.match(/[?&]key=(classic|duet)-([A-Z]{4})/i)||[]);
 if(keyQ[2]){ const ed=(location.search.match(/[?&]ed=(\w+)/)||[])[1]; edition=ed&&EDS[ed]?ed:"classic"; const f=codeCfg(keyQ[2].toUpperCase()); wOrig=f.o; if(f.o<10) wLvl=f.lv; cnTeams(((location.search.match(/[?&]c=([\w,]+)/)||[])[1]||"").split(",")); tab="key"; }
 else try{ const q=JSON.parse(localStorage.getItem("cn-qk")||"null"); if(q&&Date.now()-(q.d||0)<8*36e5) cnTeams(q.t); }catch(e){}
-let G = keyQ[2] ? Object.assign(deal(keyQ[1].toLowerCase(), keyQ[2].toUpperCase()),{rev:0,at:Date.now()}) : loadGame() || deal("classic", newCode());
+let G = keyQ[2] ? Object.assign(deal(keyQ[1].toLowerCase(), keyQ[2].toUpperCase()),{rev:0,at:Date.now()}) : startOver() || loadGame() || deal("classic", newCode());
+/* "Start over" on the phone's TV remote (lib/gnpad.js) leaves a note: a new board of the same kind, not the saved one */
+function startOver(){ try{ const a=JSON.parse(sessionStorage.getItem("gn_again")||"null"); sessionStorage.removeItem("gn_again"); if(!a||a.g!=="codenames"||Date.now()-a.t>90000) return null; const o=loadGame(); return Object.assign(deal(o&&o.mode==="duet"?"duet":"classic", newCode()),{rev:1,at:Date.now(),again:1}); }catch(e){ return null; } }
+if(G.again){ delete G.again; saveGame(); } /* so a refreshed TV keeps the new board */
 if(G.over) dismissed=true;
 render();
 

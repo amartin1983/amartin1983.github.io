@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Encuesta">
 <link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png">
-<link rel="stylesheet" href="../lib/gnparty.css?v=1"><style>:root{--bg:url(../art/bg-encuesta.webp?v=1)}</style>
+<link rel="stylesheet" href="../lib/gnparty.css?v=2"><style>:root{--bg:url(../art/bg-encuesta.webp?v=1)}</style>
 <style>
 .qq{font:400 3.1rem/1.1 var(--disp);color:#fff}.qq .en{display:block;font:800 1.9rem/1.15 var(--tx);color:var(--gold);opacity:1;margin-top:.3rem}
 .bd{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);grid-auto-flow:column;gap:.9rem;background:linear-gradient(#f3b02c,#b96a10);border:.4rem solid #ffe08a;border-radius:1.8rem;padding:1.1rem}
@@ -30,7 +30,7 @@
 </head><body>
 <a class="b dim home" href="../">🏠 Game Night</a>
 <main id="app"></main>
-<script src="../lib/qrcode.js"></script><script src="../lib/gnparty.js?v=2"></script><script src="q.js?v=1"></script>
+<script src="../lib/qrcode.js"></script><script src="../lib/gnparty.js?v=3"></script><script src="q.js?v=1"></script>
 <script>
 (function(){"use strict";var GP=window.GP,E=GP.E,L=GP.L,T1=GP.T1,Q=window.ENQ;
 /* La Encuesta: two teams shout, one person runs the board. States: setup, face (who answered first), play, steal, done (the rest of the board), over */
@@ -83,7 +83,7 @@ var H={slug:"encuesta",
   h+=S.xn&&S.fx==="buzz"?'<div class="bigx" data-n="'+S.xn+'">'+"<i>X</i>".repeat(S.xs||1)+"</div>":"";
   return h+"</div>"},
  phone:function(S){var me=S.host&&S.host.u===GP.me,q=Q[S.q],h='<div class="ph">';if(GP.lost)h+='<div class="lost">'+L("La tele no contesta. ¿Sigue abierta?","The TV isn't answering. Is it still open?")+"</div>";
-  if(!me){h+='<div class="pn" style="text-align:center"><h2>La Encuesta</h2><p>'+L("Mira la tele y grita las respuestas.","Watch the TV and shout your answers.")+'</p></div><div class="pn"><p style="margin-top:0">'+(S.host?E(S.host.n||"Alguien")+" "+L("tiene las respuestas.","has the answers."):L("¿Quién va a leer las preguntas? Ese teléfono ve las respuestas.","Who will read the questions? That phone sees the answers."))+'</p><button class="b go w" data-c="host">🎤 '+L("Yo soy el conductor","I'm the host")+"</button></div>";return h+sc(S)+"</div>"}
+  if(!me){h+='<div class="pn" style="text-align:center"><h2>La Encuesta</h2><p>'+L("Mira la tele y grita las respuestas.","Watch the TV and shout your answers.")+'</p></div><div class="pn"><p style="margin-top:0">'+(S.host?E(S.host.n||"Alguien")+" "+L("tiene las respuestas.","has the answers."):L("¿Quién va a leer las preguntas? Ese teléfono ve las respuestas.","Who will read the questions? That phone sees the answers."))+'</p><button class="b go w" data-c="host">🎤 '+L("Yo soy el conductor","I'm the host")+"</button></div>";return h+sc(S)+GP.qrB(1)+"</div>"}
   h+=sc(S);
   if(S.ph==="setup")return h+'<div class="pn"><h2>🎤 '+L("Eres el conductor","You're the host")+'</h2><p>'+L("Tu teléfono ve las respuestas. No lo enseñes.","Your phone sees the answers. Don't show it.")+'</p><div class="two"><input id="n0" maxlength="14" placeholder="'+GP.tn(0)+'" aria-label="Team 1"><input id="n1" maxlength="14" placeholder="'+GP.tn(1)+'" aria-label="Team 2"></div><div class="two" style="margin-top:10px"><button class="b" data-c="setT">🔀 '+L("Equipos","Teams")+'</button><button class="b" data-c="setR">'+L("Rondas","Rounds")+": "+S.R+'</button></div><button class="b w" style="margin-top:10px" data-c="lang">🌎 '+{both:"Español + English",es:"Español",en:"English"}[S.lang]+'</button></div><button class="b go w" data-c="start">▶ '+L("Empezar","Start")+'</button>'+GP.oldB()+'<button class="b dim w" data-c="_rules">📜 '+L("Cómo se juega","How to play")+"</button></div>";
   if(S.ph==="over")return h+'<div class="pn"><h2>🏁 '+L("¡Se acabó!","That's the game!")+'</h2></div><button class="b go w" data-c="start">🔄 '+L("Otra vez","Play again")+'</button><button class="b w" data-c="new">⚙️ '+L("Cambiar equipos","Change teams")+"</button>"+und()+"</div>";
@@ -100,7 +100,7 @@ var H={slug:"encuesta",
   return h+und()+"</div>"},
  wait:function(){return'<div class="ph"><div class="pn"><h2>La Encuesta</h2><p>'+(GP.nolink?"No internet. Check the connection and scan again. · Sin conexión. Intenta otra vez.":"Buscando la tele… · Looking for the TV…")+"</p></div></div>"},
  after:function(){/* typed team names go over when you leave the box */[0,1].forEach(function(i){var e=document.getElementById("n"+i);if(e)e.onchange=function(){if(e.value.trim())GP.act("name",i+e.value)}})}};
-function und(){return'<div class="two"><button class="b dim" data-c="undo">↶ '+L("Deshacer","Undo")+'</button><button class="b dim" data-c="hostoff">'+L("Dejar de ser conductor","Stop hosting")+"</button></div>"+(GP.S.ph==="over"?"":GP.newB())}
+function und(){return'<div class="two"><button class="b dim" data-c="undo">↶ '+L("Deshacer","Undo")+'</button><button class="b dim" data-c="hostoff">'+L("Dejar de ser conductor","Stop hosting")+"</button></div>"+GP.qrB(1)+(GP.S.ph==="over"?"":GP.newB())}
 function sc(S){return'<div class="sc">'+[0,1].map(function(i){return'<div class="'+(turn(S)===i?"on":"")+'"><b>'+GP.tn(i)+"</b><i>"+S.sc[i]+"</i></div>"}).join("")+"</div>"}
 function turn(S){return S.ph==="play"?S.tm:S.ph==="steal"?1-S.tm:S.ph==="done"?S.won:-1}
 function sb(S,i){return'<div class="sb t'+i+(turn(S)===i?" on":"")+'"><b'+GP.tz(i)+'>'+GP.tn(i)+"</b><i>"+S.sc[i]+"</i></div>"}
