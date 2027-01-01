@@ -18,6 +18,7 @@
 .an.o.t2 .t{font-size:2.35rem}.an.o.t3 .t{font-size:2rem}
 @keyframes fl{0%{transform:rotateX(90deg)}100%{transform:none}}
 .ft{display:flex;align-items:center;gap:1rem;min-height:5.6rem}.ft .say{flex:1;background:rgba(38,10,24,.86);border-radius:1.2rem;padding:.7rem 1.4rem;font-size:2.1rem;line-height:1.15}.ft .b{font-size:1.9rem}
+.stl{background:linear-gradient(#d8352a,#8f1a18)!important;color:#fff;border-color:#ffcf4d}.ft .say.stl{font-size:2.5rem;border:.3rem solid #ffcf4d;animation:st .5s 3}@keyframes st{50%{transform:scale(1.04)}}.ph .ask{border:4px solid var(--gold);background:#5a1a30}.px{background:rgba(38,10,24,.86);border-radius:14px;padding:8px;display:flex;gap:8px;align-items:center;font-size:16px;line-height:1.2}.px i{flex:none;width:44px;height:44px;border-radius:10px;font:400 32px/44px var(--disp);text-align:center;background:rgba(38,10,24,.86);color:rgba(255,255,255,.22)}.px i.on{background:#bf2a20;color:#fff}.px span{margin-left:4px}
 .bk{font:400 4.6rem/1 var(--disp);color:var(--gold)}.xs{display:flex;gap:.5rem}.xs i{font:400 4.2rem/5rem var(--disp);font-style:normal;width:5rem;height:5rem;border-radius:.9rem;text-align:center;background:rgba(38,10,24,.86);color:rgba(255,255,255,.18)}.xs i.on{background:#bf2a20;color:#fff}
 .bigx{position:fixed;inset:0;display:flex;gap:2rem;align-items:center;justify-content:center;z-index:9;pointer-events:none;animation:bx 1.5s forwards}.bigx i{font:400 24rem/1 var(--disp);font-style:normal;color:#e8281c;-webkit-text-stroke:.8rem #fff;paint-order:stroke;text-shadow:0 1rem 0 #5a0c08}@keyframes bx{0%{transform:scale(.3);opacity:0}15%{transform:scale(1.1);opacity:1}25%,80%{transform:none;opacity:1}100%{opacity:0}}
 .bd.c9{grid-template-columns:repeat(3,1fr);grid-auto-flow:row;gap:.8rem}.an.cb{text-align:left;color:#fff;cursor:pointer;padding:0}.an.cb .t,.an.no .t{flex:1;padding:0 1.3rem;font:400 2.5rem/1.04 var(--disp)}.an.cb .en,.an.no .en{display:block;font:800 1.7rem/1.1 var(--tx);color:var(--gold);opacity:1}.an.cb.t2 .t,.an.cb.t3 .t,.an.no.t2 .t,.an.no.t3 .t,.c9 .an.o.t2 .t,.c9 .an.o.t3 .t{font-size:2.05rem}.c9 .an.o .t{font-size:2.5rem;padding-left:1.1rem}.c9 .an.o .p{width:5.6rem;font-size:3rem}.an.no{opacity:.55;background:#3a1428}.an.no .p{align-self:stretch;display:grid;place-items:center;width:5.6rem;color:#ff6a5a;font:400 3.4rem/1 var(--disp)}
@@ -35,10 +36,12 @@
 /* La Encuesta: two teams shout, one person runs the board. States: setup, face (who answered first), play, steal, done (the rest of the board), over */
 function seen(){return GP.lg("enc_seen")||[]}
 function pick(S){var u=seen().filter(function(i){return i<Q.length}),L=[];Q.forEach(function(_,i){if(u.indexOf(i)<0&&i!==S.q)L.push(i)});if(!L.length){u=[];L=Q.map(function(_,i){return i}).filter(function(i){return i!==S.q})}var q=L[Math.floor(Math.random()*L.length)];u.push(q);GP.ls("enc_seen",u);
- S.q=q;S.open=Q[q].a.map(function(){return 0});S.x=0;S.bank=0;S.tm=-1;S.ph="face";S.gone=[];S.won=-1;
+ S.q=q;S.open=Q[q].a.map(function(){return 0});S.x=0;S.bank=0;S.tm=-1;S.ph="face";S.gone=[];S.won=-1;S.f2=0;S.stole=0;
  /* the order of the choices, for playing without a phone */var o=[0,1,2,3,4,5,6,7,8];for(var i=8;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=o[i];o[i]=o[j];o[j]=t}S.ord=o;S.fx="go"}
 function mul(S){return S.r===S.R?2:1}
 function show(S,i){if(S.open[i])return false;S.open[i]=1;S.bank+=Q[S.q].a[i][2]*mul(S);S.fx="ding";S.last=i}
+/* the turn has to go to a team before the strikes can count: after the top answer, or after both people have tried */
+function need(S){var n=S.open.filter(Boolean).length;return S.ph==="face"&&(n>1||n===1&&!!(S.open[0]||S.f2))}
 function win(S,t){S.won=t;S.sc[t]+=S.bank;S.ph="done";S.fx="win";S.paid=S.bank}
 var H={slug:"encuesta",
  fresh:function(){return{ph:"setup",T:GP.TEAMS[0],tp:0,sc:[0,0],R:6,r:0,lang:"both",host:null,q:-1,open:[],x:0,bank:0,tm:-1,xn:0}},
@@ -52,10 +55,10 @@ var H={slug:"encuesta",
   if(c==="new"){var k=H.fresh();k.T=S.T;k.tp=S.tp;k.lang=S.lang;k.R=S.R;k.host=S.host;GP.S=k;return}
   if(c==="swap"&&S.ph==="face"){pick(S);return}
   if(c==="rev"){a=+a;if(!(a in S.open))return false;
-   if(S.ph==="face")return show(S,a);
+   if(S.ph==="face")return need(S)?false:show(S,a);
    if(S.ph==="done"){if(S.open[a])return false;S.open[a]=2;S.fx="flip";return}
-   if(show(S,a)===false)return false;if(S.ph==="steal")win(S,1-S.tm);else if(S.ph==="play"&&S.open.every(Boolean))win(S,S.tm);return}
-  if(c==="x"){if(S.ph==="face"){S.fx="buzz";S.xn++;S.xs=1;return}
+   if(show(S,a)===false)return false;if(S.ph==="steal"){S.stole=1;win(S,1-S.tm)}else if(S.ph==="play"&&S.open.every(Boolean))win(S,S.tm);return}
+  if(c==="x"){if(S.ph==="face"){if(need(S))return false;if(S.open.some(Boolean))S.f2=1;S.fx="buzz";S.xn++;S.xs=1;return}
    if(S.ph==="play"){S.x++;S.fx="buzz";S.xn++;S.xs=S.x;if(a!==undefined)S.gone.push(+a);if(S.x>=3)S.ph="steal";return}
    if(S.ph==="steal"){if(a!==undefined)S.gone.push(+a);S.xn++;S.xs=1;win(S,S.tm);S.fx="buzz";return}return false}
   if(c==="team"){if(S.ph!=="face")return false;S.tm=+a;S.ph="play";S.fx="flip";if(S.open.every(Boolean))win(S,S.tm);return}
@@ -74,7 +77,7 @@ var H={slug:"encuesta",
   /* no phone: once a team has the turn, the choices are the board */
   if(!hs&&(S.ph==="play"||S.ph==="steal"))h+='<div class="bd c9">'+S.ord.map(function(k){var a=k<6?q.a[k]:q.x[k-6],o=k<6&&S.open[k],g=k>5&&S.gone.indexOf(k)>=0;return o?'<div class="an o'+sz(a)+'"><span class="t">'+TX(a)+'</span><span class="p">'+a[2]+"</span></div>":g?'<div class="an no'+sz(a)+'"><span class="t">'+TX(a)+'</span><span class="p">X</span></div>':'<button class="an cb'+sz(a)+'" data-c="pick" data-a="'+k+'"><span class="t">'+TX(a)+"</span></button>"}).join("")+"</div>";
   else h+='<div class="bd">'+q.a.map(function(a,i){var o=S.open[i];return o?'<div class="an o'+(o===2?" late":"")+sz(a)+'"><span class="t">'+TX(a)+'</span><span class="p">'+a[2]+"</span></div>":'<div class="an"><span class="n">'+(i+1)+"</span></div>"}).join("")+"</div>";
-  h+='<div class="ft">'+(S.ph==="face"||S.ph==="done"?"":'<div class="xs">'+xs(S)+"</div>")+'<div class="say">'+msg(S)+"</div>"+(S.ph!=="done"?'<div class="bk">'+S.bank+"</div>":"");
+  h+='<div class="ft">'+(S.ph==="face"||S.ph==="done"?"":'<div class="xs">'+xs(S)+"</div>")+'<div class="say'+(S.ph==="steal"?" stl":"")+'">'+msg(S)+"</div>"+(S.ph!=="done"?'<div class="bk">'+S.bank+"</div>":"");
   if(!hs){if(S.ph==="face")h+='<button class="b ta" data-c="team" data-a="0">'+GP.tn(0)+'</button><button class="b tb" data-c="team" data-a="1">'+GP.tn(1)+"</button>";else if(S.ph==="done")h+=S.open.every(Boolean)?'<button class="b go" data-c="next">'+(S.r>=S.R?"🏁 "+L("Final","Final score"):"▶ "+L("Siguiente","Next"))+"</button>":'<button class="b go" data-c="all">👀 '+L("Ver todo","Show the rest")+"</button>"}
   h+="</div>";
   h+=S.xn&&S.fx==="buzz"?'<div class="bigx" data-n="'+S.xn+'">'+"<i>X</i>".repeat(S.xs||1)+"</div>":"";
@@ -84,12 +87,16 @@ var H={slug:"encuesta",
   h+=sc(S);
   if(S.ph==="setup")return h+'<div class="pn"><h2>🎤 '+L("Eres el conductor","You're the host")+'</h2><p>'+L("Tu teléfono ve las respuestas. No lo enseñes.","Your phone sees the answers. Don't show it.")+'</p><div class="two"><input id="n0" maxlength="14" placeholder="'+GP.tn(0)+'" aria-label="Team 1"><input id="n1" maxlength="14" placeholder="'+GP.tn(1)+'" aria-label="Team 2"></div><div class="two" style="margin-top:10px"><button class="b" data-c="setT">🔀 '+L("Equipos","Teams")+'</button><button class="b" data-c="setR">'+L("Rondas","Rounds")+": "+S.R+'</button></div><button class="b w" style="margin-top:10px" data-c="lang">🌎 '+{both:"Español + English",es:"Español",en:"English"}[S.lang]+'</button></div><button class="b go w" data-c="start">▶ '+L("Empezar","Start")+'</button><button class="b dim w" data-c="_rules">📜 '+L("Cómo se juega","How to play")+"</button></div>";
   if(S.ph==="over")return h+'<div class="pn"><h2>🏁 '+L("¡Se acabó!","That's the game!")+'</h2></div><button class="b go w" data-c="start">🔄 '+L("Otra vez","Play again")+'</button><button class="b w" data-c="new">⚙️ '+L("Cambiar equipos","Change teams")+"</button>"+und()+"</div>";
-  h+='<div class="pn"><small>'+T1("Ronda","Round")+" "+S.r+"/"+S.R+(mul(S)>1?" · ×2":"")+" · "+T1("Léela en voz alta","Read it out loud")+'</small><div class="hq">'+(S.lang==="en"?E(q.en):E(q.es)+(S.lang==="both"?'<small class="en">'+E(q.en)+"</small>":""))+"</div></div><div>"+msg(S)+"</div>";
+  h+='<div class="pn"><small>'+T1("Ronda","Round")+" "+S.r+"/"+S.R+(mul(S)>1?" · ×2":"")+" · "+T1("Léela en voz alta","Read it out loud")+'</small><div class="hq">'+(S.lang==="en"?E(q.en):E(q.es)+(S.lang==="both"?'<small class="en">'+E(q.en)+"</small>":""))+"</div></div>"+(S.ph==="face"?"":'<div class="'+(S.ph==="steal"?"pn stl":"pn")+'">'+msg(S)+"</div>");
+  var nd=need(S);
+  if(S.ph==="face")h+='<div class="pn'+(S.open.some(Boolean)?" ask":"")+'"><p style="margin:0 0 8px"><b>'+L("¿Qué equipo juega?","Which team plays?")+"</b><br>"+(S.open.some(Boolean)?nd?L("Tócalo para seguir. Desde aquí cuentan las ❌.","Tap it to go on. From here the ❌ count."):L("Tócalo, o marca lo que dijo la otra persona.","Tap it, or mark what the other person said."):L("Marca lo que digan. Luego toca al equipo que ganó el turno.","Mark what they say. Then tap the team that won the turn."))+'</p><div class="two"><button class="b ta" data-c="team" data-a="0">'+GP.tn(0)+'</button><button class="b tb" data-c="team" data-a="1">'+GP.tn(1)+"</button></div></div>";
+  if(nd)return h+und()+"</div>";
+  if(S.ph==="play"||S.ph==="steal")h+='<div class="px">'+xs(S)+"<span>"+(S.ph==="steal"?L("Una sola respuesta","Only one answer"):L("Con 3, el otro equipo roba","At 3, the other team can steal"))+"</span></div>";
   if(S.ph==="done")h+=S.open.every(Boolean)?"":'<button class="b w" data-c="all">👀 '+L("Enseñar el resto en la tele","Show the rest on the TV")+"</button>";
   if(S.ph==="done")h+='<button class="b go w" data-c="next">'+(S.r>=S.R?"🏁 "+L("Resultado final","Final score"):"▶ "+L("Siguiente pregunta","Next question"))+"</button>";
   h+=q.a.map(function(a,i){var o=S.open[i];return'<button class="ha'+(o?" o":"")+'" data-c="rev" data-a="'+i+'"'+(o?" disabled":"")+"><i>"+(o?"✓":i+1)+"</i><span>"+(S.lang==="en"?E(a[1]):E(a[0])+(S.lang==="both"&&a[0]!==a[1]?'<small class="en">'+E(a[1])+"</small>":""))+"</span><b>"+a[2]+"</b></button>"}).join("");
-  if(S.ph!=="done")h+='<button class="b red w" data-c="x" style="font-size:22px">❌ '+L("No está","Not up there")+(S.ph==="play"?" ("+S.x+"/3)":"")+"</button>";
-  if(S.ph==="face")h+='<div class="pn"><p style="margin:0 0 8px">'+L("¿Quién ganó el turno?","Who won the turn?")+'</p><div class="two"><button class="b ta" data-c="team" data-a="0">'+GP.tn(0)+'</button><button class="b tb" data-c="team" data-a="1">'+GP.tn(1)+'</button></div></div><button class="b dim w" data-c="swap">🔀 '+L("Otra pregunta","Different question")+"</button>";
+  if(S.ph!=="done")h+='<button class="b red w" data-c="x" style="font-size:22px">❌ '+(S.ph==="steal"?L("Mal: los puntos son de "+GP.tn(S.tm),"Wrong: "+GP.tn(S.tm)+" keep the points"):L("No está","Not up there")+(S.ph==="play"?" ("+S.x+"/3)":""))+"</button>";
+  if(S.ph==="face")h+='<button class="b dim w" data-c="swap">🔀 '+L("Otra pregunta","Different question")+"</button>";
   return h+und()+"</div>"},
  wait:function(){return'<div class="ph"><div class="pn"><h2>La Encuesta</h2><p>'+(GP.nolink?"No internet. Check the connection and scan again. · Sin conexión. Intenta otra vez.":"Buscando la tele… · Looking for the TV…")+"</p></div></div>"},
  after:function(){/* typed team names go over when you leave the box */[0,1].forEach(function(i){var e=document.getElementById("n"+i);if(e)e.onchange=function(){if(e.value.trim())GP.act("name",i+e.value)}})}};
@@ -98,7 +105,7 @@ function sc(S){return'<div class="sc">'+[0,1].map(function(i){return'<div class=
 function turn(S){return S.ph==="play"?S.tm:S.ph==="steal"?1-S.tm:S.ph==="done"?S.won:-1}
 function sb(S,i){return'<div class="sb t'+i+(turn(S)===i?" on":"")+'"><b'+GP.tz(i)+'>'+GP.tn(i)+"</b><i>"+S.sc[i]+"</i></div>"}
 function xs(S){return[1,2,3].map(function(i){return'<i class="'+(S.x>=i?"on":"")+'">X</i>'}).join("")}
-function msg(S){var o=S.tm<0?0:1-S.tm;return S.ph==="face"?L("Pasa uno de cada equipo. ¡El primero que conteste!","One from each team steps up. First answer wins the turn!"):S.ph==="play"?"<b>"+GP.tn(S.tm)+"</b>: "+L("¡Digan sus respuestas!","shout your answers!"):S.ph==="steal"?"<b>"+GP.tn(o)+"</b>: "+L("¡una respuesta para robar!","one answer to steal!"):"<b>"+GP.tn(S.won)+"</b> +"+S.paid+" 🎉"+(mul(S)>1?" (×2)":"")}
+function msg(S){var o=S.tm<0?0:1-S.tm;return S.ph==="face"&&S.open.some(Boolean)?L("¿Qué equipo juega? Tres ❌ y el otro roba.","Which team plays? Three ❌ and the other team can steal."):S.ph==="face"?L("Pasa uno de cada equipo. ¡El primero que conteste!","One from each team steps up. First answer wins the turn!"):S.ph==="play"?"<b>"+GP.tn(S.tm)+"</b>: "+(S.x===2?L("¡cuidado! Una ❌ más y les roban.","careful! One more ❌ and they can steal."):L("¡Digan sus respuestas!","shout your answers!")):S.ph==="steal"?"<b>🚨 "+GP.tn(o)+"</b>: "+(S.bank?L("¡una respuesta para robar "+S.bank+" puntos!","one answer to steal "+S.bank+" points!"):L("¡una respuesta para robar!","one answer to steal!")):"<b>"+GP.tn(S.won)+"</b> +"+S.paid+" 🎉"+(S.stole?" "+L("¡Robo!","Stolen!"):"")+(mul(S)>1?" (×2)":"")}
 function side(S){if(GP.role!=="tv")return'<div class="qrb"><div class="ok">📣</div><b>'+T1("Una sola pantalla","One screen")+"</b>"+L("Las opciones salen aquí.","The choices show up here.")+"</div>";
  if(S.host)return'<div class="qrb"><div class="ok">🎤</div><b>'+E(S.host.n||T1("Conductor listo","Host is ready"))+"</b>"+L("tiene las respuestas en su teléfono.","has the answers on their phone.")+'<br><button class="b" style="margin-top:1rem;font-size:1.5rem" data-c="hostoff">✕ '+L("Sin teléfono","No phone")+"</button></div>";
  if(GP.nolink)return'<div class="qrb"><div class="ok">📺</div><b>'+T1("Con el control","Remote only")+"</b>"+L("Sin conexión. El control lo hace todo.","No connection. The remote does it all.")+"</div>";

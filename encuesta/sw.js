@@ -2,7 +2,7 @@
 // Pages: network first, so updates show right away; the saved copy is used only when offline.
 // Shared code (.js/.css): network first, saved copy as a fallback.
 // Art: saved after first use. Audio: network first. Online play (Firebase, IP lookups): never touched.
-const NAME='gn-encuesta',VERSION=NAME+'-v1',SHELL=["./", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "q.js?v=1", "../lib/gncover.js?v=1", "../lib/gnparty.js?v=1", "../lib/gnparty.css?v=1", "../lib/qrcode.js", "../art/bg-encuesta.webp?v=1", "../lib/fonts/caprasimo.woff2", "../lib/fonts/nunito-var.woff2"];
+const NAME='gn-encuesta',VERSION=NAME+'-v2',SHELL=["./", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "q.js?v=1", "../lib/gncover.js?v=1", "../lib/gnparty.js?v=1", "../lib/gnparty.css?v=1", "../lib/qrcode.js", "../art/bg-encuesta.webp?v=1", "../lib/fonts/caprasimo.woff2", "../lib/fonts/nunito-var.woff2"];
 const CDN=['fonts.googleapis.com','fonts.gstatic.com','www.gstatic.com','unpkg.com','cdnjs.cloudflare.com','cdn.jsdelivr.net'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(SHELL)).catch(()=>{}).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION&&(k.startsWith(NAME+'-')||!k.startsWith('gn-'))).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
