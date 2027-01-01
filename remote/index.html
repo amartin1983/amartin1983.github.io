@@ -25,6 +25,7 @@ h1{font:400 clamp(40px,12vw,58px)/1 var(--display);text-align:center;margin:26px
 h1 span{color:var(--gold)}
 .sub{text-align:center;color:var(--muted);font-weight:700;margin:0 0 18px}
 label{display:block;font-weight:800;color:var(--muted);font-size:13px;margin:12px 0 4px}
+.gqw{position:sticky;top:6px;z-index:5;margin:0 0 14px}.gqw input{font-size:19px;padding:15px 54px 15px 16px;background:#1d171b;border-color:#f4c24a;-webkit-appearance:none;appearance:none}.gqw input::-webkit-search-cancel-button{display:none}.gqx{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;color:var(--cream);font:800 18px system-ui;cursor:pointer}.gqx[hidden],#gqset[hidden]{display:none}
 input{width:100%;padding:12px;border-radius:12px;border:2px solid rgba(255,255,255,.18);background:rgba(0,0,0,.3);color:var(--cream);font:700 17px var(--body);outline:none}
 input:focus{border-color:var(--gold)}
 .codein{text-align:center;text-transform:uppercase;font:400 44px/1 var(--display);letter-spacing:.25em;padding:14px 0 10px 14px}
@@ -778,6 +779,16 @@ function ctlHTML(list){if(!list||!list.length)return`<p class="small">No control
   return h+(sec!==null?"</div>":"")}
 /* ---------- render ---------- */
 const app=document.getElementById("app");
+/* find a game by name; accents don't matter */
+let gq="";const plain=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+function gqHTML(){const G=(TVH&&TVH.games)||[],w=plain(gq).split(" ").filter(Boolean),L=w.length?G.filter(g=>{const n=plain(g.name),j=n.replace(/ /g,"");return w.every(x=>n.includes(x))||j.includes(w.join(""))}).sort((a,b)=>(plain(b.name).startsWith(w[0])?1:0)-(plain(a.name).startsWith(w[0])?1:0)):G;
+  return L.map(g=>`<button class="btn ${g.noRemote?"ghost":""}" data-go="${esc(g.k)}">${esc(g.name)}${g.cast?" (TV screen)":g.noRemote?" (no phone remote)":""}</button>`).join("")||(w.length&&G.length?`<p class="sub">No game with that name.</p>`:"")}
+function gqList(){const l=document.getElementById("gqls"),s=document.getElementById("gqset"),x=document.querySelector(".gqx");if(l)l.innerHTML=gqHTML();if(s)s.hidden=!!gq;if(x)x.hidden=!gq}
+document.addEventListener("input",e=>{if(e.target.id==="gq"){gq=e.target.value.slice(0,40);gqList()}});
+document.addEventListener("keydown",e=>{if(e.target.id==="gq"&&e.key==="Enter"){e.preventDefault();e.target.blur()}});
+/* the TV is already in a game (this page can be an old one, from the phone's Back button): say so, with the way in */
+setInterval(()=>{const o=document.getElementById("gqon");if(!o)return;const z=window.GNPAD&&GNPAD.st&&GNPAD.st(),n=state==="tvhome"&&z&&z.on&&z.n&&z.n!=="TV menu"?z.n:"";if(o.dataset.n===n)return;o.dataset.n=n;o.innerHTML=n?`<button class="btn" data-gqback style="background:#1f6b45;color:#fff">📺 The TV is playing ${esc(n)}<br><small>Tap to go back in</small></button>`:""},800);
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-gqback]")){const u=new URLSearchParams(location.search);u.set("c",code);location.href=location.pathname+"?"+u;return}if(e.target.closest&&e.target.closest("[data-go]")){gq="";return}if(e.target.closest&&e.target.closest(".gqx")){gq="";const i=document.getElementById("gq");if(i){i.value="";i.focus()}gqList()}});
 function render(){
   if(state==="join"||state==="connecting"){
     app.innerHTML=`<h1>📱 Game Night<br><span>Remote</span></h1><p class="sub">Control the game on the TV from your phone.</p>
@@ -789,13 +800,15 @@ function render(){
     <footer><a href="../">‹ Back to Game Night</a></footer>`;return}
   if(state==="switching"){app.innerHTML=`<h1>📺 <span>Opening...</span></h1><p class="sub">${esc(err||"Switching the TV. Hang on a few seconds.")}</p><button class="btn ghost" data-leave>Cancel</button>`;return}
   if(state==="done"){app.innerHTML=`<h1>📺 <span>On the TV</span></h1><p class="sub">${esc(err)}</p><button class="btn ghost" data-leave>Done</button>`;return}
-  if(state==="tvhome"){const G=(TVH&&TVH.games)||[];app.innerHTML=`<div class="top"><span class="pill">● ${esc(code)}</span><span class="me">🙋 ${esc(name)}</span><span class="sp"></span><button class="lnk" data-leave>Leave</button></div>
-    <h1 style="margin-top:10px">📺 <span>TV ready</span></h1><p class="sub">${TVH&&TVH.host&&String(TVH.you).toLowerCase()===String(TVH.host).toLowerCase()?"👑 You're the host. Pick a game to open on the TV.":"Pick a game to open on the TV."}</p>
+  if(state==="tvhome"){const G=(TVH&&TVH.games)||[],hostT=!(TVH&&TVH.host&&String(TVH.you).toLowerCase()!==String(TVH.host).toLowerCase()),f0=document.getElementById("gq");
+    if(f0&&hostT&&document.activeElement===f0){/* typing: change only the list, or the keyboard would close */gqList();return}app.innerHTML=`<div class="top"><span class="pill">● ${esc(code)}</span><span class="me">🙋 ${esc(name)}</span><span class="sp"></span><button class="lnk" data-leave>Leave</button></div>
+    <h1 style="margin-top:10px">📺 <span>TV ready</span></h1><p class="sub"><b style="color:#9df5bd">✓ Connected to TV ${esc(code)}.</b> ${TVH&&TVH.host&&String(TVH.you).toLowerCase()===String(TVH.host).toLowerCase()?"👑 You're the host. Pick a game to open on the TV.":"Pick a game to open on the TV."}</p>
+    <div id="gqon"></div>${hostT?`<div class="gqw"><input id="gq" type="search" placeholder="🔍 Find a game" aria-label="Find a game" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" value="${esc(gq)}"><button class="gqx" type="button" aria-label="Clear the search" ${gq?"":"hidden"}>✕</button></div>`:""}<div id="gqset" ${hostT&&gq?"hidden":""}>
     <button class="btn ghost" onclick="window.GNREG&&GNREG.open()">👪 Send names to the TV</button>
     ${TVH&&TVH.host&&String(TVH.you).toLowerCase()!==String(TVH.host).toLowerCase()?"":`<div class="box"><h3>Phone remote style</h3><div class="row2"><button class="btn ${pickMode==="open"?"":"ghost"}" data-pm="open">🎮 Open</button><button class="btn ${pickMode==="lobby"?"":"ghost"}" data-pm="lobby">👥 Lobby</button></div>
-    <p class="small" style="margin:6px 0 0">${pickMode==="lobby"?"Everyone joins as a player, picks a team and taps Ready. Secrets only go to the right person.":"Any phone can tap anything and peek. Quick and casual."}</p>${(TVH&&TVH.names||[]).filter(n=>n&&n.toLowerCase()!==String(TVH.host).toLowerCase()).length?`<details style="margin-top:8px"><summary>👑 Make someone else the host</summary>${[...new Set(TVH.names)].filter(n=>n&&n.toLowerCase()!==String(TVH.host).toLowerCase()).map(n=>`<button class="btn ghost" data-give="${esc(n)}">👑 ${esc(n)}</button>`).join("")}</details>`:""}</div>`}
+    <p class="small" style="margin:6px 0 0">${pickMode==="lobby"?"Everyone joins as a player, picks a team and taps Ready. Secrets only go to the right person.":"Any phone can tap anything and peek. Quick and casual."}</p>${(TVH&&TVH.names||[]).filter(n=>n&&n.toLowerCase()!==String(TVH.host).toLowerCase()).length?`<details style="margin-top:8px"><summary>👑 Make someone else the host</summary>${[...new Set(TVH.names)].filter(n=>n&&n.toLowerCase()!==String(TVH.host).toLowerCase()).map(n=>`<button class="btn ghost" data-give="${esc(n)}">👑 ${esc(n)}</button>`).join("")}</details>`:""}</div>`}</div>
     ${TVH&&TVH.host&&String(TVH.you).toLowerCase()!==String(TVH.host).toLowerCase()?`<div class="wait">⏳ Waiting for 👑 ${esc(TVH.host)} to pick a game</div><button class="btn ghost" data-claim>${/^angel\b/i.test(TVH.you)?"👑 Take over as host":"👑 "+esc(TVH.host)+" isn't here? Become host"}</button>`
-      :G.map(g=>`<button class="btn ${g.noRemote?"ghost":""}" data-go="${esc(g.k)}">${esc(g.name)}${g.cast?" (TV screen)":g.noRemote?" (no phone remote)":""}</button>`).join("")}`;return}
+      :`<div id="gqls">${gqHTML()}</div>`}`;return}
   if(state==="lost"){app.innerHTML=`<h1>📱 Remote</h1><p class="err">Lost the connection to the TV.</p><button class="btn" data-rejoin>Reconnect</button><button class="btn ghost" data-leave>New code</button>`;return}
   const s=S||{};let h=`<div class="top"><span class="pill">● ${esc(s.code||code)}</span>${s.isHost?`<span class="me">👑 Host</span>`:""}${s.mode==="lobby"&&s.me?`<span class="me">🙋 ${esc(s.me.name)}${s.me.team?" · "+esc(s.me.team):""}${s.me.role?" · "+esc(s.me.role):""}</span>`:""}<span class="sp"></span><button class="lnk" data-tvhome>📺 Switch</button><button class="lnk" data-leave>Leave</button></div><div class="game">${esc(s.game||"Connected")}</div>`;
   if(s.mode==="lobby"&&!s.started){const y=window.scrollY;app.innerHTML=h+lobbyView(s);window.scrollTo(0,y);bind();return}
