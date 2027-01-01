@@ -58,6 +58,9 @@ body.tv #room .seat{min-height:0;height:40px;margin:2px 0;padding:3px 10px}body.
 .yn .btn .ovi{width:26px;height:26px;margin-right:4px}
 @media(max-width:520px) and (orientation:portrait){.scr{margin:4px!important;padding:10px 8px!important}.sc{padding:2px 4px 4px!important}}
 body.ovUp #opps .hd{flex-wrap:wrap;gap:2px 3px!important}body.ovUp #opps .nm{flex:0 0 100%;font-size:12.5px!important}body.ovUp #opps .stt{padding:0 5px!important;font-size:11px!important}body.ovUp #opps .pts:empty{display:none}
+
+/* Jan 1, 2027 */
+.avP{overflow:hidden;border-radius:6px;box-shadow:0 0 0 1.5px #d9a441;filter:none;object-fit:cover}.bk .ic .avB{width:min(176px,48vw);height:auto;border-radius:12px;background:none;box-shadow:0 0 0 3px #d9a441,0 8px 18px #0008;margin-bottom:6px}
 </style>
 <style>/* start page (Dec 30, 2026): lib/gnstart.js draws it. #menu only holds the buttons it presses, so it stays unseen; if that file never arrives, the buttons show by themselves after 4 seconds. */#menu.gnm{opacity:0;animation:gnmF .2s 4s forwards}@keyframes gnmF{to{opacity:1}}</style>
 </head>
@@ -325,7 +328,7 @@ const ptsT=(g,p)=>g.lady&&g.lady.h===p?"🌊":"";
 function sttFor(g,p){let h="";if(g.ph==="over")return g.win===(PP_ev(g,p)?"evil":"good")?ok("🏆 won"):"";if(p===g.lead&&g.ph!=="stab")h+=`<span class="stt rd">👑</span>`;if(["vote","votes","quest","qrev"].includes(g.ph)&&g.team.includes(p))h+=`<span class="stt sh">🛡️</span>`;if(simPh(g)&&g.q.includes(p))h+=owing(g,p)?st("🤔"):ok("✔");if(g.ph==="votes")h+=g.P[p].a?ok("👍"):no("👎");return h}
 const PP_ev=(g,p)=>AV.evil(g,p);
 const rowX=(g,p)=>g.ph==="over"||(g.ph==="stab"&&PP_ev(g,p))?`<div class="rl ${PP_ev(g,p)?"ev":""}">${avR(g.P[p].role)} ${esc(AV.R[g.P[p].role][0])}</div>`:"";
-function secretH(g,v){if(v<0||g.ph==="over"||g.ph==="stab")return"";const r=g.P[v].role,e=AV.evil(g,v);return`<div class="pkc${g.ph==="seen"?" big":""}" id="pk"><div class="fr0">🤫 Hold to see your role</div><div class="bk ${e?"ev":""}"><div class="ic">${avR(r)}</div><b>${esc(AV.R[r][0])}</b><em>${e?"Evil":"Good"}</em><p>${esc(AV.DESC[r])}</p>${AV.knows(g,v).map(x=>`<div class="kn">${esc(x)}</div>`).join("")}</div></div>`}
+function secretH(g,v){if(v<0||g.ph==="over"||g.ph==="stab")return"";const r=g.P[v].role,e=AV.evil(g,v);return`<div class="pkc${g.ph==="seen"?" big":""}" id="pk"><div class="fr0">🤫 Hold to see your role</div><div class="bk ${e?"ev":""}"><div class="ic">${avR(r,1)}</div><b>${esc(AV.R[r][0])}</b><em>${e?"Evil":"Good"}</em><p>${esc(AV.DESC[r])}</p>${AV.knows(g,v).map(x=>`<div class="kn">${esc(x)}</div>`).join("")}</div></div>`}
 const sh=(g,i,c)=>`<span class="shd ${c||""}" style="--c:${COL[i%10]}"><b>${esc(g.P[i].name)}</b></span>`;
 function renderBoard(g,d,v){let h=`<div class="felt scr"><div class="qrow">${AV.SZ[g.n].map((s,r)=>{const x=g.qs[r];return`<div class="qd${x?(x.ok?" w":" l"):r===g.rnd&&g.ph!=="over"?" cu":""}"><i>${x?(x.ok?"🏆":"💀"):s}</i><small>${g.n>=7&&r===3?"2 fails":"Quest "+(r+1)}</small></div>`}).join("")}</div>
  <div class="trk">Rejected teams ${[0,1,2,3,4].map(k=>`<i class="${k<g.track?"on":""}"></i>`).join("")}</div>`;
@@ -369,7 +372,8 @@ OV.sym("avy",'<circle cx="20" cy="20" r="17" fill="#2f9a52"/><path d="M10 21l7 7
 OV.sym("avq",'<path d="M20 3q14 0 14 12 0 6-3 12-4 9-11 9T9 27Q6 21 6 15 6 3 20 3z" fill="#5a4a8a"/><path d="M10 15q5-3 8 1-4 4-8-1zM30 15q-5-3-8 1 4 4 8-1z" fill="#fff"/><path d="M20 14v16" stroke="#ffd84a" stroke-width="4"/>')+
 OV.sym("avl",'<path d="M2 27q4.500-6 9 0t9 0 9 0 9 0v10H2z" fill="#3aa0e0"/><path d="M17 27V11h6v16" fill="#f0c49a"/><path d="M20 1v14M14 8h12" stroke="#dfe6f0" stroke-width="3.500"/><path d="M4 33q4-4 8 0t8 0 8 0 8 0" stroke="#fff" fill="none" stroke-width="1.800"/>'));}
 const ovE=OV.em({"🤖":"cpu","👑":"crown","🏆":"avg","💀":"avs","🗡️":"avd","🛡️":"avh","⚔️":"sword","👍":"avy","👎":"avn","🤫":"avq","🌊":"avl","⚜️":"avh","➡️":"","👁️":""});
-const avR=r=>`<svg class="avP" viewBox="0 0 40 40"><use href="#o-av_${r}"/></svg>`;
+/* painted roles (Jan 1, 2027): our own drawings, art/avalon. s- = small */
+const avR=(r,big)=>`<img class="avP${big?" avB":""}" src="../art/avalon/${big?"":"s-"}${r}.webp?v=1" alt="" draggable="false">`;
 function ovS(a,b){sounds(a,b);if(!OV.on()||!a||!b||a===b)return;try{avFx(a,b)}catch(e){console.error(e)}}
 function avFx(a,b){const T=$("table"),q=s=>[...T.querySelectorAll(s)];if(a.turn===b.turn)return;
  if(b.ph==="vote"&&a.ph==="propose"){q(".shd").forEach((e,i)=>{OV.an(e,[{transform:"translateY(-70px) scale(1.400) rotate(-14deg)",opacity:0},{transform:"translateY(4px) scale(.96)",opacity:1,offset:.75},{transform:"none"}],{t:420,d:i*130});OV.later(i*130+300,()=>OV.snd.knock())});OV.hold(420+b.team.length*130)}
