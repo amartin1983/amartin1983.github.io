@@ -1,0 +1,32 @@
+// an0.js: kit for the Barnyard Pairs animals. 300x300, front view, big head, small body, feet near y=284. m is the side (-1 left, 1 right); shapes are flipped by their points so the light stays right.
+const K=require("./toon.js");const{dk,lt,mix,rnd,INK,T,at,f,ln,el,rr,blob,tube,P,fur,fluff,eye,brow,mouth,smile,cheek,sh,hand,star}=K;
+const DF=K.solo("").match(/<defs>.*<\/defs>/s)[0],n=(k,g)=>Array.from({length:k},(_,i)=>g(i)).join("");
+const svg=(s,t="",w=88)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 -60 420 420">${DF}<g transform="${t}">${w?`<g filter="url(#bl6)">${f(el(150,287,w,8),"#1a0a2a",.38)}</g>`:""}${s}</g></svg>`;
+const X=(m,d)=>150+m*d,q=(m,a)=>a.map(([x,y])=>[X(m,x),y]),two=g=>g(-1)+g(1);
+const dots=(a,c,o=.5)=>a.map(([x,y,r,s])=>f(el(x,y,r,r*(s||.85)),c,o)).join("");
+// feet, body, belly
+const body=(c,b,o={})=>{const w=o.w||56,y=o.y||222;return two(m=>P(el(X(m,o.fx||34),274,o.fw||27,14),o.fc||c,"pM",o.toes===0?"":n(2,i=>ln(`M${X(m,(o.fx||34)-7+i*14)} 274v12`,2.4,dk(o.fc||c,.45),.7))))+P(blob([[150,y-52],[150+w*.8,y-36],[150+w,y+12],[150+w*.72,y+46],[150,y+54],[150-w*.72,y+46],[150-w,y+12],[150-w*.8,y-36]]),c,"pL",(o.inn||"")+(o.sm?"":fur(150-w,y-52,w*2,106,c,70,90,9,4)))+(b?P(el(150,y+12,w*.62,36),b,"pM",o.sm?"":fur(112,y-22,76,70,b,30,90,8,6)):"")};
+const AR={down:[[42,196],[66,214],[62,242]],up:[[42,200],[84,200],[98,160]],hold:[[46,198],[66,222],[30,234]],hip:[[44,198],[84,214],[54,236]],out:[[44,200],[78,206],[104,188]],chest:[[46,196],[64,216],[28,212]],mouth:[[46,200],[82,196],[60,160]]};
+const arm=(m,k,c,o={})=>{const a=q(m,Array.isArray(k)?k:AR[k]);return P(tube(a,o.w||[26,23,24]),c,"pS",o.inn||"")+(o.paw?P(el(a[2][0],a[2][1],13.5,13),o.paw,"pS"):"")};
+const arms=(l,r,c,o)=>arm(-1,l,c,o)+arm(1,r,c,o);
+// head: w half width, h half height, t top width, b bottom width
+const head=(c,o={})=>{const w=o.w||84,h=o.h||72,y=o.y||116,t=o.t||1,b=o.b||1;return P(blob([[150,y-h],[150+w*.7*t,y-h*.76],[150+w*((t+b)/2),y],[150+w*.76*b,y+h*.72],[150,y+h],[150-w*.76*b,y+h*.72],[150-w*((t+b)/2),y],[150-w*.7*t,y-h*.76]]),c,"pL",(o.inn||"")+(o.sm?"":fur(150-w,y-h,w*2,h*2,c,80,90,10,o.sd||7)))};
+const ears={round:(c,i,x=66,y=58,r=28)=>two(m=>P(el(X(m,x),y,r),c,"pM",f(el(X(m,x-1),y+3,r*.62),i))),
+ point:(c,i,x=54,y=62,w=34,h=62,l=10)=>two(m=>P(blob(q(m,[[x-w*.8,y],[x-w*.1+l*.3,y-h*.62],[x+w*.35+l,y-h],[x+w*.8+l*.5,y-h*.4],[x+w*.8,y+14]]),.85),c,"pM",f(blob(q(m,[[x-w*.42,y],[x+l*.4,y-h*.46],[x+w*.32+l,y-h*.76],[x+w*.52+l*.4,y-h*.3],[x+w*.5,y+14]]),.85),i))),
+ flop:(c,x=72,y=66,l=86)=>two(m=>P(blob(q(m,[[x-26,y-10],[x+8,y-16],[x+28,y+l*.35],[x+22,y+l*.9],[x-2,y+l],[x-12,y+l*.55]])),c,"pM",fur(X(m,x)-34,y-16,70,l+20,c,26,90,10,4))),
+ side:(c,i,x=78,y=82,l=56,w=20,d=0)=>two(m=>P(blob(q(m,[[x-8,y-w*.5],[x+l*.4,y-w+d*.4],[x+l,y+d],[x+l*.5,y+w*.9+d*.5],[x-6,y+w*.7]])),c,"pM",f(blob(q(m,[[x+4,y-w*.2],[x+l*.42,y-w*.5+d*.4],[x+l*.84,y+d*.9],[x+l*.46,y+w*.5+d*.5],[x+4,y+w*.4]])),i))),
+ long:(c,i,x=34,y=60,w=19,h=104,l=14,bend=0)=>two(m=>P(tube(q(m,[[x,y+6],[x+l*.4,y-h*.5],[x+l,y-h+(bend&&m>0?30:0)]]),[w*1.5,w*2.1,w*1.1]),c,"pM",f(tube(q(m,[[x,y],[x+l*.4,y-h*.5],[x+l*.95,y-h*.92+(bend&&m>0?30:0)]]),[w*.7,w*1.1,w*.5]),i)))};
+const muz=(c,y=146,w=46,h=32,inn="")=>P(el(150,y,w,h),c,"pM",inn);
+const nose=(y,c="#3a2030",w=15,h=10)=>P(blob([[150-w,y-h*.5],[150,y-h],[150+w,y-h*.5],[150+w*.4,y+h*.7],[150,y+h],[150-w*.4,y+h*.7]]),c,"gS");
+// eyes. o.m: open, shut, lid, sad, mad, wide, wink
+const eyes=(o={})=>{const x=o.x||34,y=o.y||100,r=o.r||17,c=o.c||"#8a5028",sk=o.sk||"#ffffff",k=o.m||"open",sq=m=>ln(`M${X(m,x)-r} ${y+5}Q${X(m,x)} ${y-r*1.1} ${X(m,x)+r} ${y+5}`,5.6,o.ink||INK),E=(m,e)=>eye(X(m,x),y,r,r*1.14,{c,sk,look:[-m*.25,.1],...e});
+ return({open:()=>two(m=>E(m,{})),shut:()=>two(sq),wink:()=>E(-1,{look:[.3,0]})+sq(1),lid:()=>two(m=>E(m,{lid:.46})),sly:()=>two(m=>E(m,{lid:.4,tilt:-m*.18,look:[.6,0]})),mad:()=>two(m=>E(m,{lid:.3,tilt:-m*.3})),wide:()=>two(m=>eye(X(m,x),y,r*1.15,r*1.3,{c,r:r*.46,look:[-m*.1,0]})),up:()=>two(m=>E(m,{look:[-m*.2,-.7]}))}[k])()+(o.b?two(m=>brow(X(m,x),y-r*(o.by||1.7),r*1.9,-(o.br||0)*m,o.b,o.bh||7)):"")+(o.ck===0?"":two(m=>cheek(X(m,o.cx||x+26),y+(o.cy||28),11,o.cc||"#ff6a7a")))};
+const yell=(y,w=52,h=36,o={})=>mouth(150,y,w,h,{g:0,...o});
+const buck=(y,w=8,h=14)=>P([rr(150-w,y,w,h,2),rr(150,y,w,h,2)],"#fffdf4","gT");
+const fangs=(y,x=14,h=13,d=1)=>P([-1,1].map(m=>`M${X(m,x)-5} ${y}L${X(m,x)} ${y+h*d}L${X(m,x)+5} ${y}Z`),"#fffdf4","gT");
+const whisk=(y,c="#3a2030",x=34,l=46)=>two(m=>ln(`M${X(m,x)} ${y}q${m*l*.5} -6 ${m*l} -8M${X(m,x)} ${y+8}q${m*l*.5} 2 ${m*l} 4`,2.4,c,.8));
+// birds
+const bird=(c,b,o={})=>{const w=o.w||70,h=o.h||88,y=o.y||166;return two(m=>P([tube([[X(m,22),y+h*.8],[X(m,24),276]],[9,9]),...[-1,0,1].map(i=>tube([[X(m,24),274],[X(m,24)+i*17,285]],[9,7]))],o.leg||"#ff9a2a","pT"))+(o.back||"")+P(blob([[150,y-h],[150+w*.66,y-h*.74],[150+w*.9,y-h*.1],[150+w,y+h*.42],[150+w*.56,y+h*.9],[150,y+h],[150-w*.56,y+h*.9],[150-w,y+h*.42],[150-w*.9,y-h*.1],[150-w*.66,y-h*.74]]),c,"pL",o.inn||"")+(b?P(blob([[150,y-h*.06],[150+w*.56,y+h*.2],[150+w*.56,y+h*.64],[150,y+h*.88],[150-w*.56,y+h*.64],[150-w*.56,y+h*.2]]),b,"pM",n(9,i=>ln(`M${116+i%3*26} ${y+h*.24+(i/3|0)*18}q7 8 14 0`,2.4,dk(b,.3),.5))):"")};
+const wing=(m,k,c,o={})=>{const A={up:[[52,168],[96,150],[132,92],[140,112],[134,134],[126,156],[108,178],[62,206]],down:[[54,146],[84,160],[98,214],[84,222],[72,216],[60,208],[50,190]],hip:[[54,150],[104,166],[112,188],[84,196],[88,214],[62,212],[52,196]],out:[[54,160],[110,140],[146,148],[136,166],[140,180],[118,186],[108,200],[60,204]]}[k];return P(blob(q(m,A),.8),c,"pM",n(3,i=>ln(`M${X(m,64+i*6)} ${184-i*8}Q${X(m,90+i*6)} ${176-i*12} ${X(m,112+i*8)} ${164-i*14}`,3,dk(c,.35),k=="down"?0:.5)))};
+const beak=(y,w,h,c="#ffae2a",o={})=>P(`M${150-w*.8} ${y+2}Q150 ${y+h*.5} ${150+w*.8} ${y+2}Q${150+w*.5} ${y+h*1.3} 150 ${y+h*1.45}Q${150-w*.5} ${y+h*1.3} ${150-w*.8} ${y+2}Z`,dk(c,.14),"pT")+f(`M${150-w*.6} ${y+3}Q150 ${y+h*.5} ${150+w*.6} ${y+3}Q${150+w*.36} ${y+h*1.06} 150 ${y+h*1.12}Q${150-w*.36} ${y+h*1.06} ${150-w*.6} ${y+3}Z`,"#7c1630")+f(el(150,y+h*.94,w*.24,h*.2),"#ff7d92")+P(`M${150-w} ${y+4}Q${150-w*.5} ${y-h*.5} 150 ${y-h*.7}Q${150+w*.5} ${y-h*.5} ${150+w} ${y+4}Q150 ${y+h*(o.hook?1.3:.5)} ${150-w} ${y+4}Z`,c,"gS",two(m=>f(el(X(m,w*.2),y-h*.18,2.4,3),dk(c,.5))));
+module.exports={...K,svg,X,q,two,dots,body,arm,arms,head,ears,muz,nose,eyes,yell,buck,fangs,whisk,bird,wing,beak,n,K};
