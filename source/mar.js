@@ -1,6 +1,6 @@
 // Magical Athlete racers through the paint kit: same characters, same poses, painted
 const K0=require("./wide.js");const{S,line,fill,blur,T,el,glow,dk,lt,mix,INK,wide,sky,cloud,bush,rnd,flag}=K0;const fs=require("fs");
-let src=fs.readFileSync("/home/claude/site/magicalathlete/art.js","utf8");const f=(x)=>x.toFixed(2);
+let src=fs.readFileSync("/home/claude/ll/old-athlete-art.js","utf8");const f=(x)=>x.toFixed(2);
 const lum=c=>{if(!/^#/.test(c))return .5;const h=c.length<5?c.slice(1).split('').map(x=>x+x).join(''):c.slice(1);return(parseInt(h.slice(0,2),16)*.3+parseInt(h.slice(2,4),16)*.59+parseInt(h.slice(4,6),16)*.11)/255};const six=c=>/^#...$/.test(c)?'#'+c.slice(1).split('').map(x=>x+x).join(''):c;
 const Sh=S,SS=(d,c,o)=>{c=six(c);const u=lum(c);return Sh(d,c,{...o,d:u>.85?.1:u>.7?.2:.27,k:(o.k||3)*(u>.85?.6:.8),l:.34})};
 const P={p:(d,c,w)=>!c||c==="none"?line(d,w||3,"#2b1738"):SS(d,c,{k:4.2,l:.38,d:.4,ink:w||2.8,ic:"#2b1738"}),n:(d,c)=>SS(d,c,{k:2,ink:0,l:.3}),
@@ -12,7 +12,7 @@ global.__P=P;
 for(const k in P)src=src.replace(new RegExp(`function ${k}\\((.*)`),()=>`var ${k}=__P.${k};`);
 src=src.replace(/<path d="M-6 -5 L2 -6 Q5 -1 11 0 Q13 5 9 5 L-6 5 Z" fill="'\+col\+'"'\+st\(2\.6\)\+'\/>/,"'+p('M-6 -5 L2 -6 Q5 -1 11 0 Q13 5 9 5 L-6 5 Z',col,2.6)+'");
 src=src.replace(/<\/g><\/g><\/svg>"\}/,'</g></g></svg>"}');
-const win={};new Function("window",src)(win);const A=win.MAA.A,SRC={};new Function("window",fs.readFileSync("/home/claude/site/magicalathlete/art.js","utf8"))(SRC);
+const win={};new Function("window",src)(win);const A=win.MAA.A,SRC={};new Function("window",fs.readFileSync("/home/claude/ll/old-athlete-art.js","utf8"))(SRC);
 // the stadium: same color as the racer's own card, painted
 const PC=["#e8452c","#f4c24a","#2f9e6b","#3a8ac0","#d94f8a","#8a4ab0","#f07a2a","#fff0d0"];
 const crowd=(w,y0,y1,sd)=>{const r=rnd(sd);let s="";for(let y=y0;y<y1;y+=15)for(let x=-6+((y/15|0)%2)*8;x<w+8;x+=16){const c=PC[r()*8|0],sk=["#f0c49c","#c88e60","#8a5a3a"][r()*3|0],u=r()<.22?-4:0;s+=fill(`M${x-7} ${y+14}C${x-7} ${y+4+u} ${x+7} ${y+4+u} ${x+7} ${y+14}Z`,mix(c,"#5a4a8a",.28))+fill(el(x,y+u,4.6),mix(sk,"#5a4a8a",.18))+(u?line(`M${x-6} ${y+6}l-3 -12M${x+6} ${y+6}l3 -12`,2.4,mix(sk,"#5a4a8a",.18)):"")}return s};
