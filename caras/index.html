@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8"><script src="../lib/gncover.js?v=1"></script><meta name="color-scheme" content="only light"><style>:root{color-scheme:only light}</style>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Caras y Gestos</title>
+<meta name="description" content="Charades for two teams, in Spanish and English.">
+<meta name="theme-color" content="#4a1226">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Caras y Gestos">
+<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png">
+<link rel="stylesheet" href="../lib/gnparty.css?v=1"><style>:root{--bg:url(../art/bg-caras.webp?v=1)}</style>
+<style>
+.clk{font:400 20rem/1 var(--disp);color:#fff;text-shadow:0 .7rem 0 #6a1410;font-variant-numeric:tabular-nums}.clk.hot{color:#ffcf4d}.clk.end{color:#ff6a4a}
+.go2{flex:1;min-height:0;display:grid;grid-template-columns:1fr 27rem;gap:1.6rem}.stg{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;text-align:center;min-width:0}.stg h1{font-size:5.6rem;color:var(--gold);text-shadow:0 .4rem 0 #6a1410}.stg .say{background:rgba(38,10,24,.86);border-radius:1.2rem;padding:.8rem 1.8rem;font-size:2.4rem}
+.got{background:rgba(38,10,24,.86);border:.25rem solid rgba(255,207,77,.5);border-radius:1.4rem;padding:1rem 1.2rem;overflow:hidden;display:flex;flex-direction:column;gap:.5rem}.got h3{color:var(--gold);font-size:2.3rem}.got div{font-size:1.85rem;line-height:1.12;background:rgba(92,199,127,.25);border-radius:.7rem;padding:.35rem .9rem}.got div.sk{background:rgba(255,255,255,.1);opacity:.75}.got div .en{font-size:.78em}
+.cnt{font:400 9rem/1 var(--disp);color:var(--gold)}
+.fin{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6rem;text-align:center}.fin h1{font-size:8rem;color:var(--gold);text-shadow:0 .5rem 0 #6a1410}.fin .pn{font-size:3rem;padding:1.2rem 3rem}
+.wd{text-align:center;background:linear-gradient(#fff8e4,#f6dfa4);color:var(--ink);border:4px solid #e8a02a;border-radius:22px;padding:22px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:190px;font:400 42px/1.08 var(--disp)}.wd.l{font-size:31px}.wd.xl{font-size:25px}.wd .en{font:800 .5em/1.2 var(--tx);color:#a8231a;opacity:1;margin-top:10px;display:block}.wd small.k{font:800 14px var(--tx);color:#8a5a1a;margin-bottom:8px}
+.pc{text-align:center;font:400 64px/1 var(--disp);color:#fff;font-variant-numeric:tabular-nums}.pc.hot{color:var(--gold)}
+html.solo .ph{font-size:16px}html.solo body{font-size:16px;overflow:auto;height:auto}html.solo .ph input{font-size:18px}html.solo .home{display:inline-flex!important}html.solo{font-size:16px!important}
+.phone .ph .big{min-height:84px;font-size:25px}.ph .big{min-height:84px;font-size:25px}
+</style>
+</head><body>
+<a class="b dim home" href="../">🏠 Game Night</a>
+<main id="app"></main>
+<script src="../lib/qrcode.js"></script><script src="../lib/gnparty.js?v=1"></script><script src="w.js?v=1"></script>
+<script>
+(function(){"use strict";var GP=window.GP,E=GP.E,L=GP.L,T1=GP.T1,D=window.CYG;
+/* Caras y Gestos: charades in two teams. States: setup, ready (a player takes the phone), go (the clock runs), sum (check the words), over.
+   Words are "set.index", for example a.12. The TV never shows a word before it is guessed. */
+function W(k){var p=String(k).split("."),s=D[p[0]];return s&&s.w[+p[1]]||["?","?"]}
+var LV=[{k:["f"],n:["Para niños","Kids"]},{k:["f","a","g","c"],n:["Para todos","Everyone"]},{k:["a","g","c","d"],n:["Difícil","Hard"]}];
+function draw(S){var u=GP.lg("cyg_seen")||[],L1=[];LV[S.lv].k.forEach(function(k){D[k].w.forEach(function(_,i){var id=k+"."+i;if(u.indexOf(id)<0&&S.got.indexOf(id)<0&&S.sk.indexOf(id)<0)L1.push(id)})});
+ if(!L1.length){u=[];LV[S.lv].k.forEach(function(k){D[k].w.forEach(function(_,i){var id=k+"."+i;if(id!==S.w)L1.push(id)})})}var w=L1[Math.floor(Math.random()*L1.length)];u.push(w);GP.ls("cyg_seen",u);S.w=w}
+function stop(S){if(S.w)S.sk=S.sk.concat([S.w]);S.w=null;S.end=0;S.ph="sum";S.fx="end";S.n=S.got.length}
+var H={slug:"caras",
+ fresh:function(){return{ph:"setup",T:GP.TEAMS[0],tp:0,sc:[0,0],R:4,r:1,tm:0,sec:60,lv:1,lang:"both",actor:null,got:[],sk:[],w:null,end:0,n:0}},
+ act:function(c,a,w){var S=GP.S,mine=GP.role==="solo"||S.actor&&S.actor.u===w.u||GP.role==="tv"&&w.u===GP.me;
+  if(c==="lang"){S.lang={both:"es",es:"en",en:"both"}[S.lang];return}
+  if(c==="setR"){S.R=S.R>=8?2:S.R+1;return}if(c==="setS"){S.sec={45:60,60:90,90:120,120:45}[S.sec];return}if(c==="setL"){S.lv=(S.lv+1)%3;return}
+  if(c==="setT"){S.tp=((S.tp||0)+1)%GP.TEAMS.length;S.T=GP.TEAMS[S.tp];return}
+  if(c==="name"){var i=+String(a)[0],n=String(a).slice(1).trim().slice(0,14);if(i>1||!n)return false;S.T=S.T.slice();S.T[i]=[n,n];return}
+  if(c==="start"){if(S.ph!=="setup"&&S.ph!=="over")return false;S.sc=[0,0];S.r=1;S.tm=0;S.ph="ready";S.actor=null;S.got=[];S.sk=[];S.fx="go";return}
+  if(c==="new"){var k=H.fresh();["T","tp","lang","R","sec","lv"].forEach(function(x){k[x]=S[x]});GP.S=k;return}
+  if(c==="hostme"){if(S.ph!=="ready")return false;S.actor={u:w.u,n:w.n||""};return}
+  if(c==="_end"){if(S.ph==="go"&&S.end&&S.end-Date.now()<300)stop(S);else return false;return}
+  if(!mine&&c!=="next"&&c!=="fix")return false;
+  if(c==="roll"){if(S.ph!=="ready")return false;S.got=[];S.sk=[];draw(S);S.end=Date.now()+S.sec*1000;S.ph="go";S.fx="go";return}
+  if(c==="yes"){if(S.ph!=="go"||a&&a!==S.w)return false;S.got=S.got.concat([S.w]);S.w=null;S.fx="ding";draw(S);return}
+  if(c==="skip"){if(S.ph!=="go"||a&&a!==S.w)return false;S.sk=S.sk.concat([S.w]);S.w=null;S.fx="flip";draw(S);return}
+  if(c==="stop"){if(S.ph!=="go")return false;stop(S);return}
+  if(c==="fix"){if(S.ph!=="sum")return false;S.n=Math.max(0,S.n+(+a));return}
+  if(c==="next"){if(S.ph!=="sum")return false;S.sc=S.sc.slice();S.sc[S.tm]+=S.n;S.got=[];S.sk=[];S.actor=null;if(S.tm===1){if(S.r>=S.R){S.ph="over";S.fx="win";return}S.r++}S.tm=1-S.tm;S.ph="ready";S.fx="flip";return}
+  return false},
+ menu:function(){return'<div class="menu"><h1>Caras y Gestos</h1><p class="sub">Charades in two teams. English &amp; Español. · Actúa la palabra, sin hablar.</p><button class="b go" data-c="_tv">📺 Use this screen as the TV</button><button class="b" data-c="_solo">📱 Play with just this phone</button>'+(GP.resumable()?'<button class="b" data-c="_resume">↩ Keep playing the last game</button>':"")+'<button class="b dim" data-c="_rules">📜 How to play · Cómo se juega</button><p class="sub" style="font-size:15px">Best on a TV: open the Game Night TV page and pick Caras y Gestos there.</p></div>'},
+ rules:function(){return'<h2>Caras y Gestos</h2><p>🇲🇽 Dos equipos. Pasa una persona, toma el teléfono y ve la palabra. La actúa <b>sin hablar y sin hacer ruido</b>. Su equipo grita. Cada palabra adivinada vale un punto: toca ✅ y sale otra. Si está difícil, toca ⏭. Cuando se acaba el tiempo, le toca al otro equipo.</p><hr><p>🇺🇸 Two teams. One person takes the phone, sees the word and acts it out with <b>no talking and no sounds</b>. Their team shouts guesses. Every word they get is a point: tap ✅ for the next one. Too hard? Tap ⏭. When time runs out, it\'s the other team\'s turn.</p><p>📱 Each actor can scan the code with their own phone, or everyone can pass one phone around. The TV never shows a word until it has been guessed.</p>'},
+ tv:function(S){if(GP.role==="solo")return solo(S);
+  if(S.ph==="setup")return'<div class="scr"><div class="set"><div class="l"><h1 style="font-size:6rem">Caras y Gestos</h1><button class="b go" data-c="start">▶ '+L("Empezar","Start")+"</button>"+opts(S,1)+'<button class="b dim" data-c="_rules"><span>📜 '+L("Cómo se juega","How to play")+"</span></button></div>"+qr()+"</div></div>";
+  if(S.ph==="over"){return fin(S)+"</div>"}
+  var h='<div class="scr"><div class="top">'+sb(S,0)+'<div class="mid"><b style="font:400 2.9rem/1.1 var(--disp)">'+T1("Ronda","Round")+" "+S.r+" / "+S.R+'</b><span>Caras y Gestos</span></div>'+sb(S,1)+"</div>";
+  if(S.ph==="ready")h+='<div class="go2"><div class="stg"><h1>'+GP.tn(S.tm)+'</h1><div class="say">'+(S.actor?"🎭 <b>"+E(S.actor.n||T1("Alguien","Someone"))+"</b> "+L("va a actuar. ¿Listos?","is acting. Ready?"):L("Pase una persona con el teléfono.","Send one person up with the phone."))+"</div></div>"+qr()+"</div>";
+  else{var li=S.got.slice().reverse().slice(0,S.ph==="go"?7:8);h+='<div class="go2"><div class="stg">'+(S.ph==="go"?'<div class="clk" id="clk"></div><div class="say">'+(S.actor&&S.actor.n?"🎭 <b>"+E(S.actor.n)+"</b> · ":"")+"<b>"+GP.tn(S.tm)+"</b>: "+L("¡griten!","shout it out!")+"</div>":"<h1>⏰ "+(S.lang==="en"?"Time!":"¡Tiempo!")+'</h1><div class="cnt">+'+S.n+'</div><div class="row"><button class="b" data-c="fix" data-a="-1">−1</button><button class="b" data-c="fix" data-a="1">+1</button><button class="b go" data-c="next">▶ '+L("Siguiente equipo","Next team")+"</button></div>")+'</div><div class="got"><h3>✅ '+S.got.length+"</h3>"+li.map(function(k){return"<div>"+wd(S,k)+"</div>"}).join("")+(S.ph==="sum"?S.sk.slice(0,Math.max(0,8-li.length)).map(function(k){return'<div class="sk">⏭ '+wd(S,k)+"</div>"}).join(""):"")+"</div></div>"}
+  return h+"</div>"},
+ phone:function(S){var me=S.actor&&S.actor.u===GP.me,h='<div class="ph">';if(GP.lost)h+='<div class="lost">'+L("La tele no contesta. ¿Sigue abierta?","The TV isn't answering. Is it still open?")+"</div>";
+  if(S.ph==="setup")return h+sc(S)+names(S)+opts(S)+'<button class="b go w big" data-c="start">▶ '+L("Empezar","Start")+'</button><button class="b dim w" data-c="_rules">📜 '+L("Cómo se juega","How to play")+"</button></div>";
+  if(S.ph==="over")return h+sc(S)+'<div class="pn"><h2>🏁 '+L("¡Se acabó!","That's the game!")+'</h2></div><button class="b go w" data-c="start">🔄 '+L("Otra vez","Play again")+'</button><button class="b w" data-c="new">⚙️ '+L("Cambiar equipos","Change teams")+"</button></div>";
+  if(S.ph==="ready")return h+sc(S)+'<div class="pn" style="text-align:center"><h2>'+L("Le toca a","Up now:")+" "+GP.tn(S.tm)+"</h2><p>"+(me?L("Vas a ver la palabra solo tú. Actúala sin hablar.","Only you will see the word. Act it out, no talking."):S.actor?"🎭 "+E(S.actor.n||T1("Alguien","Someone"))+" "+L("va a actuar.","is acting."):L("¿Quién va a actuar?","Who is acting?"))+"</p></div>"+(me?'<button class="b grn w big" data-c="roll">▶ '+L("¡Ya!","Go!")+" ("+S.sec+" s)</button>":'<button class="b go w big" data-c="hostme">🎭 '+L("Yo voy a actuar","I'm acting")+"</button>")+"</div>";
+  if(S.ph==="go")return h+(me?word(S):sc(S)+'<div class="pn" style="text-align:center"><div class="pc" id="clk"></div><h2>'+GP.tn(S.tm)+"</h2><p>"+L("Mira al actor y grita.","Watch the actor and shout.")+"</p></div>")+"</div>";
+  return h+sc(S)+sum(S)+"</div>"},
+ wait:function(){return'<div class="ph"><div class="pn"><h2>Caras y Gestos</h2><p>'+(GP.nolink?"No internet. Check the connection and scan again. · Sin conexión. Intenta otra vez.":"Buscando la tele… · Looking for the TV…")+"</p></div></div>"},
+ news:function(a,b){try{if(a&&a.ph==="go"&&b.ph==="sum"&&b.actor&&b.actor.u===GP.me&&navigator.vibrate)navigator.vibrate([250,120,250])}catch(e){}},
+ after:function(){tick();[0,1].forEach(function(i){var e=document.getElementById("n"+i);if(e)e.onchange=function(){if(e.value.trim())GP.act("name",i+e.value)}})}};
+function wd(S,k){var w=W(k);return S.lang==="en"?E(w[1]):E(w[0])+(S.lang==="both"&&w[0]!==w[1]?' <small class="en">'+E(w[1])+"</small>":"")}
+function word(S){var w=W(S.w),n=Math.max(w[0].length,w[1].length*.6);return'<div class="pc" id="clk"></div><div class="wd'+(n>30?" xl":n>17?" l":"")+'"><small class="k">🤫 '+T1("Sin hablar","No talking")+"</small>"+wd(S,S.w)+'</div><button class="b grn w big" data-c="yes" data-a="'+S.w+'">✅ '+L("¡Adivinaron!","They got it!")+'</button><button class="b w big" style="min-height:64px" data-c="skip" data-a="'+S.w+'">⏭ '+L("Otra","Skip")+'</button><div class="two" style="align-items:center"><div style="text-align:center">✅ '+S.got.length+'</div><button class="b dim" data-c="stop">⏹ '+L("Parar","Stop")+"</button></div>"}
+function sum(S){return'<div class="pn" style="text-align:center"><h2>⏰ '+GP.tn(S.tm)+" +"+S.n+'</h2><div class="two" style="margin:8px 0"><button class="b" data-c="fix" data-a="-1">−1</button><button class="b" data-c="fix" data-a="1">+1</button></div><div style="font-size:16px;line-height:1.5">'+S.got.map(function(k){return"✅ "+wd(S,k)}).concat(S.sk.map(function(k){return'<span style="opacity:.7">⏭ '+wd(S,k)+"</span>"})).join("<br>")+'</div></div><button class="b go w big" data-c="next">▶ '+L("Siguiente equipo","Next team")+"</button>"}
+function solo(S){var h='<div class="ph">';if(S.ph==="over")return fin(S).replace('class="scr"','class="ph" style="justify-content:center"').replace("<h1>",'<h1 style="font-size:44px">').replace('class="pn"','class="pn" style="font-size:20px"')+"</div>";
+ if(S.ph==="setup")return h+"<h2 style='font-size:36px;text-align:center'>Caras y Gestos</h2>"+names(S)+opts(S)+'<button class="b go w big" data-c="start">▶ '+L("Empezar","Start")+"</button></div>";
+ if(S.ph==="ready")return h+sc(S)+'<div class="pn" style="text-align:center"><h2>'+GP.tn(S.tm)+"</h2><p>"+T1("Ronda","Round")+" "+S.r+"/"+S.R+"</p><p>"+L("Dale el teléfono a quien va a actuar. Nadie más mire.","Hand the phone to the actor. No one else look.")+'</p></div><button class="b grn w big" data-c="roll">▶ '+L("¡Ya!","Go!")+" ("+S.sec+" s)</button></div>";
+ return h+(S.ph==="go"?word(S):sc(S)+sum(S))+"</div>"}
+function fin(S){var d=S.sc[0]-S.sc[1];return GP.confetti()+'<div class="scr"><div class="fin"><h1>'+(d?"🏆 ¡"+GP.tn(d>0?0:1)+"!":"🤝 ¡Empate!")+'</h1><div class="pn">'+GP.tn(0)+" <b>"+S.sc[0]+"</b> · "+GP.tn(1)+" <b>"+S.sc[1]+'</b></div><div class="row"><button class="b go" data-c="start">🔄 '+L("Otra vez","Play again")+'</button><button class="b" data-c="new">⚙️ '+L("Cambiar equipos","Change teams")+"</button></div></div>"}
+function opts(S,tv){var ln={both:"Español + English",es:"Español",en:"English"}[S.lang],lv=LV[S.lv].n,f=function(c,a,b){return'<button class="b'+(tv?"":" w")+'" '+(tv?"":'style="justify-content:space-between" ')+'data-c="'+c+'"><span>'+a+"</span><span>"+b+"</span></button>"};return(tv?f("setT",L("Equipos","Teams"),GP.tn(0)+" vs. "+GP.tn(1)):"")+f("setL",L("Palabras","Words"),T1(lv[0],lv[1]))+f("setS",L("Tiempo","Time"),S.sec+" s")+f("setR",L("Rondas","Rounds"),S.R)+f("lang",L("Idioma","Language"),ln)}
+function names(S){return'<div class="pn"><div class="two"><input id="n0" maxlength="14" placeholder="'+GP.tn(0)+'" aria-label="Team 1"><input id="n1" maxlength="14" placeholder="'+GP.tn(1)+'" aria-label="Team 2"></div><button class="b w" style="margin-top:10px" data-c="setT">🔀 '+L("Equipos","Teams")+"</button></div>"}
+function sc(S){return'<div class="sc">'+[0,1].map(function(i){return'<div class="'+(S.ph!=="over"&&S.ph!=="setup"&&S.tm===i?"on":"")+'"><b>'+GP.tn(i)+"</b><i>"+S.sc[i]+"</i></div>"}).join("")+"</div>"}
+function sb(S,i){return'<div class="sb t'+i+(S.tm===i?" on":"")+'"><b'+GP.tz(i)+'>'+GP.tn(i)+"</b><i>"+S.sc[i]+"</i></div>"}
+function qr(){if(GP.nolink)return'<div class="qrb"><div class="ok">📵</div><b>'+T1("Sin conexión","No connection")+"</b>"+L("En un teléfono abre Caras y Gestos y juega ahí.","Open Caras y Gestos on a phone and play there.")+"</div>";
+ return'<div class="qrb"><b>🎭 '+T1("El que actúa","The actor")+"</b>"+(GP.linked?GP.qr():'<div class="ok">…</div>')+L("Escanea para ver la palabra. También pueden pasarse un solo teléfono.","Scan to see the word. Passing one phone around works too.")+"</div>"}
+/* the clock: drawn without redrawing the page */
+var lastS=-1;function tick(){var S=GP.S,c=document.getElementById("clk");if(!S||S.ph!=="go"||!S.end){lastS=-1;return}var ms=S.end-Date.now(),s=Math.max(0,Math.ceil(ms/1000));if(c){c.textContent=s;c.className=c.className.split(" ")[0]+(s<=5?" hot end":s<=10?" hot":"")}
+ if(GP.role!=="phone"){if(s!==lastS&&s<=5&&s>0)GP.snd("tick");lastS=s;if(ms<=0)GP.act("_end")}}
+setInterval(tick,200);GP.run(H)})();
+</script>
+<script>/* Game Night app install + offline */if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
+<script src="../gnnight.js?v=1224b" defer></script>
+</body></html>
